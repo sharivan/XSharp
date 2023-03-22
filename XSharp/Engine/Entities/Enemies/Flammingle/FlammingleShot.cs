@@ -18,7 +18,7 @@ public class FlammingleShot : Enemy
     {
     }
 
-    protected internal override void OnCreate()
+    protected override void OnCreate()
     {
         base.OnCreate();
 
@@ -39,7 +39,7 @@ public class FlammingleShot : Enemy
         return Flammingle.SHOT_HITBOX;
     }
 
-    protected internal override void OnSpawn()
+    protected override void OnSpawn()
     {
         base.OnSpawn();
 
