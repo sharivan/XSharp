@@ -2,4 +2,7 @@
 
 public class Vile : Boss
 {
+    public Vile()
+    {
+    }
 }
