@@ -60,13 +60,7 @@ public abstract class SdlEngine : BaseEngine
     }
     public override ITexture CreateImageTextureFromStream(Stream stream, bool systemMemory = true)
     {
-        using var source = new Bitmap(stream);
-        using var bitmap = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppArgb);
-        using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
-        {
-            graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-            graphics.DrawImageUnscaled(source, 0, 0);
-        }
+        using var bitmap = new Bitmap(stream);
         return TextureFromBitmap(bitmap);
     }
 

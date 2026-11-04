@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 using System.Windows.Forms;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Graphics;
 using XSharp.Math.Geometry;
 using XSharp.Rendering;
@@ -180,6 +181,46 @@ public class RenderTests
             Assert.Equal(Color.Blue.ToBgra(), pixels[4 * 32 + 28]);
             Assert.Equal(Color.Green.ToBgra(), pixels[28 * 32 + 4]);
             Assert.Equal(Color.White.ToBgra(), pixels[28 * 32 + 28]);
+        }
+        finally
+        {
+            engine.Detach();
+        }
+    });
+
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void EmbeddedPlayerImagePreservesPaletteColorsThroughFrameCroppingAndNativeRendering(string driver) => WithDevice(driver, device =>
+    {
+        var engine = new FrameEngine(device);
+        try
+        {
+            const string resource = "Sprites.X.X[small].png";
+            using var source = engine.CreateImageTextureFromEmbeddedResource(resource);
+            using var paletteTexture = device.CreateTexture(256, 1);
+            using var palette = new SdlPalette(paletteTexture, 0, "player", Player.PALETTE.Length);
+            for (int i = 0; i < Player.PALETTE.Length; i++)
+                palette.SetColor(paletteTexture, i, Player.PALETTE[i]);
+            using var sheet = new SdlSpriteSheet(source, true, true) { CurrentPalette = palette };
+            var frame = sheet.AddFrame(226, 29, 30, 34);
+            sheet.ReleaseCurrentTexture();
+            device.Clear(Color.Blue);
+            device.Draw((SdlTexture)frame.Texture, Quad(Color.White), palette);
+            int[] rendered = device.ReadPixels(32, 32);
+            using var stream = typeof(Player).Assembly.GetManifestResourceStream("XSharp.Assets." + resource)!;
+            using var original = new System.Drawing.Bitmap(stream);
+            for (int row = 0; row < 32; row++)
+            {
+                for (int col = 0; col < 32; col++)
+                {
+                    int x = 226 + (int)((col + 0.5) * 30 / 32);
+                    int y = 29 + (int)((row + 0.5) * 34 / 32);
+                    var pixel = original.GetPixel(x, y);
+                    int expected = pixel.A == 0 ? Color.Blue.ToBgra() : pixel.ToArgb();
+                    Assert.Equal(expected, rendered[row * 32 + col]);
+                }
+            }
         }
         finally
         {
