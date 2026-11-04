@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
+    <ProjectReference Include="..\XSharpDX11\XSharpDX11.csproj" />
+    <ProjectReference Include="..\XSharpOpenGL\XSharpOpenGL.csproj" />
   </ItemGroup>
 
 </Project>
