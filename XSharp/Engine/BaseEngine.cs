@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -837,6 +837,19 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     {
         get;
         private set;
+    }
+
+    private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
+
+    public PlayerPhysicsProfile PlayerPhysics
+    {
+        get => playerPhysics;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            value.Validate();
+            playerPhysics = value;
+        }
     }
 
     protected BaseEngine()
