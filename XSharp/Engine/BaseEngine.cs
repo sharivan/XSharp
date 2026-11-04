@@ -3686,6 +3686,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 0x0C when mmx.Type == 0 => AddFlameMammoth(origin),
                 0x0D when mmx.Type == 0 => AddRushRoader(subid, origin),
                 0x0F when mmx.Type == 0 => AddCrusher(subid, origin),
+                0x10 when mmx.Type == 0 && subid == 0 => AddSineFaller(origin),
                 0x11 when mmx.Type == 0 => AddRoadAttacker(subid, origin),
                 0x13 when mmx.Type == 0 => AddDodgeBlaster(subid, origin),
                 0x14 when mmx.Type == 0 => AddArmoredArmadillo(subid, origin),
@@ -3985,6 +3986,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         entity.BossDefeatedEvent += OnBossDefeated;
         Boss = entity;
 
+        return Entities.GetReferenceTo(entity);
+    }
+
+    public EntityReference<SineFaller> AddSineFaller(Vector origin)
+    {
+        SineFaller entity = Entities.Create<SineFaller>(new { Origin = origin });
+        entity.Place();
         return Entities.GetReferenceTo(entity);
     }
 
