@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.IO.Compression;
 using System.Reflection.Emit;
 using System.Text;
@@ -62,7 +62,7 @@ public class LevelWriter
     internal TileProperties AddTile(string tilesetName, byte[] data)
     {
         var tileset = GetTilesetByName(tilesetName);
-        tileset ??= AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" : "ForegroundPalette");
+        tileset ??= AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" + loader.PalLoad : "ForegroundPalette" + loader.PalLoad);
 
         return tileset.AddTile(data);
     }
@@ -71,7 +71,7 @@ public class LevelWriter
     {
         var tileset = GetTilesetByName(tilesetName);
         if (tileset == null)
-            AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" : "ForegroundPalette");
+            AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" + loader.PalLoad : "ForegroundPalette" + loader.PalLoad);
 
         var tilemap = new TilemapProperties(this, name, tilesetName);
         tilemaps.Add(tilemap);
@@ -353,7 +353,7 @@ public class LevelWriter
 
     public void Save(Stream stream)
     {
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Update, false);
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Create, false);
 
         foreach (var palette in palettes)
             SavePalette(archive, palette);

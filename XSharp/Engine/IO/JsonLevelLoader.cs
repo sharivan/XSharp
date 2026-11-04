@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.World;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using static XSharp.Engine.Consts;
+
+namespace XSharp.Engine.IO;
+
+internal sealed class JsonLevelLoader
+{
+    private readonly LevelPackage package;
+    private readonly List<Action<BaseEngine>> checkpoints = [];
+    internal int CheckpointCount => checkpoints.Count;
+
+    internal void ValidateCheckpoint(ushort point)
+    {
+        if (point >= System.Math.Max(1, CheckpointCount))
+            throw new ArgumentOutOfRangeException(nameof(point));
+    }
+    private readonly IReadOnlyList<Action<BaseEngine>> entities;
+    private readonly Dictionary<string, JsonElement> tilemaps;
+    private readonly Dictionary<string, JsonElement> tilesets;
+    private readonly Dictionary<string, JsonElement> palettes;
+    private readonly Dictionary<string, LevelAtlas> atlases = [];
+
+    internal JsonLevelLoader(LevelPackage package)
+    {
+        this.package = package;
+        if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var definitions))
+            foreach (var checkpoint in definitions.EnumerateArray())
+            {
+                ushort point = checkpoint.GetProperty("id").GetUInt16();
+                if (point != checkpoints.Count)
+                    throw new System.IO.InvalidDataException("Checkpoint IDs must be consecutive from zero.");
+                var bounds = Bounds(checkpoint.GetProperty("boundingBox"));
+                var spawn = Position(checkpoint.GetProperty("spawn"));
+                var camera = Position(checkpoint.GetProperty("camera"));
+                var background = checkpoint.TryGetProperty("background", out var value) ? Position(value) : Vector.NULL_VECTOR;
+                var force = checkpoint.TryGetProperty("forceBackground", out value) ? Position(value) : Vector.NULL_VECTOR;
+                uint scroll = checkpoint.TryGetProperty("scroll", out value) ? value.GetUInt32() : 0;
+                checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll));
+            }
+        entities = LevelEntityLoader.Prepare(package);
+        _ = Spawn;
+        _ = Camera;
+        tilemaps = package.Resources("tilemaps").ToDictionary(value => value.GetProperty("name").GetString());
+        tilesets = package.Resources("tilesets").ToDictionary(value => value.GetProperty("name").GetString());
+        palettes = package.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
+        var blocks = package.Entries["blocks/blocks.json"];
+        var scenes = package.Entries["scenes/scenes.json"];
+        foreach (var layout in package.Entries["layouts/layouts.json"].EnumerateArray())
+        {
+            var usedMaps = new HashSet<string>();
+            foreach (var sceneId in LevelPackage.Matrix(layout.GetProperty("scenes"), layout.GetProperty("height").GetInt32(), layout.GetProperty("width").GetInt32()))
+            {
+                if (sceneId.GetInt32() < 0)
+                    continue;
+                foreach (var blockId in LevelPackage.Matrix(scenes[sceneId.GetInt32()].GetProperty("blocks"), SIDE_BLOCKS_PER_SCENE, SIDE_BLOCKS_PER_SCENE))
+                    if (blockId.GetInt32() >= 0)
+                        usedMaps.Add(blocks[blockId.GetInt32()].GetProperty("tilemap").GetString());
+            }
+            atlases.Add(layout.GetProperty("name").GetString(), new LevelAtlas(package, usedMaps.OrderBy(name => name, StringComparer.Ordinal)));
+        }
+    }
+
+    internal Vector Spawn => ReadPosition("spawn", new Vector(SCREEN_WIDTH / 2, 0));
+    internal Vector Camera => ReadPosition("camera", Vector.NULL_VECTOR);
+
+    private Vector ReadPosition(string name, Vector fallback)
+    {
+        return package.Entries.TryGetValue("level.json", out var level) && level.TryGetProperty(name, out var value)
+            ? Position(value) : fallback;
+    }
+
+    internal static Box Bounds(JsonElement value)
+    {
+        var origin = Position(value.GetProperty("origin"));
+        var mins = Position(value.GetProperty("mins"));
+        var maxs = Position(value.GetProperty("maxs"));
+        if (maxs.X <= mins.X || maxs.Y <= mins.Y)
+            throw new System.IO.InvalidDataException("Level bounds must have positive dimensions.");
+        return new Box(origin, mins, maxs);
+    }
+
+    internal static Vector Position(JsonElement value) => new(Number(value.GetProperty("x")), Number(value.GetProperty("y")));
+    private static double Number(JsonElement value)
+    {
+        double number = value.ValueKind == JsonValueKind.String
+            ? double.Parse(value.GetString(), CultureInfo.InvariantCulture) : value.GetDouble();
+        if (!double.IsFinite(number) || System.Math.Abs(number) > 65536)
+            throw new System.IO.InvalidDataException("Invalid level position.");
+        return number;
+    }
+
+    internal void ApplyEntities(BaseEngine engine)
+    {
+        foreach (var create in checkpoints)
+            create(engine);
+        foreach (var create in entities)
+            create(engine);
+    }
+
+    internal void Apply(BaseEngine engine)
+    {
+        foreach (var definition in package.Entries["layouts/layouts.json"].EnumerateArray())
+        {
+            string name = definition.GetProperty("name").GetString();
+            bool background = name == "BackgroundLayout";
+            var layout = background ? (Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var atlas = atlases[name];
+            layout.Clear();
+            layout.Resize(definition.GetProperty("height").GetInt32(), definition.GetProperty("width").GetInt32());
+            var maps = new Dictionary<(string, int), Map>();
+            if (atlas.MapOffsets.Count > 0 && atlas.MapOffsets.First().Value == 1)
+                layout.AddMap(); // Reserve transparent geometry when the package's first map is visible.
+            foreach (var offset in atlas.MapOffsets)
+            {
+                var tilemap = tilemaps[offset.Key];
+                var tiles = tilesets[tilemap.GetProperty("tileset").GetString()].GetProperty("tiles");
+                var tileDefinitions = new Tile[tiles.GetArrayLength()];
+                foreach (var tile in tiles.EnumerateArray())
+                    tileDefinitions[tile.GetProperty("id").GetInt32()] = layout.AddTile(LevelPackage.Matrix(tile.GetProperty("data"), TILE_SIZE, TILE_SIZE).Select(pixel => pixel.GetByte()).ToArray());
+
+                foreach (var source in tilemap.GetProperty("maps").EnumerateArray())
+                {
+                    var map = layout.AddMap((CollisionData)source.GetProperty("collision").GetByte());
+                    var cells = source.GetProperty("cells");
+                    for (int row = 0; row < SIDE_TILES_PER_MAP; row++)
+                        for (int col = 0; col < SIDE_TILES_PER_MAP; col++)
+                        {
+                            var cell = cells[row][col];
+                            int tile = cell.GetProperty("tile").GetInt32();
+                            if (tile >= 0)
+                                map.SetTile(new Vector(col * TILE_SIZE, row * TILE_SIZE), tileDefinitions[tile], cell.GetProperty("palette").GetInt32(), cell.GetProperty("flipped").GetBoolean(), cell.GetProperty("mirrored").GetBoolean(), cell.GetProperty("upLayer").GetBoolean());
+                        }
+                    maps.Add((offset.Key, source.GetProperty("id").GetInt32()), map);
+                }
+            }
+
+            var blockSources = package.Entries["blocks/blocks.json"];
+            var sceneSources = package.Entries["scenes/scenes.json"];
+            var blockCache = new Dictionary<int, Block>();
+            var sceneCache = new Dictionary<int, Scene>();
+            var sceneGrid = definition.GetProperty("scenes");
+            for (int row = 0; row < layout.SceneRowCount; row++)
+                for (int col = 0; col < layout.SceneColCount; col++)
+                {
+                    int sceneId = sceneGrid[row][col].GetInt32();
+                    if (sceneId < 0)
+                        continue;
+                    if (!sceneCache.TryGetValue(sceneId, out var scene))
+                    {
+                        scene = layout.AddScene();
+                        sceneCache.Add(sceneId, scene);
+                        var grid = sceneSources[sceneId].GetProperty("blocks");
+                        for (int blockRow = 0; blockRow < SIDE_BLOCKS_PER_SCENE; blockRow++)
+                            for (int blockCol = 0; blockCol < SIDE_BLOCKS_PER_SCENE; blockCol++)
+                            {
+                                int blockId = grid[blockRow][blockCol].GetInt32();
+                                if (blockId < 0)
+                                    continue;
+                                if (!blockCache.TryGetValue(blockId, out var block))
+                                {
+                                    block = layout.AddBlock();
+                                    blockCache.Add(blockId, block);
+                                    var source = blockSources[blockId];
+                                    var mapGrid = source.GetProperty("maps");
+                                    for (int mapRow = 0; mapRow < SIDE_MAPS_PER_BLOCK; mapRow++)
+                                        for (int mapCol = 0; mapCol < SIDE_MAPS_PER_BLOCK; mapCol++)
+                                        {
+                                            int mapId = mapGrid[mapRow][mapCol].GetInt32();
+                                            if (mapId >= 0)
+                                                block.SetMap(new Vector(mapCol * MAP_SIZE, mapRow * MAP_SIZE), maps[(source.GetProperty("tilemap").GetString(), mapId)]);
+                                        }
+                                }
+                                scene.SetBlock(new Vector(blockCol * BLOCK_SIZE, blockRow * BLOCK_SIZE), block);
+                            }
+                    }
+                    layout.SetScene(new Vector(col * SCENE_SIZE, row * SCENE_SIZE), scene);
+                }
+
+            var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
+            try
+            {
+                var rectangle = texture.LockRectangle();
+                try
+                {
+                    for (int row = 0; row < LevelAtlas.Height; row++)
+                        Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
+                }
+                finally
+                {
+                    texture.UnlockRectangle();
+                }
+            }
+            catch
+            {
+                texture.Dispose();
+                throw;
+            }
+
+            Palette palette = null;
+            if (atlas.PaletteName != null)
+            {
+                var source = palettes[atlas.PaletteName];
+                var colors = source.GetProperty("colors").EnumerateArray().Select(value => Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
+                string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
+                palette = engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
+            }
+            if (background)
+            {
+                engine.BackgroundTilemap = texture;
+                engine.BackgroundPalette = palette;
+            }
+            else
+            {
+                engine.ForegroundTilemap = texture;
+                engine.ForegroundPalette = palette;
+            }
+        }
+    }
+}

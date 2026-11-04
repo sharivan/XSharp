@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection.PortableExecutable;
@@ -37,8 +37,8 @@ public class LevelReader
 
         if (idx >= 0)
         {
+            ext = name[(idx + 1)..].ToLowerInvariant();
             name = name[..idx];
-            ext = name[(idx + 1)..];
         }
 
         using var stream = entry.Open();
@@ -214,7 +214,7 @@ public class LevelReader
 
     public void Load(string path)
     {
-        using var stream = File.Open(path, FileMode.Open);
+        using var stream = File.OpenRead(path);
         Load(stream);
     }
 
@@ -223,6 +223,14 @@ public class LevelReader
         Clear();
 
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, false);
+
+        if (archive.GetEntry("layouts/layouts.json") != null)
+        {
+            var loader = new JsonLevelLoader(LevelPackage.ReadArchive(archive));
+            loader.Apply(Engine);
+            loader.ApplyEntities(Engine);
+            return;
+        }
 
         foreach (var entry in archive.Entries)
             ReadZipEntry(entry, false);

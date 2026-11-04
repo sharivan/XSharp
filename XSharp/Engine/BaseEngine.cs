@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using XSharp.Engine.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -919,7 +920,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         resultSet = [];
 
         ResetDevice();
-        LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
+        string levelPackagePath = Environment.GetEnvironmentVariable("XSHARP_LEVEL_PACKAGE");
+        if (!string.IsNullOrWhiteSpace(levelPackagePath))
+            LoadLevelPackage(levelPackagePath);
+        else
+            LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
 
         FrameCounter = 0;
         renderFrameCounter = 0;
@@ -2191,8 +2196,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         }
         else
         {
-            spawnPos = new Vector(SCREEN_WIDTH * 0.5f, 0);
-            cameraPos = new Vector(SCREEN_WIDTH * 0.5f, 0);
+            spawnPos = CurrentCheckpoint?.CharacterPos ?? customLevel?.Spawn ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
+            cameraPos = CurrentCheckpoint?.CameraPos ?? customLevel?.Camera ?? new Vector(SCREEN_WIDTH * 0.5f, 0);
         }
 
         Camera.LeftTop = cameraPos;
@@ -2201,22 +2206,45 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         HP?.Spawn();
 
         Camera.FocusOn = Player;
-        CurrentCheckpoint = checkpoints.Count > 0 ? checkpoints[mmx.Point] : null;
+        if (romLoaded)
+            CurrentCheckpoint = checkpoints.Count > 0 ? checkpoints[mmx.Point] : null;
+    }
+
+    private JsonLevelLoader customLevel;
+    private string customLevelPath;
+    private ushort customCheckpoint;
+
+    public void LoadLevelPackage(string path, ushort checkpoint = 0)
+    {
+        var prepared = new JsonLevelLoader(LevelPackage.Read(path));
+        prepared.ValidateCheckpoint(checkpoint);
+        customLevel = prepared;
+        customLevelPath = Path.GetFullPath(path);
+        romLoaded = false;
+        LoadLevel(0, checkpoint);
     }
 
     public void ReloadLevel()
     {
-        LoadLevel(ROMPath, currentLevel, INITIAL_CHECKPOINT);
+        if (customLevel != null)
+            LoadLevel(currentLevel, CurrentCheckpoint?.Point ?? customCheckpoint);
+        else
+            LoadLevel(ROMPath, currentLevel, INITIAL_CHECKPOINT);
     }
 
     public void ReloadLevel(ushort level, ushort point)
     {
-        LoadLevel(ROMPath, level, point);
+        if (customLevel != null)
+            LoadLevel(level, point);
+        else
+            LoadLevel(ROMPath, level, point);
     }
 
     public void LoadLevel(string romPath, ushort level, ushort point)
     {
 
+        customLevel = null;
+        customLevelPath = null;
         ROMPath = romPath;
 
         if (LOAD_ROM)
@@ -2246,86 +2274,100 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
+        customLevel?.ValidateCheckpoint(checkpoint);
+        customCheckpoint = checkpoint;
         paused = false;
         lock (this)
         {
             loadingLevel = true;
 
-            UnloadLevel();
-
-            currentLevel = level;
-
-            camera = Entities.Create<Camera>(new
+            try
             {
-                Width = SCREEN_WIDTH,
-                Height = SCREEN_HEIGHT
-            });
+                UnloadLevel();
 
-            Camera.Spawn();
+                currentLevel = level;
 
-            player = Entities.Create<Player>(new
-            {
-                Name = "X",
-                Respawnable = true
-            });
-
-            hp = Entities.Create<PlayerHealthHUD>(new
-            {
-                Name = "HP",
-                Respawnable = true
-            });
-
-            if (romLoaded)
-            {
-                mmx.SetLevel(level, checkpoint);
-
-                mmx.LoadLevel();
-                mmx.LoadEventsToEngine();
-                mmx.LoadToWorld(false);
-
-                mmx.LoadBackground();
-                mmx.LoadToWorld(true);
-
-                CurrentCheckpoint = checkpoints[mmx.Point];
-                CameraConstraintsBox = CurrentCheckpoint.Hitbox;
-
-                if (mmx.Type == 0)
+                camera = Entities.Create<Camera>(new
                 {
-                    switch (mmx.Level)
-                    {
-                        case 8:
-                            PrecacheSound("Chill Penguin", @"OST\X1\12 - Chill Penguin.mp3");
-                            break;
+                    Width = SCREEN_WIDTH,
+                    Height = SCREEN_HEIGHT
+                });
 
-                        case 12:
-                            PrecacheSound("Sigma Stage", @"OST\X1\27 - Sigma Intro 2.mp3");
-                            break;
+                Camera.Spawn();
+
+                player = Entities.Create<Player>(new
+                {
+                    Name = "X",
+                    Respawnable = true
+                });
+
+                hp = Entities.Create<PlayerHealthHUD>(new
+                {
+                    Name = "HP",
+                    Respawnable = true
+                });
+
+                if (romLoaded)
+                {
+                    mmx.SetLevel(level, checkpoint);
+
+                    mmx.LoadLevel();
+                    mmx.LoadEventsToEngine();
+                    mmx.LoadToWorld(false);
+
+                    mmx.LoadBackground();
+                    mmx.LoadToWorld(true);
+
+                    CurrentCheckpoint = checkpoints[mmx.Point];
+                    CameraConstraintsBox = CurrentCheckpoint.Hitbox;
+
+                    if (mmx.Type == 0)
+                    {
+                        switch (mmx.Level)
+                        {
+                            case 8:
+                                PrecacheSound("Chill Penguin", @"OST\X1\12 - Chill Penguin.mp3");
+                                break;
+
+                            case 12:
+                                PrecacheSound("Sigma Stage", @"OST\X1\27 - Sigma Intro 2.mp3");
+                                break;
+                        }
                     }
                 }
+                else
+                {
+                    customLevel?.Apply(this);
+                    CameraConstraintsBox = World.ForegroundLayout.BoundingBox;
+                    partition = new Partition<Entity>(World.ForegroundLayout.BoundingBox, World.ForegroundLayout.SceneRowCount, World.ForegroundLayout.SceneColCount);
+                    customLevel?.ApplyEntities(this);
+                    if (customLevel?.CheckpointCount > 0)
+                        CurrentCheckpoint = checkpoints[checkpoint];
+                }
+
+                World.Tessellate();
+
+                loadingLevel = false;
+                respawning = false;
+
+                if (enableSpawningBlackScreen)
+                {
+                    SpawningBlackScreen = true;
+                    SpawningBlackScreenFrameCounter = 0;
+                }
+                else
+                {
+                    OnSpawningBlackScreenComplete();
+                }
+
+                Camera.FocusOn = null;
+                var cameraPos = romLoaded ? mmx.CameraPos : CurrentCheckpoint?.CameraPos ?? customLevel?.Camera ?? Vector.NULL_VECTOR;
+                Camera.LeftTop = cameraPos;
             }
-            else
+            finally
             {
-                CameraConstraintsBox = World.ForegroundLayout.BoundingBox;
+                loadingLevel = false;
             }
-
-            World.Tessellate();
-
-            loadingLevel = false;
-            respawning = false;
-
-            if (enableSpawningBlackScreen)
-            {
-                SpawningBlackScreen = true;
-                SpawningBlackScreenFrameCounter = 0;
-            }
-            else
-            {
-                OnSpawningBlackScreenComplete();
-            }
-
-            Camera.FocusOn = null;
-            var cameraPos = romLoaded ? mmx.CameraPos : Vector.NULL_VECTOR;
-            Camera.LeftTop = cameraPos;
         }
     }
 
@@ -3063,8 +3105,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
             int tileLoad = serializer.ReadInt();
             int palLoad = serializer.ReadInt();
 
-            if (ROMPath != romPath)
+            if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal))
             {
+                LoadLevelPackage(romPath[13..], point);
+            }
+            else if (ROMPath != romPath || customLevel != null)
+            {
+                customLevel = null;
+                customLevelPath = null;
                 ROMPath = romPath;
                 currentLevel = level;
 
@@ -3398,12 +3446,12 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         if (LOAD_ROM)
         {
-            serializer.WriteString(ROMPath, false);
+            serializer.WriteString(customLevel != null ? "xsharp-level:" + customLevelPath : ROMPath, false);
             serializer.WriteUShort(currentLevel);
-            serializer.WriteUShort(mmx.Point);
-            serializer.WriteInt(mmx.ObjLoad);
-            serializer.WriteInt(mmx.TileLoad);
-            serializer.WriteInt(mmx.PalLoad);
+            serializer.WriteUShort(customLevel != null ? CurrentCheckpoint?.Point ?? customCheckpoint : mmx.Point);
+            serializer.WriteInt(customLevel != null ? 0 : mmx.ObjLoad);
+            serializer.WriteInt(customLevel != null ? 0 : mmx.TileLoad);
+            serializer.WriteInt(customLevel != null ? 0 : mmx.PalLoad);
         }
 
         Entities.Serialize(serializer);
