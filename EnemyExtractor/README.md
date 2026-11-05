@@ -1,0 +1,135 @@
+# EnemyExtractor
+
+This tool scans the supported local X1/X2/X3 USA ROMs and creates an address-backed porting packet for each original type-3 object ID. A packet combines identification, compressed/decompressed graphics, palette variants, sprite assemblies, composed sheets and recovered 65C816 code for AI-assisted C# conversion.
+
+This standalone .NET 9 console project exposes a reusable public API in `XSharp.Tools.Enemies`. It has no package or project dependencies. It needs no Python, GUI, emulator, graphics driver or audio device. The identification catalog is embedded in the assembly. Input ROMs are supplied locally and are not distributed with the program.
+
+```powershell
+dotnet run --project EnemyExtractor/EnemyExtractor.csproj -- `
+    --rom 'C:\path\to\Megaman X (USA).sfc' `
+    --rom 'C:\path\to\Megaman X2 (USA).sfc' `
+    --rom 'C:\path\to\Megaman X3 (USA).sfc' `
+    --output "$env:TEMP\xsharp-enemy-packets"
+```
+
+Repeat `--rom` to batch games. The default scans object IDs `01..6A`, matching the range used by MegaED X's property scanner. These are **object IDs**, including aliases, bosses, stage objects and unused entries. The result is not a count of distinct common enemies. All input ROMs are validated before output is created. A 512-byte copier header is removed before revision identification; unknown revisions and expanded/modified ROMs are rejected rather than assigned guessed pointers.
+
+For a focused packet or deeper code exploration:
+
+```powershell
+dotnet run --project EnemyExtractor/EnemyExtractor.csproj -- `
+    --rom 'C:\path\to\Megaman X (USA).sfc' `
+    --ids 1D,34,35 `
+    --instruction-limit 8192 --call-depth 2 --all-palettes `
+    --output "$env:TEMP\xsharp-selected-enemies"
+```
+
+Use a dedicated output directory. All selected game subdirectories must be absent or empty; existing packets are never overwritten or mixed with a later export. For another run, choose a fresh output directory. The final manifest hashes each packet's artifacts, so the validator detects modified exports. An interrupted export must be repeated in an empty directory. ROMs and generated packets are local inputs/outputs and are not committed by the extraction tool. Only one revision of each game can appear in a batch.
+
+Progress goes to stderr and the final JSON summary to stdout. Exit codes are `0` for completion, `1` for input/extraction failure, `2` for missing required arguments and `130` for cancellation with Ctrl+C. Completion can include per-packet diagnostics and does not imply every resource or code path is resolved.
+
+## Publish and reuse
+
+Create a Windows console executable that runs from any working directory with the .NET 9 runtime installed:
+
+```powershell
+dotnet publish EnemyExtractor/EnemyExtractor.csproj -c Release -r win-x64 `
+    --self-contained false -p:PublishSingleFile=true -o artifacts/EnemyExtractor
+./artifacts/EnemyExtractor/EnemyExtractor.exe --help
+```
+
+Use `--self-contained true` to include the runtime, or another .NET-supported runtime identifier for a different host. The implementation uses portable managed I/O and PNG compression; only Windows execution has been verified locally.
+
+Other C# programs can reference `EnemyExtractor.csproj` and invoke the service directly:
+
+```csharp
+using XSharp.Tools.Enemies;
+
+using var cancellation = new CancellationTokenSource();
+var result = new EnemyExtractorService().Extract(
+    new ExtractionOptions(
+        RomPaths: new[] { @"C:\ROMs\Megaman X (USA).sfc" },
+        OutputDirectory: @"C:\Exports\xsharp-enemies",
+        EventIds: new[] { 0x1D, 0x34 },
+        InstructionLimit: 8192,
+        CallDepth: 2,
+        AllPalettes: true),
+    progress: Console.Error.WriteLine,
+    cancellationToken: cancellation.Token);
+```
+
+`RomImage`, `GraphicsDecoder`, `SpriteExtractor`, `Cpu65816` and `PngWriter` expose the individual stages too. ROM bus addresses and file offsets remain separate. `RomImage` accepts only the supported revisions; synthetic unit-test images cannot bypass this through the public API. Cancellation is checked between games and objects; code recovery and sheet generation have explicit budgets. Use `--source-root <repository>` to include existing C# implementation candidates in the game catalogs.
+
+## Output
+
+`batch.json` summarizes each game. Its `catalog.json` lists object IDs, names/aliases, packet paths, code/graphics coverage, diagnostics and optional source-code candidates found with `--source-root`. Candidate status distinguishes an empty class from an implementation that still needs parity review. A nonempty class is not automatically considered complete.
+
+Each packet can contain:
+
+| File | Meaning |
+| --- | --- |
+| `manifest.json` | ROM hash, object IDs/names, source addresses, resource contexts, provisional destination project, diagnostics and artifact hashes |
+| `tiles.4bpp` | Exact decompressed SNES graphics bytes |
+| `palette-NNNN.bgr555` | Original sixteen-color palette bytes |
+| `tiles-NNNN.png` | Decoded 8x8 tile atlas for a palette |
+| `assembly.json` | Sprite part positions, tile numbers, sizes and flip flags for each recovered image |
+| `sprites-NNNN.png` | Composed sprite sheet with transparent palette index zero |
+| `sprites-NNNN.json` | Sheet rectangles, original origins and missing-tile diagnostics |
+| `logic.asm` | Recovered 65C816 listing, including bytes, file offsets and M/X-width variants |
+| `logic.json` | Entry point, decoded instruction records, direct calls, indexed table candidates and unresolved assumptions |
+| `PORTING.md` | A concrete conversion task for the packet and its target C# content project |
+
+The default exports the first recovered palette binding and records all known stage/load-set bindings. `--all-palettes` emits each recovered variant. Palette selectors are word offsets, not byte IDs. Graphics ID zero is valid; load-set pointer arrays stop at their structural boundary before resource records. A diagnostic grayscale atlas is explicitly marked when no palette binding was found. Nonzero per-part palette selectors are recorded for contextual review; composites use the selected base palette. Missing tiles require contextual graphics loads. Partial final tiles remain intact in `tiles.4bpp`; only complete tiles are composed. Sprite frame-list bounds come from the next distinct assembly-table pointer and remain subject to semantic review. Frame-list order does not establish animation timing; the original logic and animation commands determine it.
+
+## Sources and revision profiles
+
+The graphics, palette, sprite-offset and stage resource formats follow the existing `MegaEDXCore` port and the original [MegaED X](https://github.com/Xeeynamo/MegaEdX), with the expanded tables and identification UI from [rbrummett's fork](https://github.com/rbrummett/megaedx_v1.3). The relevant upstream files are [MMXCore.cpp](https://github.com/rbrummett/megaedx_v1.3/blob/master/MegaEdX-master-v1.2/MegaED%20X/MMXCore.cpp), [RenderED.cpp](https://github.com/rbrummett/megaedx_v1.3/blob/master/MegaEdX-master-v1.2/MegaED%20X/RenderED.cpp) and [MegaED X.cpp](https://github.com/rbrummett/megaedx_v1.3/blob/master/MegaEdX-master-v1.2/MegaED%20X/MegaED%20X.cpp). `catalog.json` records the SHA-256 of the exact local reference file used to import names and IDs; it does not claim that local file is byte-identical to current upstream.
+
+| Game | Normalized ROM SHA-1 | Sprite mapping | Graphics table | Type-3 logic dispatch |
+| --- | --- | --- | --- | --- |
+| X1 | `449A00631208FBCC8D58209E66D0D488674B7FB1` | `86:A5E4` | `86:F6F7` | `80:F8F3` |
+| X2 | `637079014421563283CDED6AEAA0604597B2E33C` | `86:A34D` | `86:F9FF` | `80:FB8E` |
+| X3 | `B226F7EC59283B05C1E276E2F433893F45027CAC` | `86:E28E` | `86:F730` | `80:FA2F` |
+
+The X1/X2 logic table locations also appear in the commented property-pointer table in MegaED X. The X3 dispatch address was verified from the local ROM's `LDA $0A / ASL / TAX / JMP (table,X)` path and its JSL trampolines. Palette/resource pointers are retained separately from code entry points. A sprite assembly is graphical composition data; it does not identify the enemy's assembly-language behavior by itself.
+
+Names can be contextual. For example, X3 ID `29` is labeled Ice de Voux or Iwan de Voux depending on context. The upstream-derived X2 list also contains `1D7` for Flame Bursts, which cannot be a byte-sized event ID; this is preserved as a catalog diagnostic rather than silently changed to `D7`. The airborne Sine Faller mapping is an explicit XSharp override because MegaED X labels its special-event spawner separately.
+
+## Code recovery and AI conversion
+
+The decoder covers all 256 opcodes and tracks accumulator/index widths through REP/SEP and PHP/PLP paths. Branch alternatives and direct calls are followed within explicit instruction/depth budgets. Indexed tables are followed only when a bounded extent can be inferred. Unknown status restoration, indirect jumps, call-return width assumptions and budget limits are recorded in `logic.json`.
+
+All recovered code currently has **`coverage: requires-review`**. The analysis does not establish complete function boundaries, stack behavior, data-bank/direct-page context, callee M/X summaries, relocated RAM code or all computed control flow. Exact ROM bytes remain the authority. Do not translate a guessed instruction boundary as confirmed game logic; resolve it with the original code context or an execution trace.
+
+The next stage uses each `PORTING.md` packet to convert the behavior into a C# state/motion model and an engine adapter. Destination projects are the six [game content modules](../docs/enemy-content.md). Boss labels route to boss projects. Unclassified IDs have a provisional common-enemy destination and must be classified before a factory is enabled. Empty C# placeholders and image extraction do not count as completed enemy implementations. No external AI API is called and no generated placeholder is automatically wired into gameplay.
+
+For each translated enemy, preserve fixed-point arithmetic, branch signs, frame boundaries, RNG consumption, spawn limits, collision effects and damage transitions. Keep simulation code independent of rendering/audio. Add headless motion/lifecycle tests and compare controlled original-game traces before reporting 1:1 behavior. The exporter supplies the material for that work; the semantic conversion and validation remain active implementation work.
+
+## Validation
+
+Unit checks cover opcode decoding/widths, branches, bounded indirect dispatch, unknown modes, malformed compression, overlapping LZ references, all four bitplanes, palette scale, sprite flips/large-tile stride/origins, missing tiles, PNG checksums and contextual catalog entries:
+
+```powershell
+dotnet test EnemyExtractor.Tests/EnemyExtractor.Tests.csproj
+```
+
+Cross-check a real extracted game against the existing independent C# MegaED X decompressor and the source ROM:
+
+```powershell
+dotnet run --project tools/EnemyPort.Validation/EnemyPort.Validation.csproj -- `
+    'C:\path\to\Megaman X (USA).sfc' "$env:TEMP\xsharp-enemy-packets\x1"
+```
+
+Repeat for X2/X3 and their packet subdirectories. This checks graphics bytes against `CompressionCore.GFXRLE`, palette bytes against ROM addresses, decoded instruction byte spans against the ROM and every artifact checksum. Matching byte spans establishes integrity, not the semantic correctness of every decoded control-flow path.
+
+Test a published console with a local X1 ROM:
+
+```powershell
+pwsh -File tools/Test-EnemyExtractor.ps1 `
+    -Extractor artifacts/EnemyExtractor/EnemyExtractor.exe `
+    -X1Rom 'C:\path\to\Megaman X (USA).sfc'
+```
+
+This checks exit codes, revision/ID/duplicate-game rejection before output, copier-header normalization, deterministic packets across repeated/headered exports, all-palette mode and existing-output protection. It retains test artifacts in a new temporary directory for inspection and invokes no engine runtime.
+
+The local C# trilogy run scanned 318 object IDs and emitted 318 tile/sprite-sheet sets. The independent comparison passed for 106 graphics streams per game, 301 palettes and 290,578 decoded byte spans. The 39 automated tests cover individual stages, malformed inputs and actual console error paths without ROM files or engine dependencies. Some packet diagnostics still require contextual resource or code analysis; these counts do not certify enemy implementations or complete logic extraction.

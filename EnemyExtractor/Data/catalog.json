@@ -1,0 +1,1248 @@
+{
+  "source": {
+    "url": "https://github.com/rbrummett/megaedx_v1.3/blob/master/MegaEdX-master-v1.2/MegaED%20X/MegaED%20X.cpp",
+    "sha256": "34CB2E26EAFD88313CEE00DF95734134328F3AD7614F9EEAB626EA80510FB41D",
+    "description": "Names and event IDs imported from the local MegaED X v1.3 reference checkout; source hash records that exact local file. Upstream links are for attribution."
+  },
+  "games": {
+    "x1": [
+      {
+        "event_id": 21,
+        "name": "Spiky",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 41,
+        "name": "Gun Volt",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 15,
+        "name": "Crusher",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 34,
+        "name": "Bee Blader",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 39,
+        "name": "Ball de Voux",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 25,
+        "name": "Bomb Been",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 54,
+        "name": "Jamminger",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 17,
+        "name": "Road Attacker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 32,
+        "name": "Amenhopper",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 91,
+        "name": "Mega Tortoise",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 33,
+        "name": "Anglerge",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 29,
+        "name": "Gulpfer",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 7,
+        "name": "Launch Octopus",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 6,
+        "name": "Planty",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 11,
+        "name": "Axe Max",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 52,
+        "name": "Crag Man",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 30,
+        "name": "Mad Pecker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 1,
+        "name": "Hoganmer",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 47,
+        "name": "Ride Armor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 10,
+        "name": "Sting Chameleon",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 43,
+        "name": "Mine Cart",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 45,
+        "name": "Batton Bone",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 44,
+        "name": "Mole Borer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 4,
+        "name": "Flammingle",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 48,
+        "name": "Dig Labor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 53,
+        "name": "Metal Wing",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 46,
+        "name": "Metall C-15",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 20,
+        "name": "Armored Armadillo",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 73,
+        "name": "Sky Claw",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 71,
+        "name": "Flame Pillar",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 57,
+        "name": "Compressor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 76,
+        "name": "Dripping Lava",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 79,
+        "name": "Rolling Gabyoall",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 12,
+        "name": "Flame Mammoth",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 70,
+        "name": "Missiles",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 89,
+        "name": "Lift Cannon",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 80,
+        "name": "Death Rogumer Cannon",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 55,
+        "name": "Hotarion",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 3,
+        "name": "Thunder Slimer",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 13,
+        "name": "Rush Roader",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 23,
+        "name": "Turn Cannon",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 49,
+        "name": "Spark Mandrill",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 19,
+        "name": "Dodge Blaster",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 68,
+        "name": "Ray Trap",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 66,
+        "name": "Ray Field",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 22,
+        "name": "Hover Platform",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 59,
+        "name": "Ladder Yadder",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 5,
+        "name": "Boomer Kuwanger",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 81,
+        "name": "Raybit",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 58,
+        "name": "Tombot",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 87,
+        "name": "Igloo",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 84,
+        "name": "Snowball",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 83,
+        "name": "Snow Shooter",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 2,
+        "name": "Chill Penguin",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 51,
+        "name": "Zero",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 102,
+        "name": "Vile",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 103,
+        "name": "Vile in Mech Armor",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 100,
+        "name": "Prison Capsule",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 99,
+        "name": "Bosspider",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 93,
+        "name": "Rangda Bangda",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 98,
+        "name": "D-Rex",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 104,
+        "name": "Mad Pecker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 101,
+        "name": "Sigma",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 16,
+        "name": "Sine Faller",
+        "kind": "enemy",
+        "valid_event_id": true,
+        "source": "XSharp airborne object-event mapping, subtype 0; MegaED X names its spawner in the special-event table."
+      }
+    ],
+    "x2": [
+      {
+        "event_id": 10,
+        "name": "Scrambler",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 12,
+        "name": "Cannon Driver",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 9,
+        "name": "Scriver",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 27,
+        "name": "Bar Waying",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 5,
+        "name": "Mecha Arm",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 4,
+        "name": "Slidame",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 14,
+        "name": "Gigantic Mechaniloid CF-0",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 17,
+        "name": "Hanged Reploid",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 73,
+        "name": "Disk Boy 08",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 22,
+        "name": "Garakuta Robot",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 18,
+        "name": "Pararoid S-38",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 11,
+        "name": "Pararoid R-5",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 54,
+        "name": "Agile",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 59,
+        "name": "Morph Moth",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 23,
+        "name": "Croaker Hopper",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 32,
+        "name": "Weather Crystal",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 26,
+        "name": "Sole Solar",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 44,
+        "name": "Probe 8201-U",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 28,
+        "name": "Elevator Lift",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 33,
+        "name": "Sky Farmer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 91,
+        "name": "Aclanda",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 35,
+        "name": "Wire Sponge",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 80,
+        "name": "Batton Bone",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 25,
+        "name": "Fishern",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 41,
+        "name": "Sea Canthller",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 50,
+        "name": "Jelly Seeker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 45,
+        "name": "Barite Laser",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 30,
+        "name": "Bubble Crab",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 34,
+        "name": "Beetron",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 46,
+        "name": "Rising Lava",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 98,
+        "name": "Lift Platform",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 18,
+        "name": "Falling Cliff",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 48,
+        "name": "Gas Pipe",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 31,
+        "name": "Morgun",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 51,
+        "name": "Flame Stag",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 58,
+        "name": "Barrier Attacker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 55,
+        "name": "Blecker",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 85,
+        "name": "Spotlight",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 84,
+        "name": "Collapsing Floor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 57,
+        "name": "Installer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 8,
+        "name": "Chop Register",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 103,
+        "name": "Sigma",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 61,
+        "name": "Targeting Scanner",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 51,
+        "name": "Raider Killer",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 52,
+        "name": "Magna Centipede",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 47,
+        "name": "Rabbit Ride Armor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 68,
+        "name": "Refleczer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 81,
+        "name": "Crystal Block",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 64,
+        "name": "Ice Block",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 83,
+        "name": "Magna Quartz",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 29,
+        "name": "Crystal Snail",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 101,
+        "name": "Roader",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 102,
+        "name": "Rocks",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 69,
+        "name": "Jet Bike",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 70,
+        "name": "Sandstorm Generator",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 82,
+        "name": "Wall",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 53,
+        "name": "Overdrive Ostrich",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 87,
+        "name": "Tubamail-S",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 63,
+        "name": "Tiranos",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 66,
+        "name": "Cylinder Waying",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 73,
+        "name": "Armor Soldier",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 69,
+        "name": "Wheel Gator",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 90,
+        "name": "Violen",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 471,
+        "name": "Flame Bursts",
+        "kind": "unclassified",
+        "valid_event_id": false
+      },
+      {
+        "event_id": 97,
+        "name": "Serges Tank",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 16,
+        "name": "Pararoid V-1",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 89,
+        "name": "Agile Flyer",
+        "kind": "boss",
+        "valid_event_id": true
+      }
+    ],
+    "x3": [
+      {
+        "event_id": 8,
+        "name": "Notor Banger",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 11,
+        "name": "Caterkiller",
+        "kind": "enemy",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 98,
+        "name": "Mac",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 32,
+        "name": "Falling Ceiling",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 6,
+        "name": "Earth Commander",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 24,
+        "name": "Head Gunner",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 27,
+        "name": "Ganseki Mine",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 53,
+        "name": "Ganseki Carrier",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 33,
+        "name": "Broken Window",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 80,
+        "name": "Maoh the Giant",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 5,
+        "name": "Lift Platform",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 47,
+        "name": "Ride Armor",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 44,
+        "name": "Genjibo",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 13,
+        "name": "Helit",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 38,
+        "name": "Ride Armor Platform",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 76,
+        "name": "Hangerter",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 15,
+        "name": "Carry Arm",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 70,
+        "name": "Bit",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 71,
+        "name": "Byte",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 75,
+        "name": "Crates",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 83,
+        "name": "Blast Hornet",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 41,
+        "name": "Ice de Voux",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 36,
+        "name": "Wind Turbine",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 35,
+        "name": "Snow Slider",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 82,
+        "name": "Blizzard Buffalo",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 3,
+        "name": "Blady",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 25,
+        "name": "Elevator",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 14,
+        "name": "Wall Cancer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 89,
+        "name": "Gravity Beetle",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 30,
+        "name": "Victoroid",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 28,
+        "name": "Mine Tortoise",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 66,
+        "name": "Hotareeca",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 87,
+        "name": "Toxic Seahorse",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 61,
+        "name": "Trapper",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 17,
+        "name": "Crablaster",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 22,
+        "name": "Meta Capsule",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 55,
+        "name": "Lift Platform",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 50,
+        "name": "Wall Shock",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 88,
+        "name": "Volt Catfish",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 45,
+        "name": "Hamma Hamma",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 40,
+        "name": "Walk Blaster",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 84,
+        "name": "Crush Crawfish",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 43,
+        "name": "Drill Waying",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 41,
+        "name": "Iwan de Voux",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 63,
+        "name": "Mud Pourer",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 57,
+        "name": "Boulder",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 12,
+        "name": "Drimole-W",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 48,
+        "name": "Hell Crusher",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 85,
+        "name": "Tunnel Rhino",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 31,
+        "name": "Tombort",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 29,
+        "name": "Wild Tank",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 43,
+        "name": "Drill Waying",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 39,
+        "name": "Worm Seeker-R",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 34,
+        "name": "Atareeter",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 86,
+        "name": "Neon Tiger",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 49,
+        "name": "Elevator",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 73,
+        "name": "Vile in Mech Armor",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 54,
+        "name": "Spikes",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 56,
+        "name": "Crushing Wall",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 81,
+        "name": "REX-2000",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 69,
+        "name": "Godkarmachine O Inary",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 90,
+        "name": "Press Disposer",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 91,
+        "name": "Mosquitus",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 9,
+        "name": "Escanail",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 74,
+        "name": "Volt Kurageil",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 101,
+        "name": "Item Drop",
+        "kind": "unclassified",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 72,
+        "name": "Dr. Doppler",
+        "kind": "boss",
+        "valid_event_id": true
+      },
+      {
+        "event_id": 94,
+        "name": "Sigma",
+        "kind": "boss",
+        "valid_event_id": true
+      }
+    ]
+  },
+  "subtype_variants": {
+    "x1": [
+      {
+        "event_id": 47,
+        "subtype_equals": 0,
+        "name": "Armor Soldier"
+      },
+      {
+        "event_id": 45,
+        "subtype_equals": 0,
+        "name": "Batton M-501"
+      }
+    ],
+    "x2": [
+      {
+        "event_id": 47,
+        "subtype_not_equals": 1,
+        "name": "Rideloid-G"
+      }
+    ],
+    "x3": [
+      {
+        "event_id": 57,
+        "subtype_equals": 2,
+        "name": "Falling Blocks"
+      },
+      {
+        "event_id": 24,
+        "subtype_equals": 128,
+        "name": "Head Gunner Customer"
+      },
+      {
+        "event_id": 30,
+        "subtype_equals": 1,
+        "name": "Victoroid Customer"
+      }
+    ]
+  }
+}
