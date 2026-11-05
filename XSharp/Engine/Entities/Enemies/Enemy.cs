@@ -189,6 +189,8 @@ public abstract class Enemy : Sprite
             return false;
         }
 
+        damage = GetWeaponDamage(attacker, damage);
+
         if (AcceptShots && !flashing && PaletteName != null)
         {
             lastPaletteName = PaletteName;
@@ -287,5 +289,32 @@ public abstract class Enemy : Sprite
         }
 
         base.OnDeath();
+    }
+
+    // X1 damage-table selector 3, used by the reviewed ordinary enemies.
+    protected virtual bool UseX1StandardBusterDamage => false;
+
+    protected virtual FixedSingle LegacyHealthScale => UseX1StandardBusterDamage ? 0.5 : 1;
+
+    protected virtual FixedSingle LegacyContactDamage => ContactDamage;
+
+    internal void RestoreLegacyCombatStats()
+    {
+        Health *= LegacyHealthScale;
+        ContactDamage = LegacyContactDamage;
+    }
+
+    protected virtual FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (!UseX1StandardBusterDamage || damage <= 0)
+            return damage;
+
+        return attacker switch
+        {
+            BusterLemon lemon => lemon.DashLemon ? 2 : 1,
+            BusterSemiCharged => 2,
+            BusterCharged => 4,
+            _ => damage
+        };
     }
 }

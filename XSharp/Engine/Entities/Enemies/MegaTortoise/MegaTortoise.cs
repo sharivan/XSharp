@@ -34,7 +34,7 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
         Color.FromBgra(0xFF382020)  // F
     ];
 
-    public const int HEALTH = 32;
+    public const int HEALTH = 16;
     public static readonly FixedSingle CONTACT_DAMAGE = 4;
     public static readonly Box HITBOX = ((0, -1), (-30, -16), (30, 16));
 
@@ -227,4 +227,6 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
 
         State = MegaTortoiseState.IDLE;
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

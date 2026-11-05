@@ -54,7 +54,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
     public const int LAUGHING_ESCAPE_FRAMES = 12;
     public const int LAUGHING_PAUSE_FRAMES = 60;
     public const int HEALTH = 2;
-    public static readonly FixedSingle CONTACT_DAMAGE = 2;
+    public static readonly FixedSingle CONTACT_DAMAGE = 1;
     public static readonly Box HITBOX = ((1, 4), (-11, -9), (11, 9));
     #endregion
 
@@ -272,4 +272,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
         if (State is JammingerState.CHASING or JammingerState.SMOOTH_CHASING)
             SetState(JammingerState.LAUGHING, JammingerSubState.IDLE);
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
+    protected override FixedSingle LegacyContactDamage => CONTACT_DAMAGE;
 }

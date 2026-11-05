@@ -3053,10 +3053,16 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     public void Deserialize(BinaryReader reader)
     {
         using var serializer = new EngineBinarySerializer(reader);
+        bool originalCombatStats = false;
 
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == CombatStateHeader)
+            {
+                originalCombatStats = true;
+                romPath = serializer.ReadString(false);
+            }
             ushort level = serializer.ReadUShort();
             ushort point = serializer.ReadUShort();
             int objLoad = serializer.ReadInt();
@@ -3134,6 +3140,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         }
 
         Entities.Deserialize(serializer);
+        if (!originalCombatStats)
+            foreach (var entity in Entities)
+                if (entity is Enemy enemy)
+                    enemy.RestoreLegacyCombatStats();
 
         RNG.Deserialize(serializer);
 
@@ -3398,6 +3408,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         if (LOAD_ROM)
         {
+            serializer.WriteString(CombatStateHeader, false);
             serializer.WriteString(ROMPath, false);
             serializer.WriteUShort(currentLevel);
             serializer.WriteUShort(mmx.Point);
@@ -5830,4 +5841,6 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     {
         return new Tilemap(name, tileset, rows, cols);
     }
+
+    private const string CombatStateHeader = "xsharp-state:combat-v2";
 }
