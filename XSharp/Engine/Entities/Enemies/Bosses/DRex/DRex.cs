@@ -2,4 +2,5 @@
 
 public class DRex : Boss
 {
+    public override bool UsesSigmaBossMusic => true;
 }

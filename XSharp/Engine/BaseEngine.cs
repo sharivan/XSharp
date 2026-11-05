@@ -5086,6 +5086,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     public void StopBossBattleOST()
     {
         StopOST("Boss Battle");
+        StopOST("Sigma Boss Battle");
     }
 
     public void StopSound(int channelIndex)
@@ -5480,6 +5481,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void PlaySigmaBossIntroOST()
     {
+        // Existing loop shared by Jedi Sigma and the X1 fortress/Vile introductions.
         PlayOST("Sigma Boss Intro", 16.418, 8.226);
     }
 
@@ -5490,6 +5492,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void PlaySigmaBossBatleOST()
     {
+        // Existing file-specific loop: return to 0.023 s at 55.348 s.
         PlayOST("Sigma Boss Battle", 55.348, 0.023);
     }
 
@@ -5519,7 +5522,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         {
             BossBattle = true;
             BossIntroducing = true;
-            PlayBossIntroOST();
+            if (Boss.UsesSigmaBossMusic)
+                PlaySigmaBossIntroOST();
+            else
+                PlayBossIntroOST();
 
             DoDelayedAction(64, Boss.Spawn);
         }

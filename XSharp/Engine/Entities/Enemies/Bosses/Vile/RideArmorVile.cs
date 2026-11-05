@@ -2,6 +2,7 @@
 
 public class RideArmorVile : Boss
 {
+    public override bool UsesSigmaBossMusic => true;
     public RideArmorVile()
     {
     }

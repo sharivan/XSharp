@@ -20,6 +20,8 @@ public enum BosspiderState
 
 public class Bosspider : Boss, IFSMEntity<BosspiderState>
 {
+    public override bool UsesSigmaBossMusic => true;
+
     public const int ROUTE_ROWS = 8;
     public const int WAIT_FRAMES = 48;
     public const int ROUTE_PREVIEW_FRAMES = 60;

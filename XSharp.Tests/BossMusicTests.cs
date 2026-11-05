@@ -1,0 +1,101 @@
+using System.Reflection;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
+using XSharp.Engine.Entities.Enemies.Bosses.DRex;
+using XSharp.Engine.Entities.Enemies.Bosses.RangdaBangda;
+using XSharp.Engine.Entities.Enemies.Bosses.Sigma;
+using XSharp.Engine.Entities.Enemies.Bosses.Vile;
+using XSharp.Engine.Sound;
+using Xunit;
+
+namespace XSharp.Tests;
+
+/// <summary>Exercises actual music dispatch, precaching and stop behavior without opening audio devices.</summary>
+public sealed class BossMusicTests : IDisposable
+{
+    // Music dispatch does not need to construct HUDs, animations or the actor factory lifecycle.
+    private sealed class DirectBossReference : EntityReference<Boss>
+    {
+        internal DirectBossReference(Boss boss) { target = boss; }
+    }
+
+    private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
+    private readonly BaseEngine previousEngine = BaseEngine.Engine;
+    private readonly Mock<ISoundStream> stream = new();
+    private readonly List<(string Path, double Stop, double Loop)> played = [];
+
+    public BossMusicTests()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
+        var waves = new Mock<WaveStreamFactory>();
+        waves.Setup(factory => factory.FromFile(It.IsAny<string>())).Returns(() => new Mock<IWaveStream>().Object);
+        typeof(BaseEngine).GetProperty("WaveStreamUtil")!.SetValue(engine, waves.Object);
+        Set("precachedSounds", new List<PrecachedSound>());
+        Set("precachedSoundsByName", new Dictionary<string, int>());
+        Set("precachedSoundsByFileName", new Dictionary<string, int>());
+        stream.SetupProperty(sound => sound.Source);
+        stream.SetupProperty(sound => sound.Playing);
+        stream.Setup(sound => sound.UpdateSource(It.IsAny<PrecachedSound>(), It.IsAny<double>(), It.IsAny<double>(), It.IsAny<bool>()))
+            .Callback<PrecachedSound, double, double, bool>((sound, stop, loop, _) =>
+            {
+                stream.Object.Source = sound;
+                played.Add((sound.RelativePath, stop, loop));
+            });
+        stream.Setup(sound => sound.Play()).Callback(() => stream.Object.Playing = true);
+        stream.Setup(sound => sound.Stop()).Callback(() => stream.Object.Playing = false);
+        var channel = new Mock<SoundChannel>(1f);
+        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(stream.Object);
+        Set("soundChannels", new List<SoundChannel> { channel.Object, channel.Object, channel.Object, channel.Object });
+        Set("romLoaded", true);
+        // These tracks must be available from Boss itself, even when Jedi Sigma was never precached.
+        Boss.Precache();
+    }
+
+    private void Set(string name, object value) => typeof(BaseEngine)
+        .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+
+    [Theory]
+    [InlineData(typeof(Bosspider), true)]
+    [InlineData(typeof(Vile), true)]
+    [InlineData(typeof(RideArmorVile), true)]
+    [InlineData(typeof(RangdaBangda), true)]
+    [InlineData(typeof(DRex), true)]
+    [InlineData(typeof(ChillPenguin), false)]
+    public void RoomEntryAndHealthFillSelectMatchingTracksAndExistingLoops(Type bossType, bool sigmaMusic)
+    {
+        var boss = (Boss)Activator.CreateInstance(bossType)!;
+        Set("boss", new DirectBossReference(boss));
+        engine.StartBossBattle();
+        Assert.Equal(sigmaMusic
+            ? (@"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226)
+            : (@"OST\X1\19 - Boss Intro.mp3", 13.0, 6.328125), played.Single());
+        Assert.True(engine.BossBattle);
+        Assert.Equal(64, engine.DelayedActionFrames);
+
+        typeof(Boss).GetMethod("OnPlayBossBattleOST", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
+        Assert.Equal(sigmaMusic
+            ? (@"OST\X1\06 - Sigma Boss Battle.mp3", 55.348, 0.023)
+            : (@"OST\X1\20 - Boss Battle.mp3", 57.0, 28.798), played.Last());
+        engine.StopBossBattleOST();
+        Assert.False(stream.Object.Playing);
+    }
+
+    [Fact]
+    public void JediSigmaRetainsItsSharedIntroductionAndSpecializedBattleTrack()
+    {
+        var boss = new JediSigma();
+        Set("boss", new DirectBossReference(boss));
+        engine.PrecacheSound("Jedi Sigma Battle", @"OST\X1\28 - Sigma Battle.mp3");
+        engine.StartSigmaBossBattle();
+        Assert.Equal((@"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226), played.Single());
+        typeof(Boss).GetMethod("OnPlayBossBattleOST", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
+        Assert.Equal((@"OST\X1\28 - Sigma Battle.mp3", 35.020, 17.339), played.Last());
+    }
+
+    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previousEngine);
+}
