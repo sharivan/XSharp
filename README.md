@@ -2,7 +2,7 @@
 
 ![](XSharp.png)
 
-This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. You can test the executable version of this project by downloading the current release accessing https://github.com/sharivan/XSharp/releases. You will need the runtime of .NET 7.0 or newer to run this program.
+This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source projects target .NET 9; use the runtime required by the particular release when running an older published build.
 
 A video showing the version v0.2.1-alpha released on March 23, 2023 can be watched at https://www.youtube.com/watch?v=5SOOVi5R4s8
 
@@ -40,6 +40,17 @@ Shortcut Keys:
   - F2: Toggle foreground down layer.
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
+
+The current enemy audit documents [X1 combat values and save-state migration](XSharp.Tests/X1EnemyCombatParity.md) and [Turn Cannon projectile behavior](XSharp.Tests/TurnCannonParity.md). Each document identifies its original ROM revision, regression coverage and remaining checks. Full 1:1 behavior across all implemented enemies remains in progress.
+
+Run the regression suite from the repository root. It does not initialize graphics or audio devices. Set the optional ROM variable to include the original-ROM source checks:
+
+```powershell
+$env:XSHARP_TEST_ROM_X1 = 'C:\path\to\Megaman X (USA).sfc'
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+```
+
+ROMs are supplied locally and are not part of the repository. The Turn Cannon document also describes the Windows integration probe, which runs the actual engine, factory and save-state path.
 
 Modifications currently in progress:
 

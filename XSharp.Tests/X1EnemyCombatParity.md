@@ -38,4 +38,6 @@ The suite covers combat constants, normal weapon hit entry, all four represented
 
 This milestone verifies the listed combat values. Movement state machines, target quantization, spawn limits, animation timing, projectile behavior, drops and original-runtime frame traces still require auditing. The remaining X1 enemies, X2/X3 enemies and the separate boss implementations have further work pending.
 
+The follow-up [Turn Cannon projectile audit](TurnCannonParity.md) verifies its horizontal/diagonal shot vectors, spawn order and separate muzzle-smoke coordinates. Its state-machine and animation timing remain open checks.
+
 A native Direct3D 11 smoke run used an unmarked state written by the original baseline core. Its Gun Volt, Jamminger, Metall C-15 and Tombot HP values `20,4,1,2` restored as `10,2,2,1`. Saving and restoring the versioned state a second time preserved `10,2,2,1`, and the engine advanced another frame successfully. The ROM used by that run remains local.

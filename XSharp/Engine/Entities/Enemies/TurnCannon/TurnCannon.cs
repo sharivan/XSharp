@@ -259,7 +259,8 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         Base?.Resume();
     }
 
-    private EntityReference<TurnCannonShot> Shoot(Vector origin, Vector velocity)
+    /// <summary>Emits one projectile followed by its muzzle effect at the original's separate smoke origin.</summary>
+    protected virtual EntityReference<TurnCannonShot> Shoot(Vector origin, Vector velocity, Vector smokeOrigin)
     {
         TurnCannonShot shot = Engine.Entities.Create<TurnCannonShot>(new
         {
@@ -268,23 +269,28 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         });
 
         shot.Spawn();
-        Engine.SpawnSmoke(origin);
+        Engine.SpawnSmoke(smokeOrigin);
 
         return shot;
     }
 
     private void ShootDiagonally()
     {
-        var speed = SHOT_SPEED * FixedSingle.SQRT_2_INVERSE;
+        // X1 USA 87:9AFC/9B01 stores signed 8.8 components FE90/0170, independently of horizontal speed.
+        var speed = DIAGONAL_SHOT_SPEED;
+        var shotY = UpsideDown ? DIAGONAL_SHOT_ORIGIN_OFFSET_Y : -DIAGONAL_SHOT_ORIGIN_OFFSET_Y;
+        var smokeY = UpsideDown ? DIAGONAL_SMOKE_ORIGIN_OFFSET_Y : -DIAGONAL_SMOKE_ORIGIN_OFFSET_Y;
+        var velocityY = UpsideDown ? speed : -speed;
 
-        Shoot(Origin + (DIAGONAL_SHOT_ORIGIN_OFFSET_X, UpsideDown ? DIAGONAL_SHOT_ORIGIN_OFFSET_Y : -DIAGONAL_SHOT_ORIGIN_OFFSET_Y), (speed, UpsideDown ? speed : -speed));
-        Shoot(Origin + (-DIAGONAL_SHOT_ORIGIN_OFFSET_X, UpsideDown ? DIAGONAL_SHOT_ORIGIN_OFFSET_Y : -DIAGONAL_SHOT_ORIGIN_OFFSET_Y), (-speed, UpsideDown ? speed : -speed));
+        // The original allocates the left projectile/smoke pair first, then the right pair.
+        Shoot(Origin + (-DIAGONAL_SHOT_ORIGIN_OFFSET_X, shotY), (-speed, velocityY), Origin + (-DIAGONAL_SMOKE_ORIGIN_OFFSET_X, smokeY));
+        Shoot(Origin + (DIAGONAL_SHOT_ORIGIN_OFFSET_X, shotY), (speed, velocityY), Origin + (DIAGONAL_SMOKE_ORIGIN_OFFSET_X, smokeY));
     }
 
     private void ShootHorizontally()
     {
-        Shoot(Origin + (HORIZONTAL_SHOT_ORIGIN_OFFSET_X, 0), (SHOT_SPEED, 0));
-        Shoot(Origin + (-HORIZONTAL_SHOT_ORIGIN_OFFSET_X, 0), (-SHOT_SPEED, 0));
+        Shoot(Origin + (-HORIZONTAL_SHOT_ORIGIN_OFFSET_X, HORIZONTAL_SHOT_ORIGIN_OFFSET_Y), (-SHOT_SPEED, 0), Origin + (-HORIZONTAL_SMOKE_ORIGIN_OFFSET_X, HORIZONTAL_SMOKE_ORIGIN_OFFSET_Y));
+        Shoot(Origin + (HORIZONTAL_SHOT_ORIGIN_OFFSET_X, HORIZONTAL_SHOT_ORIGIN_OFFSET_Y), (SHOT_SPEED, 0), Origin + (HORIZONTAL_SMOKE_ORIGIN_OFFSET_X, HORIZONTAL_SMOKE_ORIGIN_OFFSET_Y));
     }
 
     protected override Box GetHitbox()
@@ -329,4 +335,6 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     }
 
     protected override bool UseX1StandardBusterDamage => true;
+
+    public static readonly FixedSingle DIAGONAL_SHOT_SPEED = 0x170 / 256.0;
 }
