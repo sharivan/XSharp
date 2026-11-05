@@ -2,7 +2,7 @@
 
 ![](XSharp.png)
 
-This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. You can test the executable version of this project by downloading the current release accessing https://github.com/sharivan/XSharp/releases. You will need the runtime of .NET 7.0 or newer to run this program.
+This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
 A video showing the version v0.2.1-alpha released on March 23, 2023 can be watched at https://www.youtube.com/watch?v=5SOOVi5R4s8
 
@@ -40,6 +40,18 @@ Shortcut Keys:
   - F2: Toggle foreground down layer.
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
+
+New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset now live in `XSharp.Enemies.X1`; the other module entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress.
+
+Run the renderer-independent regression suite with:
+
+```powershell
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+```
+
+The module documentation includes application configuration, save-state type aliases, migration boundaries and a Windows integration probe.
+
+The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan the supported X1/X2/X3 ROM revisions and produce per-object palettes, tile atlases, composed sprite sheets and 65C816 code packets for conversion into those content projects. The program embeds its identification catalog and runs without Python, rendering or audio. It preserves source addresses, contextual aliases and unresolved code/resource diagnostics. Exporting a packet prepares the original material; C# behavior conversion and 1:1 validation remain implementation work.
 
 Modifications currently in progress:
 
