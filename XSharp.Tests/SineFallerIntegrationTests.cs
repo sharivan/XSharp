@@ -20,6 +20,7 @@ public class SineFallerIntegrationTests : IDisposable
 
     public SineFallerIntegrationTests()
     {
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
         typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
         typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(2, 2));
@@ -87,6 +88,31 @@ public class SineFallerIntegrationTests : IDisposable
         Assert.IsType<SineFaller>(result);
         Assert.Equal(new Vector(40, 33), result.Origin);
         Assert.True(result.SpawnOnNear);
+    }
+
+    [Fact]
+    public void UnsupportedSubtypeDoesNotFallThroughToAnUnrelatedLegacyEnemy()
+    {
+        var romLoader = new MMXCoreLoader();
+        typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte)0);
+        SetField("mmx", romLoader);
+        Assert.Null(engine.AddObjectEvent(0x10, 1, (40, 33)));
+    }
+
+    [Fact]
+    public void LegacyTypeNamesResolveOnlyThroughTheSelectedContentModule()
+    {
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        string legacy = $"{typeof(SineFaller).FullName}, {typeof(BaseEngine).Assembly.FullName}";
+        Assert.Equal(typeof(SineFaller), serializer.ResolveTypeName(legacy));
+        string generic = $"XSharp.Engine.Entities.EntityReference`1[[{legacy}]], {typeof(BaseEngine).Assembly.FullName}";
+        Assert.Equal(typeof(EntityReference<SineFaller>), serializer.ResolveTypeName(generic));
+        string motion = $"{typeof(SineFallerMotion).FullName}, {typeof(BaseEngine).Assembly.FullName}";
+        Assert.Equal(typeof(SineFallerMotion), serializer.ResolveTypeName(motion));
+        var empty = new Mock<BaseEngine>().Object;
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, empty);
+        Assert.Throws<TypeLoadException>(() => serializer.ResolveTypeName(legacy));
     }
 
     [Fact]

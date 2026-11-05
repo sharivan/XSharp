@@ -45,7 +45,7 @@ internal static class Program
 
         try
         {
-            BaseEngine.Initialize<DX9Engine>(initializers);
+            BaseEngine.Initialize<DX9Engine>(initializers, new XSharp.Engine.Content.IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule() });
             BaseEngine.Run();
         }
 #if !DEBUG

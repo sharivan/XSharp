@@ -27,11 +27,11 @@ public class SineFaller : Enemy
     ];
 
     [Precache]
-    new internal static void Precache()
+    internal static void Precache()
     {
         var palette = Engine.PrecachePalette("sineFallerPalette", PALETTE);
         var sheet = Engine.CreateSpriteSheet("SineFaller", true, true);
-        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Sine Faller.png");
+        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(SineFaller).Assembly, "Sprites.Enemies.X1.Sine Faller.png");
         sheet.CurrentPalette = palette;
         AddSequence(sheet, "Flying", 2);
         AddSequence(sheet, "Escaping", 1);

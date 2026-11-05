@@ -49,9 +49,11 @@ public class PrecacheAction : ISerializable
         var serializer = (EngineBinarySerializer) input;
 
         parent = serializer.ReadString();
+        if (parent != null)
+            parent = serializer.ResolveTypeName(parent).AssemblyQualifiedName;
 
         string typeName = serializer.ReadString(false);
-        Type = Type.GetType(typeName, true);
+        Type = serializer.ResolveTypeName(typeName);
 
         bool hasMethod = serializer.ReadBool();
         Method = hasMethod ? serializer.ReadMethodInfo() : null;
