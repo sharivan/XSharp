@@ -89,3 +89,5 @@ The subsequent [wall-slide and airborne-input correction](physics-wall-slide.md)
 The [world-ceiling correction](physics-ceiling.md) extends that prefix through frame 162 and passes a 20-update pending-contact replay from frame 159. The next mismatch is ladder acquisition at frame 163.
 
 The [ladder timing correction](physics-ladders.md) extends the exact prefix through frame 292 in a complete 4,186-input run, with no dying/non-alive frames and a passing 20-update mount-state replay from frame 163. Stored speed at dash stop diverges on 293, followed by position on 295; full-movie parity remains pending.
+
+The [dash-stop correction](physics-dash-stop.md) extends the continuous prefix through frame 406 and passes a 20-update replay from frame 293. The next mismatch is the last horizontal contact while rising past the edge of a platform, at 407.

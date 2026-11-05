@@ -707,6 +707,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipLadderMountMotion;
 
+    [XSharp.Serialization.NotSerializable]
+    private bool skipDashTransitionMotion;
+
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
     private bool UsesOriginalFloorTiming => Physics.DeferFlatFloorContact && !spawning && !teleporting && !CrossingBossDoor;
@@ -1321,6 +1324,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
+        if (!Engine.Paused && Physics.UseOriginalDashStopTiming && Standing && Landed)
+            Velocity = Velocity.YVector;
 
         if (Engine.Paused)
         {
@@ -1463,7 +1468,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (!WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding))
+                    bool originalPostDash = Physics.UseOriginalDashStopTiming && PostDashing && Landed;
+                    if (originalPostDash)
+                        UpdateOriginalPostDash();
+
+                    if (!WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -1824,7 +1833,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                             dashSparkEffect = null;
                                         }
 
-                                        if (PressingLeft && !BlockedLeft)
+                                        if (Physics.UseOriginalDashStopTiming)
+                                        {
+                                            dashFrameCounter = 0;
+                                            SetState(PlayerState.POST_DASH, 0);
+                                        }
+                                        else if (PressingLeft && !BlockedLeft)
                                         {
                                             Velocity = new Vector(-baseHSpeed, Velocity.Y);
                                             SetState(PlayerState.WALK, 0);
@@ -1877,7 +1891,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
                             else
                             {
-                                Velocity = Velocity.YVector;
+                                if (Physics.UseOriginalDashStopTiming)
+                                    dashFrameCounter = 0;
+                                else
+                                    Velocity = Velocity.YVector;
                                 SetState(PlayerState.POST_DASH, 0);
                             }
                         }
@@ -2363,6 +2380,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.POST_DASH, animation, true))
         {
+            // X2's controller owns the eight updates after the entry frame, independent of the resource animation.
+            if (Physics.UseOriginalDashStopTiming && Landed)
+                return;
             if (Landed)
             {
                 baseHSpeed = Physics.WalkingSpeed;
@@ -2662,6 +2682,25 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             wallSlideFrameCounter <= 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
     }
 
+    private void UpdateOriginalPostDash()
+    {
+        dashFrameCounter++;
+        Direction movement = InputLocked ? Direction.NONE : Keys.HasFlag(Keys.LEFT) ? Direction.LEFT :
+            Keys.HasFlag(Keys.RIGHT) ? Direction.RIGHT : Direction.NONE;
+        if (movement != Direction.NONE)
+        {
+            Direction = movement;
+            baseHSpeed = Physics.WalkingSpeed;
+            SetState(PlayerState.WALK, movement, 0);
+            skipDashTransitionMotion = true;
+        }
+        else if (dashFrameCounter >= 8)
+        {
+            SetStandState(0, false);
+            skipDashTransitionMotion = true;
+        }
+    }
+
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
           !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
@@ -2710,6 +2749,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipDashTransitionMotion)
+        {
+            skipDashTransitionMotion = false;
+            return Vector.NULL_VECTOR;
+        }
+        if (Physics.UseOriginalDashStopTiming && PostDashing && landed)
+            return Vector.NULL_VECTOR;
         if (skipLadderMountMotion)
         {
             skipLadderMountMotion = false;

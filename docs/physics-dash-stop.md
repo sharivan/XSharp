@@ -1,0 +1,9 @@
+# X2 dash-stop transitions
+
+`UseOriginalDashStopTiming` retains stored horizontal speed while a grounded dash stops. Releasing Dash enters post-dash without displacement, even if a horizontal direction remains held. The post-dash controller accepts a direction on its current input frame, changes to walking without displacement, then initializes walking speed on the following update. With no direction it waits eight controller updates, changes to standing while retaining the old stored speed, and clears that speed on the next update.
+
+The source `Gap Jumps.bk2` observations at frames 292–306 and 2768–2778 cover both outcomes. Fresh read-only CPU callbacks show `$08:9D97..9D99` initializing an eight-update timer and `$08:9DB2` consuming it. `$08:9DC4..9DCA` tests current horizontal controls and branches to the walking transition before any motion. The original X2 USA ROM, BizHawk core and source hashes remain those documented in [movie calibration](physics-movies.md). `parity/gap-dash-stop-source.json` and its write CSV retain provenance.
+
+The engine uses the existing serialized dash counter for the post-dash phase. The controller owns this duration independently of the visual animation. The X2 preset enables the policy; other profiles retain their previous path. Two device-free regressions compare the source X/Y/VX/VY sequences, including a release with a direction still held, a reversal into walking, and a fully idle stop.
+
+`parity/gap-jumps-dash-stop.json` preserves a complete diagnostic after the initial dash-stop correction: the continuous prefix matches through frame **406**, with first position difference **407**, and a passing 20-update state replay from stop frame 293. The idle-stop regression additionally validates the later held-direction release case. Subsequent reports supersede this milestone; it does not establish full-movie parity.

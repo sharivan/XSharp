@@ -35,6 +35,14 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
         internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
+        internal void Dash(Direction direction)
+        {
+            Direction = direction;
+            SetState(PlayerState.DASH, direction, 0);
+            SetAirSpeed(Physics.DashSpeed);
+            typeof(Player).GetField("dashFrameCounter", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, 10);
+            typeof(Player).GetField("dashReleased", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, false);
+        }
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
         internal void ClearFloorContact() => WasLanded = false;
         internal void AscendingJump(int age)
@@ -79,9 +87,9 @@ public sealed class LadderGapPhysicsTests : IDisposable
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(3, 3));
         Set("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new Sheet();
-        foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping" })
+        foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
-                name == "PreLadderClimbing" ? 8 : 4, name != "PreLadderClimbing");
+                name is "PreLadderClimbing" or "PostDashing" ? 8 : 4, name is not ("PreLadderClimbing" or "PostDashing"));
         var effects = new Sheet();
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
@@ -288,6 +296,30 @@ public sealed class LadderGapPhysicsTests : IDisposable
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index]; player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Theory]
+    [InlineData("gap-first-dash-stop.json")]
+    [InlineData("gap-idle-dash-stop.json")]
+    public void DashStopRetainsStoredSpeedThroughItsOriginalIdleOrWalkingTransition(string name)
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", name)));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Dash(player.Velocity.X < 0 ? Direction.LEFT : Direction.RIGHT);
+        player.Origin = (FixedSingle.FromSubpixels(trace[0].GetProperty("x").GetInt32()),
+            FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32()));
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row), animate: true);
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");

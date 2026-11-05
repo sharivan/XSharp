@@ -28,6 +28,7 @@ public sealed record PlayerPhysicsProfile
         AirMovementInputLatency = 0,
         LadderMovementInputLatency = 0,
         UseOriginalLadderTiming = true,
+        UseOriginalDashStopTiming = true,
         PauseOnAirTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
@@ -67,6 +68,8 @@ public sealed record PlayerPhysicsProfile
     public int? LadderMovementInputLatency { get; init; }
     /// <summary>Retain fraction/speeds during the ladder mount and pause the transition when releasing it with Jump (X2).</summary>
     public bool UseOriginalLadderTiming { get; init; }
+    /// <summary>Retain the dash-stop speed while motion pauses, and accept a walking transition on its input frame (X2).</summary>
+    public bool UseOriginalDashStopTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
