@@ -1,0 +1,92 @@
+using System;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine;
+
+/// <summary>Player movement parameters in pixels and frames, captured when a player spawns.</summary>
+public sealed record PlayerPhysicsProfile
+{
+    public static PlayerPhysicsProfile Legacy { get; } = new();
+    public static PlayerPhysicsProfile MegaManX { get; } = new()
+    {
+        Name = "x1",
+        PauseAfterWalkingAnimation = false,
+        CollisionBox = ((0, -1), (-7, -17), (7, 17))
+    };
+    public static PlayerPhysicsProfile MegaManX2 { get; } = new()
+    {
+        Name = "x2",
+        WalkingSpeed = FixedSingle.FromSubpixels(0x178),
+        DashSpeed = FixedSingle.FromSubpixels(0x375),
+        JumpSpeed = FixedSingle.FromSubpixels(0x553),
+        Gravity = FixedSingle.FromSubpixels(0x40),
+        MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
+        PrepareGroundJumpImpulse = true,
+        UseOriginalWallJumpTiming = true,
+        WallJumpDuration = 13
+    };
+    public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
+
+    public string Name { get; init; } = "legacy";
+    public FixedSingle Gravity { get; init; } = Consts.GRAVITY;
+    public FixedSingle WaterGravity { get; init; } = Consts.UNDERWATER_GRAVITY;
+    public FixedSingle MaximumFallSpeed { get; init; } = Consts.TERMINAL_DOWNWARD_SPEED;
+    public FixedSingle WaterMaximumFallSpeed { get; init; } = Consts.UNDERWATER_TERMINAL_DOWNWARD_SPEED;
+    public FixedSingle JumpSpeed { get; init; } = Consts.INITIAL_UPWARD_SPEED_FROM_JUMP;
+    public FixedSingle SlopeJumpSpeed1 { get; init; } = Consts.INITIAL_UPWARD_SPEED_FROM_SLOPE_JUMP_1;
+    public FixedSingle SlopeJumpSpeed2 { get; init; } = Consts.INITIAL_UPWARD_SPEED_FROM_SLOPE_JUMP_2;
+    public FixedSingle WalkingSpeed { get; init; } = Consts.WALKING_SPEED;
+    public FixedSingle PreWalkingSpeed { get; init; } = Consts.PRE_WALKING_SPEED;
+    public FixedSingle SlopeWalkingSpeed1 { get; init; } = Consts.SLOPE_DOWNWARD_WALKING_SPEED_1;
+    public FixedSingle SlopeWalkingSpeed2 { get; init; } = Consts.SLOPE_DOWNWARD_WALKING_SPEED_2;
+    public FixedSingle DashSpeed { get; init; } = Consts.DASH_SPEED;
+    public FixedSingle LadderSpeed { get; init; } = Consts.LADDER_CLIMB_SPEED;
+    public FixedSingle LadderMoveOffset { get; init; } = Consts.LADDER_MOVE_OFFSET;
+    public FixedSingle WallSlideSpeed { get; init; } = Consts.WALL_SLIDE_SPEED;
+    public FixedSingle WaterWallSlideSpeed { get; init; } = Consts.UNDERWATER_WALL_SLIDE_SPEED;
+    public FixedSingle TeleportSpeed { get; init; } = Consts.TELEPORT_SPEED;
+    public FixedSingle RecoilSpeedX { get; init; } = Consts.INITIAL_DAMAGE_RECOIL_SPEED_X;
+    public FixedSingle RecoilSpeedY { get; init; } = Consts.INITIAL_DAMAGE_RECOIL_SPEED_Y;
+    public FixedSingle FallAnimationMinimumSpeed { get; init; } = Consts.FALL_ANIMATION_MINIMAL_SPEED;
+    public int DashDuration { get; init; } = Consts.DASH_DURATION;
+    public int WallJumpDuration { get; init; } = Consts.WALL_JUMP_DURATION;
+    public int WalkingSpeedPreservationFrames { get; init; } = Consts.MAX_FRAMES_TO_PRESERVE_WALKING_SPEED;
+    public int MovementInputLatency { get; init; } = Consts.INPUT_MOVEMENT_LATENCY;
+    public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
+    /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
+    public bool PrepareGroundJumpImpulse { get; init; }
+    /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
+    public bool UseOriginalWallJumpTiming { get; init; }
+    public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
+
+    public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
+    {
+        null or "" or "legacy" => Legacy,
+        "x1" => MegaManX,
+        "x2" => MegaManX2,
+        "x3" => MegaManX3,
+        _ => throw new ArgumentException($"Unknown physics profile '{name}'. Expected legacy, x1, x2 or x3.", nameof(name))
+    };
+
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+            throw new ArgumentException("The physics profile requires a name.");
+        foreach (var value in new[]
+        {
+            Gravity, WaterGravity, MaximumFallSpeed, WaterMaximumFallSpeed, JumpSpeed,
+            SlopeJumpSpeed1, SlopeJumpSpeed2, WalkingSpeed, PreWalkingSpeed, SlopeWalkingSpeed1,
+            SlopeWalkingSpeed2, DashSpeed, LadderSpeed, LadderMoveOffset, WallSlideSpeed,
+            WaterWallSlideSpeed, TeleportSpeed, FallAnimationMinimumSpeed
+        })
+            if (value <= 0)
+                throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Movement speeds and gravity must be positive.");
+        if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0)
+            throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Invalid movement duration.");
+        if (MovementInputLatency < 0 || MovementInputLatency >= Consts.KEY_BUFFER_COUNT - 1)
+            throw new ArgumentOutOfRangeException(nameof(MovementInputLatency));
+        if (CollisionBox.Width <= 0 || CollisionBox.Height <= 0)
+            throw new ArgumentException("The player collision box must have positive dimensions.");
+    }
+}

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk"> 
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
 	  <OutputType>Library</OutputType>
       <LangVersion>preview</LangVersion>	
@@ -37,7 +37,6 @@
     <None Remove="Assets\Sprites\Enemies\X1\Metall C-15.png" />
     <None Remove="Assets\Sprites\Enemies\X1\RayBit.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Rush Roader.png" />
-    <None Remove="Assets\Sprites\Enemies\X1\Sine Faller.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Sky Claw.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Snow Shooter.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Snowball.png" />
@@ -175,9 +174,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Sprites\Enemies\X1\Rush Roader.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Assets\Sprites\Enemies\X1\Sine Faller.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Sprites\Enemies\X1\Sky Claw.png">
@@ -505,6 +501,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MegaEDXCore\MegaEDX.csproj" />
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
+    <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Assets\Sprites\Enemies\Bosses\X1\Bosspider.png" />

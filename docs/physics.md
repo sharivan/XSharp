@@ -1,0 +1,83 @@
+# Player physics and original-game traces
+
+## Selection
+
+Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2` or `x3` before initializing the engine. The default is `legacy`. Code can set `engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`; the selection is captured by the next player spawn. Immutable custom profiles can be derived with a record `with` expression and are validated before selection.
+
+The X2 preset pins the verified walking speed `0178`, dash speed `0375`, ground-jump impulse `0553`, gravity `40` and maximum falling speed `05C0`, in original 8-bit subpixel units. Other parameters retain their existing values until separately verified. X1/X3 currently retain the earlier preset conventions; they are not certified full-game physics ports.
+
+The runtime profile is excluded from the legacy positional player snapshot. Restoration resolves it from the engine's current selection. Keep the same profile/configuration when comparing or replaying a saved state. This milestone tests restoring a pending X2 jump with the same selection; storing arbitrary custom configuration inside snapshots remains future work.
+
+## Device-independent physics
+
+`XSharp.Physics` references only `XSharpShared`, which supplies the fixed-point math and profile data. It has no reference to the `XSharp` engine or a graphics/audio backend. Its tests run without native devices, ROM files or an emulator. This boundary can be reused by HunterBaseStudio.
+
+`VerticalPhysics.Step` integrates a vertical velocity before movement, applies the known floor/ceiling constraints and clamps the first downward remainder to a gravity step. It preserves quantization after each assignment and the previous assigned velocity, so extracting the routine from `Sprite` keeps the existing `LastVelocity` contract. `Integrate` returns only the final velocity for callers that do not need its assignment history. Positions and velocities use XSharp's signed 16.16 representation with positive Y downward; ordinary sprite assignments retain eight fractional bits.
+
+`GroundJumpPhysics.GetAction` evaluates the one-based accepted jump age and held button state. The X2 profile prepares its impulse on age 1 without vertical displacement. Age 2 either launches or cancels on button release. Legacy/X1/X3 keep the previous launch-on-age-2 policy. `Player` uses the same decisions and supplies the prepared-frame motion override; `Sprite` uses the extracted vertical integrator. No new serialized actor timer is introduced.
+
+This is the first separated part of simulation. Geometry collision, wall/ladder behavior, entity state machines, and the complete engine scheduler still require further separation from the game/render lifecycle.
+
+## X2 original-runtime evidence
+
+`XSharp.Physics.Tests/Fixtures/X2` contains seven CSV captures from the headerless Mega Man X2 USA ROM, SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`. The recorded core is Snes9x `1.63 185488c`; its binary hash, starting coordinates, scenario limits, snapshot hash and CSV SHA-256 hashes are in `capture.json`.
+
+The probe naturally enters the intro stage with a fixed input sequence, walks away from a nearby enemy and verifies the expected idle state at frame 2300. Every jump case restores that same private core snapshot. Jump holds of 1, 2, 3, 8, 22 and 60 updates exercise preparation, early release and the apex. The script does not modify WRAM for jump captures.
+
+The free-fall case changes only the private emulator's player Y/velocity/state fields to place X above the same floor. It waits five updates for the existing ground-contact transition to settle, then records 65 uninterrupted falling updates through terminal speed. No ROM, emulator configuration, persistent user save state or original movie is modified. Native video/audio callbacks discard their output without creating a window or device.
+
+For this revision, the sampled WRAM offsets are:
+
+| WRAM offset | Value |
+| --- | --- |
+| `09DC` / `09DF` | X/Y position, three bytes with eight fractional bits |
+| `09F2` / `09F4` | Signed X/Y velocity, two bytes with eight fractional bits |
+| `09F6` | Gravity byte |
+| `09DA` / `09DB` | Player movement state/substate |
+
+Original vertical speed is positive upward. Comparison negates that speed and keeps the original position scale. For XSharp values, use `RawValue >> 8` to obtain original subpixel units; multiplying a 16.16 coordinate by 256 can overflow its intermediate representation.
+
+The captured first jump update keeps Y unchanged while setting upward speed to `0553`. A one-update tap then releases directly into a downward gravity step, without an upward displacement. The prior engine behavior still launched on that release update. The X2 timing option corrects this pending-jump cancellation. With a held jump, the next update moves upward by `0513`, after applying gravity. Near the apex, downward speeds `002D`, `0040`, `0080` demonstrate the original remainder normalization. Long falling speed saturates at `05C0`.
+
+CSV files retain the later ground/contact observations. The automated curve comparison uses each jump's contiguous unobstructed prefix, determined by the original relation `position_delta_y == -vertical_speed` and its original movement state. Geometry contact ends that prefix. In total the unit tests compare 129 jump updates and 65 falling updates (194 updates). These checks cover vertical motion, not full movement parity, landing quantization or original animation/state-ID equivalence.
+
+Reproduce using Python 3.10+ and a locally installed libretro core:
+
+```powershell
+python tools/parity/capture_x2_vertical.py `
+    --rom 'C:\path\to\Megaman X2 (USA).sfc' `
+    --core 'C:\path\to\snes9x_libretro.dll' `
+    --output "$env:TEMP\xsharp-x2-vertical-traces"
+```
+
+The probe rejects an unknown ROM revision, an unexpected startup state and a nonempty output directory. A 512-byte copier header is normalized before identification. Native core and Python architecture must match. The capture was reproduced in a second process with identical hashes for all seven CSV files. Python is used only to regenerate original-runtime fixtures; the C# physics assembly and regression tests do not depend on it.
+
+## Validation
+
+```powershell
+dotnet test XSharp.Physics.Tests/XSharp.Physics.Tests.csproj
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+dotnet build XSharpDemo/XSharpDemo.csproj
+```
+
+The device-independent suite covers original traces, profile selection rules, quantized gravity, apex/terminal boundaries, contacts, suppressed gravity, assignment history and assembly independence. Engine tests check the production player/sprite integration, prepared versus launched frames, the separate wall-kick path and existing content regressions.
+
+For the full player loop and a prepared-jump save-state replay on Windows:
+
+```powershell
+dotnet build tests/XSharp.PhysicsSmoke/XSharp.PhysicsSmoke.csproj
+Push-Location tests/XSharp.PhysicsSmoke/bin/Debug/net9.0-windows7.0
+try {
+    New-Item -ItemType Directory -Force Assets/ROMs | Out-Null
+    Copy-Item -LiteralPath 'C:\path\to\Megaman X (USA).sfc' -Destination Assets/ROMs/ShittyDash.mmx
+    .\XSharp.PhysicsSmoke.exe
+} finally {
+    Pop-Location
+}
+```
+
+This native integration probe uses the existing X1 intro geometry/resources with the X2 player profile, scripted input and the real Direct3D 9 engine. It checks all six jump scenarios against normalized original X2 observations. For the cancelled one-update tap, geometry keeps X on the floor; that contact update checks cancellation instead of requiring the original game's landing-coordinate rounding. A snapshot taken during the prepared impulse reproduces the next 30 position/velocity observations exactly after restoration. It also switches to the legacy profile and checks its previous release-on-launch behavior. This does not establish X2 stage-loader parity or eliminate the native lifecycle requirement of the full engine.
+
+User-recorded BizHawk X2 movies now supply additional original-runtime evidence. The X2 profile also prepares wall-kick speed on update 6 and preserves the original exit-substate pause. Three final-ladder clips compare 48 vertical position/speed observations in the production player/collision code without video or audio devices. See [movie calibration](physics-movies.md) for capture commands, provenance, the RUNASADMIN-free portable workflow and precise coverage limits.
+
+Remaining physics work includes horizontal start/stop and reversal timing, dash transitions, full wall-jump/contact equivalence, the intermittent ladder-gap failure, slopes, water, ladders, ice/conveyors and controlled traces for X1/X3. Each needs its own original-runtime evidence and regression coverage.

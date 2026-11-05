@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Effects;
@@ -6,6 +6,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Physics;
 
 using static XSharp.Engine.Consts;
 
@@ -395,7 +396,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private bool dashReleased;
     private bool teleporting;
 
-    private FixedSingle baseHSpeed = WALKING_SPEED;
+    private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
     private int dashFrameCounter;
     private bool spawning;
@@ -606,27 +607,27 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    public bool PressingLeft => !InputLocked && GetKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.LEFT);
+    public bool PressingLeft => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.LEFT);
 
-    public bool WasPressingLeft => !InputLocked && GetLastKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.LEFT);
+    public bool WasPressingLeft => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.LEFT);
 
     public bool PressedLeft => !WasPressingLeft && PressingLeft;
 
-    public bool PressingRight => !InputLocked && GetKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.RIGHT);
+    public bool PressingRight => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.RIGHT);
 
-    public bool WasPressingRight => !InputLocked && GetLastKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.RIGHT);
+    public bool WasPressingRight => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.RIGHT);
 
     public bool PressedRight => !WasPressingRight && PressingRight;
 
-    public bool PressingDown => !InputLocked && GetKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.DOWN);
+    public bool PressingDown => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.DOWN);
 
-    public bool WasPressingDown => !InputLocked && GetLastKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.DOWN);
+    public bool WasPressingDown => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.DOWN);
 
     public bool PressedDown => !WasPressingDown && PressingDown;
 
-    public bool PressingUp => !InputLocked && GetKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.UP);
+    public bool PressingUp => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.UP);
 
-    public bool WasPressingUp => !InputLocked && GetLastKeys(INPUT_MOVEMENT_LATENCY).HasFlag(Keys.UP);
+    public bool WasPressingUp => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.UP);
 
     public bool PressedUp => !WasPressingUp && PressingUp;
 
@@ -684,6 +685,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
+    [XSharp.Serialization.NotSerializable]
+    private PlayerPhysicsProfile physics = PlayerPhysicsProfile.Legacy;
+
+    public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
+
+    internal void CapturePhysics(PlayerPhysicsProfile profile)
+    {
+        profile.Validate();
+        physics = profile;
+        baseHSpeed = profile.WalkingSpeed;
+    }
+
     public Player()
     {
     }
@@ -698,7 +711,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetCollisionBox()
     {
-        return COLLISION_BOX;
+        return Physics.CollisionBox;
     }
 
     protected override Box GetHitbox()
@@ -709,10 +722,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override FixedSingle GetTerminalDownwardSpeed()
     {
         return spawning || teleporting
-            ? TELEPORT_SPEED
+            ? Physics.TeleportSpeed
             : WallSliding
-            ? (Underwater ? UNDERWATER_WALL_SLIDE_SPEED : WALL_SLIDE_SPEED)
-            : base.GetTerminalDownwardSpeed();
+            ? (Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed)
+            : Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed;
     }
 
     protected void SetState(PlayerState state, int startAnimationIndex = -1)
@@ -913,7 +926,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         WallJumping = false;
         jumping = false;
-        baseHSpeed = WALKING_SPEED;
+        baseHSpeed = Physics.WalkingSpeed;
 
         if (CrossingBossDoor || teleporting || Dying)
             return;
@@ -991,6 +1004,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
 
         spawning = true;
@@ -999,7 +1013,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
-        Velocity = TELEPORT_SPEED * Vector.DOWN_VECTOR;
+        Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
         Lives = X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
         Freezed = false;
@@ -1060,7 +1074,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
             else
             {
-                if (!Shooting && baseHSpeed == PRE_WALKING_SPEED)
+                if (!Shooting && baseHSpeed == Physics.PreWalkingSpeed)
                 {
                     bool wasPreWalkingLeft = PreWalkingLeft;
                     SetState(PlayerState.PRE_WALK, Direction.LEFT, !wasPreWalkingLeft ? 0 : -1);
@@ -1130,7 +1144,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
             else
             {
-                if (!Shooting && baseHSpeed == PRE_WALKING_SPEED)
+                if (!Shooting && baseHSpeed == Physics.PreWalkingSpeed)
                 {
                     bool wasPreWalkingRight = PreWalkingRight;
                     SetState(PlayerState.PRE_WALK, Direction.RIGHT, !wasPreWalkingRight ? 0 : -1);
@@ -1177,30 +1191,30 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             FixedSingle ratio = slope.HCathetus / slope.VCathetus;
 
             if (ratio == 4)
-                return SLOPE_DOWNWARD_WALKING_SPEED_1;
+                return Physics.SlopeWalkingSpeed1;
 
             if (ratio == 2)
-                return SLOPE_DOWNWARD_WALKING_SPEED_2;
+                return Physics.SlopeWalkingSpeed2;
         }
 
-        return WALKING_SPEED;
+        return Physics.WalkingSpeed;
     }
 
     private FixedSingle GetInitialJumpSpeed()
     {
         if (Walking)
         {
-            if (baseHSpeed == SLOPE_DOWNWARD_WALKING_SPEED_1)
-                return INITIAL_UPWARD_SPEED_FROM_SLOPE_JUMP_1;
+            if (baseHSpeed == Physics.SlopeWalkingSpeed1)
+                return Physics.SlopeJumpSpeed1;
 
-            if (baseHSpeed == SLOPE_DOWNWARD_WALKING_SPEED_2)
-                return INITIAL_UPWARD_SPEED_FROM_SLOPE_JUMP_2;
+            if (baseHSpeed == Physics.SlopeWalkingSpeed2)
+                return Physics.SlopeJumpSpeed2;
         }
 
-        return INITIAL_UPWARD_SPEED_FROM_JUMP;
+        return Physics.JumpSpeed;
     }
 
-    internal void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
+    internal virtual void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
     {
         Engine.PlaySound(0, name, ignoreUpdatesUntilFinished);
     }
@@ -1332,8 +1346,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                 Direction lastDirection = Direction;
 
-                if (baseHSpeed == PRE_WALKING_SPEED)
-                    baseHSpeed = WALKING_SPEED;
+                if (baseHSpeed == Physics.PreWalkingSpeed)
+                    baseHSpeed = Physics.WalkingSpeed;
 
                 if (TakingDamage)
                 {
@@ -1373,7 +1387,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Standing || PostDashing || WalkingRight || DashingRight)
                                 {
-                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > MAX_FRAMES_TO_PRESERVE_WALKING_SPEED ? PRE_WALKING_SPEED : WALKING_SPEED;
+                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
                                 }
                                 else if (WalkingLeftOnly && Landed)
@@ -1416,7 +1430,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Standing || PostDashing || WalkingLeft || DashingLeft)
                                 {
-                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > MAX_FRAMES_TO_PRESERVE_WALKING_SPEED ? PRE_WALKING_SPEED : WALKING_SPEED;
+                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
                                 }
                                 else if (WalkingRightOnly && Landed)
@@ -1482,7 +1496,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         if (!TopLadderClimbing && !TopLadderDescending)
                                         {
                                             Box collisionBox = CollisionBox;
-                                            worldCollider.Box = collisionBox + LADDER_MOVE_OFFSET * Vector.UP_VECTOR;
+                                            worldCollider.Box = collisionBox + Physics.LadderMoveOffset * Vector.UP_VECTOR;
                                             worldCollider.AdjustOnTheFloor(MAP_SIZE);
                                             Vector delta = worldCollider.Box.Origin - collisionBox.Origin;
                                             worldCollider.Box = collisionBox;
@@ -1493,7 +1507,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                     else if (!TopLadderClimbing && !TopLadderDescending)
                                     {
-                                        Velocity = new Vector(0, -LADDER_CLIMB_SPEED);
+                                        Velocity = new Vector(0, -Physics.LadderSpeed);
                                         CurrentAnimation?.Start();
                                     }
                                 }
@@ -1549,7 +1563,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         }
                                         else if (!TopLadderClimbing && !TopLadderDescending)
                                         {
-                                            Velocity = new Vector(0, LADDER_CLIMB_SPEED);
+                                            Velocity = new Vector(0, Physics.LadderSpeed);
                                             CurrentAnimation?.Start();
                                         }
                                     }
@@ -1583,7 +1597,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         if (worldCollider.Landed || spriteCollider.Landed || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
                             if (PressingDash)
-                                baseHSpeed = DASH_SPEED;
+                                baseHSpeed = Physics.DashSpeed;
 
                             if (!BlockedUp)
                             {
@@ -1652,11 +1666,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 WallJumping = true;
                                 wallJumpFrameCounter = 0;
                                 Direction = wallJumpDir;
-                                baseHSpeed = PressingDash ? DASH_SPEED : WALKING_SPEED;
+                                baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
 
                                 jumping = true;
                                 jumpingFrames = 0;
-                                Velocity = Vector.NULL_VECTOR;
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                    Velocity = Vector.NULL_VECTOR;
                             }
                         }
                     }
@@ -1672,9 +1687,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     dashReleased = false;
                                     if (Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))
                                     {
-                                        baseHSpeed = DASH_SPEED;
+                                        baseHSpeed = Physics.DashSpeed;
                                         dashFrameCounter = 0;
-                                        Velocity = new Vector(Direction == Direction.LEFT ? -DASH_SPEED : DASH_SPEED, Velocity.Y);
+                                        Velocity = new Vector(Direction == Direction.LEFT ? -Physics.DashSpeed : Physics.DashSpeed, Velocity.Y);
                                         SetState(PlayerState.PRE_DASH, 0);
                                         PlaySound("X Dash");
                                     }
@@ -1693,7 +1708,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Landed)
                                 {
-                                    baseHSpeed = WALKING_SPEED;
+                                    baseHSpeed = Physics.WalkingSpeed;
 
                                     if (Dashing)
                                     {
@@ -1735,7 +1750,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         if (dashFrameCounter % 4 == 0 && !Underwater)
                             Engine.StartDashSmokeEffect(this);
 
-                        if (dashFrameCounter > DASH_DURATION)
+                        if (dashFrameCounter > Physics.DashDuration)
                         {
                             DashSparkEffect effect = dashSparkEffect;
                             if (effect != null)
@@ -1744,7 +1759,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 dashSparkEffect = null;
                             }
 
-                            baseHSpeed = WALKING_SPEED;
+                            baseHSpeed = Physics.WalkingSpeed;
                             if (PressingLeft && !BlockedLeft)
                             {
                                 Velocity = new Vector(-baseHSpeed, Velocity.Y);
@@ -1792,14 +1807,29 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     Engine.StartWallKickEffect(this);
                                 }
 
-                                Velocity = Vector.NULL_VECTOR;
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                    Velocity = Vector.NULL_VECTOR;
+                                else if (wallJumpFrameCounter == 6)
+                                {
+                                    // X2 $10/02 prepares the impulse, then returns without displacement.
+                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    Velocity = (WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
+                                }
                             }
                             else if (wallJumpFrameCounter == 7)
                             {
-                                baseHSpeed = PressingDash ? DASH_SPEED : WALKING_SPEED;
-                                Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -INITIAL_UPWARD_SPEED_FROM_JUMP);
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                {
+                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
+                                }
                             }
-                            else if (wallJumpFrameCounter > WALL_JUMP_DURATION)
+                            else if (Physics.UseOriginalWallJumpTiming && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
+                            {
+                                // The original changes $10/04 to $06/02 without moving on this update.
+                                SetState(PlayerState.GOING_UP, 0);
+                            }
+                            else if (wallJumpFrameCounter > Physics.WallJumpDuration + (Physics.UseOriginalWallJumpTiming ? 1 : 0))
                             {
                                 WallJumping = false;
                                 FixedSingle vy;
@@ -1817,18 +1847,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 SetState(PlayerState.GOING_UP, 0);
                             }
                         }
-                        else if (jumpingFrames > 1)
+                        else
                         {
-                            if (jumpingFrames == 2)
+                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse);
+                            if (jumpAction == GroundJumpAction.Prepare)
+                            {
+                                // The original prepares the speed now, but its jump substate returns before moving.
+                                Velocity = (Velocity.X, -GetInitialJumpSpeed());
+                            }
+                            else if (jumpAction == GroundJumpAction.Launch)
                             {
                                 bool hspeedNull = false;
                                 if (PressingDash)
                                 {
-                                    baseHSpeed = DASH_SPEED;
+                                    baseHSpeed = Physics.DashSpeed;
                                 }
                                 else if (PreWalking)
                                 {
-                                    baseHSpeed = WALKING_SPEED;
+                                    baseHSpeed = Physics.WalkingSpeed;
                                     hspeedNull = true;
                                 }
 
@@ -1836,7 +1872,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 SetState(PlayerState.JUMP, 0);
                                 PlaySound("X Jump");
                             }
-                            else if (!PressingJump)
+                            else if (jumpAction == GroundJumpAction.Release)
                             {
                                 jumping = false;
                                 WallJumping = false;
@@ -1847,11 +1883,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (WallSliding)
+                    if (WallSliding && (!Physics.UseOriginalWallJumpTiming || !WallJumping))
                     {
                         wallSlideFrameCounter++;
-                        baseHSpeed = WALKING_SPEED;
-                        Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? UNDERWATER_WALL_SLIDE_SPEED : WALL_SLIDE_SPEED);
+                        baseHSpeed = Physics.WalkingSpeed;
+                        Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
 
                         if (wallSlideFrameCounter >= 11)
                         {
@@ -2020,7 +2056,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (state == PlayerState.WALL_SLIDE)
             direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
 
-        Engine.ShootLemon(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y), baseHSpeed == DASH_SPEED);
+        Engine.ShootLemon(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y), baseHSpeed == Physics.DashSpeed);
     }
 
     public void ShootSemiCharged()
@@ -2106,12 +2142,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {
-        if (Velocity.Y >= FALL_ANIMATION_MINIMAL_SPEED)
+        if (Velocity.Y >= Physics.FallAnimationMinimumSpeed)
         {
             if (!Falling)
             {
                 if (WallSliding)
-                    baseHSpeed = WALKING_SPEED;
+                    baseHSpeed = Physics.WalkingSpeed;
 
                 SetState(PlayerState.FALL, 0);
             }
@@ -2187,9 +2223,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 baseHSpeed = GetWalkingSpeed();
 
                 if (Direction == Direction.LEFT)
-                    TryMoveLeft(false, PAUSE_AFTER_WALKING_SPEED_ENDS);
+                    TryMoveLeft(false, Physics.PauseAfterWalkingAnimation);
                 else
-                    TryMoveRight(false, PAUSE_AFTER_WALKING_SPEED_ENDS);
+                    TryMoveRight(false, Physics.PauseAfterWalkingAnimation);
             }
         }
         else if (ContainsAnimation(PlayerState.JUMP, animation, true))
@@ -2211,7 +2247,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (Landed)
             {
-                baseHSpeed = WALKING_SPEED;
+                baseHSpeed = Physics.WalkingSpeed;
                 if (PressingLeft)
                     TryMoveLeft();
                 else if (PressingRight)
@@ -2229,9 +2265,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             SetState(PlayerState.LADDER, 0);
 
             if (PressingUp)
-                Velocity = new Vector(0, Shooting ? 0 : -LADDER_CLIMB_SPEED);
+                Velocity = new Vector(0, Shooting ? 0 : -Physics.LadderSpeed);
             else if (PressingDown)
-                Velocity = new Vector(0, Shooting ? 0 : LADDER_CLIMB_SPEED);
+                Velocity = new Vector(0, Shooting ? 0 : Physics.LadderSpeed);
             else
                 CurrentAnimation.Stop();
 
@@ -2244,14 +2280,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TOP_LADDER_DESCEND, animation, true))
         {
-            Origin += LADDER_MOVE_OFFSET * Vector.DOWN_VECTOR;
+            Origin += Physics.LadderMoveOffset * Vector.DOWN_VECTOR;
 
             SetState(PlayerState.LADDER, 0);
 
             if (PressingUp)
-                Velocity = new Vector(0, Shooting ? 0 : -LADDER_CLIMB_SPEED);
+                Velocity = new Vector(0, Shooting ? 0 : -Physics.LadderSpeed);
             else if (PressingDown)
-                Velocity = new Vector(0, Shooting ? 0 : LADDER_CLIMB_SPEED);
+                Velocity = new Vector(0, Shooting ? 0 : Physics.LadderSpeed);
             else
                 CurrentAnimation.Stop();
 
@@ -2290,7 +2326,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         else if (ContainsAnimation(PlayerState.PRE_TELEPORTING, animation, false))
         {
             Invincible = true;
-            Velocity = TELEPORT_SPEED * Vector.UP_VECTOR;
+            Velocity = Physics.TeleportSpeed * Vector.UP_VECTOR;
             CheckCollisionWithSolidSprites = false;
             CheckCollisionWithWorld = false;
             SetState(PlayerState.TELEPORTING, 0);
@@ -2477,7 +2513,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public override FixedSingle GetGravity()
     {
-        return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : base.GetGravity();
+        return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
+    }
+
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        if (Physics.UseOriginalWallJumpTiming && WallJumping &&
+            (wallJumpFrameCounter < 7 || wallJumpFrameCounter == Physics.WallJumpDuration + 1))
+            return Vector.NULL_VECTOR;
+        if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
+            return Velocity.XVector;
+        return base.IntegratePhysicsVelocity(landed, blockedUp);
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
@@ -2492,7 +2538,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         if (knockback)
         {
-            Velocity = (Direction == Direction.RIGHT ? INITIAL_DAMAGE_RECOIL_SPEED_X : -INITIAL_DAMAGE_RECOIL_SPEED_X, INITIAL_DAMAGE_RECOIL_SPEED_Y);
+            Velocity = (Direction == Direction.RIGHT ? Physics.RecoilSpeedX : -Physics.RecoilSpeedX, Physics.RecoilSpeedY);
             SetState(PlayerState.TAKING_DAMAGE, 0);
         }
     }
@@ -2568,7 +2614,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         Blinking = false;
         WallJumping = false;
         jumping = false;
-        baseHSpeed = WALKING_SPEED;
+        baseHSpeed = Physics.WalkingSpeed;
         Velocity = Vector.NULL_VECTOR;
     }
 
