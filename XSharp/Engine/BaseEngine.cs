@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -837,6 +837,19 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     {
         get;
         private set;
+    }
+
+    private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
+
+    public PlayerPhysicsProfile PlayerPhysics
+    {
+        get => playerPhysics;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            value.Validate();
+            playerPhysics = value;
+        }
     }
 
     protected BaseEngine()
@@ -1879,7 +1892,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     protected virtual bool OnFrame()
     {
-        Keys keys = HandleInput(out bool nextFrame);
+        Keys keys = ReadFrameInput(out bool nextFrame);
 
         if (!nextFrame)
             return false;
@@ -5846,4 +5859,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         Engine = instance;
         instance.Initialize(initializers);
     }
+
+    /// <summary>Override to supply scripted inputs without a keyboard or joystick.</summary>
+    protected virtual Keys ReadFrameInput(out bool nextFrame) => HandleInput(out nextFrame);
 }

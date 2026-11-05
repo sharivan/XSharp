@@ -501,5 +501,6 @@
   <ItemGroup>
     <ProjectReference Include="..\MegaEDXCore\MegaEDX.csproj" />
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
+    <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
   </ItemGroup>
 </Project>

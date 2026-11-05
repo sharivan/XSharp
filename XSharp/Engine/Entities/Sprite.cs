@@ -1917,26 +1917,9 @@ public abstract class Sprite : Entity, IRenderable
                 landed = Landed;
                 blockedUp = BlockedUp;
             }
-
-            FixedSingle gravity = Gravity;
-
-            if (!(landed && Velocity.Y < 0) && gravity != 0)
-            {
-                Velocity += gravity * Vector.DOWN_VECTOR;
-
-                FixedSingle terminalDownwardSpeed = TerminalDownwardSpeed;
-                if (Velocity.Y > terminalDownwardSpeed)
-                    Velocity = (Velocity.X, terminalDownwardSpeed);
-            }
-
-            if (landed && Velocity.Y > 0 || blockedUp && Velocity.Y < 0)
-                Velocity = Velocity.XVector;
-
-            if (Velocity.Y > gravity && Velocity.Y < 2 * gravity)
-                Velocity = (Velocity.X, gravity);
         }
 
-        Vector vel = Velocity + (!NoClip ? ExternalVelocity : Vector.NULL_VECTOR);
+        Vector vel = !NoClip ? IntegratePhysicsVelocity(landed, blockedUp) + ExternalVelocity : Velocity;
         ExternalVelocity = Vector.NULL_VECTOR;
 
         Vector delta = DoPhysics(null, vel);
@@ -1949,6 +1932,20 @@ public abstract class Sprite : Entity, IRenderable
 
         if (delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
             Velocity = Velocity.YVector;
+    }
+
+    /// <summary>Updates stored velocity and returns this tick's requested motion before geometry resolution.</summary>
+    protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        FixedSingle gravity = Gravity;
+        FixedSingle limit = gravity != 0 && !(landed && Velocity.Y < 0) ? TerminalDownwardSpeed : 0;
+        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp);
+        if (step.Updated)
+        {
+            Velocity = (Velocity.X, step.Velocity);
+            LastVelocity = (Velocity.X, step.PreviousVelocity);
+        }
+        return Velocity;
     }
 
     protected override void OnPostThink()

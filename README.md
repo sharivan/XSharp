@@ -81,3 +81,28 @@ Future additions:
 - Weapons.
 - Demo recorder.
 - Full documentation.
+
+## Player physics profiles
+
+Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2`, or `x3` before starting the engine.
+The default `legacy` profile preserves the previous movement parameters. Code can
+select the next spawn's profile with
+`BaseEngine.Engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`.
+A player captures the profile when spawning. Changing the selection takes effect
+on the next spawn or reload. Custom immutable profiles can be created with a
+record `with` expression and are validated before selection.
+
+The X2 base walking, dashing, jump and gravity parameters match the supplied USA
+ROM bytes. The presets retain the engine's existing remaining parameters, with
+its X1 walking-animation pause and collision-width conventions. Further original
+frame traces are required to certify complete movement parity, especially slopes,
+water, wall jumps and input timing. The profile selection is runtime configuration.
+Save-state restoration uses the currently selected profile without changing the
+existing positional field layout; keep that selection unchanged during replay comparisons.
+
+Run movement regressions with `dotnet test XSharp.Tests/XSharp.Tests.csproj`.
+
+The [physics documentation](docs/physics.md) describes the separate `XSharp.Physics` library,
+X2 ground-jump preparation/cancellation, original-game traces, reproduction commands and
+remaining parity limits. Run its device-independent regression suite with
+`dotnet test XSharp.Physics.Tests/XSharp.Physics.Tests.csproj`.
