@@ -32,6 +32,13 @@ public sealed class LadderGapPhysicsTests : IDisposable
             SetStandState();
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void WalkingTransition()
+        {
+            SetState(PlayerState.PRE_WALK, Direction.RIGHT, 0);
+            Velocity = (Physics.PreWalkingSpeed, 0);
+            OnAnimationEnd(CurrentAnimation);
+            DoPhysics();
+        }
         internal void Tick(Keys input)
         {
             PushKeys(input);
@@ -168,6 +175,45 @@ public sealed class LadderGapPhysicsTests : IDisposable
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         for (int frame = 0; frame < 8; frame++) player.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < 300);
+    }
+
+    private Probe StandingPlayer(PlayerPhysicsProfile profile)
+    {
+        for (int column = 2; column < 10; column++) engine.World.ForegroundLayout.AddMap((column * 16, 320), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(72, 303) });
+        player.Prepare(profile);
+        player.PushKeys(Keys.RIGHT); player.PushKeys(Keys.RIGHT);
+        return player;
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void X2GroundJumpPreparationStopsHorizontalMotionAndStoredSpeed(bool dash)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var origin = player.Origin;
+        player.Velocity = (dash ? player.Physics.DashSpeed : player.Physics.WalkingSpeed, 0);
+        player.Tick(Keys.RIGHT | Keys.JUMP | (dash ? Keys.DASH : Keys.NONE));
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        Assert.Equal(PlayerState.JUMP, player.State);
+        player.Tick(Keys.RIGHT | Keys.JUMP | (dash ? Keys.DASH : Keys.NONE));
+        Assert.True(player.Origin.X > origin.X);
+        Assert.Equal(FixedSingle.FromSubpixels(-1299), player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData("x2", true)] [InlineData("legacy", false)]
+    public void WalkingTransitionPausesMotionAndPreservesSpeedOnlyForX2(string profile, bool preserve)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
+        var origin = player.Origin;
+        player.WalkingTransition();
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(preserve ? player.Physics.PreWalkingSpeed : FixedSingle.ZERO, player.Velocity.X);
+        player.Tick(Keys.RIGHT);
+        Assert.Equal(origin.X + player.Physics.WalkingSpeed, player.Origin.X);
     }
 
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);

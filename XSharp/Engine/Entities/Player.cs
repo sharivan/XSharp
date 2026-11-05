@@ -688,6 +688,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private PlayerPhysicsProfile physics = PlayerPhysicsProfile.Legacy;
 
+    // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
+    [XSharp.Serialization.NotSerializable]
+    private bool skipWalkingTransitionMotion;
+
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
     internal void CapturePhysics(PlayerPhysicsProfile profile)
@@ -1230,6 +1234,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        skipWalkingTransitionMotion = false;
         base.OnThink();
 
         if (Engine.Paused)
@@ -1853,7 +1858,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             if (jumpAction == GroundJumpAction.Prepare)
                             {
                                 // The original prepares the speed now, but its jump substate returns before moving.
-                                Velocity = (Velocity.X, -GetInitialJumpSpeed());
+                                Velocity = (0, -GetInitialJumpSpeed());
+                                SetState(PlayerState.JUMP, 0);
                             }
                             else if (jumpAction == GroundJumpAction.Launch)
                             {
@@ -2220,12 +2226,19 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (Landed && Walking)
             {
+                var previousVelocity = Velocity;
                 baseHSpeed = GetWalkingSpeed();
 
                 if (Direction == Direction.LEFT)
                     TryMoveLeft(false, Physics.PauseAfterWalkingAnimation);
                 else
                     TryMoveRight(false, Physics.PauseAfterWalkingAnimation);
+
+                if (Physics.PreserveWalkingTransitionVelocity && Physics.PauseAfterWalkingAnimation && WalkingOnly)
+                {
+                    Velocity = (previousVelocity.X, Velocity.Y);
+                    skipWalkingTransitionMotion = true;
+                }
             }
         }
         else if (ContainsAnimation(PlayerState.JUMP, animation, true))
@@ -2518,12 +2531,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        bool skipWalking = skipWalkingTransitionMotion && Physics.PreserveWalkingTransitionVelocity;
+        skipWalkingTransitionMotion = false;
         if (Physics.UseOriginalWallJumpTiming && WallJumping &&
             (wallJumpFrameCounter < 7 || wallJumpFrameCounter == Physics.WallJumpDuration + 1))
             return Vector.NULL_VECTOR;
         if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
-            return Velocity.XVector;
-        return base.IntegratePhysicsVelocity(landed, blockedUp);
+            return Vector.NULL_VECTOR;
+        var motion = base.IntegratePhysicsVelocity(landed, blockedUp);
+        return skipWalking ? motion.YVector : motion;
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
