@@ -260,7 +260,7 @@ public static class Bk2MovieFile
         var headers = ReadHeaders(entries);
         if (headers.GetValueOrDefault("Core") == "XSharp")
             throw new InvalidDataException("Choose an original BizHawk movie as the export template.");
-        if (movie.Headers.TryGetValue("SHA1", out string hash) && headers.GetValueOrDefault("SHA1") != hash)
+        if (movie.Headers.TryGetValue("SHA1", out string hash) && !string.Equals(headers.GetValueOrDefault("SHA1"), hash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("The BizHawk template uses a different ROM hash.");
         if (!entries.TryGetValue("Input Log.txt", out var input))
             throw new InvalidDataException("The BizHawk template has no controller log.");

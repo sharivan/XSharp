@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 using XSharp.Engine.Collision;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
@@ -72,7 +73,7 @@ using MMXWorld = XSharp.Engine.World.World;
 
 namespace XSharp.Engine;
 
-public abstract class BaseEngine : IRenderable, IRenderTarget
+public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 {
     public static BaseEngine Engine
     {
@@ -1445,6 +1446,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingLoadState = false;
             }
 
+            HandleDemoShortcuts(state.IsPressed(Key.F9), state.IsPressed(Key.F10));
+
             if (state.IsPressed(Key.Equals))
             {
                 if (!wasPressingNextSlot)
@@ -1479,7 +1482,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingPreviousSlot = false;
             }
 
-            if (state.IsPressed(Key.N))
+            if (state.IsPressed(Key.N) && !Demo.Active)
             {
                 if (!wasPressingToggleNoClip)
                 {
@@ -1493,7 +1496,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingToggleNoClip = false;
             }
 
-            if (state.IsPressed(Key.M))
+            if (state.IsPressed(Key.M) && !Demo.Active)
             {
                 if (!wasPressingToggleCameraConstraints)
                 {
@@ -1879,10 +1882,19 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     protected virtual bool OnFrame()
     {
-        Keys keys = HandleInput(out bool nextFrame);
+        demoFramePending = false;
+        Keys keys = ReadFrameInput(out bool nextFrame);
 
         if (!nextFrame)
             return false;
+
+        // Host frame-advance pauses consume no movie rows. EOF holds the simulation until explicitly stopped.
+        if (!Demo.TryResolveInput(keys, out keys))
+            return false;
+        lastDemoInput = keys;
+        demoFramePending = Demo.Active;
+        recording = Demo.Mode == DemoMode.Recording;
+        playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
         RNG.NextValue();
 
@@ -2766,6 +2778,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
             }
         }
 
+        CompleteDemoFrame();
+
         if (!Editing && (respawning || SpawningBlackScreen))
             FillRectangle(Camera != null ? WorldBoxToScreen(Camera.BoundingBox) : RenderRectangle, Color.Black, FadingControl);
 
@@ -3052,6 +3066,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void Deserialize(BinaryReader reader)
     {
+        if (Demo.Active && !Demo.RestoringState)
+            throw new InvalidOperationException("Stop the active demo before loading a state.");
         using var serializer = new EngineBinarySerializer(reader);
         bool originalCombatStats = false;
 
@@ -3590,6 +3606,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void LoadState(int slot = -1)
     {
+        if (Demo.Active)
+        {
+            ShowInfoMessage("Stop the active demo before loading a state.");
+            return;
+        }
         if (slot == -1)
             slot = CurrentSaveSlot;
 
@@ -5843,4 +5864,118 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     }
 
     private const string CombatStateHeader = "xsharp-state:combat-v2";
+
+    // Append demo members to preserve compiler-generated callback names embedded in legacy save states.
+    private DemoController demo;
+    private bool demoFramePending;
+    private Keys lastDemoInput;
+
+    public DemoController Demo => demo ??= new DemoController(this);
+
+    /// <summary>Default F9/F10 movie path, resolved against the application's working directory.</summary>
+    public string DemoPath { get; set; } = @"demos\latest.bk2";
+
+    /// <summary>Raised after the accepted tick's PostThink/physics phase, including the last movie frame.</summary>
+    public event Action<DemoFrame> DemoFrameCompleted;
+
+    /// <summary>Override to supply scripted inputs without a keyboard or joystick.</summary>
+    protected virtual Keys ReadFrameInput(out bool nextFrame) => HandleInput(out nextFrame);
+
+    Guid IDemoStateHost.BuildId => typeof(BaseEngine).Module.ModuleVersionId;
+
+    IReadOnlyDictionary<string, string> IDemoStateHost.DemoMetadata
+    {
+        get
+        {
+            var metadata = new Dictionary<string, string>
+            {
+                ["GameName"] = Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
+                ["XSharpEngine"] = GetType().FullName,
+                ["PAL"] = "0"
+            };
+            if (LOAD_ROM && !string.IsNullOrEmpty(ROMPath))
+            {
+                using var stream = File.OpenRead(ROMPath);
+                metadata["SHA1"] = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(stream));
+            }
+            return metadata;
+        }
+    }
+
+    byte[] IDemoStateHost.CaptureDemoState()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        Serialize(writer);
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    void IDemoStateHost.RestoreDemoState(ReadOnlyMemory<byte> state)
+    {
+        using var reader = new BinaryReader(new MemoryStream(state.ToArray(), false));
+        Deserialize(reader);
+        if (reader.BaseStream.Position != reader.BaseStream.Length)
+            throw new InvalidDataException("The demo snapshot contains trailing state data.");
+    }
+
+    private void HandleDemoShortcuts(bool recordPressed, bool playbackPressed)
+    {
+        try
+        {
+            if (recordPressed && !wasPressingRecord)
+            {
+                if (Demo.Mode == DemoMode.Recording)
+                {
+                    var movie = Demo.StopRecording();
+                    recording = false;
+                    ShowInfoMessage($"Demo saved: {movie.FrameCount} frames. {DemoPath}");
+                }
+                else
+                {
+                    Demo.StartRecording(DemoPath);
+                    recording = true;
+                    ShowInfoMessage($"Recording demo. Press F9 to save. {DemoPath}");
+                }
+            }
+            if (playbackPressed && !wasPressingPlayback)
+            {
+                if (Demo.Mode is DemoMode.Playback or DemoMode.Completed)
+                {
+                    Demo.StopPlayback();
+                    playbacking = false;
+                    ShowInfoMessage("Demo playback stopped.");
+                }
+                else
+                {
+                    Demo.StartPlayback(DemoPath);
+                    playbacking = true;
+                    ShowInfoMessage("Playing demo. Press F10 to stop; EOF holds the final frame.");
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
+        {
+            ShowInfoMessage($"Demo error: {error.Message}");
+        }
+        finally
+        {
+            wasPressingRecord = recordPressed;
+            wasPressingPlayback = playbackPressed;
+        }
+    }
+
+    private void CompleteDemoFrame()
+    {
+        if (!demoFramePending)
+            return;
+        demoFramePending = false;
+        if (DemoFrameCompleted == null)
+            return;
+        var origin = Player?.Origin;
+        var velocity = Player?.Velocity;
+        DemoFrameCompleted(new DemoFrame(FrameCounter, Demo.Position - 1, lastDemoInput,
+            origin?.X.RawValue, origin?.Y.RawValue, velocity?.X.RawValue, velocity?.Y.RawValue,
+            Player?.CurrentStateID, RNG.Value));
+    }
 }
