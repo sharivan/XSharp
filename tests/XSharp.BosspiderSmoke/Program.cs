@@ -40,13 +40,18 @@ internal static class Program
             engine.Player.Origin = door.Origin - (24, 0);
             engine.Player.StopMoving();
             engine.Input = Keys.RIGHT;
-            bool appeared = false, filling = false, vulnerable = false, retreating = false;
+            bool appeared = false, filling = false, vulnerable = false, retreating = false, introChecked = false;
             int frameCount;
             for (frameCount = 0; frameCount < 1600; frameCount++)
             {
                 engine.Player.Invincible = true;
                 if (engine.BossBattle) engine.Input = Keys.NONE;
                 BaseEngine.RunSingleFrame();
+                if (engine.BossBattle && !introChecked)
+                {
+                    RequireMusic(engine, @"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226);
+                    introChecked = true;
+                }
                 appeared |= boss.Alive && boss.Visible && boss.CurrentAnimation != null &&
                     boss.Hitbox.Right >= engine.Camera.Left && boss.Hitbox.Left <= engine.Camera.Right &&
                     boss.Hitbox.Bottom >= engine.Camera.Top && boss.Hitbox.Top <= engine.Camera.Bottom;
@@ -60,8 +65,8 @@ internal static class Program
             Require(frameCount < 1600, $"Room failed: alive={boss.Alive}, state={boss.State}, health={boss.Health.ToString()}, door={door.State}, battle={engine.BossBattle}.");
             Require(boss.Health == boss.MaxHealth && boss.HealthHUD.Visible, "Boss health did not fill.");
             Require(!engine.Player.InputLocked, "Battle did not release player input.");
-            var music = engine.GetSoundChannelByName("OST").Stream.Source;
-            Require(music?.RelativePath == @"OST\X1\20 - Boss Battle.mp3", "Battle did not switch from intro to the normal X1 boss track.");
+            Require(introChecked, "Boss introduction music was not observed.");
+            RequireMusic(engine, @"OST\X1\06 - Sigma Boss Battle.mp3", 55.348, 0.023);
 
             using var snapshot = new MemoryStream();
             engine.Serialize(new BinaryWriter(snapshot));
@@ -91,5 +96,14 @@ internal static class Program
     private static void Require(bool valid, string message)
     {
         if (!valid) throw new InvalidOperationException(message);
+    }
+
+    private static void RequireMusic(BaseEngine engine, string path, double stop, double loop)
+    {
+        var stream = engine.GetSoundChannelByName("OST").Stream;
+        var source = stream.Source;
+        Require(source?.RelativePath == path, $"Expected track {path}; got {source?.RelativePath}.");
+        Require(stream.StopPoint == engine.WaveStreamUtil.TimeToBytePosition(source!.Stream, stop), "Unexpected music stop point.");
+        Require(stream.LoopPoint == engine.WaveStreamUtil.TimeToBytePosition(source.Stream, loop), "Unexpected music loop point.");
     }
 }

@@ -52,6 +52,8 @@ sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
 
 This resolves the image from the selected content assembly rather than assuming it is embedded in `XSharp.dll`.
 
+X1 bosses that use the fortress/Vile introduction and battle tracks override the computed `Boss.UsesSigmaBossMusic` property. The common room-entry and health-fill paths then select both Sigma tracks with their existing loop points. Bosspider, Vile/Ride Armor Vile, Rangda Bangda and D-Rex opt in. The shared tracks are precached by `Boss`, independently of Jedi Sigma's resources; specialized battle-music overrides remain available.
+
 ## Save states
 
 Content moves can change assembly-qualified type names. Modules can register explicit aliases for types previously stored in the core assembly. The X1 enemy module registers aliases for Sine Faller, its motion model and state enum. The X1 boss module registers Bosspider, Petitpider and both state enums. The engine serializer resolves these aliases inside ordinary and generic types and normalizes precache-action type keys and parent links. Load the required module before loading its state.

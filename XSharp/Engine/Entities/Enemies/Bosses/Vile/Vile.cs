@@ -2,6 +2,8 @@
 
 public class Vile : Boss
 {
+    public override bool UsesSigmaBossMusic => true;
+
     public Vile()
     {
     }
