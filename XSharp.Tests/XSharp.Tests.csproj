@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X3/XSharp.Enemies.X3.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X2/XSharp.Bosses.X2.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X3/XSharp.Bosses.X3.csproj" />
+  </ItemGroup>
+</Project>

@@ -3259,6 +3259,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         {
             string typeName = serializer.ReadString(false);
             var action = new PrecacheAction(serializer);
+            typeName = action.Type.AssemblyQualifiedName;
             precacheActions.Add(typeName, action);
             if (this.precacheActions.TryAdd(typeName, action))
             {
@@ -3669,6 +3670,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public Sprite AddObjectEvent(ushort id, ushort subid, Vector origin)
     {
+        if (ENABLE_ENEMIES && Content.TryCreate((Content.OriginalGame)mmx.Type, id, this, subid, origin, out var contentEntity))
+            return contentEntity;
         return !ENABLE_ENEMIES && id != 0x2
             ? null
             : id switch
@@ -3686,6 +3689,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 0x0C when mmx.Type == 0 => AddFlameMammoth(origin),
                 0x0D when mmx.Type == 0 => AddRushRoader(subid, origin),
                 0x0F when mmx.Type == 0 => AddCrusher(subid, origin),
+                0x10 when mmx.Type == 0 => null, // Sine Faller belongs to the optional X1 enemies module.
                 0x11 when mmx.Type == 0 => AddRoadAttacker(subid, origin),
                 0x13 when mmx.Type == 0 => AddDodgeBlaster(subid, origin),
                 0x14 when mmx.Type == 0 => AddArmoredArmadillo(subid, origin),
@@ -5829,5 +5833,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     public Tilemap AddTilemap(string name, Tileset tileset, int rows, int cols)
     {
         return new Tilemap(name, tileset, rows, cols);
+    }
+
+    public Content.EnemyContentRegistry Content { get; } = new();
+
+    /// <summary>Loads selected modules before level initialization and original-object event dispatch.</summary>
+    public static void Initialize<EngineType>(dynamic initializers, IEnumerable<Content.IGameContentModule> modules) where EngineType : BaseEngine
+    {
+        if (Engine != null) throw new InvalidOperationException("The engine is already initialized.");
+        var instance = (BaseEngine)Activator.CreateInstance(typeof(EngineType), true);
+        foreach (var module in modules) instance.Content.RegisterModule(module);
+        Engine = instance;
+        instance.Initialize(initializers);
     }
 }

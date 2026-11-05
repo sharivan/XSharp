@@ -574,7 +574,7 @@ public class BinarySerializer : Serializer, IDisposable
     public Type ReadType()
     {
         string name = ReadString(false);
-        return Type.GetType(name, true);
+        return ResolveTypeName(name);
     }
 
     public void WriteType(Type type)
@@ -1678,4 +1678,6 @@ public class BinarySerializer : Serializer, IDisposable
             GC.SuppressFinalize(this);
         }
     }
+    /// <summary>Allows a host to resolve explicitly registered content moves without rewriting save-state bytes.</summary>
+    public virtual Type ResolveTypeName(string name) => Type.GetType(name, true);
 }

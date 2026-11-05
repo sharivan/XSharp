@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.X1\XSharp.Enemies.X1.csproj" />
   </ItemGroup>
 
 </Project>
