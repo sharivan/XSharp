@@ -1,0 +1,3 @@
+# Preserve native capture bytes so the archived CSV hashes remain valid on every checkout.
+# Native CRLF belongs to the checksum; keep normal whitespace checks while recognizing that line ending.
+*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

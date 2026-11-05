@@ -1,0 +1,9 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "original_prefix_through_frame": 104,
+  "restore": "Private BizHawk snapshot taken after stopping movie playback at frame 104; restored between controls.",
+  "early": "Hold Right+B on frames 105 through 107.",
+  "on_contact": "Right on 105; hold Right+B on 106 and 107.",
+  "csv_sha256": "D9A4C5AA3B0DFA03A53A4FE8F1E5C64B0A46FA466BBF785C78A529B1B0DE53FA"
+}

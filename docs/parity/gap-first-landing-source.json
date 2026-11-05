@@ -1,0 +1,53 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "header": {
+    "MovieVersion": "BizHawk v2.0.0",
+    "Author": "Sharivan",
+    "StartsFromSavestate": "True",
+    "Core": "BSNESv115+",
+    "Platform": "SNES",
+    "emuVersion": "Version 2.11",
+    "OriginalEmuVersion": "Version 2.11",
+    "GameName": "Mega Man X2 (USA)",
+    "SHA1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "BoardName": "HITACHI-LOROM",
+    "SNES_Firmware_CX4": "A002F4EFBA42775A31185D443F3ED1790B0E949A"
+  },
+  "sync_settings": {
+    "o": {
+      "$type": "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore+SnesSyncSettings, BizHawk.Emulation.Cores",
+      "LeftPort": 1,
+      "RightPort": 0,
+      "LimitAnalogChangeSensitivity": true,
+      "Entropy": 1,
+      "RegionOverride": 0,
+      "Hotfixes": true,
+      "FastPPU": true,
+      "FastDSP": true,
+      "FastCoprocessors": true,
+      "UseSGB2": true,
+      "SatellaviewCartridge": 0,
+      "UseRealTime": true,
+      "InitialTime": "2010-01-01T00:00:00"
+    }
+  },
+  "input_frames": 4186,
+  "first_captured_frame": 0,
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "executable_sha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "trace_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "coordinates": "X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
+  "indexing": "Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.",
+  "floor_trace": {
+    "first_frame": 103,
+    "last_frame": 107,
+    "writes_sha256": "1E43A9F91D4615F07E78AEED0A92F2E1D1D3E342F4C5DC5F1FB60495905CDDB6",
+    "note": "Writes are logged before completion; PC is the core's write-time program counter. Inputs and memory are unchanged.",
+    "rom_instruction_bytes": {
+      "08D261": "95 08",
+      "08D199": "95 2B",
+      "08BE91": "85 1C"
+    }
+  }
+}

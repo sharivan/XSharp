@@ -694,6 +694,36 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
+    private bool UsesOriginalFloorTiming => Physics.DeferFlatFloorContact && !spawning && !teleporting && !CrossingBossDoor;
+
+    private bool UsesDeferredFlatFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld &&
+        WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder &&
+        !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
+
+    public override bool Landed => base.Landed && (!UsesDeferredFlatFloorContact || WasLanded);
+
+    protected override void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
+    {
+        base.OnVerticalCollision(collider, requestedOrigin, direction);
+        // Do not access WorldCollider here: its getter resets the in-flight collider to the entity's old origin.
+        if (direction != Direction.DOWN || !UsesOriginalFloorTiming || collider != worldCollider ||
+            !collider.LandedOnBlock || collider.LandedOnTopLadder)
+            return;
+
+        // X2 $08:D261 writes the integer Y word only, retaining the fraction produced by this update's motion.
+        FixedSingle fraction = FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart);
+        FixedSingle resolvedFraction = FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
+        collider.Translate((0, fraction - resolvedFraction));
+        // X2 records contact now, but its controller consumes it next tick. Reuse Sprite's serialized latch.
+        WasLanded = true;
+    }
+
+    private void ConsumeFloorContact()
+    {
+        if (!Engine.Paused && UsesDeferredFlatFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
+            OnLanded();
+    }
+
     internal void CapturePhysics(PlayerPhysicsProfile profile)
     {
         profile.Validate();
@@ -788,6 +818,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             Velocity = Vector.NULL_VECTOR;
 
         SetState(PlayerState.STAND, direction, startAnimationIndex);
+        if (Physics.DeferFlatFloorContact)
+            WasLanded = base.Landed;
     }
 
     public void SetStandState(int startAnimationIndex = 0, bool stop = true)
@@ -1236,11 +1268,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         skipWalkingTransitionMotion = false;
         base.OnThink();
+        ConsumeFloorContact();
 
         if (Engine.Paused)
         {
             if (PressedStart)
+            {
                 Engine.ContinueGame();
+                ConsumeFloorContact();
+            }
         }
         else if (ScriptedWalking)
         {
@@ -1599,7 +1635,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         SpriteCollider worldCollider = WorldCollider;
                         SpriteCollider spriteCollider = SpriteCollider;
 
-                        if (worldCollider.Landed || spriteCollider.Landed || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
+                        bool groundContact = UsesDeferredFlatFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
+                        if (groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
                             if (PressingDash)
                                 baseHSpeed = Physics.DashSpeed;

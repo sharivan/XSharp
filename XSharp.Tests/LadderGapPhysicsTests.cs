@@ -32,6 +32,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
             SetStandState();
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
+        internal void ClearFloorContact() => WasLanded = false;
         internal void WalkingTransition()
         {
             SetState(PlayerState.PRE_WALK, Direction.RIGHT, 0);
@@ -137,6 +139,92 @@ public sealed class LadderGapPhysicsTests : IDisposable
             Assert.True(player.Origin.Y == expectedY, $"Movie frame {frame}: expected Y {expectedY.ToString()}, got {player.Origin.Y.ToString()}.");
             Assert.True(player.Velocity.Y == expectedSpeed, $"Movie frame {frame}: expected VY {expectedSpeed.ToString()}, got {player.Velocity.Y.ToString()}.");
         }
+    }
+
+    [Fact]
+    public void FirstLandingMatchesOriginalDelayedContactAndPreservedFraction()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-landing.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            // This focused case ends before the recorded dash input starts another effect.
+            if (row.GetProperty("frame").GetInt32() > 106) break;
+            player.Tick(Input(row));
+            Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()), player.Origin.X);
+            Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()), player.Origin.Y);
+            Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()), player.Velocity.X);
+            Assert.Equal(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()), player.Velocity.Y);
+            Assert.Equal(row.GetProperty("floor_contact").GetBoolean(), player.Landed);
+        }
+    }
+
+    [Theory]
+    [InlineData("legacy")] [InlineData("x1")] [InlineData("x3")]
+    public void OtherProfilesRetainAdjacentFloorLandingTiming(string name)
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-landing.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var player = FallingPlayer(fixture.RootElement.GetProperty("trace")[0], PlayerPhysicsProfile.FromName(name));
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.Tick(Keys.RIGHT);
+        Assert.True(player.Landed);
+        Assert.Equal(player.Physics.WalkingSpeed, player.Velocity.X);
+        Assert.Equal(FixedSingle.FromSubpixels(110559), player.Origin.Y);
+    }
+
+    private Probe AdjacentFallingPlayer(PlayerPhysicsProfile profile, int fraction)
+    {
+        engine.Camera.SetOrigin((256, 512), false);
+        for (int x = 0; x < 256; x += 16) engine.World.ForegroundLayout.AddMap((x, 448), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, FixedSingle.FromSubpixels(431 * 256 + fraction)) });
+        player.Prepare(profile); player.Fall(); player.ClearFloorContact();
+        player.Velocity = (0, 4);
+        return player;
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(31)] [InlineData(127)] [InlineData(128)] [InlineData(223)] [InlineData(255)]
+    public void FloorPushoutRetainsTheNewMovementFractionIncludingCarry(int fraction)
+    {
+        var player = AdjacentFallingPlayer(PlayerPhysicsProfile.MegaManX2, fraction);
+        Assert.False(player.Landed);
+        player.Tick(Keys.NONE);
+        Assert.Equal(FixedSingle.FromSubpixels(431 * 256 + (fraction + 64) % 256), player.Origin.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(1088), player.Velocity.Y);
+        Assert.True(player.Landed);
+        player.Tick(Keys.NONE);
+        Assert.Equal(FixedSingle.ZERO, player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData("x2", false)] [InlineData("legacy", true)]
+    public void FloorAdjacencyDoesNotAcceptAnEarlyGroundJumpInX2(string profile, bool launches)
+    {
+        var player = AdjacentFallingPlayer(PlayerPhysicsProfile.FromName(profile), 223);
+        player.Tick(Keys.JUMP);
+        player.Tick(Keys.JUMP);
+        Assert.Equal(launches, player.Velocity.Y < 0);
+    }
+
+    [Fact]
+    public void NewJumpPressAfterContactStartsX2PreparationThenLaunches()
+    {
+        var player = AdjacentFallingPlayer(PlayerPhysicsProfile.MegaManX2, 223);
+        player.Tick(Keys.NONE);
+        var landedOrigin = player.Origin;
+        player.Tick(Keys.JUMP);
+        Assert.Equal(landedOrigin, player.Origin);
+        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        player.Tick(Keys.JUMP);
+        Assert.Equal(FixedSingle.FromSubpixels(-1299), player.Velocity.Y);
+        Assert.Equal(landedOrigin.Y + player.Velocity.Y, player.Origin.Y);
     }
 
     [Fact]

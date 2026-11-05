@@ -25,6 +25,7 @@ public sealed record PlayerPhysicsProfile
         PrepareGroundJumpImpulse = true,
         UseOriginalWallJumpTiming = true,
         PreserveWalkingTransitionVelocity = true,
+        DeferFlatFloorContact = true,
         WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
@@ -61,6 +62,8 @@ public sealed record PlayerPhysicsProfile
     public bool UseOriginalWallJumpTiming { get; init; }
     /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
     public bool PreserveWalkingTransitionVelocity { get; init; }
+    /// <summary>Acquire flat world-floor contact during collision, consume it on the next player update, and preserve Y's fraction (X2).</summary>
+    public bool DeferFlatFloorContact { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
