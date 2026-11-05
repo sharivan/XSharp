@@ -48,9 +48,9 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((0, 0), (-14, -11), (14, 11));
 
-    public const int TURNING_FRAMES = 52;
-    public const int FRAMES_TO_SHOT = 30;
-    public const int SHOOTING_FRAMES = 66;
+    public const int TURNING_FRAMES = TurnCannonCycle.TurningToDiagonalFrames;
+    public const int FRAMES_TO_SHOT = TurnCannonCycle.ShotDelay;
+    public const int SHOOTING_FRAMES = TurnCannonCycle.ShootingFrames;
     public static readonly FixedSingle SHOT_SPEED = 2;
     public static readonly FixedSingle SHOT_DAMAGE = 2;
     public static readonly Box SHOT_HITBOX = ((0, 0), (-5, -5), (5, 5));
@@ -76,79 +76,22 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Turn Cannon.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("TurningToShotHorizontallyFixed");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 1, true); // total of 52 frames to start to shoot
+        // USA animation 8D uses 8-tick rotating images and 32/1+4/32-tick shooting images.
+        // Mobile sequence names remain available to old states; upside-down rendering is handled by Sprite.
+        (int X, int Y, int Duration)[] diagonalTurn = [(64, 0, 8), (96, 0, 8), (0, 0, 8), (32, 0, 8), (64, 0, 8), (96, 0, 8), (0, 0, 1)];
+        (int X, int Y, int Duration)[] horizontalTurn = [(32, 0, 8), (64, 0, 8), (96, 0, 8), (0, 0, 8), (32, 0, 8)];
+        (int X, int Y, int Duration)[] diagonalShot = [(0, 0, 32), (0, 44, 5), (0, 0, 32)];
+        (int X, int Y, int Duration)[] horizontalShot = [(64, 0, 32), (32, 44, 5), (64, 0, 32)];
+        AddCannonSequence(spriteSheet, "TurningToShotHorizontallyFixed", horizontalTurn);
+        AddCannonSequence(spriteSheet, "TurningToShotDiagonallyMobile", diagonalTurn);
+        AddCannonSequence(spriteSheet, "ShootingHorizontallyFixed", horizontalShot);
+        AddCannonSequence(spriteSheet, "ShootingDiagonallyMobile", diagonalShot);
+        AddCannonSequence(spriteSheet, "TurningToShotDiagonallyFixed", diagonalTurn);
+        AddCannonSequence(spriteSheet, "TurningToShotHorizontallyMobile", horizontalTurn);
+        AddCannonSequence(spriteSheet, "ShootingDiagonallyFixed", diagonalShot);
+        AddCannonSequence(spriteSheet, "ShootingHorizontallyMobile", horizontalShot);
 
-        sequence = spriteSheet.AddFrameSquence("TurningToShotDiagonallyMobile");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 1, true); // total of 52 frames to start to shoot
-
-        sequence = spriteSheet.AddFrameSquence("ShootingHorizontallyFixed");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 30);
-        sequence.AddFrame(2, 0, 32, 44, 32, 22, 6); // shots are spawned here
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 30); // total of 66 frames
-
-        sequence = spriteSheet.AddFrameSquence("ShootingDiagonallyMobile");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 30);
-        sequence.AddFrame(2, 0, 0, 66, 32, 22, 6); // shots are spawned here
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 30); // total of 66 frames
-
-        sequence = spriteSheet.AddFrameSquence("TurningToShotDiagonallyFixed");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 0, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 1, true); // total of 52 frames to start to shoot
-
-        sequence = spriteSheet.AddFrameSquence("TurningToShotHorizontallyMobile");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 32, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 64, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 96, 22, 32, 22, 8);
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 1, true); // total of 52 frames to start to shoot
-
-        sequence = spriteSheet.AddFrameSquence("ShootingDiagonallyFixed");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 30);
-        sequence.AddFrame(2, 0, 0, 44, 32, 22, 6); // shots are spawned here
-        sequence.AddFrame(2, 0, 0, 0, 32, 22, 30); // total of 66 frames
-
-        sequence = spriteSheet.AddFrameSquence("ShootingHorizontallyMobile");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 30);
-        sequence.AddFrame(2, 0, 32, 66, 32, 22, 6); // shots are spawned here
-        sequence.AddFrame(2, 0, 0, 22, 32, 22, 30); // total of 66 frames
-
-        sequence = spriteSheet.AddFrameSquence("Shot");
+        var sequence = spriteSheet.AddFrameSquence("Shot");
         sequence.OriginOffset = -SHOT_HITBOX.Origin - SHOT_HITBOX.Mins;
         sequence.Hitbox = SHOT_HITBOX;
         sequence.AddFrame(-1, -1, 92, 62, 8, 8, 1, true);
@@ -213,50 +156,42 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
 
     private void OnTurningToShotDiagonally(EntityState state, long frameCounter)
     {
-        if (frameCounter >= TURNING_FRAMES)
-            State = TurnCannonState.SHOOTING_DIAGONALLY;
+        UpdateCycle();
     }
 
     private void OnStartShootingDiagonally(EntityState state, EntityState lastState)
     {
-        Base?.Pause();
+        // Parent motion follows the original animation flags in UpdateCycle, including the first-tick delay.
     }
 
     private void OnShootingDiagonally(EntityState state, long frameCounter)
     {
-        if (frameCounter == FRAMES_TO_SHOT)
-            ShootDiagonally();
-        else if (frameCounter >= SHOOTING_FRAMES)
-            State = TurnCannonState.TURNING_TO_SHOT_HORIZONTALLY;
+        UpdateCycle();
     }
 
     private void OnEndShootingDiagonally(EntityState state)
     {
-        Base?.Resume();
+        // UpdateCycle releases the parent on the exact original rotation boundary.
     }
 
     private void OnTurningToShotHorizontally(EntityState state, long frameCounter)
     {
-        if (frameCounter >= TURNING_FRAMES)
-            State = TurnCannonState.SHOOTING_HORIZONTALLY;
+        UpdateCycle();
     }
 
     private void OnStartShootingHorizontally(EntityState state, EntityState lastState)
     {
-        Base?.Pause();
+        // Kept as a named callback for compatibility with existing serialized state delegates.
     }
 
     private void OnShootingHorizontally(EntityState state, long frameCounter)
     {
-        if (frameCounter == FRAMES_TO_SHOT)
-            ShootHorizontally();
-        else if (frameCounter >= SHOOTING_FRAMES)
-            State = TurnCannonState.TURNING_TO_SHOT_DIAGONALLY;
+        UpdateCycle();
     }
 
     private void OnEndShootingHorizontally(EntityState state)
     {
-        Base?.Resume();
+        // Kept as a named callback for compatibility with existing serialized state delegates.
     }
 
     /// <summary>Emits one projectile followed by its muzzle effect at the original's separate smoke origin.</summary>
@@ -320,10 +255,8 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         BigAmmoDropOdd = 175; // 1.75%
         LifeUpDropOdd = 25; // 0.25%
 
-        if (Base != null)
-            SetState(TurnCannonState.TURNING_TO_SHOT_HORIZONTALLY, TurnCannonType.MOBILE);
-        else
-            SetState(TurnCannonState.TURNING_TO_SHOT_DIAGONALLY, TurnCannonType.FIXED);
+        // A moving base does not reverse the original firing order: diagonal always comes first.
+        SetState(TurnCannonState.TURNING_TO_SHOT_DIAGONALLY, Base != null ? TurnCannonType.MOBILE : TurnCannonType.FIXED);
     }
 
     protected override void OnDeath()
@@ -337,4 +270,34 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     protected override bool UseX1StandardBusterDamage => true;
 
     public static readonly FixedSingle DIAGONAL_SHOT_SPEED = 0x170 / 256.0;
+
+    private void UpdateCycle()
+    {
+        var frame = TurnCannonCycle.Sample(FrameCounter);
+        if (State != frame.State)
+            State = frame.State;
+        if (CurrentAnimation != null)
+            CurrentAnimation.CurrentFrame = frame.PhaseFrame;
+        if (Base != null)
+        {
+            if (frame.PauseBase && !Base.Paused)
+                Base.Pause();
+            else if (!frame.PauseBase && Base.Paused)
+                Base.Resume();
+        }
+        if (frame.ShootDiagonal)
+            ShootDiagonally();
+        if (frame.ShootHorizontal)
+            ShootHorizontally();
+    }
+
+    private static void AddCannonSequence(SpriteSheet sheet, string name, (int X, int Y, int Duration)[] frames)
+    {
+        var sequence = sheet.AddFrameSquence(name);
+        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
+        sequence.Hitbox = HITBOX;
+        foreach (var frame in frames)
+            sequence.AddFrame(2, 0, frame.X, frame.Y, 32, 22, frame.Duration);
+    }
+
 }

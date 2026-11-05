@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../XSharpDX9/XSharpDX9.csproj" />
+    <Content Include="../../XSharp.Tests/Fixtures/TurnCannon/*.csv" Link="Fixtures/TurnCannon/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

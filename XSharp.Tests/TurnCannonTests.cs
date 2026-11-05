@@ -23,6 +23,10 @@ public class TurnCannonTests
 
     private static void Tick(TurnCannon cannon, bool diagonal, long frame)
     {
+        // Exercise the production callback at an absolute entity age, independent of per-state counter resets.
+        long phaseStart = diagonal ? TurnCannonCycle.TurningToDiagonalFrames
+            : TurnCannonCycle.TurningToDiagonalFrames + TurnCannonCycle.ShootingFrames + TurnCannonCycle.TurningToHorizontalFrames;
+        typeof(Entity).GetProperty(nameof(Entity.FrameCounter))!.SetValue(cannon, phaseStart + frame);
         string method = diagonal ? "OnShootingDiagonally" : "OnShootingHorizontally";
         typeof(TurnCannon).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(cannon, [null, frame]);
     }

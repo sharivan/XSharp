@@ -41,7 +41,7 @@ Shortcut Keys:
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
 
-The current enemy audit documents [X1 combat values and save-state migration](XSharp.Tests/X1EnemyCombatParity.md) and [Turn Cannon projectile behavior](XSharp.Tests/TurnCannonParity.md). Each document identifies its original ROM revision, regression coverage and remaining checks. Full 1:1 behavior across all implemented enemies remains in progress.
+The current enemy audit documents [X1 combat values and save-state migration](XSharp.Tests/X1EnemyCombatParity.md) and [Turn Cannon projectiles, animation cycle and moving-base pause timing](XSharp.Tests/TurnCannonParity.md). The cannon tests compare all four variants with 500-frame original-ROM captures and exercise the complete engine with save-state restoration. Each document identifies its ROM revision, reproduction commands and remaining checks. Full 1:1 behavior across all implemented enemies remains in progress.
 
 Run the regression suite from the repository root. It does not initialize graphics or audio devices. Set the optional ROM variable to include the original-ROM source checks:
 

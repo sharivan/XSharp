@@ -12,4 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <ProjectReference Include="../XSharp/XSharp.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
