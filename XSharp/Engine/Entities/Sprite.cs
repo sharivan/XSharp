@@ -1939,9 +1939,12 @@ public abstract class Sprite : Entity, IRenderable
             blockedRight = BlockedRight;
         }
 
-        if (delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
+        if (ClearHorizontalVelocityOnBlockedMotion && delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
             Velocity = Velocity.YVector;
     }
+
+    /// <summary>Whether subpixel motion blocked by a wall also clears the stored horizontal speed.</summary>
+    protected virtual bool ClearHorizontalVelocityOnBlockedMotion => true;
 
     /// <summary>Updates stored velocity and returns this tick's requested motion before geometry resolution.</summary>
     protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)

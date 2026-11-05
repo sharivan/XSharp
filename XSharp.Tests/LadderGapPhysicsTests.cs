@@ -34,6 +34,12 @@ public sealed class LadderGapPhysicsTests : IDisposable
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
         internal void ClearFloorContact() => WasLanded = false;
+        internal void AscendingJump(int age)
+        {
+            SetState(PlayerState.GOING_UP, Direction.RIGHT, 0);
+            typeof(Player).GetField("jumping", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, true);
+            typeof(Player).GetField("jumpingFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, age);
+        }
         internal void WalkingTransition()
         {
             SetState(PlayerState.PRE_WALK, Direction.RIGHT, 0);
@@ -162,6 +168,62 @@ public sealed class LadderGapPhysicsTests : IDisposable
             Assert.Equal(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()), player.Velocity.Y);
             Assert.Equal(row.GetProperty("floor_contact").GetBoolean(), player.Landed);
         }
+    }
+
+    [Fact]
+    public void FirstWallSlideAndFollowingKickMatchAllFourOriginalMotionValues()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-wall-slide.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.AscendingJump(7);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            if (index == 1) Assert.True(player.WallSliding);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void X2WallSlideHangsForEightUpdatesThenDescendsAndPausesOnRelease(bool left)
+    {
+        for (int y = 128; y < 448; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 119 : 217, 300) });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Fall();
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(toward); player.PushKeys(toward);
+        player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
+        player.Tick(toward);
+        Assert.True(player.WallSliding);
+        Vector contact = player.Origin;
+        for (int age = 1; age <= 8; age++)
+        {
+            player.Tick(toward);
+            Assert.Equal(contact, player.Origin);
+            Assert.Equal(left ? -player.Physics.PreWalkingSpeed : player.Physics.PreWalkingSpeed, player.Velocity.X);
+            Assert.Equal(FixedSingle.ZERO, player.Velocity.Y);
+        }
+        player.Tick(toward);
+        Assert.Equal(contact.Y + player.Physics.WallSlideSpeed, player.Origin.Y);
+        Vector beforeRelease = player.Origin, slideSpeed = player.Velocity;
+        player.Tick(Keys.NONE);
+        Assert.False(player.WallSliding);
+        Assert.Equal(beforeRelease, player.Origin);
+        Assert.Equal(slideSpeed, player.Velocity);
+        player.Tick(Keys.NONE);
+        Assert.Equal(beforeRelease.Y + slideSpeed.Y + player.Physics.Gravity, player.Origin.Y);
     }
 
     [Theory]

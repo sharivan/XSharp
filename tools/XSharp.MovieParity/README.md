@@ -58,3 +58,7 @@ public const int INITIAL_LEVEL = 2;
 ```
 
 The existing local `XSharp/Assets/ROMs/BestGame.mmx` matches the documented X2 USA SHA-1. This comparison host selects the same ROM/stage through `LoadInitialLevel`, so it does not need a global constant change.
+
+## Wall-slide and airborne-input correction
+
+The [wall-slide analysis](../../docs/physics-wall-slide.md) records the next milestone. `docs/parity/gap-jumps-wall-slide.json` is a 500-input diagnostic with an exact X/Y/VX/VY prefix through **158** and a passing 20-update replay from frame **123**. The next mismatch is ceiling resolution on frame **159**. The wall-slide entry frame retains its old speeds, the next eight updates hang with a one-pixel horizontal stored speed, and X2 airborne horizontal input takes effect without the ground delay or turn pause. Complete movie parity remains pending.

@@ -607,15 +607,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    public bool PressingLeft => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.LEFT);
+    private int HorizontalInputLatency => Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
+        ? Physics.AirMovementInputLatency.Value : Physics.MovementInputLatency;
 
-    public bool WasPressingLeft => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.LEFT);
+    public bool PressingLeft => !InputLocked && GetKeys(HorizontalInputLatency).HasFlag(Keys.LEFT);
+
+    public bool WasPressingLeft => !InputLocked && GetLastKeys(HorizontalInputLatency).HasFlag(Keys.LEFT);
 
     public bool PressedLeft => !WasPressingLeft && PressingLeft;
 
-    public bool PressingRight => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.RIGHT);
+    public bool PressingRight => !InputLocked && GetKeys(HorizontalInputLatency).HasFlag(Keys.RIGHT);
 
-    public bool WasPressingRight => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.RIGHT);
+    public bool WasPressingRight => !InputLocked && GetLastKeys(HorizontalInputLatency).HasFlag(Keys.RIGHT);
 
     public bool PressedRight => !WasPressingRight && PressingRight;
 
@@ -691,6 +694,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
     [XSharp.Serialization.NotSerializable]
     private bool skipWalkingTransitionMotion;
+
+    [XSharp.Serialization.NotSerializable]
+    private bool skipWallSlideExitMotion;
 
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
@@ -1127,7 +1133,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (!Jumping && !GoingUp)
             {
-                if (BlockedLeft && GetWallJumpDir() == Direction.LEFT)
+                if (!Physics.UseOriginalWallSlideTiming && BlockedLeft && GetWallJumpDir() == Direction.LEFT)
                 {
                     if (!WallSliding)
                     {
@@ -1197,7 +1203,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (!Jumping && !GoingUp)
             {
-                if (BlockedRight && GetWallJumpDir() == Direction.RIGHT)
+                if (!Physics.UseOriginalWallSlideTiming && BlockedRight && GetWallJumpDir() == Direction.RIGHT)
                 {
                     if (!WallSliding)
                     {
@@ -1411,7 +1417,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (!WallJumping)
+                    if (!WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding))
                     {
                         if (!OnLadder)
                         {
@@ -1422,7 +1428,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.RIGHT && !WalkingRight && !DashingRight)
                                 {
-                                    mirrored = true;
+                                    mirrored = Physics.PauseOnAirTurn || Landed;
                                     RefreshAnimation();
                                 }
 
@@ -1438,7 +1444,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                                 else if (!Landed)
                                 {
-                                    if (BlockedLeft && !Jumping && !GoingUp && GetWallJumpDir() == Direction.LEFT)
+                                    if (!Physics.UseOriginalWallSlideTiming && BlockedLeft && !Jumping && !GoingUp && GetWallJumpDir() == Direction.LEFT)
                                     {
                                         if (!WallSliding)
                                         {
@@ -1465,7 +1471,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.LEFT && !WalkingLeft && !DashingLeft)
                                 {
-                                    mirrored = true;
+                                    mirrored = Physics.PauseOnAirTurn || Landed;
                                     RefreshAnimation();
                                 }
 
@@ -1481,7 +1487,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                                 else if (!Landed)
                                 {
-                                    if (BlockedRight && !Jumping && !GoingUp && GetWallJumpDir() == Direction.RIGHT)
+                                    if (!Physics.UseOriginalWallSlideTiming && BlockedRight && !Jumping && !GoingUp && GetWallJumpDir() == Direction.RIGHT)
                                     {
                                         if (!WallSliding)
                                         {
@@ -1928,11 +1934,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (WallSliding && (!Physics.UseOriginalWallJumpTiming || !WallJumping))
                     {
-                        wallSlideFrameCounter++;
-                        baseHSpeed = Physics.WalkingSpeed;
-                        Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
+                        if (Physics.UseOriginalWallSlideTiming)
+                            UpdateOriginalWallSlide();
+                        else
+                        {
+                            wallSlideFrameCounter++;
+                            baseHSpeed = Physics.WalkingSpeed;
+                            Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
+                        }
 
-                        if (wallSlideFrameCounter >= 11)
+                        if (WallSliding && wallSlideFrameCounter >= 11)
                         {
                             int diff = wallSlideFrameCounter - 11;
                             if (!Underwater && diff % 4 == 0)
@@ -2566,8 +2577,56 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
     }
 
+    private void UpdateOriginalWallSlide()
+    {
+        bool towardLeft = stateDirection == Direction.LEFT;
+        bool touching = towardLeft ? PressingLeft && BlockedLeft : PressingRight && BlockedRight;
+        if (!touching || GetWallJumpDir() != stateDirection)
+        {
+            // X2 changes to falling and returns; air control resumes on the following update.
+            baseHSpeed = Physics.WalkingSpeed;
+            SetState(PlayerState.FALL, 0);
+            skipWallSlideExitMotion = true;
+            return;
+        }
+
+        wallSlideFrameCounter++;
+        baseHSpeed = Physics.WalkingSpeed;
+        // $08:9BBE initializes $77 to eight. $9C64..9C68 consume it and clear VY.
+        Velocity = (towardLeft ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed,
+            wallSlideFrameCounter <= 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
+    }
+
+    protected override bool ClearHorizontalVelocityOnBlockedMotion =>
+        !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
+          !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
+
+    protected override void DoPhysics()
+    {
+        base.DoPhysics();
+        if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
+            CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
+            return;
+
+        Direction wall = PressingLeft && BlockedLeft ? Direction.LEFT :
+            PressingRight && BlockedRight ? Direction.RIGHT : Direction.NONE;
+        if (wall == Direction.NONE || GetWallJumpDir() != wall)
+            return;
+
+        // The original enters $12/00 after moving; $12/02 prepares the slide next update.
+        jumping = false;
+        wallSlideFrameCounter = 0;
+        SetState(PlayerState.WALL_SLIDE, wall, 0);
+        PlaySound("X Land");
+    }
+
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipWallSlideExitMotion)
+        {
+            skipWallSlideExitMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         bool skipWalking = skipWalkingTransitionMotion && Physics.PreserveWalkingTransitionVelocity;
         skipWalkingTransitionMotion = false;
         if (Physics.UseOriginalWallJumpTiming && WallJumping &&
