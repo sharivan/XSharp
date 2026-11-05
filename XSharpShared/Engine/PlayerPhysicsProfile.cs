@@ -29,6 +29,7 @@ public sealed record PlayerPhysicsProfile
         PauseOnAirTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
+        DeferWorldCeilingContact = true,
         WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
@@ -72,6 +73,8 @@ public sealed record PlayerPhysicsProfile
     public bool PreserveWalkingTransitionVelocity { get; init; }
     /// <summary>Acquire flat world-floor contact during collision, consume it on the next player update, and preserve Y's fraction (X2).</summary>
     public bool DeferFlatFloorContact { get; init; }
+    /// <summary>Resolve world-ceiling penetration after both axes move and consume the contact on the next update (X2).</summary>
+    public bool DeferWorldCeilingContact { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch

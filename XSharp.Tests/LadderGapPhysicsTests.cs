@@ -111,6 +111,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
     {
         string buttons = row.GetProperty("buttons").GetString()!;
         return (buttons[7] == '.' ? Keys.NONE : Keys.JUMP) |
+               (buttons[9] == '.' ? Keys.NONE : Keys.DASH) |
                (buttons[2] == '.' ? Keys.NONE : Keys.LEFT) |
                (buttons[3] == '.' ? Keys.NONE : Keys.RIGHT);
     }
@@ -224,6 +225,25 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(slideSpeed, player.Velocity);
         player.Tick(Keys.NONE);
         Assert.Equal(beforeRelease.Y + slideSpeed.Y + player.Physics.Gravity, player.Origin.Y);
+    }
+
+    [Fact]
+    public void WallKickUnderLedgePreservesContactSpeedsAndDelaysTheFallingTransition()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-ceiling.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
     }
 
     [Theory]

@@ -698,6 +698,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipWallSlideExitMotion;
 
+    [XSharp.Serialization.NotSerializable]
+    private bool skipCeilingContactMotion;
+
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
     private bool UsesOriginalFloorTiming => Physics.DeferFlatFloorContact && !spawning && !teleporting && !CrossingBossDoor;
@@ -708,9 +711,23 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public override bool Landed => base.Landed && (!UsesDeferredFlatFloorContact || WasLanded);
 
+    private bool UsesDeferredWorldCeilingContact => Physics.DeferWorldCeilingContact && !spawning && !teleporting &&
+        !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
+        !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+
+    public override bool BlockedUp => base.BlockedUp && (!UsesDeferredWorldCeilingContact || WasBlockedUp);
+
     protected override void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
     {
         base.OnVerticalCollision(collider, requestedOrigin, direction);
+        if (direction == Direction.UP && UsesDeferredWorldCeilingContact && collider == worldCollider)
+        {
+            FixedSingle attemptedFraction = FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart);
+            FixedSingle currentFraction = FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
+            collider.Translate((0, attemptedFraction - currentFraction));
+            WasBlockedUp = true;
+            return;
+        }
         // Do not access WorldCollider here: its getter resets the in-flight collider to the entity's old origin.
         if (direction != Direction.DOWN || !UsesOriginalFloorTiming || collider != worldCollider ||
             !collider.LandedOnBlock || collider.LandedOnTopLadder)
@@ -728,6 +745,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (!Engine.Paused && UsesDeferredFlatFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
             OnLanded();
+    }
+
+    private bool ConsumeCeilingContact()
+    {
+        if (Engine.Paused || !UsesDeferredWorldCeilingContact || !WasBlockedUp || Velocity.Y >= 0)
+            return false;
+        if (WallJumping || state != PlayerState.FALL)
+        {
+            // The original returns from the wall-kick controller into $08/00 without moving or clearing speeds.
+            WallJumping = false;
+            jumping = false;
+            SetState(PlayerState.FALL, 0);
+            skipCeilingContactMotion = true;
+            return true;
+        }
+        Velocity = Velocity.XVector;
+        WasBlockedUp = false;
+        return false;
     }
 
     internal void CapturePhysics(PlayerPhysicsProfile profile)
@@ -872,6 +907,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 return;
             }
         }
+
+        if (UsesDeferredWorldCeilingContact)
+            return;
 
         if (WallJumping && wallJumpFrameCounter >= 7)
         {
@@ -1275,6 +1313,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         skipWalkingTransitionMotion = false;
         base.OnThink();
         ConsumeFloorContact();
+        if (ConsumeCeilingContact())
+            return;
 
         if (Engine.Paused)
         {
@@ -2604,6 +2644,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override void DoPhysics()
     {
         base.DoPhysics();
+        ResolveWorldCeilingPenetration();
         if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
             return;
@@ -2620,8 +2661,35 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         PlaySound("X Land");
     }
 
+    private void ResolveWorldCeilingPenetration()
+    {
+        if (!UsesDeferredWorldCeilingContact || Static || NoClip || Velocity.Y >= 0 || skipCeilingContactMotion)
+            return;
+        // Both axes have moved. A lateral step can place the head inside a ledge after the vertical sweep.
+        // X2 $08:D0DE..D0EC pushes integer Y out while preserving the movement-produced fractional byte.
+        Box box = CollisionBox.TruncateOrigin();
+        Box head = new Box((box.Origin.X, box.Top), (box.Mins.X, 0), (box.Maxs.X, 1));
+        int push = 0;
+        while (push < MAP_SIZE && Engine.World.GetCollisionFlags(head, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
+                   true, false).CanBlockTheMove(Direction.UP))
+        {
+            head += Vector.DOWN_VECTOR;
+            push++;
+        }
+        if (push == 0 || push == MAP_SIZE)
+            return;
+        // Clear the boundary pixel as well, matching X2's inclusive integer ceiling correction.
+        Origin += (push + 1) * Vector.DOWN_VECTOR;
+        WasBlockedUp = true;
+    }
+
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipCeilingContactMotion)
+        {
+            skipCeilingContactMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         if (skipWallSlideExitMotion)
         {
             skipWallSlideExitMotion = false;

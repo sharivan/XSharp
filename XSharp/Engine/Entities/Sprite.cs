@@ -470,7 +470,7 @@ public abstract class Sprite : Entity, IRenderable
         set;
     } = true;
 
-    public bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+    public virtual bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
 
     public bool BlockedLeft => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedLeft || CheckCollisionWithSolidSprites && SpriteCollider.BlockedLeft);
 
@@ -492,6 +492,9 @@ public abstract class Sprite : Entity, IRenderable
 
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
     protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
+
+    /// <summary>Existing serialized ceiling-contact latch, available to actors with deferred contact policies.</summary>
+    protected bool WasBlockedUp { get => lastBlockedUp; set => lastBlockedUp = value; }
 
     public bool LandedOnSlope => !NoClip && (CheckCollisionWithWorld && WorldCollider.LandedOnSlope || CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope);
 
