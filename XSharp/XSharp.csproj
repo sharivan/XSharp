@@ -503,8 +503,4 @@
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
     <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <None Remove="Assets\Sprites\Enemies\Bosses\X1\Bosspider.png" />
-    <EmbeddedResource Include="Assets\Sprites\Enemies\Bosses\X1\Bosspider.png" />
-  </ItemGroup>
 </Project>

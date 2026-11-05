@@ -17,7 +17,6 @@ using XSharp.Engine.Entities.Enemies.BombBeen;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.ArmoredArmadillo;
 using XSharp.Engine.Entities.Enemies.Bosses.BoomerKuwanger;
-using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
 using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Bosses.DRex;
 using XSharp.Engine.Entities.Enemies.Bosses.FlameMammoth;
@@ -3749,7 +3748,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 0x5B when mmx.Type == 0 => AddMegaTortoise(subid, origin),
                 0x5D when mmx.Type == 0 => AddRangdaBangda(subid, origin),
                 0x62 when mmx.Type == 0 => AddDRex(subid, origin),
-                0x63 when mmx.Type == 0 => AddBosspider(subid, origin),
+                0x63 when mmx.Type == 0 => null, // Bosspider belongs to the optional X1 bosses module.
                 0x64 when mmx.Type == 0 => AddPrisionCapsule(subid, origin),
                 0x65 when mmx.Type == 0 => AddJediSigma(origin),
                 0x66 when mmx.Type == 0 => AddVile(subid, origin),
@@ -4662,9 +4661,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(entity);
     }
 
-    public EntityReference<Bosspider> AddBosspider(ushort subid, Vector origin)
+    /// <summary>Creates an optional content boss and connects it to the engine's room/defeat lifecycle.</summary>
+    public EntityReference<T> CreateBoss<T>(Vector origin) where T : Boss, new()
     {
-        Bosspider entity = Entities.Create<Bosspider>(new
+        T entity = Entities.Create<T>(new
         {
             Origin = origin
         });

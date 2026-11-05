@@ -27,6 +27,7 @@ public sealed class BosspiderIntegrationTests : IDisposable
         typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(2, 2));
         typeof(BaseEngine).GetProperty("RNG")!.SetValue(engine, new RNG(1));
+        engine.Content.RegisterModule(new XSharp.Bosses.X1.X1BossesModule());
         SetField("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new TestSpriteSheet();
         foreach (string name in new[] { "Closed", "Open", "Eye", "PetitpiderFlying", "PetitpiderLanding", "PetitpiderWalking", "PetitpiderClimbing" })
@@ -93,6 +94,16 @@ public sealed class BosspiderIntegrationTests : IDisposable
         Assert.Equal(HitResponse.REFLECT, boss.HitResponse);
         Assert.Equal(BosspiderState.INTRODUCING, boss.State);
         Assert.Equal(3, boss.Animations.Count);
+    }
+
+    [Fact]
+    public void OriginalRoomEventAnchorsRoutesToTheArenaInsteadOfItsOffCenterSpawn()
+    {
+        // Sigma I's actual event is X=$16C8; its four route lanes are $1638..$16C8.
+        Bosspider boss = engine.AddBosspider(0, (0x16C8, 224));
+        boss.Spawn(); boss.NotifySpawn(); boss.PostSpawn();
+        var offset = (Vector)typeof(Bosspider).GetField("arenaOffset", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(boss)!;
+        Assert.Equal(new Vector(0x1600, 0), offset);
     }
 
     [Fact]

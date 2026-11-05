@@ -38,7 +38,7 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
     }
 
     [Precache]
-    new internal static void Precache() => Engine.CallPrecacheAction<Bosspider>();
+    internal static void Precache() => Engine.CallPrecacheAction<Bosspider>();
 
     // X1 USA $86:D664..D68B. Positive SNES vertical speed points upward.
     public static Vector GetSpawnOffset(int index) => index switch

@@ -45,12 +45,12 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
     ];
 
     [Precache]
-    new internal static void Precache()
+    internal static void Precache()
     {
         var palette = Engine.PrecachePalette("BosspiderPalette", PALETTE);
         var sheet = Engine.CreateSpriteSheet("Bosspider", true, true);
         sheet.CurrentPalette = palette;
-        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.Bosses.X1.Bosspider.png");
+        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Bosspider).Assembly, "Sprites.Enemies.Bosses.X1.Bosspider.png");
 
         var sequence = sheet.AddFrameSquence("Closed");
         sequence.OriginOffset = (32, 37);
@@ -182,7 +182,9 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
         PaletteName = "BosspiderPalette";
         base.OnSpawn();
         CheckCollisionWithWorld = false;
-        arenaOffset = (Origin.X - 128, Origin.Y - 224);
+        // The ROM event is at the rightmost lane (room left + 200), not the room center.
+        // The Sigma I arena occupies one horizontally aligned 256-pixel scene.
+        arenaOffset = (Origin.X - Origin.X % Consts.SCENE_SIZE, Origin.Y - 224);
         Array.Clear(children);
         Array.Clear(bridges);
         Velocity = Vector.NULL_VECTOR;

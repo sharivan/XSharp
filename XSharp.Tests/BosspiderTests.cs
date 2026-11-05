@@ -91,7 +91,8 @@ public class BosspiderTests
     [Fact]
     public void AssetIsAvailableAtTheNormalEmbeddedResourcePath()
     {
-        using var stream = typeof(Bosspider).Assembly.GetManifestResourceStream("XSharp.Assets.Sprites.Enemies.Bosses.X1.Bosspider.png");
+        Assert.NotEqual(typeof(BaseEngine).Assembly, typeof(Bosspider).Assembly);
+        using var stream = typeof(Bosspider).Assembly.GetManifestResourceStream("XSharp.Bosses.X1.Assets.Sprites.Enemies.Bosses.X1.Bosspider.png");
         Assert.NotNull(stream);
         Assert.True(stream.Length > 1000);
     }
