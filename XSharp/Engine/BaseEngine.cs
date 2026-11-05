@@ -931,7 +931,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         resultSet = [];
 
         ResetDevice();
-        LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
+        LoadInitialLevel();
 
         FrameCounter = 0;
         renderFrameCounter = 0;
@@ -2190,6 +2190,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     {
         gameOver = true;
     }
+
+    /// <summary>Lets an application select its starting ROM/stage before any simulation tick runs.</summary>
+    protected virtual void LoadInitialLevel() => LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
 
     public void SpawnPlayer()
     {

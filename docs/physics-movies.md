@@ -29,6 +29,8 @@ CSV frame `n` is the state **after** zero-based input line `n-1`. BizHawk 2.11's
 
 ## Current ladder-gap regression
 
+The [continuous movie comparison host](../tools/XSharp.MovieParity/README.md) now also executes all 4,186 `Gap Jumps` inputs in the real XSharp engine on the ROM-loaded Sponge stage. The first full baseline diverged at stored horizontal velocity on frame 71 and position on frame 80. This continuous run is distinct from the isolated vertical tests below; it does not pass full-movie parity. Its initial-state adapter aligns a standing player once and does not convert original RNG/actors or the native emulator state.
+
 `gap-jumps.json` contains original movie frames 489–505, 2464–2480 and 3178–3194, plus a 256 × 336 pixel collision cutout of the final Sponge ladders. X coordinates are normalized by subtracting 5,344 pixels. The cells come from the unmodified USA ROM through `MMXCore.LoadLevel` / `LoadLevelLayout` (`sceneLayout -> mapping -> pCollisions`), preserving each raw collision ID. The first row of each trace seeds a falling player, with released Jump and the original position/velocity. Subsequent rows supply the recorded Jump/Left/Right inputs.
 
 The headless engine test runs the real player input handler, vertical integrator and world collision checks, using in-memory scene/animation resources and no video/audio device. It compares **vertical position and stored vertical speed** for 16 updates in each of three clips (48 updates total). It does not assert horizontal/contact rounding, original animation IDs, the complete scheduler or equivalence of the full movie.

@@ -1,0 +1,222 @@
+using System.IO.Compression;
+using System.Text;
+using XSharp.Engine;
+using XSharp.Engine.Demos;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public class DemoMovieTests
+{
+    private const string LogKey = "LogKey:#Reset|Power|#P1 Up|P1 Down|P1 Left|P1 Right|P1 Select|P1 Start|P1 Y|P1 B|P1 X|P1 A|P1 L|P1 R|";
+
+    private static MemoryStream Foreign(string input, string logKey = LogKey, string platform = "SNES")
+    {
+        var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, true))
+        {
+            Write(archive, "Header.txt", "MovieVersion BizHawk v2.0.0\nPlatform " + platform + "\nCore BSNESv115+\nSHA1 ABC\n");
+            Write(archive, "Input Log.txt", "[Input]\n" + logKey + "\n" + input + "\n[/Input]\n");
+            Write(archive, "SyncSettings.json", "{\"o\":{\"LeftPort\":1,\"RightPort\":0}}");
+            Write(archive, "Core", "original-core-state");
+        }
+        stream.Position = 0;
+        return stream;
+    }
+
+    private static void Write(ZipArchive archive, string name, string value)
+    {
+        using var writer = new StreamWriter(archive.CreateEntry(name).Open(), new UTF8Encoding(false));
+        writer.Write(value);
+    }
+
+    [Fact]
+    public void EveryControllerCombinationRoundTripsWithNativeState()
+    {
+        var build = Guid.NewGuid();
+        var movie = new DemoMovie(Enumerable.Range(0, 4096).Select(value => (Keys)value), initialState: [2, 4, 6], engineBuild: build, initialFrame: 1234);
+        using var stream = new MemoryStream();
+        Bk2MovieFile.Write(stream, movie);
+        stream.Position = 0;
+        var restored = Bk2MovieFile.Read(stream);
+        Assert.Equal(build, restored.EngineBuild);
+        Assert.Equal(1234, restored.InitialFrame);
+        Assert.Equal(new byte[] { 2, 4, 6 }, restored.InitialState.ToArray());
+        Assert.Equal(4096, restored.FrameCount);
+        for (int frame = 0; frame < movie.FrameCount; frame++)
+            Assert.Equal(movie[frame], restored[frame]);
+        Assert.True(stream.CanRead);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(8)]
+    [InlineData(16)]
+    [InlineData(32)]
+    [InlineData(64)]
+    [InlineData(128)]
+    [InlineData(256)]
+    [InlineData(512)]
+    [InlineData(1024)]
+    [InlineData(2048)]
+    public void ReplayIgnoresDifferentLiveButtons(int button)
+    {
+        var session = new DemoSession();
+        session.BeginPlayback(new DemoMovie([(Keys)button, Keys.NONE]));
+        Assert.True(session.TryResolveInput((Keys)4095, out var input));
+        Assert.Equal((Keys)button, input);
+        Assert.True(session.TryResolveInput((Keys)4095, out input));
+        Assert.Equal(Keys.NONE, input);
+        Assert.Equal(DemoMode.Completed, session.Mode);
+        Assert.False(session.TryResolveInput((Keys)4095, out _));
+        Assert.Equal(2, session.Position);
+    }
+
+    [Fact]
+    public void RecordingOnlyAdvancesWhenSimulationRequestsInput()
+    {
+        var session = new DemoSession();
+        session.BeginRecording([1], Guid.NewGuid(), 10);
+        Assert.Equal(0, session.FrameCount);
+        Assert.True(session.TryResolveInput(Keys.LEFT | Keys.JUMP, out var input));
+        Assert.Equal(Keys.LEFT | Keys.JUMP, input);
+        var movie = session.GetRecording();
+        Assert.Equal(1, movie.FrameCount);
+        Assert.Equal(DemoMode.Recording, session.Mode);
+        Assert.Equal(10, movie.InitialFrame);
+        session.TryResolveInput(Keys.RIGHT, out _);
+        Assert.Equal(1, movie.FrameCount); // Earlier snapshots remain stable.
+        Assert.Equal(2, session.GetRecording().FrameCount);
+    }
+
+    [Fact]
+    public void StateAndInputAreCopiedBeforeRecording()
+    {
+        byte[] state = [3];
+        Keys[] keys = [Keys.DASH];
+        var movie = new DemoMovie(keys, initialState: state, engineBuild: Guid.NewGuid());
+        state[0] = 9;
+        keys[0] = Keys.JUMP;
+        Assert.Equal(3, movie.InitialState.Span[0]);
+        Assert.Equal(Keys.DASH, movie[0]);
+    }
+
+    [Fact]
+    public void SessionsRequireExplicitStopBeforeSwitching()
+    {
+        var session = new DemoSession();
+        session.BeginRecording([1], Guid.NewGuid(), 0);
+        Assert.Throws<InvalidOperationException>(() => session.BeginPlayback(new DemoMovie([])));
+        session.Stop();
+        session.BeginPlayback(new DemoMovie([]));
+        Assert.Equal(DemoMode.Completed, session.Mode);
+        Assert.False(session.TryResolveInput(Keys.SHOT, out _));
+        session.Stop();
+        Assert.True(session.TryResolveInput(Keys.SHOT, out var keys));
+        Assert.Equal(Keys.SHOT, keys);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    public void PlaybackRejectsInvalidOffsets(int offset)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DemoSession().BeginPlayback(new DemoMovie([Keys.NONE]), offset));
+    }
+
+    [Fact]
+    public void ForeignLogKeyOrderDefinesTheButtonMapping()
+    {
+        using var stream = Foreign("|..|B.L|", "LogKey:#Reset|Power|#P1 B|P1 A|P1 Left|");
+        var movie = Bk2MovieFile.Read(stream);
+        Assert.False(movie.HasInitialState);
+        Assert.Equal(Keys.JUMP | Keys.LEFT, movie[0]);
+    }
+
+    [Theory]
+    [InlineData("|R.|............|")]
+    [InlineData("|.P|............|")]
+    [InlineData("|..|...........|")]
+    [InlineData("|..|.............|")]
+    [InlineData("..|............|")]
+    public void UnsupportedOrMalformedInputIsRejected(string row)
+    {
+        using var stream = Foreign(row);
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+    }
+
+    [Fact]
+    public void ActiveSecondPlayerIsRejectedExplicitly()
+    {
+        using var stream = Foreign("|..|............|A|", LogKey + "#P2 A|");
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+    }
+
+    [Fact]
+    public void NonSnesMoviesAreRejected()
+    {
+        using var stream = Foreign("|..|............|", platform: "NES");
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+    }
+
+    [Fact]
+    public void DuplicateEntriesAndCorruptStatesAreRejected()
+    {
+        using var stream = new MemoryStream();
+        Bk2MovieFile.Write(stream, new DemoMovie([Keys.NONE], initialState: [1], engineBuild: Guid.NewGuid()));
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            archive.GetEntry("XSharp.State")!.Delete();
+            using var writer = new BinaryWriter(archive.CreateEntry("XSharp.State").Open());
+            writer.Write((byte)2);
+        }
+        stream.Position = 0;
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+            Write(archive, "Header.txt", "Platform SNES");
+        stream.Position = 0;
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+    }
+
+    [Fact]
+    public void BizHawkExportPreservesTemplateCoreStateAndSettings()
+    {
+        using var template = Foreign("|..|............|");
+        using var output = new MemoryStream();
+        var movie = new DemoMovie([Keys.JUMP | Keys.SHOT, Keys.RIGHT | Keys.DASH], new Dictionary<string, string> { ["SHA1"] = "ABC" }, [1], Guid.NewGuid());
+        Bk2MovieFile.ExportForBizHawk(output, movie, template);
+        output.Position = 0;
+        var restored = Bk2MovieFile.Read(output);
+        Assert.Equal("BSNESv115+", restored.Headers["Core"]);
+        Assert.Equal(movie[0], restored[0]);
+        Assert.Equal(movie[1], restored[1]);
+        Assert.False(restored.HasInitialState);
+        using var archive = new ZipArchive(output, ZipArchiveMode.Read, true);
+        using var reader = new StreamReader(archive.GetEntry("Core")!.Open());
+        Assert.Equal("original-core-state", reader.ReadToEnd());
+        Assert.NotNull(archive.GetEntry("SyncSettings.json"));
+        Assert.Null(archive.GetEntry("XSharp.State"));
+    }
+
+    [Fact]
+    public void ExportRejectsDifferentRomOrInsufficientControllerSchema()
+    {
+        using var template = Foreign("|..|............|");
+        using var output = new MemoryStream();
+        var movie = new DemoMovie([Keys.JUMP], new Dictionary<string, string> { ["SHA1"] = "DIFFERENT" });
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.ExportForBizHawk(output, movie, template));
+        using var sparse = Foreign("|..|.|", "LogKey:#Reset|Power|#P1 A|");
+        using var output2 = new MemoryStream();
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.ExportForBizHawk(output2, new DemoMovie([Keys.JUMP]), sparse));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(4096)]
+    public void UnknownInputBitsAreRejected(int keys)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DemoMovie([(Keys)keys]));
+    }
+}
