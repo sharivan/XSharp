@@ -106,3 +106,6 @@ The [physics documentation](docs/physics.md) describes the separate `XSharp.Phys
 X2 ground-jump preparation/cancellation, original-game traces, reproduction commands and
 remaining parity limits. Run its device-independent regression suite with
 `dotnet test XSharp.Physics.Tests/XSharp.Physics.Tests.csproj`.
+
+[Movie calibration](docs/physics-movies.md) covers the user-recorded BizHawk X2 demos,
+isolated original-runtime captures and headless regressions for the final Sponge ladder gaps.
