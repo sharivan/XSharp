@@ -60,6 +60,10 @@ var result = new EnemyExtractorService().Extract(
 
 `RomImage`, `GraphicsDecoder`, `SpriteExtractor`, `Cpu65816` and `PngWriter` expose the individual stages too. ROM bus addresses and file offsets remain separate. `RomImage` accepts only the supported revisions; synthetic unit-test images cannot bypass this through the public API. Cancellation is checked between games and objects; code recovery and sheet generation have explicit budgets. Use `--source-root <repository>` to include existing C# implementation candidates in the game catalogs.
 
+## Future HunterBaseStudio reuse
+
+The extraction API and packet schema are intended to be reusable by HunterBaseStudio. Palette/tile decoding, sprite composition, revision-pinned pointers, contextual object names and code listings can support asset browsing and original-game analysis in that editor. Keep these data-processing stages independent of XSharp's game loop, content modules, rendering and audio. HunterBaseStudio can consume the service or exported packets; any future shared library should preserve the same validation and provenance boundaries. The integration itself remains to be implemented and tested. Code-recovery diagnostics must remain visible to consumers, since extracted listings do not certify complete behavior.
+
 ## Output
 
 `batch.json` summarizes each game. Its `catalog.json` lists object IDs, names/aliases, packet paths, code/graphics coverage, diagnostics and optional source-code candidates found with `--source-root`. Candidate status distinguishes an empty class from an implementation that still needs parity review. A nonempty class is not automatically considered complete.
