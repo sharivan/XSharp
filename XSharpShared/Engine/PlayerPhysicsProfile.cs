@@ -14,7 +14,16 @@ public sealed record PlayerPhysicsProfile
         PauseAfterWalkingAnimation = false,
         CollisionBox = ((0, -1), (-7, -17), (7, 17))
     };
-    public static PlayerPhysicsProfile MegaManX2 { get; } = new() { Name = "x2" };
+    public static PlayerPhysicsProfile MegaManX2 { get; } = new()
+    {
+        Name = "x2",
+        WalkingSpeed = FixedSingle.FromSubpixels(0x178),
+        DashSpeed = FixedSingle.FromSubpixels(0x375),
+        JumpSpeed = FixedSingle.FromSubpixels(0x553),
+        Gravity = FixedSingle.FromSubpixels(0x40),
+        MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
+        PrepareGroundJumpImpulse = true
+    };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
 
     public string Name { get; init; } = "legacy";
@@ -43,6 +52,8 @@ public sealed record PlayerPhysicsProfile
     public int WalkingSpeedPreservationFrames { get; init; } = Consts.MAX_FRAMES_TO_PRESERVE_WALKING_SPEED;
     public int MovementInputLatency { get; init; } = Consts.INPUT_MOVEMENT_LATENCY;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
+    /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
+    public bool PrepareGroundJumpImpulse { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch

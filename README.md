@@ -97,7 +97,12 @@ ROM bytes. The presets retain the engine's existing remaining parameters, with
 its X1 walking-animation pause and collision-width conventions. Further original
 frame traces are required to certify complete movement parity, especially slopes,
 water, wall jumps and input timing. The profile selection is runtime configuration.
-Loading a save state captures the current selection without changing the existing
-positional save-state field layout.
+Save-state restoration uses the currently selected profile without changing the
+existing positional field layout; keep that selection unchanged during replay comparisons.
 
 Run movement regressions with `dotnet test XSharp.Tests/XSharp.Tests.csproj`.
+
+The [physics documentation](docs/physics.md) describes the separate `XSharp.Physics` library,
+X2 ground-jump preparation/cancellation, original-game traces, reproduction commands and
+remaining parity limits. Run its device-independent regression suite with
+`dotnet test XSharp.Physics.Tests/XSharp.Physics.Tests.csproj`.

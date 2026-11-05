@@ -6,6 +6,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Physics;
 
 using static XSharp.Engine.Consts;
 
@@ -1830,9 +1831,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 SetState(PlayerState.GOING_UP, 0);
                             }
                         }
-                        else if (jumpingFrames > 1)
+                        else
                         {
-                            if (jumpingFrames == 2)
+                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse);
+                            if (jumpAction == GroundJumpAction.Prepare)
+                            {
+                                // The original prepares the speed now, but its jump substate returns before moving.
+                                Velocity = (Velocity.X, -GetInitialJumpSpeed());
+                            }
+                            else if (jumpAction == GroundJumpAction.Launch)
                             {
                                 bool hspeedNull = false;
                                 if (PressingDash)
@@ -1849,7 +1856,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 SetState(PlayerState.JUMP, 0);
                                 PlaySound("X Jump");
                             }
-                            else if (!PressingJump)
+                            else if (jumpAction == GroundJumpAction.Release)
                             {
                                 jumping = false;
                                 WallJumping = false;
@@ -2491,6 +2498,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     public override FixedSingle GetGravity()
     {
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
+    }
+
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
+            return Velocity.XVector;
+        return base.IntegratePhysicsVelocity(landed, blockedUp);
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
