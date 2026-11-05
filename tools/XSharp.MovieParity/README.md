@@ -30,8 +30,25 @@ Append `--frames 120` to diagnose a prefix. Omitting it executes all 4,186 input
 
 `report.json` records the first observable/position/velocity difference, exact-state counts, maximum positional errors and provenance. Exit codes: 0 = compared player observables match; 2 = completed with differences; 1 = invalid inputs or execution failure. Every input must advance the engine by exactly one simulation tick.
 
+The report also records the first dying/non-alive frame. Playback continues through the engine's normal death/respawn behavior, so downstream errors can become large. It never repairs the run by resetting X to the reference trajectory.
+
 ## Initial baseline
 
 The first complete execution is preserved in `docs/parity/gap-jumps-baseline.json`. It executed all 4,186 inputs. The first mismatch was stored horizontal velocity at movie frame 71, the walking-animation transition. The first position mismatch was frame 80, where ground-jump preparation incorrectly continued a dash's horizontal displacement. The original remained stationary on that update; the engine advanced by 885/256 pixels. Later differences accumulate from these initial mismatches, so they cannot independently establish the cause of a later failed ladder-gap jump.
 
 The BK2 reader, immutable movie data and input-session implementation were reused from the existing `feature/demos` work. They do not initialize devices. This does not import the complete recorder/controller/shortcut feature or imply that native SNES save states can be restored by XSharp.
+
+## Opening corrections and next divergence
+
+`docs/parity/gap-jumps-opening-fixes.json` preserves a second full 4,186-input execution after correcting the X2 walking-transition stored speed and horizontal movement during ground-jump preparation. Frames **0 through 103** match X/Y/VX/VY exactly. The next mismatch is horizontal stored speed on frame **104**, followed by position on frame **105**: the engine treats the adjacent floor as a completed landing before the original resolves penetration. That changes the dash-inherited air speed and the fractional landing coordinate.
+
+Full-movie parity still fails. Later trajectory errors accumulate; XSharp enters its dying state at frame **1584** and becomes non-alive at **1615**, while the original capture retains 18 health throughout. These later outcomes must not be described as faithful playback. The next calibration task is the first landing/contact transition, followed by a fresh continuous run before interpreting later gap-jump failures.
+
+For ordinary interactive Sponge testing in the existing demo, the user's local ROM is selected through `XSharpShared/Engine/Consts.cs`:
+
+```csharp
+public const string ROM_NAME = "BestGame.mmx";
+public const int INITIAL_LEVEL = 2;
+```
+
+The existing local `XSharp/Assets/ROMs/BestGame.mmx` matches the documented X2 USA SHA-1. This comparison host selects the same ROM/stage through `LoadInitialLevel`, so it does not need a global constant change.

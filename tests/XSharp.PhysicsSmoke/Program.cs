@@ -9,6 +9,7 @@ public sealed class ScriptedPhysicsEngine : DX9Engine
 {
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
+    protected override void LoadInitialLevel() => LoadLevel(@"Assets\ROMs\ShittyDash.mmx", 8, 0);
 }
 
 internal static class Program
@@ -71,6 +72,34 @@ internal static class Program
                 engine.Input = frame < 7 ? Keys.JUMP : Keys.NONE; BaseEngine.RunSingleFrame();
                 Require(expectedFrames[frame] == (engine.Player.Origin, engine.Player.Velocity), $"Prepared-jump restore differs at frame {frame}.");
             }
+
+            // The transition pauses displacement but retains slow-walk speed; its frame-local flag must be consumed.
+            Restore(engine, baseline); engine.Input = Keys.RIGHT;
+            bool reachedTransition = false;
+            for (int frame = 0; frame < 12; frame++)
+            {
+                BaseEngine.RunSingleFrame();
+                if (engine.Player.WalkingOnly && engine.Player.Velocity.X == engine.Player.Physics.PreWalkingSpeed)
+                {
+                    reachedTransition = true;
+                    break;
+                }
+            }
+            Require(reachedTransition, "X2 walking transition did not retain its stored slow-walk speed.");
+            byte[] walkingTransition = Snapshot(engine);
+            expectedFrames.Clear();
+            for (int frame = 0; frame < 20; frame++)
+            {
+                engine.Input = frame < 3 ? Keys.RIGHT : frame < 10 ? Keys.RIGHT | Keys.DASH | Keys.JUMP : Keys.RIGHT;
+                BaseEngine.RunSingleFrame(); expectedFrames.Add((engine.Player.Origin, engine.Player.Velocity));
+            }
+            Restore(engine, walkingTransition);
+            for (int frame = 0; frame < expectedFrames.Count; frame++)
+            {
+                engine.Input = frame < 3 ? Keys.RIGHT : frame < 10 ? Keys.RIGHT | Keys.DASH | Keys.JUMP : Keys.RIGHT;
+                BaseEngine.RunSingleFrame();
+                Require(expectedFrames[frame] == (engine.Player.Origin, engine.Player.Velocity), $"Walking-transition restore differs at frame {frame}.");
+            }
             engine.PlayerPhysics = PlayerPhysicsProfile.Legacy;
             Restore(engine, baseline);
             Require(engine.Player.Physics == PlayerPhysicsProfile.Legacy, "Restored player did not use the selected legacy configuration.");
@@ -79,7 +108,7 @@ internal static class Program
             Require(engine.Player.Velocity.Y == 0, "Legacy preparation speed changed.");
             engine.Input = Keys.NONE; BaseEngine.RunSingleFrame();
             Require(engine.Player.Origin.Y < legacyOrigin.Y && engine.Player.Velocity.Y < 0, "Legacy release-on-launch behavior changed.");
-            Console.WriteLine($"PASS real player loop, {compared} original X2 jump observations, tap cancellation, legacy behavior and 30-frame prepared-state replay.");
+            Console.WriteLine($"PASS real player loop, {compared} original X2 jump observations, tap cancellation, legacy behavior, 30-frame prepared-state replay and 20-frame walking-transition replay.");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }

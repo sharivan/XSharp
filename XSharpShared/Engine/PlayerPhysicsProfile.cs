@@ -24,6 +24,7 @@ public sealed record PlayerPhysicsProfile
         MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
         PrepareGroundJumpImpulse = true,
         UseOriginalWallJumpTiming = true,
+        PreserveWalkingTransitionVelocity = true,
         WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
@@ -58,6 +59,8 @@ public sealed record PlayerPhysicsProfile
     public bool PrepareGroundJumpImpulse { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
     public bool UseOriginalWallJumpTiming { get; init; }
+    /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
+    public bool PreserveWalkingTransitionVelocity { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch

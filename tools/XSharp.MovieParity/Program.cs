@@ -84,6 +84,8 @@ internal static class Program
             int? firstDifference = null;
             int? firstPositionDifference = null;
             int? firstVelocityDifference = null;
+            int? firstDyingFrame = null;
+            int? firstNotAliveFrame = null;
             int exactFrames = 0;
             long maximumXError = 0, maximumYError = 0;
             using var csv = new StreamWriter(Path.Combine(output, "comparison.csv"));
@@ -100,6 +102,8 @@ internal static class Program
                 }
                 var expected = rows[frame];
                 var player = engine.Player;
+                if (player.Dying) firstDyingFrame ??= frame;
+                if (!player.Alive) firstNotAliveFrame ??= frame;
                 int x = Subpixels(player.Origin.X), y = Subpixels(player.Origin.Y), vx = Subpixels(player.Velocity.X), vy = -Subpixels(player.Velocity.Y);
                 long dx = (long)x - expected.X, dy = (long)y - expected.Y, dvx = (long)vx - expected.VX, dvy = (long)vy - expected.VY;
                 maximumXError = System.Math.Max(maximumXError, System.Math.Abs(dx));
@@ -126,7 +130,7 @@ internal static class Program
                 status = firstDifference == null ? "player-observables-match" : "diverged",
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,
-                movieInputFrames = movie.FrameCount, inputFrames = framesToRun, comparedStates = framesToRun + 1, exactFrames, firstDifference, firstPositionDifference, firstVelocityDifference,
+                movieInputFrames = movie.FrameCount, inputFrames = framesToRun, comparedStates = framesToRun + 1, exactFrames, firstDifference, firstPositionDifference, firstVelocityDifference, firstDyingFrame, firstNotAliveFrame,
                 maximumXErrorSubpixels = maximumXError, maximumYErrorSubpixels = maximumYError,
                 firstDifferences = differences,
                 initialization = new { stage = 2, checkpoint = 1, warmupFrames = 420, playerX = initial.X, playerY = initial.Y, facing = "right", health = initial.Health },

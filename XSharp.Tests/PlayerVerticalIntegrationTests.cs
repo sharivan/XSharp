@@ -24,8 +24,9 @@ public sealed class PlayerVerticalIntegrationTests
         var player = new Probe();
         player.CapturePhysics(PlayerPhysicsProfile.FromName(name));
         Set(player, "jumping", true); Set(player, "jumpingFrames", 1);
-        player.Velocity = (0, -player.Physics.JumpSpeed);
+        player.Velocity = (2, -player.Physics.JumpSpeed);
         var displacement = player.Integrate();
+        Assert.Equal(prepared ? FixedSingle.ZERO : (FixedSingle)2, displacement.X);
         Assert.Equal(prepared ? FixedSingle.ZERO : -player.Physics.JumpSpeed + player.Physics.Gravity, displacement.Y);
         Assert.Equal(prepared ? -player.Physics.JumpSpeed : displacement.Y, player.Velocity.Y);
     }
