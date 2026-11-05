@@ -622,15 +622,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressedRight => !WasPressingRight && PressingRight;
 
-    public bool PressingDown => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.DOWN);
+    private int VerticalInputLatency => OnLadderOnly && Physics.LadderMovementInputLatency.HasValue
+        ? Physics.LadderMovementInputLatency.Value : Physics.MovementInputLatency;
 
-    public bool WasPressingDown => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.DOWN);
+    public bool PressingDown => !InputLocked && GetKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
+
+    public bool WasPressingDown => !InputLocked && GetLastKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
 
     public bool PressedDown => !WasPressingDown && PressingDown;
 
-    public bool PressingUp => !InputLocked && GetKeys(Physics.MovementInputLatency).HasFlag(Keys.UP);
+    public bool PressingUp => !InputLocked && GetKeys(VerticalInputLatency).HasFlag(Keys.UP);
 
-    public bool WasPressingUp => !InputLocked && GetLastKeys(Physics.MovementInputLatency).HasFlag(Keys.UP);
+    public bool WasPressingUp => !InputLocked && GetLastKeys(VerticalInputLatency).HasFlag(Keys.UP);
 
     public bool PressedUp => !WasPressingUp && PressingUp;
 
@@ -700,6 +703,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     [XSharp.Serialization.NotSerializable]
     private bool skipCeilingContactMotion;
+
+    [XSharp.Serialization.NotSerializable]
+    private bool skipLadderMountMotion;
 
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
@@ -1610,11 +1616,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     if (collider.AdjustOnTheLadder())
                                     {
                                         Vector delta = collider.Box.Origin - lastOrigin;
+                                        if (Physics.UseOriginalLadderTiming)
+                                            delta += (FixedSingle.FromRawValue((int)lastOrigin.X.RawFracPart) -
+                                                FixedSingle.FromRawValue((int)collider.Box.Origin.X.RawFracPart), 0);
                                         Origin += delta;
 
                                         SetState(PlayerState.PRE_LADDER_CLIMB, 0);
 
-                                        Velocity = Vector.NULL_VECTOR;
+                                        if (!Physics.UseOriginalLadderTiming)
+                                            Velocity = Vector.NULL_VECTOR;
                                     }
                                 }
                             }
@@ -1700,7 +1710,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         else if (OnLadder)
                         {
                             Velocity = Vector.NULL_VECTOR;
-                            SetAirStateAnimation();
+                            if (Physics.UseOriginalLadderTiming)
+                            {
+                                baseHSpeed = Physics.WalkingSpeed;
+                                SetState(PlayerState.FALL, 0);
+                                skipLadderMountMotion = true;
+                            }
+                            else
+                                SetAirStateAnimation();
                         }
                         else if (BlockedUp && Velocity.Y < 0)
                         {
@@ -2365,6 +2382,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             SetState(PlayerState.LADDER, 0);
 
+            if (Physics.UseOriginalLadderTiming)
+            {
+                // X2 $24/01 -> $2A/00 returns with the mount's incoming stored speeds.
+                baseHSpeed = Physics.WalkingSpeed;
+                skipLadderMountMotion = true;
+                return;
+            }
+
             if (PressingUp)
                 Velocity = new Vector(0, Shooting ? 0 : -Physics.LadderSpeed);
             else if (PressingDown)
@@ -2685,6 +2710,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipLadderMountMotion)
+        {
+            skipLadderMountMotion = false;
+            return Vector.NULL_VECTOR;
+        }
+        if (Physics.UseOriginalLadderTiming && PreLadderClimbing)
+            return Vector.NULL_VECTOR;
         if (skipCeilingContactMotion)
         {
             skipCeilingContactMotion = false;

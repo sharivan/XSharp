@@ -87,3 +87,5 @@ The [X2 flat-floor analysis](physics-flat-floor.md) records the next contact mil
 The subsequent [wall-slide and airborne-input correction](physics-wall-slide.md) extends the exact continuous prefix through frame 158. The 500-input diagnostic passes a 20-update snapshot replay from wall-slide frame 123. Ceiling resolution diverges at frame 159; complete movie parity is still open.
 
 The [world-ceiling correction](physics-ceiling.md) extends that prefix through frame 162 and passes a 20-update pending-contact replay from frame 159. The next mismatch is ladder acquisition at frame 163.
+
+The [ladder timing correction](physics-ladders.md) extends the exact prefix through frame 292 in a complete 4,186-input run, with no dying/non-alive frames and a passing 20-update mount-state replay from frame 163. Stored speed at dash stop diverges on 293, followed by position on 295; full-movie parity remains pending.

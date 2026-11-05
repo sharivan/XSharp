@@ -26,6 +26,8 @@ public sealed record PlayerPhysicsProfile
         UseOriginalWallJumpTiming = true,
         UseOriginalWallSlideTiming = true,
         AirMovementInputLatency = 0,
+        LadderMovementInputLatency = 0,
+        UseOriginalLadderTiming = true,
         PauseOnAirTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
@@ -61,6 +63,10 @@ public sealed record PlayerPhysicsProfile
     public int MovementInputLatency { get; init; } = Consts.INPUT_MOVEMENT_LATENCY;
     /// <summary>Optional horizontal input delay while airborne, independent of ground start/turn timing.</summary>
     public int? AirMovementInputLatency { get; init; }
+    /// <summary>Optional Up/Down input delay once attached to a ladder.</summary>
+    public int? LadderMovementInputLatency { get; init; }
+    /// <summary>Retain fraction/speeds during the ladder mount and pause the transition when releasing it with Jump (X2).</summary>
+    public bool UseOriginalLadderTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
@@ -105,6 +111,8 @@ public sealed record PlayerPhysicsProfile
             throw new ArgumentOutOfRangeException(nameof(MovementInputLatency));
         if (AirMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
             throw new ArgumentOutOfRangeException(nameof(AirMovementInputLatency));
+        if (LadderMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
+            throw new ArgumentOutOfRangeException(nameof(LadderMovementInputLatency));
         if (CollisionBox.Width <= 0 || CollisionBox.Height <= 0)
             throw new ArgumentException("The player collision box must have positive dimensions.");
     }

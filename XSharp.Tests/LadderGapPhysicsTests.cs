@@ -29,9 +29,12 @@ public sealed class LadderGapPhysicsTests : IDisposable
             OnCreateResources();
             CapturePhysics(profile);
             Health = 16;
+            Alive = true;
+            Animating = true;
             SetStandState();
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
         internal void ClearFloorContact() => WasLanded = false;
         internal void AscendingJump(int age)
@@ -47,10 +50,11 @@ public sealed class LadderGapPhysicsTests : IDisposable
             OnAnimationEnd(CurrentAnimation);
             DoPhysics();
         }
-        internal void Tick(Keys input)
+        internal void Tick(Keys input, bool animate = false)
         {
             PushKeys(input);
             OnThink();
+            if (animate) OnPostRender();
             DoPhysics();
         }
     }
@@ -76,7 +80,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Set("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new Sheet();
         foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping" })
-            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, 4, true);
+            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
+                name == "PreLadderClimbing" ? 8 : 4, name != "PreLadderClimbing");
         var effects = new Sheet();
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
@@ -235,6 +240,51 @@ public sealed class LadderGapPhysicsTests : IDisposable
         engine.Camera.SetOrigin((256, 512), false);
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
+    public void LadderMountPreservesFractionAndSpeedsUntilIdleAndRespondsToUpImmediately()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-ladder-mount.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            string buttons = row.GetProperty("buttons").GetString()!;
+            var input = Input(row) | (buttons[0] == '.' ? Keys.NONE : Keys.UP);
+            player.Tick(input, animate: true);
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,
+                frame + $" X: expected {row.GetProperty("x").GetInt32()}, got {player.Origin.X.RawValue >> 8} ({player.State}).");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
+    public void JumpReleasesLadderWithOneStationaryUpdateAndWalkingAirSpeed()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-ladder-release.json")));
+        engine.Camera.SetOrigin((256, 512), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.ClingToLadder();
+        player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index]; player.Tick(Input(row));
