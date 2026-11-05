@@ -1,0 +1,40 @@
+# Bosspider milestone
+
+The optional `XSharp.Bosses.X1` module supplies Bosspider battle states and the Petitpider subordinate. X1 object event `0x63` constructs the boss, and the existing boss-door flow starts it. Register `X1BossesModule` before loading the level; the WinForms demo does this explicitly. The former empty core class could never complete introduction/health filling, so room entry left the boss absent and the intro music active. The implemented lifecycle switches to `OST\X1\20 - Boss Battle.mp3` after health filling.
+
+The boss uses its embedded sprite sheet from the content assembly, a separate eye overlay, connections between four lanes, three health-dependent travel speeds, a vulnerability interval, retreat, subordinate spawning and the existing defeat sequence. The real Sigma I event is at `(5832,224)`, the rightmost lane of the room beginning at X=5632. Arena placement now derives the aligned room origin instead of incorrectly treating that event as its center.
+
+Run the tests with a .NET SDK that supports `net9.0`.
+
+```powershell
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+```
+
+Three additional source checks run when `XSHARP_TEST_ROM_X1` points to a user-supplied headerless Mega Man X USA ROM. These check SHA-1 `449A00631208FBCC8D58209E66D0D488674B7FB1` before interpreting any offsets.
+
+```powershell
+$env:XSHARP_TEST_ROM_X1 = 'C:\path\to\Megaman X (USA).sfc'
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+```
+
+The source checks compare the engine values against the original lane table at `$86:D65C`, Petitpider launch tuples at `$86:D664`, connection rows at `$86:D692`, speed table at `$86:D6A2` and collision boxes at `$86:D652`, `$86:D657` and `$86:C3D7`. The local USA disassembly was used to inspect Bosspider `$82:DB76..E282` and Petitpider `$88:8162..82C3`. FredYeye's public disassembly targets Rockman X Japan, which has different table addresses.
+
+The deterministic tests exercise the actual movement state callbacks through 3,072 generated descents and verify connection-following, arrival, the 24-frame vulnerability boundary, retreat and per-attack speed latching. They also cover selection branches, launch parameters, gravity and landing.
+
+## Native room regression
+
+```powershell
+dotnet build tests/XSharp.BosspiderSmoke/XSharp.BosspiderSmoke.csproj
+Push-Location tests/XSharp.BosspiderSmoke/bin/Debug/net9.0-windows7.0
+try {
+    New-Item -ItemType Directory -Force Assets/ROMs | Out-Null
+    Copy-Item -LiteralPath 'C:\path\to\Megaman X (USA).sfc' -Destination Assets/ROMs/ShittyDash.mmx
+    .\XSharp.BosspiderSmoke.exe
+} finally {
+    Pop-Location
+}
+```
+
+This Direct3D 9 probe loads Sigma Fortress I from the real ROM, skips the route by moving X immediately before the second door, and enters through the real trigger. It checks the registered event, boss appearance in the camera viewport, health filling, released player input, battle track selection, route bounds, descent/open/retreat cycle and deterministic 180-frame full-engine save-state replay with the external boss module. The player is protected during this controlled integration test. It does not establish natural traversal or original-game frame parity.
+
+Full game parity remains open. In particular, connection artwork is currently drawn by the engine and crossings use planned coordinates instead of the original collision-marker probing. Intro movement and timing, animation frame durations, eye alignment, allocation pressure, RNG consumption and the original screen-wide defeat effect still need original-runtime frame traces. Original-versus-XSharp synchronized replay is also pending; deterministic XSharp save/load alone does not prove that equivalence. Other pending X1/X2/X3 bosses remain outside this milestone.

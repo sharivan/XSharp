@@ -7,7 +7,7 @@ Common enemies and bosses use separate projects for each original game. Applicat
 | `XSharp.Enemies.X1` | Mega Man X common enemies | Airborne Sine Faller, motion model and embedded sprite sheet |
 | `XSharp.Enemies.X2` | Mega Man X2 common enemies | Registration entry point ready for translated enemies |
 | `XSharp.Enemies.X3` | Mega Man X3 common enemies | Registration entry point ready for translated enemies |
-| `XSharp.Bosses.X1` | Mega Man X bosses | Registration entry point ready for migrated/translated bosses |
+| `XSharp.Bosses.X1` | Mega Man X bosses | Bosspider, Petitpider helpers and embedded sprite sheet |
 | `XSharp.Bosses.X2` | Mega Man X2 bosses | Registration entry point ready for migrated/translated bosses |
 | `XSharp.Bosses.X3` | Mega Man X3 bosses | Registration entry point ready for migrated/translated bosses |
 
@@ -19,6 +19,7 @@ Add project references to the desired backend and content modules. For the curre
 <ItemGroup>
   <ProjectReference Include="../XSharpDX9/XSharpDX9.csproj" />
   <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
+  <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
 </ItemGroup>
 ```
 
@@ -28,12 +29,13 @@ Register content before initialization loads the level's object events:
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Enemies.X1;
+using XSharp.Bosses.X1;
 
 BaseEngine.Initialize<DX9Engine>(initializers,
-    new IGameContentModule[] { new X1EnemiesModule() });
+    new IGameContentModule[] { new X1EnemiesModule(), new X1BossesModule() });
 ```
 
-The WinForms demo includes this configuration. Other applications select their own module references. Registering an empty X2/X3 or boss module currently adds no actors; the table above records implementation progress.
+The WinForms demo includes this configuration. Other applications select their own module references. Registering an empty X2/X3 module currently adds no actors; the table above records implementation progress. X1 event `63` is supplied by the X1 bosses module; an application that omits that module intentionally omits Bosspider. `CreateBoss<T>` connects an optional boss factory to the core room/defeat lifecycle without introducing an engine dependency on game content.
 
 `EnemyContentRegistry` belongs to an engine instance. Module registration is transactional: duplicate IDs, invalid entries or failed composite modules leave the existing registry intact. Event IDs are scoped by game. A registered factory may return null for an unsupported subtype, which prevents accidental dispatch through a legacy fallback. Sine Faller event `10` supports airborne subtype zero; its ground subtype remains pending.
 
@@ -52,7 +54,7 @@ This resolves the image from the selected content assembly rather than assuming 
 
 ## Save states
 
-Content moves can change assembly-qualified type names. Modules can register explicit aliases for types previously stored in the core assembly. The X1 module registers aliases for Sine Faller, its motion model and state enum. The engine serializer resolves these aliases inside ordinary and generic types and normalizes precache-action type keys and parent links. Load the required module before loading its state.
+Content moves can change assembly-qualified type names. Modules can register explicit aliases for types previously stored in the core assembly. The X1 enemy module registers aliases for Sine Faller, its motion model and state enum. The X1 boss module registers Bosspider, Petitpider and both state enums. The engine serializer resolves these aliases inside ordinary and generic types and normalizes precache-action type keys and parent links. Load the required module before loading its state.
 
 Tests cover the legacy name resolver and new-assembly motion serialization. These checks do not certify every save state written by every intermediate development commit. Future moves must preserve serialized field order and callback identities, add the relevant aliases, and validate complete engine state restoration.
 

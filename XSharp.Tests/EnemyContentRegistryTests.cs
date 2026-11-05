@@ -90,6 +90,21 @@ public class EnemyContentRegistryTests
     }
 
     [Fact]
+    public void BosspiderActorAssetAndLegacyAliasesBelongToOptionalBossModule()
+    {
+        var registry = new EnemyContentRegistry();
+        Assert.False(registry.TryCreate(OriginalGame.X1, 0x63, null!, 0, (0, 0), out _));
+        registry.RegisterModule(new XSharp.Bosses.X1.X1BossesModule());
+        var actor = typeof(XSharp.Engine.Entities.Enemies.Bosses.Bosspider.Bosspider);
+        Assert.Equal("XSharp.Bosses.X1", actor.Assembly.GetName().Name);
+        Assert.Same(actor, registry.ResolveLegacyType("XSharp", actor.FullName!));
+        const string resource = "Assets.Sprites.Enemies.Bosses.X1.Bosspider.png";
+        Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
+        Assert.Contains(actor.Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
+        Assert.False(registry.TryCreate(OriginalGame.X2, 0x63, null!, 0, (0, 0), out _));
+    }
+
+    [Fact]
     public void CompositeModuleRegistrationKeepsItsChildIdsAndRollsBackOnFailure()
     {
         var registry = new EnemyContentRegistry();

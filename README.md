@@ -41,7 +41,7 @@ Shortcut Keys:
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
 
-New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset now live in `XSharp.Enemies.X1`; the other module entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress.
+New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset live in `XSharp.Enemies.X1`; Bosspider, Petitpider and their sprite asset live in `XSharp.Bosses.X1`. The demo registers both modules. Other entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress. See the [Bosspider validation notes](XSharp.Tests/BosspiderParity.md) for battle coverage and remaining parity work.
 
 Run the renderer-independent regression suite with:
 
