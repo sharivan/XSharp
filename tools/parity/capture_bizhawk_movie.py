@@ -34,12 +34,12 @@ def inspect_movie(path):
     return header, sync, inputs
 
 
-def lua_script(output, frames):
+def lua_script(output, frames, trace_window=None):
     # A Lua long string avoids treating Windows paths as escape sequences.
     root = output.as_posix() + "/"
     if "]]" in root:
         raise ValueError("Output path cannot contain Lua long-string delimiters.")
-    return '''local ROOT = [[%s]]
+    script = '''local ROOT = [[%s]]
 local function main()
   assert(emu.getsystemid() == "SNES", "Wrong system")
   assert(movie.isloaded(), "No movie loaded")
@@ -79,11 +79,39 @@ if not ok then
 end
 client.exit()
 ''' % (root, frames)
+    if trace_window is not None:
+        start, end = trace_window
+        instrumentation = r'''
+  assert(first < TRACE_START, "Floor trace start already passed")
+  local floor_log, floor_callback
+  local function start_floor_trace()
+    floor_log = assert(io.open(ROOT .. "floor-writes.csv", "w"))
+    floor_log:write("frame,address,value,PC,D,P,A,X,Y,playerY,VX,VY,state,substate,contacts\n")
+    floor_callback = event.on_bus_write(function(address, value, flags)
+      local lo = address % 65536
+      if (lo >= 0x9DC and lo <= 0x9E1) or (lo >= 0x9F2 and lo <= 0x9F5) or lo == 0x9DA or lo == 0x9DB or lo == 0xA03 then
+        floor_log:write(string.format("%d,%06X,%02X,%06X,%04X,%02X,%04X,%04X,%04X,%06X,%04X,%04X,%02X,%02X,%02X\n",
+          emu.framecount()+1, address, value % 256, emu.getregister("PC"), emu.getregister("D"), emu.getregister("P"),
+          emu.getregister("A"), emu.getregister("X"), emu.getregister("Y"), memory.read_u24_le(0x9DF),
+          memory.read_u16_le(0x9F2), memory.read_u16_le(0x9F4), memory.read_u8(0x9DA), memory.read_u8(0x9DB), memory.read_u8(0xA03)))
+      end
+    end, nil, "X2 floor contact writes", "System Bus")
+  end
+  local function stop_floor_trace()
+    event.unregisterbyid(floor_callback)
+    floor_log:close()
+  end
+'''.replace("TRACE_START", str(start))
+        script = script.replace("  client.unpause()", instrumentation + "\n  client.unpause()")
+        script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_floor_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_floor_trace() end")
+    return script
 
 
-def capture(movie, rom, bizhawk, output, timeout):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
     header, sync, inputs = inspect_movie(movie)
+    if trace_window is not None and not 1 <= trace_window[0] <= trace_window[1] <= len(inputs):
+        raise ValueError("Trace window must be inside the movie's post-input frames.")
     raw = rom.read_bytes()
     raw = raw[512:] if len(raw) % 0x8000 == 512 else raw
     if hashlib.sha1(raw).hexdigest().upper() != ROM_SHA1:
@@ -117,7 +145,7 @@ def capture(movie, rom, bizhawk, output, timeout):
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    script.write_text(lua_script(output, len(inputs)), encoding="utf-8")
+    script.write_text(lua_script(output, len(inputs), trace_window), encoding="utf-8")
     command = [str(bizhawk), "--gdi", "--chromeless", "--config=" + str(private_config),
                "--movie=" + str(private_movie), "--lua=" + str(script), str(rom)]
     startup = None
@@ -144,6 +172,15 @@ def capture(movie, rom, bizhawk, output, timeout):
                     trace_sha256=sha256(output / "frames.csv"),
                     coordinates="X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
                     indexing="Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.")
+    if trace_window is not None:
+        metadata["floor_trace"] = dict(first_frame=trace_window[0], last_frame=trace_window[1],
+                                      writes_sha256=sha256(output / "floor-writes.csv"),
+                                      note="Writes are logged before completion; PC is the core's write-time program counter. Inputs and memory are unchanged.")
+        sites = {}
+        for address in (0x08D261, 0x08D199, 0x08BE91):
+            offset = ((address & 0x7F0000) >> 1) | (address & 0x7FFF)
+            sites[f"{address:06X}"] = raw[offset:offset+2].hex(" ").upper()
+        metadata["floor_trace"]["rom_instruction_bytes"] = sites
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Captured {len(inputs)} movie frames: {output}")
 
@@ -155,5 +192,6 @@ if __name__ == "__main__":
     parser.add_argument("--bizhawk", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--trace-floor", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log player/contact WRAM writes during this inclusive frame window.")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor)

@@ -488,7 +488,10 @@ public abstract class Sprite : Entity, IRenderable
 
     public bool TouchingNonLethalSpikeRight => !NoClip && (CheckCollisionWithWorld && WorldCollider.TouchingNonLethalSpikeRight || CheckCollisionWithSolidSprites && SpriteCollider.TouchingNonLethalSpikeRight);
 
-    public bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
+    public virtual bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
+
+    /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
+    protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
 
     public bool LandedOnSlope => !NoClip && (CheckCollisionWithWorld && WorldCollider.LandedOnSlope || CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope);
 
@@ -1380,12 +1383,13 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
-    private static void MoveY(SpriteCollider collider, Vector delta)
+    private void MoveY(SpriteCollider collider, Vector delta)
     {
         var deltaY = delta.YVector;
         var lastUpCollider = collider.UpCollider;
         var lastDownCollider = collider.DownCollider;
         collider.Translate(deltaY);
+        Vector requestedOrigin = collider.Box.Origin;
 
         var union = deltaY.Y > 0 ? lastDownCollider | collider.DownCollider : lastUpCollider | collider.UpCollider;
 
@@ -1395,14 +1399,19 @@ public abstract class Sprite : Entity, IRenderable
             {
                 collider.Translate((-deltaY).RoundToFloor());
                 collider.MoveContactFloor(deltaY.Y.Ceil());
+                OnVerticalCollision(collider, requestedOrigin, Direction.DOWN);
             }
             else
             {
                 collider.Translate((-deltaY).RoundToCeil());
                 collider.MoveContactSolid(deltaY, (-deltaY.Y).Ceil(), Direction.UP);
+                OnVerticalCollision(collider, requestedOrigin, Direction.UP);
             }
         }
     }
+
+    /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
+    protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {

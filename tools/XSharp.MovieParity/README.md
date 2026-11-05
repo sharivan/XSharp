@@ -26,6 +26,8 @@ Output must be absent or empty. The source movie, ROM and capture are read-only.
 
 Append `--frames 120` to diagnose a prefix. Omitting it executes all 4,186 inputs. The reference always remains the full capture, preserving original frame numbering.
 
+Append `--verify-state-at 105` to save the pending landing-contact state and, after the continuous capture finishes, restore it and compare 20 subsequent engine updates against that capture. This optional check requires at least 20 following frames. It does not rewind or correct the continuous comparison itself. Shader/audio resources are resolved relative to the executable, so running the console from another working directory is supported.
+
 `comparison.csv` stores the original and engine observables, signed differences, original state/substate, engine state, contacts and camera diagnostics. Frame `n` follows zero-based BK2 input row `n-1`; frame zero is the aligned state. Positions and speeds use 8 fractional bits, with original VY positive upward. Extra precision in the engine is retained in separate residue columns and also causes a mismatch. Original and engine animation/state IDs are diagnostic only and are not numerically equated.
 
 `report.json` records the first observable/position/velocity difference, exact-state counts, maximum positional errors and provenance. Exit codes: 0 = compared player observables match; 2 = completed with differences; 1 = invalid inputs or execution failure. Every input must advance the engine by exactly one simulation tick.
@@ -42,7 +44,11 @@ The BK2 reader, immutable movie data and input-session implementation were reuse
 
 `docs/parity/gap-jumps-opening-fixes.json` preserves a second full 4,186-input execution after correcting the X2 walking-transition stored speed and horizontal movement during ground-jump preparation. Frames **0 through 103** match X/Y/VX/VY exactly. The next mismatch is horizontal stored speed on frame **104**, followed by position on frame **105**: the engine treats the adjacent floor as a completed landing before the original resolves penetration. That changes the dash-inherited air speed and the fractional landing coordinate.
 
-Full-movie parity still fails. Later trajectory errors accumulate; XSharp enters its dying state at frame **1584** and becomes non-alive at **1615**, while the original capture retains 18 health throughout. These later outcomes must not be described as faithful playback. The next calibration task is the first landing/contact transition, followed by a fresh continuous run before interpreting later gap-jump failures.
+That full-movie run still fails parity. Later trajectory errors accumulate; XSharp enters its dying state at frame **1584** and becomes non-alive at **1615**, while the original capture retains 18 health throughout. These later outcomes must not be described as faithful playback.
+
+## First landing correction
+
+The first landing/contact transition is now corrected using original ROM write traces and controlled input experiments. The [flat-floor analysis](../../docs/physics-flat-floor.md) documents the executed instructions, fractional correction and delayed consumption of contact. `docs/parity/gap-jumps-floor-fix.json` preserves a further complete 4,186-input run: X/Y/VX/VY match through frame **121**; the first speed difference is now **122** and the first position difference **123**, at wall contact. The optional frame-105 save check passes 20 updates after restoration. Full parity and the later death remain unresolved.
 
 For ordinary interactive Sponge testing in the existing demo, the user's local ROM is selected through `XSharpShared/Engine/Consts.cs`:
 

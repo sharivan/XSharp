@@ -29,21 +29,30 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length != 4 && (args.Length != 6 || args[4] != "--frames"))
+        if (args.Length < 4 || (args.Length - 4) % 2 != 0)
         {
-            Console.Error.WriteLine("Usage: XSharp.MovieParity <movie.bk2> <X2-USA.sfc> <capture/frames.csv> <empty-output-directory> [--frames count]");
+            Console.Error.WriteLine("Usage: XSharp.MovieParity <movie.bk2> <X2-USA.sfc> <capture/frames.csv> <empty-output-directory> [--frames count] [--verify-state-at frame]");
             return 1;
         }
         string? previousProfile = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
         Environment.SetEnvironmentVariable("XSHARP_PHYSICS", "x2");
         string output = Path.GetFullPath(args[3]);
+        string previousDirectory = Environment.CurrentDirectory;
         bool ownsOutput = false;
         try
         {
             string moviePath = Path.GetFullPath(args[0]), rom = Path.GetFullPath(args[1]), reference = Path.GetFullPath(args[2]);
+            var options = new Dictionary<string, int>();
+            for (int i = 4; i < args.Length; i += 2)
+            {
+                Require(args[i] is "--frames" or "--verify-state-at", "Unknown option.");
+                Require(options.TryAdd(args[i], int.Parse(args[i + 1], CultureInfo.InvariantCulture)), "Duplicate option.");
+            }
             var movie = Bk2MovieFile.Read(moviePath);
-            int framesToRun = args.Length == 6 ? int.Parse(args[5], CultureInfo.InvariantCulture) : movie.FrameCount;
+            int framesToRun = options.GetValueOrDefault("--frames", movie.FrameCount);
+            int? stateFrame = options.TryGetValue("--verify-state-at", out int sf) ? sf : null;
             Require(framesToRun > 0 && framesToRun <= movie.FrameCount, "Frame limit must be inside the movie.");
+            Require(stateFrame == null || stateFrame >= 0 && stateFrame + 20 <= framesToRun, "State verification requires 20 following input frames.");
             Require(movie.Headers.GetValueOrDefault("SHA1") == RomSha1, "Movie must identify the documented X2 USA ROM.");
             byte[] bytes = File.ReadAllBytes(rom);
             var romPayload = bytes.Length % 0x8000 == 512 ? bytes.AsSpan(512) : bytes.AsSpan();
@@ -60,6 +69,8 @@ internal static class Program
             Require(!Directory.Exists(output) || !Directory.EnumerateFileSystemEntries(output).Any(), "Choose an absent or empty output directory.");
             Directory.CreateDirectory(output);
             ownsOutput = true;
+            // The native backend locates shaders/audio relative to its executable, independent of the caller's cwd.
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
             MovieParityEngine.SourceRom = rom;
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
@@ -87,6 +98,8 @@ internal static class Program
             int? firstDyingFrame = null;
             int? firstNotAliveFrame = null;
             int exactFrames = 0;
+            byte[]? snapshot = null;
+            var expectedReplay = new List<(Vector Origin, Vector Velocity)>();
             long maximumXError = 0, maximumYError = 0;
             using var csv = new StreamWriter(Path.Combine(output, "comparison.csv"));
             csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,original_state,original_substate,xsharp_state,alive,landed,blocked_up,blocked_left,blocked_right,camera_x,camera_y,x_residue,y_residue,vx_residue,vy_residue");
@@ -102,6 +115,14 @@ internal static class Program
                 }
                 var expected = rows[frame];
                 var player = engine.Player;
+                if (frame == stateFrame)
+                {
+                    using var state = new MemoryStream();
+                    engine.Serialize(new BinaryWriter(state));
+                    snapshot = state.ToArray();
+                }
+                if (stateFrame.HasValue && frame > stateFrame && frame <= stateFrame + 20)
+                    expectedReplay.Add((player.Origin, player.Velocity));
                 if (player.Dying) firstDyingFrame ??= frame;
                 if (!player.Alive) firstNotAliveFrame ??= frame;
                 int x = Subpixels(player.Origin.X), y = Subpixels(player.Origin.Y), vx = Subpixels(player.Velocity.X), vy = -Subpixels(player.Velocity.Y);
@@ -125,6 +146,18 @@ internal static class Program
                 if (frame % 600 == 0) { csv.Flush(); Console.WriteLine($"Movie frame {frame}/{movie.FrameCount}; first difference={firstDifference?.ToString() ?? "none"}."); }
             }
             csv.Flush();
+            if (snapshot != null)
+            {
+                using var state = new MemoryStream(snapshot);
+                engine.Deserialize(new BinaryReader(state));
+                for (int step = 0; step < expectedReplay.Count; step++)
+                {
+                    engine.Input = movie[stateFrame!.Value + step];
+                    BaseEngine.RunSingleFrame();
+                    Require(expectedReplay[step] == (engine.Player.Origin, engine.Player.Velocity), $"State restoration diverged at replay update {step}.");
+                }
+                Console.WriteLine($"PASS {expectedReplay.Count}-update replay from movie frame {stateFrame} after the continuous capture.");
+            }
             var report = new
             {
                 status = firstDifference == null ? "player-observables-match" : "diverged",
@@ -134,6 +167,7 @@ internal static class Program
                 maximumXErrorSubpixels = maximumXError, maximumYErrorSubpixels = maximumYError,
                 firstDifferences = differences,
                 initialization = new { stage = 2, checkpoint = 1, warmupFrames = 420, playerX = initial.X, playerY = initial.Y, facing = "right", health = initial.Health },
+                stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs, one setup at frame zero, no per-frame position correction. Exact comparison of X/Y/VX/VY only; original VY is positive up. Actor state, RNG, animations, camera and native BizHawk state are not equivalent or certified."
             };
             File.WriteAllText(Path.Combine(output, "report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
@@ -147,7 +181,7 @@ internal static class Program
             if (ownsOutput) File.WriteAllText(Path.Combine(output, "error.txt"), error.ToString());
             return 1;
         }
-        finally { BaseEngine.DisposeEngine(); Environment.SetEnvironmentVariable("XSHARP_PHYSICS", previousProfile); }
+        finally { BaseEngine.DisposeEngine(); Environment.SetEnvironmentVariable("XSHARP_PHYSICS", previousProfile); Environment.CurrentDirectory = previousDirectory; }
     }
 
     private static Original[] ReadReference(string path)
