@@ -22,7 +22,9 @@ public sealed record PlayerPhysicsProfile
         JumpSpeed = FixedSingle.FromSubpixels(0x553),
         Gravity = FixedSingle.FromSubpixels(0x40),
         MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
-        PrepareGroundJumpImpulse = true
+        PrepareGroundJumpImpulse = true,
+        UseOriginalWallJumpTiming = true,
+        WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
 
@@ -54,6 +56,8 @@ public sealed record PlayerPhysicsProfile
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
+    /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
+    public bool UseOriginalWallJumpTiming { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch

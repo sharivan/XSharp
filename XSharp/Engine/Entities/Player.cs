@@ -1214,7 +1214,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         return Physics.JumpSpeed;
     }
 
-    internal void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
+    internal virtual void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
     {
         Engine.PlaySound(0, name, ignoreUpdatesUntilFinished);
     }
@@ -1670,7 +1670,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 jumping = true;
                                 jumpingFrames = 0;
-                                Velocity = Vector.NULL_VECTOR;
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                    Velocity = Vector.NULL_VECTOR;
                             }
                         }
                     }
@@ -1806,14 +1807,29 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     Engine.StartWallKickEffect(this);
                                 }
 
-                                Velocity = Vector.NULL_VECTOR;
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                    Velocity = Vector.NULL_VECTOR;
+                                else if (wallJumpFrameCounter == 6)
+                                {
+                                    // X2 $10/02 prepares the impulse, then returns without displacement.
+                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    Velocity = (WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
+                                }
                             }
                             else if (wallJumpFrameCounter == 7)
                             {
-                                baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
-                                Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
+                                if (!Physics.UseOriginalWallJumpTiming)
+                                {
+                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
+                                }
                             }
-                            else if (wallJumpFrameCounter > Physics.WallJumpDuration)
+                            else if (Physics.UseOriginalWallJumpTiming && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
+                            {
+                                // The original changes $10/04 to $06/02 without moving on this update.
+                                SetState(PlayerState.GOING_UP, 0);
+                            }
+                            else if (wallJumpFrameCounter > Physics.WallJumpDuration + (Physics.UseOriginalWallJumpTiming ? 1 : 0))
                             {
                                 WallJumping = false;
                                 FixedSingle vy;
@@ -1867,7 +1883,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (WallSliding)
+                    if (WallSliding && (!Physics.UseOriginalWallJumpTiming || !WallJumping))
                     {
                         wallSlideFrameCounter++;
                         baseHSpeed = Physics.WalkingSpeed;
@@ -2502,6 +2518,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (Physics.UseOriginalWallJumpTiming && WallJumping &&
+            (wallJumpFrameCounter < 7 || wallJumpFrameCounter == Physics.WallJumpDuration + 1))
+            return Vector.NULL_VECTOR;
         if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
             return Velocity.XVector;
         return base.IntegratePhysicsVelocity(landed, blockedUp);

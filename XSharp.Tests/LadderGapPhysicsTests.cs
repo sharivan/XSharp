@@ -1,0 +1,174 @@
+using System.Reflection;
+using System.Text.Json;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.World;
+using XSharp.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Util;
+using Xunit;
+
+namespace XSharp.Tests;
+
+/// <summary>Runs production player input/physics and ROM collision cells with device-free animation resources.</summary>
+public sealed class LadderGapPhysicsTests : IDisposable
+{
+    private readonly BaseEngine engine;
+
+    public sealed class Probe : Player
+    {
+        internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false) { }
+        internal void Prepare(PlayerPhysicsProfile profile)
+        {
+            OnCreateResources();
+            CapturePhysics(profile);
+            Health = 16;
+            SetStandState();
+        }
+        internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void Tick(Keys input)
+        {
+            PushKeys(input);
+            OnThink();
+            DoPhysics();
+        }
+    }
+
+    private sealed class Sheet : SpriteSheet
+    {
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
+    public LadderGapPhysicsTests()
+    {
+        var mock = new Mock<BaseEngine>();
+        mock.Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns<int>(id => new Mock<Scene>(id).Object);
+        engine = mock.Object;
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
+        typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(3, 3));
+        Set("precachedPalettesByName", new Dictionary<string, int>());
+        var sheet = new Sheet();
+        foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping" })
+            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, 4, true);
+        var effects = new Sheet();
+        effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
+        Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
+        Set("spriteSheets", new List<SpriteSheet> { sheet, effects });
+        Set("spawnedEntities", new EntitySet<Entity>());
+        Set("removedEntities", new EntitySet<Entity>());
+        Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
+        Set("precacheActions", new Dictionary<string, PrecacheAction>
+        {
+            [typeof(Probe).AssemblyQualifiedName!] = new PrecacheAction(typeof(Probe)) { Called = true },
+            [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true },
+            [typeof(WallKickEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(WallKickEffect)) { Called = true }
+        });
+        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)512, Height = (FixedSingle)512 });
+        camera.NoConstraints = true;
+        camera.SetOrigin(new Vector(256, 384), false);
+        Set("camera", engine.Entities.GetReferenceTo(camera));
+        engine.NoCameraConstraints = true;
+    }
+
+    private void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+
+    private JsonDocument LoadGeometry()
+    {
+        var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-jumps.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        return fixture;
+    }
+
+    private static Keys Input(JsonElement row)
+    {
+        string buttons = row.GetProperty("buttons").GetString()!;
+        return (buttons[7] == '.' ? Keys.NONE : Keys.JUMP) |
+               (buttons[2] == '.' ? Keys.NONE : Keys.LEFT) |
+               (buttons[3] == '.' ? Keys.NONE : Keys.RIGHT);
+    }
+
+    private Probe FallingPlayer(JsonElement initial, PlayerPhysicsProfile profile)
+    {
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(
+            FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32())) });
+        player.Prepare(profile);
+        player.Fall();
+        player.Velocity = (FixedSingle.FromSubpixels(initial.GetProperty("vx").GetInt32()), -FixedSingle.FromSubpixels(initial.GetProperty("vy").GetInt32()));
+        player.PushKeys(Input(initial));
+        player.PushKeys(Input(initial));
+        return player;
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    public void X2GapWallKickMatchesRecordedVerticalPositionAndSpeed(int caseIndex)
+    {
+        using var fixture = LoadGeometry();
+        var trace = fixture.RootElement.GetProperty("cases")[caseIndex].GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        Assert.NotEqual(Direction.NONE, player.GetWallJumpDir());
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            int frame = row.GetProperty("frame").GetInt32();
+            var expectedY = FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32());
+            var expectedSpeed = -FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32());
+            Assert.True(player.Origin.Y == expectedY, $"Movie frame {frame}: expected Y {expectedY.ToString()}, got {player.Origin.Y.ToString()}.");
+            Assert.True(player.Velocity.Y == expectedSpeed, $"Movie frame {frame}: expected VY {expectedSpeed.ToString()}, got {player.Velocity.Y.ToString()}.");
+        }
+    }
+
+    [Fact]
+    public void LegacyWallKickRetainsItsExistingLaunchAndExitTiming()
+    {
+        using var fixture = LoadGeometry();
+        var initial = fixture.RootElement.GetProperty("cases")[0].GetProperty("trace")[0];
+        var player = FallingPlayer(initial, PlayerPhysicsProfile.Legacy);
+        var initialY = player.Origin.Y;
+        for (int age = 1; age <= 6; age++)
+        {
+            player.Tick(Keys.JUMP);
+            Assert.Equal(initialY, player.Origin.Y);
+            Assert.Equal(FixedSingle.ZERO, player.Velocity.Y);
+        }
+        player.Tick(Keys.JUMP);
+        Assert.True(player.Origin.Y < initialY);
+        for (int age = 8; age <= player.Physics.WallJumpDuration; age++) player.Tick(Keys.JUMP);
+        Assert.True(player.WallJumping);
+        var previousY = player.Origin.Y;
+        player.Tick(Keys.JUMP);
+        Assert.False(player.WallJumping);
+        Assert.True(player.Origin.Y < previousY);
+    }
+
+    [Theory]
+    [InlineData(72)] [InlineData(74)] [InlineData(76)] [InlineData(78)]
+    public void GroundJumpCanRiseThroughTopLadder(int x)
+    {
+        var layout = engine.World.ForegroundLayout;
+        for (int column = 2; column < 10; column++) layout.AddMap((column * 16, 320), CollisionData.SOLID);
+        layout.AddMap((64, 256), CollisionData.LADDER);
+        layout.AddMap((64, 240), CollisionData.LADDER);
+        layout.AddMap((64, 224), CollisionData.TOP_LADDER);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(x, 304) });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        for (int frame = 0; frame < 8; frame++) player.Tick(Keys.JUMP);
+        Assert.True(player.Origin.Y < 300);
+    }
+
+    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+}

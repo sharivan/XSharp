@@ -19,4 +19,7 @@
     <ProjectReference Include="../XSharp.Bosses.X2/XSharp.Bosses.X2.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X3/XSharp.Bosses.X3.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Fixtures/X2/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

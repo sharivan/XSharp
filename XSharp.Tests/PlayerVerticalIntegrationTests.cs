@@ -40,13 +40,14 @@ public sealed class PlayerVerticalIntegrationTests
     }
 
     [Fact]
-    public void X2WallKickKeepsItsSeparateExistingTiming()
+    public void X2PendingWallKickPreservesStoredVelocityWithoutMoving()
     {
         var player = new Probe(); player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
         Set(player, "jumping", true); Set(player, "jumpingFrames", 1);
         typeof(Player).GetProperty(nameof(Player.WallJumping))!.SetValue(player, true);
         player.Velocity = (0, -5);
-        Assert.Equal((FixedSingle)(-5), player.Integrate().Y);
+        Assert.Equal(Vector.NULL_VECTOR, player.Integrate());
+        Assert.Equal((FixedSingle)(-5), player.Velocity.Y);
     }
 
     [Fact]
