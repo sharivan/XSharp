@@ -4,6 +4,8 @@ namespace XSharp.Gameplay.X2;
 [Serializable]
 internal sealed class NativeAnimation
 {
+    public NativeAnimation() { }
+    public NativeAnimation(byte sheet, byte id) => Set(sheet, id);
     public byte Sheet { get; private set; }
     public byte Id { get; private set; }
     public byte Remaining { get; private set; }
