@@ -15,6 +15,10 @@ public enum ScriverState
     END_DRILLING = 4
 }
 
+/// <summary>
+/// Existing hosted actor, now owned by the X2 content module. Its legacy controller
+/// remains active until ScriverControl's native activation/collision adapter is validated.
+/// </summary>
 public class Scriver : Enemy, IFSMEntity<ScriverState>
 {
     #region StaticFields
@@ -52,12 +56,12 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
 
     #region Precache
     [Precache]
-    new internal static void Precache()
+    internal static void Precache()
     {
         var palette = Engine.PrecachePalette("scriverPalette", SCRIVER_PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("Scriver", true, true);
 
-        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X2.scriver.png");
+        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Scriver).Assembly, "Sprites.Enemies.X2.scriver.png");
         spriteSheet.CurrentPalette = palette;
 
         var sequence = spriteSheet.AddFrameSquence("Idle");

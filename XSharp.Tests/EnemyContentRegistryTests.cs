@@ -139,4 +139,17 @@ public class EnemyContentRegistryTests
     {
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
+
+    [Fact]
+    public void ScriverActorAssetAndLegacyAliasesBelongToOptionalX2Module()
+    {
+        var registry = new EnemyContentRegistry(); registry.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule());
+        var actor = typeof(XSharp.Engine.Entities.Enemies.Scriver);
+        Assert.Equal("XSharp.Enemies.X2", actor.Assembly.GetName().Name);
+        Assert.Same(actor, registry.ResolveLegacyType("XSharp", actor.FullName!));
+        const string resource = "Assets.Sprites.Enemies.X2.scriver.png";
+        Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
+        Assert.Contains(actor.Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
+        Assert.False(registry.TryCreate(OriginalGame.X1, 0x09, null!, 0, (0, 0), out _));
+    }
 }
