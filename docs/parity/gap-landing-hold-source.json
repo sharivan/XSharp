@@ -1,0 +1,20 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "first_frame": 714,
+  "last_frame": 721,
+  "observation": "Read-only execution/write callbacks on private config/movie copies. Stored VY is not cleared in landing updates 715..718; the idle controller clears it at 719. Inputs and RAM are unchanged.",
+  "files": {
+    "gap-landing-hold-writes.csv": "D49EE4936FC2C3D89ADE0976C8911EF7537FC85EF657315B1FB42D22D15EDC77",
+    "gap-landing-hold-control-flow.csv": "7E2D68321FF8542E80BF24BF5FBAB9F99EEAAB8CBC36B0F6B9F2024F97AA0667"
+  },
+  "rom_sites": {
+    "089982": "A9 02 85 03 20 69 C6 A9 04 85 4E",
+    "0899AA": "C6 4E D0 05 64 4F 4C B4 B9",
+    "0899BC": "A5 37 89 03 F0 06 20 BF B9 4C B1 97 A9 50 4C 30 B9",
+    "08BE74": "A5 02 8D 00 00 0A 18 6D 00 00 AA C2 20 BD 5D AE 24 68 70 04 49 FF FF 1A 85 1A BD 5F AE 85 1C E2"
+  }
+}

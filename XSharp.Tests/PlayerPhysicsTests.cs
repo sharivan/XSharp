@@ -51,6 +51,16 @@ public class PlayerPhysicsTests
         Assert.Equal(FixedSingle.FromSubpixels(0x40), profile.Gravity);
     }
 
+    [Theory]
+    [InlineData("legacy", false)] [InlineData("x1", false)]
+    [InlineData("x2", true)] [InlineData("x3", false)]
+    public void OriginalGroundTransitionTimingIsEnabledOnlyInTheX2Preset(string name, bool enabled)
+    {
+        var profile = PlayerPhysicsProfile.FromName(name);
+        Assert.Equal(enabled, profile.UseOriginalWalkingStopTiming);
+        Assert.Equal(enabled, profile.UseOriginalLandingTiming);
+    }
+
     [Fact]
     public void LegacyPreservesExistingMovementParameters()
     {

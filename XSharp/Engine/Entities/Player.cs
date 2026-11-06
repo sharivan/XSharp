@@ -607,7 +607,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    private int HorizontalInputLatency => Physics.UseOriginalWalkingStopTiming && Walking && Landed ? 0 :
+    private int HorizontalInputLatency => Landed &&
+        (Physics.UseOriginalWalkingStopTiming && Walking || Physics.UseOriginalLandingTiming && Landing) ? 0 :
         Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
         ? Physics.AirMovementInputLatency.Value : Physics.MovementInputLatency;
 
@@ -700,7 +701,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private bool skipWalkingTransitionMotion;
 
     [XSharp.Serialization.NotSerializable]
-    private bool skipWalkingStopMotion;
+    private bool skipIdleTransitionMotion;
 
     [XSharp.Serialization.NotSerializable]
     private bool skipWallSlideExitMotion;
@@ -751,7 +752,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ConsumeFloorContact()
     {
-        if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
+        if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0 &&
+            !(Physics.UseOriginalLandingTiming && (Landing || Standing)))
             OnLanded();
     }
 
@@ -1324,7 +1326,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         skipWalkingTransitionMotion = false;
-        skipWalkingStopMotion = false;
+        skipIdleTransitionMotion = false;
         base.OnThink();
         ReleaseUnsupportedLadder();
         ConsumeFloorContact();
@@ -1489,11 +1491,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.RIGHT && !WalkingRight && !DashingRight)
                                 {
-                                    mirrored = Physics.PauseOnAirTurn || Landed;
+                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
-                                if (Standing || PostDashing || WalkingRight || DashingRight)
+                                if (Standing || PostDashing || WalkingRight || DashingRight || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
@@ -1532,11 +1534,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.LEFT && !WalkingLeft && !DashingLeft)
                                 {
-                                    mirrored = Physics.PauseOnAirTurn || Landed;
+                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
-                                if (Standing || PostDashing || WalkingLeft || DashingLeft)
+                                if (Standing || PostDashing || WalkingLeft || DashingLeft || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
@@ -1583,7 +1585,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                             // X2 $08:9803..980C returns through $B9B4 before movement,
                                             // changing to idle without clearing the incoming stored speed.
                                             SetStandState(0, !originalWalkingStop);
-                                            skipWalkingStopMotion = originalWalkingStop;
+                                            skipIdleTransitionMotion = originalWalkingStop;
                                         }
                                     }
                                 }
@@ -2412,7 +2414,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.LAND, animation, true))
         {
-            SetStandState();
+            if (Physics.UseOriginalLandingTiming)
+            {
+                // X2 $08:99AC..99B0 returns to idle without clearing the incoming
+                // stored fall speed or running motion on this final landing update.
+                SetStandState(0, false);
+                skipIdleTransitionMotion = true;
+            }
+            else
+                SetStandState();
         }
         else if (ContainsAnimation(PlayerState.PRE_DASH, animation, true))
         {
@@ -2808,9 +2818,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
-        bool stoppedWalking = skipWalkingStopMotion && Standing;
-        skipWalkingStopMotion = false;
-        if (stoppedWalking)
+        bool enteredIdle = skipIdleTransitionMotion && Standing;
+        skipIdleTransitionMotion = false;
+        if (enteredIdle)
+            return Vector.NULL_VECTOR;
+        if (Physics.UseOriginalLandingTiming && landed && Landing)
             return Vector.NULL_VECTOR;
         if (skipDashTransitionMotion)
         {
