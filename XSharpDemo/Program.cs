@@ -48,6 +48,7 @@ internal static class Program
             BaseEngine.Initialize<DX9Engine>(initializers, new XSharp.Engine.Content.IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(),
+                new XSharp.Gameplay.X2.X2GameplayModule(),
                 new XSharp.Bosses.X1.X1BossesModule()
             });
             BaseEngine.Run();

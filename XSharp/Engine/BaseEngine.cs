@@ -1971,7 +1971,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         if (!UpdatePlayerWeaponsAfterPlayer || Player == null || !CanUpdate(Player))
         {
-            foreach (var entity in aliveEntities)
+            foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
                 if (entity != Camera && CanUpdate(entity))
                     entity.DoFrame();
             return;
@@ -1988,7 +1988,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         foreach (var entity in aliveEntities)
             if (IsPlayerWeapon(entity) && CanUpdate(entity))
                 entity.DoFrame();
-        foreach (var entity in aliveEntities)
+        foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
             if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && CanUpdate(entity))
                 entity.DoFrame();
     }
@@ -2340,6 +2340,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
                 CurrentCheckpoint = checkpoints[mmx.Point];
                 CameraConstraintsBox = CurrentCheckpoint.Hitbox;
+
+                foreach (var controller in Content.CreateLevelControllers((Content.OriginalGame)mmx.Type, level, this))
+                    controller.Spawn();
 
                 if (mmx.Type == 0)
                 {
