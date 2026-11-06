@@ -22,18 +22,21 @@ public sealed class X2GunPoseClock
     }
     public byte Capture(PlayerState state)
     {
-        Mode firing = state == PlayerState.JUMP && mode == Mode.Dash ? Mode.Dash : Select(state);
+        Mode firing = state == PlayerState.JUMP && mode is Mode.Dash or Mode.Walk ? mode : Select(state);
         if (firing == Mode.Rising && mode == Mode.Falling) firing = mode;
         if (firing == Mode.Dash && mode != Mode.Dash) Set(Mode.Dash);
         int argument = firing switch { Mode.Walk => 9, Mode.Rising => 1, Mode.Falling => 4, Mode.Dash => 19, Mode.Wall => 24, Mode.Ladder => 31, _ => 0 };
         shooting = 16;
         return (byte)(2 * (argument + (argument == 0 ? 0 : phase)));
     }
-    public void AfterMotion(PlayerState state, FixedSingle vy)
+    public void AfterMotion(PlayerState state, FixedSingle vy, bool jumpMoved = false)
     {
         Mode next = Select(state);
         if (state == PlayerState.JUMP && before is not (PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP or PlayerState.FALL))
-        { pendingJump = true; return; }
+        {
+            if (!jumpMoved) { pendingJump = true; return; }
+            Set(Mode.Rising);
+        }
         // Native normal-jump control changes to falling one update after a natural apex.
         // Ceiling cancellation installs falling immediately instead.
         if (next == Mode.Rising && vy > 0 && (priorVy > 0 || vy == FixedSingle.FromRawValue(64 << 8))) next = Mode.Falling;

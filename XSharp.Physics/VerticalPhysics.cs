@@ -45,9 +45,10 @@ public static class GroundJumpPhysics
 {
     /// <param name="age">One-based update since the jump button was first accepted.</param>
     /// <param name="prepareImpulse">X2 prepares an impulse on age 1 without moving; release can cancel age 2.</param>
-    public static GroundJumpAction GetAction(int age, bool jumpHeld, bool prepareImpulse)
+    public static GroundJumpAction GetAction(int age, bool jumpHeld, bool prepareImpulse, bool immediateLaunch = false)
     {
         if (age < 1) throw new ArgumentOutOfRangeException(nameof(age));
+        if (immediateLaunch) return age == 1 ? GroundJumpAction.Launch : jumpHeld ? GroundJumpAction.Wait : GroundJumpAction.Release;
         if (age == 1) return prepareImpulse ? GroundJumpAction.Prepare : GroundJumpAction.Wait;
         if (age == 2) return prepareImpulse && !jumpHeld ? GroundJumpAction.Release : GroundJumpAction.Launch;
         return jumpHeld ? GroundJumpAction.Wait : GroundJumpAction.Release;

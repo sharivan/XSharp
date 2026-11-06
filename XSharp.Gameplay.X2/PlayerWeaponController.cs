@@ -11,6 +11,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
 {
     private SnesObjectSlotPool pool = new(0x10D8, 64, 8);
     private X2GunPoseClock poseClock = new();
+    private Vector beforePlayerOrigin;
     private X2WallSlideDustControl dust = new();
     private byte initialCounter;
     private long initialFrame;
@@ -24,11 +25,12 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     }
     public void BeforePlayerUpdate(Player player)
     {
+        beforePlayerOrigin = player.Origin;
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
     }
     public void AfterPlayerMotion(Player player)
     {
-        poseClock.AfterMotion(player.State, player.Velocity.Y);
+        poseClock.AfterMotion(player.State, player.Velocity.Y, player.RequestedPhysicsOrigin != beforePlayerOrigin);
         if (!EnableNativeDust) return;
         var small = SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
         byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
