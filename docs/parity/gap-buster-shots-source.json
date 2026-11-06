@@ -1,0 +1,6 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "shots_sha256": "224CD508C02A68E167410D098CF55B8D89DC2D7EDC40CE728819481595538EB1",
+  "observation": "Read-only complete BizHawk replay. CPU entry callbacks at 08:B6E7/B79A record the requested animation argument; accepted callbacks at 08:B78D/B829 record the allocated weapon ID, gun-origin index and current player pose before remaining player motion. Thirty-five accepted shots were captured."
+}

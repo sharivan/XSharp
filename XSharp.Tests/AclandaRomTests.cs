@@ -23,7 +23,7 @@ public sealed class AclandaRomTests
                 body.Step(1000, choice < 16 ? 800 : 851, false, () => (ushort)(0xFF00 | (choice & 15)));
             Assert.Equal(rom[Offset(0x06DA72) + choice], (byte)body.Attack);
         }
-        foreach (byte id in new byte[] { 0, 1, 5, 6, 11, 12, 13, 14, 15 })
+        foreach (byte id in Enumerable.Range(0, 24).Select(value => (byte)value))
         {
             var script = AclandaAnimationData.Get(id);
             int address = 0x2FE5F6 + Word(0x2FE5F6 + id * 2);
@@ -38,7 +38,7 @@ public sealed class AclandaRomTests
         }
         for (int index = 0; index < AclandaAimData.Coefficients.Length; index++)
             Assert.Equal(unchecked((short)Word(0x06B332 + index * 2)), AclandaAimData.Coefficients[index]);
-        foreach (byte id in new byte[] { 0, 1, 2, 3, 4, 5, 6 })
+        foreach (byte id in new byte[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
         {
             var script = ScriverAnimationData.Get(id);
             int address = 0x2FA7FA + Word(0x2FA7FA + id * 2);

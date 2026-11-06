@@ -1,6 +1,41 @@
 # Aclanda translation progress
 
-The head/controller and shared-ballistic additions below extend the original body milestone. Hosted actor integration is still pending.
+The hosted actor and projectile adapter are available behind `X2EnemiesModule.EnableAclanda`.
+The default is false while native player-weapon timing and destruction effects are completed.
+`XSharp.MovieParity` explicitly enables the port for paired validation. This is an
+experimental actor adapter, not a completed whole-scene parity claim.
+
+## Hosted adapter and semantic audit
+
+The camera scanner activates event `5B` on 605. The body and separately damageable
+head initialize on 606, sharing the original attack protocol. The first-free native
+big-object allocator preserves initial fractional slot bytes. Initial pool state is
+imported once from the original frame-zero snapshot; later updates use simulated
+allocation/release without frame-by-frame correction. Opaque occupied source slots
+remain reserved until their classes receive semantic ports.
+
+Both subtype-2 body projectiles pass **148 original observations**, covering delayed
+launch, expansion, flight, animation and timers. The hosted replay also matches all
+148 projectile positions, including their retained initial fractions. Ballistic head
+shots use the shared oblique-launch API. The 48-frame original assembly sheet,
+including body, head, projectiles and fragments, reports no missing tiles.
+
+The new comparator maps Scriver, Aclanda and its projectile slots to native identities
+and checks lifecycle, positions, velocities, health, facing, control fields and animation
+cursors. The 1,070-input experimental run compares **1,177 actor states**; **1,165**
+match, with the first difference at **762**, where the hosted full buster damages the
+body one update early. Subsequent ordinary shots also hit one update early. Gun
+origins, initialization motion/contact rules and retained player-weapon pool state
+remain the next adapter work. The original movie contains 35 accepted buster shots;
+engine creation times and charge kinds already match all 35. Their read-only CPU
+observations are retained in `parity/gap-buster-shots.csv` and its source JSON.
+
+RNG seeds/call counts agree through **1054** in this run; the next native draws belong
+to head fragments on 1055. Head destruction is currently early because of projectile
+timing, and its fragment RNG is not yet dispatched. This prefix is not evidence that
+combat or all entities already match. Player/camera/health agree throughout this
+1,070-input run, and the 20-update engine save replay from 635 passes.
+`parity/gap-jumps-aclanda-host.json` retains the exact audit and remaining differences.
 
 ## Head controller and shared ballistics
 
@@ -8,9 +43,9 @@ The head/controller and shared-ballistic additions below extend the original bod
 
 Four controlled native head attacks retain **240 observations**, including every controller/animation update, one shot on update 59 and completion on 60. `aclanda-head-protocol-source.json` describes the explicit private RAM setup and hashes. Another **448 read-only idle observations**, 607-1054 of the original movie, check the idle cursor. Fifty native aim cases verify exact velocities for both directions and targets above/below the emitter; their provenance also accompanies the shared physics fixture. ROM tests pin all head animation triples/loops and direction coefficients. Save tests restore body and head together through 300 later updates.
 
-The common `X2AnimationCursor` keeps simulation markers separate from rendering and also serves Scriver. These checks certify the component inputs/outputs described above. They do not create a playable Aclanda, import the native object pool or certify collision/damage/projectile lifetimes.
+The common `X2AnimationCursor` keeps simulation markers separate from rendering and also serves Scriver. These checks certify the component inputs/outputs described above. The isolated checks do not certify hosted combat, complete pool ownership, destruction effects or whole-scene equivalence.
 
-Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. The current milestone translates the **body/head AI, animation cursors and ballistic shot requests**, with no graphics/audio initialization. It does **not yet register a playable enemy**. `X2EnemiesModule` registers Scriver; Aclanda event `5B` remains unregistered until projectile entities, damage, assets, object scheduling and lifecycle can be connected and validated together.
+Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. Body/head AI and projectile control remain device-free models. The optional hosted adapter supplies assets, damage, ownership and dispatch phases; registration of event `5B` requires the explicit experimental switch described above.
 
 ## Body controller
 
@@ -25,7 +60,7 @@ Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its imp
 
 The routine reads the attack-choice table from **`$06:DA72`**, because DBR is `$06`; using the code bank `$29` would read unrelated data. The low four bits of one actual RNG draw select the table entry. Integer distance **below 150** uses the second half; distance 150 uses the first. Facing is checked first, with equal X accepted only while facing left. Losing the head selects state 4 without drawing RNG, after the facing/wait tests pass.
 
-The body emits a request for projectile dispatch `29`, subtype 0 or 2, at X offsets 22 and 10 toward the facing direction, Y offset -12. Allocation success is external: a full projectile pool must not stall the attack's timers or animation. These requests are not projectile entities yet. Native projectile allocation copies integer coordinates and leaves existing fractional slot bytes intact; that pool behavior must be represented when connecting the actor to continuous replay.
+The body emits a request for projectile dispatch `29`, subtype 0 or 2, at X offsets 22 and 10 toward the facing direction, Y offset -12. Allocation success is external: a full projectile pool must not stall the attack's timers or animation. The hosted adapter now creates projectile entities from these requests. Native projectile allocation copies integer coordinates and leaves existing fractional slot bytes intact; that pool behavior must be represented when connecting the actor to continuous replay.
 
 `AclandaAnimation` independently reproduces `$08:C690` (load) and `$08:C673` (advance) for the four used body scripts under table `$2F:E5F6`. Each entry contains duration, flags and assembly frame; the last-entry marker is visible **as soon as that entry is loaded**, before its timer expires. Controllers test it before advancing. Relative loop targets are retained in the static data. In state 4, the second shot and recovery retain animation 6; they do not load animation 7 or reset to the original idle frame.
 
@@ -44,4 +79,4 @@ $env:XSHARP_TEST_ROM_X2 = 'C:\ROMS & ISOS\SNES-ROMS\Megaman X2 (USA).sfc'
 dotnet test XSharp.Tests/XSharp.Tests.csproj --filter 'FullyQualifiedName~Aclanda'
 ```
 
-The single-shot and head-attack branches are translated from original code and covered with boundary tests; the supplied movie exercises the double-body-shot branch. This milestone is **not complete Aclanda behavior parity**. Remaining work includes connecting the separately damageable head to hosted entities, projectile dispatch `29`, palette/sprite integration, original damage/death/debris/drop handling, offscreen behavior, object-pool order/fractional reuse, and paired continuous playback. The [Scriver analysis](scriver-port.md) records its content migration and isolated original controller.
+The single-shot and head-attack branches are translated from original code and covered with boundary tests; the supplied movie exercises the double-body-shot branch. This milestone is **not complete Aclanda behavior parity**. Remaining work includes native player-weapon origins and initialization/contact timing, destruction/debris/drop handling, complete offscreen behavior and shared object-pool ownership. The experimental host connects the separately damageable head, dispatch `29`, original assets and retained enemy/projectile slot fractions. The [Scriver analysis](scriver-port.md) records its translated hosted controller and destruction/RNG milestone.

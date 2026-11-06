@@ -17,6 +17,10 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     }
 
     private X2EventScanner scanner = new();
+    private X2EnemySlotPool enemySlots = new();
+    private X2EnemySlotPool projectileSlots = new(0x1318, 8);
+    private byte initialLogicCounter;
+    private long initialLogicFrame;
     private List<FragmentRequest> pendingScriverDeaths = [];
     public override int ControllerPriority => 199;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -26,7 +30,42 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         base.OnSpawn();
         KillOnOffscreen = false; CheckTouchingEntities = false;
         scanner = new();
+        enemySlots = new();
+        projectileSlots = new(0x1318, 8);
+        initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
         pendingScriverDeaths.Clear();
+    }
+
+    /// <summary>One-time source-state import for paired replay; no subsequent frame corrections are accepted.</summary>
+    public void ImportInitialEnemyPool(ReadOnlySpan<byte> lowWram)
+    {
+        enemySlots.ImportInitialState(lowWram); projectileSlots.ImportInitialState(lowWram);
+        initialLogicCounter = lowWram[0x9CC]; initialLogicFrame = Engine.FrameCounter;
+    }
+    internal byte CurrentLogicCounter => unchecked((byte)(initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
+
+    internal bool AllocateEnemySlot(IX2PlacedEnemy actor)
+    {
+        if (!enemySlots.TryAllocate(actor.Actor.Index, out var slot)) return false;
+        actor.AssignNativeSlot(slot); return true;
+    }
+
+    internal void ReleaseEnemySlot(Sprite actor) => enemySlots.Release(actor.Index, actor.Origin);
+    internal bool HasFreeEnemySlot => enemySlots.HasFree;
+    internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
+
+    internal void SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
+    {
+        if (!projectileSlots.HasFree) return;
+        AclandaProjectile shot = Engine.Entities.Create<AclandaProjectile>(new
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Owner = owner, Subtype = subtype,
+            FacingRight = owner.Direction == Direction.RIGHT, LaunchVelocity = velocity
+        });
+        if (projectileSlots.TryAllocate(shot.Index, out var slot))
+        {
+            shot.AssignNativeSlot(slot); shot.Spawn();
+        }
     }
 
     internal void QueueScriverFragments(Vector origin, Direction direction)
@@ -57,11 +96,13 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     public void OnCameraUpdated()
     {
         var bands = scanner.Step((ushort)Engine.Camera.Left.Floor(), (ushort)Engine.Camera.Top.Floor());
-        foreach (var actor in Engine.Entities.OfType<Scriver>().Where(actor => actor.UseOriginalControl && actor.Respawnable))
+        foreach (var placement in Engine.Entities.OfType<IX2PlacedEnemy>().Where(placement => placement.UsesNativeStreaming))
         {
+            var actor = placement.Actor;
+            if (!actor.Respawnable) continue;
             if (actor.Alive || actor.Spawning || Engine.FrameCounter - actor.DeathFrame < actor.MinimumIntervalToRespawn && actor.Dead)
                 continue;
-            if (bands.Any(band => band.Contains(actor.PlacementX, actor.PlacementY)))
+            if (bands.Any(band => band.Contains(placement.PlacementX, placement.PlacementY)) && AllocateEnemySlot(placement))
             {
                 actor.Visible = true;
                 actor.Spawn();

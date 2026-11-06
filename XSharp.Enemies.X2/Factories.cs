@@ -6,15 +6,24 @@ namespace XSharp.Engine;
 
 public static class X2EnemyFactories
 {
+    private static void EnsureDispatcher(BaseEngine engine)
+    {
+        if (engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Any()) return;
+        XSharp.Enemies.X2.X2ActorDispatcher dispatcher = engine.Entities.Create<XSharp.Enemies.X2.X2ActorDispatcher>();
+        dispatcher.Spawn();
+    }
     public static EntityReference<Scriver> AddScriver(this BaseEngine engine, ushort subtype, Vector origin)
     {
-        if (!engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Any())
-        {
-            XSharp.Enemies.X2.X2ActorDispatcher activation = engine.Entities.Create<XSharp.Enemies.X2.X2ActorDispatcher>();
-            activation.Spawn();
-        }
+        EnsureDispatcher(engine);
         Scriver entity = engine.Entities.Create<Scriver>(new { Origin = origin, Subtype = (byte)subtype });
         entity.Place();
         return engine.Entities.GetReferenceTo(entity);
+    }
+
+    public static EntityReference<Aclanda> AddAclanda(this BaseEngine engine, ushort subtype, Vector origin)
+    {
+        EnsureDispatcher(engine);
+        Aclanda entity = engine.Entities.Create<Aclanda>(new { Origin = origin, Subtype = (byte)subtype });
+        entity.Place(); return engine.Entities.GetReferenceTo(entity);
     }
 }
