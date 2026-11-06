@@ -1,0 +1,8 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "first_frame": 2000,
+  "last_frame": 2005,
+  "writes_sha256": "C66969A8E9218917861F6F532B767D622E95ABE8D9C91A8CB6DE708ECEAE5EB2",
+  "note": "Read-only BizHawk CPU/WRAM callbacks, unmodified source movie/ROM. At frame 2002, $08:D0DE adds one integer pixel to Y and $08:D036 acquires ceiling contact; the fractional byte and velocities remain unchanged."
+}

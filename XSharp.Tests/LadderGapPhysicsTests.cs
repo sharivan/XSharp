@@ -457,6 +457,26 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
+    public void RisingIntoTheLastCeilingPixelAcquiresContactBeforeFalling()
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-late-ceiling.json")));
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.AscendingJump(12);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y,
+                frame + $" Y: expected {row.GetProperty("y").GetInt32()}, got {player.Origin.Y.RawValue >> 8}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
     public void MovingIntoLadderOpeningDoesNotResolveCeilingAtPreviousHorizontalPosition()
     {
         using var geometry = LoadGeometry();

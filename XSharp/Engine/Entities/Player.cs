@@ -512,6 +512,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
+    /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
+    public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
+
     public bool WallJumpingToLeft => state == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
     public bool WallJumpingToRight => state == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
@@ -2919,7 +2922,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         // Both axes have moved. A lateral step can place the head inside a ledge after the vertical sweep.
         // X2 $08:D0DE..D0EC pushes integer Y out while preserving the movement-produced fractional byte.
         Box box = CollisionBox.TruncateOrigin();
-        Box head = new Box((box.Origin.X, box.Top), (box.Mins.X, 0), (box.Maxs.X, 1));
+        // Native collision probes use unshifted level pixels. Convert the head
+        // sample into the engine terrain's WORLD_OFFSET before querying geometry.
+        Box head = new Box((box.Origin.X, box.Top) + WORLD_OFFSET, (box.Mins.X, 0), (box.Maxs.X, 1));
         int push = 0;
         while (push < MAP_SIZE && Engine.World.GetCollisionFlags(head, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
                    true, false).CanBlockTheMove(Direction.UP))
@@ -2929,8 +2934,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (push == 0 || push == MAP_SIZE)
             return;
-        // Clear the boundary pixel as well, matching X2's inclusive integer ceiling correction.
-        Origin += (push + 1) * Vector.DOWN_VECTOR;
+        // $08:D0DE uses 17 - ((sampleY & 15) + 1), including the last
+        // solid pixel. The converted sample already accounts for that boundary.
+        Origin += push * Vector.DOWN_VECTOR;
         WasBlockedUp = true;
     }
 

@@ -11,11 +11,41 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
 {
     private SnesObjectSlotPool pool = new(0x10D8, 64, 8);
     private X2GunPoseClock poseClock = new();
+    private X2WallSlideDustControl dust = new();
+    private Vector beforeMotion;
+    private byte initialCounter;
+    private long initialFrame;
+    public bool EnableNativeDust { get; set; }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
-    protected override void OnSpawn() { base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false; }
-    public void BeforePlayerUpdate(Player player) => poseClock.BeforeUpdate(player.State, player.Velocity.Y);
-    public void AfterPlayerMotion(Player player) => poseClock.AfterMotion(player.State, player.Velocity.Y);
-    public void ImportInitialState(ReadOnlySpan<byte> lowWram) => pool.ImportInitialState(lowWram);
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+        initialFrame = Engine.FrameCounter;
+        if (EnableNativeDust) SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40);
+    }
+    public void BeforePlayerUpdate(Player player)
+    {
+        beforeMotion = player.Origin;
+        poseClock.BeforeUpdate(player.State, player.Velocity.Y);
+    }
+    public void AfterPlayerMotion(Player player)
+    {
+        poseClock.AfterMotion(player.State, player.Velocity.Y);
+        if (!EnableNativeDust) return;
+        var small = SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
+        var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, beforeMotion + player.Velocity + player.ExternalVelocity,
+            player.WallSlideDirection == XSharp.Engine.Direction.RIGHT, small.HasFree, Engine.RNG.NextValue);
+        if (origin == null) return;
+        NativeWallSlideDust effect = Engine.Entities.Create<NativeWallSlideDust>(new { Origin = origin.Value, FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT });
+        if (!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during dust emission.");
+        effect.AssignSlot(slot); effect.Spawn();
+    }
+    public void ImportInitialState(ReadOnlySpan<byte> lowWram)
+    {
+        pool.ImportInitialState(lowWram);
+        initialCounter = lowWram[0x9CC]; initialFrame = Engine.FrameCounter;
+    }
     internal Weapon Create(Player player, PlayerWeaponKind kind, bool dash)
     {
         if (!pool.HasFree) return null!;
