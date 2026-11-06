@@ -78,7 +78,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         Set("huds", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<XSharp.Engine.Entities.HUD.HUD>()).ToArray());
         Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
-        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver) }
+        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver), typeof(SnesObjectPoolController) }
             .Select(type => new KeyValuePair<string, PrecacheAction>(type.AssemblyQualifiedName!, new PrecacheAction(type) { Called = true }))));
         // Allocate the enemy first: explicit phases must work independently of entity allocation order.
         enemy = engine.Entities.Create<Observer>();
@@ -170,6 +170,18 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         };
         engine.AdvanceEntityControllers(false);
         Assert.Equal(new[] { "before", "player", "motion", "after", "shot", "enemy" }, order);
+    }
+
+    [Fact]
+    public void IndependentContentModulesShareOneNativePoolAndCannotOverlapRanges()
+    {
+        var first = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
+        var second = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
+        Assert.Same(first, second); Assert.Same(first.Pool, second.Pool);
+        Assert.Single(engine.Entities.OfType<SnesObjectPoolController>());
+        Assert.Single(engine.spawnedEntities);
+        Assert.Throws<InvalidOperationException>(() => SnesObjectPoolController.GetOrCreate(engine, 0x1838, 32, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SnesObjectPoolController.GetOrCreate(engine, -1, 32, 40));
     }
 
     private void Set(string field, object value) => typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);

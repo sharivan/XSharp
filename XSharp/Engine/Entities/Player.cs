@@ -512,6 +512,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
+    /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
+    public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
+
     public bool WallJumpingToLeft => state == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
     public bool WallJumpingToRight => state == PlayerState.WALL_JUMP && stateDirection == Direction.RIGHT;
