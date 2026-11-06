@@ -183,6 +183,10 @@ public class PlayerPhysicsTests
             PlayerPhysicsProfile.Legacy with { DashDuration = 0 },
             PlayerPhysicsProfile.Legacy with { WallJumpDuration = 6 },
             PlayerPhysicsProfile.Legacy with { MovementInputLatency = -1 },
+            PlayerPhysicsProfile.Legacy with { AirMovementInputLatency = -1 },
+            PlayerPhysicsProfile.Legacy with { LadderMovementInputLatency = Consts.KEY_BUFFER_COUNT - 1 },
+            PlayerPhysicsProfile.Legacy with { SideCollisionLegsHeight = -1 },
+            PlayerPhysicsProfile.Legacy with { SideCollisionHeadHeight = 34 },
             PlayerPhysicsProfile.Legacy with { WalkingSpeedPreservationFrames = -1 },
             PlayerPhysicsProfile.Legacy with { CollisionBox = Box.EMPTY_BOX }
         };

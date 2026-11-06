@@ -840,6 +840,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
 
+    /// <summary>Runtime camera policy: allowed screen region for the followed entity; null retains legacy tracking.</summary>
+    public Box? CameraFocusScreenBounds { get; set; }
+
     public PlayerPhysicsProfile PlayerPhysics
     {
         get => playerPhysics;

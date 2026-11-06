@@ -1,5 +1,7 @@
 # Player physics and original-game traces
 
+For the current acceptance scope, measurements and next divergences, see [scene-wide Gap Jumps comparison](physics-scene-parity.md). It includes camera tracking, entity observations, RNG call provenance and expanded state-restoration checks. The older milestones below describe player-only progress and do not establish full-scene parity.
+
 ## Selection
 
 Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2` or `x3` before initializing the engine. The default is `legacy`. Code can set `engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`; the selection is captured by the next player spawn. Immutable custom profiles can be derived with a record `with` expression and are validated before selection.

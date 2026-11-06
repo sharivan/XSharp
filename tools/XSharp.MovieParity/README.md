@@ -2,11 +2,15 @@
 
 This Windows console host feeds an original BK2 input timeline through the production Direct3D 9 engine, player, world loader and scheduler. It currently supports the idle starting situation in `Gap Jumps.bk2`, X2 USA, Wire Sponge. It initializes the player's original position/subpixels, health, released input history, zero velocity and right-facing standing state once, then applies every movie input without repositioning the player. The starting checkpoint is 1; the stage is loaded from the original ROM.
 
-It is **input-only playback with an explicit initial-state adapter**, not conversion of BizHawk's native state. Original actor state, RNG, animation, camera behavior and enemy behavior are not certified equivalent. The engine still uses its current player graphics/audio resources. Exact X/Y/VX/VY comparisons detect divergence; a completed run is not necessarily a passing parity check.
+It is **input-only playback with an explicit initial-state adapter**, not conversion of BizHawk's native state. The host aligns player/camera and, when captured, RNG once at frame zero. It compares player motion/observed acceleration, camera position/derived motion and RNG seed, and records both entity timelines. Original actor identities, class-specific state and animation remain unmapped. It still uses current player graphics/audio resources. A completed run is not a full-scene pass.
+
+The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical player-only milestones below. Player and camera observables match through **608**; RNG first differs at **1**. At **609**, the engine takes damage from a situation where the original Scriver was already removed. Complete scene fidelity remains pending.
 
 ## Run
 
 Capture an original reference with `tools/parity/capture_bizhawk_movie.py`, using the source movie, matching ROM and BizHawk 2.11/BSNESv115+. The capture must contain frame zero and all input frames. Launching the original emulator paused lets Lua sample frame zero before advancing. Its `metadata.json` must remain beside `frames.csv`.
+
+Add `--scene-memory --trace-rng --timeout 300` to that capture command for all known dispatcher slots, camera/RNG globals and the source RNG call/context log. The host validates the sibling memory file's layout, length and SHA-256, then checks each decoded player/camera record against its frame CSV. Old CSV-only references remain usable but do not provide original actor/RNG coverage.
 
 ```powershell
 dotnet build tools/XSharp.MovieParity/XSharp.MovieParity.csproj
@@ -26,11 +30,13 @@ Output must be absent or empty. The source movie, ROM and capture are read-only.
 
 Append `--frames 120` to diagnose a prefix. Omitting it executes all 4,186 inputs. The reference always remains the full capture, preserving original frame numbering.
 
-Append `--verify-state-at 105` to save the pending landing-contact state and, after the continuous capture finishes, restore it and compare 20 subsequent engine updates against that capture. This optional check requires at least 20 following frames. It does not rewind or correct the continuous comparison itself. Shader/audio resources are resolved relative to the executable, so running the console from another working directory is supported.
+Append `--verify-state-at 506` to save the pending ladder-top contact and, after continuous capture finishes, restore it and compare 20 subsequent updates. This includes player/camera motion, RNG and all recorded engine entities, including indices, lifetimes, counters and states. A failure writes `state-replay-difference.json` before exiting. This optional check requires 20 following frames and never rewinds or corrects the continuous comparison itself. Shader/audio resources are resolved relative to the executable.
 
 `comparison.csv` stores the original and engine observables, signed differences, original state/substate, engine state, contacts and camera diagnostics. Frame `n` follows zero-based BK2 input row `n-1`; frame zero is the aligned state. Positions and speeds use 8 fractional bits, with original VY positive upward. Extra precision in the engine is retained in separate residue columns and also causes a mismatch. Original and engine animation/state IDs are diagnostic only and are not numerically equated.
 
-`report.json` records the first observable/position/velocity difference, exact-state counts, maximum positional errors and provenance. Exit codes: 0 = compared player observables match; 2 = completed with differences; 1 = invalid inputs or execution failure. Every input must advance the engine by exactly one simulation tick.
+`scene-comparison.csv` adds camera displacement/acceleration, player velocity differences, source/engine seed and the source game-update counter. Derivatives are observed per-frame differences, with undefined initial values left empty. `original-entities.jsonl.gz` preserves occupied source slots and raw class-specific bytes; `xsharp-entities.jsonl.gz` records allocated engine entities and motion/state diagnostics. Pool addresses/dispatch bytes are not assumed to be engine indices or original event IDs. Their semantic correspondence still needs implementation.
+
+`report.json` records separate player, camera, acceleration and RNG first differences, counts/errors, provenance and missing entity coverage. Exit code 2 means completed but divergent/incomplete; code 1 means invalid inputs, execution failure or failed restoration. Code 0 is reserved for eventual full-scene validation and is not emitted while entity correspondence is unmapped. Each input advances one host tick; the captured source game counter additionally exposes logic updates skipped by the original, including frame 2185 despite its zero joypad-lag flag. Modeling that behavior remains pending.
 
 The report also records the first dying/non-alive frame. Playback continues through the engine's normal death/respawn behavior, so downstream errors can become large. It never repairs the run by resetting X to the reference trajectory.
 

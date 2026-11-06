@@ -29,9 +29,12 @@ public sealed record PlayerPhysicsProfile
         LadderMovementInputLatency = 0,
         UseOriginalLadderTiming = true,
         UseOriginalDashStopTiming = true,
+        SideCollisionHeadHeight = 9,
+        SideCollisionLegsHeight = 7,
         PauseOnAirTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
+        DeferTopLadderContact = true,
         DeferWorldCeilingContact = true,
         WallJumpDuration = 13
     };
@@ -82,9 +85,14 @@ public sealed record PlayerPhysicsProfile
     public bool PreserveWalkingTransitionVelocity { get; init; }
     /// <summary>Acquire flat world-floor contact during collision, consume it on the next player update, and preserve Y's fraction (X2).</summary>
     public bool DeferFlatFloorContact { get; init; }
+    /// <summary>Apply the same delayed, fraction-preserving floor acquisition to ladder tops while airborne (X2).</summary>
+    public bool DeferTopLadderContact { get; init; }
     /// <summary>Resolve world-ceiling penetration after both axes move and consume the contact on the next update (X2).</summary>
     public bool DeferWorldCeilingContact { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
+    /// <summary>Insets for the world's horizontal contact probes, interpreted by SpriteCollider.</summary>
+    public FixedSingle SideCollisionHeadHeight { get; init; } = 8;
+    public FixedSingle SideCollisionLegsHeight { get; init; } = 8;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
     {
@@ -118,5 +126,8 @@ public sealed record PlayerPhysicsProfile
             throw new ArgumentOutOfRangeException(nameof(LadderMovementInputLatency));
         if (CollisionBox.Width <= 0 || CollisionBox.Height <= 0)
             throw new ArgumentException("The player collision box must have positive dimensions.");
+        if (SideCollisionHeadHeight < 0 || SideCollisionLegsHeight < 0 ||
+            SideCollisionHeadHeight + SideCollisionLegsHeight >= CollisionBox.Height)
+            throw new ArgumentOutOfRangeException(nameof(SideCollisionHeadHeight));
     }
 }

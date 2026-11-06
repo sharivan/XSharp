@@ -1404,7 +1404,7 @@ public abstract class Sprite : Entity, IRenderable
                 collider.MoveContactFloor(deltaY.Y.Ceil());
                 OnVerticalCollision(collider, requestedOrigin, Direction.DOWN);
             }
-            else
+            else if (!DeferUpwardCollisionResolution(collider))
             {
                 collider.Translate((-deltaY).RoundToCeil());
                 collider.MoveContactSolid(deltaY, (-deltaY.Y).Ceil(), Direction.UP);
@@ -1415,6 +1415,9 @@ public abstract class Sprite : Entity, IRenderable
 
     /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
     protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+
+    /// <summary>Allow an actor to resolve an upward world contact after its horizontal movement is also known.</summary>
+    protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider) => false;
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {

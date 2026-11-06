@@ -712,13 +712,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
 
-    private bool UsesOriginalFloorTiming => Physics.DeferFlatFloorContact && !spawning && !teleporting && !CrossingBossDoor;
+    private bool UsesOriginalFloorTiming => (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact) &&
+        !spawning && !teleporting && !CrossingBossDoor;
 
-    private bool UsesDeferredFlatFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld &&
-        WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder &&
+    private bool UsesDeferredWorldFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld && !OnLadder &&
+        (Physics.DeferFlatFloorContact && WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
+            Physics.DeferTopLadderContact && WorldCollider.LandedOnTopLadder) &&
         !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
 
-    public override bool Landed => base.Landed && (!UsesDeferredFlatFloorContact || WasLanded);
+    public override bool Landed => base.Landed && (!UsesDeferredWorldFloorContact || WasLanded);
 
     private bool UsesDeferredWorldCeilingContact => Physics.DeferWorldCeilingContact && !spawning && !teleporting &&
         !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
@@ -729,17 +731,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
     {
         base.OnVerticalCollision(collider, requestedOrigin, direction);
-        if (direction == Direction.UP && UsesDeferredWorldCeilingContact && collider == worldCollider)
-        {
-            FixedSingle attemptedFraction = FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart);
-            FixedSingle currentFraction = FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
-            collider.Translate((0, attemptedFraction - currentFraction));
-            WasBlockedUp = true;
-            return;
-        }
         // Do not access WorldCollider here: its getter resets the in-flight collider to the entity's old origin.
         if (direction != Direction.DOWN || !UsesOriginalFloorTiming || collider != worldCollider ||
-            !collider.LandedOnBlock || collider.LandedOnTopLadder)
+            OnLadder || !(Physics.DeferFlatFloorContact && collider.LandedOnBlock && !collider.LandedOnTopLadder ||
+                Physics.DeferTopLadderContact && collider.LandedOnTopLadder))
             return;
 
         // X2 $08:D261 writes the integer Y word only, retaining the fraction produced by this update's motion.
@@ -752,7 +747,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ConsumeFloorContact()
     {
-        if (!Engine.Paused && UsesDeferredFlatFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
+        if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
             OnLanded();
     }
 
@@ -779,6 +774,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         profile.Validate();
         physics = profile;
         baseHSpeed = profile.WalkingSpeed;
+        if (worldCollider != null)
+        {
+            worldCollider.HeadHeight = profile.SideCollisionHeadHeight;
+            worldCollider.LegsHeight = profile.SideCollisionLegsHeight;
+        }
     }
 
     public Player()
@@ -868,7 +868,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             Velocity = Vector.NULL_VECTOR;
 
         SetState(PlayerState.STAND, direction, startAnimationIndex);
-        if (Physics.DeferFlatFloorContact)
+        if (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact)
             WasLanded = base.Landed;
     }
 
@@ -1062,12 +1062,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override FixedSingle GetCollisionBoxHeadHeight()
     {
-        return 8;
+        return Physics.SideCollisionHeadHeight;
     }
 
     protected override FixedSingle GetCollisionBoxLegsHeight()
     {
-        return 8;
+        return Physics.SideCollisionLegsHeight;
     }
 
     protected override FixedSingle GetHitboxHeadHeight()
@@ -1700,7 +1700,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         SpriteCollider worldCollider = WorldCollider;
                         SpriteCollider spriteCollider = SpriteCollider;
 
-                        bool groundContact = UsesDeferredFlatFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
+                        bool groundContact = UsesDeferredWorldFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
                         if (groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
                             if (PressingDash)
@@ -2707,7 +2707,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        Vector before = Origin;
         base.DoPhysics();
+        // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
+        // Acquire that corrected contact too; do not consume it or clear the stored fall speed in this update.
+        if (Physics.DeferTopLadderContact && UsesOriginalFloorTiming && !OnLadder && CheckCollisionWithWorld &&
+            Velocity.Y > 0 && Origin.Y < before.Y && WorldCollider.LandedOnTopLadder)
+            WasLanded = true;
         ResolveWorldCeilingPenetration();
         if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
@@ -2746,6 +2752,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         Origin += (push + 1) * Vector.DOWN_VECTOR;
         WasBlockedUp = true;
     }
+
+    protected override bool DeferUpwardCollisionResolution(SpriteCollider collider) =>
+        UsesDeferredWorldCeilingContact && collider == worldCollider;
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
