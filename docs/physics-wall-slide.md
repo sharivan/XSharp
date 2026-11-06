@@ -1,5 +1,7 @@
 # X2 wall-slide timing and airborne input
 
+The [resolved-contact and bottom-edge analysis](physics-wall-contact.md) supersedes the adjacency-based contact acquisition used in this earlier milestone and records the latest continuous prefix.
+
 The continuous `Gap Jumps.bk2` comparison matches X/Y/VX/VY through frame **158** after these corrections. The next mismatch is ceiling resolution on frame **159**. This is a measured prefix, not complete movie parity. `parity/gap-jumps-wall-slide.json` records the 500-input diagnostic run and a successful 20-update state replay from frame 123.
 
 ## Original observations
