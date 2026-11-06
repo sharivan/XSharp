@@ -70,6 +70,20 @@ public sealed class X2BusterControlTests
         }
     }
 
+    [Fact]
+    public void ChargedImpactUsesTheNativeHalfOverlapPositionAndPreservesSlotFractions()
+    {
+        Box enemy = new((5783.48046875,115.88671875),(-20,-13),(20,13));
+        Box shot = new((5809.5,118),(-13,-9),(13,9));
+        Vector contact = X2BusterControl.ContactPoint(enemy,shot,(5812.5,118));
+        Assert.Equal(new Vector(5799,118),contact);
+        var control = new X2BusterControl();control.Initialize(3,2,false,(5812.5,118));
+        control.Step((5837,130),5632,0); control.Hit(false,contact);
+        Assert.Equal(0,control.OriginalState.Substate);
+        control.Step((5837,130),5632,0);
+        Assert.Equal(new Vector(5799.5,118),control.Origin);
+    }
+
     [Theory]
     [InlineData(0, 1088)] [InlineData(6, 1536)]
     public void SimpleShotsMoveOnlyAfterInitializationAndKeepAccelerationOrder(byte id, int speed)

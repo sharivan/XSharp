@@ -29,3 +29,7 @@ The isolated component compares every original wall-slide window (60 controller 
 ### Unresolved movement targets
 
 Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated target before collision pushout. The original runs `$08:C61F` before allocating these objects and resolves player world overlap later. Using only the final player position placed the shot from frame 793 two pixels too high at a ladder-top correction. Read-only placement callbacks for all 35 original shots confirm the integer gun offset calculation at this intermediate position. The engine still resolves its normal physics once; the additional value is simulation state, not a reference-fed correction.
+
+### Native impact positioning
+
+The nonlethal buster hit path resets the impact dispatcher state/substate. `$08:E191` chooses the enemy's nearest integer hitbox edge and moves inward by half the inclusive overlap; when the other hitbox is narrower than that overlap, the other object's integer origin is used instead. The charged body impact at 763/764 therefore moves to X 5799 while retaining its slot fraction (5799.5), rather than simply snapping to the enemy's outside edge. Native weapon auditing compares this position and impact phases separately from enemy health.

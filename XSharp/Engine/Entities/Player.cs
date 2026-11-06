@@ -1554,7 +1554,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.RIGHT && !WalkingRight && !DashingRight)
                                 {
-                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
+                                    mirrored = (Physics.PauseOnAirTurn || Physics.PauseOnGroundTurn && Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
@@ -1597,7 +1597,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.LEFT && !WalkingLeft && !DashingLeft)
                                 {
-                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
+                                    mirrored = (Physics.PauseOnAirTurn || Physics.PauseOnGroundTurn && Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 

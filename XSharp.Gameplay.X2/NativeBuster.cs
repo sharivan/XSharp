@@ -51,8 +51,7 @@ public sealed class NativeBuster : Weapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         if (!control.CanDamage) return;
-        var target = enemy.Hitbox.RoundOriginToFloor();
-        Vector contact = (Direction == Direction.RIGHT ? target.Left : target.Right, Origin.Y.Floor());
+        Vector contact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact); Damage = 0;
     }
     protected override void OnDeath()

@@ -33,3 +33,7 @@ Thus all four player motion values agree through **714**, player positions throu
 The native walking controller also returns into falling without moving when support was lost on the preceding update. At movie frame 2581, `$08:C666/C668` writes state `08/00`, retaining X/Y/VX/VY; 2582 initializes falling and starts gravity/motion. `UseOriginalGroundSupportLossTiming` selects this behavior for X2. Legacy presets keep their existing policy. Scripted/forced states and teleportation are excluded.
 
 The device-free regression first reproduced the frame-2581 early movement, then matched all 15 recorded states with original ROM collision cells. The source write log and metadata are retained in `parity/gap-walking-support-loss-*`. Its position in a continuous display-frame comparison depends separately on the original loading stall at 2185.
+
+## Standing turn before walking
+
+Frames 2619..2623 cover stopping leftward movement and restarting to the right. The native controller selects walking without displacement on 2620 and moves at `0178` on 2621. With the existing buffered standing input, an additional facing-turn pause delayed XSharp's movement until 2622. `PauseOnGroundTurn` is now independently configurable and disabled in the X2 preset; other presets retain it. The recorded geometry/motion regression covers all six states, including the retained velocity at the stop and the zero velocity before restart.
