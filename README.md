@@ -106,8 +106,9 @@ ROM bytes. The presets retain the engine's existing remaining parameters, with
 its X1 walking-animation pause and collision-width conventions. Further original
 frame traces are required to certify complete movement parity, especially slopes,
 water, wall jumps and input timing. The profile selection is runtime configuration.
-Save-state restoration uses the currently selected profile without changing the
-existing positional field layout; keep that selection unchanged during replay comparisons.
+Save-state restoration uses the currently selected profile; keep that selection
+unchanged during replay comparisons. Native demos require the matching core build
+because saved simulation fields can change as the engine evolves.
 
 Run movement regressions with `dotnet test XSharp.Tests/XSharp.Tests.csproj`.
 

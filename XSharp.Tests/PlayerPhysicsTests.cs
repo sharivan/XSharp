@@ -49,6 +49,18 @@ public class PlayerPhysicsTests
         Assert.Equal(FixedSingle.FromSubpixels(0x375), profile.DashSpeed);
         Assert.Equal(FixedSingle.FromSubpixels(0x553), profile.JumpSpeed);
         Assert.Equal(FixedSingle.FromSubpixels(0x40), profile.Gravity);
+        Assert.Equal((FixedSingle)24, profile.TopLadderDescendOffset);
+        Assert.Equal(Consts.LADDER_MOVE_OFFSET, profile.LadderMoveOffset);
+    }
+
+    [Theory]
+    [InlineData("legacy", false)] [InlineData("x1", false)]
+    [InlineData("x2", true)] [InlineData("x3", false)]
+    public void OriginalGroundTransitionTimingIsEnabledOnlyInTheX2Preset(string name, bool enabled)
+    {
+        var profile = PlayerPhysicsProfile.FromName(name);
+        Assert.Equal(enabled, profile.UseOriginalWalkingStopTiming);
+        Assert.Equal(enabled, profile.UseOriginalLandingTiming);
     }
 
     [Fact]
@@ -180,11 +192,15 @@ public class PlayerPhysicsTests
         {
             PlayerPhysicsProfile.Legacy with { Gravity = 0 },
             PlayerPhysicsProfile.Legacy with { WalkingSpeed = -1 },
+            PlayerPhysicsProfile.Legacy with { TopLadderDescendOffset = 0 },
+            PlayerPhysicsProfile.Legacy with { TopLadderDescendOffset = -1 },
             PlayerPhysicsProfile.Legacy with { DashDuration = 0 },
             PlayerPhysicsProfile.Legacy with { WallJumpDuration = 6 },
             PlayerPhysicsProfile.Legacy with { MovementInputLatency = -1 },
             PlayerPhysicsProfile.Legacy with { AirMovementInputLatency = -1 },
             PlayerPhysicsProfile.Legacy with { LadderMovementInputLatency = Consts.KEY_BUFFER_COUNT - 1 },
+            PlayerPhysicsProfile.Legacy with { LadderDescentInputLatency = -1 },
+            PlayerPhysicsProfile.Legacy with { LadderDescentInputLatency = Consts.KEY_BUFFER_COUNT - 1 },
             PlayerPhysicsProfile.Legacy with { SideCollisionLegsHeight = -1 },
             PlayerPhysicsProfile.Legacy with { SideCollisionHeadHeight = 34 },
             PlayerPhysicsProfile.Legacy with { WalkingSpeedPreservationFrames = -1 },

@@ -1,0 +1,109 @@
+{
+  "input_frames": 988,
+  "observed_states": 989,
+  "rebuilt_baseline_identical": true,
+  "preserved_build": "42e4860c-bb74-4f1b-8282-05d30ff2a28f",
+  "identified_source": "6f50813167ab8f8a4c9243bae7d12b613413befe",
+  "pdb_player_sha256": "E596D3F6B5646820FB85971A822B21D5F884AF1BE541ED15A78AA4CFBB618206",
+  "player_field_definitions_order_signatures_equal": 51,
+  "first_changed_frame": 412,
+  "baseline_false_kick_starts": [
+    412,
+    790
+  ],
+  "baseline_lost_launch_frames": [
+    418,
+    796
+  ],
+  "after_wall_kick_starts": [
+    141,
+    302
+  ],
+  "baseline_trace_sha256": "003C3E06D1DBCAE76AD67604D44127B614C9C4A28A9316D0943A50754EA7A049",
+  "rebuilt_trace_sha256": "003C3E06D1DBCAE76AD67604D44127B614C9C4A28A9316D0943A50754EA7A049",
+  "patched_trace_sha256": "3EC998DD4C77EAE3C54FEF8412089950605889C97ED252D096D084D6050D26CA",
+  "patched_mode": "Private explicit same-layout import after baseline equivalence; production build guard unchanged. Current descent-state layout is not used for raw historical import.",
+  "corrected_first_attempt": [
+    {
+      "frame": "411",
+      "x": "351199232",
+      "y": "25174528",
+      "vx": "96256",
+      "vy": "114688",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "412",
+      "x": "351295488",
+      "y": "25305600",
+      "vx": "96256",
+      "vy": "131072",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "413",
+      "x": "351391744",
+      "y": "25453056",
+      "vx": "96256",
+      "vy": "147456",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "414",
+      "x": "351488000",
+      "y": "25616896",
+      "vx": "96256",
+      "vy": "163840",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "415",
+      "x": "351584256",
+      "y": "25797120",
+      "vx": "96256",
+      "vy": "180224",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "416",
+      "x": "351680512",
+      "y": "25993728",
+      "vx": "96256",
+      "vy": "196608",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "417",
+      "x": "351776768",
+      "y": "26206720",
+      "vx": "96256",
+      "vy": "212992",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "418",
+      "x": "351873024",
+      "y": "26436096",
+      "vx": "96256",
+      "vy": "229376",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "419",
+      "x": "351969280",
+      "y": "26681856",
+      "vx": "96256",
+      "vy": "245760",
+      "wall_jumping": "False"
+    },
+    {
+      "frame": "420",
+      "x": "352065536",
+      "y": "26944000",
+      "vx": "96256",
+      "vy": "262144",
+      "wall_jumping": "False"
+    }
+  ],
+  "scope": "Native observed baseline equivalence and first changed attempt; frame-790 initial situation is independently tested because the corrected continuous trajectory no longer reaches that state."
+}

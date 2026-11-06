@@ -1,0 +1,25 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "trace_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "observed_ranges": [
+    [
+      1688,
+      1691
+    ]
+  ],
+  "files": {
+    "gap-held-ladder-release-writes.csv": "72F12545AFAE310964A9CCEEE73AAF4F6DA75D1122008D6F63ED812D65B4331E",
+    "gap-held-ladder-release-control-flow.csv": "DF839BF7774F2341DAE12E51A9954C155C007D0150B7D78FDF9D03CC35CE70CD"
+  },
+  "rom_sites": {
+    "08B378": "A5 3B 89 80 F0 05 64 64 4C 25 BA",
+    "08BA25": "E2 30 A9 08 20 64 C6 A9 08 85 2F 60",
+    "0898AB": "A9 02 85 03 A9 04 24 87 D0 05 20 74 BE 80 0B",
+    "08BE74": "A5 02 8D 00 00 0A 18 6D 00 00 AA C2 20 BD 5D AE 24 68 70 04 49 FF FF 1A 85 1A BD 5F AE 85 1C E2 20 BD 61 AE 85 1E"
+  },
+  "observation": "Read-only callbacks using private config/movie copies; original movie, inputs and ROM/RAM unchanged. Source write-time PCs can follow the writing instruction. The complete scene capture supplies the frame-end trace."
+}

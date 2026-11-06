@@ -405,6 +405,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
+
+    private enum TopLadderDescentPhase { NONE, INITIALIZE, START_ANIMATION, ANIMATING, FINISH }
+    private TopLadderDescentPhase topLadderDescentPhase;
     internal int shots;
     private int shotFrameCounter;
     private bool charging;
@@ -421,7 +424,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     internal ChargingEffect ChargingEffect => chargingEffect;
 
-    public bool CanWallJump => GetWallJumpDir() != Direction.NONE;
+    public bool CanWallJump => HasWallJumpHeadroom() && GetWallJumpDir() != Direction.NONE;
 
     public bool CrossingBossDoor
     {
@@ -607,7 +610,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    private int HorizontalInputLatency => Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
+    private int HorizontalInputLatency => Landed &&
+        (Physics.UseOriginalWalkingStopTiming && Walking || Physics.UseOriginalLandingTiming && Landing) ? 0 :
+        Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
         ? Physics.AirMovementInputLatency.Value : Physics.MovementInputLatency;
 
     public bool PressingLeft => !InputLocked && GetKeys(HorizontalInputLatency).HasFlag(Keys.LEFT);
@@ -625,9 +630,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private int VerticalInputLatency => OnLadderOnly && Physics.LadderMovementInputLatency.HasValue
         ? Physics.LadderMovementInputLatency.Value : Physics.MovementInputLatency;
 
-    public bool PressingDown => !InputLocked && GetKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
+    private int DownInputLatency => OnLadderOnly ? VerticalInputLatency :
+        Physics.LadderDescentInputLatency ?? Physics.MovementInputLatency;
 
-    public bool WasPressingDown => !InputLocked && GetLastKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
+    public bool PressingDown => !InputLocked && GetKeys(DownInputLatency).HasFlag(Keys.DOWN);
+
+    public bool WasPressingDown => !InputLocked && GetLastKeys(DownInputLatency).HasFlag(Keys.DOWN);
 
     public bool PressedDown => !WasPressingDown && PressingDown;
 
@@ -699,6 +707,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private bool skipWalkingTransitionMotion;
 
     [XSharp.Serialization.NotSerializable]
+    private bool skipIdleTransitionMotion;
+
+    // X2's $2B side bits describe resolved contact from the preceding update,
+    // not the collider's one-pixel adjacency query. This history survives saves.
+    private Direction originalWallContact;
+
+    private bool initializeFallAfterTransition;
+
+    [XSharp.Serialization.NotSerializable]
+    private Direction resolvedWallContact;
+
+    [XSharp.Serialization.NotSerializable]
     private bool skipWallSlideExitMotion;
 
     [XSharp.Serialization.NotSerializable]
@@ -745,9 +765,19 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         WasLanded = true;
     }
 
+    protected override void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
+    {
+        base.OnHorizontalCollision(collider, requestedOrigin, direction);
+        // $08:CE4C..CE57 skips side resolution when integer X has not moved.
+        if (Physics.UseOriginalWallSlideTiming && requestedOrigin.X.Floor() != Origin.X.Floor() &&
+            (collider == worldCollider || collider == spriteCollider))
+            resolvedWallContact |= direction;
+    }
+
     private void ConsumeFloorContact()
     {
-        if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0)
+        if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0 &&
+            !(Physics.UseOriginalLandingTiming && (Landing || Standing)))
             OnLanded();
     }
 
@@ -825,6 +855,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
+        bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
+        var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
 
@@ -834,6 +866,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             CurrentAnimation = animation;
             CurrentAnimation?.Start(startAnimationIndex);
         }
+        if (enteringTopLadder)
+        {
+            topLadderDescentPhase = TopLadderDescentPhase.INITIALIZE;
+            // $28/00 is only requested now; initialization changes position/animation next update.
+            CurrentAnimation = previousAnimation ?? CurrentAnimation;
+            CurrentAnimation?.Stop();
+        }
+        else if (state != PlayerState.TOP_LADDER_DESCEND)
+            topLadderDescentPhase = TopLadderDescentPhase.NONE;
     }
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
@@ -1099,6 +1140,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         spawning = true;
 
         frameCounter = 0;
+        originalWallContact = Direction.NONE;
+        resolvedWallContact = Direction.NONE;
+        initializeFallAfterTransition = false;
+        topLadderDescentPhase = TopLadderDescentPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
@@ -1152,7 +1197,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
 
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedLeft || WasPressingLeft) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedLeft || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
@@ -1222,7 +1268,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
 
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedRight || WasPressingRight) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedRight || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
@@ -1320,13 +1367,23 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         skipWalkingTransitionMotion = false;
+        skipIdleTransitionMotion = false;
         base.OnThink();
+        if (!Engine.Paused && initializeFallAfterTransition)
+        {
+            // X2's $08/00 falling entry clears the old slide/ladder speed on
+            // the following update, before ordinary gravity/air control resumes.
+            if (Falling)
+                Velocity = Velocity.XVector;
+            initializeFallAfterTransition = false;
+        }
         ReleaseUnsupportedLadder();
+        UpdateOriginalTopLadderDescent();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
-        if (!Engine.Paused && Physics.UseOriginalDashStopTiming && Standing && Landed)
-            Velocity = Velocity.YVector;
+        if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
+            Velocity = Physics.UseOriginalLandingTiming ? Vector.NULL_VECTOR : Velocity.YVector;
 
         if (Engine.Paused)
         {
@@ -1484,11 +1541,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.RIGHT && !WalkingRight && !DashingRight)
                                 {
-                                    mirrored = Physics.PauseOnAirTurn || Landed;
+                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
-                                if (Standing || PostDashing || WalkingRight || DashingRight)
+                                if (Standing || PostDashing || WalkingRight || DashingRight || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
@@ -1527,11 +1584,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.LEFT && !WalkingLeft && !DashingLeft)
                                 {
-                                    mirrored = Physics.PauseOnAirTurn || Landed;
+                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
-                                if (Standing || PostDashing || WalkingLeft || DashingLeft)
+                                if (Standing || PostDashing || WalkingLeft || DashingLeft || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
@@ -1569,11 +1626,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 {
                                     if (!Standing && !Dashing)
                                     {
-                                        if (!WallJumping)
+                                        bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
+                                        if (!WallJumping && !originalWalkingStop)
                                             Velocity = new Vector(0, Velocity.Y);
 
                                         if (!Landing && !PostDashing)
-                                            SetStandState();
+                                        {
+                                            // X2 $08:9803..980C returns through $B9B4 before movement,
+                                            // changing to idle without clearing the incoming stored speed.
+                                            SetStandState(0, !originalWalkingStop);
+                                            skipIdleTransitionMotion = originalWalkingStop;
+                                        }
                                     }
                                 }
                                 else
@@ -1586,7 +1649,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
                         }
 
-                        if (PressingUp)
+                        if (PressingUp && !(Physics.UseOriginalLandingTiming && Landing))
                         {
                             if (OnLadderOnly)
                             {
@@ -1628,7 +1691,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                             }
                         }
-                        else if (PressingDown)
+                        else if (PressingDown && !(Physics.UseOriginalLandingTiming && Landing))
                         {
                             if (OnLadderOnly)
                             {
@@ -1665,15 +1728,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
                             }
-                            else if (LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
+                            else if ((!Physics.UseOriginalLadderTiming || Landed) && LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
                             {
                                 Velocity = Vector.NULL_VECTOR;
 
-                                SpriteCollider collider = WorldCollider;
-                                var lastOrigin = collider.Box.Origin;
-                                collider.AdjustOnTheLadder();
-                                Vector delta = collider.Box.Origin - lastOrigin;
-                                Origin += delta;
+                                if (!Physics.UseOriginalLadderTiming)
+                                {
+                                    SpriteCollider collider = WorldCollider;
+                                    var lastOrigin = collider.Box.Origin;
+                                    collider.AdjustOnTheLadder();
+                                    Vector delta = collider.Box.Origin - lastOrigin;
+                                    Origin += delta;
+                                }
 
                                 SetState(PlayerState.TOP_LADDER_DESCEND, 0);
                             }
@@ -1708,21 +1774,26 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else if (OnLadder)
                         {
-                            Velocity = Vector.NULL_VECTOR;
                             if (Physics.UseOriginalLadderTiming)
                             {
+                                // $08:B378..B380 requests falling after ladder control
+                                // has selected this update's VY. $08/00 clears it next tick.
                                 baseHSpeed = Physics.WalkingSpeed;
                                 SetState(PlayerState.FALL, 0);
+                                initializeFallAfterTransition = true;
                                 skipLadderMountMotion = true;
                             }
                             else
+                            {
+                                Velocity = Vector.NULL_VECTOR;
                                 SetAirStateAnimation();
+                            }
                         }
                         else if (BlockedUp && Velocity.Y < 0)
                         {
                             Velocity = Velocity.XVector;
                         }
-                        else if (!WallJumping || wallJumpFrameCounter >= 3)
+                        else if ((!WallJumping || wallJumpFrameCounter >= 3) && HasWallJumpHeadroom())
                         {
                             Direction wallJumpDir = GetWallJumpDir();
                             if (wallJumpDir != Direction.NONE)
@@ -1780,7 +1851,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (!OnLadder && !WallJumping)
+                    if (!OnLadder && !WallJumping && !initializeFallAfterTransition)
                     {
                         if (PressingDash)
                         {
@@ -2191,6 +2262,35 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipLadderMountMotion = true;
     }
 
+    private void UpdateOriginalTopLadderDescent()
+    {
+        if (Engine.Paused || !Physics.UseOriginalLadderTiming || !TopLadderDescending)
+            return;
+        switch (topLadderDescentPhase)
+        {
+            case TopLadderDescentPhase.INITIALIZE:
+                // $08:B2C7..B2D1 writes only integer X, preserving the fractional byte.
+                int cellLeft = Origin.X.Floor() & ~(MAP_SIZE - 1);
+                Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int)Origin.X.RawFracPart), Origin.Y);
+                CurrentAnimation = GetAnimation(PlayerState.TOP_LADDER_DESCEND, false);
+                CurrentAnimation.Start(0);
+                CurrentAnimation.Stop();
+                topLadderDescentPhase = TopLadderDescentPhase.START_ANIMATION;
+                break;
+            case TopLadderDescentPhase.START_ANIMATION:
+                CurrentAnimation.Start(0);
+                topLadderDescentPhase = TopLadderDescentPhase.ANIMATING;
+                break;
+            case TopLadderDescentPhase.FINISH:
+                // The controller observes the end marker on the following update,
+                // adds $18 to Y, then runs ordinary ladder control in this same tick.
+                Origin += (Physics.TopLadderDescendOffset ?? Physics.LadderMoveOffset) * Vector.DOWN_VECTOR;
+                Velocity = Vector.NULL_VECTOR;
+                SetState(PlayerState.LADDER, 0);
+                break;
+        }
+    }
+
     private Vector GetShotOrigin()
     {
         return state switch
@@ -2241,6 +2341,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
 
         Engine.ShootCharged(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y));
+    }
+
+    private bool HasWallJumpHeadroom()
+    {
+        if (CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp)
+            return false;
+        if (!CheckCollisionWithWorld)
+            return true;
+
+        // X2 $08:D5B5..D60B checks center/right/left two pixels above the
+        // collision box before testing the wall. This is current geometry,
+        // independent of fall speed or a deferred ceiling-contact event.
+        // Original grid coordinates map into the engine through WORLD_OFFSET.
+        Box box = WorldCollider.Box.TruncateOrigin();
+        bool BlockedAt(FixedSingle x) => Engine.World.GetCollisionFlags(
+            new Box(new Vector(x, box.Top - 2) + WORLD_OFFSET, 1, 1), CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
+            true, false, this).CanBlockTheMove(Direction.UP);
+        return !BlockedAt(box.Origin.X) && !BlockedAt(box.Right) && !BlockedAt(box.Left);
     }
 
     private bool CanWallJumpOnWorldLeft()
@@ -2401,7 +2519,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.LAND, animation, true))
         {
-            SetStandState();
+            if (Physics.UseOriginalLandingTiming)
+            {
+                // X2 $08:99AC..99B0 returns to idle without clearing the incoming
+                // stored fall speed or running motion on this final landing update.
+                SetStandState(0, false);
+                skipIdleTransitionMotion = true;
+            }
+            else
+                SetStandState();
         }
         else if (ContainsAnimation(PlayerState.PRE_DASH, animation, true))
         {
@@ -2458,7 +2584,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TOP_LADDER_DESCEND, animation, true))
         {
-            Origin += Physics.LadderMoveOffset * Vector.DOWN_VECTOR;
+            if (Physics.UseOriginalLadderTiming)
+            {
+                topLadderDescentPhase = TopLadderDescentPhase.FINISH;
+                CurrentAnimation.Stop();
+                return;
+            }
+            Origin += (Physics.TopLadderDescendOffset ?? Physics.LadderMoveOffset) * Vector.DOWN_VECTOR;
 
             SetState(PlayerState.LADDER, 0);
 
@@ -2697,13 +2829,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private void UpdateOriginalWallSlide()
     {
         bool towardLeft = stateDirection == Direction.LEFT;
-        bool touching = towardLeft ? PressingLeft && BlockedLeft : PressingRight && BlockedRight;
+        bool touching = (originalWallContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
             // X2 changes to falling and returns; air control resumes on the following update.
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.FALL, 0);
             skipWallSlideExitMotion = true;
+            initializeFallAfterTransition = true;
             return;
         }
 
@@ -2742,13 +2875,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
-            ? PressingLeft && BlockedLeft ? Direction.LEFT :
-                PressingRight && BlockedRight ? Direction.RIGHT : Direction.NONE
+            ? PressingLeft && (originalWallContact & Direction.LEFT) != 0 ? Direction.LEFT :
+                PressingRight && (originalWallContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
             : Direction.NONE;
         if (wall != Direction.NONE && GetWallJumpDir() != wall)
             wall = Direction.NONE;
         Vector before = Origin;
+        resolvedWallContact = Direction.NONE;
         base.DoPhysics();
+        originalWallContact = resolvedWallContact;
         // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
         // Acquire that corrected contact too; do not consume it or clear the stored fall speed in this update.
         if (Physics.DeferTopLadderContact && UsesOriginalFloorTiming && !OnLadder && CheckCollisionWithWorld &&
@@ -2795,8 +2930,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override bool DeferUpwardCollisionResolution(SpriteCollider collider) =>
         UsesDeferredWorldCeilingContact && collider == worldCollider;
 
+    protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) =>
+        Physics.UseOriginalWallSlideTiming && WallSliding && collider == worldCollider;
+
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        bool enteredIdle = skipIdleTransitionMotion && Standing;
+        skipIdleTransitionMotion = false;
+        if (enteredIdle)
+            return Vector.NULL_VECTOR;
+        if (Physics.UseOriginalLandingTiming && landed && Landing)
+            return Vector.NULL_VECTOR;
         if (skipDashTransitionMotion)
         {
             skipDashTransitionMotion = false;

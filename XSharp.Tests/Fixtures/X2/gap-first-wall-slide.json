@@ -13,7 +13,8 @@
       "vy": 979,
       "state": 6,
       "substate": 2,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 1
     },
     {
       "frame": 122,
@@ -23,7 +24,8 @@
       "vy": -64,
       "state": 18,
       "substate": 0,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "wall_contact": 1
     },
     {
       "frame": 123,
@@ -33,7 +35,8 @@
       "vy": 0,
       "state": 18,
       "substate": 2,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "wall_contact": 1
     },
     {
       "frame": 124,
@@ -43,7 +46,8 @@
       "vy": 0,
       "state": 18,
       "substate": 2,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "wall_contact": 1
     },
     {
       "frame": 125,
@@ -53,7 +57,8 @@
       "vy": 0,
       "state": 16,
       "substate": 0,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 126,
@@ -63,7 +68,8 @@
       "vy": 0,
       "state": 16,
       "substate": 2,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 127,
@@ -73,7 +79,8 @@
       "vy": 0,
       "state": 16,
       "substate": 2,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 128,
@@ -83,7 +90,8 @@
       "vy": 0,
       "state": 16,
       "substate": 2,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 129,
@@ -93,7 +101,8 @@
       "vy": 0,
       "state": 16,
       "substate": 2,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 130,
@@ -103,7 +112,8 @@
       "vy": 1363,
       "state": 16,
       "substate": 4,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 131,
@@ -113,7 +123,8 @@
       "vy": 1299,
       "state": 16,
       "substate": 4,
-      "buttons": "...R...B...."
+      "buttons": "...R...B....",
+      "wall_contact": 0
     },
     {
       "frame": 132,
@@ -123,7 +134,8 @@
       "vy": 1235,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 133,
@@ -133,7 +145,8 @@
       "vy": 1171,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 134,
@@ -143,7 +156,8 @@
       "vy": 1107,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 135,
@@ -153,7 +167,8 @@
       "vy": 1043,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 136,
@@ -163,7 +178,8 @@
       "vy": 979,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 137,
@@ -173,7 +189,8 @@
       "vy": 915,
       "state": 16,
       "substate": 4,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 138,
@@ -183,7 +200,8 @@
       "vy": 915,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 139,
@@ -193,7 +211,8 @@
       "vy": 851,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 140,
@@ -203,7 +222,8 @@
       "vy": 787,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 141,
@@ -213,7 +233,8 @@
       "vy": 723,
       "state": 6,
       "substate": 2,
-      "buttons": "..L....B...."
+      "buttons": "..L....B....",
+      "wall_contact": 0
     },
     {
       "frame": 142,
@@ -223,7 +244,8 @@
       "vy": 659,
       "state": 6,
       "substate": 2,
-      "buttons": "..L....B...."
+      "buttons": "..L....B....",
+      "wall_contact": 0
     },
     {
       "frame": 143,
@@ -233,7 +255,8 @@
       "vy": 595,
       "state": 6,
       "substate": 2,
-      "buttons": "..L....B...."
+      "buttons": "..L....B....",
+      "wall_contact": 0
     },
     {
       "frame": 144,
@@ -243,7 +266,8 @@
       "vy": 531,
       "state": 6,
       "substate": 2,
-      "buttons": "..L....B...."
+      "buttons": "..L....B....",
+      "wall_contact": 0
     },
     {
       "frame": 145,
@@ -253,7 +277,8 @@
       "vy": 467,
       "state": 6,
       "substate": 2,
-      "buttons": "..L....B...."
+      "buttons": "..L....B....",
+      "wall_contact": 0
     },
     {
       "frame": 146,
@@ -263,7 +288,8 @@
       "vy": 403,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 147,
@@ -273,7 +299,8 @@
       "vy": 339,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 148,
@@ -283,7 +310,8 @@
       "vy": 275,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 149,
@@ -293,7 +321,8 @@
       "vy": 211,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 150,
@@ -303,7 +332,8 @@
       "vy": 147,
       "state": 6,
       "substate": 2,
-      "buttons": ".......B...."
+      "buttons": ".......B....",
+      "wall_contact": 0
     },
     {
       "frame": 151,
@@ -313,7 +343,8 @@
       "vy": -64,
       "state": 8,
       "substate": 2,
-      "buttons": "............"
+      "buttons": "............",
+      "wall_contact": 0
     },
     {
       "frame": 152,
@@ -323,7 +354,8 @@
       "vy": -128,
       "state": 8,
       "substate": 2,
-      "buttons": "............"
+      "buttons": "............",
+      "wall_contact": 0
     }
   ]
 }
