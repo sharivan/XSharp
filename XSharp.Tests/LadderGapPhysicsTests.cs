@@ -35,6 +35,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
         internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
+        internal void StartLadderMount() => SetState(PlayerState.PRE_LADDER_CLIMB, Direction.LEFT, 0);
         internal void Dash(Direction direction)
         {
             Direction = direction;
@@ -391,6 +392,67 @@ public sealed class LadderGapPhysicsTests : IDisposable
             Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()), player.Velocity.X);
             Assert.Equal(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()), player.Velocity.Y);
         }
+    }
+
+    [Theory]
+    [InlineData("legacy")] [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    public void UpAfterRecordedGapJumpDoesNotMountTheLadderTopBelowThePlayer(string profile)
+    {
+        using var geometry = LoadGeometry();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "ladder-air-mount.json")));
+        var source = fixture.RootElement.GetProperty("trace").EnumerateArray().Single(row => row.GetProperty("frame").GetInt32() == 140);
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.FromName(profile));
+        player.Origin = (FixedSingle.FromRawValue(source.GetProperty("x").GetInt32()) - 5344,
+            FixedSingle.FromRawValue(source.GetProperty("y").GetInt32()));
+        player.Velocity = (FixedSingle.FromRawValue(source.GetProperty("vx").GetInt32()),
+            FixedSingle.FromRawValue(source.GetProperty("vy").GetInt32()));
+        player.AscendingJump(source.GetProperty("jumping_frames").GetInt32());
+        player.ClearFloorContact();
+        player.PushKeys(Keys.UP | Keys.JUMP); player.PushKeys(Keys.UP | Keys.JUMP);
+        Assert.True(engine.World.GetCollisionFlags(player.Hitbox.ClipTop(15)).IsTopLadder());
+        player.Tick(Keys.UP | Keys.JUMP);
+        Assert.False(player.OnLadder);
+        for (int step = 0; step < 30; step++)
+        {
+            player.Tick(Keys.UP, animate: true);
+            Assert.False(player.OnLadder);
+        }
+    }
+
+    [Theory]
+    [InlineData("legacy", 185)] [InlineData("legacy", 200)] [InlineData("legacy", 212)]
+    [InlineData("x2", 185)] [InlineData("x2", 200)] [InlineData("x2", 212)]
+    public void UpAcquiresTheRealLadderAtCenterOrEitherEightPixelSideProbe(string profile, int x)
+    {
+        using var geometry = LoadGeometry();
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.FromName(profile));
+        player.Origin = (x, 355);
+        player.Fall(); player.ClearFloorContact();
+        player.PushKeys(Keys.UP); player.PushKeys(Keys.UP);
+        player.Tick(Keys.UP);
+        Assert.True(player.PreLadderClimbing);
+        Assert.Equal((FixedSingle)200, player.Origin.X);
+        Assert.Equal((FixedSingle)355, player.Origin.Y);
+    }
+
+    [Theory]
+    [InlineData("legacy", true, false)] [InlineData("legacy", false, false)]
+    [InlineData("x2", true, false)] [InlineData("x2", false, false)]
+    [InlineData("legacy", true, true)] [InlineData("legacy", false, true)]
+    [InlineData("x2", true, true)] [InlineData("x2", false, true)]
+    public void LadderStateWithoutGeometryReleasesInsteadOfClimbingOrHangingInAir(string profile, bool up, bool mounting)
+    {
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.FromName(profile));
+        player.Origin = (200, 256);
+        if (mounting) player.StartLadderMount();
+        else player.ClingToLadder();
+        player.PushKeys(up ? Keys.UP : Keys.NONE); player.PushKeys(up ? Keys.UP : Keys.NONE);
+        player.Tick(up ? Keys.UP : Keys.NONE);
+        Assert.False(player.OnLadder);
+        Assert.True(player.Velocity.Y >= 0);
     }
 
     [Fact]

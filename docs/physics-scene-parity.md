@@ -4,6 +4,8 @@ The acceptance target is the entire scene on every movie frame: player and camer
 
 The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through frame **634**, and camera position through **642**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-rng-audit.json` records the current complete 4,186-input run and separate conclusions; `gap-jumps-weapon-phase.json` retains the same motion result before RNG instrumentation; `gap-jumps-scene-audit.json` retains the preceding 608-frame milestone.
 
+The subsequent [ladder-anchor repair](physics-ladder-anchor.md) fixes the user's separate native XSharp recording of air climbing. A 650-input regression of the original movie preserves the first differences above and passes restoration from 506; the full-run artifacts above precede that repair.
+
 ## Original capture and independent API
 
 The original X2 USA ROM SHA-1 is `637079014421563283CDED6AEAA0604597B2E33C`; the movie SHA-256 is `7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E`. The reference uses BizHawk 2.11/BSNESv115+ and the movie's embedded initial state.

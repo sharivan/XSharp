@@ -1,0 +1,44 @@
+{
+  "source": "User-recorded XSharp native BK2, Wire Sponge, 845 inputs",
+  "movie_sha256": "EC726DE9FD5FE15DEAA87690A75125724B393A0E50138E848F177409090279A3",
+  "recorded_build": "9a7be23b-b0d0-40dc-8686-3d6315ac6ac3",
+  "patched_probe_build": "7cd591e2-fba3-441a-a8cf-0a854bb86869",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "profile": "legacy",
+  "initial_engine_frame": 8699,
+  "states": 846,
+  "baseline_playback": "Strict native snapshot replay on the preserved exact recording build.",
+  "patched_playback": "Explicit same-layout initial state import, then input-only playback. Only methods changed; no serialized player fields added. Production build-compatibility checks remain enabled.",
+  "unchanged_prefix_including_rng": [
+    0,
+    140
+  ],
+  "first_behavior_difference": 141,
+  "baseline_unsupported_mount_or_ladder_frames": {
+    "first": 141,
+    "last": 212,
+    "count": 72
+  },
+  "patched_unsupported_mount_or_ladder_frames": [],
+  "support_test": "Player anchor integer cell at x/y, with x normalized by 5344 into the ROM-derived gap-jumps.json collision fixture; accept LADDER 12 or TOP_LADDER 13. Deliberate top-enter/top-exit animation states are excluded.",
+  "baseline_csv_sha256": "8098D40FD1670E467A256F1154E0561C51DACE5967A6CDBB66CF972361B759D1",
+  "patched_csv_sha256": "48A55AF7DAED06974B01611FC8FBA9894C5D4CE4831FAD2885D0CF3C50D3A818",
+  "native_reference": {
+    "x1_usa_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "x1_mount_probe": "81:9FB1..9FD6, previously analyzed bank81.asm/_819FB1, confirmed in USA ROM bytes",
+    "x2_mount_probe": "08:C418..C43D",
+    "x2_support_recheck": "08:B362..B380"
+  },
+  "validation": {
+    "core_tests": 343,
+    "physics_tests": 35,
+    "user_demo_inputs": 845,
+    "original_gap_prefix_inputs": 650,
+    "original_gap_first_player_difference": 635,
+    "original_gap_first_camera_difference": 643,
+    "original_gap_first_rng_difference": 1,
+    "saved_state_replay": "20 updates from original Gap Jumps frame 506 pass",
+    "new_native_recording": "360 ticks, two exact observed physics/RNG replays pass"
+  },
+  "scope": "Fixes the user-reported unsupported ladder acquisition. Does not establish complete X1/X2/X3 scene or RNG parity."
+}
