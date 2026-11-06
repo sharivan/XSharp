@@ -589,6 +589,28 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
+    public void LadderBottomExitMatchesOriginalAnchorPixelAndRetainsItsSpeedDuringTransition()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-ladder-bottom-exit.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.ClingToLadder();
+        engine.Camera.SetOrigin(new Vector(256, 512), false);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row) | (row.GetProperty("buttons").GetString()![1] == '.' ? Keys.NONE : Keys.DOWN));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + $" Y ({player.State})");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
     public void MovingIntoLadderOpeningDoesNotResolveCeilingAtPreviousHorizontalPosition()
     {
         using var geometry = LoadGeometry();

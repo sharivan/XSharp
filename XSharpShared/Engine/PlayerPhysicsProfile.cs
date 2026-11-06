@@ -70,7 +70,7 @@ public record PlayerPhysicsProfile
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
-    /// <summary>X2 walking control runs jump initialization and motion on the button update.</summary>
+    /// <summary>X2 full-walking control runs jump initialization and motion on the button update.</summary>
     public bool LaunchWalkingJumpImmediately { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
     public bool UseOriginalWallJumpTiming { get; init; }

@@ -27,3 +27,10 @@ The earlier X1 disassembly was also revisited: `bank81.asm/_819FB1` contains the
 - A new native recording of 360 ticks reproduces the observed player/physics/RNG trace exactly twice, including held-frame and end-of-file behavior.
 
 This resolves the reported air-climbing defect. Remaining original-movie collision differences, complete entity correspondence and RNG call scheduling are separate pending parity work.
+
+
+## Native X2 ladder-bottom exit
+
+The `Gap Jumps` interval 3537..3555 provides a separate regression for descending off the final ladder. Native `$08:B362..B380` probes the integer center before movement: 3541 still moves down at `0178`; 3542 selects `$08/00` without displacement while retaining that speed; 3543 initializes falling and applies gravity `40`. The original controller does not use the engine's legacy lower-hitbox strip test to detach early.
+
+For the X2 timing profile, center/acquisition probes now convert original level pixels into terrain coordinates using `WORLD_OFFSET`. The unsupported ordinary-ladder transition retains its prior VY, returns immediately, then initializes falling on the following update. The legacy strip test remains in other profiles. Unsupported mounting still leaves ladder control, and the device-free regressions for the reported air-climbing defect remain enabled across all four earlier presets. `gap-ladder-bottom-exit.json` pins the original movie/ROM and geometry and compares all four motion values across the entire exit sequence. This does not certify unrelated ladder behaviors or all-scene replay.

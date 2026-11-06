@@ -400,6 +400,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
     private int walkingResumeFrames;
+    private bool initializeWalkingAfterTransition;
     private int dashFrameCounter;
     private bool spawning;
     private int wallJumpFrameCounter;
@@ -1147,6 +1148,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         frameCounter = 0;
         walkingResumeFrames = 0;
+        initializeWalkingAfterTransition = false;
         immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
@@ -1385,7 +1387,19 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 Velocity = Velocity.XVector;
             initializeFallAfterTransition = false;
         }
-        ReleaseUnsupportedLadder();
+        if (!Engine.Paused && initializeWalkingAfterTransition)
+        {
+            // $04/00 initializes its base speed before checking release/support.
+            // The previous $02/02 transition retained its slow speed without motion.
+            if (WalkingOnly)
+            {
+                baseHSpeed = Physics.WalkingSpeed;
+                Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
+            }
+            initializeWalkingAfterTransition = false;
+        }
+        if (ReleaseUnsupportedLadder())
+            return;
         UpdateOriginalTopLadderDescent();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
@@ -1746,7 +1760,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         Box ladderCollisionBox = Hitbox.ClipTop(15);
                                         CollisionFlags flags = Engine.World.GetCollisionFlags(ladderCollisionBox, CollisionFlags.NONE, CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this);
-                                        if (!flags.HasFlag(CollisionFlags.LADDER))
+                                        // X2 has already validated the native center anchor above.
+                                        // Its downward controller does not test this legacy hitbox strip.
+                                        if (!Physics.UseOriginalLadderTiming && !flags.HasFlag(CollisionFlags.LADDER))
                                         {
                                             if (Landed)
                                             {
@@ -2276,7 +2292,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         // A lower hitbox overlapping the top must not attach an actor whose anchor is already above it.
         foreach (int offset in new[] { 0, 8, -8 })
         {
-            var probe = new Box(Origin.RoundToFloor() + (offset, 0), 1, 1);
+            var probe = new Box(Origin.RoundToFloor() + (offset, 0) + (Physics.UseOriginalLadderTiming ? WORLD_OFFSET : Vector.NULL_VECTOR), 1, 1);
             foreach (var placement in Engine.World.GetCollisionPlacements(probe, CollisionFlags.NONE,
                          CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this))
             {
@@ -2293,22 +2309,30 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         return false;
     }
 
-    private void ReleaseUnsupportedLadder()
+    private bool ReleaseUnsupportedLadder()
     {
         if (Engine.Paused || NoClip || !(OnLadderOnly || PreLadderClimbing))
-            return;
-        // X2 $08:B362..B380 rechecks the anchor and leaves ladder control when its tile is empty.
-        var probe = new Box(Origin.RoundToFloor(), 1, 1);
+            return false;
+        // Native point probes address unshifted level pixels; terrain is offset in the engine.
+        var probe = new Box(Origin.RoundToFloor() + (Physics.UseOriginalLadderTiming ? WORLD_OFFSET : Vector.NULL_VECTOR), 1, 1);
         if (Engine.World.GetCollisionFlags(probe, CollisionFlags.NONE,
                 CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this).IsLadder())
-            return;
+            return false;
+        bool retainLadderSpeed = Physics.UseOriginalLadderTiming && OnLadderOnly;
         jumping = false;
         WallJumping = false;
         baseHSpeed = Physics.WalkingSpeed;
-        Velocity = Vector.NULL_VECTOR;
+        if (!retainLadderSpeed) Velocity = Vector.NULL_VECTOR;
         SetState(PlayerState.FALL, 0);
         if (Physics.UseOriginalLadderTiming)
+        {
+            // $08:B37E -> BA25 retains this ladder update's speed and returns;
+            // ordinary falling clears it on the following update.
+            initializeFallAfterTransition = retainLadderSpeed;
             skipLadderMountMotion = true;
+            return true;
+        }
+        return false;
     }
 
     private void UpdateOriginalTopLadderDescent()
@@ -2570,6 +2594,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 {
                     Velocity = (previousVelocity.X, Velocity.Y);
                     skipWalkingTransitionMotion = true;
+                    initializeWalkingAfterTransition = true;
                 }
             }
         }
