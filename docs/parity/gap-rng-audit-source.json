@@ -1,0 +1,24 @@
+{
+  "report": "gap-jumps-rng-audit.json",
+  "engine_calls_file": "gap-xsharp-rng-calls.csv",
+  "engine_calls_sha256": "E4EEEC6827C0319CAB2843FD5931C859B46A30950FD8B40DA6079A0C86FA8BCE",
+  "input_frames": 4186,
+  "engine_calls": 4186,
+  "original_calls": 8458,
+  "first_call_count_difference": 1,
+  "first_seed_difference": 1,
+  "first_frame": {
+    "initial_seed": 24449,
+    "engine_seed": 7839,
+    "original_seed": 23546,
+    "engine_calls": 1,
+    "original_calls": 2
+  },
+  "observation_equivalence": "comparison.csv and both decompressed entity timelines are byte-identical to the preceding full weapon-phase run; observer does not alter the simulation.",
+  "rewind": "20 updates from 608 pass; excluded from continuous RNG log",
+  "validation": {
+    "XSharp.Tests": 218,
+    "XSharp.Physics.Tests": 35,
+    "rng_reference_rejection_cases": 8
+  }
+}

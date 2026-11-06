@@ -1,0 +1,20 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "emulator": "BizHawk 2.11 / BSNESv115+",
+  "frames": [
+    608,
+    609,
+    610
+  ],
+  "writes_sha256": "8F7020BCEE6C823BF8EAA917BBE020D4BAA4A9ACFD0D7DF8209CE554C742F7FD",
+  "instructions_sha256": "374C851E959FDAB40670F1DA29424FFB743A6CC84A5F063937BC147F0BB26E6C",
+  "probe_sha256": "EA2491D7060E38615905AE93C834040031058FCE961C984BE85BFB346A6A8099",
+  "method": "Read-only CPU callbacks after 607 original movie inputs. Record writes whose low address is in $0AE8..0CC7, $0D18..0D57 or $10D8..1317; check bank when interpreting. Callback PC is write-time, generally the following instruction. No memory or input replacement.",
+  "observations": [
+    "608: source shot $10D8 initializes at $0188D1, moves at $018919 before enemy damage.",
+    "608: Scriver $0D18 health $27 cleared at $08DB2A, occupied flag cleared at $00DB60.",
+    "Engine policy updates player-owned shots after player and before other controllers, including same-update activation. Source shot type, damage, animation and trajectory are not yet fully ported."
+  ]
+}

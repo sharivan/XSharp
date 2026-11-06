@@ -84,6 +84,7 @@ internal static class Program
             }
             Require(initial.State == 0 && initial.Substate == 2 && initial.VX == 0 && initial.VY == 0 && movie[0] == Keys.NONE,
                 "Initial-state adapter requires an idle standing player with released controls.");
+            int[]? sourceRngCalls = ReadRngCallCounts(metadata.RootElement, reference, movie.FrameCount);
             Require(!Directory.Exists(output) || !Directory.EnumerateFileSystemEntries(output).Any(), "Choose an absent or empty output directory.");
             Directory.CreateDirectory(output);
             ownsOutput = true;
@@ -95,6 +96,7 @@ internal static class Program
             BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule() });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
+            engine.UpdatePlayerWeaponsAfterPlayer = true;
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
             Require(engine.Player.Alive && engine.Player.Standing, "X2 stage/player did not finish normal spawn.");
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
@@ -124,6 +126,8 @@ internal static class Program
             int exactFrames = 0;
             int? firstCameraDifference = null, firstRngDifference = null, firstAccelerationDifference = null;
             int? firstPlayerHealthDifference = null;
+            int? firstRngCallCountDifference = null;
+            int rngFrame = 0, rngCalls = 0, totalRngCalls = 0;
             int? firstCameraVelocityDifference = null, firstCameraAccelerationDifference = null;
             var originalDispatches = new Dictionary<string, int>();
             var originalSkippedLogicFrames = new List<int>();
@@ -137,10 +141,19 @@ internal static class Program
             using var sceneCsv = new StreamWriter(Path.Combine(output, "scene-comparison.csv"));
             using var sourceActors = CompressedWriter(Path.Combine(output, "original-entities.jsonl.gz"));
             using var engineActors = CompressedWriter(Path.Combine(output, "xsharp-entities.jsonl.gz"));
-            sceneCsv.WriteLine("frame,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_camera_dx,original_camera_dy,xsharp_camera_dx,xsharp_camera_dy,original_camera_ddx,original_camera_ddy,xsharp_camera_ddx,xsharp_camera_ddy,original_ax,original_ay,xsharp_ax,xsharp_ay,original_rng_seed,xsharp_rng_seed,original_slots,xsharp_entities,original_logic_counter,original_health,xsharp_health_raw");
+            using var rngCsv = new StreamWriter(Path.Combine(output, "xsharp-rng-calls.csv"));
+            rngCsv.WriteLine("frame,call,seed_before,seed_after");
+            void ObserveRng(ushort previous, ushort next)
+            {
+                rngCalls++; totalRngCalls++;
+                rngCsv.WriteLine($"{rngFrame},{rngCalls},{previous},{next}");
+            }
+            engine.RNG.Advanced += ObserveRng;
+            sceneCsv.WriteLine("frame,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_camera_dx,original_camera_dy,xsharp_camera_dx,xsharp_camera_dy,original_camera_ddx,original_camera_ddy,xsharp_camera_ddx,xsharp_camera_ddy,original_ax,original_ay,xsharp_ax,xsharp_ay,original_rng_seed,xsharp_rng_seed,original_slots,xsharp_entities,original_logic_counter,original_health,xsharp_health_raw,original_rng_calls,xsharp_rng_calls");
             csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,original_state,original_substate,xsharp_state,alive,landed,blocked_up,blocked_left,blocked_right,camera_x,camera_y,x_residue,y_residue,vx_residue,vy_residue");
             for (int frame = 0; frame <= framesToRun; frame++)
             {
+                rngFrame = frame; rngCalls = 0;
                 Keys input = frame == 0 ? Keys.NONE : movie[frame - 1];
                 if (frame > 0)
                 {
@@ -149,6 +162,8 @@ internal static class Program
                     BaseEngine.RunSingleFrame();
                     Require(engine.FrameCounter == before + 1, "The host did not execute exactly one simulation tick for this movie input.");
                 }
+                if (sourceRngCalls != null && sourceRngCalls[frame] != rngCalls)
+                    firstRngCallCountDifference ??= frame;
                 var expected = rows[frame];
                 var player = engine.Player;
                 string actors = ObserveEntities(engine);
@@ -202,7 +217,7 @@ internal static class Program
                 int? originalCameraAY = frame < 2 ? null : originalCameraVY - previousOriginalCameraVY;
                 if (cameraVX != originalCameraVX || cameraVY != originalCameraVY) firstCameraVelocityDifference ??= frame;
                 if (cameraAX != originalCameraAX || cameraAY != originalCameraAY) firstCameraAccelerationDifference ??= frame;
-                sceneCsv.WriteLine(FormattableString.Invariant($"{frame},{expected.CameraX * 256},{expected.CameraY * 256},{cameraX},{cameraY},{originalCameraVX},{originalCameraVY},{cameraVX},{cameraVY},{originalCameraAX},{originalCameraAY},{cameraAX},{cameraAY},{originalAX},{originalAY},{ax},{ay},{originalScene?.RngSeed},{engine.RNG.Value},{originalScene?.Objects.Count},{engine.Entities.Count},{originalScene?.LogicCounter},{expected.Health},{player.Health.RawValue}"));
+                sceneCsv.WriteLine(FormattableString.Invariant($"{frame},{expected.CameraX * 256},{expected.CameraY * 256},{cameraX},{cameraY},{originalCameraVX},{originalCameraVY},{cameraVX},{cameraVY},{originalCameraAX},{originalCameraAY},{cameraAX},{cameraAY},{originalAX},{originalAY},{ax},{ay},{originalScene?.RngSeed},{engine.RNG.Value},{originalScene?.Objects.Count},{engine.Entities.Count},{originalScene?.LogicCounter},{expected.Health},{player.Health.RawValue},{sourceRngCalls?[frame]},{rngCalls}"));
                 previousVX = vx; previousVY = vy; previousCameraX = cameraX; previousCameraY = cameraY;
                 previousCameraVX = cameraVX ?? 0; previousCameraVY = cameraVY ?? 0;
                 previousOriginalCameraVX = originalCameraVX ?? 0; previousOriginalCameraVY = originalCameraVY ?? 0;
@@ -225,6 +240,9 @@ internal static class Program
                 csv.WriteLine(FormattableString.Invariant($"{frame},{(int)input},{expected.X},{expected.Y},{expected.VX},{expected.VY},{x},{y},{vx},{vy},{dx},{dy},{dvx},{dvy},{expected.State},{expected.Substate},{player.State},{player.Alive},{player.Landed},{player.BlockedUp},{player.BlockedLeft},{player.BlockedRight},{Subpixels(engine.Camera.Left)},{Subpixels(engine.Camera.Top)},{xr},{yr},{vxr},{vyr}"));
                 if (frame % 600 == 0) { csv.Flush(); sceneCsv.Flush(); Console.WriteLine($"Movie frame {frame}/{movie.FrameCount}; first player/camera/RNG differences={firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}."); }
             }
+            // Audit only the continuous timeline; the optional rewind is a separate execution.
+            engine.RNG.Advanced -= ObserveRng;
+            rngCsv.Flush();
             csv.Flush();
             if (snapshot != null)
             {
@@ -258,7 +276,7 @@ internal static class Program
             }
             var report = new
             {
-                status = firstDifference == null && firstCameraDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null ? "incomplete-scene-parity" : "diverged",
+                status = firstDifference == null && firstCameraDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null ? "incomplete-scene-parity" : "diverged",
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,
                 movieInputFrames = movie.FrameCount, inputFrames = framesToRun, comparedStates = framesToRun + 1, exactFrames, firstDifference, firstPositionDifference, firstVelocityDifference, firstDyingFrame, firstNotAliveFrame,
@@ -268,6 +286,8 @@ internal static class Program
                 {
                     firstCameraDifference, firstCameraVelocityDifference, firstCameraAccelerationDifference,
                     firstRngDifference, firstPlayerAccelerationDifference = firstAccelerationDifference, firstPlayerHealthDifference,
+                    firstRngCallCountDifference, xsharpRngCalls = totalRngCalls,
+                    originalRngCalls = sourceRngCalls?.Take(framesToRun + 1).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames,
                     entityComparison = "unmapped: source slots and engine entities are captured separately; semantic identities/lifetimes and class-specific state have not been equated",
@@ -279,7 +299,7 @@ internal static class Program
                     cameraX = initial.CameraX, cameraY = initial.CameraY, cameraFocusScreenX = 128,
                     cameraFocusScreenTop = 96, cameraFocusScreenBottom = 128,
                     rngSeed = sceneMemory == null ? (ushort?)null : X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed,
-                    facing = "right", health = initial.Health },
+                    facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs with one initial player/camera/RNG alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. All allocated engine entities and occupied original dispatcher slots are recorded. Entity identities, class-specific state, animation and lifecycle equivalence remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
             };
@@ -310,6 +330,29 @@ internal static class Program
         }).ToArray();
     }
     private static int Subpixels(FixedSingle value) => value.RawValue >> 8;
+    private static int[]? ReadRngCallCounts(JsonElement metadata, string reference, int frameCount)
+    {
+        if (!metadata.TryGetProperty("rng_calls", out var calls)) return null;
+        string name = calls.GetProperty("file").GetString()!;
+        Require(Path.GetFileName(name) == name, "RNG call trace must be a sibling filename.");
+        Require(calls.GetProperty("entry_address").GetString() == "08CB42" &&
+            calls.GetProperty("seed_address").GetString() == "0009D6", "Unsupported RNG call trace.");
+        string path = Path.Combine(Path.GetDirectoryName(reference)!, name);
+        Require(Hash(path) == calls.GetProperty("sha256").GetString(), "Original RNG call trace hash mismatch.");
+        var lines = File.ReadAllLines(path);
+        Require(lines.Length > 1 && lines[0] == "frame,seed_before,D,stack,return_pc", "Unsupported RNG call CSV.");
+        var counts = new int[frameCount + 1];
+        int previousFrame = 1;
+        foreach (var line in lines.Skip(1))
+        {
+            var values = line.Split(',').Select(value => int.Parse(value, CultureInfo.InvariantCulture)).ToArray();
+            Require(values.Length == 5 && values[0] >= previousFrame && values[0] <= frameCount &&
+                values[1] is >= 0 and <= ushort.MaxValue && values[2] is >= 0 and <= ushort.MaxValue &&
+                values[3] is >= 0 and <= ushort.MaxValue && values[4] is >= 0 and <= 0xFFFFFF, "Invalid RNG call row.");
+            counts[values[0]]++; previousFrame = values[0];
+        }
+        return counts;
+    }
     private static StreamWriter CompressedWriter(string path) => new(new GZipStream(File.Create(path), CompressionLevel.Fastest));
     private static string ObserveEntities(BaseEngine engine) => JsonSerializer.Serialize(engine.Entities.OrderBy(entity => entity.Index).Select(entity => new
     {

@@ -843,6 +843,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     /// <summary>Runtime camera policy: allowed screen region for the followed entity; null retains legacy tracking.</summary>
     public Box? CameraFocusScreenBounds { get; set; }
 
+    /// <summary>Run player-owned shots, including newly created shots, after the player and before other controllers (X2).</summary>
+    public bool UpdatePlayerWeaponsAfterPlayer { get; set; }
+
     public PlayerPhysicsProfile PlayerPhysics
     {
         get => playerPhysics;
@@ -1892,6 +1895,101 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         }
     }
 
+    // Keep initial and mid-update activation identical, including render-layer and partition membership.
+    private void CompleteEntitySpawn(Entity added)
+    {
+        aliveEntities.Add(added);
+        added.NotifySpawn();
+
+        if (added is Sprite sprite)
+        {
+            if (sprite is HUD hud)
+            {
+                int newLayer = hud.Layer;
+                if (newLayer < 0 || newLayer >= huds.Length)
+                    throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
+
+                var layer = huds[newLayer];
+
+                if (hud.priority >= 0)
+                {
+                    layer.Insert(hud.priority, hud);
+
+                    for (int i = hud.priority + 1; i < layer.Count; i++)
+                    {
+                        var otherHUD = layer[i];
+                        otherHUD.priority = i;
+                    }
+                }
+                else
+                {
+                    hud.priority = layer.Count;
+                    layer.Add(hud);
+                }
+
+                hud.priority = layer.Count - 1;
+            }
+            else
+            {
+                int newLayer = sprite.Layer;
+                if (newLayer < 0 || newLayer >= huds.Length)
+                    throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
+
+                var layer = sprites[newLayer];
+
+                if (sprite.priority >= 0)
+                {
+                    layer.Insert(sprite.priority, sprite);
+
+                    for (int i = sprite.priority + 1; i < layer.Count; i++)
+                    {
+                        var otherSprite = layer[i];
+                        otherSprite.priority = i;
+                    }
+                }
+                else
+                {
+                    sprite.priority = layer.Count;
+                    layer.Add(sprite);
+                }
+
+                sprite.priority = layer.Count - 1;
+            }
+        }
+
+        added.PostSpawn();
+    }
+
+    private bool IsPlayerWeapon(Entity entity) => entity is Weapon weapon && weapon.Shooter == Player;
+
+    /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
+    internal void AdvanceEntityControllers(bool spritesFrozen)
+    {
+        bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        if (!UpdatePlayerWeaponsAfterPlayer || Player == null || !CanUpdate(Player))
+        {
+            foreach (var entity in aliveEntities)
+                if (entity != Camera && CanUpdate(entity))
+                    entity.DoFrame();
+            return;
+        }
+
+        // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
+        Player.DoFrame();
+        foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && CanUpdate(entity)).ToArray())
+        {
+            spawnedEntities.Remove(shot);
+            CompleteEntitySpawn(shot);
+            shot.PreThink();
+        }
+        foreach (var entity in aliveEntities)
+            if (IsPlayerWeapon(entity) && CanUpdate(entity))
+                entity.DoFrame();
+        foreach (var entity in aliveEntities)
+            if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && CanUpdate(entity))
+                entity.DoFrame();
+    }
+
     protected virtual bool OnFrame()
     {
         Keys keys = ReadFrameInput(out bool nextFrame);
@@ -1950,74 +2048,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         if (!loadingLevel)
         {
-            if (spawnedEntities.Count > 0)
-            {
-                foreach (var added in spawnedEntities)
-                {
-                    aliveEntities.Add(added);
-                    added.NotifySpawn();
-
-                    if (added is Sprite sprite)
-                    {
-                        if (sprite is HUD hud)
-                        {
-                            int newLayer = hud.Layer;
-                            if (newLayer < 0 || newLayer >= huds.Length)
-                                throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
-
-                            var layer = huds[newLayer];
-
-                            if (hud.priority >= 0)
-                            {
-                                layer.Insert(hud.priority, hud);
-
-                                for (int i = hud.priority + 1; i < layer.Count; i++)
-                                {
-                                    var otherHUD = layer[i];
-                                    otherHUD.priority = i;
-                                }
-                            }
-                            else
-                            {
-                                hud.priority = layer.Count;
-                                layer.Add(hud);
-                            }
-
-                            hud.priority = layer.Count - 1;
-                        }
-                        else
-                        {
-                            int newLayer = sprite.Layer;
-                            if (newLayer < 0 || newLayer >= huds.Length)
-                                throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
-
-                            var layer = sprites[newLayer];
-
-                            if (sprite.priority >= 0)
-                            {
-                                layer.Insert(sprite.priority, sprite);
-
-                                for (int i = sprite.priority + 1; i < layer.Count; i++)
-                                {
-                                    var otherSprite = layer[i];
-                                    otherSprite.priority = i;
-                                }
-                            }
-                            else
-                            {
-                                sprite.priority = layer.Count;
-                                layer.Add(sprite);
-                            }
-
-                            sprite.priority = layer.Count - 1;
-                        }
-                    }
-
-                    added.PostSpawn();
-                }
-
-                spawnedEntities.Clear();
-            }
+            foreach (var added in spawnedEntities)
+                CompleteEntitySpawn(added);
+            spawnedEntities.Clear();
 
             Player?.PushKeys(keys);
 
@@ -2047,14 +2080,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                     Player?.PreThink();
                     Camera?.PreThink();
 
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
-                        {
-                            if (entity != Camera)
-                                entity.DoFrame();
-                        }
-                    }
+                    AdvanceEntityControllers(spritesFrozen: true);
                 }
                 else
                 {
@@ -2067,11 +2093,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                     Player?.PreThink();
                     Camera?.PreThink();
 
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (entity != Camera)
-                            entity.DoFrame();
-                    }
+                    AdvanceEntityControllers(spritesFrozen: false);
                 }
             }
 
