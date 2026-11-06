@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Keep the pinned hashes of these captured parity artifacts stable on checkout.
+/docs/parity/gap-second-wall-slide-instructions.txt text eol=lf
+/docs/parity/gap-second-wall-slide-writes.csv text eol=crlf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
