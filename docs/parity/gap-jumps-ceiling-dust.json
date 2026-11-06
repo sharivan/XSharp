@@ -1,0 +1,413 @@
+{
+  "status": "diverged",
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "f6726d27-651a-480b-b7fd-3ad92f604c4c",
+  "movieInputFrames": 4186,
+  "inputFrames": 4186,
+  "comparedStates": 4187,
+  "exactFrames": 2185,
+  "firstDifference": 2185,
+  "firstPositionDifference": 2185,
+  "firstVelocityDifference": 2185,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 22952,
+  "maximumYErrorSubpixels": 90292,
+  "firstDifferences": [
+    {
+      "frame": 2185,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 832,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2186,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 896,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2187,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 960,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2188,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 1024,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2189,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 1088,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2190,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 1152,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2191,
+      "input": "RIGHT",
+      "dx": 885,
+      "dy": 704,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2192,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": -509,
+      "dvy": 1216,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2193,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2194,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2195,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2196,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2197,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2198,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2199,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2200,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2201,
+      "input": "RIGHT",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 2202,
+      "input": "68",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 20,
+      "originalSubstate": 1,
+      "xsharpState": "PRE_DASH"
+    },
+    {
+      "frame": 2203,
+      "input": "100",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 0,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 2204,
+      "input": "100",
+      "dx": 376,
+      "dy": 0,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "JUMP"
+    }
+  ],
+  "scene": {
+    "firstCameraDifference": 2185,
+    "firstCameraVelocityDifference": 2185,
+    "firstCameraAccelerationDifference": 2185,
+    "firstRngDifference": 2185,
+    "firstPlayerAccelerationDifference": 2185,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": 2185,
+    "xsharpRngCalls": 8438,
+    "originalRngCalls": 8458,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      2185
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": 2471,
+      "ComparedActors": 1714,
+      "ExactActors": 1453,
+      "FirstDifferences": [
+        {
+          "frame": 2471,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2472,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2473,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2474,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2475,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2476,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2477,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2478,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2479,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2480,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2481,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2482,
+          "address": 3352,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        }
+      ]
+    },
+    "entityComparison": "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; other actors, effects and native player weapons remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 4187,
+      "1318/19": 4187,
+      "1518/02": 632,
+      "1818/33": 12561,
+      "1818/21": 4187,
+      "1818/19": 4187,
+      "1D18/15": 2680,
+      "1D18/00": 10102,
+      "1818/31": 2075,
+      "1818/0B": 190,
+      "1818/10": 97,
+      "1D18/1A": 1909,
+      "0D18/09": 386,
+      "10D8/06": 157,
+      "1818/02": 132,
+      "1818/2B": 1628,
+      "1818/09": 161,
+      "0B48/01": 512,
+      "0D18/5B": 1177,
+      "10D8/01": 96,
+      "1518/07": 771,
+      "1318/29": 150,
+      "10D8/03": 69,
+      "10D8/00": 90,
+      "1818/37": 1021
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 2002,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Other actors, effects and player weapons remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
+}
