@@ -24,6 +24,7 @@ public sealed class X2GunPoseClock
     {
         Mode firing = state == PlayerState.JUMP && mode == Mode.Dash ? Mode.Dash : Select(state);
         if (firing == Mode.Rising && mode == Mode.Falling) firing = mode;
+        if (firing == Mode.Dash && mode != Mode.Dash) Set(Mode.Dash);
         int argument = firing switch { Mode.Walk => 9, Mode.Rising => 1, Mode.Falling => 4, Mode.Dash => 19, Mode.Wall => 24, Mode.Ladder => 31, _ => 0 };
         shooting = 16;
         return (byte)(2 * (argument + (argument == 0 ? 0 : phase)));

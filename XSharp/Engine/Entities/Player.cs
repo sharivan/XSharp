@@ -1514,6 +1514,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
 
                 Direction lastDirection = Direction;
+                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked)
+                {
+                    // X2 idle control updates facing from current hardware input
+                    // before the gun request, even while movement entry is stationary.
+                    if (Keys.HasLeft()) Direction = Direction.LEFT;
+                    else if (Keys.HasRight()) Direction = Direction.RIGHT;
+                    if (Direction != lastDirection) RefreshAnimation();
+                }
 
                 if (baseHSpeed == Physics.PreWalkingSpeed)
                     baseHSpeed = Physics.WalkingSpeed;
@@ -2282,6 +2290,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         switch (topLadderDescentPhase)
         {
             case TopLadderDescentPhase.INITIALIZE:
+                // $08:B2D5 clears the shooting pose timer, allowing ladder
+                // motion immediately after the descent animation completes.
+                Shooting = false;
+                shotFrameCounter = 0;
                 // $08:B2C7..B2D1 writes only integer X, preserving the fractional byte.
                 int cellLeft = Origin.X.Floor() & ~(MAP_SIZE - 1);
                 Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int)Origin.X.RawFracPart), Origin.Y);

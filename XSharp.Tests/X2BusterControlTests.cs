@@ -84,6 +84,15 @@ public sealed class X2BusterControlTests
         Assert.Equal(new Vector(5799.5,118),control.Origin);
     }
 
+    [Fact]
+    public void AShotOnTheFirstDashUpdateUsesTheNewDashPhase()
+    {
+        var clock=new X2GunPoseClock();
+        for(int i=0;i<10;i++) {clock.BeforeUpdate(XSharp.Engine.Entities.PlayerState.GOING_UP,-1);clock.AfterMotion(XSharp.Engine.Entities.PlayerState.GOING_UP,-1);}
+        clock.BeforeUpdate(XSharp.Engine.Entities.PlayerState.WALK,0);
+        Assert.Equal(38,clock.Capture(XSharp.Engine.Entities.PlayerState.PRE_DASH));
+    }
+
     [Theory]
     [InlineData(0, 1088)] [InlineData(6, 1536)]
     public void SimpleShotsMoveOnlyAfterInitializationAndKeepAccelerationOrder(byte id, int speed)
