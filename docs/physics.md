@@ -20,6 +20,14 @@ The runtime profile is excluded from the legacy positional player snapshot. Rest
 
 This is the first separated part of simulation. Geometry collision, wall/ladder behavior, entity state machines, and the complete engine scheduler still require further separation from the game/render lifecycle.
 
+## Shared ballistic launch API
+
+`MovementUtil.GetObliqueLaunchVelocity` in `XSharpShared` remains the shared launch API used by Dig Labour. Its existing five-argument analytic overload and fallback behavior are preserved. A second overload accepts 65 Q13 direction pairs supplied by game content and reproduces the SNES quantized solver with integer positions, 8-bit fractional velocities, Mode 7 multiplication, the original height clamp and a discrete angular search. It returns engine coordinates with positive Y downward. The native solver always chooses a velocity, including unreachable cases, so this overload returns that vector directly without claiming target reachability.
+
+The shared solver owns the arithmetic; the optional X2 content module owns the original direction table. No enemy types, renderer, audio device or ROM reader are referenced by the math API. This keeps the existing API reusable by other actors and HunterBaseStudio.
+
+`ObliqueLaunchTests` verifies 50 native results captured from X2 USA `$04:81C1..8331`, as well as both sides, above/below targets, vertical launches, table validation and the existing Dig Labour-style analytic trajectories. The native cases force Aclanda's far-head-attack branch in private BizHawk states, transplanting player/head fields at source frame 610; entry/return callbacks only observe the helper. This is an explicit controlled experiment, not an unchanged movie playback. Its original table address, ROM SHA-1, CSV hash and all input/output values are pinned in `XSharp.Physics.Tests/Fixtures/X2/aclanda-ballistic-aim.json`. Original ROM/movie files remain unchanged.
+
 ## X2 original-runtime evidence
 
 `XSharp.Physics.Tests/Fixtures/X2` contains seven CSV captures from the headerless Mega Man X2 USA ROM, SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`. The recorded core is Snes9x `1.63 185488c`; its binary hash, starting coordinates, scenario limits, snapshot hash and CSV SHA-256 hashes are in `capture.json`.

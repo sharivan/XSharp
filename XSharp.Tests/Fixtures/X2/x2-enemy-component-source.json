@@ -1,0 +1,28 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "ranges": {
+    "scriver-control-gap.csv": [
+      [
+        487,
+        553
+      ],
+      [
+        571,
+        607
+      ]
+    ],
+    "aclanda-head-idle-gap.csv": [
+      [
+        607,
+        1054
+      ]
+    ]
+  },
+  "hashes": {
+    "scriver-control-gap.csv": "A01A6301BEBB315C9F5DE80F2A1A326D1F1E509D544501F61860B2A0F1C998A4",
+    "aclanda-head-idle-gap.csv": "8B2A5690844D6CA46D21D6763BDB87767D8A2D1E0880885D8934346FDB291CD9"
+  },
+  "observation": "Read-only complete scene capture. Scriver ranges begin at native landing, before motion/activation adapters; player trajectory/hitbox are external component inputs. Head capture covers idle AI, excluding initialization and death."
+}

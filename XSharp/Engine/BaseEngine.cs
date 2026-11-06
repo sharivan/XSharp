@@ -3758,7 +3758,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 0x05 when mmx.Type == 0 => AddBoomerKuwanger(origin),
                 0x06 when mmx.Type == 0 => AddPlanty(subid, origin),
                 0x07 when mmx.Type == 0 => AddLaunchOctupus(subid, origin),
-                0x09 when mmx.Type == 1 => AddScriver(subid, origin),
+                0x09 when mmx.Type == 1 => null, // Scriver belongs to the optional X2 enemies module.
                 0x0A when mmx.Type == 0 => AddStingChameleon(subid, origin),
                 0x0B when mmx.Type == 0 => AddAxeMax(subid, origin),
                 0x0C when mmx.Type == 0 => AddFlameMammoth(origin),
@@ -3816,7 +3816,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 0x65 when mmx.Type == 0 => AddJediSigma(origin),
                 0x66 when mmx.Type == 0 => AddVile(subid, origin),
                 0x67 when mmx.Type == 0 => AddRideArmorVile(subid, origin),
-                _ => mmx.Type == 0 && mmx.Level == 8 ? AddScriver(subid, origin) : null
+                _ => null
             };
     }
 
@@ -4123,17 +4123,6 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         entity.BossDefeatedEvent += OnBossDefeated;
         Boss = entity;
 
-        return Entities.GetReferenceTo(entity);
-    }
-
-    public EntityReference<Scriver> AddScriver(ushort subid, Vector origin)
-    {
-        Scriver entity = Entities.Create<Scriver>(new
-        {
-            Origin = origin
-        });
-
-        entity.Place();
         return Entities.GetReferenceTo(entity);
     }
 

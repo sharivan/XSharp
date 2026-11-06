@@ -283,7 +283,6 @@
   </ItemGroup>
   
   <ItemGroup>
-    <EmbeddedResource Include="Assets\Sprites\Enemies\X2\scriver.png" />
     <Content Include="Assets\Sounds\X2\X Semi Charged Shot.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

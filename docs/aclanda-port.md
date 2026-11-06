@@ -1,6 +1,16 @@
 # Aclanda translation progress
 
-Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. The first milestone translates the **body AI and its animation cursor**, with no graphics/audio initialization. It does **not yet register a playable enemy**. `X2EnemiesModule` remains empty until the head, projectiles, damage, assets, object scheduling and lifecycle can be connected and validated together.
+The head/controller and shared-ballistic additions below extend the original body milestone. Hosted actor integration is still pending.
+
+## Head controller and shared ballistics
+
+`AclandaHead` translates `$29:B1DD..B32D`, including the parent-request handshake, opening animation, strict 63/64-pixel branch boundary, both directions, shot requests and completion on the following update. Close shots use X offsets +7/-7, Y -44 and horizontal speed 4. Far shots use +10/-10, Y -51 and the shared `MovementUtil.GetObliqueLaunchVelocity` SNES overload. The arithmetic belongs to the existing physics API also used by Dig Labour; the optional content project supplies the original Q13 direction table. There is no separate Aclanda aiming solver.
+
+Four controlled native head attacks retain **240 observations**, including every controller/animation update, one shot on update 59 and completion on 60. `aclanda-head-protocol-source.json` describes the explicit private RAM setup and hashes. Another **448 read-only idle observations**, 607-1054 of the original movie, check the idle cursor. Fifty native aim cases verify exact velocities for both directions and targets above/below the emitter; their provenance also accompanies the shared physics fixture. ROM tests pin all head animation triples/loops and direction coefficients. Save tests restore body and head together through 300 later updates.
+
+The common `X2AnimationCursor` keeps simulation markers separate from rendering and also serves Scriver. These checks certify the component inputs/outputs described above. They do not create a playable Aclanda, import the native object pool or certify collision/damage/projectile lifetimes.
+
+Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. The current milestone translates the **body/head AI, animation cursors and ballistic shot requests**, with no graphics/audio initialization. It does **not yet register a playable enemy**. `X2EnemiesModule` registers Scriver; Aclanda event `5B` remains unregistered until projectile entities, damage, assets, object scheduling and lifecycle can be connected and validated together.
 
 ## Body controller
 
@@ -34,4 +44,4 @@ $env:XSHARP_TEST_ROM_X2 = 'C:\ROMS & ISOS\SNES-ROMS\Megaman X2 (USA).sfc'
 dotnet test XSharp.Tests/XSharp.Tests.csproj --filter 'FullyQualifiedName~Aclanda'
 ```
 
-The single-shot and head-attack branches are translated from original code and covered with boundary tests; the supplied movie exercises the double-body-shot branch. This milestone is **not complete Aclanda behavior parity**. Remaining work includes the separately damageable head, its aimed-shot math and animation, projectile dispatch `29`, palette/sprite integration, original damage/death/debris/drop handling, offscreen behavior, object-pool order/fractional reuse, and paired continuous playback. Scriver's existing approximation also still requires its own translation and migration into the X2 content module.
+The single-shot and head-attack branches are translated from original code and covered with boundary tests; the supplied movie exercises the double-body-shot branch. This milestone is **not complete Aclanda behavior parity**. Remaining work includes connecting the separately damageable head to hosted entities, projectile dispatch `29`, palette/sprite integration, original damage/death/debris/drop handling, offscreen behavior, object-pool order/fractional reuse, and paired continuous playback. The [Scriver analysis](scriver-port.md) records its content migration and isolated original controller.

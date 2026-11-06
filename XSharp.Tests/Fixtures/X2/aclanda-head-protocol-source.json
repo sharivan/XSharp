@@ -1,0 +1,17 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "bizhawk": "2.11",
+  "core": "BSNESv115+",
+  "initial_source_frame": 610,
+  "observed_updates": 240,
+  "cases": [
+    "left/63 pixels",
+    "left/64 pixels",
+    "right/63 pixels",
+    "right/64 pixels"
+  ],
+  "raw_csv_sha256": "A8D9154D719B8CB872FB992E6D809E70DDFE5D1135DF6310858F367C83444F52",
+  "fixture_sha256_lf": "19B3B31A0A39D3C239C991C0F729F73C88A43BAAFA80CD456701ECA479FA544D",
+  "observation": "Controlled head attacks from a private snapshot. Body attack=6 and head idle animation are initialized explicitly. Player position/state/speed are reset each update; existing player weapons are cleared. Actual post-player coordinates are sampled. Original ROM/movie files unchanged. This is not unmodified movie playback."
+}

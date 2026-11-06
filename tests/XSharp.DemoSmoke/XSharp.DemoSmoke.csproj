@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../../XSharpDX9/XSharpDX9.csproj" />
     <ProjectReference Include="../../XSharp.Gameplay.X2/XSharp.Gameplay.X2.csproj" />
+    <ProjectReference Include="../../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
   </ItemGroup>
 </Project>
