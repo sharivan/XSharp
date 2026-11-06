@@ -95,6 +95,7 @@ internal static class Program
             BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule() });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
+            engine.UpdatePlayerWeaponsAfterPlayer = true;
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
             Require(engine.Player.Alive && engine.Player.Standing, "X2 stage/player did not finish normal spawn.");
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
@@ -279,7 +280,7 @@ internal static class Program
                     cameraX = initial.CameraX, cameraY = initial.CameraY, cameraFocusScreenX = 128,
                     cameraFocusScreenTop = 96, cameraFocusScreenBottom = 128,
                     rngSeed = sceneMemory == null ? (ushort?)null : X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed,
-                    facing = "right", health = initial.Health },
+                    facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs with one initial player/camera/RNG alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. All allocated engine entities and occupied original dispatcher slots are recorded. Entity identities, class-specific state, animation and lifecycle equivalence remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
             };

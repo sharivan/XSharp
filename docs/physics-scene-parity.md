@@ -2,7 +2,7 @@
 
 The acceptance target is the entire scene on every movie frame: player and camera position, velocity and acceleration, every enemy/helper/effect, their logic and lifetime, and the original RNG seed. A passing player trajectory alone does not meet this target.
 
-The current result is **not a full-scene parity pass**. Player X/Y/VX/VY and camera position match through frame **608**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-scene-audit.json` records the complete 4,186-input run and separate conclusions.
+The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through frame **634**, and camera position through **642**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-weapon-phase.json` records the current complete 4,186-input run and separate conclusions; `gap-jumps-scene-audit.json` retains the preceding 608-frame milestone.
 
 ## Original capture and independent API
 
@@ -47,9 +47,9 @@ Device-free tests compare the platform edge, upward opening and ladder-top landi
 
 The expanded save replay exposed a stale entity-allocation bitmap. After restoring frame 506, the dash smoke at 511 used index 71 instead of 70, while player/camera motion and RNG still matched. The [allocation repair](physics-state-allocation.md) rebuilds occupancy and target memberships without adding fields to the saved stream. Native replay now compares 20 updates of player/camera/RNG plus recorded entity IDs, lifetimes, counters, motion and exposed state. This is same-build observable restoration, not certification of every historical save or every private field.
 
-The next player/camera divergence is **609**: XSharp takes damage while the original continues dashing. The original Scriver at `0D18`/dispatch `09`, position `(5672,179)` on 607, disappears on **608**. The engine Scriver remains alive on 608 and X is hurt on 609. Projectile/charge behavior, enemy state and the update phase of new weapons need paired traces before assigning the cause to one subsystem.
+The former player/camera divergence at 609 came from delayed player-weapon activation. The original Scriver at `0D18`/dispatch `09`, position `(5672,179)` on 607, disappears on 608. The engine previously left the shot pending until 609, when player contact ran before the shot could kill it. The [weapon phase correction](physics-weapon-timing.md) removes that damage without bypassing collisions. The new complete run first differs in player motion at **635**, during wall contact, and camera at **643**. Health first differs at 2488.
 
-The initial-state adapter does not import native weapon inventory, armor upgrades, charge counters or the complete actor population. Those initial conditions must also be checked when comparing projectiles and damage. A further 650-input diagnostic with health, direction, invincibility and dead-state observations retains the same first divergence and passes the 20-update restore from 506. The full-run report above remains the 4,186-input artifact.
+The initial-state adapter does not import native weapon inventory, armor upgrades, charge counters or the complete actor population. Those initial conditions, plus projectile type, damage, animation and trajectory, still need comparison. The 20-update restore from 608 passes with player/camera/RNG and recorded entities. This is deterministic engine replay, not cross-engine actor equivalence.
 
 RNG diverges earlier because controller/helper call scheduling is not equivalent. Other actors, effects, triggers, class-specific animation/state, and the skipped game update at 2185 also need explicit correspondence. Capturing slots and enumerating engine entities are not completed ports or parity proof.
 

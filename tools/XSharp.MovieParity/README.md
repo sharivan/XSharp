@@ -1,10 +1,10 @@
 # Continuous X2 movie comparison
 
-This Windows console host feeds an original BK2 input timeline through the production Direct3D 9 engine, player, world loader and scheduler. It currently supports the idle starting situation in `Gap Jumps.bk2`, X2 USA, Wire Sponge. It initializes the player's original position/subpixels, health, released input history, zero velocity and right-facing standing state once, then applies every movie input without repositioning the player. The starting checkpoint is 1; the stage is loaded from the original ROM.
+This Windows console host feeds an original BK2 input timeline through the production Direct3D 9 engine, player, world loader and scheduler. It currently supports the idle starting situation in `Gap Jumps.bk2`, X2 USA, Wire Sponge. It initializes the player's original position/subpixels, health, released input history, zero velocity and right-facing standing state once, then applies every movie input without repositioning the player. The starting checkpoint is 1; the stage is loaded from the original ROM. The host explicitly selects `UpdatePlayerWeaponsAfterPlayer`, independently of the player movement profile.
 
 It is **input-only playback with an explicit initial-state adapter**, not conversion of BizHawk's native state. The host aligns player/camera and, when captured, RNG once at frame zero. It compares player motion/observed acceleration, camera position/derived motion and RNG seed, and records both entity timelines. Original actor identities, class-specific state and animation remain unmapped. It still uses current player graphics/audio resources. A completed run is not a full-scene pass.
 
-The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical player-only milestones below. Player and camera observables match through **608**; RNG first differs at **1**. At **609**, the engine takes damage from a situation where the original Scriver was already removed. Complete scene fidelity remains pending.
+The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical player-only milestones below. Player motion matches through **634**, camera position through **642**, and RNG first differs at **1**. Same-update player-weapon activation removes the former incorrect damage at 609. The next player mismatch at 635 concerns wall contact. Complete scene fidelity remains pending.
 
 ## Run
 
