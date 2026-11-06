@@ -38,7 +38,7 @@ public sealed class X2BusterControl
     public static Vector GunOrigin(Vector player, byte poseIndex, bool facingRight)
     {
         int dx = BusterAnimationData.GunOffsets[poseIndex], dy = BusterAnimationData.GunOffsets[poseIndex + 1];
-        return new(player.X.Floor() + (facingRight ? dx : -dx), player.Y.Floor() + 1 + dy);
+        return new(player.X.Floor() + (facingRight ? dx : -dx), player.Y.Floor() + dy);
     }
     public Box Hitbox
     {
