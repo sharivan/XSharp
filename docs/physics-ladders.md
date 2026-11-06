@@ -1,5 +1,7 @@
 # X2 ladder mount, movement and release
 
+For the later user-recorded air-climbing defect, original X1/X2 acquisition routines and the common anchor validation repair, see [ladder acquisition after a gap jump](physics-ladder-anchor.md). The timing milestone below remains historical.
+
 The complete 4,186-input `Gap Jumps.bk2` run now matches X/Y/VX/VY through frame **292**. The next stored-speed difference is the dash-stop transition on frame **293**, followed by position on **295**. The engine remains alive throughout this run, unlike the earlier baseline. This still fails exact full-movie parity. `parity/gap-jumps-ladders.json` records the result and a successful 20-update snapshot replay from mount frame 163.
 
 The source is the same revision-pinned X2 USA ROM/movie and BizHawk 2.11/BSNESv115+ capture documented in [movie calibration](physics-movies.md). Fresh CPU/WRAM callbacks on frames 163–187 and 233–236 establish these details:

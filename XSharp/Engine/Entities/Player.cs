@@ -1321,6 +1321,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         skipWalkingTransitionMotion = false;
         base.OnThink();
+        ReleaseUnsupportedLadder();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
@@ -1616,25 +1617,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
                             else if (!OnLadder)
                             {
-                                Box ladderCollisionBox = Hitbox.ClipTop(15);
-                                CollisionFlags flags = Engine.World.GetCollisionFlags(ladderCollisionBox, CollisionFlags.NONE, CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this);
-                                if (flags.IsLadder())
+                                if (TryGetLadderMountOrigin(out Vector mountOrigin))
                                 {
-                                    SpriteCollider collider = WorldCollider;
-                                    var lastOrigin = collider.Box.Origin;
-                                    if (collider.AdjustOnTheLadder())
-                                    {
-                                        Vector delta = collider.Box.Origin - lastOrigin;
-                                        if (Physics.UseOriginalLadderTiming)
-                                            delta += (FixedSingle.FromRawValue((int)lastOrigin.X.RawFracPart) -
-                                                FixedSingle.FromRawValue((int)collider.Box.Origin.X.RawFracPart), 0);
-                                        Origin += delta;
-
-                                        SetState(PlayerState.PRE_LADDER_CLIMB, 0);
-
-                                        if (!Physics.UseOriginalLadderTiming)
-                                            Velocity = Vector.NULL_VECTOR;
-                                    }
+                                    Origin = mountOrigin;
+                                    jumping = false;
+                                    WallJumping = false;
+                                    SetState(PlayerState.PRE_LADDER_CLIMB, 0);
+                                    if (!Physics.UseOriginalLadderTiming)
+                                        Velocity = Vector.NULL_VECTOR;
                                 }
                             }
                         }
@@ -2157,6 +2147,48 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     effect.Level = 2;
             }
         }
+    }
+
+    private bool TryGetLadderMountOrigin(out Vector mountOrigin)
+    {
+        // X2 USA $08:C418..C43D tests the actor's integer Y at X, X+8, then X-8.
+        // Only $12 (ladder body) permits mounting upward; $13 (top) is a separate transition.
+        // A lower hitbox overlapping the top must not attach an actor whose anchor is already above it.
+        foreach (int offset in new[] { 0, 8, -8 })
+        {
+            var probe = new Box(Origin.RoundToFloor() + (offset, 0), 1, 1);
+            foreach (var placement in Engine.World.GetCollisionPlacements(probe, CollisionFlags.NONE,
+                         CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this))
+            {
+                if (placement.CollisionData != CollisionData.LADDER)
+                    continue;
+                FixedSingle x = placement.ObstableBox.Left + MAP_SIZE * FixedSingle.HALF;
+                if (Physics.UseOriginalLadderTiming)
+                    x += FixedSingle.FromRawValue((int)Origin.X.RawFracPart);
+                mountOrigin = (x, Origin.Y);
+                return true;
+            }
+        }
+        mountOrigin = Origin;
+        return false;
+    }
+
+    private void ReleaseUnsupportedLadder()
+    {
+        if (Engine.Paused || NoClip || !(OnLadderOnly || PreLadderClimbing))
+            return;
+        // X2 $08:B362..B380 rechecks the anchor and leaves ladder control when its tile is empty.
+        var probe = new Box(Origin.RoundToFloor(), 1, 1);
+        if (Engine.World.GetCollisionFlags(probe, CollisionFlags.NONE,
+                CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this).IsLadder())
+            return;
+        jumping = false;
+        WallJumping = false;
+        baseHSpeed = Physics.WalkingSpeed;
+        Velocity = Vector.NULL_VECTOR;
+        SetState(PlayerState.FALL, 0);
+        if (Physics.UseOriginalLadderTiming)
+            skipLadderMountMotion = true;
     }
 
     private Vector GetShotOrigin()
