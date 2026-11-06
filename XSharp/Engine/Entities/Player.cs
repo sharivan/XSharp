@@ -2739,6 +2739,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
+        // A wall acquired by this sweep can start a slide only on the next update.
+        Direction wall = Physics.UseOriginalWallSlideTiming
+            ? PressingLeft && BlockedLeft ? Direction.LEFT :
+                PressingRight && BlockedRight ? Direction.RIGHT : Direction.NONE
+            : Direction.NONE;
+        if (wall != Direction.NONE && GetWallJumpDir() != wall)
+            wall = Direction.NONE;
         Vector before = Origin;
         base.DoPhysics();
         // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
@@ -2751,12 +2759,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
             return;
 
-        Direction wall = PressingLeft && BlockedLeft ? Direction.LEFT :
-            PressingRight && BlockedRight ? Direction.RIGHT : Direction.NONE;
-        if (wall == Direction.NONE || GetWallJumpDir() != wall)
+        if (wall == Direction.NONE)
             return;
 
-        // The original enters $12/00 after moving; $12/02 prepares the slide next update.
+        // Commit the selected $12/00 after ordinary falling motion so its incoming
+        // velocity/gravity are preserved; $12/02 prepares the slide next update.
         jumping = false;
         wallSlideFrameCounter = 0;
         SetState(PlayerState.WALL_SLIDE, wall, 0);

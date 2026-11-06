@@ -224,7 +224,14 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var toward = left ? Keys.LEFT : Keys.RIGHT;
         player.PushKeys(toward); player.PushKeys(toward);
         player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
+        bool alreadyTouching = left ? player.BlockedLeft : player.BlockedRight;
         player.Tick(toward);
+        if (!alreadyTouching)
+        {
+            Assert.False(player.WallSliding);
+            Assert.True(left ? player.BlockedLeft : player.BlockedRight);
+            player.Tick(toward);
+        }
         Assert.True(player.WallSliding);
         Vector contact = player.Origin;
         for (int age = 1; age <= 8; age++)
@@ -243,6 +250,31 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(slideSpeed, player.Velocity);
         player.Tick(Keys.NONE);
         Assert.Equal(beforeRelease.Y + slideSpeed.Y + player.Physics.Gravity, player.Origin.Y);
+    }
+
+    [Fact]
+    public void NewlyAcquiredWallContactPreservesOneMoreFallingUpdate()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-second-wall-slide.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        engine.Camera.SetOrigin((384, 256), false);
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,
+                frame + $" X: expected {FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()).ToString()}, got {player.Origin.X.ToString()}; state {player.State}; right {player.BlockedRight}; wall {player.GetWallJumpDir()}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            // Engine wall-kick preparation retains the slide animation until its third update.
+            Assert.Equal(row.GetProperty("wall_slide").GetBoolean(), player.WallSliding && !player.WallJumping);
+        }
     }
 
     [Fact]
