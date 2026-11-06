@@ -607,7 +607,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    private int HorizontalInputLatency => Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
+    private int HorizontalInputLatency => Physics.UseOriginalWalkingStopTiming && Walking && Landed ? 0 :
+        Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
         ? Physics.AirMovementInputLatency.Value : Physics.MovementInputLatency;
 
     public bool PressingLeft => !InputLocked && GetKeys(HorizontalInputLatency).HasFlag(Keys.LEFT);
@@ -697,6 +698,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
     [XSharp.Serialization.NotSerializable]
     private bool skipWalkingTransitionMotion;
+
+    [XSharp.Serialization.NotSerializable]
+    private bool skipWalkingStopMotion;
 
     [XSharp.Serialization.NotSerializable]
     private bool skipWallSlideExitMotion;
@@ -1320,12 +1324,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         skipWalkingTransitionMotion = false;
+        skipWalkingStopMotion = false;
         base.OnThink();
         ReleaseUnsupportedLadder();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
-        if (!Engine.Paused && Physics.UseOriginalDashStopTiming && Standing && Landed)
+        if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming) && Standing && Landed)
             Velocity = Velocity.YVector;
 
         if (Engine.Paused)
@@ -1569,11 +1574,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 {
                                     if (!Standing && !Dashing)
                                     {
-                                        if (!WallJumping)
+                                        bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
+                                        if (!WallJumping && !originalWalkingStop)
                                             Velocity = new Vector(0, Velocity.Y);
 
                                         if (!Landing && !PostDashing)
-                                            SetStandState();
+                                        {
+                                            // X2 $08:9803..980C returns through $B9B4 before movement,
+                                            // changing to idle without clearing the incoming stored speed.
+                                            SetStandState(0, !originalWalkingStop);
+                                            skipWalkingStopMotion = originalWalkingStop;
+                                        }
                                     }
                                 }
                                 else
@@ -2797,6 +2808,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        bool stoppedWalking = skipWalkingStopMotion && Standing;
+        skipWalkingStopMotion = false;
+        if (stoppedWalking)
+            return Vector.NULL_VECTOR;
         if (skipDashTransitionMotion)
         {
             skipDashTransitionMotion = false;

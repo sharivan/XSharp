@@ -36,6 +36,14 @@ public sealed class LadderGapPhysicsTests : IDisposable
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
         internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
         internal void StartLadderMount() => SetState(PlayerState.PRE_LADDER_CLIMB, Direction.LEFT, 0);
+        internal void Walk(Direction direction, bool preparing = false)
+        {
+            Direction = direction;
+            SetState(preparing ? PlayerState.PRE_WALK : PlayerState.WALK, direction, 0);
+            var speed = preparing ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+            SetAirSpeed(speed);
+            Velocity = (direction == Direction.LEFT ? -speed : speed, 0);
+        }
         internal void Dash(Direction direction)
         {
             Direction = direction;
@@ -619,6 +627,101 @@ public sealed class LadderGapPhysicsTests : IDisposable
         player.Prepare(profile);
         player.PushKeys(Keys.RIGHT); player.PushKeys(Keys.RIGHT);
         return player;
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    public void WalkingReleaseAndFollowingIdleMatchOriginalSpongeMotion(int caseIndex)
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-stop.json")));
+        var testCase = fixture.RootElement.GetProperty("cases")[caseIndex];
+        foreach (var cell in testCase.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = testCase.GetProperty("trace");
+        var first = trace[0];
+        Vector initial = (FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
+        engine.Camera.SetOrigin((384, initial.Y + 64), false);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = initial });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Walk(first.GetProperty("vx").GetInt32() < 0 ? Direction.LEFT : Direction.RIGHT);
+        player.Origin = initial;
+        player.Velocity = (FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()), -FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
+        player.PushKeys(Input(first)); player.PushKeys(Input(first));
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.Equal(row.GetProperty("state").GetInt32() == 0, player.Standing);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false)] [InlineData(true, false)]
+    [InlineData(false, true)] [InlineData(true, true)]
+    public void X2WalkingReleaseStopsOnItsInputFrameAndRetainsSpeedUntilTheNextIdleUpdate(bool left, bool preparing)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var direction = left ? Direction.LEFT : Direction.RIGHT;
+        var input = left ? Keys.LEFT : Keys.RIGHT;
+        player.Walk(direction, preparing);
+        player.PushKeys(input); player.PushKeys(input);
+        Vector origin = player.Origin, speed = player.Velocity;
+        player.Tick(Keys.NONE);
+        Assert.Equal(PlayerState.STAND, player.State);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(speed, player.Velocity);
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Theory]
+    [InlineData("legacy")] [InlineData("x1")] [InlineData("x3")]
+    public void OtherPresetsRetainTheirDelayedWalkingRelease(string profile)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
+        player.Walk(Direction.RIGHT);
+        var origin = player.Origin;
+        player.Tick(Keys.NONE);
+        Assert.True(player.Walking);
+        Assert.True(player.Origin.X > origin.X);
+        player.Tick(Keys.NONE);
+        Assert.True(player.Standing);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Fact]
+    public void WalkingStopPolicyDoesNotRequireTheDashStopPolicy()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { UseOriginalDashStopTiming = false });
+        player.Walk(Direction.RIGHT);
+        Vector origin = player.Origin, speed = player.Velocity;
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(speed, player.Velocity);
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Fact]
+    public void JumpOnWalkingReleaseKeepsTheOriginalGroundJumpPreparation()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.RIGHT);
+        var origin = player.Origin;
+        player.Tick(Keys.JUMP);
+        Assert.Equal(PlayerState.JUMP, player.State);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        player.Tick(Keys.JUMP);
+        Assert.True(player.Origin.Y < origin.Y);
     }
 
     [Theory]
