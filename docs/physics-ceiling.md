@@ -17,3 +17,11 @@ On 160 the controller changes to falling `$08/00`, without displacement or chang
 The persistent phase uses the existing contact latch and player state. The transition-motion flag is consumed within the same tick, with no added serialized fields. The device-free regression reproduces the source wall kick and checks every X/Y/VX/VY observation through frame 161. The native save replay checks the pending-contact state and 20 following production-engine updates. Legacy/X1/X3 retain their previous ceiling policy.
 
 This does not certify slope, actor-platform or every ceiling configuration. Further geometry and ladder regressions must accompany subsequent changes. See [wall-slide timing](physics-wall-slide.md) for the preceding prefix and original capture provenance.
+
+## Inclusive boundary at the later ceiling
+
+A read-only instruction capture at movie frame 2002 confirms `$08:CB6F` samples the integer head coordinate and stores `(sampleY & 15) + 1`; `$08:D0DE` computes `17 - that value`. For the last solid pixel, the correction is exactly one pixel. Y changes from `00E1.1D` to `00E2.1D`, preserving VX/VY; frame 2003 changes to falling without moving, and 2004 initializes downward gravity.
+
+The terrain query now converts the native head sample using `WORLD_OFFSET` before computing pushout. The distance from this converted sample already includes the boundary pixel, so no extra pixel is added afterward. This also preserves the earlier eight-pixel corner pushout at frame 159. The new device-free regression first reproduced the frame-2002 failure, then passed all 21 recorded states; all 99 ladder/collision regressions pass together. Full replay validation remains separate.
+
+`parity/gap-late-ceiling-writes.csv` and its source metadata retain the independent original-game evidence.

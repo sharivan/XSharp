@@ -27,3 +27,26 @@ The complete **4,186-input** run in `parity/gap-jumps-walking-stop.json` has:
 | Player health | 2488 |
 
 Thus all four player motion values agree through **714**, player positions through **1433**, and camera motion through **1442**. The next stored-speed difference is landing-animation handling at 715. A state captured at 663 restores 20 subsequent updates of observed player/camera/RNG and engine entities exactly, across walking release, Dash and Jump. The host still returns exit code 2: entity semantics remain unmapped and RNG cadence differs. No per-frame trajectory or seed corrections are applied.
+
+## Ground support loss
+
+The native walking controller also returns into falling without moving when support was lost on the preceding update. At movie frame 2581, `$08:C666/C668` writes state `08/00`, retaining X/Y/VX/VY; 2582 initializes falling and starts gravity/motion. `UseOriginalGroundSupportLossTiming` selects this behavior for X2. Legacy presets keep their existing policy. Scripted/forced states and teleportation are excluded.
+
+The device-free regression first reproduced the frame-2581 early movement, then matched all 15 recorded states with original ROM collision cells. The source write log and metadata are retained in `parity/gap-walking-support-loss-*`. Its position in a continuous display-frame comparison depends separately on the original loading stall at 2185.
+
+## Standing turn before walking
+
+Frames 2619..2623 cover stopping leftward movement and restarting to the right. The native controller selects walking without displacement on 2620 and moves at `0178` on 2621. With the existing buffered standing input, an additional facing-turn pause delayed XSharp's movement until 2622. `PauseOnGroundTurn` is now independently configurable and disabled in the X2 preset; other presets retain it. The recorded geometry/motion regression covers all six states, including the retained velocity at the stop and the zero velocity before restart.
+
+### Facing before the idle gun request
+
+The stationary walking-entry update still accepts a facing change from current X2 input. At 2620, the original charged shot faces right while the player's position/velocity remain unchanged. Standing movement uses its existing entry delay, but native facing is updated before the gun request. The standing-turn fixture now checks direction as well as X/Y/VX/VY.
+
+
+## Walking jump dispatch
+
+X2 USA `$08:97DB..97EA` checks the pressed Jump bit before the walking-release branch, calls `$08:B9C8`, then jumps directly into `$08:9827` on the same update. The walking branch of the initializer retains the incoming horizontal speed magnitude and chooses the jump impulse before air control. Standing/dash jumps keep their separate prepared update. `LaunchWalkingJumpImmediately` selects this behavior only for the X2 profile.
+
+The original `Gap Jumps` states 2951..2962 and the original collision cells are captured in `XSharp.Tests/Fixtures/X2/gap-walking-jump.json`. On 2952, Y moves upward by `0513` (the `0553` impulse minus `40` gravity); X advances by `0178`. The production device-free player test compares X/Y/VX/VY through the ensuing wall contact. A separate controlled BizHawk movie copy removes Right on 2952..2954 while retaining Jump: the original immediately launches with the same Y curve and VX zero, then resumes VX `0178` when Right returns at 2955. The original movie and ROM remain unchanged. The regression for jumping on walking release now checks this immediate launch and current horizontal input.
+
+The native gun-pose clock preserves the walking shooting family on entry, and advances its airborne clock immediately when jump motion already occurred. This avoids applying the standing preparation pause to a walking jump. Full-movie validation remains tracked separately in the scene parity report.

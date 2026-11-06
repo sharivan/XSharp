@@ -18,7 +18,11 @@ public sealed class MovieParityEngine : DX9Engine
     public static string SourceRom { get; set; } = "";
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
-    protected override void LoadInitialLevel() => LoadLevel(SourceRom, 2, 1);
+    protected override void LoadInitialLevel()
+    {
+        UseOriginalObjectSlots = true;
+        LoadLevel(SourceRom, 2, 1);
+    }
 }
 
 internal static class Program
@@ -33,7 +37,7 @@ internal static class Program
     {
         if (args.Length < 4 || (args.Length - 4) % 2 != 0)
         {
-            Console.Error.WriteLine("Usage: XSharp.MovieParity <movie.bk2> <X2-USA.sfc> <capture/frames.csv> <empty-output-directory> [--frames count] [--verify-state-at frame]");
+            Console.Error.WriteLine("Usage: XSharp.MovieParity <movie.bk2> <X2-USA.sfc> <capture/frames.csv> <empty-output-directory> [--frames count] [--verify-state-at frame] [--reference-cadence 0|1]");
             return 1;
         }
         string? previousProfile = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
@@ -47,9 +51,12 @@ internal static class Program
             var options = new Dictionary<string, int>();
             for (int i = 4; i < args.Length; i += 2)
             {
-                Require(args[i] is "--frames" or "--verify-state-at", "Unknown option.");
+                Require(args[i] is "--frames" or "--verify-state-at" or "--reference-cadence", "Unknown option.");
                 Require(options.TryAdd(args[i], int.Parse(args[i + 1], CultureInfo.InvariantCulture)), "Duplicate option.");
             }
+            int cadenceOption = options.GetValueOrDefault("--reference-cadence");
+            Require(cadenceOption is 0 or 1, "Reference cadence must be 0 or 1.");
+            bool referenceCadence = cadenceOption == 1;
             var movie = Bk2MovieFile.Read(moviePath);
             int framesToRun = options.GetValueOrDefault("--frames", movie.FrameCount);
             int? stateFrame = options.TryGetValue("--verify-state-at", out int sf) ? sf : null;
@@ -82,6 +89,16 @@ internal static class Program
                 sceneMemory = File.ReadAllBytes(scenePath);
                 Require(sceneMemory.Length == rows.Length * X2SceneMemory.BytesPerFrame, "Truncated scene-memory trace.");
             }
+            Require(!referenceCadence || sceneMemory != null, "Reference cadence requires independently captured logic counters.");
+            bool[] sourceTick = Enumerable.Repeat(true, rows.Length).ToArray();
+            if (sceneMemory != null)
+                for (int frame = 1; frame < rows.Length; frame++)
+                {
+                    int difference = (sceneMemory[frame * X2SceneMemory.BytesPerFrame + 0x9CC] - sceneMemory[(frame - 1) * X2SceneMemory.BytesPerFrame + 0x9CC]) & 255;
+                    Require(difference is 0 or 1, "Unsupported native logic-counter discontinuity.");
+                    sourceTick[frame] = difference != 0;
+                }
+            bool RunTick(int frame) => !referenceCadence || sourceTick[frame];
             Require(initial.State == 0 && initial.Substate == 2 && initial.VX == 0 && initial.VY == 0 && movie[0] == Keys.NONE,
                 "Initial-state adapter requires an idle standing player with released controls.");
             int[]? sourceRngCalls = ReadRngCallCounts(metadata.RootElement, reference, movie.FrameCount);
@@ -93,7 +110,7 @@ internal static class Program
             MovieParityEngine.SourceRom = rom;
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
-            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule(), new XSharp.Gameplay.X2.X2GameplayModule() });
+            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true } });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
             engine.UpdatePlayerWeaponsAfterPlayer = true;
@@ -114,7 +131,15 @@ internal static class Program
                 new Vector(engine.Camera.Width, engine.Camera.Width) * FixedSingle.HALF, false);
             engine.Camera.StopMoving();
             if (sceneMemory != null)
+            {
                 engine.RNG.UpdateSeed(X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed);
+                engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single()
+                    .ImportInitialEnemyPool(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+                engine.Entities.OfType<XSharp.Gameplay.X2.PlayerWeaponController>().Single()
+                    .ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+                foreach (var pool in engine.Entities.OfType<SnesObjectPoolController>())
+                    pool.Pool.ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+            }
             Console.WriteLine($"Aligned movie frame 0 at {engine.Player.Origin}; grounded={engine.Player.Landed}; stage=2, checkpoint=1.");
 
             var differences = new List<object>();
@@ -130,6 +155,8 @@ internal static class Program
             int rngFrame = 0, rngCalls = 0, totalRngCalls = 0;
             int? firstCameraVelocityDifference = null, firstCameraAccelerationDifference = null;
             var originalDispatches = new Dictionary<string, int>();
+            var nativeEnemyAudit = new X2EnemyParityAudit();
+            var nativeWeaponAudit = new X2WeaponParityAudit();
             var originalSkippedLogicFrames = new List<int>();
             byte? previousOriginalLogicCounter = null;
             int previousVX = 0, previousVY = 0, previousCameraX = 0, previousCameraY = 0;
@@ -159,8 +186,8 @@ internal static class Program
                 {
                     engine.Input = input;
                     long before = engine.FrameCounter;
-                    BaseEngine.RunSingleFrame();
-                    Require(engine.FrameCounter == before + 1, "The host did not execute exactly one simulation tick for this movie input.");
+                    if (RunTick(frame)) BaseEngine.RunSingleFrame();
+                    Require(engine.FrameCounter == before + (RunTick(frame) ? 1 : 0), "The host did not follow the selected display/logic cadence.");
                 }
                 if (sourceRngCalls != null && sourceRngCalls[frame] != rngCalls)
                     firstRngCallCountDifference ??= frame;
@@ -172,6 +199,8 @@ internal static class Program
                     X2SceneMemory.Decode(sceneMemory.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame));
                 if (originalScene != null)
                 {
+                    nativeEnemyAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
+                    nativeWeaponAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     var sourcePlayer = originalScene.Objects.Single(actor => actor.Address == X2SceneMemory.PlayerAddress);
                     Require(sourcePlayer.X == expected.X && sourcePlayer.Y == expected.Y &&
                         originalScene.CameraX == expected.CameraX && originalScene.CameraY == expected.CameraY,
@@ -251,7 +280,7 @@ internal static class Program
                 for (int step = 0; step < expectedReplay.Count; step++)
                 {
                     engine.Input = movie[stateFrame!.Value + step];
-                    BaseEngine.RunSingleFrame();
+                    if (RunTick(stateFrame.Value + step + 1)) BaseEngine.RunSingleFrame();
                     var actual = (engine.Player.Origin, engine.Player.Velocity, engine.Camera.LeftTop,
                         engine.RNG.Value, ObserveEntities(engine));
                     if (expectedReplay[step] != actual)
@@ -277,6 +306,7 @@ internal static class Program
             var report = new
             {
                 status = firstDifference == null && firstCameraDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null ? "incomplete-scene-parity" : "diverged",
+                timingAssistance = new { enabled = referenceCadence, source = referenceCadence ? "independent native logic counter; diagnostic only" : "one engine tick per movie input", skippedDisplayFrames = referenceCadence ? Enumerable.Range(1, framesToRun).Where(frame => !sourceTick[frame]).ToArray() : [] },
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,
                 movieInputFrames = movie.FrameCount, inputFrames = framesToRun, comparedStates = framesToRun + 1, exactFrames, firstDifference, firstPositionDifference, firstVelocityDifference, firstDyingFrame, firstNotAliveFrame,
@@ -290,7 +320,8 @@ internal static class Program
                     originalRngCalls = sourceRngCalls?.Take(framesToRun + 1).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames,
-                    entityComparison = "unmapped: source slots and engine entities are captured separately; semantic identities/lifetimes and class-specific state have not been equated",
+                    nativeEnemyAudit, nativeWeaponAudit,
+                    entityComparison = "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; native buster weapons have a separate active-state audit; other actors and effects remain unmapped",
                     originalPoolDispatchObservations = originalDispatches,
                     fullSceneParityPassed = false,
                     cameraDerivatives = "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
@@ -299,13 +330,16 @@ internal static class Program
                     cameraX = initial.CameraX, cameraY = initial.CameraY, cameraFocusScreenX = 128,
                     cameraFocusScreenTop = 96, cameraFocusScreenBottom = 128,
                     rngSeed = sceneMemory == null ? (ushort?)null : X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed,
-                    facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer },
+                    facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer,
+                    updatePlayerPhysicsBeforeActors = engine.UpdatePlayerPhysicsBeforeActors,
+                    useOriginalObjectSlots = engine.UseOriginalObjectSlots, initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
-                scope = "Continuous original inputs with one initial player/camera/RNG alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. All allocated engine entities and occupied original dispatcher slots are recorded. Entity identities, class-specific state, animation and lifecycle equivalence remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
+                scope = "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
             };
             File.WriteAllText(Path.Combine(output, "report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
             Require(Hash(moviePath) == metadata.RootElement.GetProperty("movie_sha256").GetString(), "Source movie changed during playback.");
-            Console.WriteLine($"Completed {framesToRun} input frames. First player/camera/RNG differences: {firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}. Entity equivalence remains unmapped. Report: {output}");
+            if (referenceCadence) Console.WriteLine("DIAGNOSTIC: native execution cadence supplied by the reference. This cannot certify autonomous whole-scene parity.");
+            Console.WriteLine($"Completed {framesToRun} input frames. First player/camera/RNG differences: {firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}. First mapped actor difference: {nativeEnemyAudit.FirstDifference?.ToString() ?? "none"}. Whole-scene equivalence remains incomplete. Report: {output}");
             // A player-only match cannot satisfy the required scene/actor/RNG parity contract.
             return 2;
         }

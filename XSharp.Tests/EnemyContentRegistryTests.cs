@@ -15,6 +15,23 @@ public class EnemyContentRegistryTests
     }
 
     [Fact]
+    public void FailedModuleRegistrationRollsBackWeaponFactoriesAndGameControllers()
+    {
+        var registry = new EnemyContentRegistry();
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("broken-weapons", staged =>
+        {
+            staged.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+            staged.RegisterGameController(OriginalGame.X2, "native-player", _ => null!);
+            staged.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+        })));
+        Assert.False(registry.TryCreatePlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+        Assert.Empty(registry.CreateLevelControllers(OriginalGame.X2, 2, null!));
+        registry.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+        Assert.True(registry.TryCreatePlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+        Assert.False(registry.TryCreatePlayerWeapon(OriginalGame.X1, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+    }
+
+    [Fact]
     public void EngineAssemblyDoesNotReferenceAnyGameModule()
     {
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetReferencedAssemblies(), assembly =>
@@ -151,5 +168,15 @@ public class EnemyContentRegistryTests
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
         Assert.Contains(actor.Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
         Assert.False(registry.TryCreate(OriginalGame.X1, 0x09, null!, 0, (0, 0), out _));
+        Assert.False(registry.TryCreate(OriginalGame.X2, 0x5B, null!, 0, (0, 0), out _));
+    }
+
+    [Fact]
+    public void ExperimentalAclandaRegistrationRejectsUnsupportedEventSubtypes()
+    {
+        var registry = new EnemyContentRegistry();
+        registry.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true });
+        Assert.True(registry.TryCreate(OriginalGame.X2, 0x5B, null!, 1, (0, 0), out var result));
+        Assert.Null(result);
     }
 }

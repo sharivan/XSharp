@@ -1,0 +1,7 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "fixture_sha256": "B5C9B28647B7DA6C09323DBE2C9737E2ED8F8647167AD32D28DB85C0277C0FB6",
+  "observation": "Read-only full original replay. Two subtype-2 projectiles from initialization until removal; each component starts once at its original initial origin. Camera and original logic counter are external observations. Parent remains alive for both lifetimes."
+}

@@ -393,6 +393,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool jumping;
     private int jumpingFrames;
+    private bool immediateWalkingJump;
     private bool dashReleased;
     private bool teleporting;
 
@@ -511,6 +512,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         get;
         private set;
     }
+
+    /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
+    public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
 
     public bool WallJumpingToLeft => state == PlayerState.WALL_JUMP && stateDirection == Direction.LEFT;
 
@@ -705,6 +709,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
     [XSharp.Serialization.NotSerializable]
     private bool skipWalkingTransitionMotion;
+    private bool skipGroundSupportLossMotion;
 
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
@@ -1382,6 +1387,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
+        if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
+            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing) && !Landed)
+        {
+            jumping = false; WallJumping = false;
+            SetState(PlayerState.FALL, 0);
+            initializeFallAfterTransition = true;
+            skipGroundSupportLossMotion = true;
+            return;
+        }
+        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && Walking && Landed;
+        FixedSingle walkingJumpSpeed = Velocity.X;
+        FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
             Velocity = Physics.UseOriginalLandingTiming ? Vector.NULL_VECTOR : Velocity.YVector;
 
@@ -1501,6 +1518,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
 
                 Direction lastDirection = Direction;
+                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked)
+                {
+                    // X2 idle control updates facing from current hardware input
+                    // before the gun request, even while movement entry is stationary.
+                    if (Keys.HasLeft()) Direction = Direction.LEFT;
+                    else if (Keys.HasRight()) Direction = Direction.RIGHT;
+                    if (Direction != lastDirection) RefreshAnimation();
+                }
 
                 if (baseHSpeed == Physics.PreWalkingSpeed)
                     baseHSpeed = Physics.WalkingSpeed;
@@ -1541,7 +1566,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.RIGHT && !WalkingRight && !DashingRight)
                                 {
-                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
+                                    mirrored = (Physics.PauseOnAirTurn || Physics.PauseOnGroundTurn && Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
@@ -1584,7 +1609,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 bool mirrored = false;
                                 if (lastDirection == Direction.LEFT && !WalkingLeft && !DashingLeft)
                                 {
-                                    mirrored = (Physics.PauseOnAirTurn || Landed) && !(Physics.UseOriginalLandingTiming && Landing);
+                                    mirrored = (Physics.PauseOnAirTurn || Physics.PauseOnGroundTurn && Landed) && !(Physics.UseOriginalLandingTiming && Landing);
                                     RefreshAnimation();
                                 }
 
@@ -1766,6 +1791,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 jumping = true;
                                 jumpingFrames = 0;
+                                immediateWalkingJump = walkingJumpOnEntry;
                             }
                             else if (Velocity.Y < 0)
                             {
@@ -2032,7 +2058,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else
                         {
-                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse);
+                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
                             if (jumpAction == GroundJumpAction.Prepare)
                             {
                                 // The original prepares the speed now, but its jump substate returns before moving.
@@ -2042,7 +2068,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             else if (jumpAction == GroundJumpAction.Launch)
                             {
                                 bool hspeedNull = false;
-                                if (PressingDash)
+                                if (immediateWalkingJump)
+                                {
+                                    baseHSpeed = walkingJumpSpeed.Abs;
+                                }
+                                else if (PressingDash)
                                 {
                                     baseHSpeed = Physics.DashSpeed;
                                 }
@@ -2052,7 +2082,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     hspeedNull = true;
                                 }
 
-                                Velocity = (hspeedNull ? 0 : PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, -GetInitialJumpSpeed());
+                                // Walking release may already have selected idle. Read this
+                                // jump update's input rather than idle's delayed movement input.
+                                bool jumpLeft = immediateWalkingJump ? !InputLocked && Keys.HasLeft() : PressingLeft;
+                                bool jumpRight = immediateWalkingJump ? !InputLocked && Keys.HasRight() : PressingRight;
+                                Velocity = (hspeedNull ? 0 : jumpLeft ? -baseHSpeed : jumpRight ? baseHSpeed : 0,
+                                    -(immediateWalkingJump ? walkingJumpImpulse : GetInitialJumpSpeed()));
                                 SetState(PlayerState.JUMP, 0);
                                 PlaySound("X Jump");
                             }
@@ -2269,6 +2304,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         switch (topLadderDescentPhase)
         {
             case TopLadderDescentPhase.INITIALIZE:
+                // $08:B2D5 clears the shooting pose timer, allowing ladder
+                // motion immediately after the descent animation completes.
+                Shooting = false;
+                shotFrameCounter = 0;
                 // $08:B2C7..B2D1 writes only integer X, preserving the fractional byte.
                 int cellLeft = Origin.X.Floor() & ~(MAP_SIZE - 1);
                 Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int)Origin.X.RawFracPart), Origin.Y);
@@ -2305,6 +2344,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             PlayerState.WALL_SLIDE when wallSlideFrameCounter >= 11 => new Vector(7, 11),
             _ => new Vector(7, 9),
         };
+    }
+
+    /// <summary>Releases a shot owned by an optional gameplay module.</summary>
+    public void NotifyShotEnded(bool charged)
+    {
+        if (shots > 0) shots--;
+        if (charged) shootingCharged = false;
     }
 
     public void ShootLemon()
@@ -2912,7 +2958,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         // Both axes have moved. A lateral step can place the head inside a ledge after the vertical sweep.
         // X2 $08:D0DE..D0EC pushes integer Y out while preserving the movement-produced fractional byte.
         Box box = CollisionBox.TruncateOrigin();
-        Box head = new Box((box.Origin.X, box.Top), (box.Mins.X, 0), (box.Maxs.X, 1));
+        // Native collision probes use unshifted level pixels. Convert the head
+        // sample into the engine terrain's WORLD_OFFSET before querying geometry.
+        Box head = new Box((box.Origin.X, box.Top) + WORLD_OFFSET, (box.Mins.X, 0), (box.Maxs.X, 1));
         int push = 0;
         while (push < MAP_SIZE && Engine.World.GetCollisionFlags(head, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
                    true, false).CanBlockTheMove(Direction.UP))
@@ -2922,8 +2970,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (push == 0 || push == MAP_SIZE)
             return;
-        // Clear the boundary pixel as well, matching X2's inclusive integer ceiling correction.
-        Origin += (push + 1) * Vector.DOWN_VECTOR;
+        // $08:D0DE uses 17 - ((sampleY & 15) + 1), including the last
+        // solid pixel. The converted sample already accounts for that boundary.
+        Origin += push * Vector.DOWN_VECTOR;
         WasBlockedUp = true;
     }
 
@@ -2935,6 +2984,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipGroundSupportLossMotion)
+        {
+            skipGroundSupportLossMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         bool enteredIdle = skipIdleTransitionMotion && Standing;
         skipIdleTransitionMotion = false;
         if (enteredIdle)
@@ -2970,9 +3024,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (Physics.UseOriginalWallJumpTiming && WallJumping &&
             (wallJumpFrameCounter < 7 || wallJumpFrameCounter == Physics.WallJumpDuration + 1))
             return Vector.NULL_VECTOR;
-        if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
+        if (Physics.PrepareGroundJumpImpulse && !immediateWalkingJump && jumping && !WallJumping && jumpingFrames == 1)
             return Vector.NULL_VECTOR;
-        var motion = base.IntegratePhysicsVelocity(landed, blockedUp);
+        // Walking control initializes and advances the native jump in one update,
+        // so its previous floor contact must not suppress this update's gravity.
+        var motion = base.IntegratePhysicsVelocity(immediateWalkingJump && jumping && jumpingFrames == 1 ? false : landed, blockedUp);
         return skipWalking ? motion.YVector : motion;
     }
 

@@ -8,5 +8,6 @@
     <ProjectReference Include="../XSharp/XSharp.csproj" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X2/scriver.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X2/scriver-native.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/X2/aclanda-native.png" />
   </ItemGroup>
 </Project>

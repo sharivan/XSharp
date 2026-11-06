@@ -21,6 +21,7 @@ public class PlayerPhysicsTests
     [InlineData(null, "legacy")]
     [InlineData("", "legacy")]
     [InlineData(" Legacy ", "legacy")]
+    [InlineData(" Common ", "common")]
     [InlineData("X1", "x1")]
     [InlineData(" x2 ", "x2")]
     [InlineData("x3", "x3")]
@@ -37,6 +38,38 @@ public class PlayerPhysicsTests
     [InlineData("2")]
     public void UnknownProfilesFailBeforeEngineInitialization(string input) =>
         Assert.Throws<ArgumentException>(() => PlayerPhysicsProfile.FromName(input));
+
+    [Theory]
+    [InlineData("x1", typeof(MegaManXPhysicsProfile))]
+    [InlineData("x2", typeof(MegaManX2PhysicsProfile))]
+    [InlineData("x3", typeof(MegaManX3PhysicsProfile))]
+    public void GameProfilesDeriveDirectlyFromSharedDefaults(string name, Type type)
+    {
+        var profile = PlayerPhysicsProfile.FromName(name);
+        Assert.IsType(type, profile);
+        Assert.Equal(typeof(PlayerPhysicsProfile), type.BaseType);
+        Assert.Equal(PlayerPhysicsProfile.Common.WaterGravity, profile.WaterGravity);
+        Assert.Equal(PlayerPhysicsProfile.Common.LadderSpeed, profile.LadderSpeed);
+        var customized = profile with { Gravity = 1 };
+        Assert.IsType(type, customized);
+        Assert.Equal((FixedSingle)1, customized.Gravity);
+        Assert.Equal(profile.WalkingSpeed, customized.WalkingSpeed);
+        Assert.NotEqual(customized.Gravity, profile.Gravity);
+        customized.Validate();
+    }
+
+    [Theory]
+    [InlineData("common")] [InlineData("legacy")]
+    [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    public void SelectingXPhysicsDoesNotEnableOriginalHardwareLimits(string name)
+    {
+        var engine = new Mock<BaseEngine>().Object;
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(name);
+        Assert.False(engine.UseOriginalObjectSlots);
+        engine.UseOriginalObjectSlots = true;
+        engine.PlayerPhysics = PlayerPhysicsProfile.Common;
+        Assert.True(engine.UseOriginalObjectSlots);
+    }
 
     [Fact]
     public void X2UsesOriginalFixedPointBaseParameters()

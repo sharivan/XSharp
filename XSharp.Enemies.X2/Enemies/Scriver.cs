@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 ﻿using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities.Weapons;
@@ -25,7 +26,7 @@ public readonly record struct ScriverOriginalState(byte Mode, byte Substate, byt
 /// X2 Scriver content. The original controller owns simulation timing; the old FSM
 /// remains available for loading legacy demos and explicit compatibility use.
 /// </summary>
-public class Scriver : Enemy, IFSMEntity<ScriverState>
+public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2PlacedEnemy
 {
     #region StaticFields
     public static readonly Color[] SCRIVER_PALETTE =
@@ -121,6 +122,12 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
     public byte Subtype { get; set; }
     public ushort PlacementX { get; private set; }
     public ushort PlacementY { get; private set; }
+    Sprite XSharp.Enemies.X2.IX2PlacedEnemy.Actor => this;
+    bool XSharp.Enemies.X2.IX2PlacedEnemy.UsesNativeStreaming => UseOriginalControl;
+    public ushort NativeSlotAddress { get; private set; }
+    public override int ControllerPriority => !UseOriginalControl || NativeSlotAddress == 0 ? 0 :
+        (NativeSlotAddress - 0xD18) / 64;
+    void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot) => NativeSlotAddress = slot.Address;
     public byte OriginalMode => (byte)control.Mode;
     public byte OriginalSubstate => control.Substate;
     public ScriverOriginalState OriginalState => new((byte)control.Mode, control.Substate, control.IdleTimer,
@@ -288,7 +295,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
         {
             foreach (var weapon in Engine.Entities.OfType<Weapon>())
                 if (weapon.Alive && !weapon.MarkedToRemove && weapon.Shooter == player && weapon.Damage > 0 &&
-                    Hitbox.RoundOriginToFloor().IsOverlaping(weapon.Hitbox.RoundOriginToFloor()))
+                    weapon.CanHit(this))
                 {
                     weapon.Hit(this);
                     break;
@@ -327,6 +334,13 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
     }
 
     public byte OriginalDropKind { get; private set; }
+
+    protected override void OnDeath()
+    {
+        if (UseOriginalControl)
+            Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single().ReleaseEnemySlot(this);
+        base.OnDeath();
+    }
 
     private void SyncOriginalControl()
     {

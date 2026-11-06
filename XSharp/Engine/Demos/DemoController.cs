@@ -49,7 +49,7 @@ public sealed class DemoController
         if (movie.EngineBuild != host.BuildId)
             throw new InvalidDataException("The demo snapshot belongs to a different engine build. Use input-only playback from an aligned state.");
         var metadata = host.DemoMetadata;
-        foreach (string key in new[] { "SHA1", "XSharpEngine", "XSharpPhysics" })
+        foreach (string key in new[] { "SHA1", "XSharpEngine", "XSharpPhysics", "XSharpOriginalObjectSlots" })
             if (metadata.TryGetValue(key, out string current) &&
                 (!movie.Headers.TryGetValue(key, out string recorded) || !string.Equals(current, recorded, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException($"The demo has incompatible {key} metadata.");

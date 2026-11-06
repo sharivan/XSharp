@@ -57,6 +57,14 @@ public sealed class VerticalPhysicsTests
     public void GroundJumpDecisionPreservesLegacyAndAllowsX2PreparationCancellation(int age, bool held, bool prepared, GroundJumpAction expected) =>
         Assert.Equal(expected, GroundJumpPhysics.GetAction(age, held, prepared));
 
+    [Theory]
+    [InlineData(1,true,GroundJumpAction.Launch)]
+    [InlineData(2,true,GroundJumpAction.Wait)]
+    [InlineData(2,false,GroundJumpAction.Release)]
+    [InlineData(3,true,GroundJumpAction.Wait)]
+    public void ImmediateWalkingJumpLaunchesOnceAndAllowsRelease(int age,bool held,GroundJumpAction expected) =>
+        Assert.Equal(expected,GroundJumpPhysics.GetAction(age,held,true,immediateLaunch:true));
+
     [Fact]
     public void InvalidJumpAgeFailsExplicitly() => Assert.Throws<ArgumentOutOfRangeException>(() => GroundJumpPhysics.GetAction(0, true, true));
 

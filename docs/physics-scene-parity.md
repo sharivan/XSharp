@@ -1,5 +1,14 @@
 # Gap Jumps: scene-wide comparison
 
+## Current autonomous milestone
+
+The full 4,186-input run in `parity/gap-jumps-ceiling-dust.json` matches player X/Y/VX/VY, camera motion and RNG seeds/call counts through **2184 (52.2%)**. The first difference for all three is native display frame **2185**, which executes no original game update. Every mapped Scriver, Aclanda body/head and Aclanda projectile observation before that pacing difference matches; the first subsequent mapped actor difference is 2471. Save restoration from 2002 reproduces 20 complete observed engine updates. This is not whole-scene acceptance: other actors/effects, native player weapons and rendered animation remain incompletely mapped.
+
+Read-only CPU callbacks at 2184..2187 confirm the skipped frame remains in `$00:8100/8103`, waiting on `09CE`, while the cooperative graphics decompression task finishes and clears `00F5` at `$00:B342`. The game logic/RNG/actor dispatch does not run on 2185, despite the movie's lag flag being zero. Autonomous SNES loading/scheduling cadence remains pending.
+
+An explicit `--reference-cadence 1` diagnostic gates execution using only independent original logic-counter increments. Its separate report `parity/gap-jumps-native-cadence-diagnostic.json` declares timing assistance and the held display frame. It does not rewrite motion/RNG/actors and cannot certify autonomous parity. That run isolated a subsequent support-loss transition at 2581 (camera 2600, RNG/actor death 2648). The later support-loss and unresolved gun-placement changes must be revalidated separately.
+
+
 The acceptance target is the entire scene on every movie frame: player and camera position, velocity and acceleration, every enemy/helper/effect, their logic and lifetime, and the original RNG seed. A passing player trajectory alone does not meet this target.
 
 The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through **2001**, and camera position/derived motion through **2001**. RNG matches through **553**, first diverging on **554**; source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-x2-content-split.json` records the current complete 4,186-input run after the optional Scriver content migration; `gap-jumps-weather-selection.json` preserves the weather milestone; `gap-jumps-held-ladder-release.json` preserves the previous run after [retained ladder-release speed and falling initialization](physics-ladder-release.md). `gap-jumps-top-ladder-descent.json` preserves the preceding descent milestone. `gap-jumps-wall-contact.json` preserves the preceding milestone. `gap-jumps-landing-hold.json`, `gap-jumps-walking-stop.json`, `gap-jumps-previous-wall-contact.json`, `gap-jumps-rng-audit.json`, `gap-jumps-weapon-phase.json` and `gap-jumps-scene-audit.json` retain earlier milestones.
@@ -83,3 +92,13 @@ override it explicitly. The ordinary late completion phase skips entities alread
 completed during that update, including freshly spawned weapons, so timers and
 physics advance once. This scheduling policy is independent of the render/audio
 backend and does not itself translate projectile origins or native shot behavior.
+
+## Expanding the comparison beyond enemy damage
+
+`scene.nativeWeaponAudit` separately compares translated player weapons, including slot identity and active controller/animation state. Its declared scope excludes stale, unwritten native full-charge initialization fields. The initial 900-frame report `parity/gap-jumps-weapon-audit-initial.json` records 127/136 exact weapon observations and the first impact mismatch at 763, while player/camera/RNG and mapped enemies already matched that prefix. The subsequent impact, initial dash pose, idle firing direction and shooting-ladder fixes require their own later reports; this historical audit is retained as independent evidence of what the earlier position/health checks missed.
+
+
+The later `parity/gap-jumps-facing-ladder-cadence-diagnostic.json` retains a full 4,186-input diagnostic after the impact/facing/ladder fixes. With the separately supplied native held-update schedule, RNG seed and per-update draw count match the entire movie, and the native weapon audit matches all 412 observations. Player motion first diverges at 2952 (walking-jump dispatch), camera motion at 2973 and mapped enemies at 3778. A snapshot at 2683 reproduces the following 20 updates. These are timing-assisted observations: the autonomous run still diverges at the loading stall at 2185, and neither run establishes complete scene or visual equivalence.
+
+
+After walking-jump dispatch was corrected from the native controller, the timing-assisted full run in `parity/gap-jumps-walking-jump-cadence-diagnostic.json` matches all player motion through 3015, camera motion through 3154, all 4,186 RNG seed/draw-count observations and all 412 weapon observations. The first remaining player mismatch is the slow walking start at 3016. A snapshot at the walking jump (2952) reproduces the following 20 updates. The independent autonomous prefix still ends at 2184, pending original loading-stall scheduling; these assisted results do not certify complete scene parity.

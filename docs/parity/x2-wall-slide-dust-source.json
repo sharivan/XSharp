@@ -1,0 +1,8 @@
+{
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rngSeedBeforeDust": 35201,
+  "wallSlideStates": 60,
+  "fixtureSha256Lf": "41268B34122D93BA0BA259DE568282A0FEC3B531CD97245A6472B89C221B6952",
+  "scope": "Independent original wall-slide controller inputs; only one actual emission at 1442. Controller tests do not feed original states into the production host. Placement uses unresolved movement after $08:C61F, before world pushout."
+}

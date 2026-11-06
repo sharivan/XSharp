@@ -5,45 +5,14 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine;
 
 /// <summary>Player movement parameters in pixels and frames, captured when a player spawns.</summary>
-public sealed record PlayerPhysicsProfile
+public record PlayerPhysicsProfile
 {
+    /// <summary>Shared X movement defaults; game-specific profiles derive from this record.</summary>
+    public static PlayerPhysicsProfile Common { get; } = new() { Name = "common" };
     public static PlayerPhysicsProfile Legacy { get; } = new();
-    public static PlayerPhysicsProfile MegaManX { get; } = new()
-    {
-        Name = "x1",
-        PauseAfterWalkingAnimation = false,
-        CollisionBox = ((0, -1), (-7, -17), (7, 17))
-    };
-    public static PlayerPhysicsProfile MegaManX2 { get; } = new()
-    {
-        Name = "x2",
-        CompletePlayerPhysicsBeforeActors = true,
-        WalkingSpeed = FixedSingle.FromSubpixels(0x178),
-        DashSpeed = FixedSingle.FromSubpixels(0x375),
-        JumpSpeed = FixedSingle.FromSubpixels(0x553),
-        Gravity = FixedSingle.FromSubpixels(0x40),
-        MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
-        PrepareGroundJumpImpulse = true,
-        UseOriginalWallJumpTiming = true,
-        UseOriginalWallSlideTiming = true,
-        AirMovementInputLatency = 0,
-        LadderMovementInputLatency = 0,
-        LadderDescentInputLatency = 0,
-        UseOriginalLadderTiming = true,
-        TopLadderDescendOffset = 24,
-        UseOriginalDashStopTiming = true,
-        UseOriginalWalkingStopTiming = true,
-        UseOriginalLandingTiming = true,
-        SideCollisionHeadHeight = 9,
-        SideCollisionLegsHeight = 7,
-        PauseOnAirTurn = false,
-        PreserveWalkingTransitionVelocity = true,
-        DeferFlatFloorContact = true,
-        DeferTopLadderContact = true,
-        DeferWorldCeilingContact = true,
-        WallJumpDuration = 13
-    };
-    public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
+    public static PlayerPhysicsProfile MegaManX { get; } = new MegaManXPhysicsProfile();
+    public static PlayerPhysicsProfile MegaManX2 { get; } = new MegaManX2PhysicsProfile();
+    public static PlayerPhysicsProfile MegaManX3 { get; } = new MegaManX3PhysicsProfile();
 
     /// <summary>Expose this update's resolved player/weapon motion to later actor controllers.</summary>
     public bool CompletePlayerPhysicsBeforeActors { get; init; }
@@ -87,12 +56,20 @@ public sealed record PlayerPhysicsProfile
     public bool UseOriginalDashStopTiming { get; init; }
     /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
     public bool UseOriginalWalkingStopTiming { get; init; }
+
+    /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
+    public bool UseOriginalGroundSupportLossTiming { get; init; }
+
     /// <summary>Retain the incoming fall speed during landing and the idle transition without displacement; read landing direction immediately (X2).</summary>
     public bool UseOriginalLandingTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
+    /// <summary>Insert an additional stationary facing turn beyond the selected input latency.</summary>
+    public bool PauseOnGroundTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
+    /// <summary>X2 walking control runs jump initialization and motion on the button update.</summary>
+    public bool LaunchWalkingJumpImmediately { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
     public bool UseOriginalWallJumpTiming { get; init; }
     /// <summary>Select wall sliding from pre-motion contact, retain entry-frame motion/speeds, and hang for eight updates (X2).</summary>
@@ -113,10 +90,11 @@ public sealed record PlayerPhysicsProfile
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
     {
         null or "" or "legacy" => Legacy,
+        "common" => Common,
         "x1" => MegaManX,
         "x2" => MegaManX2,
         "x3" => MegaManX3,
-        _ => throw new ArgumentException($"Unknown physics profile '{name}'. Expected legacy, x1, x2 or x3.", nameof(name))
+        _ => throw new ArgumentException($"Unknown physics profile '{name}'. Expected common, legacy, x1, x2 or x3.", nameof(name))
     };
 
     public void Validate()
