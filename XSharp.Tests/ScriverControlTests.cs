@@ -3,12 +3,66 @@ using System.Text;
 using System.Text.Json;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Serialization;
+using XSharp.Enemies.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed class ScriverControlTests
 {
+    [Fact]
+    public void NativeComponentFixturesRetainTheirRecordedChecksums()
+    {
+        string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
+        using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "x2-enemy-component-source.json")));
+        foreach (var fixture in metadata.RootElement.GetProperty("hashes").EnumerateObject())
+        {
+            string text = File.ReadAllText(Path.Combine(directory, fixture.Name)).Replace("\r\n", "\n");
+            Assert.Equal(fixture.Value.GetString(), Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))));
+        }
+    }
+    [Theory]
+    [InlineData(0)] [InlineData(1)]
+    public void InitializationWorldMotionAndSubsequentControlMatchTheNativeContinuousTrace(int caseId)
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "scriver-motion-gap.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == caseId).ToArray();
+        var initial = rows[0];
+        var control = new ScriverControl(); control.Reset((ushort)initial[8], initial[17] != 0, 0);
+        Vector origin = (initial[8], initial[9]);
+        for (int index = 0; index < rows.Length; index++)
+        {
+            var row = rows[index];
+            bool Touches(ushort definition)
+            {
+                int cx = definition == 0xC14D ? -24 : -31;
+                if (control.FacingRight) cx = -cx;
+                int cy = definition == 0xC14D ? -6 : 0;
+                return System.Math.Abs(origin.X.Floor() + cx - row[2] - row[4]) < (definition == 0xC14D ? 24 : 1) + row[6] &&
+                    System.Math.Abs(origin.Y.Floor() + cy - row[3] - row[5]) < (definition == 0xC14D ? 18 : 3) + row[7];
+            }
+            if (index != 0)
+            {
+                var action = control.Step(origin.X.Floor(), origin.Y.Floor(), row[2], row[3], true, Touches);
+                origin += new Vector(action.OffsetX, action.OffsetY);
+                if (action.Move)
+                {
+                    var motion = X2ActorMotion.Step(origin, control.VelocityX, control.VelocityY, control.FacingRight,
+                        control.FollowFloor, (_, y) => (byte)(y >= (caseId == 0 ? 96 : 192) ? 59 : 0));
+                    origin = motion.Origin;
+                    control.CompleteMotion(origin.X.Floor(), row[2], motion.VelocityX, motion.VelocityY, motion.Contacts);
+                }
+            }
+            int[] observed = [(int)control.Mode, control.Substate, control.IdleTimer, control.FacingClock, control.CanFace,
+                control.FacingRight ? 1 : 0, control.DrillTipContact ? 1 : 0, control.CollisionDefinition,
+                control.Animation.Remaining, control.Animation.Flags, control.Animation.Frame, control.Animation.ScriptAddress];
+            Assert.True(row[12..24].SequenceEqual(observed), $"Native initialization/motion frame {row[1]}.");
+            Assert.Equal((row[8] * 256 + row[24], row[9] * 256 + row[25], row[10], row[11]),
+                (origin.X.RawValue >> 8, origin.Y.RawValue >> 8, (int)control.VelocityX, (int)control.VelocityY));
+        }
+    }
     [Theory]
     [InlineData(0)] [InlineData(1)]
     public void GroundControlMatchesOriginalLandingWaitJumpPreparationAndDrillEntry(int caseId)

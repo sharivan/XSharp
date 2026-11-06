@@ -1,5 +1,6 @@
 ﻿using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -15,9 +16,14 @@ public enum ScriverState
     END_DRILLING = 4
 }
 
+/// <summary>Read-only native controller diagnostics for replay comparison and editor inspection.</summary>
+public readonly record struct ScriverOriginalState(byte Mode, byte Substate, byte IdleTimer, byte FacingClock,
+    byte CanFace, bool FacingRight, bool DrillTipContact, ushort CollisionDefinition, short VelocityX, short VelocityY,
+    byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
+
 /// <summary>
-/// Existing hosted actor, now owned by the X2 content module. Its legacy controller
-/// remains active until ScriverControl's native activation/collision adapter is validated.
+/// X2 Scriver content. The original controller owns simulation timing; the old FSM
+/// remains available for loading legacy demos and explicit compatibility use.
 /// </summary>
 public class Scriver : Enemy, IFSMEntity<ScriverState>
 {
@@ -96,12 +102,40 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
         sequence.AddFrame(-4, 0, 256, 10, 48, 24, 14);
         sequence.AddFrame(-4, 0, 209, 37, 41, 24, 7);
 
+        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Scriver).Assembly, "Sprites.Enemies.X2.scriver-native.png");
+        sequence = spriteSheet.AddFrameSquence("Original");
+        foreach (var frame in ScriverSpriteFrames.Frames)
+            sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height);
+
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
 
     private bool jumping;
     private int jumpCounter;
+    private ScriverControl control = new();
+    private bool nativeMotion;
+    private bool checkingOriginalWeapons;
+
+    public bool UseOriginalControl { get; set; } = true;
+    public byte Subtype { get; set; }
+    public ushort PlacementX { get; private set; }
+    public ushort PlacementY { get; private set; }
+    public byte OriginalMode => (byte)control.Mode;
+    public byte OriginalSubstate => control.Substate;
+    public ScriverOriginalState OriginalState => new((byte)control.Mode, control.Substate, control.IdleTimer,
+        control.FacingClock, control.CanFace, control.FacingRight, control.DrillTipContact, control.CollisionDefinition,
+        control.VelocityX, control.VelocityY, control.Animation.Remaining, control.Animation.Flags,
+        control.Animation.Frame, control.Animation.ScriptAddress);
+
+    public override bool IsInSpawnArea(VectorKind kind) => !UseOriginalControl && base.IsInSpawnArea(kind);
+
+    public override void Place(bool respawnable = true, Direction spawnOnlyOnDirection = Direction.BOTH)
+    {
+        PlacementX = (ushort)Origin.X.Floor(); PlacementY = (ushort)Origin.Y.Floor();
+        base.Place(respawnable, spawnOnlyOnDirection);
+        if (UseOriginalControl) SpawnOnNear = false;
+    }
 
     public ScriverState State
     {
@@ -119,8 +153,9 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
 
         SpriteSheetName = "Scriver";
         PaletteName = "scriverPalette";
+        SpawnFacedToPlayer = false;
 
-        SetAnimationNames("Idle", "Jumping", "Landing", "Drilling", "EndDrilling");
+        SetAnimationNames("Idle", "Jumping", "Landing", "Drilling", "EndDrilling", "Original");
 
         SetupStateArray<ScriverState>();
         RegisterState(ScriverState.IDLE, OnIdle, "Idle");
@@ -220,7 +255,98 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
         BigAmmoDropOdd = 0;
         LifeUpDropOdd = 5; // 0.5%
 
-        State = ScriverState.IDLE;
+        if (UseOriginalControl)
+        {
+            DefaultDirection = Direction.LEFT;
+            Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
+            control.Reset((ushort)Origin.X.Floor(), Direction == Direction.RIGHT, Subtype);
+            nativeMotion = false;
+            OriginalDropKind = 0;
+            Animating = false;
+            Velocity = Vector.NULL_VECTOR;
+            SyncOriginalControl();
+        }
+        else State = ScriverState.IDLE;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!UseOriginalControl || FrameCounter == 0) return; // $9051 initializes without running $92F5.
+        var player = Engine.Player;
+        int playerX = player?.Origin.X.Floor() ?? 0, playerY = (player?.Origin.Y.Floor() ?? -1) + 1;
+        var action = control.Step(Origin.X.Floor(), Origin.Y.Floor(), playerX, playerY,
+            player != null && player.Alive, TouchesPlayer);
+        Origin += new Vector(action.OffsetX, action.OffsetY);
+        nativeMotion = action.Move;
+        SyncOriginalControl();
+        DoPhysics();
+        // $08:D79A tests the updated actor against already dispatched weapons.
+        // Automatic weapon touch callbacks occur earlier in the engine update.
+        checkingOriginalWeapons = true;
+        try
+        {
+            foreach (var weapon in Engine.Entities.OfType<Weapon>())
+                if (weapon.Alive && !weapon.MarkedToRemove && weapon.Shooter == player && weapon.Damage > 0 &&
+                    Hitbox.RoundOriginToFloor().IsOverlaping(weapon.Hitbox.RoundOriginToFloor()))
+                {
+                    weapon.Hit(this);
+                    break;
+                }
+        }
+        finally { checkingOriginalWeapons = false; }
+
+        bool TouchesPlayer(ushort definition)
+        {
+            if (player == null) return false;
+            int cx = definition == 0xC14D ? -24 : -31;
+            if (control.FacingRight) cx = -cx;
+            int cy = definition == 0xC14D ? -6 : 0;
+            int halfWidth = definition == 0xC14D ? 24 : 1, halfHeight = definition == 0xC14D ? 18 : 3;
+            var box = player.Hitbox.RoundOriginToFloor();
+            return System.Math.Abs(Origin.X.Floor() + cx - box.Center.X.Floor()) < halfWidth + box.Width.Floor() / 2 &&
+                System.Math.Abs(Origin.Y.Floor() + cy - box.Center.Y.Floor() - 1) < halfHeight + box.Height.Floor() / 2;
+        }
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (UseOriginalControl && attacker is Weapon && !checkingOriginalWeapons) return false;
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override void OnBroke()
+    {
+        if (!UseOriginalControl) { base.OnBroke(); return; }
+        OnExplode();
+        Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single().QueueScriverFragments(Origin, Direction);
+        // Class 4 at $06:B0B6: subtractive 8-bit bins 128,88,40. The
+        // selected item type is retained while its hosted pickup port is completed.
+        int roll = (byte)Engine.RNG.NextValue();
+        OriginalDropKind = (byte)(roll < 128 ? 0 : roll < 216 ? 1 : 2);
+    }
+
+    public byte OriginalDropKind { get; private set; }
+
+    private void SyncOriginalControl()
+    {
+        Direction = control.FacingRight ? Direction.RIGHT : Direction.LEFT;
+        Velocity = new Vector(FixedSingle.FromSubpixels(control.VelocityX), FixedSingle.FromSubpixels(-control.VelocityY));
+        SetCurrentAnimationByName("Original", control.Animation.Frame); Animating = false;
+    }
+
+    protected override void DoPhysics()
+    {
+        if (!UseOriginalControl) { base.DoPhysics(); return; }
+        if (!nativeMotion) return;
+        nativeMotion = false;
+        var motion = XSharp.Enemies.X2.X2ActorMotion.Step(Origin, control.VelocityX, control.VelocityY,
+            control.FacingRight, control.FollowFloor, (x, y) =>
+                (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE));
+        Origin = motion.Origin;
+        control.CompleteMotion(Origin.X.Floor(), Engine.Player?.Origin.X.Floor() ?? 0,
+            motion.VelocityX, motion.VelocityY, motion.Contacts);
+        SyncOriginalControl();
     }
 
     protected override FixedSingle GetCollisionBoxLegsHeight()
@@ -235,6 +361,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>
 
     protected override Box GetHitbox()
     {
-        return State == ScriverState.DRILLING ? SCRIVER_DRILLING_HITBOX : SCRIVER_HITBOX;
+        return UseOriginalControl ? (control.CollisionDefinition == 0xC157 ? SCRIVER_DRILLING_HITBOX : SCRIVER_HITBOX).Mirror(Vector.NULL_VECTOR) :
+            State == ScriverState.DRILLING ? SCRIVER_DRILLING_HITBOX : SCRIVER_HITBOX;
     }
 }

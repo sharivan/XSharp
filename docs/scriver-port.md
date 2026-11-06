@@ -1,13 +1,69 @@
 # Scriver content and original controller
 
-Scriver's hosted actor, state enum and sprite asset now belong to the optional `XSharp.Enemies.X2` project. The module handles X2 event `09`; the engine does not reference that assembly or embed its asset. The main demo, native replay probe and movie-comparison host select the module explicitly. Legacy type aliases retain the old `XSharp` actor/enum names for serializers. The temporary fallback that substituted an X2 Scriver for unknown X1 stage-8 events was removed.
+The optional `XSharp.Enemies.X2` module owns Scriver's event factory, activation,
+controller, animation cursor and collision adapter. The legacy FSM remains available
+through `UseOriginalControl = false`; newly placed X2 content selects the translated
+controller by default. Player physics selection does not select enemy AI.
 
-This migration preserves the hosted actor's existing gameplay. Its approximation is still active. `ScriverControl` separately translates X2 USA `$07:90AF..9327` and the facing clock at `$07:8FCF..8FF3`, ready for a native activation/world-collision adapter. It is not yet connected to the hosted actor. Enabling it with the current late activation and generic collision timing would not reproduce the original timeline.
+`X2EventScanner` translates USA `$00:DC50..DDB4`: a horizontal 32-pixel column
+boundary scans the leading column; vertical motion scans ten columns in a 32-pixel
+band. Top and bottom scan origins differ. The scanner preserves unsigned 16-bit
+coordinates, exclusive upper limits and previous camera state across save states.
+The native allocation happens after camera movement, followed by enemy initialization
+on the next update. The engine callback is `ICameraUpdateObserver`.
 
-The translated controller includes alternate-subtype proximity gates, landing/recovery, the 30-update idle wait, drill windup/contact/recovery, patrol reversal, jump preparation, animation motion markers and the airborne/floor transition. Original animation data come from sprite `05`, table `$2F:A7FA`. The common device-free cursor preserves all marker/loop timings. World movement is an explicit request/completion protocol; completion requires the original-style collision mask and retained incoming floor speed. A pending request is saved state and cannot be advanced twice without completion.
+`ScriverControl` translates `$07:90AF..9327`. Its simulation-side animation cursor
+uses the original sprite-05 scripts. World motion is requested only by jumping and
+airborne states. `X2ActorMotion` translates integer-point motion/correction for the
+ordinary footprint, including fractional-byte retention and stored landing speed.
+The world adapter applies `Consts.WORLD_OFFSET` only when querying engine geometry;
+the controller continues to use native coordinates.
 
-`scriver-control-gap.csv` checks **104 original observations** in two ranges: 487-553 and 571-607. Tests initialize once at the original landing state and feed player trajectory/contact geometry as external inputs. They compare native state, timers, facing, collision definition, animation cursor, position and stored speed. No native world sweep occurs in those measured ranges. The first actor prepares its jump on 533, stores speed on 534, loads the motion marker on 553 and changes integer origin on 554. Its later movement depends on the external sweep adapter. The second actor enters drill windup on 601. Additional tests cover both jump directions, the 95/96 and 31/32 proximity boundaries, deferred movement, serialization and retained landing speed. ROM checks verify every animation triple and loop target.
+## Evidence
 
-The read-only full capture shows the first native initialization on **484**, while the engine activates that actor on **499**. At 554 the original moves the jump-start origin and dies; the existing hosted actor has already begun its approximate jump and survives. Correctly scheduling its death/drop RNG call therefore requires activation, control, world collision and damage-phase integration together. Adding a frame-specific random draw would conceal the actor error.
+The revision and original capture hashes are pinned in
+`XSharp.Tests/Fixtures/X2/x2-enemy-component-source.json`.
 
-The complete **4,186-input** run after migration preserves player/camera agreement through **2001** and RNG agreement through **553**. Save restoration at 635 reproduces 20 observed updates with the optional content assembly. `parity/gap-jumps-x2-content-split.json` records this result. `x2-enemy-component-source.json` pins the original scene and component fixture hashes. These are migration/component checks; full Scriver behavior and scene parity remain pending.
+- All six Scriver event allocations in `Gap Jumps.bk2`, and the preceding update,
+  match the native scanner's eligibility boundaries.
+- 110 consecutive original states, initialized once per actor, cover initialization,
+  floor settling, landing animation, idle, jump preparation and drill entry. They
+  compare controller fields, animation cursor, velocities, integer positions and
+  fractional positions without frame-by-frame state restoration.
+- The Windows hosted replay also matches those 110 controller/animation/position
+  observations and passes a 20-update save-state replay from movie frame 635.
+
+## Destruction and graphics
+
+The hosted actor tests weapon overlap after its controller/motion update, against
+already updated player/weapon positions. The first two observed deaths now occur
+on 554 and 608. Class-4 drop selection consumes its real RNG draw and retains the
+selected native kind; hosted pickups remain pending. The late dispatcher initializes
+five actual fragment sprites after weather selection, with two RNG draws per launch.
+`X2DebrisMotion` matches 624 observations from ten native fragments, starting at each
+particle's observed initial position and incoming seed once. Flight does not draw RNG.
+The native fractional slot reuse and unified small-pool ownership remain pending.
+
+The original extracted 20-frame sprite sheet replaces the compatibility projection
+for native control. `scriver-sprite-source.json` pins its hash, palette and every
+assembly origin; no extracted frame reports missing tiles. Legacy control retains
+its existing artwork. Native orientation follows the event's facing bit, not the
+player's position at spawn.
+
+## Remaining parity work
+
+The 4,186-input controller/fragment milestone retains player and camera agreement
+through 2001. RNG agrees through 634 (15.1% of the full movie), with its next
+missing call owned by Aclanda on 635. Player health matches throughout this run.
+See `parity/gap-jumps-scriver-controller.json`. The snapshot at 635 reproduces 20
+later updates exactly within XSharp; it is not cross-engine whole-scene equivalence.
+
+Projectile origins, complete damage/lifecycle behavior, hosted pickups, retained
+native object-pool bytes and allocation order still require comparison. Special
+terrain effects and moving solids also need validation; the ordinary footprint
+adapter is not a certified port of every native collision side effect. Aclanda's
+independently tested body/head controllers await their complete hosted actor adapter.
+Full-scene parity remains false, and there is no per-frame state correction.
+
+The module registers legacy `XSharp` assembly aliases for the actor and state enum.
+The temporary X1 stage-8 fallback that substituted an X2 Scriver was removed.

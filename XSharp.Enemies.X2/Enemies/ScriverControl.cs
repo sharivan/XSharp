@@ -24,6 +24,7 @@ internal sealed class ScriverControl
     internal byte CanFace { get; private set; }
     internal bool FacingRight { get; private set; }
     internal bool DrillTipContact { get; private set; }
+    internal bool FollowFloor { get; private set; }
     internal short VelocityX { get; private set; }
     internal short VelocityY { get; private set; } // Native convention: positive upward, 8.8.
     internal ushort CollisionDefinition { get; private set; }
@@ -40,6 +41,7 @@ internal sealed class ScriverControl
         IdleTimer = 0;
         FacingClock = 149; CanFace = 0; DrillTipContact = false;
         CollisionDefinition = 0xC16B; pendingMotion = false;
+        FollowFloor = true;
         Animation.Set(0);
     }
 
@@ -60,6 +62,7 @@ internal sealed class ScriverControl
         {
             case ScriverMode.Landing:
             case ScriverMode.DrillRecovery:
+                FollowFloor = true;
                 DrillTipContact = false;
                 Animation.Advance();
                 if (Animation.EndMarker) { Mode = ScriverMode.Idle; CanFace = 8; Animation.Set(0); }
@@ -123,7 +126,7 @@ internal sealed class ScriverControl
                         Mode = ScriverMode.Turn; Substate = 0; CanFace++;
                         break;
                     }
-                    CanFace = 0;
+                    CanFace = 0; FollowFloor = false;
                     VelocityX = (short)(FacingRight ? 384 : -384); VelocityY = 1280; Substate = 2;
                 }
                 if (Substate == 2)
@@ -143,6 +146,7 @@ internal sealed class ScriverControl
                 }
                 break;
             case ScriverMode.Airborne:
+                FollowFloor = false;
                 pendingMotion = true;
                 return new(true);
             default:

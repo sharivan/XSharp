@@ -15,15 +15,18 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     public sealed class Pilot : Player
     {
         public Action? Update { get; set; }
+        public Action? Complete { get; set; }
         public int Updates { get; private set; }
         protected override void OnCreate() { }
         protected override void OnFrame() { Update?.Invoke(); Updates++; }
+        protected override void OnPostThink() => Complete?.Invoke();
         protected override Box GetHitbox() => (0, 0, 2, 2);
     }
 
     public sealed class Shot : Weapon
     {
         public Action? Update { get; set; }
+        public Action? Complete { get; set; }
         public int Updates { get; private set; }
         public void SetShooter(Player player) => Shooter = player;
         protected override void OnCreate() => base.OnCreate();
@@ -36,6 +39,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
             CheckCollisionWithSolidSprites = false;
         }
         protected override void OnFrame() { if (Alive) { Update?.Invoke(); Updates++; } }
+        protected override void OnPostThink() => Complete?.Invoke();
     }
 
     public sealed class Observer : Entity
@@ -45,6 +49,13 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         public override int ControllerPriority => Priority;
         protected override Box GetHitbox() => (0, 0, 2, 2);
         protected override void OnFrame() => Update?.Invoke();
+    }
+
+    public sealed class CameraObserver : Entity, ICameraUpdateObserver
+    {
+        public Action? Update { get; set; }
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        public void OnCameraUpdated() => Update?.Invoke();
     }
 
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
@@ -63,7 +74,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         Set("huds", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<XSharp.Engine.Entities.HUD.HUD>()).ToArray());
         Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
-        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer) }
+        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver) }
             .Select(type => new KeyValuePair<string, PrecacheAction>(type.AssemblyQualifiedName!, new PrecacheAction(type) { Called = true }))));
         // Allocate the enemy first: explicit phases must work independently of entity allocation order.
         enemy = engine.Entities.Create<Observer>();
@@ -165,6 +176,37 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         engine.UpdatePlayerWeaponsAfterPlayer = explicitWeaponPhase;
         engine.AdvanceEntityControllers(spritesFrozen: false);
         Assert.Equal(new[] { "player", "enemy" }, order);
+    }
+
+    [Fact]
+    public void CameraObserversCanAllocateActorsWithoutUpdatingNewObserversInTheSamePhase()
+    {
+        CameraObserver observer = engine.Entities.Create<CameraObserver>();
+        alive.Add(observer);
+        observer.Update = () =>
+        {
+            order.Add("camera-stream");
+            CameraObserver added = engine.Entities.Create<CameraObserver>();
+            added.Update = () => order.Add("new-stream");
+            alive.Add(added);
+        };
+        engine.NotifyCameraUpdated();
+        Assert.Equal(new[] { "camera-stream" }, order);
+        engine.NotifyCameraUpdated();
+        Assert.Equal(new[] { "camera-stream", "camera-stream", "new-stream" }, order);
+    }
+
+    [Fact]
+    public void ActorAiSeesCompletedPlayerAndWeaponMotionWithoutADuplicateLateUpdate()
+    {
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        Shot shot = engine.Entities.Create<Shot>(); shot.SetShooter(player); shot.Alive = true; alive.Add(shot);
+        player.Complete = () => order.Add("player-motion");
+        shot.Update = () => order.Add("shot"); shot.Complete = () => order.Add("shot-motion");
+        engine.AdvanceEntityControllers(spritesFrozen: false);
+        Assert.Equal(new[] { "player", "player-motion", "shot", "shot-motion", "enemy" }, order);
+        engine.CompleteEntityPostThink(player); engine.CompleteEntityPostThink(shot);
+        Assert.Equal(5, order.Count);
     }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

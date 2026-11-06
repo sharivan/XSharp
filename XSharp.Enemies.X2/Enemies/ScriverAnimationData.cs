@@ -62,6 +62,9 @@ internal static class ScriverAnimationData
             new(11, 0x00, 0),
             new(11, 0x80, 0),
         ], 2),
+        [7] = new(0xA88C, [new(8, 0x80, 10)], 0),
+        [8] = new(0xA891, [new(8, 0x80, 11)], 0),
+        [9] = new(0xA896, [new(8, 0x80, 12)], 0),
     };
     internal static X2AnimationScript Get(byte id) => Scripts[id];
 }
