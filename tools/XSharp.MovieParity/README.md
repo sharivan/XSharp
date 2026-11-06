@@ -4,7 +4,7 @@ This Windows console host feeds an original BK2 input timeline through the produ
 
 It is **input-only playback with an explicit initial-state adapter**, not conversion of BizHawk's native state. The host aligns player/camera and, when captured, RNG once at frame zero. It compares player motion/observed acceleration, camera position/derived motion and RNG seed, and records both entity timelines. Original actor identities, class-specific state and animation remain unmapped. It still uses current player graphics/audio resources. A completed run is not a full-scene pass.
 
-The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical player-only milestones below. Player X/Y/VX/VY match through **714**, positions through **1433**, and camera position/derived motion through **1442**; RNG first differs at **1**. Same-update player-weapon activation removes the former incorrect damage at 609, pre-motion wall contact removes the former mismatch at 635, and immediate walking release removes the mismatch at 664. Landing-animation stored velocity is the next difference at **715**. Complete scene fidelity remains pending.
+The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical player-only milestones below. Player X/Y/VX/VY match through **1433**, and camera position/derived motion through **1442**; RNG first differs at **1**. Same-update player-weapon activation removes the former incorrect damage at 609, pre-motion wall contact removes the former mismatch at 635, immediate walking release removes 664, and retained landing velocity removes 715. The next difference at **1434** concerns left-wall contact acquisition. Complete scene fidelity remains pending.
 
 ## Run
 
