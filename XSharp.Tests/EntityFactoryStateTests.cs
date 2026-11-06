@@ -93,5 +93,15 @@ public sealed class EntityFactoryStateTests : IDisposable
         Assert.Null(factory.GetEntitiesByTargetName("group"));
     }
 
+    [Fact]
+    public void ClearingLevelMakesEveryPreviousSlotAvailableInOrder()
+    {
+        Create("a", "group"); Create("b", "group"); Create("c");
+        factory.Clear();
+        Assert.Equal(0, factory.Count);
+        Assert.Null(factory.GetEntitiesByTargetName("group"));
+        Assert.Equal(new[] { 0, 1, 2, 3 }, Enumerable.Range(0, 4).Select(_ => Create().Index));
+    }
+
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

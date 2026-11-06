@@ -280,6 +280,8 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         entitiesByTargetName.Clear();
         BaseEngine.Engine.partition.Clear();
 
+        freeEntities = new BitSet(MAX_ENTITIES);
+        freeEntities.Complementary();
         firstFreeEntityIndex = 0;
         count = 0;
         firstEntity = null;
