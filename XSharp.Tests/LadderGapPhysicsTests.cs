@@ -970,5 +970,94 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(origin.X + player.Physics.WalkingSpeed, player.Origin.X);
     }
 
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    public void NativeCornerRecordingRejectsCeilingBlockedKicksAndRetainsValidOnes(int caseIndex)
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "walljump-corner-native.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var testCase = fixture.RootElement.GetProperty("cases")[caseIndex];
+        var trace = testCase.GetProperty("trace");
+        const int offset = 5120 << 16;
+        var initial = trace[0];
+        Vector position = (FixedSingle.FromRawValue(initial.GetProperty("x").GetInt32() - offset),
+            FixedSingle.FromRawValue(initial.GetProperty("y").GetInt32()));
+        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        player.Prepare(PlayerPhysicsProfile.Legacy);
+        player.Origin = position;
+        player.Fall(); player.ClearFloorContact();
+        player.SetAirSpeed(player.Physics.WalkingSpeed);
+        player.Velocity = (FixedSingle.FromRawValue(initial.GetProperty("vx").GetInt32()),
+            FixedSingle.FromRawValue(initial.GetProperty("vy").GetInt32()));
+        player.PushKeys((Keys)initial.GetProperty("input").GetInt32());
+        player.PushKeys((Keys)initial.GetProperty("input").GetInt32());
+        bool valid = testCase.GetProperty("expected_wall_jump").GetBoolean();
+        Assert.NotEqual(Direction.NONE, player.GetWallJumpDir()); // Geometry alone also finds the ledge in the bad cases.
+        Assert.Equal(valid, player.CanWallJump);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick((Keys)row.GetProperty("input").GetInt32());
+            Assert.Equal(valid, player.WallJumping);
+            if (valid)
+            {
+                Assert.Equal(FixedSingle.FromRawValue(row.GetProperty("x").GetInt32() - offset), player.Origin.X);
+                Assert.Equal(FixedSingle.FromRawValue(row.GetProperty("y").GetInt32()), player.Origin.Y);
+                Assert.Equal(FixedSingle.FromRawValue(row.GetProperty("vy").GetInt32()), player.Velocity.Y);
+            }
+            else
+            {
+                // A rejected attempt keeps falling; it must not freeze for six updates then lose its impulse.
+                Assert.True(player.Origin.Y > position.Y);
+                Assert.True(player.Velocity.Y > 0);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("legacy", false)] [InlineData("legacy", true)]
+    [InlineData("x1", false)] [InlineData("x1", true)]
+    [InlineData("x2", false)] [InlineData("x2", true)]
+    [InlineData("x3", false)] [InlineData("x3", true)]
+    public void WallKickClearanceUsesImmediateGeometryOnBothSides(string profile, bool left)
+    {
+        // A wall ends at Y=368. The body is below it, but a head corner remains underneath it.
+        for (int y = 320; y <= 352; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 208 : 240, y), CollisionData.SOLID);
+        Vector position = (left ? 225.125 : 238.875, 384.1328125);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        player.Prepare(PlayerPhysicsProfile.FromName(profile));
+        player.Origin = position;
+        player.Fall(); player.ClearFloorContact();
+        var input = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(input); player.PushKeys(input);
+        player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1.75);
+        Assert.NotEqual(Direction.NONE, player.GetWallJumpDir());
+        Assert.False(player.CanWallJump);
+        player.Tick(input | Keys.JUMP);
+        Assert.False(player.WallJumping);
+        Assert.True(player.Velocity.Y > 0);
+        Assert.True(player.Origin.Y > position.Y);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void WallKickClearanceIncludesTheNativeSecondPixelWithoutAdjacentCeilingContact(bool left)
+    {
+        // At Y=387 the ordinary adjacent ceiling query is clear. The native
+        // Y=367 probe still finds the ledge (Y=366 in the offset world layout).
+        engine.World.ForegroundLayout.AddMap((left ? 208 : 240, 352), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((left ? 192 : 256, 384), CollisionData.SOLID);
+        Vector position = (left ? 214 : 250, 387);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = position; player.Fall(); player.ClearFloorContact();
+        Assert.False(player.WorldCollider.BlockedUp);
+        Assert.NotEqual(Direction.NONE, player.GetWallJumpDir());
+        Assert.Equal(CollisionData.SOLID, engine.World.ForegroundLayout.GetMapFrom((player.Origin.X, 366))?.CollisionData);
+        Assert.False(player.CanWallJump);
+    }
+
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

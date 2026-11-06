@@ -28,6 +28,20 @@ public sealed class OriginalWallContactRomTests
         Check(0x0898AB, "A9028503A9042487D0052074BE800B");
     }
 
+    [X2RomFact]
+    public void NativeWallKickTestsHeadroomBeforeTheSideProbe()
+    {
+        byte[] rom = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        if (rom.Length % 0x8000 == 512) rom = rom[512..];
+        Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(rom)));
+        // Falling: JSL headroom, BCS rejects, then JSL wall probe. Carry from
+        // the center/right/left checks prevents preparation under a ceiling.
+        Assert.Equal(Convert.FromHexString("22B5D508B0362273D6089021"), rom[0x418FC..0x41908]);
+        // Center Y minus half height minus two, then center X first.
+        Assert.Equal(Convert.FromHexString("C210A620BD060038FD080038E902852ABD050085292060CB293FC933"),
+            rom[0x455B5..0x455D1]);
+    }
+
     private sealed class X2RomFactAttribute : FactAttribute
     {
         public X2RomFactAttribute()

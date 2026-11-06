@@ -424,7 +424,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     internal ChargingEffect ChargingEffect => chargingEffect;
 
-    public bool CanWallJump => GetWallJumpDir() != Direction.NONE;
+    public bool CanWallJump => HasWallJumpHeadroom() && GetWallJumpDir() != Direction.NONE;
 
     public bool CrossingBossDoor
     {
@@ -1788,7 +1788,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             Velocity = Velocity.XVector;
                         }
-                        else if (!WallJumping || wallJumpFrameCounter >= 3)
+                        else if ((!WallJumping || wallJumpFrameCounter >= 3) && HasWallJumpHeadroom())
                         {
                             Direction wallJumpDir = GetWallJumpDir();
                             if (wallJumpDir != Direction.NONE)
@@ -2336,6 +2336,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
 
         Engine.ShootCharged(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y));
+    }
+
+    private bool HasWallJumpHeadroom()
+    {
+        if (CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp)
+            return false;
+        if (!CheckCollisionWithWorld)
+            return true;
+
+        // X2 $08:D5B5..D60B checks center/right/left two pixels above the
+        // collision box before testing the wall. This is current geometry,
+        // independent of fall speed or a deferred ceiling-contact event.
+        // Original grid coordinates map into the engine through WORLD_OFFSET.
+        Box box = WorldCollider.Box.TruncateOrigin();
+        bool BlockedAt(FixedSingle x) => Engine.World.GetCollisionFlags(
+            new Box(new Vector(x, box.Top - 2) + WORLD_OFFSET, 1, 1), CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
+            true, false, this).CanBlockTheMove(Direction.UP);
+        return !BlockedAt(box.Origin.X) && !BlockedAt(box.Right) && !BlockedAt(box.Left);
     }
 
     private bool CanWallJumpOnWorldLeft()
