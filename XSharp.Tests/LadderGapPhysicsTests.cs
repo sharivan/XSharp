@@ -103,8 +103,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var sheet = new Sheet();
         foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
-                name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" ? 8 : name == "PreWalking" ? 5 : 4,
-                name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending"));
+                name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing" ? 8 : name == "PreWalking" ? 5 : 4,
+                name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing"));
         var effects = new Sheet();
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
@@ -588,10 +588,11 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    [Fact]
-    public void LadderBottomExitMatchesOriginalAnchorPixelAndRetainsItsSpeedDuringTransition()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void LadderExitMatchesOriginalAnchorPixelsAndControllerPhases(bool top)
     {
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-ladder-bottom-exit.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", top ? "gap-ladder-top-climb.json" : "gap-ladder-bottom-exit.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
             engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
@@ -601,7 +602,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
-            player.Tick(Input(row) | (row.GetProperty("buttons").GetString()![1] == '.' ? Keys.NONE : Keys.DOWN));
+            player.Tick(Input(row) | (row.GetProperty("buttons").GetString()![1] == '.' ? Keys.NONE : Keys.DOWN) | (row.GetProperty("buttons").GetString()![0] == '.' ? Keys.NONE : Keys.UP), animate: true);
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + $" Y ({player.State})");

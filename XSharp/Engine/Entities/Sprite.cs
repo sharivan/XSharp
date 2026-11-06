@@ -1597,6 +1597,9 @@ public abstract class Sprite : Entity, IRenderable
             origin += newDelta - delta;
     }
 
+    /// <summary>Allows a movement controller to defer automatic support pushout for its current phase.</summary>
+    protected virtual bool AutoAdjustOnTheFloorDuringPhysics => AutoAdjustOnTheFloor;
+
     private Vector DoPhysics(Sprite physicsParent, Vector delta)
     {
         if (Static)
@@ -1611,7 +1614,7 @@ public abstract class Sprite : Entity, IRenderable
             if (CheckCollisionWithWorld)
             {
                 worldCollider.Box = CollisionBox;
-                delta = Move(worldCollider, delta, gravity != 0, AutoAdjustOnTheFloor);
+                delta = Move(worldCollider, delta, gravity != 0, AutoAdjustOnTheFloorDuringPhysics);
             }
 
             if (CheckCollisionWithSolidSprites)
@@ -1622,7 +1625,7 @@ public abstract class Sprite : Entity, IRenderable
                     spriteCollider.IgnoreSprites.Add(physicsParent);
 
                 spriteCollider.Box = Hitbox;
-                delta = Move(spriteCollider, delta, gravity != 0, AutoAdjustOnTheFloor);
+                delta = Move(spriteCollider, delta, gravity != 0, AutoAdjustOnTheFloorDuringPhysics);
             }
         }
 
@@ -1630,7 +1633,7 @@ public abstract class Sprite : Entity, IRenderable
         {
             if (CheckCollisionWithWorld || CheckCollisionWithSolidSprites)
             {
-                if (Landed && !BlockedUp && AutoAdjustOnTheFloor)
+                if (Landed && !BlockedUp && AutoAdjustOnTheFloorDuringPhysics)
                     AdjustOnTheFloor();
                 //else
                 //    TryMoveContactFloor();
@@ -1693,7 +1696,7 @@ public abstract class Sprite : Entity, IRenderable
                         sprite.DoPhysics(this, delta);
                         sprite.TryMoveContactFloor();
 
-                        if (sprite.Landed && !sprite.BlockedUp && sprite.AutoAdjustOnTheFloor)
+                        if (sprite.Landed && !sprite.BlockedUp && sprite.AutoAdjustOnTheFloorDuringPhysics)
                             sprite.AdjustOnTheFloor();
                     }
                 }
