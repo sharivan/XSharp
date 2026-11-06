@@ -26,3 +26,7 @@ The device-free `gap-landing-ladder-descent.json` fixture compares frames 1578â€
 `parity/gap-jumps-top-ladder-descent.json` records a complete continuous run of all **4,186 inputs**, with one initial alignment and no later state correction. Player X/Y/VX/VY match through **1687** (40.3% of the inputs), and camera position/derived motion through **2001** (47.8%). The first remaining stored-speed difference is at 1688 on ladder release; the first player-position/camera difference is 2002. A save at the descent request on **1585** restores 20 subsequent updates of observed player/camera/RNG and engine entities exactly.
 
 RNG still first differs at frame 1, and original/engine entity identities and class-specific states remain unmapped. Player health matches throughout this run, but full-scene parity remains unvalidated. These results measure this movie and ROM revision, rather than certifying all ladder geometry or game content.
+
+## Shooting pose cancellation on entry
+
+X2 `$08:B2D5` clears player byte 50 when top descent initializes. In the original trace, a shot at 2678 still has pose timer 12 at the descent request on 2682; initialization clears it on 2683 (the common decrement leaves FF). Ordinary downward ladder motion therefore begins with the completed descent on 2692. Keeping the previous shooting pose active in XSharp held ladder motion until 2695. Initialization now clears only the shooting pose/timer, preserving the projectile and charge ownership. A 16-state recorded regression checks the complete transition, movement and cancellation.

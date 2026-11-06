@@ -33,3 +33,5 @@ Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated
 ### Native impact positioning
 
 The nonlethal buster hit path resets the impact dispatcher state/substate. `$08:E191` chooses the enemy's nearest integer hitbox edge and moves inward by half the inclusive overlap; when the other hitbox is narrower than that overlap, the other object's integer origin is used instead. The charged body impact at 763/764 therefore moves to X 5799 while retaining its slot fraction (5799.5), rather than simply snapping to the enemy's outside edge. Native weapon auditing compares this position and impact phases separately from enemy health.
+
+A shot requested on the first dash update uses the newly initialized dash animation phase, rather than a phase retained from walking/jumping. The separate native weapon audit first exposed this at 1779: the three dash muzzle offsets happen to share coordinates, so position-only comparisons could not detect the wrong pose index.

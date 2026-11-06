@@ -194,7 +194,8 @@
       "vy": 0,
       "state": 4,
       "substate": 2,
-      "buttons": "..L...Y....."
+      "buttons": "..L...Y.....",
+      "facing_right": false
     },
     {
       "frame": 2619,
@@ -204,7 +205,8 @@
       "vy": 0,
       "state": 0,
       "substate": 0,
-      "buttons": "U.....Y....."
+      "buttons": "U.....Y.....",
+      "facing_right": false
     },
     {
       "frame": 2620,
@@ -214,7 +216,8 @@
       "vy": 0,
       "state": 4,
       "substate": 0,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "facing_right": true
     },
     {
       "frame": 2621,
@@ -224,7 +227,8 @@
       "vy": 0,
       "state": 4,
       "substate": 2,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "facing_right": true
     },
     {
       "frame": 2622,
@@ -234,7 +238,8 @@
       "vy": 0,
       "state": 4,
       "substate": 2,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "facing_right": true
     },
     {
       "frame": 2623,
@@ -244,7 +249,8 @@
       "vy": 0,
       "state": 4,
       "substate": 2,
-      "buttons": "...R........"
+      "buttons": "...R........",
+      "facing_right": true
     }
   ]
 }

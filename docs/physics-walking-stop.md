@@ -37,3 +37,7 @@ The device-free regression first reproduced the frame-2581 early movement, then 
 ## Standing turn before walking
 
 Frames 2619..2623 cover stopping leftward movement and restarting to the right. The native controller selects walking without displacement on 2620 and moves at `0178` on 2621. With the existing buffered standing input, an additional facing-turn pause delayed XSharp's movement until 2622. `PauseOnGroundTurn` is now independently configurable and disabled in the X2 preset; other presets retain it. The recorded geometry/motion regression covers all six states, including the retained velocity at the stop and the zero velocity before restart.
+
+### Facing before the idle gun request
+
+The stationary walking-entry update still accepts a facing change from current X2 input. At 2620, the original charged shot faces right while the player's position/velocity remain unchanged. Standing movement uses its existing entry delay, but native facing is updated before the gun request. The standing-turn fixture now checks direction as well as X/Y/VX/VY.
