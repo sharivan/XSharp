@@ -11,3 +11,11 @@ This is the selector portion of the native weather controller. The transition qu
 Read-only BizHawk observations cover 560 updates. The device-free test starts the RNG once and reproduces global+weather seeds through frame 553. The complete engine run of all 4,186 `Gap Jumps.bk2` inputs now matches the seed through **553**; its next difference at **554** is an unported Scriver death/drop draw. Player/camera motion still match through **2001**. Restoration from 635 passes 20 updates of observed engine state. Actor/effect RNG calls and the original skipped logic update at 2185 remain pending.
 
 The [scene comparison](../docs/physics-scene-parity.md) and `docs/parity/gap-weather-selection-source.json` record source hashes, revision, native values and the complete result. Tests exercise every region boundary, all four random alternatives, no-draw paths, original tables, module isolation/rollback, controller order and sparse entity buffering.
+
+## Experimental native buster
+
+`EnableNativeBuster` opts into the translated X2 normal/dash/semi/full-charge controllers and game-wide weapon-pool controller. It is disabled by default while integration parity is being established. Enemy modules are not referenced. `X2BusterControl` and `X2GunPoseClock` have no graphics/audio dependencies; the adapter currently projects existing weapon art, so pixel equivalence is not certified.
+
+Source entries are `$01:85B6`, `8658`, `884B`, `8AC7`; gun positions use `$06:B5F6`, collision geometry `$06:B5DE/B688`, animation metadata sprite tables 08/0E/9E in bank 2F. The native allocator preserves fractional position across reuse. Gun requests capture the pose before motion and initialize at the integer player position after motion. Simple projectiles do not move on their creation update; normal-shot acceleration moves before terminal-speed clamping. Full-charge collision is disabled until its first post-initialization update.
+
+Device-free controller tests compare 360 independently recorded flight states from all 35 original shots, starting each isolated flight from its original initial state and supplying original player motion as explicit controller input. These component tests do not prove continuous hosted replay. Impact positioning/effects, rendered assets and firing-pose integration require further original-code comparison.

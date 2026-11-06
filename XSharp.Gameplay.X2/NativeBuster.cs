@@ -1,0 +1,62 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+namespace XSharp.Gameplay.X2;
+
+/// <summary>Engine adapter for X2's native buster controller. Visual projection is kept separate from motion.</summary>
+public sealed class NativeBuster : Weapon
+{
+    private X2BusterControl control = new();
+    private SnesObjectSlot slot;
+    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
+    public byte WeaponId { get; set; }
+    public bool FacingRight { get; set; }
+    public byte PoseIndex { get; set; }
+    public ushort NativeSlotAddress => slot.Address;
+    public X2BusterState OriginalState => control.OriginalState;
+    internal void AssignSlot(SnesObjectSlot value) => slot = value;
+    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
+        DefaultDirection = Direction; // The model hitbox is already oriented for the native facing bit.
+        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false; KillOnOffscreen = false;
+        control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT,
+            slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.Origin, PoseIndex, Direction == Direction.RIGHT)));
+        Sync();
+    }
+    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (FrameCounter != 0) control.Step(PlayerOwner.Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Sync();
+        if (!control.Alive) Kill();
+    }
+    private void Sync()
+    {
+        Origin = control.Origin; Velocity = control.Velocity;
+        Damage = control.CanDamage ? WeaponId switch { 0 => 3, 1 or 6 => 5, _ => 8 } : 0;
+        string name = WeaponId switch { 0 or 6 => "LemonShot", 1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot", _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot" };
+        SetCurrentAnimationByName(name); Animating = false;
+    }
+    protected override Box GetHitbox() => control.Hitbox;
+    protected override void DoPhysics() { }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!control.CanDamage) return;
+        var target = enemy.Hitbox.RoundOriginToFloor();
+        Vector contact = (Direction == Direction.RIGHT ? target.Left : target.Right, Origin.Y.Floor());
+        control.Hit(enemy.Health <= damage, contact); Damage = 0;
+    }
+    protected override void OnDeath()
+    {
+        Engine.Entities.OfType<PlayerWeaponController>().Single().Release(this);
+        PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3); base.OnDeath();
+    }
+}

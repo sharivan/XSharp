@@ -1,0 +1,8 @@
+{
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "sourceSceneSha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "states": 360,
+  "scope": "Read-only native pre-impact flight states; isolated initial positions and explicit player-motion inputs. No runtime reference corrections.",
+  "fixtureSha256": "bff36e839508087ce5ed0ff7ca990db36da1fda56dc3fb0ec7abffcdba300106"
+}
