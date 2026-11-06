@@ -411,6 +411,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private enum TopLadderDescentPhase { NONE, INITIALIZE, START_ANIMATION, ANIMATING, FINISH }
     private TopLadderDescentPhase topLadderDescentPhase;
+    private enum TopLadderClimbPhase { NONE, INITIALIZE, MOVE, START_ANIMATION, ANIMATING, FINISH }
+    private TopLadderClimbPhase topLadderClimbPhase;
+    private int topLadderClimbMoveFrames;
     internal int shots;
     private int shotFrameCounter;
     private bool charging;
@@ -862,6 +865,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
+        bool enteringTopClimb = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_CLIMB && this.state != state;
         bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
         var previousAnimation = CurrentAnimation;
         this.state = state;
@@ -882,6 +886,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (state != PlayerState.TOP_LADDER_DESCEND)
             topLadderDescentPhase = TopLadderDescentPhase.NONE;
+        if (enteringTopClimb)
+        {
+            topLadderClimbPhase = TopLadderClimbPhase.INITIALIZE;
+            CurrentAnimation = previousAnimation ?? CurrentAnimation;
+            CurrentAnimation?.Stop();
+            skipLadderMountMotion = true;
+        }
+        else if (state != PlayerState.TOP_LADDER_CLIMB)
+            topLadderClimbPhase = TopLadderClimbPhase.NONE;
     }
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
@@ -1154,6 +1167,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         resolvedWallContact = Direction.NONE;
         initializeFallAfterTransition = false;
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
+        topLadderClimbPhase = TopLadderClimbPhase.NONE;
+        topLadderClimbMoveFrames = 0;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
@@ -1399,6 +1414,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             initializeWalkingAfterTransition = false;
         }
         if (ReleaseUnsupportedLadder())
+            return;
+        if (UpdateOriginalTopLadderClimb())
             return;
         UpdateOriginalTopLadderDescent();
         ConsumeFloorContact();
@@ -1708,19 +1725,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 if (!Shooting)
                                 {
-                                    Box ladderCollisionBox = Hitbox.ClipTop(HITBOX.Height - 5);
+                                    Box ladderCollisionBox = Physics.UseOriginalLadderTiming
+                                        ? new Box(Origin.RoundToFloor() + WORLD_OFFSET, 1, 1)
+                                        : Hitbox.ClipTop(HITBOX.Height - 5);
                                     CollisionFlags flags = Engine.World.GetCollisionFlags(ladderCollisionBox, CollisionFlags.NONE, CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this);
                                     if (flags.HasFlag(CollisionFlags.TOP_LADDER))
                                     {
                                         if (!TopLadderClimbing && !TopLadderDescending)
                                         {
-                                            Box collisionBox = CollisionBox;
-                                            worldCollider.Box = collisionBox + Physics.LadderMoveOffset * Vector.UP_VECTOR;
-                                            worldCollider.AdjustOnTheFloor(MAP_SIZE);
-                                            Vector delta = worldCollider.Box.Origin - collisionBox.Origin;
-                                            worldCollider.Box = collisionBox;
-                                            Origin += delta;
-                                            Velocity = Vector.NULL_VECTOR;
+                                            if (!Physics.UseOriginalLadderTiming)
+                                            {
+                                                Box collisionBox = CollisionBox;
+                                                worldCollider.Box = collisionBox + Physics.LadderMoveOffset * Vector.UP_VECTOR;
+                                                worldCollider.AdjustOnTheFloor(MAP_SIZE);
+                                                Vector delta = worldCollider.Box.Origin - collisionBox.Origin;
+                                                worldCollider.Box = collisionBox;
+                                                Origin += delta;
+                                                Velocity = Vector.NULL_VECTOR;
+                                            }
                                             SetState(PlayerState.TOP_LADDER_CLIMB, 0);
                                         }
                                     }
@@ -2335,6 +2357,45 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         return false;
     }
 
+    private bool UpdateOriginalTopLadderClimb()
+    {
+        if (Engine.Paused || !Physics.UseOriginalLadderTiming || !TopLadderClimbing)
+            return false;
+        if (topLadderClimbPhase == TopLadderClimbPhase.INITIALIZE)
+        {
+            // X2 $08:B288..B2A3 aligns integer Y, retains its fraction,
+            // then moves upward two pixels on each of four controller updates.
+            Origin = (Origin.X, (Origin.Y.Floor() & ~(MAP_SIZE - 1)) - 7 + FixedSingle.FromRawValue((int)Origin.Y.RawFracPart));
+            Velocity = (0, -2);
+            topLadderClimbMoveFrames = 4;
+            CurrentAnimation = GetAnimation(PlayerState.TOP_LADDER_CLIMB, false);
+            CurrentAnimation.Start(0);
+            CurrentAnimation.Stop();
+            topLadderClimbPhase = TopLadderClimbPhase.MOVE;
+        }
+        switch (topLadderClimbPhase)
+        {
+            case TopLadderClimbPhase.MOVE:
+                if (topLadderClimbMoveFrames > 0)
+                    topLadderClimbMoveFrames--;
+                else
+                {
+                    Velocity = Vector.NULL_VECTOR;
+                    topLadderClimbPhase = TopLadderClimbPhase.START_ANIMATION;
+                }
+                break;
+            case TopLadderClimbPhase.START_ANIMATION:
+                CurrentAnimation.Start(0);
+                topLadderClimbPhase = TopLadderClimbPhase.ANIMATING;
+                break;
+            case TopLadderClimbPhase.FINISH:
+                SetStandState();
+                skipIdleTransitionMotion = true;
+                break;
+        }
+        return true;
+    }
+
     private void UpdateOriginalTopLadderDescent()
     {
         if (Engine.Paused || !Physics.UseOriginalLadderTiming || !TopLadderDescending)
@@ -2666,7 +2727,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TOP_LADDER_CLIMB, animation, true))
         {
-            SetStandState();
+            if (Physics.UseOriginalLadderTiming)
+                topLadderClimbPhase = TopLadderClimbPhase.FINISH;
+            else
+                SetStandState();
         }
         else if (ContainsAnimation(PlayerState.TOP_LADDER_DESCEND, animation, true))
         {
@@ -2952,6 +3016,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipDashTransitionMotion = true;
         }
     }
+
+    protected override bool AutoAdjustOnTheFloorDuringPhysics =>
+        base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing);
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
