@@ -5,14 +5,14 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
-/// <summary>Shares a bounded native object pool between optional content modules without dependencies between them.</summary>
+/// <summary>Shares an optionally bounded original object pool between optional content modules without dependencies between them.</summary>
 public sealed class SnesObjectPoolController : Entity
 {
-    private SnesObjectSlotPool pool;
+    private ContentObjectSlotPool pool;
     public int StartAddress { get; set; }
     public int SlotSize { get; set; }
     public int Capacity { get; set; }
-    public SnesObjectSlotPool Pool => pool ??= new(StartAddress, SlotSize, Capacity);
+    public ContentObjectSlotPool Pool => pool ??= new(StartAddress, SlotSize, Capacity, Engine.UseOriginalObjectSlots);
     protected override Box GetHitbox() => Box.EMPTY_BOX;
     protected override void OnSpawn() { base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false; }
 
@@ -20,7 +20,7 @@ public sealed class SnesObjectPoolController : Entity
     {
         ArgumentNullException.ThrowIfNull(engine);
         // Validate before allocating an entity or mutating a content module.
-        var validated = new SnesObjectSlotPool(startAddress, slotSize, capacity);
+        var validated = new ContentObjectSlotPool(startAddress, slotSize, capacity, engine.UseOriginalObjectSlots);
         foreach (var candidate in engine.Entities.OfType<SnesObjectPoolController>())
         {
             if (candidate.StartAddress == startAddress && candidate.SlotSize == slotSize && candidate.Capacity == capacity) return candidate;

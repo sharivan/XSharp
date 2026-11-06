@@ -58,6 +58,19 @@ public class PlayerPhysicsTests
         customized.Validate();
     }
 
+    [Theory]
+    [InlineData("common")] [InlineData("legacy")]
+    [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    public void SelectingXPhysicsDoesNotEnableOriginalHardwareLimits(string name)
+    {
+        var engine = new Mock<BaseEngine>().Object;
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(name);
+        Assert.False(engine.UseOriginalObjectSlots);
+        engine.UseOriginalObjectSlots = true;
+        engine.PlayerPhysics = PlayerPhysicsProfile.Common;
+        Assert.True(engine.UseOriginalObjectSlots);
+    }
+
     [Fact]
     public void X2UsesOriginalFixedPointBaseParameters()
     {

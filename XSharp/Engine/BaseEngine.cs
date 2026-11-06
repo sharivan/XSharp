@@ -841,6 +841,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
 
+    /// <summary>
+    /// Opt into original object-slot capacities, occupancy and retained fractions.
+    /// Set before loading content; pools capture this policy when created.
+    /// Independent of the selected X physics profile; disabled for ordinary engine use.
+    /// </summary>
+    public bool UseOriginalObjectSlots { get; set; }
+
     /// <summary>Runtime camera policy: allowed screen region for the followed entity; null retains legacy tracking.</summary>
     public Box? CameraFocusScreenBounds { get; set; }
 
@@ -6007,6 +6014,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 ["GameName"] = Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
                 ["XSharpEngine"] = GetType().FullName,
                 ["XSharpPhysics"] = PlayerPhysics.Name,
+                ["XSharpOriginalObjectSlots"] = UseOriginalObjectSlots ? "1" : "0",
                 ["PAL"] = "0"
             };
             if (LOAD_ROM && !string.IsNullOrEmpty(ROMPath))
