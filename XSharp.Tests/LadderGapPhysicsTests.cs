@@ -541,15 +541,16 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    [Fact]
-    public void WalkingJumpInitializesAndMovesOnItsButtonUpdate()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void WalkingJumpDispatchDistinguishesFullWalkingFromPreWalking(bool preparing)
     {
-        using var fixture=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","gap-walking-jump.json")));
+        using var fixture=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2",preparing ? "gap-prewalking-jump.json" : "gap-walking-jump.json")));
         foreach(var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
             engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
         var trace=fixture.RootElement.GetProperty("trace");
         var player=FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
-        player.Walk(Direction.RIGHT);
+        player.Walk(Direction.RIGHT, preparing);
         engine.Camera.SetOrigin(new Vector(256, 512), false);
         Assert.True(player.Alive);
         Assert.True(player.Landed,$"Initial source contact: floor {player.WorldCollider.Landed}, latch {player.Landed}");
