@@ -1214,7 +1214,7 @@ public abstract class Sprite : Entity, IRenderable
     }
 
     // TODO : Slope collision detection inside this method must be refined and some trash code should be removed.
-    private static void MoveX(SpriteCollider collider, FixedSingle dx, bool gravity, bool followSlopes, bool autoAdjustOnTheFloor)
+    private void MoveX(SpriteCollider collider, FixedSingle dx, bool gravity, bool followSlopes, bool autoAdjustOnTheFloor)
     {
         Vector delta = (dx, 0);
 
@@ -1285,11 +1285,13 @@ public abstract class Sprite : Entity, IRenderable
             {
                 collider.Translate((-delta).RoundToFloor());
                 collider.MoveContactSolid(delta, dx.Ceil(), Direction.RIGHT, CollisionFlags.NONE);
+                OnHorizontalCollision(collider, lastBox.Origin + delta, Direction.RIGHT);
             }
             else
             {
                 collider.Translate((-delta).RoundToCeil());
                 collider.MoveContactSolid(delta, (-dx).Ceil(), Direction.LEFT, CollisionFlags.NONE);
+                OnHorizontalCollision(collider, lastBox.Origin + delta, Direction.LEFT);
             }
         }
         else if (gravity && followSlopes && wasLanded)
@@ -1353,7 +1355,7 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
-    private static void MoveX(SpriteCollider collider, Vector delta, bool gravity, bool wasLanded, bool autoAdjustOnTheFloor)
+    private void MoveX(SpriteCollider collider, Vector delta, bool gravity, bool wasLanded, bool autoAdjustOnTheFloor)
     {
         var dx = delta.X;
 
@@ -1416,8 +1418,14 @@ public abstract class Sprite : Entity, IRenderable
     /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
     protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
 
+    /// <summary>Called after a horizontal sweep resolves a nonslope obstacle, before updating the entity origin.</summary>
+    protected virtual void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+
     /// <summary>Allow an actor to resolve an upward world contact after its horizontal movement is also known.</summary>
     protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider) => false;
+
+    /// <summary>Probe horizontal obstacles at the destination height during a downward move, before resolving its floor contact.</summary>
+    protected virtual bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) => false;
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {
@@ -1427,7 +1435,19 @@ public abstract class Sprite : Entity, IRenderable
         if (delta.Y > 0)
         {
             if (delta.X != 0)
-                MoveX(collider, delta, gravity, wasLanded, autoAdjustOnTheFloor);
+            {
+                if (ResolveHorizontalAtDestinationHeight(collider))
+                {
+                    // Preview only the side-contact height. Vertical displacement and floor
+                    // correction still run once, at the resulting X, through MoveY below.
+                    var y = collider.Box.Origin.Y;
+                    collider.Translate(delta.YVector);
+                    MoveX(collider, delta.X, gravity, false, false);
+                    collider.Translate((0, y - collider.Box.Origin.Y));
+                }
+                else
+                    MoveX(collider, delta, gravity, wasLanded, autoAdjustOnTheFloor);
+            }
 
             MoveY(collider, delta);
         }

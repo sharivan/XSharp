@@ -703,6 +703,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
 
+    // X2's $2B side bits describe resolved contact from the preceding update,
+    // not the collider's one-pixel adjacency query. This history survives saves.
+    private Direction originalWallContact;
+
+    private bool initializeFallAfterWallSlide;
+
+    [XSharp.Serialization.NotSerializable]
+    private Direction resolvedWallContact;
+
     [XSharp.Serialization.NotSerializable]
     private bool skipWallSlideExitMotion;
 
@@ -748,6 +757,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         collider.Translate((0, fraction - resolvedFraction));
         // X2 records contact now, but its controller consumes it next tick. Reuse Sprite's serialized latch.
         WasLanded = true;
+    }
+
+    protected override void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
+    {
+        base.OnHorizontalCollision(collider, requestedOrigin, direction);
+        // $08:CE4C..CE57 skips side resolution when integer X has not moved.
+        if (Physics.UseOriginalWallSlideTiming && requestedOrigin.X.Floor() != Origin.X.Floor() &&
+            (collider == worldCollider || collider == spriteCollider))
+            resolvedWallContact |= direction;
     }
 
     private void ConsumeFloorContact()
@@ -1105,6 +1123,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         spawning = true;
 
         frameCounter = 0;
+        originalWallContact = Direction.NONE;
+        resolvedWallContact = Direction.NONE;
+        initializeFallAfterWallSlide = false;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
@@ -1158,7 +1179,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
 
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedLeft || WasPressingLeft) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedLeft || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
@@ -1228,7 +1250,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
 
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedRight || WasPressingRight) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedRight || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
@@ -1328,6 +1351,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         base.OnThink();
+        if (!Engine.Paused && initializeFallAfterWallSlide)
+        {
+            // X2's $08/00 falling entry clears the old slide speed on the update
+            // after leaving $12, before ordinary gravity/air control resumes.
+            if (Physics.UseOriginalWallSlideTiming && Falling)
+                Velocity = Velocity.XVector;
+            initializeFallAfterWallSlide = false;
+        }
         ReleaseUnsupportedLadder();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
@@ -2718,13 +2749,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private void UpdateOriginalWallSlide()
     {
         bool towardLeft = stateDirection == Direction.LEFT;
-        bool touching = towardLeft ? PressingLeft && BlockedLeft : PressingRight && BlockedRight;
+        bool touching = (originalWallContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
             // X2 changes to falling and returns; air control resumes on the following update.
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.FALL, 0);
             skipWallSlideExitMotion = true;
+            initializeFallAfterWallSlide = true;
             return;
         }
 
@@ -2763,13 +2795,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
-            ? PressingLeft && BlockedLeft ? Direction.LEFT :
-                PressingRight && BlockedRight ? Direction.RIGHT : Direction.NONE
+            ? PressingLeft && (originalWallContact & Direction.LEFT) != 0 ? Direction.LEFT :
+                PressingRight && (originalWallContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
             : Direction.NONE;
         if (wall != Direction.NONE && GetWallJumpDir() != wall)
             wall = Direction.NONE;
         Vector before = Origin;
+        resolvedWallContact = Direction.NONE;
         base.DoPhysics();
+        originalWallContact = resolvedWallContact;
         // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
         // Acquire that corrected contact too; do not consume it or clear the stored fall speed in this update.
         if (Physics.DeferTopLadderContact && UsesOriginalFloorTiming && !OnLadder && CheckCollisionWithWorld &&
@@ -2815,6 +2849,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool DeferUpwardCollisionResolution(SpriteCollider collider) =>
         UsesDeferredWorldCeilingContact && collider == worldCollider;
+
+    protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) =>
+        Physics.UseOriginalWallSlideTiming && WallSliding && collider == worldCollider;
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {

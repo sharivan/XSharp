@@ -54,6 +54,11 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
         internal void ClearFloorContact() => WasLanded = false;
+        internal Direction ResolvedWallContact
+        {
+            get => (Direction)typeof(Player).GetField("originalWallContact", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
+            set => typeof(Player).GetField("originalWallContact", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, value);
+        }
         internal void AscendingJump(int age)
         {
             SetState(PlayerState.GOING_UP, Direction.RIGHT, 0);
@@ -149,10 +154,15 @@ public sealed class LadderGapPhysicsTests : IDisposable
         player.Fall();
         if (initial.GetProperty("vy").GetInt32() != 0) player.ClearFloorContact();
         player.Velocity = (FixedSingle.FromSubpixels(initial.GetProperty("vx").GetInt32()), -FixedSingle.FromSubpixels(initial.GetProperty("vy").GetInt32()));
+        if (initial.TryGetProperty("wall_contact", out var contact))
+            player.ResolvedWallContact = WallContact(contact.GetInt32());
         player.PushKeys(Input(initial));
         player.PushKeys(Input(initial));
         return player;
     }
+
+    private static Direction WallContact(int mask) =>
+        ((mask & 1) != 0 ? Direction.RIGHT : Direction.NONE) | ((mask & 2) != 0 ? Direction.LEFT : Direction.NONE);
 
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(2)]
@@ -232,14 +242,10 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var toward = left ? Keys.LEFT : Keys.RIGHT;
         player.PushKeys(toward); player.PushKeys(toward);
         player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
-        bool alreadyTouching = left ? player.BlockedLeft : player.BlockedRight;
         player.Tick(toward);
-        if (!alreadyTouching)
-        {
-            Assert.False(player.WallSliding);
-            Assert.True(left ? player.BlockedLeft : player.BlockedRight);
-            player.Tick(toward);
-        }
+        Assert.False(player.WallSliding);
+        Assert.True(left ? player.BlockedLeft : player.BlockedRight);
+        player.Tick(toward);
         Assert.True(player.WallSliding);
         Vector contact = player.Origin;
         for (int age = 1; age <= 8; age++)
@@ -257,7 +263,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(beforeRelease, player.Origin);
         Assert.Equal(slideSpeed, player.Velocity);
         player.Tick(Keys.NONE);
-        Assert.Equal(beforeRelease.Y + slideSpeed.Y + player.Physics.Gravity, player.Origin.Y);
+        Assert.Equal(beforeRelease.Y + player.Physics.Gravity, player.Origin.Y);
+        Assert.Equal(player.Physics.Gravity, player.Velocity.Y);
     }
 
     [Fact]
@@ -283,6 +290,59 @@ public sealed class LadderGapPhysicsTests : IDisposable
             // Engine wall-kick preparation retains the slide animation until its third update.
             Assert.Equal(row.GetProperty("wall_slide").GetBoolean(), player.WallSliding && !player.WallJumping);
         }
+    }
+
+    [Fact]
+    public void LeftWallSlideUsesResolvedContactRatherThanAdjacentGeometry()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-left-wall-slide.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        engine.Camera.SetOrigin((384, 256), false);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.LEFT;
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,
+                frame + $" X: expected {FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()).ToString()}, got {player.Origin.X.ToString()}; Y {player.Origin.Y.ToString()}, speed {player.Velocity}, contact {player.ResolvedWallContact}, state {player.State}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.Equal(WallContact(row.GetProperty("wall_contact").GetInt32()), player.ResolvedWallContact);
+            Assert.Equal(row.GetProperty("state").GetInt32() == 18, player.WallSliding && !player.WallJumping);
+            if (row.GetProperty("frame").GetInt32() == 1432)
+            {
+                Assert.True(player.BlockedLeft);
+                Assert.Equal(Direction.NONE, player.ResolvedWallContact);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void AdjacentWallWithoutHorizontalMotionDoesNotSupplySlideContact(bool left)
+    {
+        for (int y = 128; y < 448; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 118 : 217, 300) });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Fall();
+        player.Velocity = (0, 1);
+        player.Tick(Keys.NONE);
+        Assert.True(left ? player.BlockedLeft : player.BlockedRight);
+        Assert.Equal(Direction.NONE, player.ResolvedWallContact);
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.Tick(toward);
+        Assert.Equal(left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, player.Velocity.X);
+        Assert.Equal(left ? Direction.LEFT : Direction.RIGHT, player.ResolvedWallContact);
+        Assert.False(player.WallSliding);
+        player.Tick(toward);
+        Assert.True(player.WallSliding);
     }
 
     [Fact]
