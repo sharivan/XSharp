@@ -1,5 +1,7 @@
 # X2 landing and top-ladder descent
 
+The subsequent [ladder-release correction](physics-ladder-release.md) records the latest continuous prefix. This page preserves the descent milestone.
+
 The X2 controller finishes landing before accepting Up or Down ladder acquisition. Down at a ladder top uses the current input, separately from walking and Up acquisition. The descent request, initialization, animation and first ladder movement occupy distinct updates.
 
 Read-only BizHawk 2.11/BSNESv115+ execution of the USA ROM and `Gap Jumps.bk2` establishes the following sequence. Coordinates retain the original 8-bit fractional byte.

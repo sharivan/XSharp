@@ -22,4 +22,4 @@ For native before/after validation, the frozen PDB's Player checksum identifies 
 
 The private compatibility option is confined to the diagnostic probe. Production native-demo build guards remain intact. The current branch also has additional saved descent state, so this historical recording is not raw-imported into the current layout.
 
-The complete original `Gap Jumps.bk2` run remains at player motion through **1687**, camera through **2001**, with a passing 20-update save restoration from **1585**; `parity/gap-jumps-corner-headroom.json` records it. RNG differs at 1 and entity correspondence remains unmapped, so whole-scene parity is still pending.
+At this corner-fix milestone, the complete original `Gap Jumps.bk2` run matched player motion through **1687** and camera through **2001**, with a passing 20-update save restoration from **1585**; `parity/gap-jumps-corner-headroom.json` preserves it. The subsequent [ladder-release correction](physics-ladder-release.md) extends the player-motion prefix to **2001**. RNG differs at 1 and entity correspondence remains unmapped, so whole-scene parity is still pending.

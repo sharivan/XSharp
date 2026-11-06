@@ -713,7 +713,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     // not the collider's one-pixel adjacency query. This history survives saves.
     private Direction originalWallContact;
 
-    private bool initializeFallAfterWallSlide;
+    private bool initializeFallAfterTransition;
 
     [XSharp.Serialization.NotSerializable]
     private Direction resolvedWallContact;
@@ -1142,7 +1142,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         frameCounter = 0;
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
-        initializeFallAfterWallSlide = false;
+        initializeFallAfterTransition = false;
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
@@ -1369,13 +1369,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         base.OnThink();
-        if (!Engine.Paused && initializeFallAfterWallSlide)
+        if (!Engine.Paused && initializeFallAfterTransition)
         {
-            // X2's $08/00 falling entry clears the old slide speed on the update
-            // after leaving $12, before ordinary gravity/air control resumes.
-            if (Physics.UseOriginalWallSlideTiming && Falling)
+            // X2's $08/00 falling entry clears the old slide/ladder speed on
+            // the following update, before ordinary gravity/air control resumes.
+            if (Falling)
                 Velocity = Velocity.XVector;
-            initializeFallAfterWallSlide = false;
+            initializeFallAfterTransition = false;
         }
         ReleaseUnsupportedLadder();
         UpdateOriginalTopLadderDescent();
@@ -1774,15 +1774,20 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else if (OnLadder)
                         {
-                            Velocity = Vector.NULL_VECTOR;
                             if (Physics.UseOriginalLadderTiming)
                             {
+                                // $08:B378..B380 requests falling after ladder control
+                                // has selected this update's VY. $08/00 clears it next tick.
                                 baseHSpeed = Physics.WalkingSpeed;
                                 SetState(PlayerState.FALL, 0);
+                                initializeFallAfterTransition = true;
                                 skipLadderMountMotion = true;
                             }
                             else
+                            {
+                                Velocity = Vector.NULL_VECTOR;
                                 SetAirStateAnimation();
+                            }
                         }
                         else if (BlockedUp && Velocity.Y < 0)
                         {
@@ -1846,7 +1851,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (!OnLadder && !WallJumping)
+                    if (!OnLadder && !WallJumping && !initializeFallAfterTransition)
                     {
                         if (PressingDash)
                         {
@@ -2831,7 +2836,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.FALL, 0);
             skipWallSlideExitMotion = true;
-            initializeFallAfterWallSlide = true;
+            initializeFallAfterTransition = true;
             return;
         }
 

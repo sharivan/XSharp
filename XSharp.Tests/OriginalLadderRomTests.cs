@@ -33,6 +33,16 @@ public sealed class OriginalLadderRomTests
         Assert.Equal(Convert.FromHexString("040049040048FF8048FDFF"), rom[0x17A477..0x17A482]);
     }
 
+    [SourceRomFact("XSHARP_TEST_ROM_X2")]
+    public void X2JumpRequestsFallingWithoutClearingTheSelectedLadderSpeed()
+    {
+        var rom = ReadRom("XSHARP_TEST_ROM_X2", "637079014421563283CDED6AEAA0604597B2E33C");
+        // Test new Jump, clear the ladder latch, then request $08/00 via $BA25.
+        Assert.Equal(Convert.FromHexString("A53B8980F00564644C25BA"), rom[0x43378..0x43383]);
+        // Falling initialization clears the previous speed through $BE74 on the next update.
+        Assert.Equal(Convert.FromHexString("A9028503A9042487D0052074BE800B"), rom[0x418AB..0x418BA]);
+    }
+
     private static byte[] ReadRom(string variable, string expectedSha1)
     {
         byte[] bytes = File.ReadAllBytes(Environment.GetEnvironmentVariable(variable)!);
