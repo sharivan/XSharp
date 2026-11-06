@@ -45,6 +45,7 @@ public sealed class NativeBuster : Weapon
         string name = WeaponId switch { 0 or 6 => "LemonShot", 1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot", _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot" };
         SetCurrentAnimationByName(name); Animating = false;
     }
+    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override Box GetHitbox() => control.Hitbox;
     protected override void DoPhysics() { }
     protected override void OnHit(Enemy enemy, FixedSingle damage)

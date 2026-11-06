@@ -45,6 +45,17 @@ public sealed class X2BusterControlTests
         Assert.Equal(new Vector(125, 94), X2BusterControl.GunOrigin((100.75,100.5), 2, true));
     }
 
+    [Fact]
+    public void NativeCollisionIncludesTheSharedIntegerEdgeWithIndependentFractions()
+    {
+        Box body = new((5783.48046875,115.88671875), (-20,-13), (20,13));
+        Box shot = new((5807.75,99), (-4,-4), (4,4));
+        Assert.True(X2BusterControl.Intersects(shot, body));
+        Assert.True(X2BusterControl.Intersects(body, shot));
+        Assert.False(X2BusterControl.Intersects(shot + (1,0), body));
+        Assert.False(X2BusterControl.Intersects(shot - (0,2), body));
+    }
+
     [Theory]
     [InlineData(0, 1088)] [InlineData(6, 1536)]
     public void SimpleShotsMoveOnlyAfterInitializationAndKeepAccelerationOrder(byte id, int speed)
