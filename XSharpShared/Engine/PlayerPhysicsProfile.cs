@@ -17,6 +17,7 @@ public sealed record PlayerPhysicsProfile
     public static PlayerPhysicsProfile MegaManX2 { get; } = new()
     {
         Name = "x2",
+        CompletePlayerPhysicsBeforeActors = true,
         WalkingSpeed = FixedSingle.FromSubpixels(0x178),
         DashSpeed = FixedSingle.FromSubpixels(0x375),
         JumpSpeed = FixedSingle.FromSubpixels(0x553),
@@ -43,6 +44,9 @@ public sealed record PlayerPhysicsProfile
         WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
+
+    /// <summary>Expose this update's resolved player/weapon motion to later actor controllers.</summary>
+    public bool CompletePlayerPhysicsBeforeActors { get; init; }
 
     public string Name { get; init; } = "legacy";
     public FixedSingle Gravity { get; init; } = Consts.GRAVITY;

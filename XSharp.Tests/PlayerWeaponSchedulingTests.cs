@@ -15,15 +15,18 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     public sealed class Pilot : Player
     {
         public Action? Update { get; set; }
+        public Action? Complete { get; set; }
         public int Updates { get; private set; }
         protected override void OnCreate() { }
         protected override void OnFrame() { Update?.Invoke(); Updates++; }
+        protected override void OnPostThink() => Complete?.Invoke();
         protected override Box GetHitbox() => (0, 0, 2, 2);
     }
 
     public sealed class Shot : Weapon
     {
         public Action? Update { get; set; }
+        public Action? Complete { get; set; }
         public int Updates { get; private set; }
         public void SetShooter(Player player) => Shooter = player;
         protected override void OnCreate() => base.OnCreate();
@@ -36,6 +39,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
             CheckCollisionWithSolidSprites = false;
         }
         protected override void OnFrame() { if (Alive) { Update?.Invoke(); Updates++; } }
+        protected override void OnPostThink() => Complete?.Invoke();
     }
 
     public sealed class Observer : Entity
@@ -190,6 +194,19 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Assert.Equal(new[] { "camera-stream" }, order);
         engine.NotifyCameraUpdated();
         Assert.Equal(new[] { "camera-stream", "camera-stream", "new-stream" }, order);
+    }
+
+    [Fact]
+    public void ActorAiSeesCompletedPlayerAndWeaponMotionWithoutADuplicateLateUpdate()
+    {
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        Shot shot = engine.Entities.Create<Shot>(); shot.SetShooter(player); shot.Alive = true; alive.Add(shot);
+        player.Complete = () => order.Add("player-motion");
+        shot.Update = () => order.Add("shot"); shot.Complete = () => order.Add("shot-motion");
+        engine.AdvanceEntityControllers(spritesFrozen: false);
+        Assert.Equal(new[] { "player", "player-motion", "shot", "shot-motion", "enemy" }, order);
+        engine.CompleteEntityPostThink(player); engine.CompleteEntityPostThink(shot);
+        Assert.Equal(5, order.Count);
     }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

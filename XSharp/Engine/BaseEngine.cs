@@ -847,6 +847,21 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     /// <summary>Run player-owned shots, including newly created shots, after the player and before other controllers (X2).</summary>
     public bool UpdatePlayerWeaponsAfterPlayer { get; set; }
 
+    /// <summary>Complete player and weapon motion before actor AI reads their positions.</summary>
+    public bool UpdatePlayerPhysicsBeforeActors
+    {
+        get => updatePlayerPhysicsBeforeActors ?? PlayerPhysics.CompletePlayerPhysicsBeforeActors;
+        set => updatePlayerPhysicsBeforeActors = value;
+    }
+    private bool? updatePlayerPhysicsBeforeActors;
+    private readonly HashSet<Entity> earlyPostThinkEntities = [];
+
+    internal void CompleteEntityPostThink(Entity entity)
+    {
+        if (!earlyPostThinkEntities.Contains(entity))
+            entity.PostThink();
+    }
+
     public PlayerPhysicsProfile PlayerPhysics
     {
         get => playerPhysics;
@@ -1975,8 +1990,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
+        earlyPostThinkEntities.Clear();
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
-        if (!UpdatePlayerWeaponsAfterPlayer || Player == null || !CanUpdate(Player))
+        if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
                 if (entity != Camera && CanUpdate(entity))
@@ -1986,6 +2002,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
         // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
         Player.DoFrame();
+        if (UpdatePlayerPhysicsBeforeActors)
+        {
+            Player.PostThink();
+            earlyPostThinkEntities.Add(Player);
+        }
         foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && CanUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(shot);
@@ -1994,7 +2015,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         }
         foreach (var entity in aliveEntities)
             if (IsPlayerWeapon(entity) && CanUpdate(entity))
+            {
                 entity.DoFrame();
+                if (UpdatePlayerPhysicsBeforeActors)
+                {
+                    entity.PostThink();
+                    earlyPostThinkEntities.Add(entity);
+                }
+            }
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
             if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && CanUpdate(entity))
                 entity.DoFrame();
@@ -2002,6 +2030,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     protected virtual bool OnFrame()
     {
+        earlyPostThinkEntities.Clear();
         demoFramePending = false;
         Keys keys = ReadFrameInput(out bool nextFrame);
 
@@ -2802,7 +2831,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                     foreach (var entity in aliveEntities)
                     {
                         if (entity != Camera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
-                            entity.PostThink();
+                            CompleteEntityPostThink(entity);
                     }
                 }
                 else
@@ -2810,13 +2839,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                     foreach (var entity in aliveEntities)
                     {
                         if (entity != Camera && entity is not HUD)
-                            entity.PostThink();
+                            CompleteEntityPostThink(entity);
                     }
                 }
             }
             else
             {
-                Player?.PostThink();
+                if (Player != null) CompleteEntityPostThink(Player);
             }
 
             Camera?.PostThink();
