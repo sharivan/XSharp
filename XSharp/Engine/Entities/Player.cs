@@ -2307,6 +2307,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         };
     }
 
+    /// <summary>Releases a shot owned by an optional gameplay module.</summary>
+    public void NotifyShotEnded(bool charged)
+    {
+        if (shots > 0) shots--;
+        if (charged) shootingCharged = false;
+    }
+
     public void ShootLemon()
     {
         shots++;

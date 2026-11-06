@@ -2001,11 +2001,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         }
 
         // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
+        var playerObservers = aliveEntities.OfType<IPlayerUpdateObserver>().ToArray();
+        foreach (var observer in playerObservers) observer.BeforePlayerUpdate(Player);
         Player.DoFrame();
         if (UpdatePlayerPhysicsBeforeActors)
         {
             Player.PostThink();
             earlyPostThinkEntities.Add(Player);
+            foreach (var observer in playerObservers) observer.AfterPlayerMotion(Player);
         }
         foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && CanUpdate(entity)).ToArray())
         {
@@ -3947,8 +3950,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         cameraConstraints.Clear();
     }
 
-    internal EntityReference<BusterLemon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
+    internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(false);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterLemon lemon = Entities.Create<BusterLemon>(new
         {
             Shooter = shooter,
@@ -3957,11 +3966,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         });
 
         lemon.Spawn();
-        return Entities.GetReferenceTo(lemon);
+        return Entities.GetReferenceTo<Weapon>(lemon);
     }
 
-    internal EntityReference<BusterSemiCharged> ShootSemiCharged(Player shooter, Vector origin)
+    internal EntityReference<Weapon> ShootSemiCharged(Player shooter, Vector origin)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(true);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
@@ -3969,11 +3984,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         });
 
         semiCharged.Spawn();
-        return Entities.GetReferenceTo(semiCharged);
+        return Entities.GetReferenceTo<Weapon>(semiCharged);
     }
 
-    internal EntityReference<BusterCharged> ShootCharged(Player shooter, Vector origin)
+    internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(true);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterCharged charged = Entities.Create<BusterCharged>(new
         {
             Shooter = shooter,
@@ -3981,7 +4002,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         });
 
         charged.Spawn();
-        return Entities.GetReferenceTo(charged);
+        return Entities.GetReferenceTo<Weapon>(charged);
     }
 
     internal EntityReference<ChargingEffect> StartChargingEffect(Player player)
