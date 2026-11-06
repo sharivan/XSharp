@@ -60,6 +60,12 @@ public sealed class X2BusterControl
             return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
         }
     }
+    /// <summary>$08:D865 uses inclusive integer hitbox edges after applying native offsets.</summary>
+    public static bool Intersects(Box first, Box second)
+    {
+        first = first.RoundOriginToFloor(); second = second.RoundOriginToFloor();
+        return first.Left <= second.Right && first.Right >= second.Left && first.Top <= second.Bottom && first.Bottom >= second.Top;
+    }
     public void Hit(bool lethal, Vector contact)
     {
         if (!CanDamage) return;
