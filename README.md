@@ -14,6 +14,9 @@ You can control the X using the following keys:
   - Left Arrow: Move to Left.
   - Right Arrow: Move to Right.
   - Enter: Toggle pause.
+  - D: Weapon action.
+  - L / R: Previous / next weapon.
+  - Escape: Select.
 
 Support to joypad was added (tested using DS4 joypad with DS4Windows only), but there is no support to bind custom keys for now. You can use joy2key or similar key mapping applications for map your keyboard or joypad with your prefered config if you want.
 
@@ -23,6 +26,8 @@ Shortcut Keys:
   - |: Next frame, if in frame advance mode. Otherwise, start the frame advance mode.
   - F5: Save state.
   - F7: Load state.
+  - F9: Start demo recording; press again to save to `demos/latest.bk2`.
+  - F10: Replay the saved demo from its initial XSharp state; press again to stop.
   - =: Next save slot.
   - -: Previous save slot.
   - N: Toggle no clip.
@@ -40,6 +45,10 @@ Shortcut Keys:
   - F2: Toggle foreground down layer.
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
+
+Demos record one SNES joypad input per accepted simulation tick and include an initial XSharp save state. Playback holds the final frame until stopped. State loading, no clip and camera-constraint shortcuts are blocked while a demo is active. See [demo recording, BK2 interchange and frame traces](docs/demos.md) for the API, compatibility limits and tests. The BK2 input timeline and session controller can be tested without opening graphics or audio devices; the current full game lifecycle still initializes both devices.
+
+The [X1 enemy combat audit](XSharp.Tests/X1EnemyCombatParity.md) documents the reviewed health/damage values, ROM revision, save-state migration and remaining behavior audits. These checks establish the listed combat values; full frame-by-frame parity with all three original games remains in progress.
 
 New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset live in `XSharp.Enemies.X1`; Bosspider, Petitpider and their sprite asset live in `XSharp.Bosses.X1`. The demo registers both modules. Other entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress. See the [Bosspider validation notes](XSharp.Tests/BosspiderParity.md) for battle coverage and remaining parity work.
 
@@ -79,7 +88,7 @@ Future additions:
 - Further polishing of physics.
 - Pause menu.
 - Weapons.
-- Demo recorder.
+- Broader demo tooling and automated comparisons against original-game traces.
 - Full documentation.
 
 ## Player physics profiles

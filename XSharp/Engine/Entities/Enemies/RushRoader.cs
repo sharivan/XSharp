@@ -47,7 +47,7 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
     public static readonly FixedSingle BUMP_SPEED3_Y = -320 / 256.0;
     public static readonly FixedSingle[] BUMP_SPEED_Y = [BUMP_SPEED1_Y, BUMP_SPEED2_Y, BUMP_SPEED3_Y];
 
-    public const int HEALTH = 12;
+    public const int HEALTH = 6;
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
     public static readonly Box HITBOX = ((2, 0), (-14, -14), (14, 14));
     public static readonly Box COLLISION_BOX = ((0, 1), (-16, -13), (16, 13));
@@ -258,4 +258,6 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
 
         base.OnTakeDamagePost(attacker, damage);
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

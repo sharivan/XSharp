@@ -36,7 +36,7 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
         Color.FromBgra(0xFF282830)  // F
     ];
 
-    public const int HEALTH = 2;
+    public const int HEALTH = 1;
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
 
     public static readonly FixedSingle LIFT_OFF_SPEED_Y = 1;
@@ -278,4 +278,6 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
 
         State = TombotState.LIFT_OFF;
     }
+
+    protected override FixedSingle LegacyHealthScale => 0.5;
 }
