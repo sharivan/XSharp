@@ -1399,7 +1399,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipGroundSupportLossMotion = true;
             return;
         }
-        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && Walking && Landed;
+        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
