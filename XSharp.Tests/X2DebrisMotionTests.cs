@@ -1,0 +1,50 @@
+using XSharp.Engine;
+using XSharp.Enemies.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2DebrisMotionTests
+{
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
+    public void NativeFragmentInitializationAndFlightMatchWithoutFurtherRandomDraws(int caseId)
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "scriver-fragments-gap.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == caseId).ToArray();
+        var initial = rows[0]; var rng = new RNG((ushort)initial[3]); int draws = 0;
+        var motion = new X2DebrisMotion();
+        motion.Initialize(new Vector(FixedSingle.FromSubpixels(initial[6]), FixedSingle.FromSubpixels(initial[7])),
+            (byte)initial[15], () => { draws++; return rng.NextValue(); });
+        for (int index = 0; index < rows.Length; index++)
+        {
+            var row = rows[index];
+            if (index != 0) Assert.True(motion.Step(row[4], row[5]));
+            int[] actual = [(motion.Origin.X.RawValue >> 8) & 0xFFFFFF, (motion.Origin.Y.RawValue >> 8) & 0xFFFFFF, motion.VelocityX, motion.VelocityY,
+                motion.Counter, motion.Animation.Remaining, motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress];
+            Assert.True(row[6..15].SequenceEqual(actual),
+                $"Fragment case {caseId}, frame {row[1]}: expected {string.Join(',', row[6..15])}, got {string.Join(',', actual)}.");
+        }
+        Assert.Equal(2, draws);
+    }
+
+    [Fact]
+    public void NativeFragmentStateRestoresWithoutRedrawingItsLaunchVelocity()
+    {
+        var motion = new X2DebrisMotion(); var rng = new RNG(); motion.Initialize((1000, 100), 8, rng.NextValue);
+        for (int index = 0; index < 12; index++) motion.Step(900, 0);
+        using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(motion); stream.Position = 0;
+        var restored = (X2DebrisMotion)serializer.ReadObject();
+        for (int index = 0; index < 20; index++)
+        {
+            Assert.Equal(motion.Step(900, 0), restored.Step(900, 0));
+            Assert.Equal(motion.Origin, restored.Origin); Assert.Equal(motion.VelocityY, restored.VelocityY);
+            Assert.Equal(motion.Animation.Remaining, restored.Animation.Remaining);
+        }
+    }
+}

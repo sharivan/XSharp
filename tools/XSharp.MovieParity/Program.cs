@@ -363,7 +363,8 @@ internal static class Program
         vyRaw = entity is Sprite moving ? (int?)moving.Velocity.Y.RawValue : null,
         healthRaw = entity is Sprite health ? (int?)health.Health.RawValue : null,
         invincible = entity is Sprite protectedSprite ? (bool?)protectedSprite.Invincible : null,
-        entity.CurrentStateID, state = entity.GetType().GetProperty("State")?.GetValue(entity)?.ToString()
+        entity.CurrentStateID, state = entity.GetType().GetProperty("State")?.GetValue(entity)?.ToString(),
+        originalState = entity.GetType().GetProperty("OriginalState")?.GetValue(entity)
     }));
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
     private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
