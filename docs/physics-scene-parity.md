@@ -2,7 +2,7 @@
 
 The acceptance target is the entire scene on every movie frame: player and camera position, velocity and acceleration, every enemy/helper/effect, their logic and lifetime, and the original RNG seed. A passing player trajectory alone does not meet this target.
 
-The current result is **not a full-scene parity pass**. Player X/Y/VX/VY and camera position/derived motion match through frame **663**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-previous-wall-contact.json` records the current complete 4,186-input run, including the ladder-anchor repair and pre-motion wall-contact selection. `gap-jumps-rng-audit.json`, `gap-jumps-weapon-phase.json` and `gap-jumps-scene-audit.json` retain earlier milestones.
+The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through **714**, player positions through **1433**, and camera position/derived motion through **1442**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-walking-stop.json` records the current complete 4,186-input run after [walking-release correction](physics-walking-stop.md). `gap-jumps-previous-wall-contact.json`, `gap-jumps-rng-audit.json`, `gap-jumps-weapon-phase.json` and `gap-jumps-scene-audit.json` retain earlier milestones.
 
 The [ladder-anchor repair](physics-ladder-anchor.md) fixes the user's separate native XSharp recording of air climbing. Its focused 650-input regression preserves the preceding milestone and passes restoration from 506. The latest complete run includes that repair and also passes restoration from 634, across the second wall contact and following kick.
 

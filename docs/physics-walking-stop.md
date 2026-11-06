@@ -1,0 +1,29 @@
+# X2 walking release and stored velocity
+
+The X2 preset now reads horizontal walking input on the current update and stops displacement immediately when that input is released. The stop update retains the incoming stored velocity. The next ordinary idle update clears it. Other presets retain their existing input delay and stop behavior.
+
+## Original evidence
+
+On frame **664** of the user's `Gap Jumps.bk2`, X2 changes from walking `$04/02` to idle `$00/00`, leaves X/Y unchanged and retains stored VX `376/256`. On 665 the original accepts Dash, selects VX `885/256` and moves. The engine's former one-update ground input delay incorrectly moved another `376/256` on 664, shifting subsequent player and camera coordinates.
+
+Read-only CPU callbacks show `$08:9803` calling `$08:B96A`, which tests current held horizontal input `$37`. With neither direction held, `$08:9808..980C` enters `$08:B9B4`, clears the movement state/substate and returns without calling the walking-motion path or clearing VX. The earlier pre-walk controller at `$08:9798..979D` uses the same direction test and idle return. Native write-time PCs can follow the instruction issuing the write.
+
+`parity/gap-walking-stop-source.json` pins the USA ROM, original movie and hashes of the native writes and selected control-flow CSV. The capture uses private configuration/movie copies and does not alter original input or RAM. The focused `gap-walking-stop.json` fixture contains original collision cells and three observed release sequences: frames 661–664, 1668–1673 and 3055–3060. They include both directions and the following ordinary idle update. Nonmovement buttons are excluded only from these isolated movement tests; the continuous comparator applies every recorded button.
+
+## Engine policy and validation
+
+`UseOriginalWalkingStopTiming`, enabled in the X2 preset, uses zero horizontal input latency while pre-walking/walking on the ground. Entering idle retains the previous speed and suppresses this update's requested motion. The suppression is transient, consumed in the same tick and omitted from save-state fields. A subsequent jump/dash/ladder action can replace the idle state; it does not inherit an unconditional motion pause. Idle-speed clearing works independently of `UseOriginalDashStopTiming`.
+
+Production player/world tests cover the three native sequences, pre-walk and full walk in both directions, the following idle update, Jump on the release update, independent policy selection, and the previous behavior in legacy/X1/X3 presets. These tests initialize no video/audio devices.
+
+The complete **4,186-input** run in `parity/gap-jumps-walking-stop.json` has:
+
+| Observable | First difference |
+| --- | ---: |
+| Player X/Y | 1434 |
+| Stored player VX/VY and observed acceleration | 715 |
+| Camera position, displacement and derived acceleration | 1443 |
+| RNG seed and call count | 1 |
+| Player health | 2488 |
+
+Thus all four player motion values agree through **714**, player positions through **1433**, and camera motion through **1442**. The next stored-speed difference is landing-animation handling at 715. A state captured at 663 restores 20 subsequent updates of observed player/camera/RNG and engine entities exactly, across walking release, Dash and Jump. The host still returns exit code 2: entity semantics remain unmapped and RNG cadence differs. No per-frame trajectory or seed corrections are applied.

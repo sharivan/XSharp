@@ -29,6 +29,7 @@ public sealed record PlayerPhysicsProfile
         LadderMovementInputLatency = 0,
         UseOriginalLadderTiming = true,
         UseOriginalDashStopTiming = true,
+        UseOriginalWalkingStopTiming = true,
         SideCollisionHeadHeight = 9,
         SideCollisionLegsHeight = 7,
         PauseOnAirTurn = false,
@@ -73,13 +74,15 @@ public sealed record PlayerPhysicsProfile
     public bool UseOriginalLadderTiming { get; init; }
     /// <summary>Retain the dash-stop speed while motion pauses, and accept a walking transition on its input frame (X2).</summary>
     public bool UseOriginalDashStopTiming { get; init; }
+    /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
+    public bool UseOriginalWalkingStopTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
     public bool UseOriginalWallJumpTiming { get; init; }
-    /// <summary>Enter wall sliding after motion, retain contact-frame speeds, and hang for eight updates (X2).</summary>
+    /// <summary>Select wall sliding from pre-motion contact, retain entry-frame motion/speeds, and hang for eight updates (X2).</summary>
     public bool UseOriginalWallSlideTiming { get; init; }
     /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
     public bool PreserveWalkingTransitionVelocity { get; init; }
