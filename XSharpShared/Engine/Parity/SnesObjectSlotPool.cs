@@ -1,0 +1,78 @@
+using System;
+using System.Linq;
+using System.Buffers.Binary;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Parity;
+
+[Serializable]
+public readonly record struct SnesObjectSlot(ushort Address, byte FractionX, byte FractionY)
+{
+    public Vector ApplyFractions(Vector origin) => new(
+        FixedSingle.FromPixelsAndSubPixels(origin.X.Floor(), FractionX),
+        FixedSingle.FromPixelsAndSubPixels(origin.Y.Floor(), FractionY));
+}
+
+/// <summary>First-free SNES object slots, preserving fractional coordinates and unused bytes across reuse.</summary>
+[Serializable]
+public sealed class SnesObjectSlotPool
+{
+    private int stride;
+    private int startAddress, slotCount;
+    private byte[] memory;
+    private int[] owners;
+    private bool imported;
+    public bool HasFree => Enumerable.Range(0, slotCount).Any(index => Word(index * stride) == 0);
+
+    public SnesObjectSlotPool(int startAddress, int stride, int slotCount)
+    {
+        if (startAddress < 0 || startAddress >= 8192) throw new ArgumentOutOfRangeException(nameof(startAddress));
+        if (stride < 16) throw new ArgumentOutOfRangeException(nameof(stride));
+        if (slotCount <= 0 || (long)startAddress + (long)slotCount * stride > 8192) throw new ArgumentOutOfRangeException(nameof(slotCount));
+        this.startAddress = startAddress; this.stride = stride; this.slotCount = slotCount;
+        memory = new byte[slotCount * stride]; owners = Enumerable.Repeat(-1, slotCount).ToArray();
+    }
+
+    public void ImportInitialState(ReadOnlySpan<byte> lowWram)
+    {
+        if (lowWram.Length != 8192) throw new ArgumentException("A complete initial low-WRAM record is required.", nameof(lowWram));
+        if (imported) throw new InvalidOperationException("Initial pool state has already been imported.");
+        if (owners.Any(owner => owner >= 0)) throw new InvalidOperationException("Import initial pool state before allocating content actors.");
+        lowWram.Slice(startAddress, memory.Length).CopyTo(memory);
+        for (int index = 0; index < slotCount; index++)
+            owners[index] = Word(index * stride) == 0 ? -1 : -2; // Reserved source actor awaiting a semantic port.
+        imported = true;
+    }
+
+    public bool TryAllocate(int owner, out SnesObjectSlot slot)
+    {
+        if (owner < 0) throw new ArgumentOutOfRangeException(nameof(owner));
+        if (owners.Contains(owner)) throw new InvalidOperationException("The actor already owns a native slot.");
+        for (int index = 0; index < slotCount; index++)
+        {
+            int offset = index * stride;
+            if (Word(offset) != 0) continue;
+            owners[index] = owner; memory[offset] = 1;
+            slot = new((ushort)(startAddress + offset), memory[offset + 4], memory[offset + 7]);
+            return true;
+        }
+        slot = default; return false;
+    }
+
+    public void Release(int owner, Vector origin)
+    {
+        int index = Array.IndexOf(owners, owner);
+        if (index < 0) return;
+        int offset = index * stride;
+        memory[offset + 4] = (byte)(origin.X.RawValue >> 8);
+        memory[offset + 7] = (byte)(origin.Y.RawValue >> 8);
+        BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 5), unchecked((ushort)origin.X.Floor()));
+        BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(offset + 8), unchecked((ushort)origin.Y.Floor()));
+        memory.AsSpan(offset, 4).Clear(); memory.AsSpan(offset + 14, 2).Clear();
+        owners[index] = -1;
+    }
+
+    private ushort Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(memory.AsSpan(offset));
+}

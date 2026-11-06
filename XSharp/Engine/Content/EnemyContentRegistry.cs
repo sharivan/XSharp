@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Content;
+
+public enum PlayerWeaponKind : byte { Lemon, SemiCharged, Charged }
+
+public delegate Weapon PlayerWeaponFactory(BaseEngine engine, Player shooter, Vector legacyOrigin, bool dash);
 
 public enum OriginalGame : byte { X1, X2, X3 }
 
@@ -21,6 +26,8 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, ushort Event), OriginalObjectFactory> factories = [];
     private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
     private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
+    private Dictionary<(OriginalGame Game, PlayerWeaponKind Kind), PlayerWeaponFactory> playerWeapons = [];
+    private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
 
@@ -39,13 +46,15 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers) };
+        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), gameControllers = new(gameControllers) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
         factories = staged.factories;
         legacyTypes = staged.legacyTypes;
         levelControllers = staged.levelControllers;
+        playerWeapons = staged.playerWeapons;
+        gameControllers = staged.gameControllers;
         modules.Clear();
         modules.UnionWith(staged.modules);
     }
@@ -79,8 +88,37 @@ public sealed class EnemyContentRegistry
             throw new InvalidOperationException($"A level controller already exists for {game}/{level}/{id}.");
     }
 
+    /// <summary>Optional player weapons, scoped to one original game without a core dependency on that game.</summary>
+    public void RegisterPlayerWeapon(OriginalGame game, PlayerWeaponKind kind, PlayerWeaponFactory factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!playerWeapons.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player weapon factory already exists.");
+    }
+
+    internal bool TryCreatePlayerWeapon(OriginalGame game, PlayerWeaponKind kind, BaseEngine engine, Player shooter,
+        Vector origin, bool dash, out Weapon weapon)
+    {
+        weapon = null;
+        if (!playerWeapons.TryGetValue((game, kind), out var factory)) return false;
+        weapon = factory(engine, shooter, origin, dash);
+        return true; // Null means the native pool was full; do not fall back to another implementation.
+    }
+
+    public void RegisterGameController(OriginalGame game, string id, Func<BaseEngine, Entity> factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!gameControllers.TryAdd((game, id), factory)) throw new InvalidOperationException("A game controller already exists.");
+    }
+
     internal IEnumerable<Entity> CreateLevelControllers(OriginalGame game, ushort level, BaseEngine engine)
     {
+        foreach (var registration in gameControllers)
+            if (registration.Key.Game == game)
+                yield return registration.Value(engine) ?? throw new InvalidOperationException("A game controller factory returned null.");
         foreach (var registration in levelControllers)
             if (registration.Key.Game == game && registration.Key.Level == level)
                 yield return registration.Value(engine) ?? throw new InvalidOperationException("A level controller factory returned null.");

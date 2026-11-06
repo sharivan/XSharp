@@ -51,11 +51,15 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         protected override void OnFrame() => Update?.Invoke();
     }
 
-    public sealed class CameraObserver : Entity, ICameraUpdateObserver
+    public sealed class CameraObserver : Entity, ICameraUpdateObserver, IPlayerUpdateObserver
     {
         public Action? Update { get; set; }
         protected override Box GetHitbox() => Box.EMPTY_BOX;
         public void OnCameraUpdated() => Update?.Invoke();
+        public Action? Before { get; set; }
+        public Action? After { get; set; }
+        public void BeforePlayerUpdate(Player player) => Before?.Invoke();
+        public void AfterPlayerMotion(Player player) => After?.Invoke();
     }
 
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
@@ -147,6 +151,25 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Assert.Equal(playerExempt ? new[] { "player", "enemy" } : new[] { "enemy" }, order);
         Assert.True(shot.Spawning);
         Assert.False(shot.Alive);
+    }
+
+    [Fact]
+    public void PlayerObserversBracketControlAndCompletedMotionBeforeShotsAndActors()
+    {
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        CameraObserver observer = engine.Entities.Create<CameraObserver>();
+        observer.Before = () => order.Add("before");
+        observer.After = () => order.Add("after");
+        alive.Add(observer);
+        player.Complete = () => order.Add("motion");
+        player.Update = () =>
+        {
+            order.Add("player");
+            Shot shot = engine.Entities.Create<Shot>();
+            shot.SetShooter(player); shot.Update = () => order.Add("shot"); shot.Spawn();
+        };
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(new[] { "before", "player", "motion", "after", "shot", "enemy" }, order);
     }
 
     private void Set(string field, object value) => typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);

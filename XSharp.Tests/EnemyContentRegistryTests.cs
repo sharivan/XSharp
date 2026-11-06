@@ -15,6 +15,23 @@ public class EnemyContentRegistryTests
     }
 
     [Fact]
+    public void FailedModuleRegistrationRollsBackWeaponFactoriesAndGameControllers()
+    {
+        var registry = new EnemyContentRegistry();
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("broken-weapons", staged =>
+        {
+            staged.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+            staged.RegisterGameController(OriginalGame.X2, "native-player", _ => null!);
+            staged.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+        })));
+        Assert.False(registry.TryCreatePlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+        Assert.Empty(registry.CreateLevelControllers(OriginalGame.X2, 2, null!));
+        registry.RegisterPlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, (_, _, _, _) => null!);
+        Assert.True(registry.TryCreatePlayerWeapon(OriginalGame.X2, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+        Assert.False(registry.TryCreatePlayerWeapon(OriginalGame.X1, PlayerWeaponKind.Lemon, null!, null!, default, false, out _));
+    }
+
+    [Fact]
     public void EngineAssemblyDoesNotReferenceAnyGameModule()
     {
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetReferencedAssemblies(), assembly =>
