@@ -2,7 +2,7 @@
 
 The acceptance target is the entire scene on every movie frame: player and camera position, velocity and acceleration, every enemy/helper/effect, their logic and lifetime, and the original RNG seed. A passing player trajectory alone does not meet this target.
 
-The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through frame **634**, and camera position through **642**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-weapon-phase.json` records the current complete 4,186-input run and separate conclusions; `gap-jumps-scene-audit.json` retains the preceding 608-frame milestone.
+The current result is **not a full-scene parity pass**. Player X/Y/VX/VY match through frame **634**, and camera position through **642**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-rng-audit.json` records the current complete 4,186-input run and separate conclusions; `gap-jumps-weapon-phase.json` retains the same motion result before RNG instrumentation; `gap-jumps-scene-audit.json` retains the preceding 608-frame milestone.
 
 ## Original capture and independent API
 
@@ -32,6 +32,8 @@ The existing `RNG.NextValue()` algorithm matches executed X2 USA routine `$08:CB
 Extra calls occur at 554, 608, 635, 1055, 1333, 1438, 1442, 2535 and 2648. Frame **2185 has no game update**: counter `09CC`, actor/player state and seed remain unchanged, although BizHawk's joypad lag flag is zero. Movie/display frames and game-logic updates must therefore be distinguished.
 
 Advancing the global generator twice would put an actor-owned call in the wrong phase and miss extra/skipped updates. The comparison host aligns the seed **once at frame zero**, then records divergence; it never reseeds during playback. Matching the seed requires the missing controller/helper behavior and update order. The logged stacked return PC is the value before RTL increments it.
+
+The host additionally observes every actual XSharp generator step through `RNG.Advanced`, recording previous/new seeds and per-frame call counts. It validates the original call trace before initialization and compares counts independently of seeds. The full run records **4,186 engine calls versus 8,458 original calls**, with one engine call on every input, including the original skipped logic update at 2185. At frame 1, seed `24449` becomes `7839` in XSharp and `23546` in the original. The observer does not draw values or change the sequence; optional save replay is excluded from the continuous call log. Player comparison and both decompressed entity timelines are byte-identical to the preceding run. `gap-rng-audit-source.json` records this validation and the engine call-log hash. Tests cover observation without sequence changes, current non-advancing ushort-range reads, composite draws and seed restoration. The reusable input-validation script checks eight malformed trace cases before native device initialization.
 
 ## Physics and camera corrections
 
