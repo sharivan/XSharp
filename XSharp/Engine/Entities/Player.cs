@@ -400,6 +400,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
     private int walkingResumeFrames;
+    private bool initializeWalkingAfterTransition;
     private int dashFrameCounter;
     private bool spawning;
     private int wallJumpFrameCounter;
@@ -1147,6 +1148,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         frameCounter = 0;
         walkingResumeFrames = 0;
+        initializeWalkingAfterTransition = false;
         immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
@@ -1384,6 +1386,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (Falling)
                 Velocity = Velocity.XVector;
             initializeFallAfterTransition = false;
+        }
+        if (!Engine.Paused && initializeWalkingAfterTransition)
+        {
+            // $04/00 initializes its base speed before checking release/support.
+            // The previous $02/02 transition retained its slow speed without motion.
+            if (WalkingOnly)
+            {
+                baseHSpeed = Physics.WalkingSpeed;
+                Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
+            }
+            initializeWalkingAfterTransition = false;
         }
         ReleaseUnsupportedLadder();
         UpdateOriginalTopLadderDescent();
@@ -2570,6 +2583,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 {
                     Velocity = (previousVelocity.X, Velocity.Y);
                     skipWalkingTransitionMotion = true;
+                    initializeWalkingAfterTransition = true;
                 }
             }
         }
