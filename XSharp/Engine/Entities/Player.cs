@@ -405,6 +405,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
+
+    private enum TopLadderDescentPhase { NONE, INITIALIZE, START_ANIMATION, ANIMATING, FINISH }
+    private TopLadderDescentPhase topLadderDescentPhase;
     internal int shots;
     private int shotFrameCounter;
     private bool charging;
@@ -627,9 +630,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private int VerticalInputLatency => OnLadderOnly && Physics.LadderMovementInputLatency.HasValue
         ? Physics.LadderMovementInputLatency.Value : Physics.MovementInputLatency;
 
-    public bool PressingDown => !InputLocked && GetKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
+    private int DownInputLatency => OnLadderOnly ? VerticalInputLatency :
+        Physics.LadderDescentInputLatency ?? Physics.MovementInputLatency;
 
-    public bool WasPressingDown => !InputLocked && GetLastKeys(VerticalInputLatency).HasFlag(Keys.DOWN);
+    public bool PressingDown => !InputLocked && GetKeys(DownInputLatency).HasFlag(Keys.DOWN);
+
+    public bool WasPressingDown => !InputLocked && GetLastKeys(DownInputLatency).HasFlag(Keys.DOWN);
 
     public bool PressedDown => !WasPressingDown && PressingDown;
 
@@ -849,6 +855,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
+        bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
+        var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
 
@@ -858,6 +866,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             CurrentAnimation = animation;
             CurrentAnimation?.Start(startAnimationIndex);
         }
+        if (enteringTopLadder)
+        {
+            topLadderDescentPhase = TopLadderDescentPhase.INITIALIZE;
+            // $28/00 is only requested now; initialization changes position/animation next update.
+            CurrentAnimation = previousAnimation ?? CurrentAnimation;
+            CurrentAnimation?.Stop();
+        }
+        else if (state != PlayerState.TOP_LADDER_DESCEND)
+            topLadderDescentPhase = TopLadderDescentPhase.NONE;
     }
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
@@ -1126,6 +1143,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
         initializeFallAfterWallSlide = false;
+        topLadderDescentPhase = TopLadderDescentPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
@@ -1360,11 +1378,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             initializeFallAfterWallSlide = false;
         }
         ReleaseUnsupportedLadder();
+        UpdateOriginalTopLadderDescent();
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
-        if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming) && Standing && Landed)
-            Velocity = Velocity.YVector;
+        if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
+            Velocity = Physics.UseOriginalLandingTiming ? Vector.NULL_VECTOR : Velocity.YVector;
 
         if (Engine.Paused)
         {
@@ -1630,7 +1649,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
                         }
 
-                        if (PressingUp)
+                        if (PressingUp && !(Physics.UseOriginalLandingTiming && Landing))
                         {
                             if (OnLadderOnly)
                             {
@@ -1672,7 +1691,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                             }
                         }
-                        else if (PressingDown)
+                        else if (PressingDown && !(Physics.UseOriginalLandingTiming && Landing))
                         {
                             if (OnLadderOnly)
                             {
@@ -1709,15 +1728,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
                             }
-                            else if (LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
+                            else if ((!Physics.UseOriginalLadderTiming || Landed) && LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
                             {
                                 Velocity = Vector.NULL_VECTOR;
 
-                                SpriteCollider collider = WorldCollider;
-                                var lastOrigin = collider.Box.Origin;
-                                collider.AdjustOnTheLadder();
-                                Vector delta = collider.Box.Origin - lastOrigin;
-                                Origin += delta;
+                                if (!Physics.UseOriginalLadderTiming)
+                                {
+                                    SpriteCollider collider = WorldCollider;
+                                    var lastOrigin = collider.Box.Origin;
+                                    collider.AdjustOnTheLadder();
+                                    Vector delta = collider.Box.Origin - lastOrigin;
+                                    Origin += delta;
+                                }
 
                                 SetState(PlayerState.TOP_LADDER_DESCEND, 0);
                             }
@@ -2235,6 +2257,35 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipLadderMountMotion = true;
     }
 
+    private void UpdateOriginalTopLadderDescent()
+    {
+        if (Engine.Paused || !Physics.UseOriginalLadderTiming || !TopLadderDescending)
+            return;
+        switch (topLadderDescentPhase)
+        {
+            case TopLadderDescentPhase.INITIALIZE:
+                // $08:B2C7..B2D1 writes only integer X, preserving the fractional byte.
+                int cellLeft = Origin.X.Floor() & ~(MAP_SIZE - 1);
+                Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int)Origin.X.RawFracPart), Origin.Y);
+                CurrentAnimation = GetAnimation(PlayerState.TOP_LADDER_DESCEND, false);
+                CurrentAnimation.Start(0);
+                CurrentAnimation.Stop();
+                topLadderDescentPhase = TopLadderDescentPhase.START_ANIMATION;
+                break;
+            case TopLadderDescentPhase.START_ANIMATION:
+                CurrentAnimation.Start(0);
+                topLadderDescentPhase = TopLadderDescentPhase.ANIMATING;
+                break;
+            case TopLadderDescentPhase.FINISH:
+                // The controller observes the end marker on the following update,
+                // adds $18 to Y, then runs ordinary ladder control in this same tick.
+                Origin += (Physics.TopLadderDescendOffset ?? Physics.LadderMoveOffset) * Vector.DOWN_VECTOR;
+                Velocity = Vector.NULL_VECTOR;
+                SetState(PlayerState.LADDER, 0);
+                break;
+        }
+    }
+
     private Vector GetShotOrigin()
     {
         return state switch
@@ -2510,7 +2561,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TOP_LADDER_DESCEND, animation, true))
         {
-            Origin += Physics.LadderMoveOffset * Vector.DOWN_VECTOR;
+            if (Physics.UseOriginalLadderTiming)
+            {
+                topLadderDescentPhase = TopLadderDescentPhase.FINISH;
+                CurrentAnimation.Stop();
+                return;
+            }
+            Origin += (Physics.TopLadderDescendOffset ?? Physics.LadderMoveOffset) * Vector.DOWN_VECTOR;
 
             SetState(PlayerState.LADDER, 0);
 

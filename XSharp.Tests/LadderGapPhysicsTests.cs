@@ -103,7 +103,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var sheet = new Sheet();
         foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
-                name is "PreLadderClimbing" or "PostDashing" ? 8 : 4, name is not ("PreLadderClimbing" or "PostDashing"));
+                name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" ? 8 : 4,
+                name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending"));
         var effects = new Sheet();
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
@@ -747,6 +748,35 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    [Fact]
+    public void DownWaitsForLandingAndTopLadderDescentMatchesOriginalMotion()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-landing-ladder-descent.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        engine.Camera.SetOrigin((384, 320), false);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.LEFT;
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            string buttons = row.GetProperty("buttons").GetString()!;
+            player.Tick(Input(row) | (buttons[1] == '.' ? Keys.NONE : Keys.DOWN), animate: true);
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,
+                frame + $" X: expected {FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()).ToString()}, got {player.Origin.X.ToString()}; state {player.State}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y,
+                frame + $" Y: expected {FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()).ToString()}, got {player.Origin.Y.ToString()}; state {player.State}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.Equal(row.GetProperty("state").GetInt32() == 10, player.Landing);
+            Assert.Equal(row.GetProperty("state").GetInt32() == 40, player.TopLadderDescending);
+            Assert.Equal(row.GetProperty("state").GetInt32() == 42, player.OnLadderOnly);
+        }
+    }
+
     private Probe BeginLanding(PlayerPhysicsProfile profile, Action<Player>? onLanded = null)
     {
         var player = StandingPlayer(profile);
@@ -812,6 +842,38 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(origin.X + (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed), player.Origin.X);
         Assert.Equal(origin.Y, player.Origin.Y);
         Assert.Equal(FixedSingle.ZERO, player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void VerticalLadderInputWaitsUntilTheLandingAnimationHasCompleted(bool down)
+    {
+        var player = BeginLanding(PlayerPhysicsProfile.MegaManX2);
+        var layout = engine.World.ForegroundLayout;
+        if (down)
+        {
+            layout.AddMap((64, 320), CollisionData.TOP_LADDER);
+            layout.AddMap((64, 336), CollisionData.LADDER);
+        }
+        else
+        {
+            layout.AddMap((64, 288), CollisionData.LADDER);
+            layout.AddMap((64, 304), CollisionData.LADDER);
+        }
+        var origin = player.Origin;
+        var input = down ? Keys.DOWN : Keys.UP;
+        for (int tick = 0; tick < 3; tick++)
+        {
+            player.Tick(input, animate: true);
+            Assert.False(player.OnLadder);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(player.Physics.MaximumFallSpeed, player.Velocity.Y);
+        }
+        Assert.True(player.Standing);
+        player.Tick(input, animate: true);
+        Assert.True(down ? player.TopLadderDescending : player.PreLadderClimbing);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
     }
 
     [Theory]
