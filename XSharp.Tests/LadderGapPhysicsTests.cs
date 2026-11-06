@@ -542,6 +542,30 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
+    public void WalkingJumpInitializesAndMovesOnItsButtonUpdate()
+    {
+        using var fixture=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","gap-walking-jump.json")));
+        foreach(var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+        var trace=fixture.RootElement.GetProperty("trace");
+        var player=FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.RIGHT);
+        engine.Camera.SetOrigin(new Vector(256, 512), false);
+        Assert.True(player.Alive);
+        Assert.True(player.Landed,$"Initial source contact: floor {player.WorldCollider.Landed}, latch {player.Landed}");
+        Assert.False(player.BlockedUp,"Initial source ceiling contact");
+        for(int index=1;index<trace.GetArrayLength();index++)
+        {
+            var row=trace[index];player.Tick(Input(row));
+            string frame=$"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32())==player.Origin.X,frame+" X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32())==player.Origin.Y,frame+$" Y expected {row.GetProperty("y").GetInt32()}, actual {player.Origin.Y.RawValue >> 8}; VY {player.Velocity.Y.RawValue >> 8}, requested {player.RequestedPhysicsOrigin.Y.RawValue >> 8}; state {player.State}, landed {player.Landed}, up {player.BlockedUp}, jump {player.PressingJump}, pressed {player.PressedJump}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32())==player.Velocity.X,frame+" VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32())==player.Velocity.Y,frame+" VY");
+        }
+    }
+
+    [Fact]
     public void MovingIntoLadderOpeningDoesNotResolveCeilingAtPreviousHorizontalPosition()
     {
         using var geometry = LoadGeometry();
@@ -1011,16 +1035,18 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
-    public void JumpOnWalkingReleaseKeepsTheOriginalGroundJumpPreparation()
+    public void WalkingJumpLaunchesOnDirectionReleaseAndStopsHorizontalMotion()
     {
         var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.RIGHT);
         var origin = player.Origin;
         player.Tick(Keys.JUMP);
         Assert.Equal(PlayerState.JUMP, player.State);
-        Assert.Equal(origin, player.Origin);
+        // $08:97DB..97EA dispatches the jump on this update. The jump's
+        // ordinary air control still clears VX when no horizontal input is held.
+        Assert.Equal(origin + new Vector(0,-player.Physics.JumpSpeed + player.Physics.Gravity), player.Origin);
         Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
-        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        Assert.Equal(-player.Physics.JumpSpeed + player.Physics.Gravity, player.Velocity.Y);
         player.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < origin.Y);
     }

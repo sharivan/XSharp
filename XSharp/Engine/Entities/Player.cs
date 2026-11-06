@@ -393,6 +393,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool jumping;
     private int jumpingFrames;
+    private bool immediateWalkingJump;
     private bool dashReleased;
     private bool teleporting;
 
@@ -1395,6 +1396,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipGroundSupportLossMotion = true;
             return;
         }
+        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && Walking && Landed;
+        FixedSingle walkingJumpSpeed = Velocity.X;
+        FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
             Velocity = Physics.UseOriginalLandingTiming ? Vector.NULL_VECTOR : Velocity.YVector;
 
@@ -1787,6 +1791,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 jumping = true;
                                 jumpingFrames = 0;
+                                immediateWalkingJump = walkingJumpOnEntry;
                             }
                             else if (Velocity.Y < 0)
                             {
@@ -2053,7 +2058,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else
                         {
-                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse);
+                            var jumpAction = GroundJumpPhysics.GetAction(jumpingFrames, PressingJump, Physics.PrepareGroundJumpImpulse, immediateWalkingJump);
                             if (jumpAction == GroundJumpAction.Prepare)
                             {
                                 // The original prepares the speed now, but its jump substate returns before moving.
@@ -2063,7 +2068,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             else if (jumpAction == GroundJumpAction.Launch)
                             {
                                 bool hspeedNull = false;
-                                if (PressingDash)
+                                if (immediateWalkingJump)
+                                {
+                                    baseHSpeed = walkingJumpSpeed.Abs;
+                                }
+                                else if (PressingDash)
                                 {
                                     baseHSpeed = Physics.DashSpeed;
                                 }
@@ -2073,7 +2082,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     hspeedNull = true;
                                 }
 
-                                Velocity = (hspeedNull ? 0 : PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, -GetInitialJumpSpeed());
+                                // Walking release may already have selected idle. Read this
+                                // jump update's input rather than idle's delayed movement input.
+                                bool jumpLeft = immediateWalkingJump ? !InputLocked && Keys.HasLeft() : PressingLeft;
+                                bool jumpRight = immediateWalkingJump ? !InputLocked && Keys.HasRight() : PressingRight;
+                                Velocity = (hspeedNull ? 0 : jumpLeft ? -baseHSpeed : jumpRight ? baseHSpeed : 0,
+                                    -(immediateWalkingJump ? walkingJumpImpulse : GetInitialJumpSpeed()));
                                 SetState(PlayerState.JUMP, 0);
                                 PlaySound("X Jump");
                             }
@@ -3010,9 +3024,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (Physics.UseOriginalWallJumpTiming && WallJumping &&
             (wallJumpFrameCounter < 7 || wallJumpFrameCounter == Physics.WallJumpDuration + 1))
             return Vector.NULL_VECTOR;
-        if (Physics.PrepareGroundJumpImpulse && jumping && !WallJumping && jumpingFrames == 1)
+        if (Physics.PrepareGroundJumpImpulse && !immediateWalkingJump && jumping && !WallJumping && jumpingFrames == 1)
             return Vector.NULL_VECTOR;
-        var motion = base.IntegratePhysicsVelocity(landed, blockedUp);
+        // Walking control initializes and advances the native jump in one update,
+        // so its previous floor contact must not suppress this update's gravity.
+        var motion = base.IntegratePhysicsVelocity(immediateWalkingJump && jumping && jumpingFrames == 1 ? false : landed, blockedUp);
         return skipWalking ? motion.YVector : motion;
     }
 

@@ -1,0 +1,40 @@
+using XSharp.Math.Fixed;
+
+namespace XSharp.Engine;
+
+/// <summary>X2-specific movement and timing verified against original-runtime traces.</summary>
+public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
+{
+    public MegaManX2PhysicsProfile()
+    {
+        Name = "x2";
+        CompletePlayerPhysicsBeforeActors = true;
+        WalkingSpeed = FixedSingle.FromSubpixels(0x178);
+        DashSpeed = FixedSingle.FromSubpixels(0x375);
+        JumpSpeed = FixedSingle.FromSubpixels(0x553);
+        Gravity = FixedSingle.FromSubpixels(0x40);
+        MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0);
+        PrepareGroundJumpImpulse = true;
+        LaunchWalkingJumpImmediately = true;
+        UseOriginalWallJumpTiming = true;
+        UseOriginalWallSlideTiming = true;
+        AirMovementInputLatency = 0;
+        LadderMovementInputLatency = 0;
+        LadderDescentInputLatency = 0;
+        UseOriginalLadderTiming = true;
+        TopLadderDescendOffset = 24;
+        UseOriginalDashStopTiming = true;
+        UseOriginalWalkingStopTiming = true;
+        UseOriginalGroundSupportLossTiming = true;
+        UseOriginalLandingTiming = true;
+        SideCollisionHeadHeight = 9;
+        SideCollisionLegsHeight = 7;
+        PauseOnAirTurn = false;
+        PauseOnGroundTurn = false;
+        PreserveWalkingTransitionVelocity = true;
+        DeferFlatFloorContact = true;
+        DeferTopLadderContact = true;
+        DeferWorldCeilingContact = true;
+        WallJumpDuration = 13;
+    }
+}

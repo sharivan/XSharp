@@ -4,7 +4,11 @@ For the current acceptance scope, measurements and next divergences, see [scene-
 
 ## Selection
 
-Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2` or `x3` before initializing the engine. The default is `legacy`. Code can set `engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`; the selection is captured by the next player spawn. Immutable custom profiles can be derived with a record `with` expression and are validated before selection.
+Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2` or `x3` before initializing the engine. The default is `legacy`. Code can set `engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`; the selection is captured by the next player spawn. Immutable custom profiles can be derived with a record `with` expression and are validated before selection.
+
+`PlayerPhysicsProfile` is the common, immutable record. `MegaManXPhysicsProfile`, `MegaManX2PhysicsProfile` and `MegaManX3PhysicsProfile` derive directly from it, in separate files. Shared defaults and validation live in the base; game-specific constructors contain only their overrides. `Common` exposes the common preset, while `Legacy` preserves the existing engine default and selection compatibility. A `with` customization preserves the concrete game profile type. X3 currently has no verified overrides beyond its identity; it deliberately does not inherit X2's calibrated timing.
+
+These profiles describe X's ordinary movement, independently of optional original-hardware constraints. Exact SNES scheduling, loading stalls and original object-slot limits belong to separate compatibility configuration; selecting a player profile does not certify those constraints or full-scene movie parity.
 
 The X2 preset pins the verified walking speed `0178`, dash speed `0375`, ground-jump impulse `0553`, gravity `40` and maximum falling speed `05C0`, in original 8-bit subpixel units. Other parameters retain their existing values until separately verified. X1/X3 currently retain the earlier preset conventions; they are not certified full-game physics ports.
 
@@ -16,7 +20,7 @@ The runtime profile is excluded from the legacy positional player snapshot. Rest
 
 `VerticalPhysics.Step` integrates a vertical velocity before movement, applies the known floor/ceiling constraints and clamps the first downward remainder to a gravity step. It preserves quantization after each assignment and the previous assigned velocity, so extracting the routine from `Sprite` keeps the existing `LastVelocity` contract. `Integrate` returns only the final velocity for callers that do not need its assignment history. Positions and velocities use XSharp's signed 16.16 representation with positive Y downward; ordinary sprite assignments retain eight fractional bits.
 
-`GroundJumpPhysics.GetAction` evaluates the one-based accepted jump age and held button state. The X2 profile prepares its impulse on age 1 without vertical displacement. Age 2 either launches or cancels on button release. Legacy/X1/X3 keep the previous launch-on-age-2 policy. `Player` uses the same decisions and supplies the prepared-frame motion override; `Sprite` uses the extracted vertical integrator. No new serialized actor timer is introduced.
+`GroundJumpPhysics.GetAction` evaluates the one-based accepted jump age and held button state. The X2 profile prepares standing/dash jumps on age 1 without vertical displacement. A jump accepted while already walking initializes and executes jump control on age 1, including gravity and air input; releasing the horizontal direction clears VX immediately. Age 2 either launches or cancels on button release. Legacy/X1/X3 keep the previous launch-on-age-2 policy. `Player` uses the same decisions and supplies the prepared-frame motion override; `Sprite` uses the extracted vertical integrator. No new serialized actor timer is introduced.
 
 This is the first separated part of simulation. Geometry collision, wall/ladder behavior, entity state machines, and the complete engine scheduler still require further separation from the game/render lifecycle.
 
