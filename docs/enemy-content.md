@@ -5,7 +5,7 @@ Common enemies and bosses use separate projects for each original game. Applicat
 | Project | Role | Content migrated on this branch |
 | --- | --- | --- |
 | `XSharp.Enemies.X1` | Mega Man X common enemies | Airborne Sine Faller, motion model and embedded sprite sheet |
-| `XSharp.Enemies.X2` | Mega Man X2 common enemies | Registration entry point ready for translated enemies |
+| `XSharp.Enemies.X2` | Mega Man X2 common enemies | Validated Aclanda body AI/animation model; complete actor registration pending |
 | `XSharp.Enemies.X3` | Mega Man X3 common enemies | Registration entry point ready for translated enemies |
 | `XSharp.Bosses.X1` | Mega Man X bosses | Bosspider, Petitpider helpers and embedded sprite sheet |
 | `XSharp.Bosses.X2` | Mega Man X2 bosses | Registration entry point ready for migrated/translated bosses |
@@ -42,6 +42,8 @@ The WinForms demo includes this configuration. Other applications select their o
 ## Port structure
 
 Put a translated common enemy under `XSharp.Enemies.Xn`, including its motion/state model, effects specific to that enemy and embedded assets. Put bosses and boss-specific helpers under `XSharp.Bosses.Xn`. Reusable engine mechanics and the common `Enemy`/`Boss` base classes belong to the engine. A game-specific motion model should perform deterministic simulation without creating graphics or audio devices.
+
+The [Aclanda port](aclanda-port.md) documents the first X2 body-controller milestone, the 726-frame original observation fixture, ROM-byte checks and remaining integration. A validated model alone does not register the enemy or establish full-scene parity.
 
 Register original event/subtype mappings in that project's `Module.cs`. Use the assembly-aware overload when loading embedded assets:
 
