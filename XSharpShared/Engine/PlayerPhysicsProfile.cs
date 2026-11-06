@@ -38,6 +38,7 @@ public sealed record PlayerPhysicsProfile
         SideCollisionHeadHeight = 9,
         SideCollisionLegsHeight = 7,
         PauseOnAirTurn = false,
+        PauseOnGroundTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
         DeferTopLadderContact = true,
@@ -95,6 +96,8 @@ public sealed record PlayerPhysicsProfile
     /// <summary>Retain the incoming fall speed during landing and the idle transition without displacement; read landing direction immediately (X2).</summary>
     public bool UseOriginalLandingTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
+    /// <summary>Insert an additional stationary facing turn beyond the selected input latency.</summary>
+    public bool PauseOnGroundTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }

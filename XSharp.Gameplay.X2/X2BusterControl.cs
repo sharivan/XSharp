@@ -66,10 +66,25 @@ public sealed class X2BusterControl
         first = first.RoundOriginToFloor(); second = second.RoundOriginToFloor();
         return first.Left <= second.Right && first.Right >= second.Left && first.Top <= second.Bottom && first.Bottom >= second.Top;
     }
+    /// <summary>$08:E191 places the contact at half the inclusive overlap, measured from the enemy's nearest edge.</summary>
+    public static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin)
+    {
+        enemy = enemy.RoundOriginToFloor(); weapon = weapon.RoundOriginToFloor();
+        int Axis(int ownCenter, int ownHalf, int otherCenter, int otherHalf, int fallback)
+        {
+            int overlap = ownHalf + otherHalf - System.Math.Abs(ownCenter - otherCenter) + 1;
+            if (otherHalf < overlap) return fallback;
+            int halfOverlap = overlap >> 1;
+            return ownCenter < otherCenter ? ownCenter + ownHalf - halfOverlap : ownCenter - ownHalf + halfOverlap;
+        }
+        return new Vector(Axis(enemy.Center.X.Floor(), enemy.Width.Floor()/2, weapon.Center.X.Floor(), weapon.Width.Floor()/2, weaponOrigin.X.Floor()),
+            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor()/2, weapon.Center.Y.Floor(), weapon.Height.Floor()/2, weaponOrigin.Y.Floor()));
+    }
     public void Hit(bool lethal, Vector contact)
     {
         if (!CanDamage) return;
         routine = lethal ? (byte)6 : (byte)8;
+        if (!lethal) state = substate = 0; // The native nonlethal hit path restarts the impact dispatcher.
         canDamage = false;
         impact = contact;
     }
