@@ -93,7 +93,7 @@ internal static class Program
             MovieParityEngine.SourceRom = rom;
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
-            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule() });
+            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true } });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
             engine.UpdatePlayerWeaponsAfterPlayer = true;
@@ -118,6 +118,10 @@ internal static class Program
                 engine.RNG.UpdateSeed(X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed);
                 engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single()
                     .ImportInitialEnemyPool(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+                engine.Entities.OfType<XSharp.Gameplay.X2.PlayerWeaponController>().Single()
+                    .ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+                foreach (var pool in engine.Entities.OfType<SnesObjectPoolController>())
+                    pool.Pool.ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
             }
             Console.WriteLine($"Aligned movie frame 0 at {engine.Player.Origin}; grounded={engine.Player.Landed}; stage=2, checkpoint=1.");
 

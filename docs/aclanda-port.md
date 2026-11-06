@@ -80,3 +80,11 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj --filter 'FullyQualifiedName~Acland
 ```
 
 The single-shot and head-attack branches are translated from original code and covered with boundary tests; the supplied movie exercises the double-body-shot branch. This milestone is **not complete Aclanda behavior parity**. Remaining work includes native player-weapon origins and initialization/contact timing, destruction/debris/drop handling, complete offscreen behavior and shared object-pool ownership. The experimental host connects the separately damageable head, dispatch `29`, original assets and retained enemy/projectile slot fractions. The [Scriver analysis](scriver-port.md) records its translated hosted controller and destruction/RNG milestone.
+
+## Native buster combat and destruction milestone
+
+The continuous 2,060-input run in `parity/gap-jumps-aclanda-combat.json` matches every mapped Scriver, Aclanda body/head and Aclanda projectile state, including health, allocation, lifetime, controllers, animation and position. The earlier one-update damage differences were native weapon initialization/placement and inclusive integer hitbox edges. Native weapons remain opt-in within X2 gameplay content. This milestone still first differs in player/camera motion at 2002 and RNG at 1442; the subsequent ceiling and native wall-dust work must be revalidated separately.
+
+Aclanda head death queues four subtype-22 fragments and one subtype-23 fragment at its native integer offset (+/-16,-29). Body death queues paired subtypes 24..28 and performs the class-4 drop draw before the small-object dispatcher. All fifteen isolated particle trajectories compare exactly against 1,021 independent original states, using each native initial fraction/seed and camera trajectory as component inputs.
+
+Enemy big/projectile allocation now uses the shared `SnesObjectSlotPool` API. Actual debris and wall dust use the same bounded small-object pool through `SnesObjectPoolController`; the enemy module has no dependency on X2 gameplay. Other small-object producers, source explosion/impact effects, pickups, rendering visibility and full-scene correspondence remain pending, so particle slot identity in a hosted full replay is not yet certified.

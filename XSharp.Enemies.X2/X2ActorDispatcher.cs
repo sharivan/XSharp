@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Enemies;
@@ -14,11 +15,12 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     {
         internal Vector Origin;
         internal Direction Direction;
+        internal byte[] Subtypes = [];
     }
 
     private X2EventScanner scanner = new();
-    private X2EnemySlotPool enemySlots = new();
-    private X2EnemySlotPool projectileSlots = new(0x1318, 8);
+    private SnesObjectSlotPool enemySlots = new(0xD18, 64, 15);
+    private SnesObjectSlotPool projectileSlots = new(0x1318, 64, 8);
     private byte initialLogicCounter;
     private long initialLogicFrame;
     private List<FragmentRequest> pendingScriverDeaths = [];
@@ -30,10 +32,11 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         base.OnSpawn();
         KillOnOffscreen = false; CheckTouchingEntities = false;
         scanner = new();
-        enemySlots = new();
-        projectileSlots = new(0x1318, 8);
+        enemySlots = new(0xD18, 64, 15);
+        projectileSlots = new(0x1318, 64, 8);
         initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
         pendingScriverDeaths.Clear();
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
     }
 
     /// <summary>One-time source-state import for paired replay; no subsequent frame corrections are accepted.</summary>
@@ -70,23 +73,33 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal void QueueScriverFragments(Vector origin, Direction direction)
     {
-        pendingScriverDeaths.Add(new() { Origin = origin, Direction = direction });
+        pendingScriverDeaths.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
+    }
+
+    internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)
+    {
+        if (head) origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
+        pendingScriverDeaths.Add(new()
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Direction = direction,
+            Subtypes = head ? [22, 22, 22, 22, 23] : [24, 24, 25, 25, 26, 26, 27, 27, 28, 28]
+        });
     }
 
     protected override void OnThink()
     {
         base.OnThink();
         foreach (var request in pendingScriverDeaths)
-            foreach (byte subtype in new byte[] { 8, 8, 8, 9, 10 })
+            foreach (byte subtype in request.Subtypes)
             {
-                // Other small-object classes still need to share the native
-                // 40-slot capacity and retained slot bytes with these fragments.
-                if (Engine.Entities.OfType<X2ScriverDebris>().Count(fragment => fragment.Alive || fragment.Spawning) >= 40)
-                    break;
-                X2ScriverDebris fragment = Engine.Entities.Create<X2ScriverDebris>(new
+                var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+                if (!small.HasFree) break;
+                X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
                 {
-                    request.Origin, request.Direction
+                    request.Origin, request.Direction, FragmentSubtype = subtype
                 });
+                if (!small.TryAllocate(fragment.Index, out var slot)) throw new InvalidOperationException("Small object allocation changed during fragment creation.");
+                fragment.AssignNativeSlot(slot);
                 fragment.InitializeNative(subtype);
                 fragment.Spawn();
             }

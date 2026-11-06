@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Engine.Entities;
 
 namespace XSharp.Enemies.X2;
@@ -8,5 +9,5 @@ internal interface IX2PlacedEnemy
     bool UsesNativeStreaming { get; }
     ushort PlacementX { get; }
     ushort PlacementY { get; }
-    void AssignNativeSlot(X2EnemySlot slot);
+    void AssignNativeSlot(SnesObjectSlot slot);
 }

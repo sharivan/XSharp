@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities.Weapons;
@@ -37,18 +38,19 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     private AclandaBody body = new();
     private AclandaHead head = new();
     private EntityReference<Aclanda> bodyOwner;
-    private X2EnemySlot nativeSlot;
+    private SnesObjectSlot nativeSlot;
     private bool checkingWeapons, pendingDeath;
     public byte Subtype { get; set; }
+    public byte OriginalDropKind { get; private set; }
     public bool IsHead => (Subtype & 15) == 2;
     public ushort NativeSlotAddress => nativeSlot.Address;
-    public override int ControllerPriority => nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - X2EnemySlotPool.Start) / X2EnemySlotPool.Stride;
+    public override int ControllerPriority => nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0xD18) / 64;
     public ushort PlacementX { get; private set; }
     public ushort PlacementY { get; private set; }
     public Aclanda BodyOwner { get => bodyOwner; set => bodyOwner = Engine.Entities.GetReferenceTo(value); }
     Sprite IX2PlacedEnemy.Actor => this;
     bool IX2PlacedEnemy.UsesNativeStreaming => !IsHead;
-    void IX2PlacedEnemy.AssignNativeSlot(X2EnemySlot slot) => nativeSlot = slot;
+    void IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
     public AclandaOriginalState OriginalState => IsHead
         ? new(2, pendingDeath ? (byte)4 : (byte)2, head.Attack, head.Substate, 0, false,
             head.Animation.Remaining, head.Animation.Flags, head.Animation.Frame, head.Animation.ScriptAddress)
@@ -78,7 +80,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         if (!IsHead) Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
         Health = IsHead ? 24 : 48; ContactDamage = IsHead ? 2 : 4;
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
-        pendingDeath = false; checkingWeapons = false;
+        pendingDeath = false; checkingWeapons = false; OriginalDropKind = 0;
         if (IsHead) head.Reset();
         else
         {
@@ -110,7 +112,13 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         if (pendingDeath)
         {
             if (IsHead && BodyOwner is { } owner) owner.body.LoseHead();
-            // Native death effects are dispatched on the following update.
+            var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().Single();
+            dispatcher.QueueAclandaFragments(Origin, Direction, IsHead);
+            if (!IsHead)
+            {
+                int roll = (byte)Engine.RNG.NextValue();
+                OriginalDropKind = (byte)(roll < 128 ? 0 : roll < 216 ? 1 : 2);
+            }
             OnExplode(); Kill(); return;
         }
         var player = Engine.Player;
@@ -119,7 +127,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             var owner = BodyOwner;
             if (owner == null || !owner.Alive || owner.MarkedToRemove) { Kill(); return; }
             var shot = head.Step(owner.body, Origin.X.Floor(), Origin.Y.Floor(), player?.Origin.X.Floor() ?? 0,
-                (player?.Origin.Y.Floor() ?? -1) + 1, Direction == Direction.RIGHT);
+                player?.Origin.Y.Floor() ?? 0, Direction == Direction.RIGHT);
             if (shot is { } request)
                 Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, 4,
                     Origin + new Vector(request.OffsetX, request.OffsetY), request.Velocity);
@@ -140,7 +148,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         {
             foreach (var weapon in Engine.Entities.OfType<Weapon>())
                 if (weapon.Alive && !weapon.MarkedToRemove && weapon.Shooter == player && weapon.Damage > 0 &&
-                    Hitbox.RoundOriginToFloor().IsOverlaping(weapon.Hitbox.RoundOriginToFloor()))
+                    weapon.CanHit(this))
                 { weapon.Hit(this); break; }
         }
         finally { checkingWeapons = false; }

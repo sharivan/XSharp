@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -11,7 +12,7 @@ public readonly record struct AclandaProjectileOriginalState(byte Subtype, byte 
 public sealed class AclandaProjectile : Enemy
 {
     private AclandaProjectileControl control = new();
-    private X2EnemySlot nativeSlot;
+    private SnesObjectSlot nativeSlot;
     private EntityReference<Aclanda> owner;
     public byte Subtype { get; set; }
     public bool FacingRight { get; set; }
@@ -19,7 +20,7 @@ public sealed class AclandaProjectile : Enemy
     public Aclanda Owner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     public ushort NativeSlotAddress => nativeSlot.Address;
     public override int ControllerPriority => -100 + (nativeSlot.Address - 0x1318) / 64;
-    internal void AssignNativeSlot(X2EnemySlot slot) => nativeSlot = slot;
+    internal void AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
     public AclandaProjectileOriginalState OriginalState => new(Subtype, control.Routine, control.Timer, control.FlashRemaining,
         control.Animation.Remaining, control.Animation.Flags, control.Animation.Frame, control.Animation.ScriptAddress);
 

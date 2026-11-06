@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 ﻿using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities.Weapons;
@@ -125,8 +126,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     bool XSharp.Enemies.X2.IX2PlacedEnemy.UsesNativeStreaming => UseOriginalControl;
     public ushort NativeSlotAddress { get; private set; }
     public override int ControllerPriority => !UseOriginalControl || NativeSlotAddress == 0 ? 0 :
-        (NativeSlotAddress - XSharp.Enemies.X2.X2EnemySlotPool.Start) / XSharp.Enemies.X2.X2EnemySlotPool.Stride;
-    void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(XSharp.Enemies.X2.X2EnemySlot slot) => NativeSlotAddress = slot.Address;
+        (NativeSlotAddress - 0xD18) / 64;
+    void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot) => NativeSlotAddress = slot.Address;
     public byte OriginalMode => (byte)control.Mode;
     public byte OriginalSubstate => control.Substate;
     public ScriverOriginalState OriginalState => new((byte)control.Mode, control.Substate, control.IdleTimer,
@@ -294,7 +295,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         {
             foreach (var weapon in Engine.Entities.OfType<Weapon>())
                 if (weapon.Alive && !weapon.MarkedToRemove && weapon.Shooter == player && weapon.Damage > 0 &&
-                    Hitbox.RoundOriginToFloor().IsOverlaping(weapon.Hitbox.RoundOriginToFloor()))
+                    weapon.CanHit(this))
                 {
                     weapon.Hit(this);
                     break;
