@@ -399,6 +399,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
+    private int walkingResumeFrames;
     private int dashFrameCounter;
     private bool spawning;
     private int wallJumpFrameCounter;
@@ -1145,6 +1146,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         spawning = true;
 
         frameCounter = 0;
+        walkingResumeFrames = 0;
+        immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
         initializeFallAfterTransition = false;
@@ -1449,6 +1452,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
             frameCounter++;
+            // X2 $08:96FB decrements $4F only in idle control.
+            if (Physics.UseOriginalWalkingResumeTiming && Standing && walkingResumeFrames > 0)
+                walkingResumeFrames--;
 
             if (Velocity.X != 0)
                 lastMovingFrame = frameCounter;
@@ -1572,7 +1578,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Standing || PostDashing || WalkingRight || DashingRight || Physics.UseOriginalLandingTiming && Landing)
                                 {
-                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
+                                        ? walkingResumeFrames == 0
+                                        : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
+                                        ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
                                 }
                                 else if (WalkingLeftOnly && Landed)
@@ -1615,7 +1624,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Standing || PostDashing || WalkingLeft || DashingLeft || Physics.UseOriginalLandingTiming && Landing)
                                 {
-                                    baseHSpeed = Standing && frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
+                                        ? walkingResumeFrames == 0
+                                        : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
+                                        ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
                                 }
                                 else if (WalkingRightOnly && Landed)
@@ -1652,6 +1664,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     if (!Standing && !Dashing)
                                     {
                                         bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
+                                        if (Physics.UseOriginalWalkingResumeTiming && (WalkingLeftOnly || WalkingRightOnly))
+                                            walkingResumeFrames = Physics.WalkingSpeedPreservationFrames;
                                         if (!WallJumping && !originalWalkingStop)
                                             Velocity = new Vector(0, Velocity.Y);
 
@@ -2567,6 +2581,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (Physics.UseOriginalLandingTiming)
             {
+                walkingResumeFrames = 0;
                 // X2 $08:99AC..99B0 returns to idle without clearing the incoming
                 // stored fall speed or running motion on this final landing update.
                 SetStandState(0, false);
@@ -2907,6 +2922,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (dashFrameCounter >= 8)
         {
+            walkingResumeFrames = 0;
             SetStandState(0, false);
             skipDashTransitionMotion = true;
         }

@@ -25,6 +25,7 @@ public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
         TopLadderDescendOffset = 24;
         UseOriginalDashStopTiming = true;
         UseOriginalWalkingStopTiming = true;
+        UseOriginalWalkingResumeTiming = true;
         UseOriginalGroundSupportLossTiming = true;
         UseOriginalLandingTiming = true;
         SideCollisionHeadHeight = 9;

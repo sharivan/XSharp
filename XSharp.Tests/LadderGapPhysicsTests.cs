@@ -103,7 +103,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var sheet = new Sheet();
         foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
-                name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" ? 8 : 4,
+                name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" ? 8 : name == "PreWalking" ? 5 : 4,
                 name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending"));
         var effects = new Sheet();
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
@@ -562,6 +562,28 @@ public sealed class LadderGapPhysicsTests : IDisposable
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32())==player.Origin.Y,frame+$" Y expected {row.GetProperty("y").GetInt32()}, actual {player.Origin.Y.RawValue >> 8}; VY {player.Velocity.Y.RawValue >> 8}, requested {player.RequestedPhysicsOrigin.Y.RawValue >> 8}; state {player.State}, landed {player.Landed}, up {player.BlockedUp}, jump {player.PressingJump}, pressed {player.PressedJump}");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32())==player.Velocity.X,frame+" VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32())==player.Velocity.Y,frame+" VY");
+        }
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    public void WalkingResumeWindowMatchesGroundReleaseAndLandingInsteadOfRecentAirborneSpeed(int caseIndex)
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-after-landing.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("cases")[caseIndex].GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        if (trace[0].GetProperty("state").GetInt32() == 4) player.Walk(trace[0].GetProperty("vx").GetInt32() < 0 ? Direction.LEFT : Direction.RIGHT);
+        engine.Camera.SetOrigin(new Vector(256, 512), false);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row), animate: true);
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + $" X ({player.State})");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
         }
     }
 
