@@ -111,5 +111,6 @@ remaining parity limits. Run its device-independent regression suite with
 isolated original-runtime captures and headless regressions for the final Sponge ladder gaps.
 
 The [continuous BK2 comparison console](tools/XSharp.MovieParity/README.md) runs all
-`Gap Jumps` inputs on the ROM-loaded Sponge stage and records the first divergence.
-Full-movie parity remains pending; current measurements and known failures are preserved with the tool documentation.
+`Gap Jumps` inputs on the ROM-loaded Sponge stage, compares player/camera motion and RNG,
+and records original/engine entity timelines. The [scene-wide analysis](docs/physics-scene-parity.md)
+documents source captures, current divergences and save-restoration coverage. Full scene parity remains pending.

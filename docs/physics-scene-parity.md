@@ -1,0 +1,56 @@
+# Gap Jumps: scene-wide comparison
+
+The acceptance target is the entire scene on every movie frame: player and camera position, velocity and acceleration, every enemy/helper/effect, their logic and lifetime, and the original RNG seed. A passing player trajectory alone does not meet this target.
+
+The current result is **not a full-scene parity pass**. Player X/Y/VX/VY and camera position match through frame **608**. RNG diverges on **1**, and source-to-engine entity identities and class-specific states remain unmapped. `parity/gap-jumps-scene-audit.json` records the complete 4,186-input run and separate conclusions.
+
+## Original capture and independent API
+
+The original X2 USA ROM SHA-1 is `637079014421563283CDED6AEAA0604597B2E33C`; the movie SHA-256 is `7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E`. The reference uses BizHawk 2.11/BSNESv115+ and the movie's embedded initial state.
+
+`capture_bizhawk_movie.py --scene-memory --trace-rng` captures **4,187** low-WRAM records, including frame zero, plus CPU entry observations of the RNG. Each record preserves `$0000..$1FFF` verbatim. The 34,299,904-byte memory file has SHA-256 `3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8`. Captures with and without RNG callbacks produce identical memory and frame-CSV hashes. The latter remains `935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C`. Callbacks neither write memory nor replace inputs; the source movie and emulator configuration remain unchanged.
+
+`X2SceneMemory` in `XSharpShared` decodes the player, occupied dispatcher slots, raw slot bytes, camera registers, RNG seed and game-update counter without rendering/audio or an executable host. Pool bounds/strides come from ROM dispatch loops `$00:CF80..D20C`. The player is included even with its first byte zero because its dispatcher does not use that occupancy test.
+
+Pool addresses/dispatch bytes are not automatically level event IDs or XSharp entity indices. Small slots do not have all common motion fields. Class-specific offsets, coordinate semantics and external state require verification, so every raw slot byte is retained and unsupported fields are not guessed. These observations are not a converted native save state or a complete semantic entity model.
+
+Private memory binaries and full entity timelines stay outside Git. `parity/gap-scene-source.json`, `gap-rng-calls.csv` and small test fixtures preserve source hashes/evidence. The device-independent decoder can be reused by HunterBaseStudio; Studio integration remains unimplemented.
+
+## RNG: algorithm versus call scheduling
+
+The existing `RNG.NextValue()` algorithm matches executed X2 USA routine `$08:CB42..CB5B`. A regression applies all **8,458 measured calls** and checks the resulting seed at every source movie frame. This validates the algorithm against the recorded sequence; it does not prove that the engine schedules those calls correctly.
+
+| Stacked return PC | Calls | Observed context |
+| --- | ---: | --- |
+| `0098FE` | 4,185 | Global update, direct page `0000` |
+| `07FF2C` | 4,185 | Controller `1878`, pool `1818`, dispatch `19` |
+| `01F0C8` / `01F0D5` | 40 each | Helper/effect slots |
+| `08DFFD` | 6 | Object contexts `0D18` / `0D58` |
+| `29AF67` | 1 | Object context |
+| `08C1B2` | 1 | Player context |
+
+Extra calls occur at 554, 608, 635, 1055, 1333, 1438, 1442, 2535 and 2648. Frame **2185 has no game update**: counter `09CC`, actor/player state and seed remain unchanged, although BizHawk's joypad lag flag is zero. Movie/display frames and game-logic updates must therefore be distinguished.
+
+Advancing the global generator twice would put an actor-owned call in the wrong phase and miss extra/skipped updates. The comparison host aligns the seed **once at frame zero**, then records divergence; it never reseeds during playback. Matching the seed requires the missing controller/helper behavior and update order. The logged stacked return PC is the value before RTL increments it.
+
+## Physics and camera corrections
+
+- X2 side-probe insets are `SideCollisionHeadHeight=9` / `SideCollisionLegsHeight=7`; the collider is updated when a profile is captured. This retains the last contact while rising past a platform. Other presets retain eight-pixel insets.
+- Upward world contact is resolved after horizontal movement is known. Resolving at the previous X introduced a false ceiling correction while entering a ladder opening. Genuine penetration still uses integer pushout and the new movement fraction.
+- `DeferTopLadderContact` extends delayed floor consumption to ladder tops during ordinary airborne movement. Releasing Jump inside a one-way ladder top acquires support, preserves the new fraction and consumes landing next update. Horizontal floor adjustment can resolve that overlap before the vertical sweep, so its contact is also acquired.
+- The host aligns camera origin directly: the former `LeftTop` setup was ignored while `FocusOn` was set.
+- `BaseEngine.CameraFocusScreenBounds=(128,96,0,32)` selects the observed X2 tracking region: screen X 128, screen Y 96–128. This runtime camera configuration is independent of player physics; null retains legacy tracking.
+
+Device-free tests compare the platform edge, upward opening and ladder-top landing against original observations. A separate camera test feeds a recorded trajectory to the production controller and checks tracking/clamping; this is isolated camera input, not a correction in continuous playback. The full host compares all movie inputs without repositioning entities to the reference.
+
+## State restoration and remaining work
+
+The expanded save replay exposed a stale entity-allocation bitmap. After restoring frame 506, the dash smoke at 511 used index 71 instead of 70, while player/camera motion and RNG still matched. The [allocation repair](physics-state-allocation.md) rebuilds occupancy and target memberships without adding fields to the saved stream. Native replay now compares 20 updates of player/camera/RNG plus recorded entity IDs, lifetimes, counters, motion and exposed state. This is same-build observable restoration, not certification of every historical save or every private field.
+
+The next player/camera divergence is **609**: XSharp takes damage while the original continues dashing. The original Scriver at `0D18`/dispatch `09`, position `(5672,179)` on 607, disappears on **608**. The engine Scriver remains alive on 608 and X is hurt on 609. Projectile/charge behavior, enemy state and the update phase of new weapons need paired traces before assigning the cause to one subsystem.
+
+The initial-state adapter does not import native weapon inventory, armor upgrades, charge counters or the complete actor population. Those initial conditions must also be checked when comparing projectiles and damage. A further 650-input diagnostic with health, direction, invincibility and dead-state observations retains the same first divergence and passes the 20-update restore from 506. The full-run report above remains the 4,186-input artifact.
+
+RNG diverges earlier because controller/helper call scheduling is not equivalent. Other actors, effects, triggers, class-specific animation/state, and the skipped game update at 2185 also need explicit correspondence. Capturing slots and enumerating engine entities are not completed ports or parity proof.
+
+The comparator returns exit code 2 while entity correspondence is unmapped, even when a selected player/camera prefix matches. Code 0 is reserved for eventual complete scene validation; code 1 indicates invalid inputs or execution/replay failure.

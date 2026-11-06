@@ -1,6 +1,6 @@
 """Read-only X2 movie measurements in the movie's own installed BizHawk core.
 
-The generated Lua only reads WRAM. EmuHawk receives a private movie copy,
+The generated Lua only reads WRAM and, optionally, CPU registers/callbacks. EmuHawk receives a private movie copy,
 configuration and writable paths; no input substitution or state conversion occurs.
 """
 
@@ -34,7 +34,7 @@ def inspect_movie(path):
     return header, sync, inputs
 
 
-def lua_script(output, frames, trace_window=None):
+def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False):
     # A Lua long string avoids treating Windows paths as escape sequences.
     root = output.as_posix() + "/"
     if "]]" in root:
@@ -104,10 +104,45 @@ client.exit()
 '''.replace("TRACE_START", str(start))
         script = script.replace("  client.unpause()", instrumentation + "\n  client.unpause()")
         script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_floor_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_floor_trace() end")
+    if scene_memory:
+        setup = r'''
+  assert(first == 0, "Scene capture requires frame zero")
+  local scene = assert(io.open(ROOT .. "scene-memory.bin", "wb"))
+  local unpack_bytes = table.unpack or unpack
+  local function sample_scene()
+    -- All dispatcher pools, the player, camera and stage globals are below $2000.
+    -- Preserve raw bytes: a class-specific field must not be guessed to be a velocity or timer.
+    local bytes = memory.read_bytes_as_array(0, 0x2000, "WRAM")
+    local first_byte = bytes[0] ~= nil and 0 or 1
+    assert(bytes[first_byte] == memory.read_u8(0, "WRAM") and
+           bytes[first_byte + 0x1FFF] == memory.read_u8(0x1FFF, "WRAM"), "Unexpected memory array indexing")
+    for offset = 0, 0x1FFF, 256 do
+      scene:write(string.char(unpack_bytes(bytes, first_byte + offset, first_byte + offset + 255)))
+    end
+  end
+'''
+        script = script.replace("  local function sample()", setup + "\n  local function sample()")
+        script = script.replace("    local row = {emu.framecount()", "    sample_scene()\n    local row = {emu.framecount()")
+        script = script.replace("  out:close()\n  local done", "  out:close()\n  scene:close()\n  local done")
+    if trace_rng:
+        setup = r'''
+  assert(first == 0, "RNG call capture requires frame zero")
+  local rng_calls = assert(io.open(ROOT .. "rng-calls.csv", "w"))
+  rng_calls:write("frame,seed_before,D,stack,return_pc\n")
+  local rng_callback = event.on_bus_exec(function()
+    local registers = emu.getregisters()
+    local stack = registers.S or registers.SP or -1
+    local return_pc = stack >= 0 and memory.read_u24_le((stack + 1) % 65536, "WRAM") or -1
+    rng_calls:write(string.format("%d,%d,%d,%d,%d\n", emu.framecount()+1,
+      memory.read_u16_le(0x9D6, "WRAM"), emu.getregister("D"), stack, return_pc))
+  end, 0x08CB42, "X2 RNG entries", "System Bus")
+'''
+        script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
+        script = script.replace("  out:close()\n", "  event.unregisterbyid(rng_callback)\n  rng_calls:close()\n  out:close()\n", 1)
     return script
 
 
-def capture(movie, rom, bizhawk, output, timeout, trace_window=None):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
     header, sync, inputs = inspect_movie(movie)
     if trace_window is not None and not 1 <= trace_window[0] <= trace_window[1] <= len(inputs):
@@ -145,7 +180,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None):
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    script.write_text(lua_script(output, len(inputs), trace_window), encoding="utf-8")
+    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng), encoding="utf-8")
     command = [str(bizhawk), "--gdi", "--chromeless", "--config=" + str(private_config),
                "--movie=" + str(private_movie), "--lua=" + str(script), str(rom)]
     startup = None
@@ -172,6 +207,17 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None):
                     trace_sha256=sha256(output / "frames.csv"),
                     coordinates="X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
                     indexing="Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.")
+    if scene_memory:
+        scene = output / "scene-memory.bin"
+        if first != 0 or scene.stat().st_size != (len(inputs) + 1) * 0x2000:
+            raise RuntimeError("Incomplete scene-memory capture.")
+        metadata["scene_memory"] = dict(file=scene.name, sha256=sha256(scene),
+            frame_count=len(inputs) + 1, bytes_per_frame=0x2000, first_frame=0, domain="WRAM", first_address=0,
+            layout="x2-usa-low-wram-v1",
+            scope="Raw $0000..$1FFF includes all known dispatcher pools, player, camera and stage globals. Class-specific actor semantics and state equivalence require separate verification.")
+    if trace_rng:
+        metadata["rng_calls"] = dict(file="rng-calls.csv", sha256=sha256(output / "rng-calls.csv"),
+            entry_address="08CB42", seed_address="0009D6", note="Read-only CPU entry callbacks; return_pc is the stacked return address before RTL increments it.")
     if trace_window is not None:
         metadata["floor_trace"] = dict(first_frame=trace_window[0], last_frame=trace_window[1],
                                       writes_sha256=sha256(output / "floor-writes.csv"),
@@ -193,5 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--trace-floor", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log player/contact WRAM writes during this inclusive frame window.")
+    parser.add_argument("--scene-memory", action="store_true", help="Capture raw low WRAM for every frame, including all known actor pools and camera globals.")
+    parser.add_argument("--trace-rng", action="store_true", help="Log original RNG calls and their source object context throughout the movie.")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng)

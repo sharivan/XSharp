@@ -1,0 +1,109 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "trace_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "x_offset": 5344,
+  "trace": [
+    {
+      "frame": 152,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 8,
+      "substate": 2,
+      "buttons": "............"
+    },
+    {
+      "frame": 153,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 16,
+      "substate": 0,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 154,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 16,
+      "substate": 2,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 155,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 16,
+      "substate": 2,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 156,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 16,
+      "substate": 2,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 157,
+      "x": 51080,
+      "y": 90052,
+      "vx": 0,
+      "vy": -128,
+      "state": 16,
+      "substate": 2,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 158,
+      "x": 51080,
+      "y": 90052,
+      "vx": -885,
+      "vy": 1363,
+      "state": 16,
+      "substate": 4,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 159,
+      "x": 50195,
+      "y": 90801,
+      "vx": -885,
+      "vy": 1299,
+      "state": 16,
+      "substate": 4,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 160,
+      "x": 50195,
+      "y": 90801,
+      "vx": -885,
+      "vy": 1299,
+      "state": 8,
+      "substate": 0,
+      "buttons": ".......B.A.."
+    },
+    {
+      "frame": 161,
+      "x": 50195,
+      "y": 90865,
+      "vx": 0,
+      "vy": -64,
+      "state": 8,
+      "substate": 2,
+      "buttons": ".......B.A.."
+    }
+  ]
+}

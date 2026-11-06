@@ -24,8 +24,18 @@ public sealed record PlayerPhysicsProfile
         MaximumFallSpeed = FixedSingle.FromSubpixels(0x5C0),
         PrepareGroundJumpImpulse = true,
         UseOriginalWallJumpTiming = true,
+        UseOriginalWallSlideTiming = true,
+        AirMovementInputLatency = 0,
+        LadderMovementInputLatency = 0,
+        UseOriginalLadderTiming = true,
+        UseOriginalDashStopTiming = true,
+        SideCollisionHeadHeight = 9,
+        SideCollisionLegsHeight = 7,
+        PauseOnAirTurn = false,
         PreserveWalkingTransitionVelocity = true,
         DeferFlatFloorContact = true,
+        DeferTopLadderContact = true,
+        DeferWorldCeilingContact = true,
         WallJumpDuration = 13
     };
     public static PlayerPhysicsProfile MegaManX3 { get; } = new() { Name = "x3" };
@@ -55,16 +65,34 @@ public sealed record PlayerPhysicsProfile
     public int WallJumpDuration { get; init; } = Consts.WALL_JUMP_DURATION;
     public int WalkingSpeedPreservationFrames { get; init; } = Consts.MAX_FRAMES_TO_PRESERVE_WALKING_SPEED;
     public int MovementInputLatency { get; init; } = Consts.INPUT_MOVEMENT_LATENCY;
+    /// <summary>Optional horizontal input delay while airborne, independent of ground start/turn timing.</summary>
+    public int? AirMovementInputLatency { get; init; }
+    /// <summary>Optional Up/Down input delay once attached to a ladder.</summary>
+    public int? LadderMovementInputLatency { get; init; }
+    /// <summary>Retain fraction/speeds during the ladder mount and pause the transition when releasing it with Jump (X2).</summary>
+    public bool UseOriginalLadderTiming { get; init; }
+    /// <summary>Retain the dash-stop speed while motion pauses, and accept a walking transition on its input frame (X2).</summary>
+    public bool UseOriginalDashStopTiming { get; init; }
+    public bool PauseOnAirTurn { get; init; } = true;
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
     public bool UseOriginalWallJumpTiming { get; init; }
+    /// <summary>Enter wall sliding after motion, retain contact-frame speeds, and hang for eight updates (X2).</summary>
+    public bool UseOriginalWallSlideTiming { get; init; }
     /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
     public bool PreserveWalkingTransitionVelocity { get; init; }
     /// <summary>Acquire flat world-floor contact during collision, consume it on the next player update, and preserve Y's fraction (X2).</summary>
     public bool DeferFlatFloorContact { get; init; }
+    /// <summary>Apply the same delayed, fraction-preserving floor acquisition to ladder tops while airborne (X2).</summary>
+    public bool DeferTopLadderContact { get; init; }
+    /// <summary>Resolve world-ceiling penetration after both axes move and consume the contact on the next update (X2).</summary>
+    public bool DeferWorldCeilingContact { get; init; }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
+    /// <summary>Insets for the world's horizontal contact probes, interpreted by SpriteCollider.</summary>
+    public FixedSingle SideCollisionHeadHeight { get; init; } = 8;
+    public FixedSingle SideCollisionLegsHeight { get; init; } = 8;
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
     {
@@ -92,7 +120,14 @@ public sealed record PlayerPhysicsProfile
             throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Invalid movement duration.");
         if (MovementInputLatency < 0 || MovementInputLatency >= Consts.KEY_BUFFER_COUNT - 1)
             throw new ArgumentOutOfRangeException(nameof(MovementInputLatency));
+        if (AirMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
+            throw new ArgumentOutOfRangeException(nameof(AirMovementInputLatency));
+        if (LadderMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
+            throw new ArgumentOutOfRangeException(nameof(LadderMovementInputLatency));
         if (CollisionBox.Width <= 0 || CollisionBox.Height <= 0)
             throw new ArgumentException("The player collision box must have positive dimensions.");
+        if (SideCollisionHeadHeight < 0 || SideCollisionLegsHeight < 0 ||
+            SideCollisionHeadHeight + SideCollisionLegsHeight >= CollisionBox.Height)
+            throw new ArgumentOutOfRangeException(nameof(SideCollisionHeadHeight));
     }
 }

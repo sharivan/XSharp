@@ -470,7 +470,7 @@ public abstract class Sprite : Entity, IRenderable
         set;
     } = true;
 
-    public bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+    public virtual bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
 
     public bool BlockedLeft => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedLeft || CheckCollisionWithSolidSprites && SpriteCollider.BlockedLeft);
 
@@ -492,6 +492,9 @@ public abstract class Sprite : Entity, IRenderable
 
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
     protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
+
+    /// <summary>Existing serialized ceiling-contact latch, available to actors with deferred contact policies.</summary>
+    protected bool WasBlockedUp { get => lastBlockedUp; set => lastBlockedUp = value; }
 
     public bool LandedOnSlope => !NoClip && (CheckCollisionWithWorld && WorldCollider.LandedOnSlope || CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope);
 
@@ -1401,7 +1404,7 @@ public abstract class Sprite : Entity, IRenderable
                 collider.MoveContactFloor(deltaY.Y.Ceil());
                 OnVerticalCollision(collider, requestedOrigin, Direction.DOWN);
             }
-            else
+            else if (!DeferUpwardCollisionResolution(collider))
             {
                 collider.Translate((-deltaY).RoundToCeil());
                 collider.MoveContactSolid(deltaY, (-deltaY.Y).Ceil(), Direction.UP);
@@ -1412,6 +1415,9 @@ public abstract class Sprite : Entity, IRenderable
 
     /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
     protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+
+    /// <summary>Allow an actor to resolve an upward world contact after its horizontal movement is also known.</summary>
+    protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider) => false;
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {
@@ -1939,9 +1945,12 @@ public abstract class Sprite : Entity, IRenderable
             blockedRight = BlockedRight;
         }
 
-        if (delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
+        if (ClearHorizontalVelocityOnBlockedMotion && delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
             Velocity = Velocity.YVector;
     }
+
+    /// <summary>Whether subpixel motion blocked by a wall also clears the stored horizontal speed.</summary>
+    protected virtual bool ClearHorizontalVelocityOnBlockedMotion => true;
 
     /// <summary>Updates stored velocity and returns this tick's requested motion before geometry resolution.</summary>
     protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)

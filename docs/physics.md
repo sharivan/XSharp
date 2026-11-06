@@ -1,5 +1,7 @@
 # Player physics and original-game traces
 
+For the current acceptance scope, measurements and next divergences, see [scene-wide Gap Jumps comparison](physics-scene-parity.md). It includes camera tracking, entity observations, RNG call provenance and expanded state-restoration checks. The older milestones below describe player-only progress and do not establish full-scene parity.
+
 ## Selection
 
 Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2` or `x3` before initializing the engine. The default is `legacy`. Code can set `engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`; the selection is captured by the next player spawn. Immutable custom profiles can be derived with a record `with` expression and are validated before selection.
@@ -83,3 +85,11 @@ User-recorded BizHawk X2 movies now supply additional original-runtime evidence.
 Remaining physics work includes horizontal start/stop and reversal timing, dash transitions, full wall-jump/contact equivalence, the intermittent ladder-gap failure, slopes, water, ladders, ice/conveyors and controlled traces for X1/X3. Each needs its own original-runtime evidence and regression coverage.
 
 The [X2 flat-floor analysis](physics-flat-floor.md) records the next contact milestone. `DeferFlatFloorContact` preserves the original collision-produced Y fraction and delays the grounded controller transition until the following update, using Sprite's existing serialized landing latch. The complete `Gap Jumps` comparison now matches through frame 121; wall contact diverges at 122/123. Original ROM write callbacks, an early/late Jump control pair, fractional-boundary tests and a 20-update pending-contact state replay validate this correction. Other contact types and complete movie parity remain open.
+
+The subsequent [wall-slide and airborne-input correction](physics-wall-slide.md) extends the exact continuous prefix through frame 158. The 500-input diagnostic passes a 20-update snapshot replay from wall-slide frame 123. Ceiling resolution diverges at frame 159; complete movie parity is still open.
+
+The [world-ceiling correction](physics-ceiling.md) extends that prefix through frame 162 and passes a 20-update pending-contact replay from frame 159. The next mismatch is ladder acquisition at frame 163.
+
+The [ladder timing correction](physics-ladders.md) extends the exact prefix through frame 292 in a complete 4,186-input run, with no dying/non-alive frames and a passing 20-update mount-state replay from frame 163. Stored speed at dash stop diverges on 293, followed by position on 295; full-movie parity remains pending.
+
+The [dash-stop correction](physics-dash-stop.md) extends the continuous prefix through frame 406 and passes a 20-update replay from frame 293. The next mismatch is the last horizontal contact while rising past the edge of a platform, at 407.

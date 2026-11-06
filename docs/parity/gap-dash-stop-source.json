@@ -1,0 +1,16 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "first_frame": 292,
+  "last_frame": 296,
+  "writes_sha256": "FD85EF571E1FDDEAFDCF36BEE81C17965128F8EC3C243A94AB5939CB01F62767",
+  "rom_sites": {
+    "089D97": "A9 08 85 4E",
+    "089DB2": "C6 4E",
+    "089DC4": "A5 37 89 03 F0 03 4C BF B9"
+  },
+  "note": "Read-only CPU/WRAM callbacks; original inputs and memory unchanged."
+}
