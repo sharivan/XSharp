@@ -18,7 +18,11 @@ public sealed class MovieParityEngine : DX9Engine
     public static string SourceRom { get; set; } = "";
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
-    protected override void LoadInitialLevel() => LoadLevel(SourceRom, 2, 1);
+    protected override void LoadInitialLevel()
+    {
+        UseOriginalObjectSlots = true;
+        LoadLevel(SourceRom, 2, 1);
+    }
 }
 
 internal static class Program
@@ -327,7 +331,8 @@ internal static class Program
                     cameraFocusScreenTop = 96, cameraFocusScreenBottom = 128,
                     rngSeed = sceneMemory == null ? (ushort?)null : X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed,
                     facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer,
-                    updatePlayerPhysicsBeforeActors = engine.UpdatePlayerPhysicsBeforeActors, initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null },
+                    updatePlayerPhysicsBeforeActors = engine.UpdatePlayerPhysicsBeforeActors,
+                    useOriginalObjectSlots = engine.UseOriginalObjectSlots, initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
             };

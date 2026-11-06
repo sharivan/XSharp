@@ -19,8 +19,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     }
 
     private X2EventScanner scanner = new();
-    private SnesObjectSlotPool enemySlots = new(0xD18, 64, 15);
-    private SnesObjectSlotPool projectileSlots = new(0x1318, 64, 8);
+    private ContentObjectSlotPool enemySlots = null!;
+    private ContentObjectSlotPool projectileSlots = null!;
     private byte initialLogicCounter;
     private long initialLogicFrame;
     private List<FragmentRequest> pendingScriverDeaths = [];
@@ -32,8 +32,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         base.OnSpawn();
         KillOnOffscreen = false; CheckTouchingEntities = false;
         scanner = new();
-        enemySlots = new(0xD18, 64, 15);
-        projectileSlots = new(0x1318, 64, 8);
+        enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
+        projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
         pendingScriverDeaths.Clear();
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);

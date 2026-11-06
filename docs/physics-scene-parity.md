@@ -99,3 +99,6 @@ backend and does not itself translate projectile origins or native shot behavior
 
 
 The later `parity/gap-jumps-facing-ladder-cadence-diagnostic.json` retains a full 4,186-input diagnostic after the impact/facing/ladder fixes. With the separately supplied native held-update schedule, RNG seed and per-update draw count match the entire movie, and the native weapon audit matches all 412 observations. Player motion first diverges at 2952 (walking-jump dispatch), camera motion at 2973 and mapped enemies at 3778. A snapshot at 2683 reproduces the following 20 updates. These are timing-assisted observations: the autonomous run still diverges at the loading stall at 2185, and neither run establishes complete scene or visual equivalence.
+
+
+After walking-jump dispatch was corrected from the native controller, the timing-assisted full run in `parity/gap-jumps-walking-jump-cadence-diagnostic.json` matches all player motion through 3015, camera motion through 3154, all 4,186 RNG seed/draw-count observations and all 412 weapon observations. The first remaining player mismatch is the slow walking start at 3016. A snapshot at the walking jump (2952) reproduces the following 20 updates. The independent autonomous prefix still ends at 2184, pending original loading-stall scheduling; these assisted results do not certify complete scene parity.

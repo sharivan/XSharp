@@ -82,3 +82,6 @@ This mode isolates downstream physics/content differences from native resource-l
 ## Native buster audit
 
 The host now compares each translated buster with its original `$10D8..1317` slot: identity, lifetime, 24-bit position, active native velocity, routine/phase, gun pose, facing and active animation cursor. It excludes animation/velocity bytes that the full-charge initialization has not yet written, and declares that limit in the report. Enemy health and player-only matching cannot certify weapon behavior. The first independent 900-frame audit caught the nonlethal impact-state reset and charged impact position at 763/764; later full runs also exposed the initial dash gun pose at 1779 and firing direction at 2620.
+
+
+The paired X2 host explicitly enables `UseOriginalObjectSlots` before level loading, independently of its X2 player physics selection. Ordinary engine content defaults to unrestricted allocations; native capacities and retained slot fractions are a compatibility option. Do not switch the option after pools have been created. The native cadence diagnostic remains a separate option and does not emulate the graphics loading scheduler.
