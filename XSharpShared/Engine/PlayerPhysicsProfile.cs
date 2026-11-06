@@ -56,6 +56,8 @@ public record PlayerPhysicsProfile
     public bool UseOriginalDashStopTiming { get; init; }
     /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
     public bool UseOriginalWalkingStopTiming { get; init; }
+    /// <summary>Resume fast walking only within the ground-release timer, never from recent airborne motion.</summary>
+    public bool UseOriginalWalkingResumeTiming { get; init; }
 
     /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
     public bool UseOriginalGroundSupportLossTiming { get; init; }
