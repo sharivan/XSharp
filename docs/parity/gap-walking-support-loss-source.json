@@ -1,0 +1,8 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "first_frame": 2580,
+  "last_frame": 2584,
+  "writes_sha256": "0DD4A23DE85F378405FE2EFA5A07A1DE5CA74AE25BA9DB192E99FB5858D8FC42",
+  "observation": "Read-only CPU/WRAM callbacks. Frame 2581 writes falling state 08/00 at C666/C668 without displacement or stored-speed change; ordinary falling motion starts 2582."
+}

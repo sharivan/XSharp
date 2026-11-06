@@ -468,9 +468,31 @@ public sealed class LadderGapPhysicsTests : IDisposable
         {
             var row = trace[index]; player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            if (row.GetProperty("frame").GetInt32() == 2002)
+                Assert.Equal(FixedSingle.FromSubpixels(57629), player.RequestedPhysicsOrigin.Y);
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y,
                 frame + $" Y: expected {row.GetProperty("y").GetInt32()}, got {player.Origin.Y.RawValue >> 8}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
+    public void WalkingOffSupportEntersFallingWithoutMotionAndPreservesStoredSpeed()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-support-loss.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.LEFT);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
         }

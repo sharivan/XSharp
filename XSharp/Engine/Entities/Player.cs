@@ -708,6 +708,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
     [XSharp.Serialization.NotSerializable]
     private bool skipWalkingTransitionMotion;
+    private bool skipGroundSupportLossMotion;
 
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
@@ -1385,6 +1386,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
+        if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
+            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing) && !Landed)
+        {
+            jumping = false; WallJumping = false;
+            SetState(PlayerState.FALL, 0);
+            initializeFallAfterTransition = true;
+            skipGroundSupportLossMotion = true;
+            return;
+        }
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
             Velocity = Physics.UseOriginalLandingTiming ? Vector.NULL_VECTOR : Velocity.YVector;
 
@@ -2948,6 +2958,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (skipGroundSupportLossMotion)
+        {
+            skipGroundSupportLossMotion = false;
+            return Vector.NULL_VECTOR;
+        }
         bool enteredIdle = skipIdleTransitionMotion && Standing;
         skipIdleTransitionMotion = false;
         if (enteredIdle)

@@ -4,5 +4,8 @@
   "sourceSceneSha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
   "states": 360,
   "scope": "Read-only native pre-impact flight states; isolated initial positions and explicit player-motion inputs. No runtime reference corrections.",
-  "fixtureSha256": "bff36e839508087ce5ed0ff7ca990db36da1fda56dc3fb0ec7abffcdba300106"
+  "fixtureSha256": "bff36e839508087ce5ed0ff7ca990db36da1fda56dc3fb0ec7abffcdba300106",
+  "initialPlacements": 35,
+  "placementFixtureSha256Lf": "5B9DEAF1DB67F9882D1B0C76CC4E211771B357C562169AC3907E87AA19DCE32C",
+  "placementObservation": "Read-only CPU callbacks at 0188ED and 01892B capture the player after integration and before world pushout; full scene memory supplies the independent completed weapon position."
 }

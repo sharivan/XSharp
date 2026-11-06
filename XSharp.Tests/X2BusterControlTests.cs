@@ -56,6 +56,20 @@ public sealed class X2BusterControlTests
         Assert.False(X2BusterControl.Intersects(shot - (0,2), body));
     }
 
+    [Fact]
+    public void EveryOriginalGunPlacementUsesTheUnresolvedPlayerPosition()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","buster-placement-gap.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+        Assert.Equal(35, rows.Length);
+        foreach (var r in rows)
+        {
+            var origin = X2BusterControl.GunOrigin(Position(r[5],r[6]),(byte)r[3],r[4]!=0);
+            Assert.True(origin.X.Floor() == r[7] >> 8 && origin.Y.Floor() == r[8] >> 8,
+                $"Native initial placement frame {r[0]}: expected {r[7] >> 8},{r[8] >> 8}, actual {origin}");
+        }
+    }
+
     [Theory]
     [InlineData(0, 1088)] [InlineData(6, 1536)]
     public void SimpleShotsMoveOnlyAfterInitializationAndKeepAccelerationOrder(byte id, int speed)

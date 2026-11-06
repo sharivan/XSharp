@@ -12,7 +12,6 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     private SnesObjectSlotPool pool = new(0x10D8, 64, 8);
     private X2GunPoseClock poseClock = new();
     private X2WallSlideDustControl dust = new();
-    private Vector beforeMotion;
     private byte initialCounter;
     private long initialFrame;
     public bool EnableNativeDust { get; set; }
@@ -25,7 +24,6 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     }
     public void BeforePlayerUpdate(Player player)
     {
-        beforeMotion = player.Origin;
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
     }
     public void AfterPlayerMotion(Player player)
@@ -34,7 +32,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
         if (!EnableNativeDust) return;
         var small = SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
         byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
-        var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, beforeMotion + player.Velocity + player.ExternalVelocity,
+        var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, player.RequestedPhysicsOrigin,
             player.WallSlideDirection == XSharp.Engine.Direction.RIGHT, small.HasFree, Engine.RNG.NextValue);
         if (origin == null) return;
         NativeWallSlideDust effect = Engine.Entities.Create<NativeWallSlideDust>(new { Origin = origin.Value, FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT });
