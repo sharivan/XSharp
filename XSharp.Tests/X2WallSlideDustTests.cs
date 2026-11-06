@@ -24,6 +24,15 @@ public sealed class X2WallSlideDustTests
         Assert.Equal(1,draws); Assert.Equal(1,emitted);
     }
 
+    [Fact]
+    public void PendingDustAlreadyExposesAValidNativeAnimationState()
+    {
+        var pending = new NativeWallSlideDust();
+        Assert.NotNull(pending.OriginalState);
+        Assert.Equal((byte)6, pending.OriginalState.GetType().GetProperty("AnimationRemaining")!.GetValue(pending.OriginalState));
+        Assert.Equal((ushort)0xC69B, pending.OriginalState.GetType().GetProperty("AnimationScript")!.GetValue(pending.OriginalState));
+    }
+
     [Theory]
     [InlineData(true,true)] [InlineData(false,false)]
     public void WaterAndPoolExhaustionSuppressTheRandomDraw(bool submerged, bool freeSlot)
