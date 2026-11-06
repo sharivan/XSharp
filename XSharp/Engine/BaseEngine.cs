@@ -1965,6 +1965,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     private bool IsPlayerWeapon(Entity entity) => entity is Weapon weapon && weapon.Shooter == Player;
 
+    internal void NotifyCameraUpdated()
+    {
+        // A stable snapshot permits observers to allocate the following update's actors.
+        foreach (var observer in aliveEntities.OfType<ICameraUpdateObserver>().ToArray())
+            observer.OnCameraUpdated();
+    }
+
     /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
@@ -2813,6 +2820,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             }
 
             Camera?.PostThink();
+
+            if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
+                NotifyCameraUpdated();
 
             foreach (var layer in huds)
             {

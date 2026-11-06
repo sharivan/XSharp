@@ -66,3 +66,11 @@ The initial-state adapter does not import native weapon inventory, armor upgrade
 RNG diverges earlier because controller/helper call scheduling is not equivalent. Other actors, effects, triggers, class-specific animation/state, and the skipped game update at 2185 also need explicit correspondence. Capturing slots and enumerating engine entities are not completed ports or parity proof.
 
 The comparator returns exit code 2 while entity correspondence is unmapped, even when a selected player/camera prefix matches. Code 0 is reserved for eventual complete scene validation; code 1 indicates invalid inputs or execution/replay failure.
+# Camera-driven actor allocation
+
+`ICameraUpdateObserver` receives a simulation callback after camera movement has
+resolved, before the input row is committed to the demo. An observer may queue
+actors for the next update without executing them immediately. The callback is
+suppressed while paused, loading, or freezing the player. This lets optional game
+modules implement camera-driven event streaming without coupling their rules to
+the visual or audio backend. It does not by itself implement X2's event scanner.

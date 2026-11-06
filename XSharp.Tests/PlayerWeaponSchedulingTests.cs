@@ -47,6 +47,13 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         protected override void OnFrame() => Update?.Invoke();
     }
 
+    public sealed class CameraObserver : Entity, ICameraUpdateObserver
+    {
+        public Action? Update { get; set; }
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        public void OnCameraUpdated() => Update?.Invoke();
+    }
+
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
     private readonly EntitySet<Entity> alive = new();
     private readonly List<string> order = new();
@@ -63,7 +70,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         Set("huds", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<XSharp.Engine.Entities.HUD.HUD>()).ToArray());
         Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
-        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer) }
+        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver) }
             .Select(type => new KeyValuePair<string, PrecacheAction>(type.AssemblyQualifiedName!, new PrecacheAction(type) { Called = true }))));
         // Allocate the enemy first: explicit phases must work independently of entity allocation order.
         enemy = engine.Entities.Create<Observer>();
@@ -165,6 +172,24 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         engine.UpdatePlayerWeaponsAfterPlayer = explicitWeaponPhase;
         engine.AdvanceEntityControllers(spritesFrozen: false);
         Assert.Equal(new[] { "player", "enemy" }, order);
+    }
+
+    [Fact]
+    public void CameraObserversCanAllocateActorsWithoutUpdatingNewObserversInTheSamePhase()
+    {
+        CameraObserver observer = engine.Entities.Create<CameraObserver>();
+        alive.Add(observer);
+        observer.Update = () =>
+        {
+            order.Add("camera-stream");
+            CameraObserver added = engine.Entities.Create<CameraObserver>();
+            added.Update = () => order.Add("new-stream");
+            alive.Add(added);
+        };
+        engine.NotifyCameraUpdated();
+        Assert.Equal(new[] { "camera-stream" }, order);
+        engine.NotifyCameraUpdated();
+        Assert.Equal(new[] { "camera-stream", "camera-stream", "new-stream" }, order);
     }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }
