@@ -18,7 +18,7 @@ public class EnemyContentRegistryTests
     public void EngineAssemblyDoesNotReferenceAnyGameModule()
     {
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetReferencedAssemblies(), assembly =>
-            assembly.Name!.StartsWith("XSharp.Enemies.") || assembly.Name.StartsWith("XSharp.Bosses."));
+            assembly.Name!.StartsWith("XSharp.Enemies.") || assembly.Name.StartsWith("XSharp.Bosses.") || assembly.Name.StartsWith("XSharp.Gameplay."));
         Assert.NotEqual(typeof(BaseEngine).Assembly, typeof(XSharp.Engine.Entities.Enemies.SineFaller).Assembly);
         Assert.Equal("XSharp.Enemies.X1", typeof(XSharp.Engine.Entities.Enemies.SineFaller).Assembly.GetName().Name);
     }
@@ -115,5 +115,28 @@ public class EnemyContentRegistryTests
         Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(child));
         Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("broken", staged => staged.RegisterModule(child))));
         Assert.DoesNotContain("broken", registry.Modules);
+    }
+
+    [Fact]
+    public void LevelControllersAreOptionalGameSpecificAndTransactional()
+    {
+        var registry = new EnemyContentRegistry();
+        Assert.Empty(registry.CreateLevelControllers(OriginalGame.X2, 2, null!));
+        registry.RegisterLevelController(OriginalGame.X2, 2, "existing", _ => new TestLevelController());
+        Assert.Single(registry.CreateLevelControllers(OriginalGame.X2, 2, null!));
+        Assert.Empty(registry.CreateLevelControllers(OriginalGame.X1, 2, null!));
+        Assert.Empty(registry.CreateLevelControllers(OriginalGame.X2, 3, null!));
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("broken-level", staged =>
+        {
+            staged.RegisterLevelController(OriginalGame.X2, 2, "new", _ => new TestLevelController());
+            staged.RegisterLevelController(OriginalGame.X2, 2, "existing", _ => new TestLevelController());
+        })));
+        Assert.Single(registry.CreateLevelControllers(OriginalGame.X2, 2, null!));
+        Assert.DoesNotContain("broken-level", registry.Modules);
+    }
+
+    private sealed class TestLevelController : Entity
+    {
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
 }

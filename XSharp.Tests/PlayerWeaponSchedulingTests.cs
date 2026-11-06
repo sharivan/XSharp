@@ -41,6 +41,8 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     public sealed class Observer : Entity
     {
         public Action? Update { get; set; }
+        public int Priority { get; set; }
+        public override int ControllerPriority => Priority;
         protected override Box GetHitbox() => (0, 0, 2, 2);
         protected override void OnFrame() => Update?.Invoke();
     }
@@ -137,5 +139,32 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     }
 
     private void Set(string field, object value) => typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+
+    [Fact]
+    public void SparseEntitySetCopyPreservesDistinctEntitiesAndDestinationBounds()
+    {
+        engine.Entities.Create<Observer>(); engine.Entities.Create<Observer>();
+        Observer last = engine.Entities.Create<Observer>();
+        alive.Add(last);
+        Assert.Equal(new Entity[] { enemy, player, last }, alive.ToArray());
+        var target = new Entity[5];
+        ((ICollection<Entity>)alive).CopyTo(target, 1);
+        Assert.Null(target[0]); Assert.Null(target[4]);
+        Assert.Equal(new Entity[] { enemy, player, last }, target[1..4]);
+        Assert.Throws<ArgumentNullException>(() => ((ICollection<Entity>)alive).CopyTo(null!, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ((ICollection<Entity>)alive).CopyTo(target, -1));
+        Assert.Throws<ArgumentException>(() => ((ICollection<Entity>)alive).CopyTo(new Entity[2], 0));
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void LateStageControllerRunsAfterPlayerAndActorsRegardlessOfAllocation(bool explicitWeaponPhase)
+    {
+        // The earlier-allocated entity represents a small-pool stage controller.
+        enemy.Priority = 100;
+        engine.UpdatePlayerWeaponsAfterPlayer = explicitWeaponPhase;
+        engine.AdvanceEntityControllers(spritesFrozen: false);
+        Assert.Equal(new[] { "player", "enemy" }, order);
+    }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

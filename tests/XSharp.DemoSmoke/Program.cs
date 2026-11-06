@@ -33,7 +33,8 @@ internal static class Program
         initializers.control = form;
         try
         {
-            BaseEngine.Initialize<ScriptedEngine>(initializers);
+            BaseEngine.Initialize<ScriptedEngine>(initializers,
+                new XSharp.Engine.Content.IGameContentModule[] { new XSharp.Gameplay.X2.X2GameplayModule() });
             var engine = (ScriptedEngine)BaseEngine.Engine;
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
             Require(engine.Player?.Alive == true, "Player did not finish spawning.");

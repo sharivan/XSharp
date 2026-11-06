@@ -27,6 +27,9 @@ public abstract class Entity : IIndexedNamedFactoryItem
 {
     public static BaseEngine Engine => BaseEngine.Engine;
 
+    /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>
+    public virtual int ControllerPriority => 0;
+
     public event EntityEvent SpawnEvent;
     public event EntityEvent DeathEvent;
     public event EntityEvent VisibleChangedEvent;

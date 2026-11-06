@@ -1,0 +1,27 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "frames": [
+    1,
+    560
+  ],
+  "owner": "1878",
+  "dispatcher": "1818/19",
+  "callback_pcs": [
+    "07FF29",
+    "07FF37"
+  ],
+  "files": {
+    "gap-weather-selection.csv": "A7AB3BE3438B9FB6F31B8B9DC464B1E77BA9E2040C48839252071982069470B4",
+    "gap-jumps-weather-selection.json": "5771BF07FF12BB7BE80AC3E4EACC48AF41BF256BF5F3180674978543CF6C14B4"
+  },
+  "rom_sites": {
+    "07FF03": "C2 20 AD E0 09 C9 00 04 10 30 A2 00 BC 1D E9 BD 1B E9 30 23 CD DD 09 10 08 BC 1D E9 E8 E8 E8 80 EE E2 20 8C 00 00 22 42 CB 08 29 03 18 6D 00 00 A8 B9 38 E9 8D 00 00 E2 20 60 E2 20 A9 00 8D 00 00 60",
+    "06E91B": "00 00 00 40 02 04 20 05 08 C0 07 00 20 0B 18 00 0F 08 40 10 14 80 13 00 00 20 00 FF FF",
+    "06E938": "00 00 00 00 02 02 02 02 08 08 08 08 02 00 02 02 00 08 08 08 02 02 08 08 00 02 08 08"
+  },
+  "observation": "Read-only execution callbacks before selector RNG and after choice lookup. Captured X/Y are the player coordinates read by the selector, after player/actor updates. Original movie, inputs and ROM/RAM unchanged. The fixture copies the same native CSV bytes."
+}

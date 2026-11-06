@@ -20,6 +20,7 @@ public sealed class EnemyContentRegistry
 {
     private Dictionary<(OriginalGame Game, ushort Event), OriginalObjectFactory> factories = [];
     private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
+    private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
 
@@ -38,12 +39,13 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes) };
+        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
         factories = staged.factories;
         legacyTypes = staged.legacyTypes;
+        levelControllers = staged.levelControllers;
         modules.Clear();
         modules.UnionWith(staged.modules);
     }
@@ -66,4 +68,21 @@ public sealed class EnemyContentRegistry
     }
 
     internal Type ResolveLegacyType(string assembly, string name) => legacyTypes.GetValueOrDefault((assembly, name));
+
+    /// <summary>Registers optional, renderer-independent level logic, independently of enemy factories.</summary>
+    public void RegisterLevelController(OriginalGame game, ushort level, string id, Func<BaseEngine, Entity> factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!levelControllers.TryAdd((game, level, id), factory))
+            throw new InvalidOperationException($"A level controller already exists for {game}/{level}/{id}.");
+    }
+
+    internal IEnumerable<Entity> CreateLevelControllers(OriginalGame game, ushort level, BaseEngine engine)
+    {
+        foreach (var registration in levelControllers)
+            if (registration.Key.Game == game && registration.Key.Level == level)
+                yield return registration.Value(engine) ?? throw new InvalidOperationException("A level controller factory returned null.");
+    }
 }
