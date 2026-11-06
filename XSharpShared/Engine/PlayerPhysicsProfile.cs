@@ -27,7 +27,9 @@ public sealed record PlayerPhysicsProfile
         UseOriginalWallSlideTiming = true,
         AirMovementInputLatency = 0,
         LadderMovementInputLatency = 0,
+        LadderDescentInputLatency = 0,
         UseOriginalLadderTiming = true,
+        TopLadderDescendOffset = 24,
         UseOriginalDashStopTiming = true,
         UseOriginalWalkingStopTiming = true,
         UseOriginalLandingTiming = true,
@@ -57,6 +59,8 @@ public sealed record PlayerPhysicsProfile
     public FixedSingle DashSpeed { get; init; } = Consts.DASH_SPEED;
     public FixedSingle LadderSpeed { get; init; } = Consts.LADDER_CLIMB_SPEED;
     public FixedSingle LadderMoveOffset { get; init; } = Consts.LADDER_MOVE_OFFSET;
+    /// <summary>Optional separate top-ladder descent displacement; X2 adds 24 pixels before normal ladder motion.</summary>
+    public FixedSingle? TopLadderDescendOffset { get; init; }
     public FixedSingle WallSlideSpeed { get; init; } = Consts.WALL_SLIDE_SPEED;
     public FixedSingle WaterWallSlideSpeed { get; init; } = Consts.UNDERWATER_WALL_SLIDE_SPEED;
     public FixedSingle TeleportSpeed { get; init; } = Consts.TELEPORT_SPEED;
@@ -71,6 +75,8 @@ public sealed record PlayerPhysicsProfile
     public int? AirMovementInputLatency { get; init; }
     /// <summary>Optional Up/Down input delay once attached to a ladder.</summary>
     public int? LadderMovementInputLatency { get; init; }
+    /// <summary>Optional Down input delay before entering a ladder from its top, separate from walking/Up input.</summary>
+    public int? LadderDescentInputLatency { get; init; }
     /// <summary>Retain fraction/speeds during the ladder mount and pause the transition when releasing it with Jump (X2).</summary>
     public bool UseOriginalLadderTiming { get; init; }
     /// <summary>Retain the dash-stop speed while motion pauses, and accept a walking transition on its input frame (X2).</summary>
@@ -118,7 +124,7 @@ public sealed record PlayerPhysicsProfile
             Gravity, WaterGravity, MaximumFallSpeed, WaterMaximumFallSpeed, JumpSpeed,
             SlopeJumpSpeed1, SlopeJumpSpeed2, WalkingSpeed, PreWalkingSpeed, SlopeWalkingSpeed1,
             SlopeWalkingSpeed2, DashSpeed, LadderSpeed, LadderMoveOffset, WallSlideSpeed,
-            WaterWallSlideSpeed, TeleportSpeed, FallAnimationMinimumSpeed
+            WaterWallSlideSpeed, TeleportSpeed, FallAnimationMinimumSpeed, TopLadderDescendOffset ?? LadderMoveOffset
         })
             if (value <= 0)
                 throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Movement speeds and gravity must be positive.");
@@ -130,6 +136,8 @@ public sealed record PlayerPhysicsProfile
             throw new ArgumentOutOfRangeException(nameof(AirMovementInputLatency));
         if (LadderMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
             throw new ArgumentOutOfRangeException(nameof(LadderMovementInputLatency));
+        if (LadderDescentInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)
+            throw new ArgumentOutOfRangeException(nameof(LadderDescentInputLatency));
         if (CollisionBox.Width <= 0 || CollisionBox.Height <= 0)
             throw new ArgumentException("The player collision box must have positive dimensions.");
         if (SideCollisionHeadHeight < 0 || SideCollisionLegsHeight < 0 ||

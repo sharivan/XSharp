@@ -1,5 +1,7 @@
 # X2 resolved wall contact and bottom-edge exit
 
+The subsequent [top-ladder descent calibration](physics-top-ladder-descent.md) records the latest continuous prefix. The results below preserve this wall-contact milestone.
+
 The X2 player now retains the horizontal contact produced by collision resolution. It uses that history on the next controller update for wall-slide entry and continuation. A one-pixel adjacency query is still useful for geometry, but cannot substitute for the original contact mask.
 
 ## Original sequence
