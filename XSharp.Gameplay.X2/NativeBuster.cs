@@ -27,14 +27,14 @@ public sealed class NativeBuster : Weapon
         DefaultDirection = Direction; // The model hitbox is already oriented for the native facing bit.
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false; KillOnOffscreen = false;
         control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT,
-            slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.Origin, PoseIndex, Direction == Direction.RIGHT)));
+            slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.RequestedPhysicsOrigin, PoseIndex, Direction == Direction.RIGHT)));
         Sync();
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
     protected override void OnThink()
     {
         base.OnThink();
-        if (FrameCounter != 0) control.Step(PlayerOwner.Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        if (FrameCounter != 0) control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         Sync();
         if (!control.Alive) Kill();
     }

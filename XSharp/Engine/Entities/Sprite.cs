@@ -1935,8 +1935,12 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
+    /// <summary>Last integrated movement target before collision pushout, available to simulation adapters.</summary>
+    public Vector RequestedPhysicsOrigin { get; private set; }
+
     protected virtual void DoPhysics()
     {
+        RequestedPhysicsOrigin = Origin;
         if (Static)
             return;
 
@@ -1956,6 +1960,7 @@ public abstract class Sprite : Entity, IRenderable
 
         Vector vel = !NoClip ? IntegratePhysicsVelocity(landed, blockedUp) + ExternalVelocity : Velocity;
         ExternalVelocity = Vector.NULL_VECTOR;
+        RequestedPhysicsOrigin = Origin + vel;
 
         Vector delta = DoPhysics(null, vel);
 

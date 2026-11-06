@@ -27,3 +27,9 @@ The complete **4,186-input** run in `parity/gap-jumps-walking-stop.json` has:
 | Player health | 2488 |
 
 Thus all four player motion values agree through **714**, player positions through **1433**, and camera motion through **1442**. The next stored-speed difference is landing-animation handling at 715. A state captured at 663 restores 20 subsequent updates of observed player/camera/RNG and engine entities exactly, across walking release, Dash and Jump. The host still returns exit code 2: entity semantics remain unmapped and RNG cadence differs. No per-frame trajectory or seed corrections are applied.
+
+## Ground support loss
+
+The native walking controller also returns into falling without moving when support was lost on the preceding update. At movie frame 2581, `$08:C666/C668` writes state `08/00`, retaining X/Y/VX/VY; 2582 initializes falling and starts gravity/motion. `UseOriginalGroundSupportLossTiming` selects this behavior for X2. Legacy presets keep their existing policy. Scripted/forced states and teleportation are excluded.
+
+The device-free regression first reproduced the frame-2581 early movement, then matched all 15 recorded states with original ROM collision cells. The source write log and metadata are retained in `parity/gap-walking-support-loss-*`. Its position in a continuous display-frame comparison depends separately on the original loading stall at 2185.

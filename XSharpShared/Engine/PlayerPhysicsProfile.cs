@@ -33,6 +33,7 @@ public sealed record PlayerPhysicsProfile
         TopLadderDescendOffset = 24,
         UseOriginalDashStopTiming = true,
         UseOriginalWalkingStopTiming = true,
+        UseOriginalGroundSupportLossTiming = true,
         UseOriginalLandingTiming = true,
         SideCollisionHeadHeight = 9,
         SideCollisionLegsHeight = 7,
@@ -87,6 +88,10 @@ public sealed record PlayerPhysicsProfile
     public bool UseOriginalDashStopTiming { get; init; }
     /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
     public bool UseOriginalWalkingStopTiming { get; init; }
+
+    /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
+    public bool UseOriginalGroundSupportLossTiming { get; init; }
+
     /// <summary>Retain the incoming fall speed during landing and the idle transition without displacement; read landing direction immediately (X2).</summary>
     public bool UseOriginalLandingTiming { get; init; }
     public bool PauseOnAirTurn { get; init; } = true;
