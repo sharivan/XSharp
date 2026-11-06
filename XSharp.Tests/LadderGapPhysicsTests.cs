@@ -1059,5 +1059,34 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.False(player.CanWallJump);
     }
 
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void JumpWhileDescendingALadderRetainsSpeedOnTheRequestThenInitializesFalling(bool useWallSlideTiming)
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-held-ladder-release.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var initial = trace[0];
+        Vector position = (FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()),
+            FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32()));
+        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2 with { UseOriginalWallSlideTiming = useWallSlideTiming });
+        player.Origin = position; player.ClingToLadder(); player.ClearFloorContact();
+        player.Velocity = (0, -FixedSingle.FromSubpixels(initial.GetProperty("vy").GetInt32()));
+        player.PushKeys(Keys.DOWN); player.PushKeys(Keys.DOWN);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            var input = Input(row) | (row.GetProperty("buttons").GetString()![1] == '.' ? Keys.NONE : Keys.DOWN);
+            player.Tick(input);
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
 }

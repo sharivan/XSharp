@@ -95,7 +95,7 @@ CSV columns are `engine_frame,movie_frame,input,x_raw,y_raw,vx_raw,vy_raw,player
 
 ## Validation
 
-The top-ladder descent and wall-jump clearance calibration on 2026-11-06 passed 417 core/demo/combat/content tests and 35 physics tests. A native Direct3D 9 probe on Wire Sponge with the X2 physics profile recorded 360 accepted ticks and reproduced the observed player/physics/RNG trace exactly twice, including held-frame and EOF checks. Original `Gap Jumps.bk2` import/export preserved all 4,186 input rows and the template's core/settings entries. These are deterministic XSharp replay and file-interchange checks, not full gameplay equivalence with the original ROM. The [scene comparison](physics-scene-parity.md) records the separate continuous original-game comparison and its remaining divergences.
+The ladder-transition and wall-jump clearance calibration on 2026-11-06 passed 420 core/demo/combat/content tests and 35 physics tests. A native Direct3D 9 probe on Wire Sponge with the X2 physics profile recorded 360 accepted ticks and reproduced the observed player/physics/RNG trace exactly twice, including held-frame and EOF checks. Original `Gap Jumps.bk2` import/export preserved all 4,186 input rows and the template's core/settings entries. These are deterministic XSharp replay and file-interchange checks, not full gameplay equivalence with the original ROM. The [scene comparison](physics-scene-parity.md) records the separate continuous original-game comparison and its remaining divergences.
 
 The unit suite runs without opening a graphics window or audio device:
 
@@ -122,6 +122,6 @@ try {
 
 The second argument is optional. The probe records 360 ticks with movement, jumps, dashes, shots, game pause and initial hit-stop. It replays twice with conflicting live input and compares every observed player position, velocity, state and RNG value. It also checks held-frame boundaries, EOF and manual-load rejection. An optional original BK2 round trip compares every input row and every retained template entry byte for byte.
 
-Local validation also loaded an exported 7,600-frame Mega Man X2 USA movie through the installed BizHawk 2.11 `BasicMovieInfo` reader. This establishes archive recognition and input-count preservation. Running that export in the original game and measuring XSharp/original physics parity remain separate checks. No ROM, original movie or generated trace is committed.
+Local validation also loaded an exported 7,600-frame Mega Man X2 USA movie through the installed BizHawk 2.11 `BasicMovieInfo` reader. This establishes archive recognition and input-count preservation. Running that export in the original game and measuring XSharp/original physics parity remain separate checks. No ROM, original movie or complete native state/trace is committed. Selected controller observations and source hashes are retained as regression evidence under `docs/parity`.
 
 BK2 reference implementation: [BizHawk movie code](https://github.com/TASEmulators/BizHawk/tree/master/src/BizHawk.Client.Common/movie/bk2).
