@@ -22,7 +22,7 @@ public sealed class X2BusterControlTests
             {
                 bool first = r[0] == r[1];
                 if (first) model.Initialize((byte)r[3], (byte)r[4], r[5] != 0, Position(r[6], r[7]));
-                else model.Step(Position(r[15], r[16] - 256), r[17], r[18]);
+                else model.Step(Position(r[15], r[16]), r[17], r[18]);
                 string context = $"frame {r[1]} weapon {r[3]}";
                 Assert.True(Position(r[6], r[7]) == model.Origin, $"{context} origin: expected {Position(r[6], r[7])}, actual {model.Origin}");
                 if (!(first && r[3] == 3))
@@ -36,6 +36,13 @@ public sealed class X2BusterControlTests
             }
         }
         Assert.True(count > 200);
+    }
+
+    [Fact]
+    public void GunPlacementUsesNativePlayerCoordinatesAndDoesNotAddTerrainOffset()
+    {
+        Assert.Equal(new Vector(75, 94), X2BusterControl.GunOrigin((100.75,100.5), 2, false));
+        Assert.Equal(new Vector(125, 94), X2BusterControl.GunOrigin((100.75,100.5), 2, true));
     }
 
     [Theory]
