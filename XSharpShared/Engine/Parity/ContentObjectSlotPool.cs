@@ -1,0 +1,50 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Parity;
+
+/// <summary>
+/// Content allocation with optional SNES slot limits and stale fractions.
+/// Ordinary engine content has no original-hardware capacity restriction.
+/// The allocation policy is captured at construction and restored with snapshots.
+/// </summary>
+[Serializable]
+public sealed class ContentObjectSlotPool
+{
+    private SnesObjectSlotPool native;
+    private List<int> owners = [];
+    public bool UsesNativeSlots => native != null;
+    public bool HasFree => native == null || native.HasFree;
+
+    public ContentObjectSlotPool(int startAddress, int stride, int capacity, bool useNativeSlots)
+    {
+        // Validate the declared native geometry even when its limits are disabled.
+        var pool = new SnesObjectSlotPool(startAddress, stride, capacity);
+        if (useNativeSlots) native = pool;
+    }
+
+    public bool TryAllocate(int owner, out SnesObjectSlot slot)
+    {
+        if (native != null) return native.TryAllocate(owner, out slot);
+        if (owner < 0) throw new ArgumentOutOfRangeException(nameof(owner));
+        if (owners.Contains(owner)) throw new InvalidOperationException("The actor already owns a content allocation.");
+        owners.Add(owner);
+        // Address zero explicitly means no original slot identity or recycled fractions.
+        slot = default;
+        return true;
+    }
+
+    public void Release(int owner, Vector origin)
+    {
+        if (native != null) native.Release(owner, origin);
+        else owners.Remove(owner);
+    }
+
+    public void ImportInitialState(ReadOnlySpan<byte> lowWram)
+    {
+        if (native == null) throw new InvalidOperationException("Source slot import requires original object-slot compatibility.");
+        native.ImportInitialState(lowWram);
+    }
+}

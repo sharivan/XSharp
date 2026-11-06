@@ -9,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// <summary>Owns the X2 player weapon pool and firing pose clock; independent of enemy assemblies.</summary>
 public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
 {
-    private SnesObjectSlotPool pool = new(0x10D8, 64, 8);
+    private ContentObjectSlotPool pool = null!;
     private X2GunPoseClock poseClock = new();
     private Vector beforePlayerOrigin;
     private X2WallSlideDustControl dust = new();
@@ -20,6 +20,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     protected override void OnSpawn()
     {
         base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+        pool = new(0x10D8, 64, 8, Engine.UseOriginalObjectSlots);
         initialFrame = Engine.FrameCounter;
         if (EnableNativeDust) SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40);
     }

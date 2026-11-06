@@ -101,6 +101,18 @@ public class DemoControllerTests
     }
 
     [Theory]
+    [InlineData("0", "1")] [InlineData("1", "0")]
+    public void OriginalObjectSlotPolicyMismatchIsRejectedBeforeRestoringState(string recorded, string current)
+    {
+        var host = new Host();
+        var metadata = new Dictionary<string, string>(host.DemoMetadata) { ["XSharpOriginalObjectSlots"] = recorded };
+        var movie = Movie(host, metadata: metadata);
+        host.DemoMetadata = new Dictionary<string, string>(host.DemoMetadata) { ["XSharpOriginalObjectSlots"] = current };
+        Assert.Throws<InvalidDataException>(() => new DemoController(host).StartPlayback(movie));
+        Assert.Equal(0, host.Restores);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void BrokenOrMislabelledStateRollsBackBeforePlayback(bool corruptFrame)
