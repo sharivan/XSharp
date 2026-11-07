@@ -1,0 +1,176 @@
+{
+  "status": "incomplete-scene-parity",
+  "timingAssistance": {
+    "enabled": false,
+    "source": "one engine tick per movie input",
+    "skippedDisplayFrames": []
+  },
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "5705fa79-a86a-4584-a843-be893ea9981c",
+  "movieInputFrames": 4186,
+  "inputFrames": 900,
+  "comparedStates": 901,
+  "exactFrames": 901,
+  "firstDifference": null,
+  "firstPositionDifference": null,
+  "firstVelocityDifference": null,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 0,
+  "maximumYErrorSubpixels": 0,
+  "firstDifferences": [],
+  "scene": {
+    "firstCameraDifference": null,
+    "firstCameraVelocityDifference": null,
+    "firstCameraAccelerationDifference": null,
+    "firstRngDifference": null,
+    "firstPlayerAccelerationDifference": null,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": null,
+    "xsharpRngCalls": 1823,
+    "originalRngCalls": 1823,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [],
+    "nativeEnemyAudit": {
+      "FirstDifference": null,
+      "ComparedActors": 853,
+      "ExactActors": 853,
+      "FirstDifferences": []
+    },
+    "nativeWeaponAudit": {
+      "FirstDifference": 763,
+      "ComparedWeapons": 136,
+      "ExactWeapons": 127,
+      "FirstDifferences": [
+        {
+          "frame": 763,
+          "address": 4312,
+          "errors": [
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 764,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 765,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 766,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 767,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 768,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 769,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 770,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 771,
+          "address": 4312,
+          "errors": [
+            "x: expected 1484672, got 1485696",
+            "substate: expected 0, got 1"
+          ]
+        }
+      ],
+      "Scope": "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded."
+    },
+    "entityComparison": "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; native buster weapons have a separate active-state audit; other actors and effects remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 901,
+      "1318/19": 901,
+      "1518/02": 462,
+      "1818/33": 2703,
+      "1818/21": 901,
+      "1818/19": 901,
+      "1D18/15": 479,
+      "1D18/00": 1887,
+      "1818/31": 575,
+      "1818/0B": 50,
+      "1818/10": 24,
+      "1D18/1A": 227,
+      "0D18/09": 112,
+      "10D8/06": 36,
+      "1818/02": 44,
+      "1818/2B": 624,
+      "1818/09": 49,
+      "0B48/01": 114,
+      "0D18/5B": 591,
+      "10D8/01": 41,
+      "1518/07": 239,
+      "1318/29": 150,
+      "10D8/03": 10,
+      "10D8/00": 49
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 763,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
+}

@@ -32,6 +32,33 @@ public sealed class X2DebrisMotionTests
         Assert.Equal(2, draws);
     }
 
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
+    [InlineData(10)] [InlineData(11)] [InlineData(12)] [InlineData(13)] [InlineData(14)]
+    public void AclandaFragmentsMatchNativeInitializationAndEveryFlightUpdate(int caseId) =>
+        Verify("aclanda-fragments-gap.csv", caseId);
+
+    private static void Verify(string fixture, int caseId)
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", fixture))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == caseId).ToArray();
+        var initial = rows[0]; var rng = new RNG((ushort)initial[3]); int draws = 0;
+        var motion = new X2DebrisMotion();
+        motion.Initialize(new Vector(FixedSingle.FromSubpixels(initial[6]), FixedSingle.FromSubpixels(initial[7])),
+            (byte)initial[15], () => { draws++; return rng.NextValue(); });
+        for (int index = 0; index < rows.Length; index++)
+        {
+            var row = rows[index];
+            if (index != 0) Assert.True(motion.Step(row[4], row[5]));
+            int[] actual = [(motion.Origin.X.RawValue >> 8) & 0xFFFFFF, (motion.Origin.Y.RawValue >> 8) & 0xFFFFFF, motion.VelocityX, motion.VelocityY,
+                motion.Counter, motion.Animation.Remaining, motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress];
+            Assert.True(row[6..15].SequenceEqual(actual),
+                $"{fixture} case {caseId}, frame {row[1]}: expected {string.Join(',', row[6..15])}, got {string.Join(',', actual)}.");
+        }
+        Assert.Equal(2, draws);
+    }
+
     [Fact]
     public void NativeFragmentStateRestoresWithoutRedrawingItsLaunchVelocity()
     {

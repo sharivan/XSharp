@@ -168,5 +168,15 @@ public class EnemyContentRegistryTests
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
         Assert.Contains(actor.Assembly.GetManifestResourceNames(), name => name.EndsWith(resource));
         Assert.False(registry.TryCreate(OriginalGame.X1, 0x09, null!, 0, (0, 0), out _));
+        Assert.False(registry.TryCreate(OriginalGame.X2, 0x5B, null!, 0, (0, 0), out _));
+    }
+
+    [Fact]
+    public void ExperimentalAclandaRegistrationRejectsUnsupportedEventSubtypes()
+    {
+        var registry = new EnemyContentRegistry();
+        registry.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true });
+        Assert.True(registry.TryCreate(OriginalGame.X2, 0x5B, null!, 1, (0, 0), out var result));
+        Assert.Null(result);
     }
 }

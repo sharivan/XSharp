@@ -72,3 +72,16 @@ The existing local `XSharp/Assets/ROMs/BestGame.mmx` matches the documented X2 U
 ## Wall-slide and airborne-input correction
 
 The [wall-slide analysis](../../docs/physics-wall-slide.md) records the next milestone. `docs/parity/gap-jumps-wall-slide.json` is a 500-input diagnostic with an exact X/Y/VX/VY prefix through **158** and a passing 20-update replay from frame **123**. The next mismatch is ceiling resolution on frame **159**. The wall-slide entry frame retains its old speeds, the next eight updates hang with a one-pixel horizontal stored speed, and X2 airborne horizontal input takes effect without the ground delay or turn pause. Complete movie parity remains pending.
+
+## Diagnostic native cadence
+
+`--reference-cadence 1` is an explicit diagnostic mode. It reads only the captured native logic-counter increments to distinguish display frames from game updates. A held display frame executes no engine tick; it does not rewrite positions, speed, RNG or actor state. Input/display indices still advance, and snapshot verification follows the same clock. Counter jumps other than zero/one are rejected.
+
+This mode isolates downstream physics/content differences from native resource-loading stalls. It is timing-assisted comparison, not proof that XSharp autonomously reproduces SNES scheduling. The report declares the assistance and held display frames, and whole-scene acceptance remains false. The default continues to execute one engine tick per input and exposes native pacing divergences.
+
+## Native buster audit
+
+The host now compares each translated buster with its original `$10D8..1317` slot: identity, lifetime, 24-bit position, active native velocity, routine/phase, gun pose, facing and active animation cursor. It excludes animation/velocity bytes that the full-charge initialization has not yet written, and declares that limit in the report. Enemy health and player-only matching cannot certify weapon behavior. The first independent 900-frame audit caught the nonlethal impact-state reset and charged impact position at 763/764; later full runs also exposed the initial dash gun pose at 1779 and firing direction at 2620.
+
+
+The paired X2 host explicitly enables `UseOriginalObjectSlots` before level loading, independently of its X2 player physics selection. Ordinary engine content defaults to unrestricted allocations; native capacities and retained slot fractions are a compatibility option. Do not switch the option after pools have been created. The native cadence diagnostic remains a separate option and does not emulate the graphics loading scheduler.

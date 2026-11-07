@@ -5,7 +5,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Scriver fragment initialization and free flight, X2 USA $01:F068..F138.</summary>
+/// <summary>Scriver/Aclanda fragment initialization and free flight, X2 USA $01:F068..F138.</summary>
 [Serializable]
 internal sealed class X2DebrisMotion
 {
@@ -16,15 +16,16 @@ internal sealed class X2DebrisMotion
     internal short VelocityX { get; private set; }
     internal short VelocityY { get; private set; }
     internal byte Counter { get; private set; }
-    internal ScriverAnimation Animation { get; private set; } = new();
+    internal X2AnimationCursor Animation { get; private set; } = new ScriverAnimation();
 
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
-        if (subtype is < 8 or > 10) throw new ArgumentOutOfRangeException(nameof(subtype));
+        if (subtype is not (>= 8 and <= 10) and not (>= 22 and <= 28)) throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin; Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        Animation.Set((byte)(subtype - 1));
+        Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
+        Animation.Set((byte)(subtype >= 22 ? subtype - 5 : subtype - 1));
     }
 
     internal bool Step(int cameraX, int cameraY)

@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
@@ -6,16 +7,30 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>A native fragment initialized by the late small-object dispatcher.</summary>
-public sealed class X2ScriverDebris : Sprite
+public sealed class X2EnemyDebris : Sprite
 {
     private X2DebrisMotion motion = new();
+    private SnesObjectSlot nativeSlot;
+    public ushort NativeSlotAddress => nativeSlot.Address;
+    internal void AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
+    private byte fragmentSubtype;
+    public byte FragmentSubtype
+    {
+        get => fragmentSubtype;
+        set
+        {
+            fragmentSubtype = value;
+            SpriteSheetName = value >= 22 ? "Aclanda" : "Scriver";
+            PaletteName = value >= 22 ? "aclandaPalette" : "scriverPalette";
+        }
+    }
     public override int ControllerPriority => 200;
-    internal void InitializeNative(byte subtype) => motion.Initialize(Origin, subtype, Engine.RNG.NextValue);
+    internal void InitializeNative(byte subtype) => motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
 
     protected override void OnCreate()
     {
         base.OnCreate();
-        // The producing Scriver has already precached this shared content sheet.
+        // The producing actor has already precached its content sheet.
         SpriteSheetName = "Scriver"; PaletteName = "scriverPalette";
         SetAnimationNames("Original");
     }
@@ -26,6 +41,13 @@ public sealed class X2ScriverDebris : Sprite
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false;
         KillOnOffscreen = false; DefaultDirection = Direction.LEFT;
         SyncMotion();
+    }
+
+    protected override void OnPostSpawn() { base.OnPostSpawn(); SyncMotion(); }
+    protected override void OnDeath()
+    {
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool.Release(Index, Origin);
+        base.OnDeath();
     }
 
     protected override void OnThink()

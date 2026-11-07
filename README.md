@@ -91,9 +91,26 @@ Future additions:
 - Broader demo tooling and automated comparisons against original-game traces.
 - Full documentation.
 
+## Render backends
+
+The Windows demo selects a renderer with `--renderer=dx9`, `--renderer=dx11`, or
+`--renderer=opengl`. The `XSHARP_RENDERER` environment variable accepts the same
+values. Direct3D 9 is the default when neither option is supplied.
+
+Direct3D 11 and OpenGL share the `XSharpSDL` implementation. SDL creates the
+explicitly requested native renderer. Indexed pixels, mutable palettes, fading,
+sprites, scene layers, render targets and debug drawing use the existing engine
+contracts. Palette expansion and fading currently run on the CPU before texture
+upload. SDL native libraries are supplied by the referenced NuGet package.
+
+Run the native rendering regressions on Windows with
+`dotnet test XSharp.Render.Tests/XSharp.Render.Tests.csproj`.
+The suite requires both graphics drivers and checks pixel readback, palette
+updates, mirroring, alpha, sprite-sheet crops, render targets and resource lifetime.
+
 ## Player physics profiles
 
-Set `XSHARP_PHYSICS` to `legacy`, `x1`, `x2`, or `x3` before starting the engine.
+Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2`, or `x3` before starting the engine.
 The default `legacy` profile preserves the previous movement parameters. Code can
 select the next spawn's profile with
 `BaseEngine.Engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`.
@@ -124,3 +141,5 @@ The [continuous BK2 comparison console](tools/XSharp.MovieParity/README.md) runs
 `Gap Jumps` inputs on the ROM-loaded Sponge stage, compares player/camera motion and RNG,
 and records original/engine entity timelines. The [scene-wide analysis](docs/physics-scene-parity.md)
 documents source captures, current divergences and save-restoration coverage. Full scene parity remains pending.
+
+Sprite image loading preserves original dimensions and palette colors across non-power-of-two sheets. See the [sprite palette regression](docs/render-sprite-palettes.md) for D3D9 evidence and native test commands.
