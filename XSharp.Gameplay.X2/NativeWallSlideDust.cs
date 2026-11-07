@@ -10,6 +10,7 @@ public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, b
 /// <summary>Static wall dust whose native animation, lifetime and RNG-selected placement belong to simulation.</summary>
 public sealed class NativeWallSlideDust : SpriteEffect
 {
+    public override bool InitializeInCurrentUpdate => true;
     private NativeAnimation animation = new(23,0);
     private SnesObjectSlot slot;
     public bool FacingRight { get; set; }

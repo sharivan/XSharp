@@ -12,6 +12,7 @@ public readonly record struct X2DebrisOriginalState(byte Counter, byte Animation
 /// <summary>A native fragment initialized by the late small-object dispatcher.</summary>
 public sealed class X2EnemyDebris : Sprite
 {
+    public override bool InitializeInCurrentUpdate => true;
     private X2DebrisMotion motion = new();
     private SnesObjectSlot nativeSlot;
     public ushort NativeSlotAddress => nativeSlot.Address;
