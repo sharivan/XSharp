@@ -5,7 +5,7 @@ namespace XSharp.Enemies.X2;
 
 public sealed class X2EnemiesModule : IGameContentModule
 {
-    /// <summary>Enable the hosted Aclanda parity port while its combat/death adapter is being completed.</summary>
+    /// <summary>Register Aclanda's event 5B factory. The demo enables it; other hosts choose their content explicitly.</summary>
     public bool EnableAclanda { get; init; }
     public string Id => "XSharp.Enemies.X2";
     public void Register(EnemyContentRegistry registry)

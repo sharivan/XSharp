@@ -1,9 +1,35 @@
 # Aclanda translation progress
 
-The hosted actor and projectile adapter are available behind `X2EnemiesModule.EnableAclanda`.
-The default is false while native player-weapon timing and destruction effects are completed.
-`XSharp.MovieParity` explicitly enables the port for paired validation. This is an
-experimental actor adapter, not a completed whole-scene parity claim.
+`XSharpDemo` enables Aclanda through `new X2EnemiesModule { EnableAclanda = true }`.
+The regular X2 stage loader registers event `5B`, including its body, separately
+damageable head and projectiles. No comparison tool or native-buster setting is
+required to make the enemy available during normal play.
+
+The optional module's property still defaults to false so other hosts can select
+their content explicitly. `XSharp.MovieParity` also enables the actor for paired
+validation. This availability does not establish complete original-game or
+whole-scene parity; the historical captures and later milestones below document
+their respective scopes. See [the current scene analysis](physics-scene-parity.md)
+for the latest full-movie diagnostics.
+
+The DX9 integration probe uses the same X2 content switches as the regular demo,
+with native buster/dust/player-animation options left at their defaults. It loads
+Sponge explicitly, moves the camera through the production event-scanning columns,
+checks body/head initialization and projectile attacks, and compares 90 updates
+after restoring a complete engine snapshot. Camera positioning and no clip prepare
+the test scene; this is an integration test, not original-movie or pixel parity.
+
+```powershell
+dotnet build tests/XSharp.ContentSmoke/XSharp.ContentSmoke.csproj
+Push-Location tests/XSharp.ContentSmoke/bin/Debug/net9.0-windows7.0
+try {
+    .\XSharp.ContentSmoke.exe --x2 'C:\path\Megaman X2 (USA).sfc'
+} finally {
+    Pop-Location
+}
+```
+
+The original no-argument X1 content smoke scenario remains available.
 
 ## Hosted adapter and semantic audit
 
@@ -45,7 +71,7 @@ Four controlled native head attacks retain **240 observations**, including every
 
 The common `X2AnimationCursor` keeps simulation markers separate from rendering and also serves Scriver. These checks certify the component inputs/outputs described above. The isolated checks do not certify hosted combat, complete pool ownership, destruction effects or whole-scene equivalence.
 
-Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. Body/head AI and projectile control remain device-free models. The optional hosted adapter supplies assets, damage, ownership and dispatch phases; registration of event `5B` requires the explicit experimental switch described above.
+Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its implementation belongs to the optional `XSharp.Enemies.X2` project. Body/head AI and projectile control remain device-free models. The optional hosted adapter supplies assets, damage, ownership and dispatch phases; registration of event `5B` uses the content switch enabled by the demo as described above.
 
 ## Body controller
 
