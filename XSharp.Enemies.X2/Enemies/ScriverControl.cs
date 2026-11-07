@@ -32,6 +32,10 @@ internal sealed class ScriverControl
     private ushort homeX;
     private bool pendingMotion;
 
+    // $90F3 and $9177 call D813 only from proximity-wait and airborne
+    // control. In particular, the jumping routine retains offscreen actors.
+    internal bool ChecksCameraBounds => Mode == ScriverMode.Airborne || Mode == ScriverMode.Proximity && Substate == 0;
+
     internal void Reset(ushort integerX, bool right, byte subtype)
     {
         homeX = integerX; FacingRight = right;

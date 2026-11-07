@@ -19,6 +19,25 @@ ordinary footprint, including fractional-byte retention and stored landing speed
 The world adapter applies `Consts.WORLD_OFFSET` only when querying engine geometry;
 the controller continues to use native coordinates.
 
+## State-specific removal outside the camera
+
+Scriver calls `$00:D813` only from proximity-wait `$07:90F3` and airborne
+`$07:9177`. Jump `$10` continues outside the camera window, including the
+update that requests airborne `$16`. The following airborne update moves first,
+then compares integer position with the preceding camera position: X in
+`[cameraX-64, cameraX+320)` and Y in `[cameraY-64, cameraY+288)`, using unsigned
+16-bit arithmetic. A failed test calls `$00:DB4B` before common damage handling.
+The translated controller therefore disables the engine's generic removal and
+checks the native window only for those entry states. The legacy FSM keeps its
+existing lifetime behavior. Aclanda shares the pure camera-window calculation.
+
+The pinned `scriver-camera-gap.csv` clip covers 93 source states, from native
+initialization at 3780 through removal at 3872. It compares motion, velocities,
+controller/animation fields and lifetime against original collision geometry.
+In this sequence the generic engine rule previously killed Scriver on 3855,
+17 frames early. Read-only CPU/WRAM callbacks independently locate the original
+removal at `$00:DB4B/DB5C` on 3872. Boundary tests include 16-bit wraparound.
+
 ## Evidence
 
 The revision and original capture hashes are pinned in

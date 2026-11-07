@@ -139,8 +139,8 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             if (shot is { } request)
                 Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, request.Subtype,
                     Origin + new Vector(request.OffsetX, request.OffsetY), Vector.NULL_VECTOR);
-            if (unchecked((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
-                unchecked((ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352) { Kill(); return; }
+            if (X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { Kill(); return; }
         }
         SyncVisual();
         checkingWeapons = true;

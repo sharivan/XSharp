@@ -250,6 +250,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
 
         jumping = false;
         jumpCounter = 0;
+        KillOnOffscreen = !UseOriginalControl;
 
         Health = SCRIVER_HEALTH;
         ContactDamage = SCRIVER_CONTACT_DAMAGE;
@@ -281,6 +282,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         base.OnThink();
         if (!UseOriginalControl || FrameCounter == 0) return; // $9051 initializes without running $92F5.
         var player = Engine.Player;
+        bool checkCameraBounds = control.ChecksCameraBounds;
         int playerX = player?.Origin.X.Floor() ?? 0, playerY = (player?.Origin.Y.Floor() ?? -1) + 1;
         var action = control.Step(Origin.X.Floor(), Origin.Y.Floor(), playerX, playerY,
             player != null && player.Alive, TouchesPlayer);
@@ -288,6 +290,14 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         nativeMotion = action.Move;
         SyncOriginalControl();
         DoPhysics();
+        // The native state routine culls after motion, before common facing,
+        // damage and rendering. Camera still contains the preceding update.
+        if (checkCameraBounds && XSharp.Enemies.X2.X2ActorCulling.IsOutsideCamera(
+            Origin.X.Floor(), Origin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            Kill();
+            return;
+        }
         // $08:D79A tests the updated actor against already dispatched weapons.
         // Automatic weapon touch callbacks occur earlier in the engine update.
         checkingOriginalWeapons = true;
