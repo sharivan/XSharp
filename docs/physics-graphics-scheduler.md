@@ -73,6 +73,29 @@ assigned to every update. In particular, the 12,242-cycle difference before
 main-update entry and the differing later scheduler work rule out deriving
 the complete start phase from just the player's state or resource length.
 
+`parity/gap-graphics-nmi-dma.csv` narrows that pre-update difference using
+read-only NMI and DMA-register observations. The native NMI is relocated to
+`$7E:2000`, returns at `$7E:2042`, and writes DMA enable at `2073`, `226D` and
+`2451` in these windows. The CSV lists only channels selected by the actual
+enable mask, rather than stale register contents of unselected channels.
+
+| Display | NMI duration | Transfers observed |
+| --- | ---: | --- |
+| 1833 | 24,346 master cycles | 544 OAM bytes; 512+512+224 ROM-to-VRAM bytes |
+| 1834 | 17,846 | 544 OAM bytes; four 64-byte WRAM-to-VRAM uploads |
+| 2184 | 12,128 | 544 OAM bytes |
+| 2185 | 17,838 | 544 OAM bytes; four 64-byte WRAM-to-VRAM uploads |
+| 2186 | 12,128 | 544 OAM bytes |
+
+The extra 1,248 ROM bytes at 1833 come from `$2E:A440/A640/A840`. The NMI
+duration difference (12,218 cycles) accounts for almost all of the 12,242-cycle
+main-entry difference. Identifying those uploads' producing graphics requests,
+and deriving the engine's corresponding queue, remains necessary; assigning
+their cost based only on a movie frame or a guessed player-state constant would
+not model the native loading pipeline. The private relocated NMI code dump is
+kept outside Git; the normalized measurement CSV SHA-256 is
+`476EE7E1BA83F8257C407D047A39226158F5DB8ACF6827898EBC93F7B017D0D0`.
+
 ## Incremental task component
 
 `X2GraphicsDecodeTask` in the optional gameplay module reproduces the bounded
