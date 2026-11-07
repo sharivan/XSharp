@@ -6,12 +6,17 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
+public readonly record struct X2DebrisOriginalState(byte Counter, byte AnimationRemaining,
+    byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
+
 /// <summary>A native fragment initialized by the late small-object dispatcher.</summary>
 public sealed class X2EnemyDebris : Sprite
 {
     private X2DebrisMotion motion = new();
     private SnesObjectSlot nativeSlot;
     public ushort NativeSlotAddress => nativeSlot.Address;
+    public X2DebrisOriginalState OriginalState => new(motion.Counter, motion.Animation.Remaining,
+        motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress);
     internal void AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
     private byte fragmentSubtype;
     public byte FragmentSubtype

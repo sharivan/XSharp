@@ -28,9 +28,7 @@ public sealed class X2WallSlideDustTests
     public void PendingDustAlreadyExposesAValidNativeAnimationState()
     {
         var pending = new NativeWallSlideDust();
-        Assert.NotNull(pending.OriginalState);
-        Assert.Equal((byte)6, pending.OriginalState.GetType().GetProperty("AnimationRemaining")!.GetValue(pending.OriginalState));
-        Assert.Equal((ushort)0xC69B, pending.OriginalState.GetType().GetProperty("AnimationScript")!.GetValue(pending.OriginalState));
+        Assert.Equal(new X2WallDustOriginalState(6, 0, 3, 0xC69B), pending.OriginalState);
     }
 
     [Theory]

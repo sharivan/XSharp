@@ -157,6 +157,7 @@ internal static class Program
             var originalDispatches = new Dictionary<string, int>();
             var nativeEnemyAudit = new X2EnemyParityAudit();
             var nativeWeaponAudit = new X2WeaponParityAudit();
+            var nativeSmallObjectAudit = new X2SmallObjectParityAudit();
             var originalSkippedLogicFrames = new List<int>();
             byte? previousOriginalLogicCounter = null;
             int previousVX = 0, previousVY = 0, previousCameraX = 0, previousCameraY = 0;
@@ -201,6 +202,7 @@ internal static class Program
                 {
                     nativeEnemyAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     nativeWeaponAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
+                    nativeSmallObjectAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     var sourcePlayer = originalScene.Objects.Single(actor => actor.Address == X2SceneMemory.PlayerAddress);
                     Require(sourcePlayer.X == expected.X && sourcePlayer.Y == expected.Y &&
                         originalScene.CameraX == expected.CameraX && originalScene.CameraY == expected.CameraY,
@@ -320,8 +322,8 @@ internal static class Program
                     originalRngCalls = sourceRngCalls?.Take(framesToRun + 1).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames,
-                    nativeEnemyAudit, nativeWeaponAudit,
-                    entityComparison = "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; native buster weapons have a separate active-state audit; other actors and effects remain unmapped",
+                    nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,
+                    entityComparison = "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
                     originalPoolDispatchObservations = originalDispatches,
                     fullSceneParityPassed = false,
                     cameraDerivatives = "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
@@ -339,7 +341,7 @@ internal static class Program
             File.WriteAllText(Path.Combine(output, "report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
             Require(Hash(moviePath) == metadata.RootElement.GetProperty("movie_sha256").GetString(), "Source movie changed during playback.");
             if (referenceCadence) Console.WriteLine("DIAGNOSTIC: native execution cadence supplied by the reference. This cannot certify autonomous whole-scene parity.");
-            Console.WriteLine($"Completed {framesToRun} input frames. First player/camera/RNG differences: {firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}. First mapped actor difference: {nativeEnemyAudit.FirstDifference?.ToString() ?? "none"}. Whole-scene equivalence remains incomplete. Report: {output}");
+            Console.WriteLine($"Completed {framesToRun} input frames. First player/camera/RNG differences: {firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}. First mapped enemy/small-object differences: {nativeEnemyAudit.FirstDifference?.ToString() ?? "none"}/{nativeSmallObjectAudit.FirstDifference?.ToString() ?? "none"}. Whole-scene equivalence remains incomplete. Report: {output}");
             // A player-only match cannot satisfy the required scene/actor/RNG parity contract.
             return 2;
         }

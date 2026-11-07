@@ -4,6 +4,9 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Parity;
 namespace XSharp.Gameplay.X2;
 
+public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, byte AnimationFlags,
+    byte AnimationFrame, ushort AnimationScript);
+
 /// <summary>Static wall dust whose native animation, lifetime and RNG-selected placement belong to simulation.</summary>
 public sealed class NativeWallSlideDust : SpriteEffect
 {
@@ -11,7 +14,7 @@ public sealed class NativeWallSlideDust : SpriteEffect
     private SnesObjectSlot slot;
     public bool FacingRight { get; set; }
     public ushort NativeSlotAddress => slot.Address;
-    public object OriginalState => new { AnimationRemaining = animation.Remaining, AnimationFlags = animation.Flags, AnimationFrame = animation.Frame, AnimationScript = animation.Address };
+    public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
     internal void AssignSlot(SnesObjectSlot value) => slot = value;
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Effects"; SetAnimationNames("WallSlideEffect"); }
     protected override void OnSpawn()
