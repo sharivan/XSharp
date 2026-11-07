@@ -2004,6 +2004,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
                 if (entity != Camera && CanUpdate(entity))
                     entity.DoFrame();
+            InitializeLateSpawns(CanUpdate);
             return;
         }
 
@@ -2036,6 +2037,20 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
             if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && CanUpdate(entity))
                 entity.DoFrame();
+        InitializeLateSpawns(CanUpdate);
+    }
+
+    private void InitializeLateSpawns(Func<Entity, bool> canUpdate)
+    {
+        // Snapshot first: an initializer may request another spawn, which must
+        // wait for the next update rather than recursively extending this phase.
+        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate &&
+            !entity.MarkedToRemove && canUpdate(entity)).ToArray())
+        {
+            spawnedEntities.Remove(entity);
+            CompleteEntitySpawn(entity);
+            entity.PreThink();
+        }
     }
 
     protected virtual bool OnFrame()

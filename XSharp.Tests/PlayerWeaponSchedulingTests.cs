@@ -51,6 +51,26 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         protected override void OnFrame() => Update?.Invoke();
     }
 
+    public sealed class LateEffect : Sprite
+    {
+        public override bool InitializeInCurrentUpdate => true;
+        public Action? SpawnAction { get; set; }
+        public int Initializations { get; private set; }
+        public int Updates { get; private set; }
+        protected override void OnCreate() => base.OnCreate();
+        protected override void OnCreateResources() { }
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();
+            CheckCollisionWithWorld = false;
+            CheckCollisionWithSolidSprites = false;
+            Initializations++;
+            SpawnAction?.Invoke();
+        }
+        protected override void OnFrame() => Updates++;
+    }
+
     public sealed class CameraObserver : Entity, ICameraUpdateObserver, IPlayerUpdateObserver
     {
         public Action? Update { get; set; }
@@ -78,7 +98,7 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         Set("huds", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<XSharp.Engine.Entities.HUD.HUD>()).ToArray());
         Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
-        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver), typeof(SnesObjectPoolController) }
+        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver), typeof(SnesObjectPoolController), typeof(LateEffect) }
             .Select(type => new KeyValuePair<string, PrecacheAction>(type.AssemblyQualifiedName!, new PrecacheAction(type) { Called = true }))));
         // Allocate the enemy first: explicit phases must work independently of entity allocation order.
         enemy = engine.Entities.Create<Observer>();
@@ -136,6 +156,59 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Assert.Equal(new[] { "player", "enemy" }, order);
         Assert.True(shot.Spawning); Assert.True(effect.Spawning);
         Assert.Equal(2, engine.spawnedEntities.Count);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void OptedInEffectsInitializeAfterControllersWithoutRunningAnExtraUpdate(bool playerFirst)
+    {
+        engine.UpdatePlayerWeaponsAfterPlayer = playerFirst;
+        LateEffect? effect = null;
+        enemy.Update = () =>
+        {
+            order.Add("enemy");
+            if (effect != null) return;
+            effect = engine.Entities.Create<LateEffect>();
+            effect.SpawnAction = () => order.Add("initialize");
+            effect.Spawn();
+        };
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(playerFirst ? new[] { "player", "enemy", "initialize" } : new[] { "enemy", "player", "initialize" }, order);
+        Assert.NotNull(effect);
+        Assert.True(effect.Alive); Assert.False(effect.Spawning);
+        Assert.DoesNotContain(effect, (IEnumerable<Entity>)engine.spawnedEntities);
+        Assert.Contains(effect, engine.GetSprites(effect.Layer));
+        Assert.Equal(0, effect.Updates);
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(1, effect.Initializations); Assert.Equal(1, effect.Updates);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void LateEffectInitializationRespectsFrozenSpriteExceptions(bool exempt)
+    {
+        LateEffect effect = engine.Entities.Create<LateEffect>(); effect.Spawn();
+        if (exempt) ((EntitySet<Sprite>)typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Add(effect);
+        engine.AdvanceEntityControllers(true);
+        Assert.Equal(exempt, effect.Alive); Assert.Equal(!exempt, effect.Spawning);
+        Assert.Equal(exempt ? 1 : 0, effect.Initializations);
+        Assert.Equal(0, effect.Updates);
+    }
+
+    [Fact]
+    public void SpawnsRequestedByALateInitializerWaitForTheFollowingUpdate()
+    {
+        LateEffect? child = null;
+        LateEffect parent = engine.Entities.Create<LateEffect>();
+        parent.SpawnAction = () => { child = engine.Entities.Create<LateEffect>(); child.Spawn(); };
+        parent.Spawn();
+        engine.AdvanceEntityControllers(false);
+        Assert.NotNull(child); Assert.True(child.Spawning); Assert.False(child.Alive);
+        Assert.Equal(1, parent.Initializations);
+        engine.AdvanceEntityControllers(false);
+        Assert.False(child.Spawning); Assert.True(child.Alive);
+        Assert.Equal(1, parent.Initializations); Assert.Equal(1, child.Initializations);
+        Assert.Equal(0, child.Updates);
     }
 
     [Theory]

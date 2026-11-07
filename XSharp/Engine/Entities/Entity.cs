@@ -30,6 +30,12 @@ public abstract class Entity : IIndexedNamedFactoryItem
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>
     public virtual int ControllerPriority => 0;
 
+    /// <summary>
+    /// Initializes a pending spawn after this update's controllers, without
+    /// running its controller until the next update. Ordinary spawns stay deferred.
+    /// </summary>
+    public virtual bool InitializeInCurrentUpdate => false;
+
     public event EntityEvent SpawnEvent;
     public event EntityEvent DeathEvent;
     public event EntityEvent VisibleChangedEvent;
