@@ -15,6 +15,33 @@ public class EnemyContentRegistryTests
     }
 
     [Fact]
+    public void PlayerEffectFactoriesAreOptionalGameSpecificAndTransactional()
+    {
+        var registry = new EnemyContentRegistry();
+        Assert.False(registry.TryCreatePlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, null!, null!, out _));
+        Assert.Throws<InvalidOperationException>(() => registry.RegisterModule(new Module("broken-effects", staged =>
+        {
+            staged.RegisterPlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, (_, _) => null!);
+            staged.RegisterPlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, (_, _) => null!);
+        })));
+        Assert.DoesNotContain("broken-effects", registry.Modules);
+        Assert.False(registry.TryCreatePlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, null!, null!, out _));
+        registry.RegisterModule(new Module("effects", staged => staged.RegisterPlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, (_, _) => null!)));
+        Assert.True(registry.TryCreatePlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, null!, null!, out var effect));
+        Assert.Null(effect); // Handled by a content controller; suppress the legacy emission.
+        Assert.False(registry.TryCreatePlayerEffect(OriginalGame.X1, PlayerEffectKind.WallKick, null!, null!, out _));
+        Assert.False(registry.TryCreatePlayerEffect(OriginalGame.X3, PlayerEffectKind.WallKick, null!, null!, out _));
+        var other = new EnemyContentRegistry();
+        var supplied = new TestPlayerEffect();
+        other.RegisterPlayerEffect(OriginalGame.X1, PlayerEffectKind.WallKick, (_, _) => supplied);
+        Assert.True(other.TryCreatePlayerEffect(OriginalGame.X1, PlayerEffectKind.WallKick, null!, null!, out effect));
+        Assert.Same(supplied, effect);
+        Assert.Throws<ArgumentNullException>(() => other.RegisterPlayerEffect(OriginalGame.X2, PlayerEffectKind.WallKick, null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect((OriginalGame)255, PlayerEffectKind.WallKick, (_, _) => supplied));
+        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect(OriginalGame.X2, (PlayerEffectKind)255, (_, _) => supplied));
+    }
+
+    [Fact]
     public void FailedModuleRegistrationRollsBackWeaponFactoriesAndGameControllers()
     {
         var registry = new EnemyContentRegistry();
@@ -156,6 +183,8 @@ public class EnemyContentRegistryTests
     {
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
+
+    private sealed class TestPlayerEffect : XSharp.Engine.Entities.Effects.SpriteEffect { }
 
     [Fact]
     public void ScriverActorAssetAndLegacyAliasesBelongToOptionalX2Module()

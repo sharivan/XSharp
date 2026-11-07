@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Content;
@@ -9,6 +10,8 @@ namespace XSharp.Engine.Content;
 public enum PlayerWeaponKind : byte { Lemon, SemiCharged, Charged }
 
 public delegate Weapon PlayerWeaponFactory(BaseEngine engine, Player shooter, Vector legacyOrigin, bool dash);
+public enum PlayerEffectKind : byte { WallKick }
+public delegate SpriteEffect PlayerEffectFactory(BaseEngine engine, Player player);
 
 public enum OriginalGame : byte { X1, X2, X3 }
 
@@ -27,6 +30,7 @@ public sealed class EnemyContentRegistry
     private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
     private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
     private Dictionary<(OriginalGame Game, PlayerWeaponKind Kind), PlayerWeaponFactory> playerWeapons = [];
+    private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
@@ -46,7 +50,7 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), gameControllers = new(gameControllers) };
+        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
@@ -54,6 +58,7 @@ public sealed class EnemyContentRegistry
         legacyTypes = staged.legacyTypes;
         levelControllers = staged.levelControllers;
         playerWeapons = staged.playerWeapons;
+        playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
         modules.Clear();
         modules.UnionWith(staged.modules);
@@ -104,6 +109,24 @@ public sealed class EnemyContentRegistry
         if (!playerWeapons.TryGetValue((game, kind), out var factory)) return false;
         weapon = factory(engine, shooter, origin, dash);
         return true; // Null means the native pool was full; do not fall back to another implementation.
+    }
+
+    /// <summary>Optional effects owned by game content, independently of the movement profile.</summary>
+    public void RegisterPlayerEffect(OriginalGame game, PlayerEffectKind kind, PlayerEffectFactory factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!playerEffects.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player effect factory already exists.");
+    }
+
+    internal bool TryCreatePlayerEffect(OriginalGame game, PlayerEffectKind kind, BaseEngine engine, Player player, out SpriteEffect effect)
+    {
+        effect = null;
+        if (!playerEffects.TryGetValue((game, kind), out var factory)) return false;
+        effect = factory(engine, player);
+        // Null also permits content whose independent controller owns the native emission phase.
+        return true;
     }
 
     public void RegisterGameController(OriginalGame game, string id, Func<BaseEngine, Entity> factory)

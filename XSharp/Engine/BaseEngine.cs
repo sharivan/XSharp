@@ -4090,15 +4090,20 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<WallKickEffect> StartWallKickEffect(Player player)
+    internal EntityReference<SpriteEffect> StartWallKickEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.WallKick, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         WallKickEffect effect = Entities.Create<WallKickEffect>(new
         {
             Player = player
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     internal EntityReference<ExplosionEffect> CreateExplosionEffect(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
