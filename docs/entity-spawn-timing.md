@@ -35,3 +35,12 @@ The player stores its optional dash effect through the common `SpriteEffect`
 reference. Only the default `DashSparkEffect` receives its legacy animation-state
 transition; module effects own their own controller. Absent registrations preserve
 the existing smoke/spark factories and lifetime handling.
+
+Optional content can select `UpdateAfterCamera`. Its controller is excluded
+from the ordinary actor pass and runs after completed camera movement and event
+streaming, with its own priority order and frozen-sprite filter. Pending effects
+that also select `InitializeInCurrentUpdate` initialize at the end of this phase.
+The phase is callable without devices through the simulation scheduler; the
+existing native host currently invokes it from its camera post-think boundary.
+The host's broader render/simulation coupling and pixel acceptance are separate
+work; this option does not claim to resolve those architectural limits.

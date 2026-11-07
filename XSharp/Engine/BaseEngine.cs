@@ -2002,7 +2002,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-                if (entity != Camera && CanUpdate(entity))
+                if (entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();
             InitializeLateSpawns(CanUpdate);
             return;
@@ -2018,14 +2018,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             earlyPostThinkEntities.Add(Player);
             foreach (var observer in playerObservers) observer.AfterPlayerMotion(Player);
         }
-        foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && CanUpdate(entity)).ToArray())
+        foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(shot);
             CompleteEntitySpawn(shot);
             shot.PreThink();
         }
         foreach (var entity in aliveEntities)
-            if (IsPlayerWeapon(entity) && CanUpdate(entity))
+            if (IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
             {
                 entity.DoFrame();
                 if (UpdatePlayerPhysicsBeforeActors)
@@ -2035,16 +2035,25 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 }
             }
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && CanUpdate(entity))
+            if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         InitializeLateSpawns(CanUpdate);
     }
 
-    private void InitializeLateSpawns(Func<Entity, bool> canUpdate)
+    /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>
+    internal void AdvanceAfterCameraControllers(bool spritesFrozen)
+    {
+        bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        foreach(var entity in aliveEntities.OrderBy(entity=>entity.ControllerPriority))
+            if(entity!=Player && entity!=Camera && entity.UpdateAfterCamera && CanUpdate(entity)) entity.DoFrame();
+        InitializeLateSpawns(CanUpdate,afterCamera:true);
+    }
+
+    private void InitializeLateSpawns(Func<Entity, bool> canUpdate,bool afterCamera=false)
     {
         // Snapshot first: an initializer may request another spawn, which must
         // wait for the next update rather than recursively extending this phase.
-        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate &&
+        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera==afterCamera &&
             !entity.MarkedToRemove && canUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(entity);
@@ -2855,7 +2864,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
+                        if (entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
                             CompleteEntityPostThink(entity);
                     }
                 }
@@ -2863,7 +2872,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && entity is not HUD)
+                        if (entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
                             CompleteEntityPostThink(entity);
                     }
                 }
@@ -2876,7 +2885,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             Camera?.PostThink();
 
             if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
+            {
                 NotifyCameraUpdated();
+                AdvanceAfterCameraControllers(FreezingSprites);
+                foreach(var entity in aliveEntities.Where(entity=>entity.UpdateAfterCamera && entity!=Camera && entity is not HUD).ToArray())
+                    if(!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
+                        CompleteEntityPostThink(entity);
+            }
 
             foreach (var layer in huds)
             {

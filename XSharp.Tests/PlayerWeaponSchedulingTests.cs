@@ -46,6 +46,8 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     {
         public Action? Update { get; set; }
         public int Priority { get; set; }
+        public bool Late { get; set; }
+        public override bool UpdateAfterCamera => Late;
         public override int ControllerPriority => Priority;
         protected override Box GetHitbox() => (0, 0, 2, 2);
         protected override void OnFrame() => Update?.Invoke();
@@ -54,6 +56,8 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     public sealed class LateEffect : Sprite
     {
         public override bool InitializeInCurrentUpdate => true;
+        public bool Late { get; set; }
+        public override bool UpdateAfterCamera => Late;
         public Action? SpawnAction { get; set; }
         public int Initializations { get; private set; }
         public int Updates { get; private set; }
@@ -209,6 +213,46 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Assert.False(child.Spawning); Assert.True(child.Alive);
         Assert.Equal(1, parent.Initializations); Assert.Equal(1, child.Initializations);
         Assert.Equal(0, child.Updates);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void CameraDependentControllersRunOnceAfterTheCameraInBothSchedulingModes(bool playerFirst)
+    {
+        engine.UpdatePlayerWeaponsAfterPlayer=playerFirst;
+        bool cameraUpdated=false; int updates=0;
+        enemy.Late=true;
+        enemy.Update=()=>{Assert.True(cameraUpdated);order.Add("late");updates++;};
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(new[]{"player"},order);
+        cameraUpdated=true;order.Add("camera");
+        engine.AdvanceAfterCameraControllers(false);
+        Assert.Equal(new[]{"player","camera","late"},order);Assert.Equal(1,updates);
+    }
+
+    [Fact]
+    public void CameraDependentEffectsWaitForTheirOwnInitializationPhase()
+    {
+        LateEffect effect=engine.Entities.Create<LateEffect>(new { Late=true });
+        effect.SpawnAction=()=>order.Add("initialize-after-camera");effect.Spawn();
+        engine.AdvanceEntityControllers(false);
+        Assert.False(effect.Alive);Assert.True(effect.Spawning);
+        order.Add("camera");engine.AdvanceAfterCameraControllers(false);
+        Assert.True(effect.Alive);Assert.False(effect.Spawning);Assert.Equal(0,effect.Updates);
+        Assert.Equal(new[]{"enemy","player","camera","initialize-after-camera"},order);
+        engine.AdvanceEntityControllers(false);Assert.Equal(0,effect.Updates);
+        engine.AdvanceAfterCameraControllers(false);Assert.Equal(1,effect.Updates);Assert.Equal(1,effect.Initializations);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void CameraDependentSpriteInitializationRespectsFrozenExceptions(bool exempt)
+    {
+        LateEffect effect=engine.Entities.Create<LateEffect>(new { Late=true });effect.Spawn();
+        if(exempt) ((EntitySet<Sprite>)typeof(BaseEngine).GetField("freezingSpriteExceptions",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(engine)!).Add(effect);
+        engine.AdvanceEntityControllers(true);engine.AdvanceAfterCameraControllers(true);
+        Assert.Equal(exempt,effect.Alive);Assert.Equal(!exempt,effect.Spawning);
+        Assert.Equal(exempt ? 1 : 0,effect.Initializations);Assert.Equal(0,effect.Updates);
     }
 
     [Theory]
