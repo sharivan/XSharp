@@ -21,3 +21,12 @@ registration, frozen exceptions, nested requests and unchanged deferred effects.
 X2's small-object adapters can select this lifecycle independently of the core
 player controller. Native slot identity and exact effect animation/graphics still
 require their own comparison.
+
+Game modules may additionally register a `PlayerEffectKind.WallKick` factory.
+Registration is optional, scoped to the source game and transactional with the
+module's other factories. Returning null handles the legacy request without
+creating an extra effect, allowing an independent content controller to own the
+original emission phase. Without a registered override, including headless worlds
+without a loaded ROM, the existing effect remains available. `Player.WallJumpAge`
+exposes the active controller age without requiring content to inspect private
+physics fields or select a renderer.
