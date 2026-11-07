@@ -6,6 +6,12 @@ game update executes on this frame. This is separate from player physics.
 The optional native cadence diagnostic supplies the held update explicitly;
 the engine does not yet derive it from its own simulated loading workload.
 
+The [MegaManX2Recomp source audit](megaman-x2-recomp-audit.md) pins an additional
+original-code runtime reference and its framework dependency. It distinguishes
+existing CPU/NMI/DMA/CX4 support from engine-independent gameplay ports, and records
+the host-frame, DMA-alignment and refresh-placement differences that still require
+comparison with the BizHawk acceptance capture.
+
 `parity/gap-graphics-scheduler-boundaries.csv` records executed scheduler and
 decompressor boundaries in two independent windows. Frame numbers identify the
 input/display frame currently executing. `cycles` is the value returned by
@@ -377,3 +383,49 @@ python tools/parity/normalize_x2_decode_cpu_trace.py `
     --movie 'C:\path\Gap Jumps.bk2' `
     --output 'C:\path\new-normalized-output'
 ```
+
+## Normal X2 NMI work from upload queues
+
+`SnesCpuBusTiming` separates the CPU's nominal 6/8/12-clock address regions.
+`SnesDmaTiming` accounts for general-DMA divider synchronization, shared startup,
+per-enabled-channel work, transfer bytes and alignment back to the halted CPU
+cycle. Zero in a hardware size register means 65,536 bytes. Refresh is supplied
+by the common clock; HDMA interactions remain separate. The primary
+[bsnes DMA implementation](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/cpu/dma.cpp)
+and [activation/resume edges](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/cpu/timing.cpp)
+explain why a fixed per-transfer setup is insufficient. Native uploads halt both
+eight-clock bus cycles and six-clock internal cycles in these captures.
+
+`X2NormalNmiWorkPlanner` translates work between the normal driver's transfers
+from `$7E:2000` to the RTI at `$2042`. It generates that sequence from pending
+palette, general-VRAM and tile-upload queues plus semantic audio-queue state.
+It does not consume original instruction commands, movie frames or elapsed-time
+corrections. Its scope is video mode 0, clear 09CE/09D0, ordinary OAM, no HDMA,
+enabled P1 and standard SNES pads. Interrupt entry/vectoring, the 52-clock RTI,
+other NMI modes and subsequent interrupts remain caller responsibilities.
+The planner only accounts for work; it does not write emulated PPU/audio registers
+or replace the engine's visual/audio devices.
+
+The expanded original capture contains **52 NMIs / 159 DMA transfers**, with
+mixed palettes, one-to-three general uploads, two/four tile uploads and four
+ordinary audio commands. The ROM-free component test matches every complete
+handler's intrinsic CPU work, actual elapsed clocks and final physical H/V
+counters, with and without restoring its initial clock. Nominal per-instruction
+analysis independently checked **18,635 transitions** in the private capture.
+Native idle OAM-only handlers take 12,128 or 12,136 clocks depending on alignment;
+the four-tile handlers include 17,830, 17,838 and 17,846-clock cases. No one of
+those totals is used as a per-frame constant by the planner.
+
+`x2-nmi-work-gap.json` and its source JSON pin the semantic cases and raw trace
+hashes. Original opcode/branch observations generated the assertion targets
+independently of the C# planner. Field parity is constrained by observed short-line
+behavior and the recorded display sequence. Final native player/camera/RNG/counter
+at 2209 match the independent complete-scene capture. The observed audio paths
+cover empty queues and ordinary ready commands; additional translated audio paths
+have not received an independent native capture in this milestone.
+
+The fixtures explicitly provide each native initial NMI clock and queue contents.
+The gameplay host does not yet generate all these queues or dispatch the planner.
+Consequently this is component timing parity, not autonomous engine cadence or
+whole-scene movie acceptance. The [external runtime audit](megaman-x2-recomp-audit.md)
+also records existing implementations to consult before further translation.

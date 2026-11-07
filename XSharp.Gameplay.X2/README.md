@@ -150,3 +150,11 @@ original resource-19 requests, including a scheduler return and snapshots at eve
 checkpoint. Its clock counts exclude refresh, DMA, NMI and other tasks. The model
 is independent of devices and does not change the engine's default update pacing;
 the linked investigation documents its supported CPU context and pending integration.
+
+`X2NormalNmiWorkPlanner` generates normal-mode video-driver work from semantic
+palette/VRAM/tile/audio queues, using the shared CPU/DMA/refresh clock components.
+It matches 52 independently captured handlers and 159 transfers, including mixed
+queues and restoration of the initial clock. Native initial clocks and queues are
+explicit test inputs. The planner supplies no PPU/audio side effects and is not
+enabled by the gameplay host; see the investigation for unsupported contexts and
+remaining autonomous scheduling work.
