@@ -143,3 +143,10 @@ with and without restoration at every pause. Original shared-budget values are
 explicit component inputs; this does not certify autonomous loading cadence.
 See [the scheduler investigation](../docs/physics-graphics-scheduler.md) for the
 ROM revision, observed task replacement and remaining integration work.
+
+`X2GraphicsDecodeCpuTask` additionally wraps the data decoder with optional native
+CPU-work accounting. It compares all 128 observed checkpoint intervals from two
+original resource-19 requests, including a scheduler return and snapshots at every
+checkpoint. Its clock counts exclude refresh, DMA, NMI and other tasks. The model
+is independent of devices and does not change the engine's default update pacing;
+the linked investigation documents its supported CPU context and pending integration.

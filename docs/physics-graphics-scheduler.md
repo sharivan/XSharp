@@ -288,3 +288,47 @@ cycles in these two samples, their internal work is different. The near equality
 does not establish a fixed graphics-task start budget. The production transfer
 task deliberately does not convert these observations into a per-frame delay;
 autonomous native CPU/CX4/NMI workload accounting remains pending.
+
+## Decoder CPU work before hardware waits
+
+`X2GraphicsDecodeCpuTask` wraps the existing data decoder with optional CPU-work
+accounting. It translates the executed paths of `$00:B25E..B342`: setup, literal
+groups, overlapping copies, explicit empty checkpoints, source-bank increments
+and the retained `$7F:D000` comparison. It owns its partial-group counter and
+serializes it alongside decoded data and accumulated work. The context is bounded
+to the pinned game's low slow-ROM banks, aligned direct page and 16-bit indices;
+unsupported output ranges and bus mappings fail explicitly.
+
+The returned clocks describe uninterrupted CPU bus/internal work. The ordinary
+checkpoint poll costs 70 clocks before its return; after a scheduler suspension,
+execution instead returns at `$8156` and does not repeat that poll. Saving/restoring
+the scheduler context, refresh, DMA, NMI and other coroutines are separate work.
+The 768-clock startup ends at the first `$8184` checkpoint. It is not a fixed
+per-update budget. The bus/internal distinction is consistent with the primary
+[bsnes CPU bus implementation](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/cpu/memory.cpp)
+and its [65816 indexed-read implementation](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/processor/wdc65816/instructions-read.cpp);
+the actual execution paths are observed in BizHawk's BSNESv115+ core.
+
+A new read-only capture has 12,880 instruction observations over the two resource-19
+requests. `graphics-decode-cpu-gap.csv` retains all **128 executed checkpoint
+intervals**, including the resumed checkpoint after the earlier suspension.
+The component matches every interval's nominal CPU clocks, consumed source bytes
+and remaining output, with restoration at every boundary. Both native startups
+contain 768 clocks of CPU work and take 808 elapsed clocks. The final 10-byte copy
+contains 3,116 clocks of CPU work but takes 21,180 elapsed clocks across the NMI.
+Replacing elapsed time with an instruction count would therefore still lose the
+hardware work responsible for the held update.
+
+`tools/parity/normalize_x2_decode_cpu_trace.py` derives the assertion targets from
+the observed PCs/flags and original opcodes, independently of the C# decoder and
+its timing model. It rejects unknown instructions, validates the pinned ROM/movie
+and writes a new output directory. The source JSON records both the normalized
+fixture hash and private raw-trace hash. Original ROM bytes are not stored in the
+fixture. The capture's final player/camera/RNG/logic-counter state at 2187 matches
+the independent scene capture.
+
+This remains a component milestone. No reference time or frame number drives
+production execution, and the gameplay host does not yet use this optional model
+to pace updates. Hardware waits, task replacement/context costs, the shared video
+queue and the engine-generated task start phase still need integration before
+autonomous cadence or whole-scene equivalence can pass.

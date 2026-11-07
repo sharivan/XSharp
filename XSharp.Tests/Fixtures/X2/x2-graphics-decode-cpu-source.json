@@ -1,0 +1,21 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "instruction_trace_sha256": "6B202C8037A47CED402683108A29764DA289662F59F57F75A2BDFE143A58677D",
+  "fixture_sha256": "0BE5503327A4E2F418673B6495208AAEBCCFFC56C44C93EDE33DD674136973A1",
+  "instruction_rows": 12880,
+  "checkpoints": 128,
+  "startup": [
+    {
+      "request": 0,
+      "cpu_master_cycles": 768,
+      "elapsed_master_cycles": 808
+    },
+    {
+      "request": 1,
+      "cpu_master_cycles": 768,
+      "elapsed_master_cycles": 808
+    }
+  ],
+  "scope": "Read-only BSNESv115+ instruction paths. Intrinsic instruction costs use slow-bus 8-clock accesses and 6-clock internal cycles, native mode and aligned direct page. Actual elapsed clocks also contain refresh, interrupts and suspension. No C# decoder or timing model generates these assertion targets. This component fixture does not establish autonomous task start phase, hardware timing or whole-scene cadence."
+}
