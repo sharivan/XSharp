@@ -1,0 +1,116 @@
+# Controles de depuracao de Mega Man X2 no BizHawk
+
+Abra `MMX2_Debug_BizHawk.lua` pelo **Tools > Lua Console** depois de carregar
+Mega Man X2 USA. A versao **0.3** suporta **BizHawk 2.11**, com os cores
+**BSNESv115+** e **Snes9x**. A ROM deve ter SHA-1
+`637079014421563283CDED6AEAA0604597B2E33C`.
+
+Pare a versao anterior na Lua Console antes de carregar o arquivo atualizado.
+Alterar o arquivo no disco nao substitui o codigo e os callbacks de um script
+que continua executando.
+
+| Controle | Acao |
+| --- | --- |
+| **M** | Alterna as travas internas da camera. O limite externo continua sendo o mapa da fase. |
+| **N** | Alterna no clip; o direcional move X a 6 pixels por atualizacao. |
+| **Dash, enquanto pressionado** | Aumenta o no clip para 15 pixels por atualizacao. A leitura usa o botao mapeado como Dash nas opcoes do jogo. |
+| **Ctrl+N** | Recarrega o proximo checkpoint da fase. |
+| **Ctrl+P** | Recarrega o checkpoint anterior. |
+| **Botao de velocidade no formulario** | Fixa o boost de 15 pixels; outro clique retorna ao boost temporario por Dash. |
+
+Os valores 6/15 e a atualizacao horizontal estacionaria ao inverter a direcao
+reproduzem o no clip do XSharp em `Player.cs` e `Consts.cs`. O movimento diagonal
+mantem a mesma velocidade em cada eixo. As fracoes de coordenadas sao preservadas.
+Ao sair do no clip, X retoma o controlador de queda, evitando uma continuacao
+antiga de escada ou wall jump na nova posicao.
+
+O formulario mostra fase/checkpoint, modo global, posicao e velocidade de X,
+estado/subestado, vida, camera/limites, seed do RNG e contador logico. Os labels
+atualizam a 10 Hz. Os controles e o movimento acompanham as atualizacoes de quadro.
+A pausa deliberada do emulador e preservada; o loop usa `emu.yield()` para
+evitar solicitar passos de quadro enquanto o emulador esta pausado.
+
+Os checkpoints sao lidos das tabelas da propria ROM. A navegacao circula entre
+o primeiro e o ultimo indice, com numeracao iniciada em zero. A recarga usa o
+fluxo original de preparacao da fase, incluindo objetos, tiles, paletas e camera.
+O numero de vidas e preservado, inclusive quando comeca em zero. Algumas tabelas
+originais incluem entradas especiais ou usadas por cenas; o script apresenta
+essas entradas sem atribuir a elas uma nova funcao ou afirmar acesso a creditos.
+
+Carregar um save state ou mudar de fase desativa os controles. Para states
+gravados durante o no clip, ative e desative **N** para retomar o controlador
+normal antes de jogar. Para iniciar uma medicao da fisica original, desligue
+os controles de depuracao e grave o estado inicial depois dessa retomada.
+
+## Desempenho e compatibilidade
+
+A versao 0.3 usa apenas WRAM e eventos de inicio/fim de quadro. Ela dispensa
+callbacks de execucao de CPU, alteracao de registradores e patches de ROM.
+As alteracoes pertencem a sessao emulada; o arquivo da ROM e preservado.
+
+O no clip usa o controlador nativo estacionario `$18` e a supressao da etapa
+tardia de colisao pelo campo `$64`. As correcoes de posicao/vida da camera sao
+isoladas nos quadros de depuracao. A recarga de checkpoint mantem a preparacao
+original e protege temporariamente a vida usada pelo caminho de reinicio.
+Essas intervencoes servem para explorar/preparar cenarios; nao sao uma auditoria
+de equivalencia da fisica original.
+
+O gargalo de log foi confirmado no codigo do BizHawk 2.11:
+[`bit.band` e `bit.bor` escrevem um aviso em cada chamada](https://github.com/TASEmulators/BizHawk/blob/2.11/src/BizHawk.Client.Common/lua/LuaHelperLibs/BitLuaLibrary.cs).
+O script usa os operadores nativos `&` e `|`. Tambem agrupa leituras/escritas
+de pequenos blocos de WRAM, aplica apenas alteracoes e limita a atualizacao
+do formulario. Os testes bloqueiam o uso acidental dessas APIs obsoletas e das
+APIs de depuracao de CPU indisponiveis no Snes9x.
+
+## Testes
+
+Os testes de comportamento usam uma ROM sintetica e dublas das APIs, sem emular
+o SNES. Eles verificam atalhos sem repeticao, prioridade de Ctrl+N, mapeamento de
+Dash, velocidades, fracao/limites, restauracao de camera, vida zero, pausa,
+save states, mudanca de fase e encerramento.
+
+```powershell
+python -m pip install lupa
+python tools/bizhawk/tests/test_mmx2_debug.py -v
+```
+
+O teste nativo e separado. Ele cria configuracao, movie e caminhos privados;
+mantem o arquivo original de movie e usa a ROM fornecida pelo operador.
+O resultado inclui tres amostras de 600 quadros: jogo normal, formulario com
+no clip/camera livre parados e movimento continuo com boost. Desempenho depende
+da maquina, core e backend. O teste usa GDI e audio de saida desativado.
+
+```powershell
+python tools/bizhawk/tests/run_native_smoke.py `
+  --emulator 'C:\path\BizHawk\EmuHawk.exe' `
+  --rom 'C:\path\Megaman X2 (USA).sfc' `
+  --config-template 'C:\path\isolated-config.json' `
+  --core 'BSNESv115+' `
+  --movie 'C:\path\Gap Jumps.bk2' `
+  --output 'C:\path\new-test-directory'
+```
+
+Para Snes9x, use `--core Snes9x` e omita o movie de outro core. O teste faz boot
+normal e prepara Sponge pela recarga nativa. Um save state do mesmo core pode
+ser fornecido com `--state` para repetir o teste mais rapidamente. States e movies
+de cores diferentes mantem seus formatos proprios.
+
+`native-report.json` registra os resultados e o hash do script. O teste nativo
+confere tambem os 13 conjuntos de checkpoints, movimento 6/15, inversao,
+travessia do piso/abismo, camera e recargas seguinte/anterior com zero vidas.
+
+### Resultado local da versao 0.3
+
+As duas execucoes passaram nos testes funcionais. Cada coluna de desempenho
+usa 600 quadros; o formulario permaneceu aberto nos cenarios ativos.
+
+| Core | Jogo sem o script | No clip + camera livre | Movimento com boost |
+| --- | ---: | ---: | ---: |
+| Snes9x | 79,9 fps | 74,4 fps | 77,2 fps |
+| BSNESv115+ | 57,1 fps | 55,8 fps | 56,4 fps |
+
+Os arquivos em `tests/results` preservam o hash do script, ROM, contagem de
+amostras e escopo. O baseline do BSNESv115+ ficou abaixo de 60 fps nessa
+configuracao GDI privada mesmo sem o script. Esses valores demonstram a remocao
+do gargalo do Lua e a compatibilidade funcional; nao garantem uma taxa absoluta
+em todos os computadores, fases ou backends.

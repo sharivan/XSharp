@@ -143,3 +143,8 @@ and records original/engine entity timelines. The [scene-wide analysis](docs/phy
 documents source captures, current divergences and save-restoration coverage. Full scene parity remains pending.
 
 Sprite image loading preserves original dimensions and palette colors across non-power-of-two sheets. See the [sprite palette regression](docs/render-sprite-palettes.md) for D3D9 evidence and native test commands.
+
+The [X2 BizHawk debug controls](tools/bizhawk/README.md) provide camera unlocking,
+XSharp-style no clip with a mapped Dash boost, checkpoint navigation and a live
+debug form. The script supports BizHawk 2.11 with BSNESv115+ and Snes9x using
+frame events and WRAM, with separate headless and real-core regressions.
