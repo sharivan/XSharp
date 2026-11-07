@@ -401,6 +401,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private long lastMovingFrame = 0;
     private int walkingResumeFrames;
     private bool initializeWalkingAfterTransition;
+    private bool idleWallTurnPending;
     private int dashFrameCounter;
     private bool spawning;
     private int wallJumpFrameCounter;
@@ -782,7 +783,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnHorizontalCollision(collider, requestedOrigin, direction);
         // $08:CE4C..CE57 skips side resolution when integer X has not moved.
-        if (Physics.UseOriginalWallSlideTiming && requestedOrigin.X.Floor() != Origin.X.Floor() &&
+        if ((Physics.UseOriginalWallSlideTiming || Physics.UseOriginalWalkingStopTiming) && requestedOrigin.X.Floor() != Origin.X.Floor() &&
             (collider == worldCollider || collider == spriteCollider))
             resolvedWallContact |= direction;
     }
@@ -1165,6 +1166,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         frameCounter = 0;
         walkingResumeFrames = 0;
         initializeWalkingAfterTransition = false;
+        idleWallTurnPending = false;
         immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
         resolvedWallContact = Direction.NONE;
@@ -1441,6 +1443,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipGroundSupportLossMotion = true;
             return;
         }
+        bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
+        if (!Engine.Paused) idleWallTurnPending = false;
         bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
@@ -1570,8 +1574,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 {
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
+                    bool oldFacingBlocked = lastDirection == Direction.LEFT ? BlockedLeft : BlockedRight;
                     if (Keys.HasLeft()) Direction = Direction.LEFT;
                     else if (Keys.HasRight()) Direction = Direction.RIGHT;
+                    // $08:D60C tests the preceding sprite orientation, whereas
+                    // B96A has already selected the requested/gun direction.
+                    if (Direction != lastDirection && oldFacingBlocked && !PressedJump && !PressedDash)
+                        idleWallTurnPending = true;
                     if (Direction != lastDirection) RefreshAnimation();
                 }
 
@@ -1625,6 +1634,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
+                                    if (delayWalkingRequestAfterTurn && WalkingOnly)
+                                    {
+                                        Velocity = Vector.NULL_VECTOR;
+                                        initializeWalkingAfterTransition = true;
+                                    }
                                 }
                                 else if (WalkingLeftOnly && Landed)
                                 {
@@ -1671,6 +1685,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
+                                    if (delayWalkingRequestAfterTurn && WalkingOnly)
+                                    {
+                                        Velocity = Vector.NULL_VECTOR;
+                                        initializeWalkingAfterTransition = true;
+                                    }
                                 }
                                 else if (WalkingRightOnly && Landed)
                                 {
