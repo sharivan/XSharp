@@ -5,6 +5,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
 
+[Serializable]
 public readonly record struct X2SpriteTileTransfer(byte VramIncrement,ushort DestinationWord,int SourceAddress,ushort ByteCount);
 public readonly record struct X2SpriteGraphicsUpdate(byte FrameFlags,IReadOnlyList<X2SpriteTileTransfer> Transfers);
 

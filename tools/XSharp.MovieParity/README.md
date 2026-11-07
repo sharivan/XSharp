@@ -128,3 +128,21 @@ addresses/fractions; isolated flight and emission tests do not resolve that audi
 
 
 The paired X2 host explicitly enables `UseOriginalObjectSlots` before level loading, independently of its X2 player physics selection. Ordinary engine content defaults to unrestricted allocations; native capacities and retained slot fractions are a compatibility option. Do not switch the option after pools have been created. The native cadence diagnostic remains a separate option and does not emulate the graphics loading scheduler.
+
+## Native player animation audit
+
+The host explicitly enables the optional X2 player animation simulation. After
+one initial native animation/cache alignment, the controller generates its own
+commands from engine movement, successful shots and input/transition phases.
+`scene.nativePlayerAnimationAudit` compares the countdown, entry flags, pending
+image bit, script address and cached image. It does not feed reference animation
+commands into the controller. Other player sprite variants, pixels and native
+transfer timing remain outside this audit.
+
+`player-animation-control.csv` records engine-generated typed control inputs and
+native assertion targets. Its `logic_counter` column declares original execution
+cadence for isolated fixture tests; that assistance cannot certify autonomous
+scheduling. The revision-pinned headless regression also compares generated VRAM
+transfers with the independently captured transfer fixture. See the
+[graphics scheduler analysis](../../docs/physics-graphics-scheduler.md) for the
+complete hosted result and remaining timing/scene work.

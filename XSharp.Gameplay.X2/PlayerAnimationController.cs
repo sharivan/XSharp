@@ -1,0 +1,44 @@
+using XSharp.Engine.Entities;
+using XSharp.Engine;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Gameplay.X2;
+
+/// <summary>Optional animation simulation; the visual adapter and native workload scheduler remain separate.</summary>
+public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver
+{
+    private X2PlayerAnimationControl control = new();
+    private PlayerState before;
+    private Vector beforeOrigin;
+    private FixedSingle beforeVelocityY;
+    private bool previousFacingBlocked;
+    public X2PlayerAnimationState OriginalState => control.State;
+    public byte CachedFrame => control.CachedFrame;
+    public X2PlayerAnimationInput LastInput { get; private set; }
+    public byte[] LastShotPoses { get; private set; } = [];
+    public IReadOnlyList<X2SpriteTileTransfer> LastTransfers => control.LastTransfers;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+    }
+    public void BeforePlayerUpdate(Player player)
+    {
+        LastShotPoses = [];
+        before = player.State; beforeOrigin = player.Origin; beforeVelocityY = player.Velocity.Y;
+        previousFacingBlocked = player.Direction == Direction.LEFT ? player.BlockedLeft : player.BlockedRight;
+    }
+    public void AfterPlayerMotion(Player player)
+    {
+        LastInput = new(before, player.State, beforeVelocityY, player.Velocity.Y, player.RequestedPhysicsOrigin != beforeOrigin,
+            player.Landed, player.WallJumping, player.WallJumpAge, player.LadderMoving, player.PressingJump,
+            !player.InputLocked && (player.Keys.HasFlag(Keys.LEFT) || player.Keys.HasFlag(Keys.RIGHT)), previousFacingBlocked, player.WalkingResumeUpdatesRemaining);
+        control.Step(LastInput);
+    }
+    internal void QueueShot(byte poseIndex)
+    {
+        LastShotPoses = [.. LastShotPoses, poseIndex]; control.QueueShot(poseIndex);
+    }
+    public void ImportInitialState(ReadOnlySpan<byte> memory) => control.ImportInitialState(memory);
+}

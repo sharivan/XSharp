@@ -8,10 +8,14 @@ public sealed class X2GameplayModule : IGameContentModule
     public string Id => "XSharp.Gameplay.X2";
     public bool EnableNativeBuster { get; init; }
     public bool EnableNativeDust { get; init; }
+    /// <summary>Experimental sprite-00 animation/transfer simulation; visual substitution and native pacing are separate.</summary>
+    public bool EnableNativePlayerAnimation { get; init; }
     public void Register(EnemyContentRegistry registry)
     {
         registry.RegisterLevelController(OriginalGame.X2, 2,
             "weather-selection", engine => (WeatherSelectionController)engine.Entities.Create<WeatherSelectionController>());
+        if(EnableNativePlayerAnimation)
+            registry.RegisterGameController(OriginalGame.X2,"player-animation",engine=>(PlayerAnimationController)engine.Entities.Create<PlayerAnimationController>());
         if (!EnableNativeBuster && !EnableNativeDust) return;
         registry.RegisterGameController(OriginalGame.X2, "player-weapons", engine => (PlayerWeaponController)engine.Entities.Create<PlayerWeaponController>(new { EnableNativeDust }));
         if (EnableNativeDust)

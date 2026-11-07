@@ -1,0 +1,20 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "reference_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "fixture_sha256": "648943B02FCE5A34DD9B09D6ABE7C89A345DDA77712035E5E716AFECD9AE9285",
+  "states": 4187,
+  "logic_updates": 4185,
+  "transfers": 2097,
+  "transfer_bytes": 883648,
+  "initial": {
+    "script": 42193,
+    "remaining": 4,
+    "frame_flags": 0,
+    "cached_frame": 0,
+    "shooting_timer": -1,
+    "normal_offset": 73
+  },
+  "scope": "Engine-generated player control inputs and successful weapon pose requests. Native animation states are assertion targets only. The logic counter is explicit reference cadence assistance in this component replay; no native animation selection commands or per-frame corrections drive the model. Default sprite 00 / graphics table 9609 only. Hosted scene timing, pixels, and other player variants remain separate acceptance work.",
+  "hosted_report": "docs/parity/gap-jumps-player-animation-cadence-diagnostic.json"
+}

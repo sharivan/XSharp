@@ -528,6 +528,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Elapsed controller updates in the active wall jump; zero outside that sequence.</summary>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
 
+    /// <summary>Remaining idle updates that preserve a recently released walking speed.</summary>
+    public int WalkingResumeUpdatesRemaining => walkingResumeFrames;
+
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
     public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
 

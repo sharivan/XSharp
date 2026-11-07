@@ -82,7 +82,9 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
             PoseIndex = poseClock.Capture(player.State), FacingRight = (player.WallSliding ? player.Direction.Oposite() : player.Direction) == XSharp.Engine.Direction.RIGHT
         });
         if (!pool.TryAllocate(weapon.Index, out var slot)) throw new InvalidOperationException("Player weapon allocation changed during creation.");
-        weapon.AssignSlot(slot); return weapon;
+        weapon.AssignSlot(slot);
+        Engine.Entities.OfType<PlayerAnimationController>().SingleOrDefault()?.QueueShot(weapon.PoseIndex);
+        return weapon;
     }
     internal void Release(NativeBuster weapon) => pool.Release(weapon.Index, weapon.Origin);
 

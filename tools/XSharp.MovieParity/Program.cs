@@ -110,7 +110,7 @@ internal static class Program
             MovieParityEngine.SourceRom = rom;
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
-            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true } });
+            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true,EnableNativePlayerAnimation=true } });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
             engine.UpdatePlayerWeaponsAfterPlayer = true;
@@ -140,6 +140,8 @@ internal static class Program
                     .ImportInitialEnemyPool(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
                 engine.Entities.OfType<XSharp.Gameplay.X2.PlayerWeaponController>().Single()
                     .ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
+                engine.Entities.OfType<XSharp.Gameplay.X2.PlayerAnimationController>().Single()
+                    .ImportInitialState(sceneMemory.AsSpan(0,X2SceneMemory.BytesPerFrame));
                 foreach (var pool in engine.Entities.OfType<SnesObjectPoolController>())
                     pool.Pool.ImportInitialState(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
             }
@@ -161,6 +163,7 @@ internal static class Program
             var nativeEnemyAudit = new X2EnemyParityAudit();
             var nativeWeaponAudit = new X2WeaponParityAudit();
             var nativeSmallObjectAudit = new X2SmallObjectParityAudit();
+            var nativePlayerAnimationAudit=new X2PlayerAnimationParityAudit();
             var unmappedObjectAudit = new X2UnmappedObjectAudit();
             int? firstGraphicsLoadSetDifference=null;
             var originalSkippedLogicFrames = new List<int>();
@@ -214,6 +217,7 @@ internal static class Program
                     nativeEnemyAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     nativeWeaponAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     nativeSmallObjectAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
+                    nativePlayerAnimationAudit.Observe(frame,sceneMemory!.AsSpan(frame*X2SceneMemory.BytesPerFrame,X2SceneMemory.BytesPerFrame),engine);
                     var sourcePlayer = originalScene.Objects.Single(actor => actor.Address == X2SceneMemory.PlayerAddress);
                     Require(sourcePlayer.X == expected.X && sourcePlayer.Y == expected.Y &&
                         originalScene.CameraX == expected.CameraX && originalScene.CameraY == expected.CameraY,
@@ -333,7 +337,7 @@ internal static class Program
                     originalRngCalls = sourceRngCalls?.Take(framesToRun + 1).Sum(),
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames,
-                    nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,
+                    nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,nativePlayerAnimationAudit,
                     unmappedObjectAudit,
                     graphicsLoadSetDiagnostic = new {firstDifference=firstGraphicsLoadSetDifference,scope="Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."},
                     entityComparison = "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
@@ -353,9 +357,11 @@ internal static class Program
                 scope = "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
             };
             File.WriteAllText(Path.Combine(output, "report.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+            nativePlayerAnimationAudit.WriteControlTrace(Path.Combine(output,"player-animation-control.csv"));
             Require(Hash(moviePath) == metadata.RootElement.GetProperty("movie_sha256").GetString(), "Source movie changed during playback.");
             if (referenceCadence) Console.WriteLine("DIAGNOSTIC: native execution cadence supplied by the reference. This cannot certify autonomous whole-scene parity.");
             Console.WriteLine($"Completed {framesToRun} input frames. First player/camera/RNG differences: {firstDifference?.ToString() ?? "none"}/{firstCameraDifference?.ToString() ?? "none"}/{firstRngDifference?.ToString() ?? "none"}. First mapped enemy/small-object differences: {nativeEnemyAudit.FirstDifference?.ToString() ?? "none"}/{nativeSmallObjectAudit.FirstDifference?.ToString() ?? "none"}. Whole-scene equivalence remains incomplete. Report: {output}");
+            Console.WriteLine($"Native player animation first difference: {nativePlayerAnimationAudit.FirstDifference?.ToString() ?? "none"}.");
             // A player-only match cannot satisfy the required scene/actor/RNG parity contract.
             return 2;
         }
