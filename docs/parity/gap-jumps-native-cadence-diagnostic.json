@@ -1,0 +1,420 @@
+{
+  "status": "diverged",
+  "timingAssistance": {
+    "enabled": true,
+    "source": "independent native logic counter; diagnostic only",
+    "skippedDisplayFrames": [
+      2185
+    ]
+  },
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "f6726d27-651a-480b-b7fd-3ad92f604c4c",
+  "movieInputFrames": 4186,
+  "inputFrames": 4186,
+  "comparedStates": 4187,
+  "exactFrames": 2581,
+  "firstDifference": 2581,
+  "firstPositionDifference": 2581,
+  "firstVelocityDifference": 2581,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 2064,
+  "maximumYErrorSubpixels": 32847,
+  "firstDifferences": [
+    {
+      "frame": 2581,
+      "input": "17",
+      "dx": -376,
+      "dy": 64,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 0,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 2582,
+      "input": "17",
+      "dx": -376,
+      "dy": 128,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 2583,
+      "input": "17",
+      "dx": -376,
+      "dy": 192,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 2584,
+      "input": "17",
+      "dx": -376,
+      "dy": 256,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 2585,
+      "input": "17",
+      "dx": -376,
+      "dy": 320,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 2586,
+      "input": "17",
+      "dx": -376,
+      "dy": 384,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2587,
+      "input": "17",
+      "dx": -376,
+      "dy": 448,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2588,
+      "input": "17",
+      "dx": -376,
+      "dy": 512,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2589,
+      "input": "17",
+      "dx": -376,
+      "dy": 576,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2590,
+      "input": "17",
+      "dx": -376,
+      "dy": 640,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2591,
+      "input": "17",
+      "dx": -376,
+      "dy": 704,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2592,
+      "input": "17",
+      "dx": -376,
+      "dy": 768,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2593,
+      "input": "17",
+      "dx": -376,
+      "dy": 832,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2594,
+      "input": "17",
+      "dx": -376,
+      "dy": 896,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2595,
+      "input": "17",
+      "dx": -376,
+      "dy": 960,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2596,
+      "input": "17",
+      "dx": -376,
+      "dy": 1024,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2597,
+      "input": "17",
+      "dx": -376,
+      "dy": 1088,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2598,
+      "input": "17",
+      "dx": -376,
+      "dy": 1152,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2599,
+      "input": "17",
+      "dx": -376,
+      "dy": 1216,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    },
+    {
+      "frame": 2600,
+      "input": "17",
+      "dx": -376,
+      "dy": 1280,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "FALL"
+    }
+  ],
+  "scene": {
+    "firstCameraDifference": 2600,
+    "firstCameraVelocityDifference": 2600,
+    "firstCameraAccelerationDifference": 2600,
+    "firstRngDifference": 2648,
+    "firstPlayerAccelerationDifference": 2581,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": 2648,
+    "xsharpRngCalls": 8447,
+    "originalRngCalls": 8458,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      2185
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": 2648,
+      "ComparedActors": 1881,
+      "ExactActors": 1620,
+      "FirstDifferences": [
+        {
+          "frame": 2648,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2649,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2650,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2651,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2652,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2653,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2654,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2655,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2656,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2657,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2658,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2659,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        }
+      ]
+    },
+    "entityComparison": "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; other actors, effects and native player weapons remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 4187,
+      "1318/19": 4187,
+      "1518/02": 632,
+      "1818/33": 12561,
+      "1818/21": 4187,
+      "1818/19": 4187,
+      "1D18/15": 2680,
+      "1D18/00": 10102,
+      "1818/31": 2075,
+      "1818/0B": 190,
+      "1818/10": 97,
+      "1D18/1A": 1909,
+      "0D18/09": 386,
+      "10D8/06": 157,
+      "1818/02": 132,
+      "1818/2B": 1628,
+      "1818/09": 161,
+      "0B48/01": 512,
+      "0D18/5B": 1177,
+      "10D8/01": 96,
+      "1518/07": 771,
+      "1318/29": 150,
+      "10D8/03": 69,
+      "10D8/00": 90,
+      "1818/37": 1021
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 2184,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Other actors, effects and player weapons remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
+}

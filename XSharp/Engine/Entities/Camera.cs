@@ -304,6 +304,15 @@ public class Camera : Entity
             return;
 
         Vector dest = FocusOn.Origin;
+        if (Engine.CameraFocusScreenBounds is Box screenBounds)
+        {
+            Vector screenPosition = dest - LeftTop;
+            FixedSingle dx = screenPosition.X < screenBounds.Left ? screenPosition.X - screenBounds.Left :
+                screenPosition.X > screenBounds.Right ? screenPosition.X - screenBounds.Right : 0;
+            FixedSingle dy = screenPosition.Y < screenBounds.Top ? screenPosition.Y - screenBounds.Top :
+                screenPosition.Y > screenBounds.Bottom ? screenPosition.Y - screenBounds.Bottom : 0;
+            dest = Origin + new Vector(dx, dy);
+        }
         MoveToOriginInternal(dest, velocity);
     }
 

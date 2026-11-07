@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core_sha256": "EA616745E618B8994CE0362ABEFF9E3394AC2A4BFA52EC630D8FCE928766A5E3",
+  "core": "Snes9x",
+  "version": "1.63 185488c",
+  "boot_frames": 2300,
+  "initial": {
+    "frame": -1,
+    "jump": 0,
+    "x": 1009876,
+    "y": 167842,
+    "vx": 0,
+    "vy": 0,
+    "gravity": 0,
+    "state": 0,
+    "substate": 2
+  },
+  "snapshot_sha256": "8FC48FDD74802C30EC77C951831492FDD5D46CECE66205E08BF6858E0548BF15",
+  "y_convention": "original positive velocity upward; positions use 8 fractional bits",
+  "cases": {
+    "jump-01.csv": {
+      "held_frames": 1,
+      "first_free_frame": 0,
+      "last_free_frame": 1
+    },
+    "jump-02.csv": {
+      "held_frames": 2,
+      "first_free_frame": 0,
+      "last_free_frame": 7
+    },
+    "jump-03.csv": {
+      "held_frames": 3,
+      "first_free_frame": 0,
+      "last_free_frame": 10
+    },
+    "jump-08.csv": {
+      "held_frames": 8,
+      "first_free_frame": 0,
+      "last_free_frame": 22
+    },
+    "jump-22.csv": {
+      "held_frames": 22,
+      "first_free_frame": 0,
+      "last_free_frame": 41
+    },
+    "jump-60.csv": {
+      "held_frames": 60,
+      "first_free_frame": 0,
+      "last_free_frame": 42
+    },
+    "fall.csv": {
+      "first_free_frame": 0,
+      "last_free_frame": 64,
+      "settle_frames": 5
+    }
+  },
+  "files_sha256": {
+    "jump-01.csv": "2A90FA232AA969145C40EFD804A763597FE58FB8B0E88D7E0892907E3F85C841",
+    "jump-02.csv": "19CDD56E0B52C2F2EC34D1F0608ABFC08E02D0DB965E976AFC450810E843949D",
+    "jump-03.csv": "5A3B10426D9F305E554416F0738D2B8AF47034E5F3DACE3533AE9401065227F5",
+    "jump-08.csv": "A3A3119711B8B77D2923D50882222BBB92CA3F40B3274E37C2B4A3CD23FA3AF5",
+    "jump-22.csv": "43F8BE6F0031E30A9D5905619A5242E0853DFC19B44B313CFDB271AFB8FF8975",
+    "jump-60.csv": "E241812CE0BF4FF5FAD47038E167D487DECAF48A2F2E3B9AA13BD8107D6DD7DB",
+    "fall.csv": "1DABAD5CF37DAC9A5F14BE36347E075431E988E8C826B8E4969D691B58B4C0A1"
+  }
+}

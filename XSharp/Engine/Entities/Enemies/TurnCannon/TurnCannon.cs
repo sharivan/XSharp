@@ -44,7 +44,7 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         Color.FromBgra(0xFF302030), // F
     ];
 
-    public const int HEALTH = 10;
+    public const int HEALTH = 5;
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((0, 0), (-14, -11), (14, 11));
 
@@ -327,4 +327,6 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
 
         base.OnDeath();
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

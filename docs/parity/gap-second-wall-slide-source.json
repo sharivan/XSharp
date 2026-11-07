@@ -1,0 +1,19 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "first_frame": 633,
+  "last_frame": 639,
+  "observation": "Read-only bus write and execution callbacks on a private movie/config copy; no input or RAM changes. Write-time PC may follow the writing instruction. Selected instructions show the pre-movement contact test on 634 and 635. Instruction excerpt trims trailing whitespace and uses LF.",
+  "files": {
+    "gap-second-wall-slide-writes.csv": "85B57C9BE1F01DFF4F6842ABE4DFDE3FF9A2AF7FB6FE240FC1AB229EAA393801",
+    "gap-second-wall-slide-instructions.txt": "063711B72DEC12583FD5A884377192F61607C718B9FC055D9EC22DDC8D939B84"
+  },
+  "rom_sites": {
+    "089938": "A5 37 29 03 24 5E F0 09 A5 2D C9 36 F0 03 20 57 BA",
+    "089949": "64 1F C2 20 64 1A 20 B3 BE A5 5F C5 1C 30 02 85 1C 20 1A C6 20 D3 C2",
+    "08BA57": "E2 30 64 55 64 2F 64 6C A9 12 4C 64 C6"
+  }
+}

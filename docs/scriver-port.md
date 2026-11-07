@@ -1,0 +1,69 @@
+# Scriver content and original controller
+
+The optional `XSharp.Enemies.X2` module owns Scriver's event factory, activation,
+controller, animation cursor and collision adapter. The legacy FSM remains available
+through `UseOriginalControl = false`; newly placed X2 content selects the translated
+controller by default. Player physics selection does not select enemy AI.
+
+`X2EventScanner` translates USA `$00:DC50..DDB4`: a horizontal 32-pixel column
+boundary scans the leading column; vertical motion scans ten columns in a 32-pixel
+band. Top and bottom scan origins differ. The scanner preserves unsigned 16-bit
+coordinates, exclusive upper limits and previous camera state across save states.
+The native allocation happens after camera movement, followed by enemy initialization
+on the next update. The engine callback is `ICameraUpdateObserver`.
+
+`ScriverControl` translates `$07:90AF..9327`. Its simulation-side animation cursor
+uses the original sprite-05 scripts. World motion is requested only by jumping and
+airborne states. `X2ActorMotion` translates integer-point motion/correction for the
+ordinary footprint, including fractional-byte retention and stored landing speed.
+The world adapter applies `Consts.WORLD_OFFSET` only when querying engine geometry;
+the controller continues to use native coordinates.
+
+## Evidence
+
+The revision and original capture hashes are pinned in
+`XSharp.Tests/Fixtures/X2/x2-enemy-component-source.json`.
+
+- All six Scriver event allocations in `Gap Jumps.bk2`, and the preceding update,
+  match the native scanner's eligibility boundaries.
+- 110 consecutive original states, initialized once per actor, cover initialization,
+  floor settling, landing animation, idle, jump preparation and drill entry. They
+  compare controller fields, animation cursor, velocities, integer positions and
+  fractional positions without frame-by-frame state restoration.
+- The Windows hosted replay also matches those 110 controller/animation/position
+  observations and passes a 20-update save-state replay from movie frame 635.
+
+## Destruction and graphics
+
+The hosted actor tests weapon overlap after its controller/motion update, against
+already updated player/weapon positions. The first two observed deaths now occur
+on 554 and 608. Class-4 drop selection consumes its real RNG draw and retains the
+selected native kind; hosted pickups remain pending. The late dispatcher initializes
+five actual fragment sprites after weather selection, with two RNG draws per launch.
+`X2DebrisMotion` matches 624 observations from ten native fragments, starting at each
+particle's observed initial position and incoming seed once. Flight does not draw RNG.
+The native fractional slot reuse and unified small-pool ownership remain pending.
+
+The original extracted 20-frame sprite sheet replaces the compatibility projection
+for native control. `scriver-sprite-source.json` pins its hash, palette and every
+assembly origin; no extracted frame reports missing tiles. Legacy control retains
+its existing artwork. Native orientation follows the event's facing bit, not the
+player's position at spawn.
+
+## Remaining parity work
+
+The 4,186-input controller/fragment milestone retains player and camera agreement
+through 2001. RNG agrees through 634 (15.1% of the full movie), with its next
+missing call owned by Aclanda on 635. Player health matches throughout this run.
+See `parity/gap-jumps-scriver-controller.json`. The snapshot at 635 reproduces 20
+later updates exactly within XSharp; it is not cross-engine whole-scene equivalence.
+
+Projectile origins, complete damage/lifecycle behavior, hosted pickups, retained
+native object-pool bytes and allocation order still require comparison. Special
+terrain effects and moving solids also need validation; the ordinary footprint
+adapter is not a certified port of every native collision side effect. Aclanda's
+independently tested body/head controllers await their complete hosted actor adapter.
+Full-scene parity remains false, and there is no per-frame state correction.
+
+The module registers legacy `XSharp` assembly aliases for the actor and state enum.
+The temporary X1 stage-8 fallback that substituted an X2 Scriver was removed.

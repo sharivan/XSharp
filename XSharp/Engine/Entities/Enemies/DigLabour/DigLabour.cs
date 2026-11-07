@@ -37,7 +37,7 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
     ];
 
     public const int HEALTH = 8;
-    public static readonly FixedSingle CONTACT_DAMAGE = 2;
+    public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((0, 1), (-11, -17), (11, 17));
     public static readonly Box COLLISION_BOX = ((0, 0), (-11, -17), (11, 17));
 
@@ -215,4 +215,6 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
     {
         State = DigLabourState.LAUGHING;
     }
+
+    protected override FixedSingle LegacyContactDamage => CONTACT_DAMAGE;
 }

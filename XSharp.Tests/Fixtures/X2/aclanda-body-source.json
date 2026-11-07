@@ -1,0 +1,38 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "source_scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "fixture_sha256": "FC67EF88C1E779C13166F63CE5EB95ED24FEFEE3FD357014EC74C75277F6D75B",
+  "first_frame": 606,
+  "last_frame": 1331,
+  "actor_slot": "0D58",
+  "event_id": "5B",
+  "entry": "29AE7B",
+  "body": "29AF31..29B10F",
+  "attack_choices": "06DA72",
+  "animation_table": "2FE5F6",
+  "body_rng": {
+    "frame": 635,
+    "entry": "08CB42",
+    "caller": "29AF67",
+    "seed_before": 49299,
+    "seed_after": 16852
+  },
+  "body_projectile_requests": [
+    {
+      "frame": 704,
+      "subtype": 2,
+      "offset_x": -22,
+      "offset_y": -12
+    },
+    {
+      "frame": 764,
+      "subtype": 2,
+      "offset_x": -10,
+      "offset_y": -12
+    }
+  ],
+  "scope": "Isolated body AI/animation component only. Damage, head AI, projectile allocation/logic, effects, spawning and whole-engine RNG cadence are not certified by this fixture.",
+  "fixture_line_endings": "Canonical LF; normalize CRLF before hashing."
+}

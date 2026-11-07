@@ -109,6 +109,9 @@ public abstract class Boss : Enemy
     {
         Engine.PrecacheSound("Boss Intro", @"OST\X1\19 - Boss Intro.mp3");
         Engine.PrecacheSound("Boss Battle", @"OST\X1\20 - Boss Battle.mp3");
+        // Shared with fortress bosses; these tracks must not depend on Jedi Sigma being present.
+        Engine.PrecacheSound("Sigma Boss Intro", @"OST\X1\05 - Sigma Intro 1.mp3");
+        Engine.PrecacheSound("Sigma Boss Battle", @"OST\X1\06 - Sigma Boss Battle.mp3");
         Engine.PrecacheSound("Boss Defeated", @"OST\X1\21 - Boss Defeated.mp3");
         Engine.PrecacheSound("Boss Explosion", @"X1\Boss Explosion.wav");
         Engine.PrecacheSound("Boss Final Explode", @"X1\Boss Final Explode.wav");
@@ -116,6 +119,9 @@ public abstract class Boss : Enemy
     #endregion
 
     public event BossDefeatedEvent BossDefeatedEvent;
+
+    /// <summary>Selects the shared X1 fortress/Vile tracks for room entry and health-fill completion.</summary>
+    public virtual bool UsesSigmaBossMusic => false;
 
     private EntityReference<BossHealthHUD> healthHUD;
     private string bossPaletteName;
@@ -343,7 +349,10 @@ public abstract class Boss : Enemy
 
     protected virtual void OnPlayBossBattleOST()
     {
-        Engine.PlayBossBatleOST();
+        if (UsesSigmaBossMusic)
+            Engine.PlaySigmaBossBatleOST();
+        else
+            Engine.PlayBossBatleOST();
     }
 
     protected virtual void OnStartBattle()

@@ -1,0 +1,122 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "x_offset": 5344,
+  "trace": [
+    {
+      "frame": 103,
+      "x": 46315,
+      "y": 109535,
+      "vx": 885,
+      "vy": -960,
+      "state": 8,
+      "substate": 2,
+      "buttons": "...R........",
+      "floor_contact": false
+    },
+    {
+      "frame": 104,
+      "x": 47200,
+      "y": 110559,
+      "vx": 885,
+      "vy": -1024,
+      "state": 8,
+      "substate": 2,
+      "buttons": "...R........",
+      "floor_contact": false
+    },
+    {
+      "frame": 105,
+      "x": 48085,
+      "y": 110367,
+      "vx": 885,
+      "vy": -1088,
+      "state": 8,
+      "substate": 2,
+      "buttons": "...R........",
+      "floor_contact": true
+    },
+    {
+      "frame": 106,
+      "x": 48461,
+      "y": 110367,
+      "vx": 376,
+      "vy": 0,
+      "state": 4,
+      "substate": 2,
+      "buttons": "...R........",
+      "floor_contact": true
+    },
+    {
+      "frame": 107,
+      "x": 49346,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    },
+    {
+      "frame": 108,
+      "x": 50231,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    },
+    {
+      "frame": 109,
+      "x": 51116,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    },
+    {
+      "frame": 110,
+      "x": 52001,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    },
+    {
+      "frame": 111,
+      "x": 52886,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    },
+    {
+      "frame": 112,
+      "x": 53771,
+      "y": 110367,
+      "vx": 885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "...R.....A..",
+      "floor_contact": true
+    }
+  ],
+  "source": {
+    "floor_snap": "08:D261 STA $08,X writes integer Y only; fractional Y at 09DF is untouched",
+    "contact": "08:D199 STA $2B,X marks bit 04 at end of frame 105",
+    "velocity": "08:BE93 clears vertical speed during frame 106 controller processing"
+  }
+}

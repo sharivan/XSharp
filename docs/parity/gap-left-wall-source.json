@@ -1,0 +1,35 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "observed_ranges": [
+    [
+      1431,
+      1436
+    ],
+    [
+      1442,
+      1447
+    ]
+  ],
+  "files": {
+    "gap-left-wall-contact-writes.csv": "DEB180C953ECFC05E8A08A9C8BFA4A908EBED0F168D8AE06E376A0ED1EA94774",
+    "gap-left-wall-contact-control-flow.csv": "B1EEF86AC5007DBD7D69568386F97CAB7270B98F63083A91C3EB24357E8C2EAB",
+    "gap-left-wall-exit-writes.csv": "384B34BB510A9A2CFB54E158EE09504E11C565A91771DD31016764010FA95088",
+    "gap-left-wall-exit-control-flow.csv": "84B2D9B11D7A8684A0A49A4E0B6E6AF5E717D2815A4B53557282581805328DA0"
+  },
+  "rom_sites": {
+    "08CD6E": "B5 2B 29 00 FF 95 2B",
+    "08CE4C": "C2 30 B5 05 38 F5 22 85 00 E2 20 F0 4C B4 20 B9 05 00 34 11 50 03 49 FF 1A 24 00 10 06 38 F9 07 00 80 04 18 79 07 00 95 29 B9 06 00 95 2A 20 B5 CE D0 26 B4 20 B9 06 00 38 F9 08 00 18 79 09 00 95 2A 20 B5 CE D0 12 B4 20 B9 06 00 18 79 08 00 38 F9 09 00 95 2A 20 B5 CE",
+    "08CED0": "A6 2C A9 01 34 29 10 02 A9 02 28 F0 0C 30 16 15 2B 95 2B 20 A8 CE A9 01 60 49 FF 35 2B 95 2B 20 A8 CE A9 00 60 49 FF 35 2B 95 2B 80 E6",
+    "08CF7D": "A6 2C 64 01 A9 11 38 E5 0C 34 29 30 07 C6 01 A5 0C 49 FF 1A 18 75 05 95 05 B5 06 65 01 95 06 AD",
+    "06A158": "00 FF 06 11 08",
+    "0898AB": "A9 02 85 03 A9 04 24 87 D0 05 20 74 BE 80 0B A9 04 14 87 A9 4F 20 5A C6 80 08 A9 04 18 65 6F 20 5A C6",
+    "089C2C": "A5 37 29 03 24 5E F0 06 A5 2D C9 36 D0 03 4C 25 BA",
+    "08BEB3": "08 E2 30 20 6A B9 F0 0E C2 20 A5 5C 24 68 70 04 49 FF FF 1A 85 1A 28 60"
+  },
+  "observation": "Read-only bus callbacks using private config/movie copies. Inputs, original movie and ROM/RAM are unchanged. Source write-time PCs can follow the writing instruction. Side contacts come from post-motion probes/resolution, not a one-pixel adjacency query."
+}

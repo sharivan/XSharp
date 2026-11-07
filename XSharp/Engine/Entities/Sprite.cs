@@ -470,7 +470,7 @@ public abstract class Sprite : Entity, IRenderable
         set;
     } = true;
 
-    public bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+    public virtual bool BlockedUp => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedUp || CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
 
     public bool BlockedLeft => !NoClip && (CheckCollisionWithWorld && WorldCollider.BlockedLeft || CheckCollisionWithSolidSprites && SpriteCollider.BlockedLeft);
 
@@ -488,7 +488,13 @@ public abstract class Sprite : Entity, IRenderable
 
     public bool TouchingNonLethalSpikeRight => !NoClip && (CheckCollisionWithWorld && WorldCollider.TouchingNonLethalSpikeRight || CheckCollisionWithSolidSprites && SpriteCollider.TouchingNonLethalSpikeRight);
 
-    public bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
+    public virtual bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
+
+    /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
+    protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
+
+    /// <summary>Existing serialized ceiling-contact latch, available to actors with deferred contact policies.</summary>
+    protected bool WasBlockedUp { get => lastBlockedUp; set => lastBlockedUp = value; }
 
     public bool LandedOnSlope => !NoClip && (CheckCollisionWithWorld && WorldCollider.LandedOnSlope || CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope);
 
@@ -1208,7 +1214,7 @@ public abstract class Sprite : Entity, IRenderable
     }
 
     // TODO : Slope collision detection inside this method must be refined and some trash code should be removed.
-    private static void MoveX(SpriteCollider collider, FixedSingle dx, bool gravity, bool followSlopes, bool autoAdjustOnTheFloor)
+    private void MoveX(SpriteCollider collider, FixedSingle dx, bool gravity, bool followSlopes, bool autoAdjustOnTheFloor)
     {
         Vector delta = (dx, 0);
 
@@ -1279,11 +1285,13 @@ public abstract class Sprite : Entity, IRenderable
             {
                 collider.Translate((-delta).RoundToFloor());
                 collider.MoveContactSolid(delta, dx.Ceil(), Direction.RIGHT, CollisionFlags.NONE);
+                OnHorizontalCollision(collider, lastBox.Origin + delta, Direction.RIGHT);
             }
             else
             {
                 collider.Translate((-delta).RoundToCeil());
                 collider.MoveContactSolid(delta, (-dx).Ceil(), Direction.LEFT, CollisionFlags.NONE);
+                OnHorizontalCollision(collider, lastBox.Origin + delta, Direction.LEFT);
             }
         }
         else if (gravity && followSlopes && wasLanded)
@@ -1347,7 +1355,7 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
-    private static void MoveX(SpriteCollider collider, Vector delta, bool gravity, bool wasLanded, bool autoAdjustOnTheFloor)
+    private void MoveX(SpriteCollider collider, Vector delta, bool gravity, bool wasLanded, bool autoAdjustOnTheFloor)
     {
         var dx = delta.X;
 
@@ -1380,12 +1388,13 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
-    private static void MoveY(SpriteCollider collider, Vector delta)
+    private void MoveY(SpriteCollider collider, Vector delta)
     {
         var deltaY = delta.YVector;
         var lastUpCollider = collider.UpCollider;
         var lastDownCollider = collider.DownCollider;
         collider.Translate(deltaY);
+        Vector requestedOrigin = collider.Box.Origin;
 
         var union = deltaY.Y > 0 ? lastDownCollider | collider.DownCollider : lastUpCollider | collider.UpCollider;
 
@@ -1395,14 +1404,28 @@ public abstract class Sprite : Entity, IRenderable
             {
                 collider.Translate((-deltaY).RoundToFloor());
                 collider.MoveContactFloor(deltaY.Y.Ceil());
+                OnVerticalCollision(collider, requestedOrigin, Direction.DOWN);
             }
-            else
+            else if (!DeferUpwardCollisionResolution(collider))
             {
                 collider.Translate((-deltaY).RoundToCeil());
                 collider.MoveContactSolid(deltaY, (-deltaY.Y).Ceil(), Direction.UP);
+                OnVerticalCollision(collider, requestedOrigin, Direction.UP);
             }
         }
     }
+
+    /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
+    protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+
+    /// <summary>Called after a horizontal sweep resolves a nonslope obstacle, before updating the entity origin.</summary>
+    protected virtual void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+
+    /// <summary>Allow an actor to resolve an upward world contact after its horizontal movement is also known.</summary>
+    protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider) => false;
+
+    /// <summary>Probe horizontal obstacles at the destination height during a downward move, before resolving its floor contact.</summary>
+    protected virtual bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) => false;
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {
@@ -1412,7 +1435,19 @@ public abstract class Sprite : Entity, IRenderable
         if (delta.Y > 0)
         {
             if (delta.X != 0)
-                MoveX(collider, delta, gravity, wasLanded, autoAdjustOnTheFloor);
+            {
+                if (ResolveHorizontalAtDestinationHeight(collider))
+                {
+                    // Preview only the side-contact height. Vertical displacement and floor
+                    // correction still run once, at the resulting X, through MoveY below.
+                    var y = collider.Box.Origin.Y;
+                    collider.Translate(delta.YVector);
+                    MoveX(collider, delta.X, gravity, false, false);
+                    collider.Translate((0, y - collider.Box.Origin.Y));
+                }
+                else
+                    MoveX(collider, delta, gravity, wasLanded, autoAdjustOnTheFloor);
+            }
 
             MoveY(collider, delta);
         }
@@ -1900,8 +1935,12 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
+    /// <summary>Last integrated movement target before collision pushout, available to simulation adapters.</summary>
+    public Vector RequestedPhysicsOrigin { get; private set; }
+
     protected virtual void DoPhysics()
     {
+        RequestedPhysicsOrigin = Origin;
         if (Static)
             return;
 
@@ -1917,27 +1956,11 @@ public abstract class Sprite : Entity, IRenderable
                 landed = Landed;
                 blockedUp = BlockedUp;
             }
-
-            FixedSingle gravity = Gravity;
-
-            if (!(landed && Velocity.Y < 0) && gravity != 0)
-            {
-                Velocity += gravity * Vector.DOWN_VECTOR;
-
-                FixedSingle terminalDownwardSpeed = TerminalDownwardSpeed;
-                if (Velocity.Y > terminalDownwardSpeed)
-                    Velocity = (Velocity.X, terminalDownwardSpeed);
-            }
-
-            if (landed && Velocity.Y > 0 || blockedUp && Velocity.Y < 0)
-                Velocity = Velocity.XVector;
-
-            if (Velocity.Y > gravity && Velocity.Y < 2 * gravity)
-                Velocity = (Velocity.X, gravity);
         }
 
-        Vector vel = Velocity + (!NoClip ? ExternalVelocity : Vector.NULL_VECTOR);
+        Vector vel = !NoClip ? IntegratePhysicsVelocity(landed, blockedUp) + ExternalVelocity : Velocity;
         ExternalVelocity = Vector.NULL_VECTOR;
+        RequestedPhysicsOrigin = Origin + vel;
 
         Vector delta = DoPhysics(null, vel);
 
@@ -1947,8 +1970,25 @@ public abstract class Sprite : Entity, IRenderable
             blockedRight = BlockedRight;
         }
 
-        if (delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
+        if (ClearHorizontalVelocityOnBlockedMotion && delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
             Velocity = Velocity.YVector;
+    }
+
+    /// <summary>Whether subpixel motion blocked by a wall also clears the stored horizontal speed.</summary>
+    protected virtual bool ClearHorizontalVelocityOnBlockedMotion => true;
+
+    /// <summary>Updates stored velocity and returns this tick's requested motion before geometry resolution.</summary>
+    protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        FixedSingle gravity = Gravity;
+        FixedSingle limit = gravity != 0 && !(landed && Velocity.Y < 0) ? TerminalDownwardSpeed : 0;
+        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp);
+        if (step.Updated)
+        {
+            Velocity = (Velocity.X, step.Velocity);
+            LastVelocity = (Velocity.X, step.PreviousVelocity);
+        }
+        return Velocity;
     }
 
     protected override void OnPostThink()

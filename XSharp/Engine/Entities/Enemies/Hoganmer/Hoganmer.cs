@@ -35,7 +35,7 @@ public class Hoganmer : Enemy, IFSMEntity<HoganmerState>
         Color.FromBgra(0xFF202020)  // F
     ];
 
-    public const int HEALTH = 16;
+    public const int HEALTH = 8;
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((1, 2), (-7, -14), (7, 14));
     public static readonly Box COLLISION_BOX = ((0, 1), (-7, -15), (7, 15));
@@ -262,4 +262,6 @@ public class Hoganmer : Enemy, IFSMEntity<HoganmerState>
 
         base.OnDeath();
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

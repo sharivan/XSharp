@@ -1,0 +1,78 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "ranges": {
+    "scriver-control-gap.csv": [
+      [
+        487,
+        553
+      ],
+      [
+        571,
+        607
+      ]
+    ],
+    "aclanda-head-idle-gap.csv": [
+      [
+        607,
+        1054
+      ]
+    ],
+    "scriver-motion-gap.csv": [
+      [
+        484,
+        553
+      ],
+      [
+        568,
+        607
+      ]
+    ],
+    "scriver-event-activation-gap.csv": [
+      [
+        482,
+        483
+      ],
+      [
+        566,
+        567
+      ],
+      [
+        1423,
+        1424
+      ],
+      [
+        2470,
+        2471
+      ],
+      [
+        2544,
+        2545
+      ],
+      [
+        3778,
+        3779
+      ]
+    ],
+    "aclanda-fragments-gap.csv": [
+      [
+        1055,
+        1134
+      ],
+      [
+        1333,
+        1409
+      ]
+    ]
+  },
+  "hashes": {
+    "scriver-control-gap.csv": "A01A6301BEBB315C9F5DE80F2A1A326D1F1E509D544501F61860B2A0F1C998A4",
+    "aclanda-head-idle-gap.csv": "8B2A5690844D6CA46D21D6763BDB87767D8A2D1E0880885D8934346FDB291CD9",
+    "scriver-motion-gap.csv": "A691059E0CC8BE5558D5235103CE9AB1BB69F0E6246B1E1350E71FAA977C5196",
+    "scriver-event-activation-gap.csv": "7BDA7F905605A7B4EBA9A420AF426CF1AFA7F486E4960AD4C7209DB745D1A9D8",
+    "scriver-fragments-gap.csv": "AFA19BC6B887B6B247BCF8235DFACA346412C250F0DCC50AA6F14C9D29DD9CDE",
+    "aclanda-fragments-gap.csv": "A46658BAD70AF6F13264E811D8B4175A7A79EDC14C330F62A8A795747F8891D8"
+  },
+  "observation": "Read-only complete scene capture. Scriver ranges begin at native landing, before motion/activation adapters; player trajectory/hitbox are external component inputs. Head capture covers idle AI, excluding initialization and death. Motion fixture includes native initialization and both flat-floor settling sweeps. Event fixture covers all six Scriver allocations and their preceding update, using native current and previous camera coordinates. Fragment fixture follows ten native particles from their real RNG initialization until removal, with per-slot initial fractional coordinates and camera observations as external component inputs. Aclanda fragment fixture follows all fifteen head/body fragments from independent real RNG initializations until removal; initial retained fractions and previous camera coordinates are external component inputs."
+}

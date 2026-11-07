@@ -250,6 +250,10 @@ public abstract class Weapon : Sprite
         Engine.PlaySound(2, "Small Hit");
     }
 
+    /// <summary>Geometry and eligibility for an actor's explicit weapon-collision pass.</summary>
+    public virtual bool CanHit(Enemy enemy) => Damage > 0 &&
+        Hitbox.RoundOriginToFloor().IsOverlaping(enemy.Hitbox.RoundOriginToFloor());
+
     public void Hit(Enemy enemy)
     {
         if (Damage > 0)

@@ -11,6 +11,9 @@ public class RNG : ISerializable
 
     public ushort Value => seed;
 
+    /// <summary>Optional diagnostics for actual generator steps: previous seed and committed new seed. Reads and seed restoration do not notify.</summary>
+    public event Action<ushort, ushort> Advanced;
+
     internal RNG(ushort seed = INITIAL_SEED)
     {
         UpdateSeed(seed);
@@ -33,10 +36,12 @@ public class RNG : ISerializable
 
     public ushort NextValue()
     {
-        // This algoritm is the same used by SNES MMX games
+        ushort previous = seed;
+        // Verified against X2 USA $08:CB42..CB5B. Call scheduling belongs to the game/actors, not this generator.
         byte next_rng_H = (byte) (((3 * seed) >> 8) & 0xff);
         byte next_rng_L = (byte) ((next_rng_H + seed) & 0xff);
         seed = (ushort) ((next_rng_H << 8) | next_rng_L);
+        Advanced?.Invoke(previous, seed);
         return seed;
     }
 

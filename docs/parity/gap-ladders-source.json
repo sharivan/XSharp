@@ -1,0 +1,27 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "traces": [
+    {
+      "file": "gap-ladder-mount-writes.csv",
+      "sha256": "CD86A025A2D04D8C85CDDAD4B28A33037DFFF53EF72E6BBC24F11895DC642502",
+      "first_frame": 163,
+      "last_frame": 187
+    },
+    {
+      "file": "gap-ladder-release-writes.csv",
+      "sha256": "E2F9079B8F636822488988E1AEA791E8E48DD9B8DD9DDC44C835034CA4C3B1CF",
+      "first_frame": 233,
+      "last_frame": 236
+    }
+  ],
+  "rom_sites": {
+    "08B25E": "A5 05 29 F0 FF 18 69 08 00 85 05",
+    "08B274": "A5 0F 10 05 A5 4E 4C 64 C6",
+    "08B378": "A5 3B 89 80 F0 05 64 64 4C 25 BA"
+  },
+  "note": "Read-only CPU/WRAM callbacks; original memory and inputs unchanged."
+}

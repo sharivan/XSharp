@@ -1,0 +1,37 @@
+# Optional X2 level simulation
+
+`X2GameplayModule` registers game-specific level controllers without depending on enemy/boss content or a visual/audio backend. The engine supplies generic level-controller factories and stable controller priorities. Referencing `XSharp` does not load this module. The demo and original-movie comparison host select it explicitly.
+
+The first controller translates Wire Sponge's **tentative weather selection**, X2 USA `$07:FF03..FF44`, owned by small-pool dispatch `19`. It reads integer player coordinates, the region table at `$06:E91B`, and choice weights at `$06:E938`. The original retains the preceding band's weights at inclusive boundaries. It draws from the common RNG after player/actor controllers, including when the tentative result is clear weather. The lower-area and table-sentinel branches do not draw.
+
+The controller's candidate, region and defined-output flag are saved simulation state. No renderer, sound device, callback or reference trace is stored. This component can also be tested without an engine through `X2WeatherSelection.TrySelect`.
+
+This is the selector portion of the native weather controller. The transition queue, timed weather activation, rain/heat/wind effects, player-death path and all other stage-controller behavior remain to be ported. Candidate selection must not be described as a complete weather implementation.
+
+Read-only BizHawk observations cover 560 updates. The device-free test starts the RNG once and reproduces global+weather seeds through frame 553. The complete engine run of all 4,186 `Gap Jumps.bk2` inputs now matches the seed through **553**; its next difference at **554** is an unported Scriver death/drop draw. Player/camera motion still match through **2001**. Restoration from 635 passes 20 updates of observed engine state. Actor/effect RNG calls and the original skipped logic update at 2185 remain pending.
+
+The [scene comparison](../docs/physics-scene-parity.md) and `docs/parity/gap-weather-selection-source.json` record source hashes, revision, native values and the complete result. Tests exercise every region boundary, all four random alternatives, no-draw paths, original tables, module isolation/rollback, controller order and sparse entity buffering.
+
+## Experimental native buster
+
+`EnableNativeBuster` opts into the translated X2 normal/dash/semi/full-charge controllers and game-wide weapon-pool controller. It is disabled by default while integration parity is being established. Enemy modules are not referenced. `X2BusterControl` and `X2GunPoseClock` have no graphics/audio dependencies; the adapter currently projects existing weapon art, so pixel equivalence is not certified.
+
+Source entries are `$01:85B6`, `8658`, `884B`, `8AC7`; gun positions use `$06:B5F6`, collision geometry `$06:B5DE/B688`, animation metadata sprite tables 08/0E/9E in bank 2F. The native allocator preserves fractional position across reuse. Gun requests capture the pose before motion and initialize at the integer player position after motion. Simple projectiles do not move on their creation update; normal-shot acceleration moves before terminal-speed clamping. Full-charge collision is disabled until its first post-initialization update.
+
+Device-free controller tests compare 360 independently recorded flight states from all 35 original shots, starting each isolated flight from its original initial state and supplying original player motion as explicit controller input. These component tests do not prove continuous hosted replay. Impact positioning/effects, rendered assets and firing-pose integration require further original-code comparison.
+
+## Experimental native wall dust
+
+`EnableNativeDust` selects `$08:C171` wall-slide dust scheduling and a real, independently simulated particle. The delay is consumed for eight slide-control updates, then emissions align to the native logic counter modulo four. Underwater and exhausted-pool paths do not draw RNG. The emitter reads the wall retained by slide control, which can differ from the current facing direction. `SnesObjectPoolController` shares the native small-object allocator between optional content modules; it does not couple their assemblies.
+
+The isolated component compares every original wall-slide window (60 controller states) in the full movie and reproduces its single dust creation at frame 1442, including the original RNG-selected integer position. Placement uses the unresolved movement from `$08:C61F`, before world pushout, rather than the preceding or final clipped player position. Particle animation metadata is sprite 17/animation 0 in bank 2F. The current sprite adapter still projects legacy effect art; original graphics and other small-object producers require independent scene validation.
+
+### Unresolved movement targets
+
+Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated target before collision pushout. The original runs `$08:C61F` before allocating these objects and resolves player world overlap later. Using only the final player position placed the shot from frame 793 two pixels too high at a ladder-top correction. Read-only placement callbacks for all 35 original shots confirm the integer gun offset calculation at this intermediate position. The engine still resolves its normal physics once; the additional value is simulation state, not a reference-fed correction.
+
+### Native impact positioning
+
+The nonlethal buster hit path resets the impact dispatcher state/substate. `$08:E191` chooses the enemy's nearest integer hitbox edge and moves inward by half the inclusive overlap; when the other hitbox is narrower than that overlap, the other object's integer origin is used instead. The charged body impact at 763/764 therefore moves to X 5799 while retaining its slot fraction (5799.5), rather than simply snapping to the enemy's outside edge. Native weapon auditing compares this position and impact phases separately from enemy health.
+
+A shot requested on the first dash update uses the newly initialized dash animation phase, rather than a phase retained from walking/jumping. The separate native weapon audit first exposed this at 1779: the three dash muzzle offsets happen to share coordinates, so position-only comparisons could not detect the wrong pose index.

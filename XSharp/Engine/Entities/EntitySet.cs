@@ -289,8 +289,15 @@ public class EntitySet<T> : ISet<T>, IReadOnlySet<T>, ISerializable where T : En
 
     void ICollection<T>.CopyTo(T[] array, int arrayIndex)
     {
-        for (int index = bitSet.FirstSetBit(0); index >= 0 && arrayIndex < array.Length; index = bitSet.FirstSetBit(index), arrayIndex++)
-            array[arrayIndex] = this[index];
+        ArgumentNullException.ThrowIfNull(array);
+        if (arrayIndex < 0 || arrayIndex > array.Length)
+            throw new ArgumentOutOfRangeException(nameof(arrayIndex));
+        if (array.Length - arrayIndex < Count)
+            throw new ArgumentException("The destination has insufficient space.", nameof(array));
+        // LINQ buffers ICollection<T> through CopyTo. Repeating FirstSetBit(index)
+        // copies the first entity into every slot and can run its controller repeatedly.
+        foreach (var entity in this)
+            array[arrayIndex++] = entity;
     }
 
     public override string ToString()

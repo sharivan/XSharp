@@ -2,4 +2,5 @@
 
 public class RangdaBangda : Boss
 {
+    public override bool UsesSigmaBossMusic => true;
 }

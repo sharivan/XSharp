@@ -1,0 +1,67 @@
+{
+  "movie": "latest.bk2",
+  "movie_sha256": "F8A913C2294207F1C59F5229A3369A71EC898F2C8DC916D1824DEFB9911B16DA",
+  "profile": "legacy",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "rom_sites": {
+    "0898FC": "22 B5 D5 08 B0 36 22 73 D6 08 90 21",
+    "089B43": "22 B5 D5 08 B0 27 22 73 D6 08 90 21",
+    "08D5B5": "C2 10 A6 20 BD 06 00 38 FD 08 00 38 E9 02 85 2A BD 05 00 85 29 20 60 CB 29 3F C9 33 B0 26 A6 20 BD 05 00 18 7D 07 00 85 29 20 60 CB 29 3F C9 33 B0 12 A6 20 BD 05 00 38 FD 07 00 85 29 20 60 CB 29 3F C9 33 E2 10 90 0E C9 3C D0 09 AD D0 1F 89 01 F0 02 18 6B 38 6B",
+    "06A158": "00 FF 06 11 08"
+  },
+  "files": {
+    "walljump-corner-original-control.csv": "A44C933FC68D864C10D91AD53513ED6EFB17531D5B331F66B3C46582670ED68E",
+    "walljump-corner-original-control-flow.csv": "28031FF94C9CE9E4F28D23428D3CF89C2C31DD4C579FA089D95EE476AA6535B3",
+    "walljump-corner-replay.json": "D5FED450927BF8BC4FA07F6D701AB6CC609876E677EF3EB9B5F07ACF1F8846DB"
+  },
+  "experiment": "Controlled player RAM transplant into original Gap Jumps frame-zero stage state, then Right+B for 16 updates per case. Original ROM and movie files unchanged. Separate from read-only movie parity captures.",
+  "written_player_fields": [
+    "X/Y fractions and words +04/+07",
+    "previous integer X/Y +22/+24",
+    "state/substate +02/+03",
+    "VX/VY +1A/+1C",
+    "collision definition +20",
+    "contacts +2B/+2C, previous mask +5E",
+    "held/new input +37/+3B",
+    "timers +2E/+2F and +7F/+80/+81"
+  ],
+  "cases": [
+    {
+      "name": "clear_141",
+      "x": 1370536,
+      "y": 97142,
+      "vx": 376,
+      "vy": -192
+    },
+    {
+      "name": "blocked_412",
+      "x": 1371872,
+      "y": 98338,
+      "vx": 376,
+      "vy": -448
+    },
+    {
+      "name": "blocked_790",
+      "x": 1373208,
+      "y": 98643,
+      "vx": 376,
+      "vy": -448
+    },
+    {
+      "name": "two_pixel_gap",
+      "x": 1371872,
+      "y": 99072,
+      "vx": 376,
+      "vy": -448
+    },
+    {
+      "name": "three_pixel_gap",
+      "x": 1371872,
+      "y": 99328,
+      "vx": 376,
+      "vy": -448
+    }
+  ]
+}

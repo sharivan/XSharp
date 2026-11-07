@@ -36,7 +36,7 @@ public class MetallC15 : Enemy, IFSMEntity<MetallC15State>
         Color.FromBgra(0xFF382020)  // F
     ];
 
-    public const int HEALTH = 1;
+    public const int HEALTH = 2;
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
     public static readonly Box HIDDEN_HITBOX = ((0, -1), (-7, -6), (7, 6));
     public static readonly Box SHOWING_HITBOX = ((1, -5), (-8, -9), (8, 9));
@@ -308,4 +308,7 @@ public class MetallC15 : Enemy, IFSMEntity<MetallC15State>
     {
         shotAlive = false;
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
+    protected override FixedSingle LegacyHealthScale => 2;
 }

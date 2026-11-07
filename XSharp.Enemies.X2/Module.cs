@@ -1,0 +1,20 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+
+namespace XSharp.Enemies.X2;
+
+public sealed class X2EnemiesModule : IGameContentModule
+{
+    /// <summary>Enable the hosted Aclanda parity port while its combat/death adapter is being completed.</summary>
+    public bool EnableAclanda { get; init; }
+    public string Id => "XSharp.Enemies.X2";
+    public void Register(EnemyContentRegistry registry)
+    {
+        registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.Scriver));
+        registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.ScriverState));
+        registry.Register(OriginalGame.X2, 0x09, (engine, subtype, origin) => (XSharp.Engine.Entities.Sprite)engine.AddScriver(subtype, origin));
+        if (EnableAclanda)
+            registry.Register(OriginalGame.X2, 0x5B, (engine, subtype, origin) =>
+                (subtype & 15) == 0 ? (XSharp.Engine.Entities.Sprite)engine.AddAclanda(subtype, origin) : null);
+    }
+}

@@ -1,0 +1,250 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "assembly_id": 5,
+  "palette_index": 10,
+  "frames": [
+    {
+      "height": 24,
+      "index": 0,
+      "left": 0,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        12
+      ],
+      "top": 0,
+      "width": 36
+    },
+    {
+      "height": 24,
+      "index": 1,
+      "left": 50,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        12
+      ],
+      "top": 0,
+      "width": 36
+    },
+    {
+      "height": 24,
+      "index": 2,
+      "left": 100,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        12
+      ],
+      "top": 0,
+      "width": 36
+    },
+    {
+      "height": 24,
+      "index": 3,
+      "left": 150,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        12
+      ],
+      "top": 0,
+      "width": 36
+    },
+    {
+      "height": 25,
+      "index": 4,
+      "left": 200,
+      "missing_tiles": [],
+      "origin": [
+        30,
+        13
+      ],
+      "top": 0,
+      "width": 43
+    },
+    {
+      "height": 24,
+      "index": 5,
+      "left": 250,
+      "missing_tiles": [],
+      "origin": [
+        37,
+        12
+      ],
+      "top": 0,
+      "width": 50
+    },
+    {
+      "height": 25,
+      "index": 6,
+      "left": 300,
+      "missing_tiles": [],
+      "origin": [
+        36,
+        13
+      ],
+      "top": 0,
+      "width": 49
+    },
+    {
+      "height": 21,
+      "index": 7,
+      "left": 350,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        9
+      ],
+      "top": 0,
+      "width": 38
+    },
+    {
+      "height": 25,
+      "index": 8,
+      "left": 0,
+      "missing_tiles": [],
+      "origin": [
+        25,
+        13
+      ],
+      "top": 30,
+      "width": 38
+    },
+    {
+      "height": 30,
+      "index": 9,
+      "left": 50,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        12
+      ],
+      "top": 30,
+      "width": 46
+    },
+    {
+      "height": 8,
+      "index": 10,
+      "left": 100,
+      "missing_tiles": [],
+      "origin": [
+        4,
+        4
+      ],
+      "top": 30,
+      "width": 8
+    },
+    {
+      "height": 16,
+      "index": 11,
+      "left": 150,
+      "missing_tiles": [],
+      "origin": [
+        3,
+        12
+      ],
+      "top": 30,
+      "width": 16
+    },
+    {
+      "height": 9,
+      "index": 12,
+      "left": 200,
+      "missing_tiles": [],
+      "origin": [
+        23,
+        7
+      ],
+      "top": 30,
+      "width": 24
+    },
+    {
+      "height": 24,
+      "index": 13,
+      "left": 250,
+      "missing_tiles": [],
+      "origin": [
+        36,
+        12
+      ],
+      "top": 30,
+      "width": 49
+    },
+    {
+      "height": 25,
+      "index": 14,
+      "left": 300,
+      "missing_tiles": [],
+      "origin": [
+        36,
+        13
+      ],
+      "top": 30,
+      "width": 49
+    },
+    {
+      "height": 8,
+      "index": 15,
+      "left": 350,
+      "missing_tiles": [],
+      "origin": [
+        0,
+        0
+      ],
+      "top": 30,
+      "width": 8
+    },
+    {
+      "height": 8,
+      "index": 16,
+      "left": 0,
+      "missing_tiles": [],
+      "origin": [
+        0,
+        0
+      ],
+      "top": 60,
+      "width": 8
+    },
+    {
+      "height": 8,
+      "index": 17,
+      "left": 50,
+      "missing_tiles": [],
+      "origin": [
+        0,
+        0
+      ],
+      "top": 60,
+      "width": 8
+    },
+    {
+      "height": 24,
+      "index": 18,
+      "left": 100,
+      "missing_tiles": [],
+      "origin": [
+        29,
+        12
+      ],
+      "top": 60,
+      "width": 42
+    },
+    {
+      "height": 20,
+      "index": 19,
+      "left": 150,
+      "missing_tiles": [],
+      "origin": [
+        11,
+        9
+      ],
+      "top": 60,
+      "width": 26
+    }
+  ],
+  "sprite_sheet_sha256": "19435BE1FF36F519804064AFBE9E1D95A306814A800DE3E9F77FBC79DF30AE5C",
+  "assembly_metadata_sha256": "886178E5B03FB462CDABC11503A98F445913C888B20902CF28E03E17859162A6",
+  "observation": "Original packet composed by EnemyExtractor, independently validated against the local ROM. All frames report no missing tiles."
+}

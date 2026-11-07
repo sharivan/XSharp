@@ -1,0 +1,102 @@
+using System;
+using System.IO;
+
+namespace XSharp.Engine.Demos;
+
+/// <summary>Coordinates state restoration and input replay without depending on a renderer or audio device.</summary>
+public sealed class DemoController
+{
+    private readonly IDemoStateHost host;
+    private readonly DemoSession session = new();
+    private string recordingPath;
+    public DemoMode Mode => session.Mode;
+    public int Position => session.Position;
+    public int FrameCount => session.FrameCount;
+    public bool Active => session.Active;
+    public bool RestoringState { get; private set; }
+
+    public DemoController(IDemoStateHost host) => this.host = host ?? throw new ArgumentNullException(nameof(host));
+
+    public void StartRecording(string path)
+    {
+        EnsureIdle();
+        string fullPath = Path.GetFullPath(path);
+        var metadata = host.DemoMetadata;
+        byte[] state = host.CaptureDemoState();
+        session.BeginRecording(state, host.BuildId, host.FrameCounter, metadata);
+        recordingPath = fullPath;
+    }
+
+    /// <summary>Stops only after an atomic save succeeds, allowing an I/O failure to be retried.</summary>
+    public DemoMovie StopRecording()
+    {
+        var movie = session.GetRecording();
+        Bk2MovieFile.Save(recordingPath, movie);
+        session.Stop();
+        recordingPath = null;
+        return movie;
+    }
+
+    public void StartPlayback(string path) => StartPlayback(Bk2MovieFile.Read(path));
+
+    /// <summary>Restores an XSharp snapshot from the same engine build, with rollback on invalid state.</summary>
+    public void StartPlayback(DemoMovie movie)
+    {
+        EnsureIdle();
+        ArgumentNullException.ThrowIfNull(movie);
+        if (!movie.HasInitialState)
+            throw new InvalidDataException("This movie contains inputs only. Align the starting state and use StartInputPlayback.");
+        if (movie.EngineBuild != host.BuildId)
+            throw new InvalidDataException("The demo snapshot belongs to a different engine build. Use input-only playback from an aligned state.");
+        var metadata = host.DemoMetadata;
+        foreach (string key in new[] { "SHA1", "XSharpEngine", "XSharpPhysics", "XSharpOriginalObjectSlots" })
+            if (metadata.TryGetValue(key, out string current) &&
+                (!movie.Headers.TryGetValue(key, out string recorded) || !string.Equals(current, recorded, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"The demo has incompatible {key} metadata.");
+
+        byte[] rollback = host.CaptureDemoState();
+        RestoringState = true;
+        try
+        {
+            try
+            {
+                host.RestoreDemoState(movie.InitialState);
+                if (host.FrameCounter != movie.InitialFrame)
+                    throw new InvalidDataException("The demo snapshot and starting frame do not agree.");
+            }
+            catch (Exception original)
+            {
+                try { host.RestoreDemoState(rollback); }
+                catch (Exception recovery) { throw new AggregateException("Demo restoration and rollback both failed.", original, recovery); }
+                throw;
+            }
+        }
+        finally { RestoringState = false; }
+        session.BeginPlayback(movie);
+    }
+
+    /// <summary>Plays inputs against the current state. The caller aligns ROM, checkpoint, RNG and frame offset.</summary>
+    public void StartInputPlayback(DemoMovie movie, int startFrame = 0)
+    {
+        EnsureIdle();
+        session.BeginPlayback(movie, startFrame);
+    }
+
+    public void StartInputPlayback(string path, int startFrame = 0) => StartInputPlayback(Bk2MovieFile.Read(path), startFrame);
+
+    public void StopPlayback()
+    {
+        if (Mode is not (DemoMode.Playback or DemoMode.Completed))
+            throw new InvalidOperationException("No demo is playing.");
+        session.Stop();
+    }
+
+    /// <summary>Consumes one input row only when the host accepts a simulation tick.</summary>
+    public bool TryResolveInput(Keys liveInput, out Keys input) => session.TryResolveInput(liveInput, out input);
+
+    private void EnsureIdle()
+    {
+        if (Active)
+            throw new InvalidOperationException("Stop the active demo before starting another session.");
+    }
+}

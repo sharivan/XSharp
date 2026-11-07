@@ -1,0 +1,2 @@
+*.csv text eol=lf
+capture.json text eol=lf

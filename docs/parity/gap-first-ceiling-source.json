@@ -1,0 +1,16 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "first_frame": 158,
+  "last_frame": 164,
+  "writes_sha256": "78EAF7E30CAD9419C50990E7C3DEB515F4343F24B3CC4EE31F96548DBEECEEA7",
+  "original_reference_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "rom_sites": {
+    "08D0DE": "A9 11 38 E5 0E 18 75 08 95 08 B5 09 69 00 95 09",
+    "08D036": "95 2B"
+  },
+  "note": "Read-only CPU/WRAM callbacks; PC at write often follows the instruction. Original memory and inputs are unchanged."
+}

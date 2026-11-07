@@ -60,7 +60,13 @@ internal static class Program
                 "opengl" => typeof(OpenGLEngine),
                 _ => throw new ArgumentException($"Unknown renderer '{renderer}'. Expected dx9, dx11 or opengl.")
             };
-            BaseEngine.Initialize(engineType, initializers);
+            BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]
+            {
+                new XSharp.Enemies.X1.X1EnemiesModule(),
+                new XSharp.Enemies.X2.X2EnemiesModule(),
+                new XSharp.Gameplay.X2.X2GameplayModule(),
+                new XSharp.Bosses.X1.X1BossesModule()
+            });
             BaseEngine.Run();
         }
 #if !DEBUG

@@ -1,0 +1,162 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "reference_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "trace": [
+    {
+      "frame": 130,
+      "y": 103597,
+      "camera_y": 280
+    },
+    {
+      "frame": 131,
+      "y": 102298,
+      "camera_y": 280
+    },
+    {
+      "frame": 132,
+      "y": 101063,
+      "camera_y": 280
+    },
+    {
+      "frame": 133,
+      "y": 99892,
+      "camera_y": 280
+    },
+    {
+      "frame": 134,
+      "y": 98785,
+      "camera_y": 280
+    },
+    {
+      "frame": 135,
+      "y": 97742,
+      "camera_y": 280
+    },
+    {
+      "frame": 136,
+      "y": 96763,
+      "camera_y": 280
+    },
+    {
+      "frame": 137,
+      "y": 95848,
+      "camera_y": 278
+    },
+    {
+      "frame": 138,
+      "y": 95848,
+      "camera_y": 278
+    },
+    {
+      "frame": 139,
+      "y": 94997,
+      "camera_y": 275
+    },
+    {
+      "frame": 140,
+      "y": 94210,
+      "camera_y": 272
+    },
+    {
+      "frame": 141,
+      "y": 93487,
+      "camera_y": 269
+    },
+    {
+      "frame": 142,
+      "y": 92828,
+      "camera_y": 266
+    },
+    {
+      "frame": 143,
+      "y": 92233,
+      "camera_y": 264
+    },
+    {
+      "frame": 144,
+      "y": 91702,
+      "camera_y": 262
+    },
+    {
+      "frame": 145,
+      "y": 91235,
+      "camera_y": 260
+    },
+    {
+      "frame": 146,
+      "y": 90832,
+      "camera_y": 258
+    },
+    {
+      "frame": 147,
+      "y": 90493,
+      "camera_y": 257
+    },
+    {
+      "frame": 148,
+      "y": 90218,
+      "camera_y": 256
+    },
+    {
+      "frame": 149,
+      "y": 90007,
+      "camera_y": 255
+    },
+    {
+      "frame": 150,
+      "y": 89860,
+      "camera_y": 255
+    },
+    {
+      "frame": 151,
+      "y": 89924,
+      "camera_y": 255
+    },
+    {
+      "frame": 152,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 153,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 154,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 155,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 156,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 157,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 158,
+      "y": 90052,
+      "camera_y": 255
+    },
+    {
+      "frame": 159,
+      "y": 90801,
+      "camera_y": 255
+    },
+    {
+      "frame": 160,
+      "y": 90801,
+      "camera_y": 255
+    }
+  ]
+}

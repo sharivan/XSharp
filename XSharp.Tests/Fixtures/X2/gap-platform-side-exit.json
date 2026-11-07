@@ -1,0 +1,89 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "trace_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "x_offset": 5344,
+  "trace": [
+    {
+      "frame": 406,
+      "x": 50825,
+      "y": 80885,
+      "vx": -885,
+      "vy": 851,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 407,
+      "x": 50708,
+      "y": 80098,
+      "vx": -885,
+      "vy": 787,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 408,
+      "x": 49823,
+      "y": 79375,
+      "vx": -885,
+      "vy": 723,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 409,
+      "x": 48938,
+      "y": 78716,
+      "vx": -885,
+      "vy": 659,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 410,
+      "x": 48053,
+      "y": 78121,
+      "vx": -885,
+      "vy": 595,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 411,
+      "x": 47168,
+      "y": 77590,
+      "vx": -885,
+      "vy": 531,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 412,
+      "x": 46283,
+      "y": 77123,
+      "vx": -885,
+      "vy": 467,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    },
+    {
+      "frame": 413,
+      "x": 45398,
+      "y": 76720,
+      "vx": -885,
+      "vy": 403,
+      "state": 6,
+      "substate": 2,
+      "buttons": "..L....B.A.."
+    }
+  ]
+}
