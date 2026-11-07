@@ -332,3 +332,48 @@ production execution, and the gameplay host does not yet use this optional model
 to pace updates. Hardware waits, task replacement/context costs, the shared video
 queue and the engine-generated task start phase still need integration before
 autonomous cadence or whole-scene equivalence can pass.
+
+## Shared NTSC clock and DRAM refresh
+
+`SnesNtscCpuClock` lives in the shared, device-independent compatibility code.
+It advances supplied intrinsic CPU work and inserts the five eight-clock DRAM
+stalls once per scanline. Revision 1 uses refresh position 530; revision 2 retains
+the CPU divider phase when selecting the position. Physical horizontal clocks,
+the two six-clock long dots, field parity and the odd noninterlaced short line
+are separate from the host's renderer. Standard 224-line VBlank edges are reported
+without adding an invented NMI-service duration. NMI/IRQ, DMA/HDMA and coprocessor
+waits remain separate accounting work.
+
+The implementation follows the primary
+[bsnes refresh timing](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/cpu/timing.cpp)
+and [PPU counter behavior](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/ppu/counter/counter-inline.hpp).
+Native instruction-boundary observations independently validate the revision-2,
+noninterlaced ordinary-line path. Boundary tests also cover revision 1, both
+divider phases, long dots, the short line, interlace field lengths, VBlank/field
+edges, zero work and snapshot restoration. Those additional paths are unit
+coverage based on the counter implementation, rather than new hardware captures.
+
+`snes-ntsc-refresh-gap.csv.gz` contains **11,999 native ordinary-instruction
+intervals**, including **243 refresh stalls**. Every elapsed clock count, resulting
+physical H position, scanline and H dot matches in the ROM-free regression.
+The normalizer reconstructs the physical H origin uniquely from the native H-dot
+observations for three continuously traced spans; the later resumed span gets a
+new origin after the unobserved short scanline. No movie frame number chooses an
+origin. Interrupt-service and coroutine-suspension intervals are excluded.
+
+Each component case explicitly supplies the observed initial native clock. This
+validates the clock's transitions, not the engine's autonomous phase or CPU work
+before task entry. The model is currently optional and unconnected to default
+physics/pacing. Initial clock import, NMI/DMA workload, context switching and
+task replacement still need integration before the held display update can be
+generated and accepted independently of reference cadence.
+
+The same read-only instruction trace regenerates both clock fixtures:
+
+```powershell
+python tools/parity/normalize_x2_decode_cpu_trace.py `
+    --trace 'C:\path\decode-cpu.csv' `
+    --rom 'C:\path\Megaman X2 (USA).sfc' `
+    --movie 'C:\path\Gap Jumps.bk2' `
+    --output 'C:\path\new-normalized-output'
+```

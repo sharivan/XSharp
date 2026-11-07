@@ -1,0 +1,26 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "instruction_trace_sha256": "6B202C8037A47CED402683108A29764DA289662F59F57F75A2BDFE143A58677D",
+  "fixture_sha256": "7DA5BA2BEE61B7325875632B768867C88A58B57063C8A4946C12C5CB28B7739E",
+  "observations": 11999,
+  "refresh_stalls": 243,
+  "continuous_spans": [
+    {
+      "start_cycle": 4641982264,
+      "physical_origin": 60,
+      "start_scanline": 113
+    },
+    {
+      "start_cycle": 4642282512,
+      "physical_origin": 64,
+      "start_scanline": 71
+    },
+    {
+      "start_cycle": 4767405438,
+      "physical_origin": 764,
+      "start_scanline": 104
+    }
+  ],
+  "scope": "Read-only native instruction-boundary CPU clock contexts and actual elapsed clocks. Physical H clocks are uniquely reconstructed from observed H dots over three continuous ordinary-scanline spans; no movie frame number selects a phase. CPU version 2 / NTSC / noninterlace; samples do not cross line 240 or field end. NMI, ISR and scheduler suspension intervals are excluded. Tests supply the native initial clock per sample; this is not autonomous engine timing or whole-scene parity."
+}

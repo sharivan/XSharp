@@ -8,6 +8,7 @@ the uninterrupted instruction work. Unknown instructions fail explicitly.
 
 import argparse
 import csv
+import gzip
 import hashlib
 import io
 import json
@@ -103,6 +104,65 @@ def normalize(rom, rows):
     return output, startups
 
 
+def refresh_observations(rom, rows):
+    """Infer physical clock phase from observed H dots; retain actual elapsed times.
+
+    Each continuously traced span stays outside the odd-field short scanline.
+    A suspension can cross that line, so its resumed span gets a new origin.
+    No movie frame numbers choose the phases.
+    """
+    # Exact and any-exec hooks can observe the same terminal instruction twice.
+    rows = [row for index, row in enumerate(rows) if index == 0 or
+            (row["pc"], row["cycles"]) != (rows[index-1]["pc"], rows[index-1]["cycles"])]
+
+    def dot(horizontal):
+        return (horizontal - (2 if horizontal > 1292 else 0) - (2 if horizontal > 1310 else 0)) // 4
+
+    origins, spans = {}, []
+    span = None
+    for row in rows:
+        pc = int(row["pc"], 16)
+        if pc in (0xB25E, 0x8156):
+            if span is not None:
+                raise ValueError("Unexpected overlapping instruction spans.")
+            span = []
+        if span is not None:
+            span.append(row)
+        if pc == 0xB342 or pc == 0x8184 and int(row["signal"]) >= 128:
+            if span is None or any(int(item["V"]) == 240 for item in span):
+                raise ValueError("The phase fit requires a continuous ordinary-scanline capture.")
+            candidates = [origin for origin in range(0, 1364, 2)
+                          if all(dot((int(item["cycles"]) + origin) % 1364) == int(item["H"]) for item in span)]
+            if len(candidates) != 1:
+                raise ValueError("Native H dots do not uniquely identify an even physical clock origin.")
+            origin = candidates[0]
+            origins.update((int(item["cycles"]), origin) for item in span)
+            spans.append(dict(start_cycle=int(span[0]["cycles"]), physical_origin=origin,
+                              start_scanline=int(span[0]["V"])))
+            span = None
+    if span is not None:
+        raise ValueError("Incomplete native instruction span.")
+
+    def decoder_pc(pc):
+        return 0xB25E <= pc < 0xB342 or 0x8184 <= pc <= 0x818B or pc == 0x8156
+
+    output = []
+    for row, following in zip(rows, rows[1:]):
+        pc, next_pc = int(row["pc"], 16), int(following["pc"], 16)
+        start, end = int(row["cycles"]), int(following["cycles"])
+        if not decoder_pc(pc) or not (decoder_pc(next_pc) or next_pc == 0xB342) or not 0 < end-start < 200:
+            continue  # Interrupt entry/ISR work and scheduler suspension are separate.
+        cost = instruction_cost(rom, pc, int(row["P"]), next_pc)
+        if end-start-cost not in (0, 40):
+            raise ValueError("Unexpected hardware wait in an ordinary CPU instruction.")
+        origin = origins[start]
+        output.append(dict(master_cycles=start, horizontal_master_cycles=(start+origin) % 1364,
+                           scanline=int(row["V"]), intrinsic_master_cycles=cost, elapsed_master_cycles=end-start,
+                           end_horizontal_master_cycles=(end+origin) % 1364, end_scanline=int(following["V"]),
+                           end_horizontal_dot=int(following["H"])))
+    return output, spans
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", required=True, type=Path)
@@ -116,7 +176,9 @@ def main():
     if hashlib.sha1(rom).hexdigest().upper() != ROM_SHA1 or hashlib.sha256(args.movie.read_bytes()).hexdigest().upper() != MOVIE_SHA256:
         raise ValueError("Expected the pinned X2 USA ROM and Gap Jumps movie.")
     trace = args.trace.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-    observations, startups = normalize(rom, list(csv.DictReader(io.StringIO(trace))))
+    rows = list(csv.DictReader(io.StringIO(trace)))
+    observations, startups = normalize(rom, rows)
+    refresh, spans = refresh_observations(rom, rows)
     stream = io.StringIO(newline="")
     fields = ["request", "checkpoint", "returning_from_scheduler", "remaining", "source_offset", "cpu_master_cycles",
               "elapsed_master_cycles", "start_frame", "end_frame"]
@@ -132,7 +194,21 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "graphics-decode-cpu-gap.csv").write_text(fixture, encoding="utf-8", newline="\n")
     (args.output / "x2-graphics-decode-cpu-source.json").write_text(json.dumps(metadata, indent=2)+"\n", encoding="utf-8")
+    refresh_stream = io.StringIO(newline="")
+    writer = csv.DictWriter(refresh_stream, fieldnames=list(refresh[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(refresh)
+    refresh_fixture = refresh_stream.getvalue()
+    (args.output / "snes-ntsc-refresh-gap.csv.gz").write_bytes(gzip.compress(refresh_fixture.encode(), mtime=0))
+    refresh_metadata = dict(rom_sha1=ROM_SHA1, movie_sha256=MOVIE_SHA256,
+                            instruction_trace_sha256=metadata["instruction_trace_sha256"],
+                            fixture_sha256=hashlib.sha256(refresh_fixture.encode()).hexdigest().upper(),
+                            observations=len(refresh), refresh_stalls=sum(row["elapsed_master_cycles"] != row["intrinsic_master_cycles"] for row in refresh),
+                            continuous_spans=spans,
+                            scope="Read-only native instruction-boundary CPU clock contexts and actual elapsed clocks. Physical H clocks are uniquely reconstructed from observed H dots over three continuous ordinary-scanline spans; no movie frame number selects a phase. CPU version 2 / NTSC / noninterlace; samples do not cross line 240 or field end. NMI, ISR and scheduler suspension intervals are excluded. Tests supply the native initial clock per sample; this is not autonomous engine timing or whole-scene parity.")
+    (args.output / "snes-ntsc-refresh-gap-source.json").write_text(json.dumps(refresh_metadata, indent=2)+"\n", encoding="utf-8")
     print(f"Normalized {len(observations)} CPU intervals from {len(startups)} original requests.")
+    print(f"Retained {len(refresh)} ordinary instruction clock observations from {len(spans)} physical clock spans.")
 
 
 if __name__ == "__main__":

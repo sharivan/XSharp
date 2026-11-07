@@ -10,6 +10,15 @@ Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2` or `x3` before initializi
 
 These profiles describe X's ordinary movement, independently of optional original-hardware constraints. `engine.UseOriginalObjectSlots = true` opts into native slot capacities, opaque initial occupancy and recycled fractional bytes; set it before loading content. It defaults to false for every physics profile. `ContentObjectSlotPool` captures this choice and serializes its allocation state. Ordinary mode allocates beyond the native capacity and reports address zero (no original identity), while strict mode delegates to `SnesObjectSlotPool`. The option is recorded in XSharp demo metadata. Exact SNES scheduling and loading stalls still require separate implementation; selecting a player profile or native slots does not certify those constraints or full-scene movie parity.
 
+The optional `SnesNtscCpuClock` compatibility component separately tracks intrinsic
+CPU work, DRAM refresh and video counters without graphics/audio devices. It is
+shared across game content and serializes its clock phase; it does not alter the
+common/X1/X2/X3 player profiles or enable hardware restrictions automatically.
+Its ROM-free regression checks 11,999 native ordinary-instruction intervals.
+[Graphics scheduling](physics-graphics-scheduler.md) documents the supplied
+initial-clock inputs and the pending NMI/DMA/task integration; this component
+alone does not establish autonomous engine pacing.
+
 The X2 preset pins the verified walking speed `0178`, dash speed `0375`, ground-jump impulse `0553`, gravity `40` and maximum falling speed `05C0`, in original 8-bit subpixel units. Other parameters retain their existing values until separately verified. X1/X3 currently retain the earlier preset conventions; they are not certified full-game physics ports.
 
 The runtime profile is excluded from the legacy positional player snapshot. Restoration resolves it from the engine's current selection. Keep the same profile/configuration when comparing or replaying a saved state. This milestone tests restoring a pending X2 jump with the same selection; storing arbitrary custom configuration inside snapshots remains future work.
