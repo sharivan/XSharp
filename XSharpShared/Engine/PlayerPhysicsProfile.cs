@@ -31,6 +31,8 @@ public record PlayerPhysicsProfile
     public FixedSingle SlopeWalkingSpeed2 { get; init; } = Consts.SLOPE_DOWNWARD_WALKING_SPEED_2;
     public FixedSingle DashSpeed { get; init; } = Consts.DASH_SPEED;
     public FixedSingle LadderSpeed { get; init; } = Consts.LADDER_CLIMB_SPEED;
+    /// <summary>Mount controller updates before the following ladder-entry update.</summary>
+    public int LadderMountDuration { get; init; } = 8;
     public FixedSingle LadderMoveOffset { get; init; } = Consts.LADDER_MOVE_OFFSET;
     /// <summary>Optional separate top-ladder descent displacement; X2 adds 24 pixels before normal ladder motion.</summary>
     public FixedSingle? TopLadderDescendOffset { get; init; }
@@ -112,7 +114,7 @@ public record PlayerPhysicsProfile
         })
             if (value <= 0)
                 throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Movement speeds and gravity must be positive.");
-        if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0)
+        if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0 || LadderMountDuration < 1)
             throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Invalid movement duration.");
         if (MovementInputLatency < 0 || MovementInputLatency >= Consts.KEY_BUFFER_COUNT - 1)
             throw new ArgumentOutOfRangeException(nameof(MovementInputLatency));

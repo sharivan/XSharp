@@ -22,6 +22,7 @@ public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
         LadderMovementInputLatency = 0;
         LadderDescentInputLatency = 0;
         UseOriginalLadderTiming = true;
+        LadderMountDuration = 7;
         TopLadderDescendOffset = 24;
         UseOriginalDashStopTiming = true;
         UseOriginalWalkingStopTiming = true;

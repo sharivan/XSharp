@@ -367,15 +367,24 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    [Fact]
-    public void LadderMountPreservesFractionAndSpeedsUntilIdleAndRespondsToUpImmediately()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void LadderMountMatchesOriginalRequestInitializationAndMovementOrder(bool rising)
     {
         using var geometry = LoadGeometry();
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-ladder-mount.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", rising ? "gap-rising-ladder-mount.json" : "gap-first-ladder-mount.json")));
         engine.Camera.SetOrigin((256, 512), false);
+        if (rising)
+            foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+                engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
-        player.SetAirSpeed(player.Physics.DashSpeed);
+        if (rising)
+        {
+            player.AscendingJump(13);
+            player.SetAirSpeed(player.Physics.WalkingSpeed);
+        }
+        else player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
@@ -388,6 +397,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.Equal(row.GetProperty("state").GetInt32() == 36, player.PreLadderClimbing);
+            Assert.Equal(row.GetProperty("state").GetInt32() == 42, player.OnLadderOnly);
         }
     }
 
@@ -691,8 +702,16 @@ public sealed class LadderGapPhysicsTests : IDisposable
         player.PushKeys(Keys.UP); player.PushKeys(Keys.UP);
         player.Tick(Keys.UP);
         Assert.True(player.PreLadderClimbing);
+        if (profile == "x2")
+        {
+            // Native falling control moves before requesting the mount; the
+            // following mount initializer aligns X while retaining the new Y.
+            Assert.Equal((FixedSingle)x, player.Origin.X);
+            Assert.Equal((FixedSingle)355 + player.Physics.Gravity, player.Origin.Y);
+            player.Tick(Keys.UP);
+        }
         Assert.Equal((FixedSingle)200, player.Origin.X);
-        Assert.Equal((FixedSingle)355, player.Origin.Y);
+        Assert.Equal((FixedSingle)355 + (profile == "x2" ? player.Physics.Gravity : 0), player.Origin.Y);
     }
 
     [Theory]
