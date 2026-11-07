@@ -1846,7 +1846,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
                             }
-                            else if ((!Physics.UseOriginalLadderTiming || Landed) && LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
+                            // Native walking has no Down ladder probe. A walking
+                            // release requests idle first; idle tests Down next tick.
+                            else if ((!Physics.UseOriginalLadderTiming || originalIdleLadderControl && Landed) &&
+                                LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
                             {
                                 Velocity = Vector.NULL_VECTOR;
 
