@@ -4,6 +4,8 @@
 
 This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
+The [reusable X2 runtime research register](docs/x2-runtime-research.md) indexes ROM/runtime findings, revision-pinned evidence, portable investigation exports and synchronized metadata for the internal MegaEDX API and HunterBaseStudio. The [Stag/Gator comparison](docs/physics-stag-gator-parity.md) records the current autonomous movie measurements and remaining differences.
+
 A video showing the version v0.2.1-alpha released on March 23, 2023 can be watched at https://www.youtube.com/watch?v=5SOOVi5R4s8
 
 You can control the X using the following keys:

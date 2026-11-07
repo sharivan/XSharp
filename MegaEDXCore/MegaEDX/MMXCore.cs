@@ -301,6 +301,7 @@ public class MMXCore : SNESCore
         }
     }
 
+    /// <summary>ROM checkpoint spawn camera; not a later runtime camera snapshot. See the shared X2 research register.</summary>
     public Point CameraPos
     {
         get
@@ -340,6 +341,7 @@ public class MMXCore : SNESCore
         }
     }
 
+    /// <summary>Checkpoint world right/bottom edges. Native camera top-left maxima gain one viewport here.</summary>
     public Point MaxCharacterPos
     {
         get

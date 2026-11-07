@@ -1,0 +1,60 @@
+{
+  "movie": "Gator Capsule.bk2",
+  "movie_sha256": "12E79D69ACAFB68953E14CD8464B14AC717D13104CBDC780CA9C59F16F781B15",
+  "header": {
+    "MovieVersion": "BizHawk v2.0.0",
+    "Author": "Sharivan",
+    "StartsFromSavestate": "True",
+    "Core": "BSNESv115+",
+    "Platform": "SNES",
+    "emuVersion": "Version 2.11",
+    "OriginalEmuVersion": "Version 2.11",
+    "GameName": "Mega Man X2 (USA)",
+    "SHA1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "BoardName": "HITACHI-LOROM",
+    "SNES_Firmware_CX4": "A002F4EFBA42775A31185D443F3ED1790B0E949A"
+  },
+  "sync_settings": {
+    "o": {
+      "$type": "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore+SnesSyncSettings, BizHawk.Emulation.Cores",
+      "LeftPort": 1,
+      "RightPort": 0,
+      "LimitAnalogChangeSensitivity": true,
+      "Entropy": 1,
+      "RegionOverride": 0,
+      "Hotfixes": true,
+      "FastPPU": true,
+      "FastDSP": true,
+      "FastCoprocessors": true,
+      "UseSGB2": true,
+      "SatellaviewCartridge": 0,
+      "UseRealTime": true,
+      "InitialTime": "2010-01-01T00:00:00"
+    }
+  },
+  "input_frames": 7395,
+  "first_captured_frame": 0,
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "executable_sha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "trace_sha256": "6D655B965F82A4A0FDEDB24D99A656D23C178C4F7D97542E76BE93A90C037EDE",
+  "coordinates": "X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
+  "indexing": "Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.",
+  "scene_memory": {
+    "file": "scene-memory.bin",
+    "sha256": "4D5015C1BED31F47A9FAE047051DAD71B52A366B3F47BC40192AFB21A4FD9F04",
+    "frame_count": 7396,
+    "bytes_per_frame": 8192,
+    "first_frame": 0,
+    "domain": "WRAM",
+    "first_address": 0,
+    "layout": "x2-usa-low-wram-v1",
+    "scope": "Raw $0000..$1FFF includes all known dispatcher pools, player, camera and stage globals. Class-specific actor semantics and state equivalence require separate verification."
+  },
+  "rng_calls": {
+    "file": "rng-calls.csv",
+    "sha256": "D476459F1EAF56E7B1EC0B8B2332C9EC3C540BC16A4A17029B532A3587A20599",
+    "entry_address": "08CB42",
+    "seed_address": "0009D6",
+    "note": "Read-only CPU entry callbacks; return_pc is the stacked return address before RTL increments it."
+  }
+}

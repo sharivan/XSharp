@@ -1,0 +1,26 @@
+using XSharp.MegaEDX;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class Mmx2RuntimeResearchTests
+{
+    [Fact]
+    public void ExposesUniqueRevisionPinnedSymbolsWithoutOpeningARomOrDevice()
+    {
+        var symbols = Mmx2RuntimeResearch.GetSymbols(Mmx2RuntimeResearch.RomSha256.ToLowerInvariant());
+        Assert.Equal(symbols.Count, symbols.Select(s => s.Name).Distinct().Count());
+        Assert.Equal(0x7E09D6u, symbols.Single(s => s.Name == "Rng.Seed").Address);
+        Assert.Equal(0x08CB42u, symbols.Single(s => s.Name == "Rng.Advance").Address);
+        Assert.Equal("s16le-positive-up", symbols.Single(s => s.Name == "Player.VelocityY").Encoding);
+        Assert.Equal(3, symbols.Single(s => s.Name == "Player.PositionX").Bytes);
+        Assert.Equal(0x7E1E66u, symbols.Single(s => s.Name == "Camera.EffectiveMinX").Address);
+        Assert.Equal(0x7E1E6Eu, symbols.Single(s => s.Name == "Camera.RequestedMinX").Address);
+        Assert.All(symbols.Where(s => s.Kind == "Ram"), s => Assert.InRange(s.Address, 0x7E0000u, 0x7E1FFFu));
+    }
+
+    [Theory]
+    [InlineData("")] [InlineData("mmx2-us-1.0")] [InlineData("BDF02761180720AB88DEEB5AD0DE162019FDBF54D87DFDAEF569337B9CBD415A")]
+    public void RejectsUnverifiedRevisions(string hash) =>
+        Assert.Throws<ArgumentException>(() => Mmx2RuntimeResearch.GetSymbols(hash));
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "mmx2-research-progress-v1",
+  "updated": "2026-11-07",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "catalog_sha256": "1407667ED128F2063FA53DF866D99CA3A9A3C57F8C00D0E32BB197E3BDCAFC71",
+  "research_register": "docs/x2-runtime-research.md",
+  "source_engine_base_commit": "0f472fb",
+  "source_note": "Paired runs used the working feature/physics movie-adapter changes on this base. Exact comparison host source and player/scene decoder are retained in each portable archive. Reports retain the actual engine build identity.",
+  "active_movies": [
+    {
+      "movie": "Stag Final Climb.bk2",
+      "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+      "original_input_frames": 3487,
+      "first_compared_frame": 0,
+      "last_compared_frame": 3487,
+      "excluded_prefix_input_frames": 0,
+      "executed_inputs": 3487,
+      "first_player_position_difference": 131,
+      "first_player_velocity_difference": 131,
+      "first_camera_difference": 141,
+      "first_rng_difference": 216,
+      "whole_scene_parity": false,
+      "reference_cadence_assistance": false,
+      "engine_build": "f0d936f2-77c4-472f-bbff-f6fe782b843b",
+      "source_metadata": {
+        "path": "docs/parity/stag-final-climb-source.json",
+        "sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767"
+      },
+      "comparison_report": {
+        "path": "docs/parity/stag-final-climb-baseline.json",
+        "sha256": "60E6D51CFBD679555DE2DAF675E981CD86B35FB961DC3DC6EA7D2941D72B9324"
+      },
+      "portable_archive": {
+        "file": "stag-final-climb-investigation-v1.zip",
+        "sha256": "0E6271D49183470BE2F19E8926C103AE3EF2FEC0E39A8F284339642A2D92CB55",
+        "bytes": 4988379
+      },
+      "snapshot_replay": {
+        "frame": 30,
+        "updates": 20,
+        "passed": true
+      }
+    },
+    {
+      "movie": "Gator Capsule.bk2",
+      "movie_sha256": "12E79D69ACAFB68953E14CD8464B14AC717D13104CBDC780CA9C59F16F781B15",
+      "original_input_frames": 7395,
+      "first_compared_frame": 906,
+      "last_compared_frame": 7395,
+      "excluded_prefix_input_frames": 906,
+      "executed_inputs": 6489,
+      "first_player_position_difference": 1264,
+      "first_player_velocity_difference": 952,
+      "first_camera_difference": 908,
+      "first_rng_difference": 949,
+      "whole_scene_parity": false,
+      "reference_cadence_assistance": false,
+      "engine_build": "f0d936f2-77c4-472f-bbff-f6fe782b843b",
+      "source_metadata": {
+        "path": "docs/parity/gator-capsule-source.json",
+        "sha256": "E7148B714934B5AB625388B6A18E3029619147AB9081ACEC4003490B538DEF18"
+      },
+      "comparison_report": {
+        "path": "docs/parity/gator-capsule-baseline.json",
+        "sha256": "D80A0B0F88271A49DE100A9D237A834A39B61ED0C1FD0084BD8F88B38244B356"
+      },
+      "portable_archive": {
+        "file": "gator-capsule-investigation-v1.zip",
+        "sha256": "49EE4E7650C054F9EBF7F370068C678C846DB09F538F3BDE74735D070BE843FD",
+        "bytes": 11111242
+      },
+      "snapshot_replay": {
+        "frame": 910,
+        "updates": 20,
+        "passed": true
+      }
+    }
+  ],
+  "gap_jumps_status": "Set aside at user request; no new Gap Jumps fidelity result is claimed by this milestone.",
+  "integration": {
+    "megaedx": "Read-only revision-pinned runtime research API/catalog available; existing level importer behavior is unchanged.",
+    "hunter_base_studio": "Identical catalog/progress mirrored; USA symbols integrated into X2 profile. X2 stage codec parity, runtime replay/archive UI and emulator debugger bridge remain pending."
+  },
+  "validation": {
+    "xsharp_tests_passed": 784,
+    "xsharp_tests_skipped": 0,
+    "clip_rejections_passed": 9,
+    "evidence_export_tests_passed": 7,
+    "hunter_base_studio_tests_passed": 68,
+    "hunter_base_studio_optional_rom_tests_skipped": 3
+  },
+  "pending": [
+    "Trace and resolve the Stag platform-contact transition at 131.",
+    "Implement autonomous native timing for Stag held-logic frames; first observed at 216.",
+    "Investigate Gator camera X two-pixel oscillation; first mismatch at 908.",
+    "Translate/audit the Gator 1518/16 controller RNG context at 949.",
+    "Trace and resolve Gator wall-jump stored velocity/control timing at 952.",
+    "Support the original Gator stage-entry prefix 0..905.",
+    "Import/audit initial effects and all remaining scene entities; rendered pixel/audio equivalence is unverified."
+  ]
+}

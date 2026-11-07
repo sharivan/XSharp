@@ -1,5 +1,7 @@
 # X2 movie calibration
 
+The active verification now covers [Stag Final Climb and Gator Capsule](physics-stag-gator-parity.md). The Gap Jumps investigation is set aside for this milestone. See the [research register](x2-runtime-research.md) for reusable evidence and synchronization with MegaEDX/HunterBaseStudio.
+
 The current target includes the full scene and RNG, not just player motion. See [scene-wide parity](physics-scene-parity.md) for the 4,187-state memory capture, 8,458 original RNG calls, camera/physics corrections and current coverage limits. The previous player-only milestones below are historical measurements.
 
 The four user-recorded movies below were replayed locally in BizHawk 2.11 with BSNESv115+, using their embedded initial states and unmodified input logs. `Chop Register Floor Travel With CSG.bk2` is excluded. All four identify X2 USA SHA-1 `637079014421563283CDED6AEAA0604597B2E33C` and CX4 firmware SHA-1 `A002F4EFBA42775A31185D443F3ED1790B0E949A`.

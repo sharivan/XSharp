@@ -46,10 +46,30 @@ public static class X2SceneMemory
             BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E60)), memory[0x09CC], slots.AsReadOnly());
     }
 
+    /// <summary>
+    /// Effective limits for the camera's top-left, in whole pixels. These are not world right/bottom
+    /// edges: a host must add its viewport dimensions. Requested/interpolating limits are separate.
+    /// </summary>
+    public static X2CameraLimits DecodeCameraLimits(ReadOnlySpan<byte> memory)
+    {
+        if (memory.Length != BytesPerFrame)
+            throw new ArgumentException("Expected one complete $0000..$1FFF WRAM record.", nameof(memory));
+        var limits = new X2CameraLimits(
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E66)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E68)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E6A)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E6C)));
+        if (limits.MinX > limits.MaxX || limits.MinY > limits.MaxY)
+            throw new ArgumentException("Inverted native camera limits.", nameof(memory));
+        return limits;
+    }
+
     private static int U24(ReadOnlySpan<byte> bytes) => bytes[0] | bytes[1] << 8 | bytes[2] << 16;
 }
 
 public sealed record X2ObjectPool(int Start, int End, int Stride);
+
+public sealed record X2CameraLimits(int MinX, int MaxX, int MinY, int MaxY);
 
 /// <summary>Header observations plus every raw slot byte. Class-specific fields are deliberately left uninterpreted.</summary>
 public sealed record X2ObjectObservation(int Pool, int Address, byte Flags, byte DispatchId,

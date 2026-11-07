@@ -1,0 +1,239 @@
+{
+  "schema": "mmx2-usa-runtime-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only research metadata. Verified for X2 USA only. It is not a native-state converter, ROM write schema, complete level codec or parity certificate.",
+  "evidence": [
+    "docs/x2-runtime-research.md",
+    "docs/physics-scene-parity.md",
+    "docs/physics-stag-gator-parity.md",
+    "tools/parity/capture_bizhawk_movie.py",
+    "tools/bizhawk/MMX2_Debug_BizHawk.lua"
+  ],
+  "symbols": [
+    {
+      "name": "Game.Mode",
+      "address": "7E:00D1",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Game mode; paired gameplay uses 4."
+    },
+    {
+      "name": "Game.Substate",
+      "address": "7E:00D2",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Mode substate; 2 is stage entry and 4 is normal gameplay in the recorded movies."
+    },
+    {
+      "name": "Game.LogicCounter",
+      "address": "7E:09CC",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-wrapping",
+      "description": "Logic-update counter; a repeated value can occur with the joypad lag flag clear. It must not be used as an undeclared playback oracle."
+    },
+    {
+      "name": "Rng.Seed",
+      "address": "7E:09D6",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Current RNG seed. Observe call count/context as well as seed equality."
+    },
+    {
+      "name": "Player.Entity",
+      "address": "7E:09D8",
+      "kind": "Ram",
+      "bytes": 0,
+      "encoding": "structure-0x110",
+      "description": "Player direct-page structure; dispatched even with a zero first byte."
+    },
+    {
+      "name": "Player.State",
+      "address": "7E:09DA",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Native player controller state; not numerically equivalent to XSharp PlayerState."
+    },
+    {
+      "name": "Player.Substate",
+      "address": "7E:09DB",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Native state-specific substate."
+    },
+    {
+      "name": "Player.PositionX",
+      "address": "7E:09DC",
+      "kind": "Ram",
+      "bytes": 3,
+      "encoding": "u24le-fixed8",
+      "description": "World X with eight fractional bits."
+    },
+    {
+      "name": "Player.PositionY",
+      "address": "7E:09DF",
+      "kind": "Ram",
+      "bytes": 3,
+      "encoding": "u24le-fixed8",
+      "description": "World Y with eight fractional bits; positive coordinates go downward."
+    },
+    {
+      "name": "Player.FacingFlags",
+      "address": "7E:09E9",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "flags-bit6-right",
+      "description": "Bit 40 hexadecimal selects right-facing for the initial-state adapter."
+    },
+    {
+      "name": "Player.VelocityX",
+      "address": "7E:09F2",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "s16le-fixed8",
+      "description": "Stored horizontal velocity; suspended displacement does not imply zero stored velocity."
+    },
+    {
+      "name": "Player.VelocityY",
+      "address": "7E:09F4",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "s16le-positive-up",
+      "description": "Stored vertical velocity, eight fractional bits; positive means upward, opposite to XSharp."
+    },
+    {
+      "name": "Player.Gravity",
+      "address": "7E:09F6",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Native gravity field; interpretation is controller/state dependent."
+    },
+    {
+      "name": "Player.Health",
+      "address": "7E:09FF",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Player health in the paired traces."
+    },
+    {
+      "name": "Camera.PositionX",
+      "address": "7E:1E5D",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Observed whole-pixel camera X; stage effects may differ from the generic focus/clamp model."
+    },
+    {
+      "name": "Camera.PositionY",
+      "address": "7E:1E60",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Observed whole-pixel camera Y."
+    },
+    {
+      "name": "Camera.EffectiveMinX",
+      "address": "7E:1E66",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Effective minimum camera top-left X."
+    },
+    {
+      "name": "Camera.EffectiveMaxX",
+      "address": "7E:1E68",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Effective maximum camera top-left X; add viewport width when forming a world bounding box."
+    },
+    {
+      "name": "Camera.EffectiveMinY",
+      "address": "7E:1E6A",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Effective minimum camera top-left Y."
+    },
+    {
+      "name": "Camera.EffectiveMaxY",
+      "address": "7E:1E6C",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Effective maximum camera top-left Y; add viewport height when forming a world bounding box."
+    },
+    {
+      "name": "Camera.RequestedMinX",
+      "address": "7E:1E6E",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Requested minimum X; keep separate from the effective/interpolating value."
+    },
+    {
+      "name": "Camera.RequestedMaxX",
+      "address": "7E:1E70",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Requested maximum X."
+    },
+    {
+      "name": "Camera.RequestedMinY",
+      "address": "7E:1E78",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Requested minimum Y."
+    },
+    {
+      "name": "Camera.RequestedMaxY",
+      "address": "7E:1E7E",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Requested maximum Y."
+    },
+    {
+      "name": "Graphics.ObjectLoadSet",
+      "address": "7E:1F18",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Current object graphics load set; checkpoint warmup may leave a different set from the movie."
+    },
+    {
+      "name": "Stage.Id",
+      "address": "7E:1FAD",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Current stage: Sponge 2, Stag 4, Gator 8 in the recorded X2 USA movies."
+    },
+    {
+      "name": "Stage.Checkpoint",
+      "address": "7E:1FB4",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Current checkpoint index; it does not encode all runtime camera/graphics/controller state."
+    },
+    {
+      "name": "Rng.Advance",
+      "address": "08:CB42",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Native RNG entry used by read-only execution callbacks; the captured stacked return PC precedes RTL increment."
+    }
+  ]
+}

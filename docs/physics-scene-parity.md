@@ -63,7 +63,7 @@ The original X2 USA ROM SHA-1 is `637079014421563283CDED6AEAA0604597B2E33C`; the
 
 Pool addresses/dispatch bytes are not automatically level event IDs or XSharp entity indices. Small slots do not have all common motion fields. Class-specific offsets, coordinate semantics and external state require verification, so every raw slot byte is retained and unsupported fields are not guessed. These observations are not a converted native save state or a complete semantic entity model.
 
-Private memory binaries and full entity timelines stay outside Git. `parity/gap-scene-source.json`, `gap-rng-calls.csv` and small test fixtures preserve source hashes/evidence. The device-independent decoder can be reused by HunterBaseStudio; Studio integration remains unimplemented.
+Private memory binaries and full entity timelines stay outside Git. `parity/gap-scene-source.json`, `gap-rng-calls.csv` and small test fixtures preserve source hashes/evidence. The device-independent decoder can be reused by HunterBaseStudio. The [shared research register](x2-runtime-research.md) now provides portable evidence export and synchronized runtime symbol/progress metadata in MegaEDXCore and HunterBaseStudio; loading native scenes or replaying them inside Studio remains unimplemented.
 
 ## RNG: algorithm versus call scheduling
 
