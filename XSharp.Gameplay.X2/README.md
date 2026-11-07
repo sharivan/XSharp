@@ -12,6 +12,13 @@ yield boundaries, not wall-clock delays or reference-movie frame numbers. It
 is not yet connected to engine pacing; see `docs/physics-graphics-scheduler.md`
 for the native observations, tested scope and remaining CPU/DMA budget work.
 
+`X2SpriteGraphicsControl` translates native player image changes into ROM-to-VRAM
+transfer requests and retains the native previous-image cache. It operates on
+bank-05 metadata and has no renderer, audio device or clock dependency. Its
+isolated complete-movie test matches all 2,097 original transfer requests from
+852 image reloads; original animation decisions are external component inputs.
+The native player animation and video-workload integration are still pending.
+
 This is the selector portion of the native weather controller. The transition queue, timed weather activation, rain/heat/wind effects, player-death path and all other stage-controller behavior remain to be ported. Candidate selection must not be described as a complete weather implementation.
 
 Read-only BizHawk observations cover 560 selector updates. At the initial selector milestone, the complete movie matched RNG only through 553, before the unported enemy-death draw at 554. Subsequent Scriver/Aclanda combat and fragment ports resolve those draw sites. Current full-movie reports linked from the [scene comparison](../docs/physics-scene-parity.md) distinguish autonomous execution (pending the original loading stall at 2185) from a diagnostic with original cadence supplied explicitly; the latter now matches seed and draw count on all 4,186 displayed frames. Weather transition/effect completeness remains a separate requirement.

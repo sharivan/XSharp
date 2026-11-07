@@ -119,3 +119,31 @@ This is the task component of the pending compatibility scheduler. Its work
 counts do not estimate CPU/DMA cycles, and it is not yet connected to autonomous
 engine pacing. Deriving task start phase and hardware work remains necessary
 before the held update at 2185 can be accepted without reference assistance.
+
+## Player tile-transfer planning
+
+The player dispatcher `$08:949C..94B1` compares its current image against the
+cached image before calling `$08:C9B8..CA5B`. That routine consumes the pending
+image flag and translates bank-05 frame descriptors into eight-byte entries in
+the shared queue at `$0500`, addressed by `$00:A4`. Repeating an animation entry
+with the same image does not reload its tiles, even when bit 80 remains set.
+The descriptors select ROM source bank/offset, byte count, destination VRAM word
+and the last-entry bit. This is independent of drawing that image on a host GPU.
+
+`X2SpriteGraphicsControl` reproduces this cache and transfer planning without
+devices. A fresh read-only callback capture covers **4,185 logic updates** of
+the complete movie: **852 requests, 2,097 transfers and 883,648 transferred bytes**.
+The component test matches every resulting queue entry and retained/consumed
+frame flag, using original animation decisions as explicit component inputs.
+At 1832, image 56 queues the three ROM transfers consumed by the 1833 NMI,
+including `$2E:A440/A640/A840` and their 512/512/224-byte sizes. No corresponding
+new image is queued immediately before the 2184 NMI.
+
+Fixtures and source hashes are pinned by
+`XSharp.Tests/Fixtures/X2/x2-player-graphics-source.json`. Final native
+player/camera/RNG/counter values from this new capture match the independent
+full-scene capture. Tests also cover cache restoration, unchanged images,
+forced requests, empty frames, 16-bit source/destination arithmetic and malformed
+metadata. Hosted native player animation, the shared video queue and CPU/DMA
+time accounting remain integration work; this component test does not by itself
+change or certify the engine's autonomous pacing.
