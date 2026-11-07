@@ -1,0 +1,70 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Parity;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+public readonly record struct X2ExplosionOriginalState(byte AnimationRemaining,byte AnimationFlags,byte AnimationFrame,ushort AnimationScript);
+
+/// <summary>Native death explosion with shared small-slot ownership and simulation-side lifetime.</summary>
+public sealed class X2EnemyExplosion : SpriteEffect
+{
+    private X2ExplosionControl control = new();
+    private SnesObjectSlot slot;
+    private bool previouslyVisible;
+    public ushort NativeSlotAddress => slot.Address;
+    public override bool InitializeInCurrentUpdate => true;
+    public override int ControllerPriority => 200+(slot.Address==0 ? 0 : (slot.Address-0x1818)/32);
+    public X2ExplosionOriginalState OriginalState => new(control.Animation.Remaining,control.Animation.Flags,control.Animation.Frame,control.Animation.ScriptAddress);
+    internal void AssignSlot(SnesObjectSlot value) => slot=value;
+
+    [Precache]
+    internal static void Precache()
+    {
+        var sheet=Engine.CreateSpriteSheet("X2 Enemy Explosion",true,true);
+        // Reuse the existing effect art while original frame/palette pixels are independently audited.
+        sheet.CurrentTexture=Engine.CreateImageTextureFromEmbeddedResource(typeof(Player).Assembly,"Sprites.Effects.Explosion.png");
+        var sequence=sheet.AddFrameSquence("Original");
+        foreach(var rectangle in new[] { (0,0),(38,0),(0,0),(76,0),(114,0),(0,48),(38,48),(76,48),(114,48) })
+            sequence.AddFrame(rectangle.Item1,rectangle.Item2,38,48,1,false,OriginPosition.CENTER);
+        sheet.ReleaseCurrentTexture();
+    }
+    protected override void OnCreate()
+    {
+        base.OnCreate(); SpriteSheetName="X2 Enemy Explosion"; SetAnimationNames("Original");
+        DefaultDirection=Direction.LEFT;
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); KillOnOffscreen=false; Direction=Direction.LEFT;
+        control.Reset(); SyncVisual();
+        Engine.PlaySound(2,"Enemy Die (1)");
+    }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn(); Origin=slot.ApplyFractions(Origin);
+        previouslyVisible=InsideVisibilityWindow(); Visible=previouslyVisible;
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if(!control.Step(previouslyVisible)) { Kill(); return; }
+        previouslyVisible=InsideVisibilityWindow(); Visible=previouslyVisible; SyncVisual();
+    }
+    private bool InsideVisibilityWindow() => unchecked((ushort)(Origin.X.Floor()-Engine.Camera.Left.Floor()+32))<320 &&
+        unchecked((ushort)(Origin.Y.Floor()-Engine.Camera.Top.Floor()+16))<256;
+    private void SyncVisual()
+    {
+        int frame=control.Animation.Frame switch {5=>0,6=>1,7=>3,8=>4,9=>5,10=>6,11=>7,13=>8,_=>throw new InvalidOperationException("Unknown explosion frame.")};
+        SetCurrentAnimationByName("Original",frame); Animating=false;
+    }
+    protected override void DoPhysics() { }
+    protected override void OnDeath()
+    {
+        SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool.Release(Index,Origin);
+        base.OnDeath();
+    }
+}

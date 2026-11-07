@@ -335,8 +335,9 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     protected override void OnBroke()
     {
         if (!UseOriginalControl) { base.OnBroke(); return; }
-        OnExplode();
-        Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single().QueueScriverFragments(Origin, Direction);
+        var dispatcher=Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single();
+        dispatcher.SpawnExplosion(Origin);
+        dispatcher.QueueScriverFragments(Origin, Direction);
         // Class 4 at $06:B0B6: subtractive 8-bit bins 128,88,40. The
         // selected item type is retained while its hosted pickup port is completed.
         int roll = (byte)Engine.RNG.NextValue();

@@ -119,7 +119,10 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
                 int roll = (byte)Engine.RNG.NextValue();
                 OriginalDropKind = (byte)(roll < 128 ? 0 : roll < 216 ? 1 : 2);
             }
-            OnExplode(); Kill(); return;
+            // Native head destruction only emits fragments; the body also
+            // allocates an explosion before the late fragment initialization.
+            if(!IsHead) dispatcher.SpawnExplosion(Origin);
+            Kill(); return;
         }
         var player = Engine.Player;
         if (IsHead)

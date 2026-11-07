@@ -63,6 +63,14 @@ five actual fragment sprites after weather selection, with two RNG draws per lau
 particle's observed initial position and incoming seed once. Flight does not draw RNG.
 The native fractional slot reuse and unified small-pool ownership remain pending.
 
+The native body-death adapter now allocates a real small-pool `02` explosion
+before queueing fragments. `$08:E0BF` writes integer position and preserves the
+destination slot fractions. `X2ExplosionControl` advances the animation before
+testing its end marker, unlike wall dust; all six 22-update explosions (132
+states) match the original fixture, including same-build restoration. The head
+of Aclanda emits fragments without this body explosion. The existing explosion
+art is reused as a visual projection; original per-pixel acceptance remains open.
+
 The original extracted 20-frame sprite sheet replaces the compatibility projection
 for native control. `scriver-sprite-source.json` pins its hash, palette and every
 assembly origin; no extracted frame reports missing tiles. Legacy control retains

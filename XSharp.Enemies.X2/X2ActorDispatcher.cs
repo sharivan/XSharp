@@ -76,6 +76,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         pendingScriverDeaths.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
     }
 
+    internal void SpawnExplosion(Vector origin)
+    {
+        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        if(!small.HasFree) return;
+        X2EnemyExplosion effect=Engine.Entities.Create<X2EnemyExplosion>(new { Origin=new Vector(origin.X.Floor(),origin.Y.Floor()) });
+        if(!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during death explosion.");
+        effect.AssignSlot(slot); effect.Spawn();
+    }
+
     internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)
     {
         if (head) origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
