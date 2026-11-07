@@ -36,6 +36,9 @@ public abstract class Entity : IIndexedNamedFactoryItem
     /// </summary>
     public virtual bool InitializeInCurrentUpdate => false;
 
+    /// <summary>Runs optional content control after camera movement, independently of visual/audio output.</summary>
+    public virtual bool UpdateAfterCamera => false;
+
     public event EntityEvent SpawnEvent;
     public event EntityEvent DeathEvent;
     public event EntityEvent VisibleChangedEvent;
