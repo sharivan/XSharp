@@ -6,6 +6,12 @@ The full 4,186-input run in `parity/gap-jumps-ceiling-dust.json` matches player 
 
 Read-only CPU callbacks at 2184..2187 confirm the skipped frame remains in `$00:8100/8103`, waiting on `09CE`, while the cooperative graphics decompression task finishes and clears `00F5` at `$00:B342`. The game logic/RNG/actor dispatch does not run on 2185, despite the movie's lag flag being zero. Autonomous SNES loading/scheduling cadence remains pending.
 
+## Complete motion with diagnostic cadence
+
+`parity/gap-jumps-complete-motion-cadence-diagnostic.json` records all **4,186 inputs** after the native rising/falling ladder mount and walking-to-descent fixes. Player X/Y/VX/VY and observed acceleration, camera position/displacement/acceleration, health, RNG seed and per-update call count have **no differences**. Both executions make 8,458 RNG draws. The independent weapon audit matches all 412 active-state observations. Restoring the top-descent request at 3947 reproduces the following 20 complete observed engine updates.
+
+This result explicitly supplies the original held-update cadence at display frame 2185; it does not establish autonomous timing or whole-scene equivalence. The mapped enemy audit still first fails at 3855: XSharp removes a Scriver before its native counterpart. Other actor/effect types and rendered animation also remain incompletely compared. The autonomous prefix above is a separate measurement.
+
 An explicit `--reference-cadence 1` diagnostic gates execution using only independent original logic-counter increments. Its separate report `parity/gap-jumps-native-cadence-diagnostic.json` declares timing assistance and the held display frame. It does not rewrite motion/RNG/actors and cannot certify autonomous parity. That run isolated a subsequent support-loss transition at 2581 (camera 2600, RNG/actor death 2648). Later reports below cover the resolved support-loss, gun placement, standing turn, ladder shooting and walking-jump rules.
 
 
