@@ -148,6 +148,13 @@ metadata. Hosted native player animation, the shared video queue and CPU/DMA
 time accounting remain integration work; this component test does not by itself
 change or certify the engine's autonomous pacing.
 
+The module now also contains the 112-frame table's transfer metadata, rebuilt
+into an otherwise empty bank-shaped buffer. It embeds only the relative pointer
+table and 84 bounded descriptor lists, with no sprite tiles or complete ROM bank.
+The complete 2,097-transfer test and combined animation/graphics test therefore
+run without a ROM file. A separate opt-in test checks all 112 frame descriptors
+against the pinned original ROM, including nonzero page/resource-base arithmetic.
+
 ## Player animation and retained shooting phase
 
 The sprite-00 table at `$2F:A222` has 133 bindings, normalized into 108 scripts

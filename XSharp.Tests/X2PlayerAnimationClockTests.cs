@@ -9,10 +9,10 @@ namespace XSharp.Tests;
 
 public sealed class X2PlayerAnimationClockTests
 {
-    [SourceRomFact]
+    [Fact]
     public void AllCapturedAnimationAndGraphicsCommandsReproduceEveryIntermediateNativeState()
     {
-        byte[] rom=ReadRom();string directory=Path.Combine(AppContext.BaseDirectory,"Fixtures","X2");
+        string directory=Path.Combine(AppContext.BaseDirectory,"Fixtures","X2");
         string text=File.ReadAllText(Path.Combine(directory,"player-animation-graphics-events-gap.csv")).Replace("\r\n","\n");
         using var metadata=JsonDocument.Parse(File.ReadAllText(Path.Combine(directory,"x2-player-animation-source.json")));
         var meta=metadata.RootElement;
@@ -33,7 +33,7 @@ public sealed class X2PlayerAnimationClockTests
                     clock.RestorePreviousCountdown();
                     Assert.Equal(byte.Parse(row[3]),clock.State.Remaining);break;
                 case "graphics":
-                    var update=graphics.Step(clock.State.FrameFlags,row[8]!="0",byte.Parse(row[9]),ushort.Parse(row[10]),ushort.Parse(row[11]),rom.AsSpan(5*0x8000,0x8000));
+                    var update=graphics.Step(clock.State.FrameFlags,row[8]!="0",byte.Parse(row[9]),ushort.Parse(row[10]),ushort.Parse(row[11]),X2PlayerGraphicsData.Bank05);
                     clock.ApplyGraphicsUpdate(update.FrameFlags);
                     string requests=string.Join(';',update.Transfers.Select(transfer=>$"{transfer.VramIncrement}:{transfer.DestinationWord}:{transfer.SourceAddress}:{transfer.ByteCount}"));
                     Assert.True(row[12]==requests,$"Graphics sequence {row[0]}, native frame {row[1]}: expected {row[12]}, got {requests}.");

@@ -15,6 +15,29 @@ public sealed class X2SpriteGraphicsControlTests
         byte[] rom=File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         if(rom.Length%0x8000==512) rom=rom[512..];
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C",Convert.ToHexString(SHA1.HashData(rom)));
+        VerifyCapturedTransfers(rom.AsSpan(5*0x8000,0x8000));
+    }
+
+    [Fact]
+    public void CompiledPlayerMetadataReproducesTheCompleteTransferCaptureWithoutARomFile() =>
+        VerifyCapturedTransfers(X2PlayerGraphicsData.Bank05);
+
+    [SourceRomFact]
+    public void All112CompiledPlayerFrameDescriptorsMatchTheirOriginalTransfers()
+    {
+        var rom=X2PlayerAnimationClockTests.ReadRom();
+        var original=new X2SpriteGraphicsControl();var compiled=new X2SpriteGraphicsControl();
+        for(int frame=0;frame<112;frame++)
+        {
+            var expected=original.Step((byte)(frame|128),true,0x12,0x9609,0x1234,rom.AsSpan(5*0x8000,0x8000));
+            var actual=compiled.Step((byte)(frame|128),true,0x12,0x9609,0x1234,X2PlayerGraphicsData.Bank05);
+            Assert.Equal(expected.FrameFlags,actual.FrameFlags);
+            Assert.Equal(expected.Transfers,actual.Transfers);
+        }
+    }
+
+    private static void VerifyCapturedTransfers(ReadOnlySpan<byte> bank)
+    {
         string directory=Path.Combine(AppContext.BaseDirectory,"Fixtures","X2");
         string text=File.ReadAllText(Path.Combine(directory,"player-graphics-transfers-gap.csv")).Replace("\r\n","\n");
         using var metadata=JsonDocument.Parse(File.ReadAllText(Path.Combine(directory,"x2-player-graphics-source.json")));
@@ -25,7 +48,7 @@ public sealed class X2SpriteGraphicsControlTests
         foreach(var row in rows)
         {
             Assert.Equal(byte.Parse(row[2]),control.CachedFrame);
-            var update=control.Step(byte.Parse(row[1]),row[3]!="0",byte.Parse(row[4]),ushort.Parse(row[5]),ushort.Parse(row[6]),rom.AsSpan(5*0x8000,0x8000));
+            var update=control.Step(byte.Parse(row[1]),row[3]!="0",byte.Parse(row[4]),ushort.Parse(row[5]),ushort.Parse(row[6]),bank);
             Assert.Equal(byte.Parse(row[7]),update.FrameFlags);
             string actual=string.Join(';',update.Transfers.Select(transfer=>$"{transfer.VramIncrement}:{transfer.DestinationWord}:{transfer.SourceAddress}:{transfer.ByteCount}"));
             Assert.True(row[9]==actual,$"Native graphics request frame {row[0]}: expected {row[9]}, got {actual}.");

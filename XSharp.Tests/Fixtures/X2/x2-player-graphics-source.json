@@ -9,5 +9,9 @@
   "before_callback": "08949C",
   "after_callback": "0894AD",
   "graphics_routine": "08C9B8..CA5B",
-  "scope": "Read-only native callbacks, all game updates of Gap Jumps. Queue tuples are VMAIN:VRAM-word:source-bus:byte-count. Component replay supplies original animation decisions and forced reload observations, with one initial cache state. It does not establish hosted player animation, CPU/DMA cycle budgets or autonomous pacing. Final native player/camera/RNG/counter are checked against the independent full-scene capture."
+  "scope": "Read-only native callbacks, all game updates of Gap Jumps. Queue tuples are VMAIN:VRAM-word:source-bus:byte-count. Component replay supplies original animation decisions and forced reload observations, with one initial cache state. It does not establish hosted player animation, CPU/DMA cycle budgets or autonomous pacing. Final native player/camera/RNG/counter are checked against the independent full-scene capture.",
+  "generated_metadata_sha256": "475E951F8032C18C8150AE3FF48A5563D666204B5F78313134A423E444085286",
+  "metadata_frame_table": "059609",
+  "metadata_frames": 112,
+  "metadata_descriptor_lists": 84
 }
