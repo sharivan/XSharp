@@ -1083,14 +1083,14 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public void DashExpiryAndFollowingGroundContactMatchOriginalControllerPhases(bool holdAgainstWall)
+    [InlineData(false, true)] [InlineData(true, true)] [InlineData(true, false)]
+    public void DashExpiryAndFollowingGroundContactMatchOriginalControllerPhases(bool holdAgainstWall, bool wallSlideTiming)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-dash-expiry.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
             engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
         var trace = (holdAgainstWall ? fixture.RootElement.GetProperty("wall_hold_control") : fixture.RootElement).GetProperty("trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { UseOriginalWallSlideTiming = wallSlideTiming });
         if (holdAgainstWall) player.Walk(Direction.LEFT);
         else player.Dash(Direction.LEFT, 28);
         engine.Camera.SetOrigin(new Vector(256, 384), false);

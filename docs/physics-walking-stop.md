@@ -63,3 +63,8 @@ The immediate jump path applies only to native state `04` (full walking), as che
 
 
 The expired-window clip extends through 3403 to cover releasing Left on the first full-walking update. Native `$04/00` calls `$08:BE74` before checking release: at 3400 it retains VX `-0178` without displacement, despite the prior slow-walk transition retaining `-0100` on 3399. A serialized pending initialization now applies this base velocity on the following update, before release/support/jump decisions. This keeps the transition pause and the original stored-speed distinction separate.
+
+
+## Idle reversal beside a wall
+
+At 3715, the original idle controller selects Right in `$69`, but `$08:D60C` still tests the previous sprite orientation in `$11` and sees the left wall. Its sprite facing then changes. At 3716 it can request full walking, without displacement or stored VX; motion starts at 3717. The engine retains its existing idle input buffer and stores this rejected turn as a pending request, so the successful following entry gets its own stationary initialization instead of moving one update early. The pending state is serialized. This applies to the X2 walking policy and a real blocked prior facing, not a movie frame number. The original trace in `gap-dash-expiry.json` extends through 3725 to cover the reversal, resume-window timer and retained-speed release.
