@@ -25,6 +25,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     private long initialLogicFrame;
     private List<FragmentRequest> pendingScriverDeaths = [];
     public override int ControllerPriority => 199;
+    public override bool UpdateAfterCamera => true;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
     protected override void OnSpawn()

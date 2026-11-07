@@ -17,6 +17,7 @@ public sealed class X2EnemyExplosion : SpriteEffect
     private bool previouslyVisible;
     public ushort NativeSlotAddress => slot.Address;
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200+(slot.Address==0 ? 0 : (slot.Address-0x1818)/32);
     public X2ExplosionOriginalState OriginalState => new(control.Animation.Remaining,control.Animation.Flags,control.Animation.Frame,control.Animation.ScriptAddress);
     internal void AssignSlot(SnesObjectSlot value) => slot=value;

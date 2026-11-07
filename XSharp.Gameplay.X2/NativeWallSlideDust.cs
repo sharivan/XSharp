@@ -11,6 +11,7 @@ public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, b
 public class NativeWallSlideDust : SpriteEffect
 {
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
     private NativeAnimation animation;
     private SnesObjectSlot slot;

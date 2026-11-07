@@ -13,6 +13,7 @@ public readonly record struct X2DebrisOriginalState(byte Counter, byte Animation
 public sealed class X2EnemyDebris : Sprite
 {
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
     private X2DebrisMotion motion = new();
     private SnesObjectSlot nativeSlot;
     public ushort NativeSlotAddress => nativeSlot.Address;
@@ -30,7 +31,7 @@ public sealed class X2EnemyDebris : Sprite
             PaletteName = value >= 22 ? "aclandaPalette" : "scriverPalette";
         }
     }
-    public override int ControllerPriority => 200;
+    public override int ControllerPriority => 200 + (nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0x1818) / 32);
     internal void InitializeNative(byte subtype) => motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
 
     protected override void OnCreate()

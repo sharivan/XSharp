@@ -9,6 +9,22 @@ namespace XSharp.Tests;
 
 public sealed class X2DebrisMotionTests
 {
+    [Fact]
+    public void FragmentRemovalAt612UsesTheCompletedCameraBeforeMovingOrChangingSlotFractions()
+    {
+        var rows=File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","scriver-fragments-gap.csv"))
+            .Skip(1).Select(line=>line.Split(',').Select(int.Parse).ToArray()).Where(row=>row[0]==3).ToArray();
+        var initial=rows[0];var rng=new RNG((ushort)initial[3]);var motion=new X2DebrisMotion();
+        motion.Initialize(new Vector(FixedSingle.FromSubpixels(initial[6]),FixedSingle.FromSubpixels(initial[7])),(byte)initial[15],rng.NextValue);
+        foreach(var row in rows.Skip(1)) Assert.True(motion.Step(row[4],row[5]));
+        Assert.Equal(611,rows[^1][1]);Assert.Equal(new Vector(5457,74),motion.Origin);
+        using var stream=new MemoryStream();using var serializer=new BinarySerializer(stream);
+        serializer.WriteObject(motion);stream.Position=0;var oldCamera=(X2DebrisMotion)serializer.ReadObject();
+        Assert.True(oldCamera.Step(5518,0));
+        Assert.False(motion.Step(5522,0));
+        Assert.Equal(new Vector(5457,74),motion.Origin);
+        Assert.NotEqual(motion.Origin,oldCamera.Origin);
+    }
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
     [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
