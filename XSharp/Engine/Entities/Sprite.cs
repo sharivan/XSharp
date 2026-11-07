@@ -1973,7 +1973,9 @@ public abstract class Sprite : Entity, IRenderable
             blockedRight = BlockedRight;
         }
 
-        if (ClearHorizontalVelocityOnBlockedMotion && delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
+        // A controller can retain a speed while deliberately requesting no
+        // displacement. Adjacency alone must not clear that stored speed.
+        if (vel.X != 0 && ClearHorizontalVelocityOnBlockedMotion && delta.X.Abs < STEP_SIZE && delta.Y.Abs < STEP_SIZE && (blockedLeft && Velocity.X < 0 || blockedRight && Velocity.X > 0))
             Velocity = Velocity.YVector;
     }
 
