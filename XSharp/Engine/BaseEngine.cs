@@ -4038,8 +4038,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<DashSparkEffect> StartDashSparkEffect(Player player)
+    internal EntityReference<SpriteEffect> StartDashSparkEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSpark, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         DashSparkEffect effect = Entities.Create<DashSparkEffect>(new
         {
             Parent = player,
@@ -4048,7 +4053,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     public EntityReference<Smoke> SpawnSmoke(Vector origin)
@@ -4068,15 +4073,20 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<DashSmokeEffect> StartDashSmokeEffect(Player player)
+    internal EntityReference<SpriteEffect> StartDashSmokeEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSmoke, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         DashSmokeEffect effect = Entities.Create<DashSmokeEffect>(new
         {
             Player = player
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     internal EntityReference<WallSlideEffect> StartWallSlideEffect(Player player)

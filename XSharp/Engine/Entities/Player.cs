@@ -430,10 +430,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool spawnSoundPlayed;
 
-    private EntityReference<DashSparkEffect> dashSparkEffect = null;
+    private EntityReference<SpriteEffect> dashSparkEffect = null;
     private EntityReference<ChargingEffect> chargingEffect = null;
 
-    internal DashSparkEffect DashSparkEffect => dashSparkEffect;
+    internal SpriteEffect DashSparkEffect => dashSparkEffect;
 
     internal ChargingEffect ChargingEffect => chargingEffect;
 
@@ -2012,7 +2012,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
                                     if (Dashing)
                                     {
-                                        DashSparkEffect effect = dashSparkEffect;
+                                        SpriteEffect effect = dashSparkEffect;
                                         if (effect != null)
                                         {
                                             effect.KillOnNextFrame();
@@ -2058,7 +2058,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         bool nativeDashExpiry = Physics.UseOriginalDashStopTiming && dashFrameCounter >= Physics.DashDuration;
                         if (nativeDashExpiry || dashFrameCounter > Physics.DashDuration)
                         {
-                            DashSparkEffect effect = dashSparkEffect;
+                            SpriteEffect effect = dashSparkEffect;
                             if (effect != null)
                             {
                                 effect.KillOnNextFrame();
@@ -2096,7 +2096,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     }
                     else
                     {
-                        DashSparkEffect effect = dashSparkEffect;
+                        SpriteEffect effect = dashSparkEffect;
                         if (effect != null)
                         {
                             effect.KillOnNextFrame();
@@ -2813,8 +2813,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.PRE_DASH, animation, true))
         {
-            DashSparkEffect effect = dashSparkEffect;
-            effect?.State = DashingSparkEffectState.DASHING;
+            if (dashSparkEffect?.Target is DashSparkEffect effect)
+                effect.State = DashingSparkEffectState.DASHING;
 
             SetState(PlayerState.DASH, 0);
         }

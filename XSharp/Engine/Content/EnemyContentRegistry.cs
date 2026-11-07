@@ -10,7 +10,7 @@ namespace XSharp.Engine.Content;
 public enum PlayerWeaponKind : byte { Lemon, SemiCharged, Charged }
 
 public delegate Weapon PlayerWeaponFactory(BaseEngine engine, Player shooter, Vector legacyOrigin, bool dash);
-public enum PlayerEffectKind : byte { WallKick }
+public enum PlayerEffectKind : byte { WallKick, DashSmoke, DashSpark }
 public delegate SpriteEffect PlayerEffectFactory(BaseEngine engine, Player player);
 
 public enum OriginalGame : byte { X1, X2, X3 }
