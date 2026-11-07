@@ -24,6 +24,13 @@ Device-free controller tests compare 360 independently recorded flight states fr
 
 `EnableNativeDust` selects `$08:C171` wall-slide dust scheduling and a real, independently simulated particle. The delay is consumed for eight slide-control updates, then emissions align to the native logic counter modulo four. Underwater and exhausted-pool paths do not draw RNG. The emitter reads the wall retained by slide control, which can differ from the current facing direction. `SnesObjectPoolController` shares the native small-object allocator between optional content modules; it does not couple their assemblies.
 
+The emission request also retains native facing, away from that wall. `$08:C19C`
+copies this slide-facing flag; taking the engine's current visual direction instead
+produced 25 facing mismatches for the frame-1442 particle. The complete hosted
+timing-assisted run now matches all 5,304 mapped small-object observations; see
+`docs/parity/gap-jumps-small-objects-cadence-diagnostic.json`. This state audit does
+not certify effect pixels, other controllers or autonomous graphics-loading timing.
+
 The isolated component compares every original wall-slide window (60 controller states) in the full movie and reproduces its single dust creation at frame 1442, including the original RNG-selected integer position. Placement uses the unresolved movement from `$08:C61F`, before world pushout, rather than the preceding or final clipped player position. Particle animation metadata is sprite 17/animation 0 in bank 2F. The current sprite adapter still projects legacy effect art; original graphics and other small-object producers require independent scene validation.
 
 The same option now supplies wall-kick flashes through `X2WallKickDustControl`

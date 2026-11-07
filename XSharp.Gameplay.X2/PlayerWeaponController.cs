@@ -61,10 +61,10 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
             if (!small.TryAllocate(flash.Index, out var flashSlot)) throw new InvalidOperationException("Small object allocation changed during wall kick emission.");
             flash.AssignSlot(flashSlot); flash.Spawn();
         }
-        var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, player.RequestedPhysicsOrigin,
+        var slide = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, player.RequestedPhysicsOrigin,
             player.WallSlideDirection == XSharp.Engine.Direction.RIGHT, small.HasFree, Engine.RNG.NextValue);
-        if (origin == null) return;
-        NativeWallSlideDust effect = Engine.Entities.Create<NativeWallSlideDust>(new { Origin = origin.Value, FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT });
+        if (slide is not { } particleRequest) return;
+        NativeWallSlideDust effect = Engine.Entities.Create<NativeWallSlideDust>(new { particleRequest.Origin, particleRequest.FacingRight });
         if (!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during dust emission.");
         effect.AssignSlot(slot); effect.Spawn();
     }

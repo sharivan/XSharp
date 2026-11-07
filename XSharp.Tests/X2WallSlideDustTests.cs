@@ -19,9 +19,26 @@ public sealed class X2WallSlideDustTests
                 new Vector(FixedSingle.FromSubpixels(r[4] + r[8]),FixedSingle.FromSubpixels(r[5] - r[9])),r[6]!=0,true,
                 () => { draws++; return rng.NextValue(); });
             Assert.True(origin.HasValue == (r[7]!=0), $"Native dust emission frame {r[0]}.");
-            if (origin != null) { Assert.Equal(1442,r[0]); Assert.Equal(new Vector(5674,132),origin.Value); emitted++; }
+            if (origin is { } emission)
+            {
+                Assert.Equal(1442,r[0]); Assert.Equal(new Vector(5674,132),emission.Origin);
+                Assert.True(emission.FacingRight); // Native slot 1978 + 11 = 44 at this birth.
+                emitted++;
+            }
         }
         Assert.Equal(1,draws); Assert.Equal(1,emitted);
+    }
+
+    [Theory]
+    [InlineData(false, 89)] [InlineData(true, 113)]
+    public void DustKeepsTheRetainedWallSideThroughEmission(bool wallOnRight, int expectedX)
+    {
+        var control = new X2WallSlideDustControl();
+        for (int age = 0; age < 8; age++)
+            Assert.Null(control.Step(true,false,0,(100,100),wallOnRight,true,() => 1));
+        var emission = Assert.IsType<X2WallSlideDustEmission>(control.Step(true,false,0,(100,100),wallOnRight,true,() => 1));
+        Assert.Equal(!wallOnRight,emission.FacingRight);
+        Assert.Equal(new Vector(expectedX,112),emission.Origin);
     }
 
     [Fact]

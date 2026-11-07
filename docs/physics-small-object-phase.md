@@ -26,6 +26,12 @@ Device-free tests cover scheduler ordering/initialization/frozen exceptions and
 replay the original fragment through 611, then distinguish the two camera inputs
 at its removal boundary. Hosted comparison separately verifies native positions,
 lifetimes and slot identities; component success alone is not whole-scene proof.
+The complete timing-assisted run in
+`parity/gap-jumps-small-objects-cadence-diagnostic.json` matches all 5,304 mapped
+small-object observations, 1,713 enemy observations and 412 weapon observations,
+with exact player/camera/RNG state over the complete movie. Restoration from
+1442 also reproduces the following 20 updates. This report predates the separate
+fragment draw-request audit and does not certify visible pixels or unmapped objects.
 The native host still couples its broad post-think lifecycle to rendering, and
 the default effect art is a projection. Those architectural/visual limits and
 autonomous graphics-loading cadence remain separate acceptance work.
