@@ -38,7 +38,13 @@ public class NativeWallSlideDust : SpriteEffect
         if(AdvanceAnimationOnSpawn) animation.Advance();
         SetCurrentAnimationByName(VisualAnimation, VisualFrame); Animating = false;
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn(); Origin = slot.ApplyFractions(Origin); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn(); Origin = slot.ApplyFractions(Origin);
+        // Generic dust/spark initialization only selects animation. Impact flashes
+        // continue into their controller and D859 during that same initialization.
+        Visible = AdvanceAnimationOnSpawn && InsideDrawWindow();
+    }
     protected override void OnThink()
     {
         base.OnThink();
@@ -47,7 +53,11 @@ public class NativeWallSlideDust : SpriteEffect
         if(!EndsBeforeAnimationAdvance && animation.Marker && animation.Remaining==1) { Kill(); return; }
         SetCurrentAnimationByName(VisualAnimation, VisualFrame);
         Animating = false;
+        SyncVisibility();
     }
+    protected void SyncVisibility() => Visible = InsideDrawWindow();
+    private bool InsideDrawWindow() => unchecked((ushort)(Origin.X.Floor()-Engine.Camera.Left.Floor()+32))<320 &&
+        unchecked((ushort)(Origin.Y.Floor()-Engine.Camera.Top.Floor()+16))<256;
     protected override void DoPhysics() { }
     protected override void OnDeath()
     {

@@ -21,6 +21,7 @@ public sealed class NativeDashDust : NativeWallSlideDust
         if (!Alive || MarkedToRemove) return;
         motion.Step(); Origin = motion.Origin;
         Velocity = new Vector(0,FixedSingle.FromSubpixels(-motion.VelocityY));
+        SyncVisibility(); // Native smoke moves before D859 checks its draw window.
     }
 }
 

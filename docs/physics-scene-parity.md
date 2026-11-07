@@ -14,6 +14,19 @@ This result explicitly supplies the original held-update cadence at display fram
 
 After [state-specific Scriver removal](scriver-port.md#state-specific-removal-outside-the-camera), `parity/gap-jumps-mapped-enemies-cadence-diagnostic.json` matches **all 1,713 mapped enemy observations** across the complete movie, including Scriver, Aclanda body/head and Aclanda projectiles. Player/camera motion, health, all RNG observations and all 412 audited weapons still match. A save at 3854 reproduces the next 20 observed updates, including the Scriver leaving the generic live area and its later native removal. These are explicitly timing-assisted results; other actors, effects and rendered animation still require independent audits and ports.
 
+The latest small-object milestone,
+`parity/gap-jumps-small-object-draw-cadence-diagnostic.json`, also matches all
+**5,304 mapped small-object states**, including fragment flight/counter/facing,
+effect animation/lifetime, retained slot fractions and native draw requests.
+It preserves exact player/camera/RNG, all 1,713 mapped enemy observations and
+412 weapon observations; restoration from 553 reproduces 20 subsequent updates.
+The [completed-camera phase](physics-small-object-phase.md), native death/contact
+effects, retained wall-dust facing and slot-parity fragment drawing resolve the
+previous small-object differences. A draw request is a simulation-side visibility
+condition, not a pixel comparison or proof of every original rendering limit.
+This report still uses reference cadence at 2185; unmapped controllers, original
+effect pixels and autonomous execution timing remain open acceptance work.
+
 An explicit `--reference-cadence 1` diagnostic gates execution using only independent original logic-counter increments. Its separate report `parity/gap-jumps-native-cadence-diagnostic.json` declares timing assistance and the held display frame. It does not rewrite motion/RNG/actors and cannot certify autonomous parity. That run isolated a subsequent support-loss transition at 2581 (camera 2600, RNG/actor death 2648). Later reports below cover the resolved support-loss, gun placement, standing turn, ladder shooting and walking-jump rules.
 
 

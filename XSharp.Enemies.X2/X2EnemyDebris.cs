@@ -50,7 +50,7 @@ public sealed class X2EnemyDebris : Sprite
         SyncMotion();
     }
 
-    protected override void OnPostSpawn() { base.OnPostSpawn(); SyncMotion(); }
+    protected override void OnPostSpawn() { base.OnPostSpawn(); SyncMotion(); Visible = false; }
     protected override void OnDeath()
     {
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool.Release(Index, Origin);
@@ -62,6 +62,7 @@ public sealed class X2EnemyDebris : Sprite
         base.OnThink();
         if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { Kill(); return; }
         SyncMotion();
+        Visible = motion.RequestsDraw(nativeSlot.Address,Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor());
     }
 
     private void SyncMotion()

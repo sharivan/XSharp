@@ -97,4 +97,12 @@ and removes the effect when the marker countdown reaches one. The fixture
 The current visual adapter projects existing flash art; original frame pixels
 remain outside that simulation audit.
 
+Small-effect visibility follows the native draw request independently of lifetime.
+Wall dust, dash smoke/sparks and wall-kick flashes select animation on their birth
+update and first request drawing on the next update. Contact flashes continue
+into their controller and request drawing immediately. `$00:D859` uses the
+completed camera; smoke tests its moved position. The hosted draw-request audit
+in `docs/parity/gap-jumps-small-object-draw-cadence-diagnostic.json` checks these
+conditions alongside all previously compared small-object state.
+
 A shot requested on the first dash update uses the newly initialized dash animation phase, rather than a phase retained from walking/jumping. The separate native weapon audit first exposed this at 1779: the three dash muzzle offsets happen to share coordinates, so position-only comparisons could not detect the wrong pose index.

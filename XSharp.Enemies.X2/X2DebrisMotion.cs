@@ -41,6 +41,13 @@ internal sealed class X2DebrisMotion
         return true;
     }
 
+    // F0DF caches native slot parity; F127..F138 alternates draw requests.
+    // D859 applies the tighter draw window after flight, independently of D813 removal.
+    internal bool RequestsDraw(ushort slotAddress, int cameraX, int cameraY) =>
+        ((Counter & 1) != (((slotAddress - 0x1818) >> 5) & 1)) &&
+        unchecked((ushort)(Origin.X.Floor() - cameraX + 32)) < 320 &&
+        unchecked((ushort)(Origin.Y.Floor() - cameraY + 16)) < 256;
+
     // The engine's fixed point is signed. Sign-extend native 24-bit position
     // before converting so a particle just above Y=0 remains at a negative Y.
     private static FixedSingle Coordinate(int value) => FixedSingle.FromSubpixels(value << 8 >> 8);

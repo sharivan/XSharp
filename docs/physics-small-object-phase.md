@@ -32,6 +32,9 @@ small-object observations, 1,713 enemy observations and 412 weapon observations,
 with exact player/camera/RNG state over the complete movie. Restoration from
 1442 also reproduces the following 20 updates. This report predates the separate
 fragment draw-request audit and does not certify visible pixels or unmapped objects.
+The later `parity/gap-jumps-small-object-draw-cadence-diagnostic.json` adds the
+native draw-request checks for all mapped small objects and also passes, with
+a separate 20-update restoration from 553.
 The native host still couples its broad post-think lifecycle to rendering, and
 the default effect art is a projection. Those architectural/visual limits and
 autonomous graphics-loading cadence remain separate acceptance work.

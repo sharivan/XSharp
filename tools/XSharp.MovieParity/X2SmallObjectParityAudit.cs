@@ -43,6 +43,7 @@ internal sealed class X2SmallObjectParityAudit
                 Check("facing", slot[17] & 64, actor.Direction == Direction.RIGHT ? 64 : 0);
                 if (actor is X2EnemyDebris debris)
                 {
+                    Check("draw-request", (slot[14] & 128) != 0 ? 1 : 0, debris.Visible ? 1 : 0);
                     Check("vx", I16(slot[26..]), actor.Velocity.X.RawValue >> 8);
                     Check("vy", I16(slot[28..]), -(actor.Velocity.Y.RawValue >> 8));
                     var state = debris.OriginalState;
@@ -51,6 +52,7 @@ internal sealed class X2SmallObjectParityAudit
                 }
                 else if (actor is NativeWallSlideDust dust)
                 {
+                    Check("draw-request", (slot[14] & 128) != 0 ? 1 : 0, dust.Visible ? 1 : 0);
                     if(dust is NativeImpactSpark impact) Check("producer-weapon-slot",U16(slot[26..]),impact.WeaponSlotAddress);
                     if (dust is NativeDashDust)
                     {
@@ -62,6 +64,7 @@ internal sealed class X2SmallObjectParityAudit
                 }
                 else if(actor is X2EnemyExplosion explosion)
                 {
+                    Check("draw-request", (slot[14] & 128) != 0 ? 1 : 0, explosion.Visible ? 1 : 0);
                     var state=explosion.OriginalState;
                     Animation(state.AnimationRemaining,state.AnimationFlags,state.AnimationFrame,state.AnimationScript);
                 }

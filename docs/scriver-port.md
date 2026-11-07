@@ -59,9 +59,18 @@ already updated player/weapon positions. The first two observed deaths now occur
 on 554 and 608. Class-4 drop selection consumes its real RNG draw and retains the
 selected native kind; hosted pickups remain pending. The late dispatcher initializes
 five actual fragment sprites after weather selection, with two RNG draws per launch.
-`X2DebrisMotion` matches 624 observations from ten native fragments, starting at each
+`X2DebrisMotion` matches 1,628 observations from all twenty-five native Scriver fragments, starting at each
 particle's observed initial position and incoming seed once. Flight does not draw RNG.
 Other native small-object producers remain pending; isolated flight matching does not certify hosted slot identity or retained fractions.
+
+The fragment draw audit additionally covers all 2,649 Scriver/Aclanda fragment
+states. `$01:F127..F138` alternates draw requests using the fragment counter and
+native slot parity. Initialization selects animation without requesting a draw;
+subsequent selected updates use `$00:D859`'s tighter camera window after motion.
+The fixtures now contain the completed camera from each captured update. The
+previous camera happened to preserve the tested flight positions but incorrectly
+accepted an offscreen draw at frame 604, slot 1938. Birth fractions, removal and
+the alternating draw request are audited separately by the hosted replay.
 
 The native body-death adapter now allocates a real small-pool `02` explosion
 before queueing fragments. `$08:E0BF` writes integer position and preserves the
