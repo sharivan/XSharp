@@ -6,6 +6,12 @@ The first controller translates Wire Sponge's **tentative weather selection**, X
 
 The controller's candidate, region and defined-output flag are saved simulation state. No renderer, sound device, callback or reference trace is stored. This component can also be tested without an engine through `X2WeatherSelection.TrySelect`.
 
+`X2GraphicsDecodeTask` is a separate device-free incremental graphics-stream
+component for the optional SNES timing work. It exposes the original cooperative
+yield boundaries, not wall-clock delays or reference-movie frame numbers. It
+is not yet connected to engine pacing; see `docs/physics-graphics-scheduler.md`
+for the native observations, tested scope and remaining CPU/DMA budget work.
+
 This is the selector portion of the native weather controller. The transition queue, timed weather activation, rain/heat/wind effects, player-death path and all other stage-controller behavior remain to be ported. Candidate selection must not be described as a complete weather implementation.
 
 Read-only BizHawk observations cover 560 selector updates. At the initial selector milestone, the complete movie matched RNG only through 553, before the unported enemy-death draw at 554. Subsequent Scriver/Aclanda combat and fragment ports resolve those draw sites. Current full-movie reports linked from the [scene comparison](../docs/physics-scene-parity.md) distinguish autonomous execution (pending the original loading stall at 2185) from a diagnostic with original cadence supplied explicitly; the latter now matches seed and draw count on all 4,186 displayed frames. Weather transition/effect completeness remains a separate requirement.

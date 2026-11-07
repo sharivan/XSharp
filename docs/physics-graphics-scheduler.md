@@ -49,3 +49,50 @@ The normalized LF UTF-8 CSV SHA-256 is
 The private emulator uses an isolated configuration and an unchanged movie copy;
 callbacks only read memory/registers and observe execution. No ROM, state or
 input writes are used by the measurement.
+
+## Measured workload phases
+
+`parity/gap-graphics-workload-phases.csv` independently records main-update,
+player/actor, camera, small-object, trigger and cooperative-task boundaries in
+1829..1835 and 2181..2187. Relative to each display start:
+
+| Boundary / interval | 1833 master cycles | 2184 master cycles |
+| --- | ---: | ---: |
+| Main update entry (`CE75`) | 28,178 | 15,936 |
+| Player dispatcher (`CEA4..CEA8`) | 12,940 | 14,878 |
+| Late player pass (`CF1A..CF1E`) | 17,050 | 24,604 |
+| Main camera (`CF26..CF29`) | 36,246 | 35,926 |
+| Background camera (`CF2C..CF2F`) | 33,190 | 33,190 |
+| Small-object pool (`CF39..CF3C`) | 21,228 | 16,660 |
+| Main update return (`CF4E`) | 175,746 | 169,906 |
+| Graphics task entry (`B25E`) | 205,756 | 193,462 |
+
+These intervals include native execution and intervening hardware work. They
+are measurements of two different workloads, not constant costs that can be
+assigned to every update. In particular, the 12,242-cycle difference before
+main-update entry and the differing later scheduler work rule out deriving
+the complete start phase from just the player's state or resource length.
+
+## Incremental task component
+
+`X2GraphicsDecodeTask` in the optional gameplay module reproduces the bounded
+decompression stream between the native checkpoints, independently of devices
+and without reference-frame input. It exposes group-start and post-copy
+boundaries, output/source progress and work counts. It copies overlapping LZ
+references byte by byte, saves partial groups/output, and offers no checkpoint
+after the final literal/copy. A copy in the eighth token produces two separate
+checkpoints: after the copy and before the following group. Coalescing those
+identical source/output positions would lose a real suspension opportunity.
+
+The original resource-19 test matches all 64 independently captured checkpoint
+positions and remaining sizes; it serializes/restores at every checkpoint.
+The completed 352 output bytes also match the hash of an independent native
+`$7F:0000..015F` read at `B342`; the private output binary is not tracked.
+Synthetic tests cover literal groups, final/overlapping copies, consecutive
+checkpoints, destination limits and malformed streams. Source/fixture hashes
+are pinned in `XSharp.Tests/Fixtures/X2/x2-graphics-scheduler-source.json`.
+
+This is the task component of the pending compatibility scheduler. Its work
+counts do not estimate CPU/DMA cycles, and it is not yet connected to autonomous
+engine pacing. Deriving task start phase and hardware work remains necessary
+before the held update at 2185 can be accepted without reference assistance.
