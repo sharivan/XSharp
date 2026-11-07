@@ -19,6 +19,14 @@ isolated complete-movie test matches all 2,097 original transfer requests from
 852 image reloads; original animation decisions are external component inputs.
 The native player animation and video-workload integration are still pending.
 
+`X2PlayerAnimationClock` provides the native sprite-00 animation semantics and
+pending-image flag. Generated metadata preserves all 133 bindings, including
+walking aliases whose loops return before their initial entry. Shooting swaps
+restore the clock's own previous countdown. A combined device-free fixture
+matches all 8,617 original animation/graphics commands and intermediate states.
+The fixture supplies controller commands explicitly; producing them autonomously
+from hosted player control and integrating video/CPU timing remain pending.
+
 This is the selector portion of the native weather controller. The transition queue, timed weather activation, rain/heat/wind effects, player-death path and all other stage-controller behavior remain to be ported. Candidate selection must not be described as a complete weather implementation.
 
 Read-only BizHawk observations cover 560 selector updates. At the initial selector milestone, the complete movie matched RNG only through 553, before the unported enemy-death draw at 554. Subsequent Scriver/Aclanda combat and fragment ports resolve those draw sites. Current full-movie reports linked from the [scene comparison](../docs/physics-scene-parity.md) distinguish autonomous execution (pending the original loading stall at 2185) from a diagnostic with original cadence supplied explicitly; the latter now matches seed and draw count on all 4,186 displayed frames. Weather transition/effect completeness remains a separate requirement.

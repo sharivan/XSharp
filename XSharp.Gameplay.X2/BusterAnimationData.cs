@@ -3,7 +3,7 @@
 namespace XSharp.Gameplay.X2;
 
 internal readonly record struct NativeAnimationEntry(byte Duration, byte Flags, byte Frame);
-internal sealed record NativeAnimationScript(ushort Address, NativeAnimationEntry[] Entries, int Loop);
+internal sealed record NativeAnimationScript(ushort Address, NativeAnimationEntry[] Entries, int Loop, int InitialEntry=0);
 
 internal static class BusterAnimationData
 {

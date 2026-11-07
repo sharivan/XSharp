@@ -1,0 +1,24 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "animation_table": "2FA222",
+  "bindings": 133,
+  "normalized_scripts": 108,
+  "normalized_entries": 369,
+  "generated_sha256": "D010011FFBB655754B98A56E7D963C51ABCE4FA1BAFC7D7EDC4C492A6F34A894",
+  "scope": "Generated animation metadata. Alias start entries are normalized to the shared native loop anchor without altering script addresses. Native controller selection and hosted playback remain separate acceptance work.",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "fixture_sha256": "344DF81049CDDAAA5008E16261E6B3AE92A51BD3BFC7FF913C801E53FDBABDDA",
+  "events": 8617,
+  "initial_remaining": 4,
+  "initial_flags": 0,
+  "initial_frame_flags": 0,
+  "initial_script": 42193,
+  "initial_cached_frame": 0,
+  "event_counts": {
+    "set": 481,
+    "advance": 3895,
+    "restore-countdown": 56,
+    "countdown": 0,
+    "graphics": 4185
+  }
+}

@@ -147,3 +147,33 @@ forced requests, empty frames, 16-bit source/destination arithmetic and malforme
 metadata. Hosted native player animation, the shared video queue and CPU/DMA
 time accounting remain integration work; this component test does not by itself
 change or certify the engine's autonomous pacing.
+
+## Player animation and retained shooting phase
+
+The sprite-00 table at `$2F:A222` has 133 bindings, normalized into 108 scripts
+with 369 entries. Some bindings begin inside a shared walking script and loop
+back before their initial entry. `X2PlayerAnimationClock` retains both the alias
+entry and its shared loop anchor, including original script addresses, countdowns,
+entry flags and pending-image bit. Native `Set`/`Advance` select entries and set
+the pending-image bit; transfer planning may consume that bit. A repeated image
+can keep the bit set without queuing another transfer.
+
+Shooting changes use `$08:B76F..B793`, while shooting timeout uses
+`$08:B930..B952`. Both save the preceding countdown, select the new sequence,
+then restore that countdown before further animation. Resetting to the new
+entry duration made the first complete isolated replay differ at frame 550:
+native countdown 2 versus 3 after advancing. `RestorePreviousCountdown` retrieves
+the preceding C# countdown; it does not assign a counter supplied by a trace.
+
+A fresh read-only capture records 8,617 chronological commands over the movie:
+481 sequence selections, 3,895 advances, 56 countdown restorations and 4,185
+graphics-planning steps. The combined animation/transfer component replay matches
+every intermediate native countdown, flags, image, script address and resulting
+transfer queue, with one imported initial state. All 133 generated bindings and
+their entries/loop targets are separately checked against the pinned ROM.
+`x2-player-animation-source.json` records hashes, initial state and command counts.
+
+These tests explicitly supply the original controller's commands to isolate
+animation semantics. The engine still needs to generate those commands from its
+own player control, then account for the native video and CPU workload. The new
+clock does not replace player control or establish autonomous whole-scene parity.
