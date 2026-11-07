@@ -827,9 +827,11 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var initial = fixture.RootElement.GetProperty("cases")[0].GetProperty("trace")[0];
         var player = FallingPlayer(initial, PlayerPhysicsProfile.Legacy);
         var initialY = player.Origin.Y;
+        Assert.Equal(0, player.WallJumpAge);
         for (int age = 1; age <= 6; age++)
         {
             player.Tick(Keys.JUMP);
+            Assert.Equal(age, player.WallJumpAge);
             Assert.Equal(initialY, player.Origin.Y);
             Assert.Equal(FixedSingle.ZERO, player.Velocity.Y);
         }
@@ -840,6 +842,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
         var previousY = player.Origin.Y;
         player.Tick(Keys.JUMP);
         Assert.False(player.WallJumping);
+        Assert.Equal(0, player.WallJumpAge);
         Assert.True(player.Origin.Y < previousY);
     }
 
