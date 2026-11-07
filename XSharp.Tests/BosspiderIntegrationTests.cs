@@ -1,7 +1,10 @@
 using System.Reflection;
 using Moq;
+using Moq.Protected;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Collision;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
@@ -158,6 +161,46 @@ public sealed class BosspiderIntegrationTests : IDisposable
             Tick(child);
             Assert.True(child.MarkedToRemove);
         }
+    }
+
+    [Theory]
+    [InlineData(false, 0, 0)] [InlineData(true, 0, 0)]
+    [InlineData(false, 1, 0)] [InlineData(true, 1, 0)]
+    [InlineData(false, 0, 64)] [InlineData(true, 0, 64)]
+    [InlineData(false, 1, 223)] [InlineData(true, 1, 223)]
+    public void PetitpiderTurnsUpTheWallWhenItsCollisionSweepStopsBeforeTheTileProbe(bool left, int variant, int fraction)
+    {
+        var boss = Spawn();
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns<int>(id => new Mock<Scene>(id).Object);
+        for (int x = 32; x <= 192; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 192), CollisionData.SOLID);
+        for (int y = 128; y < 192; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 64 : 160, y), CollisionData.SOLID);
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin(new Vector(128, 192), false);
+        Petitpider child = engine.Entities.Create<Petitpider>(new
+        {
+            Origin = new Vector(FixedSingle.FromPixelsAndSubPixels(left ? 96 : 144, fraction), 185),
+            Shooter = boss, Variant = variant, InitialVelocity = Vector.NULL_VECTOR
+        });
+        child.Spawn(); child.NotifySpawn(); child.PostSpawn();
+        child.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        child.State = PetitpiderState.WALKING;
+        child.Velocity = (Petitpider.GetWalkingSpeed(variant) * child.Direction.GetHorizontalSignal(), 0);
+        bool contacted = false;
+        for (int frame = 0; frame < 32 && child.State != PetitpiderState.CLIMBING; frame++)
+        {
+            Tick(child);
+            contacted |= left ? child.BlockedLeft : child.BlockedRight;
+        }
+        Assert.True(contacted, "The real world sweep must reach the wall before the climb transition.");
+        Assert.Equal(PetitpiderState.CLIMBING, child.State);
+        Assert.False(child.CheckCollisionWithWorld);
+        Assert.Equal(Vector.UP_VECTOR * Petitpider.GetWalkingSpeed(variant), child.Velocity);
+        var origin = child.Origin;
+        for (int frame = 0; frame < 8; frame++) Tick(child);
+        Assert.Equal(origin.X, child.Origin.X);
+        Assert.Equal(origin.Y - 8 * Petitpider.GetWalkingSpeed(variant), child.Origin.Y);
     }
 
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previousEngine);
