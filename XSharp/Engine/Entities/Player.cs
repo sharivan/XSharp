@@ -719,6 +719,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
 
+    [XSharp.Serialization.NotSerializable]
+    private bool completeDashMotion;
+
     // X2's $2B side bits describe resolved contact from the preceding update,
     // not the collider's one-pixel adjacency query. This history survives saves.
     private Direction originalWallContact;
@@ -1028,7 +1031,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (Landed)
+            if (Landed && !(Physics.UseOriginalWalkingStopTiming && Walking))
                 SetStandState(0, false);
         }
     }
@@ -1062,7 +1065,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (Landed)
+            if (Landed && !(Physics.UseOriginalWalkingStopTiming && Walking))
                 SetStandState(0, false);
         }
     }
@@ -1223,14 +1226,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedLeft || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Walking && Landed;
+        bool blocked = originalWalkingContact ? (originalWallContact & Direction.LEFT) != 0 : BlockedLeft;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
-            if (standOnly || BlockedLeft)
+            if (standOnly || blocked)
             {
                 bool wasStanding = Standing;
                 SetStandState(Direction.LEFT, !wasStanding ? 0 : -1, !WalkingLeft);
+                if (originalWalkingContact && blocked)
+                    skipIdleTransitionMotion = true;
             }
             else
             {
@@ -1294,14 +1301,18 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
-        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!BlockedRight || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
+        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Walking && Landed;
+        bool blocked = originalWalkingContact ? (originalWallContact & Direction.RIGHT) != 0 : BlockedRight;
+        Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
         {
-            if (standOnly || BlockedRight)
+            if (standOnly || blocked)
             {
                 bool wasStanding = Standing;
                 SetStandState(Direction.RIGHT, !wasStanding ? 0 : -1, !WalkingRight);
+                if (originalWalkingContact && blocked)
+                    skipIdleTransitionMotion = true;
             }
             else
             {
@@ -2008,7 +2019,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         if (dashFrameCounter % 4 == 0 && !Underwater)
                             Engine.StartDashSmokeEffect(this);
 
-                        if (dashFrameCounter > Physics.DashDuration)
+                        bool nativeDashExpiry = Physics.UseOriginalDashStopTiming && dashFrameCounter >= Physics.DashDuration;
+                        if (nativeDashExpiry || dashFrameCounter > Physics.DashDuration)
                         {
                             DashSparkEffect effect = dashSparkEffect;
                             if (effect != null)
@@ -2018,7 +2030,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
 
                             baseHSpeed = Physics.WalkingSpeed;
-                            if (PressingLeft && !BlockedLeft)
+                            if (nativeDashExpiry)
+                            {
+                                // $08:9CEF moves before the duration test requests $20/00.
+                                // Post-dash control begins on the following update.
+                                dashFrameCounter = 0;
+                                SetState(PlayerState.POST_DASH, 0);
+                                completeDashMotion = true;
+                            }
+                            else if (PressingLeft && !BlockedLeft)
                             {
                                 Velocity = new Vector(-baseHSpeed, Velocity.Y);
                                 SetState(PlayerState.WALK, 0);
@@ -3007,6 +3027,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             Direction = movement;
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.WALK, movement, 0);
+            initializeWalkingAfterTransition = true;
             skipDashTransitionMotion = true;
         }
         else if (dashFrameCounter >= 8)
@@ -3021,6 +3042,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing);
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
+        !(Physics.UseOriginalWalkingStopTiming && Walking) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
           !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
 
@@ -3092,6 +3114,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        bool finishDashMotion = completeDashMotion;
+        completeDashMotion = false;
         if (skipGroundSupportLossMotion)
         {
             skipGroundSupportLossMotion = false;
@@ -3108,7 +3132,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipDashTransitionMotion = false;
             return Vector.NULL_VECTOR;
         }
-        if (Physics.UseOriginalDashStopTiming && PostDashing && landed)
+        if (Physics.UseOriginalDashStopTiming && PostDashing && landed && !finishDashMotion)
             return Vector.NULL_VECTOR;
         if (skipLadderMountMotion)
         {

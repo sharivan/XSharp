@@ -8,6 +8,8 @@ using Keys = XSharp.Engine.Keys;
 
 public sealed class ScriptedBossEngine : DX9Engine
 {
+    public static string SourceRom { get; set; } = "";
+    protected override void LoadInitialLevel() => LoadLevel(SourceRom, 9, 0);
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
 }
@@ -15,18 +17,22 @@ public sealed class ScriptedBossEngine : DX9Engine
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
         dynamic initializers = new ExpandoObject(); initializers.control = form;
         try
         {
+            ScriptedBossEngine.SourceRom = args.Length == 0
+                ? Path.Combine(AppContext.BaseDirectory, "Assets", "ROMs", "ShittyDash.mmx")
+                : Path.GetFullPath(args[0]);
+            Require(Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(File.ReadAllBytes(ScriptedBossEngine.SourceRom))) ==
+                "449A00631208FBCC8D58209E66D0D488674B7FB1", "This probe requires the headerless X1 USA ROM.");
             BaseEngine.Initialize<ScriptedBossEngine>(initializers, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Bosses.X1.X1BossesModule()
             });
             var engine = (ScriptedBossEngine)BaseEngine.Engine;
-            engine.LoadLevel(9);
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
             var boss = engine.Boss as Bosspider;
             Require(boss != null, "Sigma Fortress I did not load event 63 through the X1 boss module.");
