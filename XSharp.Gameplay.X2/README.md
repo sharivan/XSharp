@@ -26,6 +26,25 @@ Device-free controller tests compare 360 independently recorded flight states fr
 
 The isolated component compares every original wall-slide window (60 controller states) in the full movie and reproduces its single dust creation at frame 1442, including the original RNG-selected integer position. Placement uses the unresolved movement from `$08:C61F`, before world pushout, rather than the preceding or final clipped player position. Particle animation metadata is sprite 17/animation 0 in bank 2F. The current sprite adapter still projects legacy effect art; original graphics and other small-object producers require independent scene validation.
 
+The same option now supplies wall-kick flashes through `X2WallKickDustControl`
+and `NativeWallKickDust`. Native `$08:D673` selects right before left, testing
+three wall samples; `$08:C375` uses the retained selection on the next preparation
+update. Effect Y offsets are 18, 0 and -16 pixels, separately from the collision
+probe coordinates. Integer X is placed 14 pixels toward the selected wall, while
+the allocator retains the destination slot's fractional bytes. Sprite 17/animation
+6 lasts two initial updates and one visible end-marker update. Full pools drop
+the request without RNG or retry. The module handles the legacy wall-kick factory
+request to avoid a second emission at the old effect phase.
+
+The device-free fixture `wall-kick-dust-gap.json` covers all 24 original flashes,
+including restoration of the pending contact selection. A complete hosted run
+also matches all 24 birth frames and integer positions, without missing or extra
+flashes, and passes a 20-update replay from the pending request at 125. Player,
+camera, RNG, major enemies and weapons retain their complete timing-assisted
+match. This is not slot or pixel acceptance: the small-object audit still exposes
+different addresses/fractions because other native producers are not yet ported.
+The report `docs/parity/gap-jumps-wall-kick-flash.json` retains those failures.
+
 ### Unresolved movement targets
 
 Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated target before collision pushout. The original runs `$08:C61F` before allocating these objects and resolves player world overlap later. Using only the final player position placed the shot from frame 793 two pixels too high at a ladder-top correction. Read-only placement callbacks for all 35 original shots confirm the integer gun offset calculation at this intermediate position. The engine still resolves its normal physics once; the additional value is simulation state, not a reference-fed correction.

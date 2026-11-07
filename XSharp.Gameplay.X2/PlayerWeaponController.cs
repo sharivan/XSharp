@@ -13,6 +13,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     private X2GunPoseClock poseClock = new();
     private Vector beforePlayerOrigin;
     private X2WallSlideDustControl dust = new();
+    private X2WallKickDustControl wallKickDust = new();
     private byte initialCounter;
     private long initialFrame;
     public bool EnableNativeDust { get; set; }
@@ -34,6 +35,14 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
         poseClock.AfterMotion(player.State, player.Velocity.Y, player.RequestedPhysicsOrigin != beforePlayerOrigin);
         if (!EnableNativeDust) return;
         var small = SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        var kick = wallKickDust.Step(player.WallJumpAge, player.Origin, small.HasFree,
+            (x,y) => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(x,y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0));
+        if (kick is { } request)
+        {
+            NativeWallKickDust flash = Engine.Entities.Create<NativeWallKickDust>(new { request.Origin, request.FacingRight });
+            if (!small.TryAllocate(flash.Index, out var flashSlot)) throw new InvalidOperationException("Small object allocation changed during wall kick emission.");
+            flash.AssignSlot(flashSlot); flash.Spawn();
+        }
         byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
         var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, player.RequestedPhysicsOrigin,
             player.WallSlideDirection == XSharp.Engine.Direction.RIGHT, small.HasFree, Engine.RNG.NextValue);

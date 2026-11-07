@@ -8,21 +8,28 @@ public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, b
     byte AnimationFrame, ushort AnimationScript);
 
 /// <summary>Static wall dust whose native animation, lifetime and RNG-selected placement belong to simulation.</summary>
-public sealed class NativeWallSlideDust : SpriteEffect
+public class NativeWallSlideDust : SpriteEffect
 {
     public override bool InitializeInCurrentUpdate => true;
-    private NativeAnimation animation = new(23,0);
+    public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
+    private NativeAnimation animation;
     private SnesObjectSlot slot;
+    protected virtual byte AnimationId => 0;
+    protected virtual string VisualAnimation => "WallSlideEffect";
+    protected virtual int VisualFrame => System.Math.Min(animation.Frame == 31 ? 5 : animation.Frame - 3, 5);
+    public NativeWallSlideDust() : this(0) { }
+    protected NativeWallSlideDust(byte animationId) => animation = new(23, animationId);
     public bool FacingRight { get; set; }
     public ushort NativeSlotAddress => slot.Address;
     public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
     internal void AssignSlot(SnesObjectSlot value) => slot = value;
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Effects"; SetAnimationNames("WallSlideEffect"); }
+    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Effects"; SetAnimationNames(VisualAnimation); }
     protected override void OnSpawn()
     {
         base.OnSpawn(); KillOnOffscreen = false;
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
-        animation.Set(23,0); Animating = false;
+        animation.Set(23,AnimationId);
+        SetCurrentAnimationByName(VisualAnimation, VisualFrame); Animating = false;
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Origin = slot.ApplyFractions(Origin); }
     protected override void OnThink()
@@ -30,7 +37,7 @@ public sealed class NativeWallSlideDust : SpriteEffect
         base.OnThink();
         if (animation.Marker) { Kill(); return; }
         animation.Advance();
-        SetCurrentAnimationByName("WallSlideEffect", System.Math.Min(animation.Frame == 31 ? 5 : animation.Frame - 3, 5));
+        SetCurrentAnimationByName(VisualAnimation, VisualFrame);
         Animating = false;
     }
     protected override void DoPhysics() { }
@@ -39,4 +46,13 @@ public sealed class NativeWallSlideDust : SpriteEffect
         SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool.Release(Index,Origin);
         base.OnDeath();
     }
+}
+
+/// <summary>Short static flash from wall-kick initialization, original small dispatcher 10 / subtype 0E.</summary>
+public sealed class NativeWallKickDust : NativeWallSlideDust
+{
+    public NativeWallKickDust() : base(6) { }
+    protected override byte AnimationId => 6;
+    protected override string VisualAnimation => "WallKickEffect";
+    protected override int VisualFrame => 0;
 }
