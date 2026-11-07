@@ -1,0 +1,441 @@
+{
+  "status": "diverged",
+  "timingAssistance": {
+    "enabled": true,
+    "source": "independent native logic counter; diagnostic only",
+    "skippedDisplayFrames": [
+      2185
+    ]
+  },
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "cb63eb05-9b87-4792-b481-e1c9e2d9a44e",
+  "movieInputFrames": 4186,
+  "inputFrames": 4186,
+  "comparedStates": 4187,
+  "exactFrames": 3281,
+  "firstDifference": 3281,
+  "firstPositionDifference": 3281,
+  "firstVelocityDifference": 3281,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 816,
+  "maximumYErrorSubpixels": 7146,
+  "firstDifferences": [
+    {
+      "frame": 3281,
+      "input": "36",
+      "dx": 256,
+      "dy": -1299,
+      "dvx": 256,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 0,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 3282,
+      "input": "36",
+      "dx": 256,
+      "dy": -1235,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 3283,
+      "input": "36",
+      "dx": 256,
+      "dy": -1171,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 3284,
+      "input": "36",
+      "dx": 256,
+      "dy": -1107,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3285,
+      "input": "36",
+      "dx": 256,
+      "dy": -1043,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3286,
+      "input": "36",
+      "dx": 256,
+      "dy": -979,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3287,
+      "input": "36",
+      "dx": 256,
+      "dy": -915,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3288,
+      "input": "36",
+      "dx": 256,
+      "dy": -851,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3289,
+      "input": "36",
+      "dx": 256,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": -64,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3290,
+      "input": "RIGHT",
+      "dx": 256,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3291,
+      "input": "RIGHT",
+      "dx": 256,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3292,
+      "input": "RIGHT",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 8,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3293,
+      "input": "36",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 0,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3294,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 3295,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 2,
+      "xsharpState": "WALL_JUMP"
+    },
+    {
+      "frame": 3296,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 2,
+      "xsharpState": "WALL_JUMP"
+    },
+    {
+      "frame": 3297,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 2,
+      "xsharpState": "WALL_JUMP"
+    },
+    {
+      "frame": 3298,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 4,
+      "xsharpState": "WALL_JUMP"
+    },
+    {
+      "frame": 3299,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 4,
+      "xsharpState": "WALL_JUMP"
+    },
+    {
+      "frame": 3300,
+      "input": "JUMP",
+      "dx": 0,
+      "dy": -787,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 16,
+      "originalSubstate": 4,
+      "xsharpState": "WALL_JUMP"
+    }
+  ],
+  "scene": {
+    "firstCameraDifference": 3303,
+    "firstCameraVelocityDifference": 3303,
+    "firstCameraAccelerationDifference": 3303,
+    "firstRngDifference": null,
+    "firstPlayerAccelerationDifference": 3281,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": null,
+    "xsharpRngCalls": 8458,
+    "originalRngCalls": 8458,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      2185
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": 3778,
+      "ComparedActors": 1714,
+      "ExactActors": 1620,
+      "FirstDifferences": [
+        {
+          "frame": 3778,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 3779,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "allocation-initialization-phase"
+          ]
+        },
+        {
+          "frame": 3780,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "y: expected 22528, got 21312",
+            "routine: expected 16, got 22",
+            "substate: expected 4, got 0",
+            "animation-remaining: expected 8, got 7"
+          ]
+        },
+        {
+          "frame": 3781,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "y: expected 21312, got 21376",
+            "vy: expected 0, got -64",
+            "animation-remaining: expected 7, got 6"
+          ]
+        },
+        {
+          "frame": 3782,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "y: expected 21376, got 21248",
+            "vy: expected -64, got -128",
+            "routine: expected 22, got 18",
+            "animation-remaining: expected 6, got 5",
+            "animation-flags: expected 128, got 0",
+            "animation-frame: expected 0, got 7",
+            "animation-script: expected 43026, got 43137"
+          ]
+        },
+        {
+          "frame": 3783,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 5, got 4"
+          ]
+        },
+        {
+          "frame": 3784,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 4, got 3"
+          ]
+        },
+        {
+          "frame": 3785,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 3, got 2"
+          ]
+        },
+        {
+          "frame": 3786,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 2, got 1"
+          ]
+        },
+        {
+          "frame": 3787,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 1, got 11",
+            "animation-frame: expected 7, got 0",
+            "animation-script: expected 43137, got 43140"
+          ]
+        },
+        {
+          "frame": 3788,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 11, got 10"
+          ]
+        },
+        {
+          "frame": 3789,
+          "address": 3352,
+          "type": "XSharp.Engine.Entities.Enemies.Scriver",
+          "errors": [
+            "animation-remaining: expected 10, got 9"
+          ]
+        }
+      ]
+    },
+    "nativeWeaponAudit": {
+      "FirstDifference": null,
+      "ComparedWeapons": 412,
+      "ExactWeapons": 412,
+      "FirstDifferences": [],
+      "Scope": "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded."
+    },
+    "entityComparison": "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; native buster weapons have a separate active-state audit; other actors and effects remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 4187,
+      "1318/19": 4187,
+      "1518/02": 632,
+      "1818/33": 12561,
+      "1818/21": 4187,
+      "1818/19": 4187,
+      "1D18/15": 2680,
+      "1D18/00": 10102,
+      "1818/31": 2075,
+      "1818/0B": 190,
+      "1818/10": 97,
+      "1D18/1A": 1909,
+      "0D18/09": 386,
+      "10D8/06": 157,
+      "1818/02": 132,
+      "1818/2B": 1628,
+      "1818/09": 161,
+      "0B48/01": 512,
+      "0D18/5B": 1177,
+      "10D8/01": 96,
+      "1518/07": 771,
+      "1318/29": 150,
+      "10D8/03": 69,
+      "10D8/00": 90,
+      "1818/37": 1021
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "useOriginalObjectSlots": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 3015,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
+}

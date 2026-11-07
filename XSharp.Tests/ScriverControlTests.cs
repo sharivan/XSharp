@@ -13,6 +13,55 @@ namespace XSharp.Tests;
 public sealed class ScriverControlTests
 {
     [Fact]
+    public void OffscreenJumpContinuesUntilTheNativeAirborneControllerRemovesIt()
+    {
+        string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
+        using var geometry = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "scriver-camera-geometry.json")));
+        var cells = geometry.RootElement.EnumerateArray()
+            .ToDictionary(cell => (cell[0].GetInt32(), cell[1].GetInt32()), cell => (byte)cell[2].GetInt32());
+        var rows = File.ReadLines(Path.Combine(directory, "scriver-camera-gap.csv")).Skip(1)
+            .Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+        var control = new ScriverControl();
+        var initial = rows[0];
+        Vector origin = (FixedSingle.FromSubpixels(initial[2]), FixedSingle.FromSubpixels(initial[3]));
+        control.Reset((ushort)origin.X.Floor(), initial[11] != 0, 0);
+        for (int index = 1; index < rows.Length; index++)
+        {
+            var row = rows[index];
+            bool checkBounds = control.ChecksCameraBounds;
+            var step = control.Step(origin.X.Floor(), origin.Y.Floor(), row[18], row[19], true, _ => false);
+            origin += new Vector(step.OffsetX, step.OffsetY);
+            if (step.Move)
+            {
+                var motion = X2ActorMotion.Step(origin, control.VelocityX, control.VelocityY, control.FacingRight,
+                    control.FollowFloor, (x, y) => cells.GetValueOrDefault((x & ~15, y & ~15)));
+                origin = motion.Origin;
+                control.CompleteMotion(origin.X.Floor(), row[18], motion.VelocityX, motion.VelocityY, motion.Contacts);
+            }
+            bool removed = checkBounds && X2ActorCulling.IsOutsideCamera(origin.X.Floor(), origin.Y.Floor(), row[20], row[21]);
+            Assert.True(removed == (row[1] == 0), $"Native Scriver lifetime at frame {row[0]}.");
+            Assert.Equal((row[2], row[3]), (origin.X.RawValue >> 8, origin.Y.RawValue >> 8));
+            if (removed) continue;
+            int[] actual = [control.VelocityX, control.VelocityY, (byte)control.Mode, control.Substate,
+                control.IdleTimer, control.FacingClock, control.CanFace, control.FacingRight ? 1 : 0,
+                control.DrillTipContact ? 1 : 0, control.CollisionDefinition, control.Animation.Remaining,
+                control.Animation.Flags, control.Animation.Frame, control.Animation.ScriptAddress];
+            Assert.True(row[4..18].SequenceEqual(actual), $"Native Scriver control at frame {row[0]}.");
+        }
+    }
+
+    [Theory]
+    [InlineData(-65, 0, true)] [InlineData(-64, 0, false)]
+    [InlineData(319, 0, false)] [InlineData(320, 0, true)]
+    [InlineData(0, -65, true)] [InlineData(0, -64, false)]
+    [InlineData(0, 287, false)] [InlineData(0, 288, true)]
+    public void NativeCameraWindowRetainsInclusiveLowerAndExclusiveUpperEdges(int x, int y, bool outside)
+    {
+        Assert.Equal(outside, X2ActorCulling.IsOutsideCamera(5000 + x, 200 + y, 5000, 200));
+        Assert.Equal(outside, X2ActorCulling.IsOutsideCamera((65530 + x) & 65535, (65530 + y) & 65535, 65530, 65530));
+    }
+
+    [Fact]
     public void NativeComponentFixturesRetainTheirRecordedChecksums()
     {
         string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
