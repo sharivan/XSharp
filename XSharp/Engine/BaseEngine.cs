@@ -5977,9 +5977,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     /// <summary>Loads selected modules before level initialization and original-object event dispatch.</summary>
     public static void Initialize<EngineType>(dynamic initializers, IEnumerable<Content.IGameContentModule> modules) where EngineType : BaseEngine
+        => Initialize(typeof(EngineType), initializers, modules);
+
+    /// <summary>Selects a render host at runtime while preserving optional content registration.</summary>
+    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules)
     {
+        ArgumentNullException.ThrowIfNull(engineType);
+        ArgumentNullException.ThrowIfNull(modules);
+        if (!typeof(BaseEngine).IsAssignableFrom(engineType) || engineType.IsAbstract)
+            throw new ArgumentException("Expected a concrete engine host type.", nameof(engineType));
         if (Engine != null) throw new InvalidOperationException("The engine is already initialized.");
-        var instance = (BaseEngine)Activator.CreateInstance(typeof(EngineType), true);
+        var instance = (BaseEngine)Activator.CreateInstance(engineType, true);
         foreach (var module in modules) instance.Content.RegisterModule(module);
         Engine = instance;
         instance.Initialize(initializers);
