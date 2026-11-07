@@ -12,7 +12,7 @@ internal sealed class X2SmallObjectParityAudit
     public int ExactObjects { get; private set; }
     public List<object> FirstDifferences { get; } = [];
     public Dictionary<string, object> FirstDifferenceByDispatch { get; } = [];
-    public string Scope => "Fragments: identity, lifetime, position, velocity, counter, facing and animation. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing and animation; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped.";
+    public string Scope => "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped.";
 
     internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
     {

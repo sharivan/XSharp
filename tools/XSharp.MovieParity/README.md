@@ -6,6 +6,25 @@ It is **input-only playback with an explicit initial-state adapter**, not conver
 
 The [current scene-wide analysis](../../docs/physics-scene-parity.md) supersedes the historical milestones below. The autonomous run matches player/camera/RNG through **2184**, then exposes a native graphics-loading stall. With explicit diagnostic native cadence, the later full run matches player motion/observed acceleration, camera motion, health and RNG throughout all **4,186 inputs**, all 1,713 audited enemy states and all 412 audited weapon states. The report declares timing assistance and incomplete actor/visual coverage; complete scene fidelity remains pending.
 
+The small-object audit additionally matches 5,304 states, including native draw
+requests, after the completed-camera phase and dust-facing fixes. The report's
+`unmappedObjectAudit` inventories remaining non-player pool/dispatch types with
+observation counts, draw requests and first/last frames. A non-drawing controller
+is still an unverified controller. This inventory describes coverage, not parity.
+`graphics-comparison.csv` separately records native `1F18` and engine `ObjectTile`
+load-set selection, together with native task/job state. It does not drive timing
+or correct graphics state. Engine entity timelines now expose native slot address
+and visibility as well as their preceding class-specific state.
+
+The initial-state adapter imports native `1F18` once. Checkpoint warmup otherwise
+leaves graphics set 4 while this movie starts in set 6; the initial position
+alignment alone does not fix that difference. The full cadence-assisted report
+`docs/parity/gap-jumps-graphics-load-set-cadence-diagnostic.json` matches load-set
+selection on all 4,187 observed states, including subsequent trigger changes.
+Its 20-update restoration from 2170 includes another load-set change, and snapshot
+verification now compares the engine's load-set value as well as entity state.
+No load-set corrections occur during continuous playback.
+
 ## Run
 
 Capture an original reference with `tools/parity/capture_bizhawk_movie.py`, using the source movie, matching ROM and BizHawk 2.11/BSNESv115+. The capture must contain frame zero and all input frames. Launching the original emulator paused lets Lua sample frame zero before advancing. Its `metadata.json` must remain beside `frames.csv`.

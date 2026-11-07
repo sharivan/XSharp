@@ -1,0 +1,250 @@
+{
+  "status": "incomplete-scene-parity",
+  "timingAssistance": {
+    "enabled": true,
+    "source": "independent native logic counter; diagnostic only",
+    "skippedDisplayFrames": [
+      2185
+    ]
+  },
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "17b61c87-b0a1-431f-933e-afa73d32d23d",
+  "movieInputFrames": 4186,
+  "inputFrames": 4186,
+  "comparedStates": 4187,
+  "exactFrames": 4187,
+  "firstDifference": null,
+  "firstPositionDifference": null,
+  "firstVelocityDifference": null,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 0,
+  "maximumYErrorSubpixels": 0,
+  "firstDifferences": [],
+  "scene": {
+    "firstCameraDifference": null,
+    "firstCameraVelocityDifference": null,
+    "firstCameraAccelerationDifference": null,
+    "firstRngDifference": null,
+    "firstPlayerAccelerationDifference": null,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": null,
+    "xsharpRngCalls": 8458,
+    "originalRngCalls": 8458,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      2185
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": null,
+      "ComparedActors": 1713,
+      "ExactActors": 1713,
+      "FirstDifferences": []
+    },
+    "nativeWeaponAudit": {
+      "FirstDifference": null,
+      "ComparedWeapons": 412,
+      "ExactWeapons": 412,
+      "FirstDifferences": [],
+      "Scope": "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded."
+    },
+    "nativeSmallObjectAudit": {
+      "FirstDifference": null,
+      "ComparedObjects": 5304,
+      "ExactObjects": 5304,
+      "FirstDifferences": [],
+      "FirstDifferenceByDispatch": {},
+      "Scope": "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped."
+    },
+    "unmappedObjectAudit": {
+      "Types": {
+        "0D18/2B": {
+          "Observations": 4187,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "0DD8"
+          ]
+        },
+        "1318/19": {
+          "Observations": 4187,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1318"
+          ]
+        },
+        "1518/02": {
+          "Observations": 632,
+          "DrawRequests": 600,
+          "FirstFrame": 0,
+          "LastFrame": 2817,
+          "FirstDrawFrame": 0,
+          "Addresses": [
+            "1518"
+          ]
+        },
+        "1818/33": {
+          "Observations": 12561,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1818",
+            "1858",
+            "18F8"
+          ]
+        },
+        "1818/21": {
+          "Observations": 4187,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1838"
+          ]
+        },
+        "1818/19": {
+          "Observations": 4187,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1878"
+          ]
+        },
+        "1D18/15": {
+          "Observations": 2680,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D18",
+            "1D88"
+          ]
+        },
+        "1D18/00": {
+          "Observations": 10102,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 4186,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D18",
+            "1D28",
+            "1D38",
+            "1D48",
+            "1D58",
+            "1D68",
+            "1D78"
+          ]
+        },
+        "1D18/1A": {
+          "Observations": 1909,
+          "DrawRequests": 0,
+          "FirstFrame": 400,
+          "LastFrame": 4005,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D28",
+            "1D38",
+            "1D48"
+          ]
+        },
+        "0B48/01": {
+          "Observations": 512,
+          "DrawRequests": 512,
+          "FirstFrame": 570,
+          "LastFrame": 2677,
+          "FirstDrawFrame": 570,
+          "Addresses": [
+            "0B48"
+          ]
+        },
+        "1518/07": {
+          "Observations": 771,
+          "DrawRequests": 0,
+          "FirstFrame": 662,
+          "LastFrame": 1432,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1518"
+          ]
+        }
+      },
+      "Scope": "Original non-player pool/dispatch types without an active class-specific audit. Draw request means bit 80 of native slot 0E; absence of drawing does not prove that a controller is irrelevant. Existing audits cover selected fields, not entire raw slots or pixels."
+    },
+    "graphicsLoadSetDiagnostic": {
+      "firstDifference": null,
+      "scope": "Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."
+    },
+    "entityComparison": "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 4187,
+      "1318/19": 4187,
+      "1518/02": 632,
+      "1818/33": 12561,
+      "1818/21": 4187,
+      "1818/19": 4187,
+      "1D18/15": 2680,
+      "1D18/00": 10102,
+      "1818/31": 2075,
+      "1818/0B": 190,
+      "1818/10": 97,
+      "1D18/1A": 1909,
+      "0D18/09": 386,
+      "10D8/06": 157,
+      "1818/02": 132,
+      "1818/2B": 1628,
+      "1818/09": 161,
+      "0B48/01": 512,
+      "0D18/5B": 1177,
+      "10D8/01": 96,
+      "1518/07": 771,
+      "1318/29": 150,
+      "10D8/03": 69,
+      "10D8/00": 90,
+      "1818/37": 1021
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "useOriginalObjectSlots": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true,
+    "initialGraphicsLoadSet": 6,
+    "initialNativeGraphicsLoadSetImported": true
+  },
+  "stateVerification": {
+    "frame": 2170,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
+}

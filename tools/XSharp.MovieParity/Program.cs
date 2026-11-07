@@ -132,6 +132,9 @@ internal static class Program
             engine.Camera.StopMoving();
             if (sceneMemory != null)
             {
+                // The checkpoint's warmup uses a different initial graphics set.
+                // Import it once alongside the other source initial scene state.
+                engine.ObjectTile=sceneMemory[0x1F18];
                 engine.RNG.UpdateSeed(X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed);
                 engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single()
                     .ImportInitialEnemyPool(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame));
@@ -158,18 +161,22 @@ internal static class Program
             var nativeEnemyAudit = new X2EnemyParityAudit();
             var nativeWeaponAudit = new X2WeaponParityAudit();
             var nativeSmallObjectAudit = new X2SmallObjectParityAudit();
+            var unmappedObjectAudit = new X2UnmappedObjectAudit();
+            int? firstGraphicsLoadSetDifference=null;
             var originalSkippedLogicFrames = new List<int>();
             byte? previousOriginalLogicCounter = null;
             int previousVX = 0, previousVY = 0, previousCameraX = 0, previousCameraY = 0;
             int previousOriginalCameraVX = 0, previousOriginalCameraVY = 0, previousCameraVX = 0, previousCameraVY = 0;
             byte[]? snapshot = null;
-            var expectedReplay = new List<(Vector Origin, Vector Velocity, Vector Camera, ushort Rng, string Actors)>();
+            var expectedReplay = new List<(Vector Origin, Vector Velocity, Vector Camera, ushort Rng, string Actors,int ObjectTile)>();
             long maximumXError = 0, maximumYError = 0;
             using var csv = new StreamWriter(Path.Combine(output, "comparison.csv"));
             using var sceneCsv = new StreamWriter(Path.Combine(output, "scene-comparison.csv"));
             using var sourceActors = CompressedWriter(Path.Combine(output, "original-entities.jsonl.gz"));
             using var engineActors = CompressedWriter(Path.Combine(output, "xsharp-entities.jsonl.gz"));
             using var rngCsv = new StreamWriter(Path.Combine(output, "xsharp-rng-calls.csv"));
+            using var graphicsCsv = new StreamWriter(Path.Combine(output,"graphics-comparison.csv"));
+            graphicsCsv.WriteLine("frame,original_load_set,xsharp_load_set,original_graphics_job,original_graphics_task_pending");
             rngCsv.WriteLine("frame,call,seed_before,seed_after");
             void ObserveRng(ushort previous, ushort next)
             {
@@ -200,6 +207,10 @@ internal static class Program
                     X2SceneMemory.Decode(sceneMemory.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame));
                 if (originalScene != null)
                 {
+                    unmappedObjectAudit.Observe(frame,originalScene);
+                    int nativeLoadSet=sceneMemory![frame*X2SceneMemory.BytesPerFrame+0x1F18];
+                    if(nativeLoadSet!=engine.ObjectTile) firstGraphicsLoadSetDifference??=frame;
+                    graphicsCsv.WriteLine(FormattableString.Invariant($"{frame},{nativeLoadSet},{engine.ObjectTile},{sceneMemory[frame*X2SceneMemory.BytesPerFrame+0x98]},{sceneMemory[frame*X2SceneMemory.BytesPerFrame+0xF5]}"));
                     nativeEnemyAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     nativeWeaponAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
                     nativeSmallObjectAudit.Observe(frame, sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame), engine);
@@ -225,7 +236,7 @@ internal static class Program
                     snapshot = state.ToArray();
                 }
                 if (stateFrame.HasValue && frame > stateFrame && frame <= stateFrame + 20)
-                    expectedReplay.Add((player.Origin, player.Velocity, engine.Camera.LeftTop, engine.RNG.Value, actors));
+                    expectedReplay.Add((player.Origin, player.Velocity, engine.Camera.LeftTop, engine.RNG.Value, actors,engine.ObjectTile));
                 if (player.Dying) firstDyingFrame ??= frame;
                 if (!player.Alive) firstNotAliveFrame ??= frame;
                 if (player.Health != expected.Health) firstPlayerHealthDifference ??= frame;
@@ -284,7 +295,7 @@ internal static class Program
                     engine.Input = movie[stateFrame!.Value + step];
                     if (RunTick(stateFrame.Value + step + 1)) BaseEngine.RunSingleFrame();
                     var actual = (engine.Player.Origin, engine.Player.Velocity, engine.Camera.LeftTop,
-                        engine.RNG.Value, ObserveEntities(engine));
+                        engine.RNG.Value, ObserveEntities(engine),engine.ObjectTile);
                     if (expectedReplay[step] != actual)
                     {
                         var expectedState = expectedReplay[step];
@@ -294,11 +305,11 @@ internal static class Program
                             expected = new { playerX = expectedState.Origin.X.RawValue, playerY = expectedState.Origin.Y.RawValue,
                                 vx = expectedState.Velocity.X.RawValue, vy = expectedState.Velocity.Y.RawValue,
                                 cameraX = expectedState.Camera.X.RawValue, cameraY = expectedState.Camera.Y.RawValue,
-                                rng = expectedState.Rng, actors = JsonSerializer.Deserialize<JsonElement>(expectedState.Actors) },
+                                rng = expectedState.Rng, actors = JsonSerializer.Deserialize<JsonElement>(expectedState.Actors),objectTile=expectedState.ObjectTile },
                             actual = new { playerX = actual.Item1.X.RawValue, playerY = actual.Item1.Y.RawValue,
                                 vx = actual.Item2.X.RawValue, vy = actual.Item2.Y.RawValue,
                                 cameraX = actual.Item3.X.RawValue, cameraY = actual.Item3.Y.RawValue,
-                                rng = actual.Item4, actors = JsonSerializer.Deserialize<JsonElement>(actual.Item5) }
+                                rng = actual.Item4, actors = JsonSerializer.Deserialize<JsonElement>(actual.Item5),objectTile=actual.Item6 }
                         }, new JsonSerializerOptions { WriteIndented = true }));
                         throw new InvalidOperationException($"State restoration diverged at replay update {step}; see state-replay-difference.json.");
                     }
@@ -323,6 +334,8 @@ internal static class Program
                     originalMemoryCaptured = sceneMemory != null,
                     originalSkippedLogicFrames,
                     nativeEnemyAudit, nativeWeaponAudit, nativeSmallObjectAudit,
+                    unmappedObjectAudit,
+                    graphicsLoadSetDiagnostic = new {firstDifference=firstGraphicsLoadSetDifference,scope="Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."},
                     entityComparison = "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
                     originalPoolDispatchObservations = originalDispatches,
                     fullSceneParityPassed = false,
@@ -334,7 +347,8 @@ internal static class Program
                     rngSeed = sceneMemory == null ? (ushort?)null : X2SceneMemory.Decode(sceneMemory.AsSpan(0, X2SceneMemory.BytesPerFrame)).RngSeed,
                     facing = "right", health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer,
                     updatePlayerPhysicsBeforeActors = engine.UpdatePlayerPhysicsBeforeActors,
-                    useOriginalObjectSlots = engine.UseOriginalObjectSlots, initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null },
+                    useOriginalObjectSlots = engine.UseOriginalObjectSlots, initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null,
+                    initialGraphicsLoadSet=sceneMemory==null ? (int?)null : sceneMemory[0x1F18],initialNativeGraphicsLoadSetImported=sceneMemory!=null },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
             };
@@ -400,6 +414,8 @@ internal static class Program
         healthRaw = entity is Sprite health ? (int?)health.Health.RawValue : null,
         invincible = entity is Sprite protectedSprite ? (bool?)protectedSprite.Invincible : null,
         entity.CurrentStateID, state = entity.GetType().GetProperty("State")?.GetValue(entity)?.ToString(),
+        nativeSlotAddress = entity.GetType().GetProperty("NativeSlotAddress")?.GetValue(entity),
+        visible = entity is Sprite drawn ? (bool?)drawn.Visible : null,
         originalState = entity.GetType().GetProperty("OriginalState")?.GetValue(entity)
     }));
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
