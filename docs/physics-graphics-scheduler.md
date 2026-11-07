@@ -227,3 +227,64 @@ movie's default player sprite 00 and graphics table 9609; other player variants,
 damage/death/spawn animations and visual substitution are not certified. It does
 not replace the legacy rendered player art. Native CPU/video workload accounting,
 autonomous loading cadence and complete scene/pixel comparison remain pending.
+
+## Object load sets and cooperative upload planning
+
+`X2ObjectGraphicsMetadata` reads the native `$00:AD38` loader's metadata without
+an emulator or graphics device. The nested stage/load-set table is at `$2A:B2D4`;
+each six-byte entry selects a resource, a VRAM word destination, a palette offset
+and a palette page. The stage pointer tables are not in stage-number order.
+The reader derives their bounds from adjacent greater table offsets and the first
+list, rather than using the following stage number. The pinned ROM has 15 table
+entries, including auxiliary stage entries; this is not a claim that it has 15
+ordinary playable stages.
+
+The resource descriptor table is `$06:FA01`, with five bytes per resource:
+compressed source bus address and output size. The decompression coroutine starts
+with data bank 06 after `$00:ADC9` changes the bank before yielding. Reading this
+table from bank 2A would produce incorrect pointers. Transfer scripts remain in
+bank 2A, addressed relative to `$2A:FB02`. Only metadata is needed by these APIs;
+they neither embed sprite tiles nor require a complete ROM at runtime.
+
+For Sponge, load set 5 selects resources `15,3C,2D` (hexadecimal), while set 6
+selects `19,03,3B,57`. At 2184, the new set-6 request replaces the set-5 task
+while its resource 3C is still being decompressed. The original does not finish
+the old set's final resource before beginning the replacement. Task replacement
+therefore also belongs in the future scheduler; merely queuing all region
+requests in order would model a different workload.
+
+`X2ObjectGraphicsTransferTask` models `$00:AE17..AEFE`: sequential decompressed
+WRAM sources, byte-sized destination-page arithmetic, the shared `$1F38` upload
+budget, explicit FF script markers and the resource page fields. It suspends
+before an entry when the shared counter is at least 40 hex; an accepted entry
+may exceed that threshold. A marker always suspends, even with a free budget,
+and its own wait loop can suspend repeatedly. The caller supplies the current
+shared counter after each suspension; the task never resets it itself.
+
+`Fixtures/X2/object-graphics-load-gap.csv` records read-only native callbacks over
+the first 2,210 display frames. Its 12 completed resource uploads produce
+**24 queue entries / 19,936 bytes and 13 cooperative upload suspensions**.
+Two headless regressions match every written native queue tuple and suspension,
+with and without serialization at each pause. The replay explicitly supplies
+the original shared budgets, so it certifies the transfer component, not native
+CPU time or autonomous cadence. ROM-gated tests independently check the metadata
+reader's stage bounds, the two load sets and all seven observed resource scripts.
+`x2-object-graphics-source.json` pins the ROM/movie and fixture hashes. The new
+capture's final player, camera, RNG and logic counter match the independent
+full-scene capture at frame 2210.
+
+## Variable work after the main update
+
+A separate read-only instruction trace from `CF4E` through `B25E` measured
+30,010 master cycles at 1833 versus 23,556 at 2184. Native sprite preparation
+`$00:D42A` receives slots `1898,18B8,09D8` at 1833 and only `09D8` at 2184.
+The relocated `$7E:2680` CX4 work also differs: observed loop visits at 26B8 are
+18 versus 6, and at 26C5 are 50 versus 33. These are execution observations,
+not a cost model for arbitrary scenes. The final native player/camera/RNG/counter
+at 2187 again match the independent capture.
+
+Although the elapsed main-entry-to-task intervals happen to differ by only 52
+cycles in these two samples, their internal work is different. The near equality
+does not establish a fixed graphics-task start budget. The production transfer
+task deliberately does not convert these observations into a per-frame delay;
+autonomous native CPU/CX4/NMI workload accounting remains pending.

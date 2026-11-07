@@ -127,3 +127,19 @@ in `docs/parity/gap-jumps-small-object-draw-cadence-diagnostic.json` checks thes
 conditions alongside all previously compared small-object state.
 
 A shot requested on the first dash update uses the newly initialized dash animation phase, rather than a phase retained from walking/jumping. The separate native weapon audit first exposed this at 1779: the three dash muzzle offsets happen to share coordinates, so position-only comparisons could not detect the wrong pose index.
+
+### Device-independent object graphics loading
+
+`X2ObjectGraphicsMetadata` reads bounded stage/load-set entries, compressed resource
+pointers and upload scripts from supplied metadata banks. `X2ObjectGraphicsTransferTask`
+plans native WRAM-to-VRAM queue entries and preserves explicit script pauses and
+the shared upload-budget wait across snapshots. Neither API creates rendering/audio
+devices, changes player physics or embeds original tile assets. Callers retain
+responsibility for decompression, task replacement, the shared queue and CPU/DMA
+timing. These components are not yet enabled by the gameplay host.
+
+The native capture regression checks 24 uploads / 19,936 bytes and 13 suspensions,
+with and without restoration at every pause. Original shared-budget values are
+explicit component inputs; this does not certify autonomous loading cadence.
+See [the scheduler investigation](../docs/physics-graphics-scheduler.md) for the
+ROM revision, observed task replacement and remaining integration work.
