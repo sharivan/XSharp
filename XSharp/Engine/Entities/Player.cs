@@ -415,6 +415,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private enum TopLadderClimbPhase { NONE, INITIALIZE, MOVE, START_ANIMATION, ANIMATING, FINISH }
     private TopLadderClimbPhase topLadderClimbPhase;
     private int topLadderClimbMoveFrames;
+    private enum LadderMountPhase { NONE, INITIALIZE, ANIMATING, FINISH, INITIALIZE_LADDER }
+    private LadderMountPhase ladderMountPhase;
+    private int ladderMountFrames;
+    private Vector pendingLadderMountOrigin;
+    [XSharp.Serialization.NotSerializable]
+    private bool allowLadderMountAfterMotion;
     internal int shots;
     private int shotFrameCounter;
     private bool charging;
@@ -1174,6 +1180,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
         topLadderClimbPhase = TopLadderClimbPhase.NONE;
         topLadderClimbMoveFrames = 0;
+        ladderMountPhase = LadderMountPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
@@ -1406,6 +1413,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
+        allowLadderMountAfterMotion = false;
         base.OnThink();
         if (!Engine.Paused && initializeFallAfterTransition)
         {
@@ -1426,6 +1434,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
             initializeWalkingAfterTransition = false;
         }
+        if (UpdateOriginalLadderMount())
+            return;
         if (ReleaseUnsupportedLadder())
             return;
         if (UpdateOriginalTopLadderClimb())
@@ -1443,6 +1453,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             skipGroundSupportLossMotion = true;
             return;
         }
+        bool originalIdleLadderControl = Standing;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused) idleWallTurnPending = false;
         bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed;
@@ -1783,7 +1794,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
                             }
-                            else if (!OnLadder)
+                            else if (!OnLadder && !Physics.UseOriginalLadderTiming)
                             {
                                 if (TryGetLadderMountOrigin(out Vector mountOrigin))
                                 {
@@ -2344,6 +2355,85 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     effect.Level = 2;
             }
         }
+        if (CanRequestOriginalLadderMount)
+        {
+            bool jumpController = Jumping || GoingUp;
+            bool preparedJump = jumping && jumpingFrames == 1 && !immediateWalkingJump;
+            allowLadderMountAfterMotion = !initializeFallAfterTransition &&
+                (Falling || jumpController && (!jumping || Velocity.Y > 0));
+            // $06 tests Up before gravity/motion; $08 tests it after C61A/C2D3.
+            // Idle also tests Up, but a newly prepared idle jump returns first.
+            if (!preparedJump && !allowLadderMountAfterMotion &&
+                (originalIdleLadderControl || jumpController && jumping) &&
+                !InputLocked && Keys.HasFlag(Keys.UP) && TryGetLadderMountOrigin(out Vector mount))
+            {
+                if (originalIdleLadderControl) Velocity = Vector.NULL_VECTOR;
+                RequestOriginalLadderMount(mount, true);
+            }
+        }
+    }
+
+    private bool CanRequestOriginalLadderMount => Physics.UseOriginalLadderTiming &&
+        !Engine.Paused && !NoClip && !spawning && !teleporting && !TakingDamage && !Dying &&
+        !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && !OnLadder && !Dashing && !WallJumping;
+
+    private void RequestOriginalLadderMount(Vector mountOrigin, bool beforeMotion)
+    {
+        var previousAnimation = CurrentAnimation;
+        jumping = false;
+        WallJumping = false;
+        pendingLadderMountOrigin = mountOrigin;
+        SetState(PlayerState.PRE_LADDER_CLIMB, 0);
+        ladderMountPhase = LadderMountPhase.INITIALIZE;
+        CurrentAnimation = previousAnimation ?? CurrentAnimation;
+        CurrentAnimation?.Stop();
+        if (beforeMotion) skipLadderMountMotion = true;
+    }
+
+    private bool UpdateOriginalLadderMount()
+    {
+        if (Engine.Paused || !Physics.UseOriginalLadderTiming || ladderMountPhase == LadderMountPhase.NONE)
+            return false;
+        if (ladderMountPhase == LadderMountPhase.INITIALIZE_LADDER && OnLadderOnly)
+        {
+            CurrentAnimation = GetAnimation(PlayerState.LADDER, false);
+            CurrentAnimation.Start(0);
+            ladderMountPhase = LadderMountPhase.NONE;
+            baseHSpeed = Physics.WalkingSpeed;
+            return false;
+        }
+        if (!PreLadderClimbing)
+        {
+            ladderMountPhase = LadderMountPhase.NONE;
+            return false;
+        }
+        if (ladderMountPhase == LadderMountPhase.INITIALIZE)
+        {
+            Origin = (pendingLadderMountOrigin.X, Origin.Y);
+            Shooting = false;
+            shotFrameCounter = 0;
+            CurrentAnimation = GetAnimation(PlayerState.PRE_LADDER_CLIMB, false);
+            CurrentAnimation.Start(0);
+            CurrentAnimation.Stop();
+            // Sprite 00 / script 68 runs seven updates, then the controller
+            // observes its marker on the following update ($08:B274).
+            ladderMountFrames = Physics.LadderMountDuration;
+            ladderMountPhase = LadderMountPhase.ANIMATING;
+        }
+        if (ladderMountPhase == LadderMountPhase.ANIMATING)
+        {
+            if (--ladderMountFrames == 0) ladderMountPhase = LadderMountPhase.FINISH;
+        }
+        else if (ladderMountPhase == LadderMountPhase.FINISH)
+        {
+            var previousAnimation = CurrentAnimation;
+            SetState(PlayerState.LADDER, 0);
+            CurrentAnimation = previousAnimation;
+            CurrentAnimation?.Stop();
+            ladderMountPhase = LadderMountPhase.INITIALIZE_LADDER;
+            skipLadderMountMotion = true;
+        }
+        return true;
     }
 
     private bool TryGetLadderMountOrigin(out Vector mountOrigin)
@@ -3079,6 +3169,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         resolvedWallContact = Direction.NONE;
         base.DoPhysics();
         originalWallContact = resolvedWallContact;
+        if (allowLadderMountAfterMotion && CanRequestOriginalLadderMount && !InputLocked && Keys.HasFlag(Keys.UP) &&
+            TryGetLadderMountOrigin(out Vector mount))
+            RequestOriginalLadderMount(mount, false);
+        allowLadderMountAfterMotion = false;
         // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
         // Acquire that corrected contact too; do not consume it or clear the stored fall speed in this update.
         if (Physics.DeferTopLadderContact && UsesOriginalFloorTiming && !OnLadder && CheckCollisionWithWorld &&
