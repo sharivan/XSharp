@@ -924,17 +924,26 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    [Fact]
-    public void DownWaitsForLandingAndTopLadderDescentMatchesOriginalMotion()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void DownWaitsForLandingOrWalkingAndTopLadderDescentMatchesOriginalMotion(bool walking)
     {
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-landing-ladder-descent.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", walking ? "gap-walking-ladder-descent.json" : "gap-landing-ladder-descent.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
             engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
-        engine.Camera.SetOrigin((384, 320), false);
+        engine.Camera.SetOrigin((384, walking ? 512 : 320), false);
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
-        player.Direction = Direction.LEFT;
-        player.SetAirSpeed(player.Physics.DashSpeed);
+        if (walking)
+        {
+            player.Walk(Direction.RIGHT);
+            player.Origin = (FixedSingle.FromSubpixels(trace[0].GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32()));
+        }
+        else
+        {
+            player.Direction = Direction.LEFT;
+            player.SetAirSpeed(player.Physics.DashSpeed);
+        }
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
