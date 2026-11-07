@@ -4,7 +4,7 @@ using XSharp.Engine.Entities;
 using XSharp.Enemies.X2;
 using XSharp.Gameplay.X2;
 
-/// <summary>Independent slot/lifetime audit for translated debris and static wall dust.</summary>
+/// <summary>Independent slot/lifetime audit for translated debris and player dust/sparks.</summary>
 internal sealed class X2SmallObjectParityAudit
 {
     public int? FirstDifference { get; private set; }
@@ -12,7 +12,7 @@ internal sealed class X2SmallObjectParityAudit
     public int ExactObjects { get; private set; }
     public List<object> FirstDifferences { get; } = [];
     public Dictionary<string, object> FirstDifferenceByDispatch { get; } = [];
-    public string Scope => "Scriver/Aclanda fragments: slot identity, lifetime, position, velocity, counter, facing and animation. Static wall dust: identity, lifetime, position, facing and animation; unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped.";
+    public string Scope => "Scriver/Aclanda fragments: identity, lifetime, position, velocity, counter, facing and animation. Wall-kick/slide dust, dash smoke and dash sparks: identity, lifetime, position, facing and animation; active dash-smoke velocity is also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped.";
 
     internal void Observe(int frame, ReadOnlySpan<byte> memory, BaseEngine engine)
     {
@@ -28,7 +28,7 @@ internal sealed class X2SmallObjectParityAudit
         {
             var slot = memory.Slice(address, 32);
             var expectedAnimation = (Remaining: (int)slot[19], Flags: (int)slot[15], Frame: slot[23] & 127, Script: U16(slot[20..]));
-            bool known = slot[0] != 0 && slot[10] is 0x2B or 0x37 or 0x10;
+            bool known = slot[0] != 0 && slot[10] is 0x2B or 0x37 or 0x10 or 0x31 or 0x0B;
             active.TryGetValue(address, out var actor);
             if (!known && actor == null) continue;
             ComparedObjects++;
@@ -36,7 +36,7 @@ internal sealed class X2SmallObjectParityAudit
             if (known != (actor != null)) errors.Add("lifetime");
             if (known && actor != null)
             {
-                Check("dispatch", slot[10], actor is X2EnemyDebris fragment ? fragment.FragmentSubtype >= 22 ? 0x37 : 0x2B : 0x10);
+                Check("dispatch", slot[10], actor is X2EnemyDebris fragment ? fragment.FragmentSubtype >= 22 ? 0x37 : 0x2B : ((NativeWallSlideDust)actor).NativeDispatchId);
                 Check("x", U24(slot[4..]), (actor.Origin.X.RawValue >> 8) & 0xFFFFFF);
                 Check("y", U24(slot[7..]), (actor.Origin.Y.RawValue >> 8) & 0xFFFFFF);
                 Check("facing", slot[17] & 64, actor.Direction == Direction.RIGHT ? 64 : 0);
@@ -50,6 +50,11 @@ internal sealed class X2SmallObjectParityAudit
                 }
                 else if (actor is NativeWallSlideDust dust)
                 {
+                    if (dust is NativeDashDust)
+                    {
+                        Check("vx", I16(slot[26..]), actor.Velocity.X.RawValue >> 8);
+                        Check("vy", I16(slot[28..]), -(actor.Velocity.Y.RawValue >> 8));
+                    }
                     var state = dust.OriginalState;
                     Animation(state.AnimationRemaining, state.AnimationFlags, state.AnimationFrame, state.AnimationScript);
                 }
@@ -60,7 +65,7 @@ internal sealed class X2SmallObjectParityAudit
                 FirstDifference ??= frame;
                 var difference = new { frame, address, type = actor?.GetType().FullName, errors };
                 if (FirstDifferences.Count < 16) FirstDifferences.Add(difference);
-                string dispatch = (known ? slot[10] : actor is X2EnemyDebris fragment ? fragment.FragmentSubtype >= 22 ? 0x37 : 0x2B : 0x10).ToString("X2");
+                string dispatch = (known ? slot[10] : actor is X2EnemyDebris fragment ? fragment.FragmentSubtype >= 22 ? 0x37 : 0x2B : ((NativeWallSlideDust)actor!).NativeDispatchId).ToString("X2");
                 FirstDifferenceByDispatch.TryAdd(dispatch, difference);
             }
             void Check(string name, int expected, int actual)

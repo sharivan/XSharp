@@ -45,6 +45,33 @@ match. This is not slot or pixel acceptance: the small-object audit still expose
 different addresses/fractions because other native producers are not yet ported.
 The report `docs/parity/gap-jumps-wall-kick-flash.json` retains those failures.
 
+### Ground dash smoke and stationary sparks
+
+The same optional module now owns small dispatchers `31` (dash smoke) and `0B`
+(dash spark), suppressing their legacy factory requests. `$08:C1D0` emits smoke
+before player movement, when the global logic counter is divisible by four,
+with at most six successful allocations per dash. Underwater, water-surface and
+full-pool paths leave that allowance unchanged. The final dash update can still
+emit smoke before a jump or falling transition. `$08:9CF6` emits the spark on the
+fourth controller update, after movement, while dash control is still active.
+The spark keeps its initial position and ends with the dash or its animation.
+
+Smoke initializes with zero speed, then `$00:D957` adds 16 native velocity units
+upward per update and moves it with the retained fractional coordinates. Its
+simulation animation is sprite 17/animation 0; the spark is sprite 60/animation
+1. The device-free fixtures compare all 83 smoke births, all 24 spark births and
+2,075 original smoke flight/animation states. Source player motion and the held
+display-update schedule are explicit component inputs, not engine corrections.
+`x2-player-effects-source.json` pins the original capture and fixture hashes.
+
+The complete hosted diagnostic `docs/parity/gap-jumps-dash-effects.json` retains
+player/camera/RNG, all 1,713 major-enemy observations and all 412 weapons, and
+passes restoration from the first smoke birth at 74. Its expanded small-object
+audit now first fails at 554, where the missing native death explosion changes
+fragment allocation. The audit has 540 exact slot observations and 5,675 total
+comparisons; downstream slot/fraction differences remain visible. This milestone
+does not certify all small objects, pixels or autonomous graphics-loading cadence.
+
 ### Unresolved movement targets
 
 Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated target before collision pushout. The original runs `$08:C61F` before allocating these objects and resolves player world overlap later. Using only the final player position placed the shot from frame 793 two pixels too high at a ladder-top correction. Read-only placement callbacks for all 35 original shots confirm the integer gun offset calculation at this intermediate position. The engine still resolves its normal physics once; the additional value is simulation state, not a reference-fed correction.

@@ -86,9 +86,9 @@ The host now compares each translated buster with its original `$10D8..1317` slo
 ## Native small-object audit
 
 `nativeSmallObjectAudit` separately checks the `$1818..1D17` slots for Scriver
-fragments (`2B`), Aclanda fragments (`37`) and static dust (`10`). It compares
+fragments (`2B`), Aclanda fragments (`37`), static dust (`10`), rising dash smoke (`31`) and dash sparks (`0B`). It compares
 identity, lifetime, position, facing and animation; fragments additionally compare
-their active velocities and counter. Static dust retains unrelated old velocity
+their active velocities and counter, and dash smoke compares its active velocity. Static dust retains unrelated old velocity
 and counter bytes, which are explicitly outside its semantic comparison.
 An unported dust variant still counts as missing, rather than being treated as
 covered by the one implemented wall-slide particle. The report records the first
@@ -101,6 +101,11 @@ dust object at 126. It also exposes fragment allocation/initialization differenc
 that the isolated flight tests and complete major-enemy audit cannot certify.
 Whole-scene acceptance remains false even when motion, RNG, mapped major enemies
 and weapons all pass.
+
+After native dash smoke/spark integration, the full diagnostic in
+`docs/parity/gap-jumps-dash-effects.json` advances that first failure to 554.
+Unported death explosions and other producers still affect the shared slot
+addresses/fractions; isolated flight and emission tests do not resolve that audit.
 
 
 The paired X2 host explicitly enables `UseOriginalObjectSlots` before level loading, independently of its X2 player physics selection. Ordinary engine content defaults to unrestricted allocations; native capacities and retained slot fractions are a compatibility option. Do not switch the option after pools have been created. The native cadence diagnostic remains a separate option and does not emulate the graphics loading scheduler.

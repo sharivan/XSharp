@@ -14,6 +14,8 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     private Vector beforePlayerOrigin;
     private X2WallSlideDustControl dust = new();
     private X2WallKickDustControl wallKickDust = new();
+    private X2DashEffectControl dashEffects = new();
+    private bool beforePlayerDashing;
     private byte initialCounter;
     private long initialFrame;
     public bool EnableNativeDust { get; set; }
@@ -28,6 +30,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     public void BeforePlayerUpdate(Player player)
     {
         beforePlayerOrigin = player.Origin;
+        beforePlayerDashing = player.Dashing;
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
     }
     public void AfterPlayerMotion(Player player)
@@ -35,6 +38,21 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
         poseClock.AfterMotion(player.State, player.Velocity.Y, player.RequestedPhysicsOrigin != beforePlayerOrigin);
         if (!EnableNativeDust) return;
         var small = SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
+        byte Tile(int x,int y) => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(x,y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+        bool waterSurface = Tile(beforePlayerOrigin.X.Floor(),beforePlayerOrigin.Y.Floor()+34) == 17 ||
+            Tile(beforePlayerOrigin.X.Floor(),beforePlayerOrigin.Y.Floor()+16) == 17;
+        var dash = dashEffects.Step(beforePlayerDashing,player.Dashing,player.Underwater,counter,
+            beforePlayerOrigin,player.Origin,small.HasFree,waterSurface);
+        void SpawnDust(NativeWallSlideDust particle)
+        {
+            if (!small.TryAllocate(particle.Index,out var nativeSlot)) throw new InvalidOperationException("Small object allocation changed during player dust emission.");
+            particle.AssignSlot(nativeSlot); particle.Spawn();
+        }
+        if (dash.Dust)
+            SpawnDust(Engine.Entities.Create<NativeDashDust>(new { Origin = dash.DustOrigin, FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT }));
+        if (dash.Spark && small.HasFree)
+            SpawnDust(Engine.Entities.Create<NativeDashSpark>(new { Origin = dash.SparkOrigin, PlayerOwner = player, FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT }));
         var kick = wallKickDust.Step(player.WallJumpAge, player.Origin, small.HasFree,
             (x,y) => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(x,y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0));
         if (kick is { } request)
@@ -43,7 +61,6 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
             if (!small.TryAllocate(flash.Index, out var flashSlot)) throw new InvalidOperationException("Small object allocation changed during wall kick emission.");
             flash.AssignSlot(flashSlot); flash.Spawn();
         }
-        byte counter = unchecked((byte)(initialCounter + Engine.FrameCounter - initialFrame));
         var origin = dust.Step(player.State == PlayerState.WALL_SLIDE, player.Underwater, counter, player.RequestedPhysicsOrigin,
             player.WallSlideDirection == XSharp.Engine.Direction.RIGHT, small.HasFree, Engine.RNG.NextValue);
         if (origin == null) return;

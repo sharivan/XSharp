@@ -15,10 +15,13 @@ public class NativeWallSlideDust : SpriteEffect
     private NativeAnimation animation;
     private SnesObjectSlot slot;
     protected virtual byte AnimationId => 0;
+    protected virtual byte AnimationSheet => 23;
+    public virtual byte NativeDispatchId => 0x10;
     protected virtual string VisualAnimation => "WallSlideEffect";
     protected virtual int VisualFrame => System.Math.Min(animation.Frame == 31 ? 5 : animation.Frame - 3, 5);
     public NativeWallSlideDust() : this(0) { }
-    protected NativeWallSlideDust(byte animationId) => animation = new(23, animationId);
+    protected NativeWallSlideDust(byte animationId) : this(23, animationId) { }
+    protected NativeWallSlideDust(byte sheet, byte animationId) => animation = new(sheet, animationId);
     public bool FacingRight { get; set; }
     public ushort NativeSlotAddress => slot.Address;
     public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
@@ -28,7 +31,7 @@ public class NativeWallSlideDust : SpriteEffect
     {
         base.OnSpawn(); KillOnOffscreen = false;
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
-        animation.Set(23,AnimationId);
+        animation.Set(AnimationSheet,AnimationId);
         SetCurrentAnimationByName(VisualAnimation, VisualFrame); Animating = false;
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Origin = slot.ApplyFractions(Origin); }
