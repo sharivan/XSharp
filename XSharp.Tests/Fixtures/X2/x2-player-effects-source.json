@@ -10,7 +10,10 @@
   "hashes": {
     "dash-effect-schedule-gap.csv": "4BEE3F89A4BBF616CDB781780338CC306571297CAC61A5959DB88B5D712D1B7D",
     "dash-dust-motion-gap.csv": "F41B91A9E4C38F83B9A261A306986ACBE1E2FCA5459A14C56E15A53D75369409",
-    "wall-kick-dust-gap.json": "0ED555F08CEBF9AD6BEF7EB7D2B330FD8D0DCB8E0F5AE860946678DC292F4F77"
+    "wall-kick-dust-gap.json": "0ED555F08CEBF9AD6BEF7EB7D2B330FD8D0DCB8E0F5AE860946678DC292F4F77",
+    "buster-impact-sparks-gap.csv": "090B4F1FC7C4EB8EF669735C3AD9096304D1BCBCB494DEE88F7CCA4CAAC7B92F"
   },
-  "scope": "Read-only original low-WRAM capture. Isolated emitter tests supply original player motion, controller selection, logic counter and water surface observations. Flight tests initialize each particle from its original slot fractions. Hosted replay separately checks autonomous allocation and lifecycle; these fixtures do not supply corrections to the engine."
+  "scope": "Read-only original low-WRAM capture. Isolated emitter tests supply original player motion, controller selection, logic counter and water surface observations. Flight tests initialize each particle from its original slot fractions. Hosted replay separately checks autonomous allocation and lifecycle; these fixtures do not supply corrections to the engine.",
+  "buster_impact_sparks": 23,
+  "buster_impact_states": 161
 }

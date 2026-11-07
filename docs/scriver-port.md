@@ -61,7 +61,7 @@ selected native kind; hosted pickups remain pending. The late dispatcher initial
 five actual fragment sprites after weather selection, with two RNG draws per launch.
 `X2DebrisMotion` matches 624 observations from ten native fragments, starting at each
 particle's observed initial position and incoming seed once. Flight does not draw RNG.
-The native fractional slot reuse and unified small-pool ownership remain pending.
+Other native small-object producers remain pending; isolated flight matching does not certify hosted slot identity or retained fractions.
 
 The native body-death adapter now allocates a real small-pool `02` explosion
 before queueing fragments. `$08:E0BF` writes integer position and preserves the

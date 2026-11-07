@@ -85,4 +85,16 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
         weapon.AssignSlot(slot); return weapon;
     }
     internal void Release(NativeBuster weapon) => pool.Release(weapon.Index, weapon.Origin);
+
+    internal void SpawnImpact(NativeBuster weapon,Vector contact)
+    {
+        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        if(!small.HasFree) return;
+        NativeImpactSpark effect=Engine.Entities.Create<NativeImpactSpark>(new
+        {
+            Origin=new Vector(contact.X.Floor(),contact.Y.Floor()),WeaponSlotAddress=weapon.NativeSlotAddress,FacingRight=false
+        });
+        if(!small.TryAllocate(effect.Index,out var nativeSlot)) throw new InvalidOperationException("Small object allocation changed during buster impact.");
+        effect.AssignSlot(nativeSlot);effect.Spawn();
+    }
 }

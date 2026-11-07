@@ -19,6 +19,7 @@ internal static class BusterAnimationData
         (158, 2) => new(0xD5C4, [new(2, 0x00, 5), new(2, 0x00, 6), new(2, 0x00, 5), new(2, 0x80, 5)], 3),
         (158, 3) => new(0xD5D2, [new(2, 0x00, 7), new(2, 0x00, 8), new(2, 0x00, 7), new(2, 0x00, 9), new(2, 0x00, 10), new(2, 0x00, 11), new(2, 0x80, 11)], 6),
         (23, 0) => new(0xC69B, [new(6,0,3), new(5,0,4), new(5,0,5), new(3,0,6), new(3,0,7), new(2,0,31), new(2,128,31)], 6),
+        (23, 1) => new(0xC6B2, [new(5,0,0),new(2,0,1),new(2,128,2)], 2),
         (23, 6) => new(0xC728, [new(2,0,0), new(2,128,0)], 1),
         (96, 1) => new(0xD17F, [new(4,0,5), new(2,0,6), new(2,0,7), new(2,0,8), new(2,0,9), new(2,0,10), new(2,128,11)], 0),
         _ => throw new ArgumentOutOfRangeException(nameof(id))

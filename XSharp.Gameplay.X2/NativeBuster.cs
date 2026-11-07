@@ -34,9 +34,14 @@ public sealed class NativeBuster : Weapon
     protected override void OnThink()
     {
         base.OnThink();
+        bool contactEffect=FrameCounter!=0 && WeaponId is 0 or 6 && control.OriginalState.Routine is 6 or 8;
         if (FrameCounter != 0) control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         Sync();
-        if (!control.Alive) Kill();
+        if (!control.Alive)
+        {
+            if(contactEffect) Engine.Entities.OfType<PlayerWeaponController>().Single().SpawnImpact(this,control.ImpactPoint);
+            Kill();
+        }
     }
     private void Sync()
     {

@@ -20,6 +20,7 @@ public sealed class X2BusterControl
     public bool CanDamage => alive && canDamage;
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), 0);
+    public Vector ImpactPoint => impact;
     public X2BusterState OriginalState => new(id, routine, state, substate, pose, CanDamage,
         initializedAnimation ? animation.Remaining : (byte)0, initializedAnimation ? animation.Flags : (byte)0,
         initializedAnimation ? animation.Frame : (byte)0, initializedAnimation ? animation.Address : (ushort)0);

@@ -80,4 +80,14 @@ Player weapons and wall dust use `Sprite.RequestedPhysicsOrigin`, the integrated
 
 The nonlethal buster hit path resets the impact dispatcher state/substate. `$08:E191` chooses the enemy's nearest integer hitbox edge and moves inward by half the inclusive overlap; when the other hitbox is narrower than that overlap, the other object's integer origin is used instead. The charged body impact at 763/764 therefore moves to X 5799 while retaining its slot fraction (5799.5), rather than simply snapping to the enemy's outside edge. Native weapon auditing compares this position and impact phases separately from enemy health.
 
+Normal/dash buster termination now also creates the original small-09 contact
+flash through `$08:E167`, before releasing the producer weapon slot. Placement
+uses the stored contact point, retains the destination small-slot fractions and
+records the original producer slot address. Leaving the camera without a hit
+does not emit this effect. Its sprite-17 animation 1 advances on initialization
+and removes the effect when the marker countdown reaches one. The fixture
+`buster-impact-sparks-gap.csv` compares all 23 effects / 161 original states.
+The current visual adapter projects existing flash art; original frame pixels
+remain outside that simulation audit.
+
 A shot requested on the first dash update uses the newly initialized dash animation phase, rather than a phase retained from walking/jumping. The separate native weapon audit first exposed this at 1779: the three dash muzzle offsets happen to share coordinates, so position-only comparisons could not detect the wrong pose index.

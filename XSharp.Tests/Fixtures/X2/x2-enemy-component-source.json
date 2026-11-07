@@ -3,7 +3,12 @@
   "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
   "scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
   "ranges": {
-    "scriver-camera-gap.csv": [[3780, 3872]],
+    "scriver-camera-gap.csv": [
+      [
+        3780,
+        3872
+      ]
+    ],
     "scriver-control-gap.csv": [
       [
         487,
@@ -65,6 +70,32 @@
         1333,
         1409
       ]
+    ],
+    "death-explosions-gap.csv": [
+      [
+        554,
+        575
+      ],
+      [
+        608,
+        629
+      ],
+      [
+        1333,
+        1354
+      ],
+      [
+        1438,
+        1459
+      ],
+      [
+        2535,
+        2556
+      ],
+      [
+        2648,
+        2669
+      ]
     ]
   },
   "hashes": {
@@ -75,7 +106,8 @@
     "scriver-motion-gap.csv": "A691059E0CC8BE5558D5235103CE9AB1BB69F0E6246B1E1350E71FAA977C5196",
     "scriver-event-activation-gap.csv": "7BDA7F905605A7B4EBA9A420AF426CF1AFA7F486E4960AD4C7209DB745D1A9D8",
     "scriver-fragments-gap.csv": "AFA19BC6B887B6B247BCF8235DFACA346412C250F0DCC50AA6F14C9D29DD9CDE",
-    "aclanda-fragments-gap.csv": "A46658BAD70AF6F13264E811D8B4175A7A79EDC14C330F62A8A795747F8891D8"
+    "aclanda-fragments-gap.csv": "A46658BAD70AF6F13264E811D8B4175A7A79EDC14C330F62A8A795747F8891D8",
+    "death-explosions-gap.csv": "32D224F41D441864C64D72BEBA2A6015970EB010B6D4F7ECFDECED2EE6909343"
   },
   "observation": "Read-only complete scene capture. Scriver ranges begin at native landing, before motion/activation adapters; player trajectory/hitbox are external component inputs. Head capture covers idle AI, excluding initialization and death. Motion fixture includes native initialization and both flat-floor settling sweeps. Event fixture covers all six Scriver allocations and their preceding update, using native current and previous camera coordinates. Fragment fixture follows ten native particles from their real RNG initialization until removal, with per-slot initial fractional coordinates and camera observations as external component inputs. Aclanda fragment fixture follows all fifteen head/body fragments from independent real RNG initializations until removal; initial retained fractions and previous camera coordinates are external component inputs."
 }
