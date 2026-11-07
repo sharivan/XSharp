@@ -127,7 +127,10 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
     private void OnWalking(EntityState state, long frame)
     {
         var ahead = Origin + (Direction.GetHorizontalSignal() * 8, 0);
-        if (Engine.World.ForegroundLayout.GetMapFrom(ahead)?.CollisionData == CollisionData.SOLID)
+        // The sweep can stop one pixel before the eight-pixel center probe
+        // enters the wall tile. Use resolved contact in the travel direction too.
+        bool blocked = Direction == Direction.LEFT ? BlockedLeft : BlockedRight;
+        if (blocked || Engine.World.ForegroundLayout.GetMapFrom(ahead)?.CollisionData == CollisionData.SOLID)
         {
             Direction = Direction.Oposite();
             CheckCollisionWithWorld = false;
