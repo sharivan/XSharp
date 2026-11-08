@@ -10,6 +10,7 @@ deferred while implementation proceeds; the current integration check is compila
 
 | Actor | Original routine | Adapted behavior and remaining adapter limits |
 | --- | --- | --- |
+| Rolling Gabyoall | X1 `$87:D119..D3AC` | Patrol at 0.75 pixels/tick around spawn +/-48, forty-tick RNG choice, short/128-tick transformation phases and animation-selected contact shapes/damage masking. Native weapon table and effect/slot ordering remain host adapters. |
 | Batton Bone / Batton M-501 | X1 `$87:A07F..A45E` | Shared wake/open/pursue/return/close/cooldown control, 600-tick flight budget, native sector velocities and closed/flight shapes. Flap clock uses engine slot identity; angle ties, terrain sweeps, afterimages and drops remain unverified. Bone now uses its own assembly 4B/resource 4A/palette E8, rather than M-501's 4C/4B/EA. |
 | Dodge Blaster | X1 `$82:99D8..9B7A` | Eight attachment probes, low-byte approach gate, vertical tracking/dodge, 48-tick shot preparation. The ordinary horizontal shot still uses the engine projectile adapter. |
 | Ray Field | X1 `$87:B824..BA71` | Subtype scripts, charge/cooldown, growing 50-tick contact beam and global Ray Trap activation. Subtype bit 5's special-event spawn remains pending. |

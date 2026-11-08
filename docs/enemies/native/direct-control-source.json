@@ -110,6 +110,15 @@
       "Length": 1248,
       "Sha256": "1B64EB2748020611E543C6ECCB5DDDF0281A3C9C92E031B5DEA424BFE0F6CBA9",
       "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/BattonM501.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "RollingGabyoall",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "87D119",
+      "Length": 660,
+      "Sha256": "8392833DFC858BF6621966BBF0D1144351566FA0348C2BD936CEB1170C563772",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/RollingGabyoall.animations.json"
     }
   ]
 }
