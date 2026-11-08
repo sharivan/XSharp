@@ -2,6 +2,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -46,7 +47,12 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
         {
             Track(player.Origin.Y.Floor()); AdvanceOriginalAnimation();
             if (--shotTimer != 0) return;
-            Emit(Origin + (Direction.GetHorizontalSignal() * 12, 0), (Direction.GetHorizontalSignal() * Data.Profile.ShotSpeed, 0), 0);
+            if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+            {
+                DodgeBlasterShot shot = Engine.Entities.Create<DodgeBlasterShot>();
+                shot.Origin = Origin + (Direction.GetHorizontalSignal() * 12, 0);
+                shot.Direction = Direction; shot.Spawn();
+            }
             mode = 4; SetOriginalAnimation(0); return;
         }
         if (dodging)
@@ -79,4 +85,33 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
         velocityY = playerY >= Origin.Y.Floor() ? (short)-0x80 : (short)0x80;
         if (ProbeAhead() >= 0x34) MoveOriginal(0, velocityY);
     }
+}
+
+/// <summary>Original enemy-projectile 02, $82:9B7B: script 4, 2 pixels/tick, sixty-tick lifetime.</summary>
+internal sealed class DodgeBlasterShot : OriginalAnimatedEnemy
+{
+    public DodgeBlasterShot() { }
+    public override EnemyDefinition Definition => DodgeBlaster.Data;
+    private byte remaining;
+    [Precache] internal static void Precache() { }
+    protected override void InitializeOriginalControl()
+    {
+        remaining = 60; Health = 2; ContactDamage = 2; Invincible = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        SetOriginalAnimation(4);
+    }
+    protected override void ThinkOriginalControl()
+    {
+        AdvanceOriginalAnimation(); MoveOriginal(Direction == Direction.RIGHT ? (short)0x200 : (short)-0x200, 0);
+        if (--remaining == 0) Kill();
+    }
+    protected override Box GetHitbox()
+    {
+        var data = Definition.Art.OriginalAnimation;
+        int x = (sbyte)data.Read(0x86C937, true), y = (sbyte)data.Read(0x86C938, true);
+        int width = data.Read(0x86C939, true), height = data.Read(0x86C93A, true);
+        if (Direction == Direction.RIGHT) x = -x;
+        return new Box(x - width, y - height, width * 2, height * 2);
+    }
+    protected override void OnContactDamage(Player player) { base.OnContactDamage(player); Kill(); }
 }
