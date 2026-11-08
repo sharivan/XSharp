@@ -1,0 +1,102 @@
+using System.Reflection;
+using System.Text.Json;
+using XSharp.Engine;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.Common;
+
+public enum EnemyMotion { Stationary, Patrol, Charge, Hop, Fly, Wave, Dive, Swim, Crawl, Extend, Drop, Orbit, Leech, Lift }
+public enum EnemyAttack { None, Aimed, Horizontal, Spread, Lob, Drop, Beam, Returning }
+public enum EnemyDefense { Normal, Armored, ClosedUntilNear, ShieldWhenIdle }
+
+/// <summary>Gameplay parameters deliberately separate from extracted presentation data.
+/// Timings marked approximate in the roster are functional defaults, not a native replay contract.</summary>
+public sealed record EnemyProfile(
+    EnemyMotion Motion, EnemyAttack Attack = EnemyAttack.None,
+    EnemyDefense Defense = EnemyDefense.Normal, int Health = 3, int Damage = 2,
+    double Speed = 1, double Gravity = 0.25, int Range = 160,
+    int Period = 90, int Active = 32, double JumpSpeed = 4,
+    double ShotSpeed = 3, int Burst = 1, bool Grab = false, int Segments = 0);
+
+/// <summary>One original assembly frame. Body and projectile frame lists are curated separately:
+/// an assembly table is not an animation and can contain debris and detached body parts.</summary>
+public sealed record EnemyFrame(int Left, int Top, int Width, int Height, int OriginX, int OriginY);
+
+public sealed class EnemyArt
+{
+    public string Game { get; set; }
+    public int EventId { get; set; }
+    public string RomSha1 { get; set; }
+    public string SourcePacket { get; set; }
+    public string Fidelity { get; set; }
+    public string[] Diagnostics { get; set; } = [];
+    public int[][] Palette { get; set; } = [];
+    public EnemyFrame[] Frames { get; set; } = [];
+    public int[] Idle { get; set; } = [0];
+    public int[] Move { get; set; } = [0];
+    public int[] Attack { get; set; } = [0];
+    public int[] Shot { get; set; } = [];
+    public int[] Hitbox { get; set; } = [-10, -12, 10, 12];
+}
+
+public sealed class EnemyDefinition
+{
+    public Type ActorType { get; }
+    public EnemyProfile Profile { get; }
+    public EnemyArt Art { get; }
+    public string Key => ActorType.FullName;
+    public Box Hitbox => new(0, 0, Art.Hitbox[0], Art.Hitbox[1],
+        Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);
+
+    public EnemyDefinition(Type actorType, EnemyProfile profile)
+    {
+        ActorType = actorType;
+        Profile = profile;
+        using var stream = actorType.Assembly.GetManifestResourceStream($"{actorType.Assembly.GetName().Name}.Assets.Enemies.{actorType.Name}.json")
+            ?? throw new InvalidDataException($"Missing enemy art: {actorType.FullName}");
+        Art = JsonSerializer.Deserialize<EnemyArt>(stream) ?? throw new InvalidDataException("Missing art document.");
+        if (Art.Palette.Length != 16 || Art.Frames.Length == 0 || Art.Hitbox.Length != 4 ||
+            Art.Hitbox[0] >= Art.Hitbox[2] || Art.Hitbox[1] >= Art.Hitbox[3])
+            throw new InvalidDataException($"Invalid art geometry: {Key}");
+        foreach (int[] sequence in new[] { Art.Idle, Art.Move, Art.Attack, Art.Shot })
+            if (sequence.Any(index => index < 0 || index >= Art.Frames.Length))
+                throw new InvalidDataException($"Invalid assembly frame: {Key}");
+    }
+
+    public static void Precache(EnemyDefinition definition)
+    {
+        var engine = BaseEngine.Engine;
+        var colors = definition.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+        colors[0] = Color.Transparent;
+        var palette = engine.PrecachePalette(definition.Key, colors);
+        var sheet = engine.CreateSpriteSheet(definition.Key, true, true);
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(definition.ActorType.Assembly,
+            $"Enemies.{definition.ActorType.Name}.png");
+        AddSequences(sheet, definition);
+        sheet.ReleaseCurrentTexture();
+    }
+
+    public static void AddSequences(SpriteSheet sheet, EnemyDefinition definition)
+    {
+        Add("Idle", definition.Art.Idle);
+        Add("Move", definition.Art.Move);
+        Add("Attack", definition.Art.Attack);
+        Add("Shot", definition.Art.Shot.Length > 0 ? definition.Art.Shot : definition.Art.Idle);
+        void Add(string name, int[] indexes)
+        {
+            var sequence = sheet.AddFrameSquence(name);
+            sequence.Hitbox = definition.Hitbox;
+            foreach (int index in indexes)
+            {
+                var frame = definition.Art.Frames[index];
+                // The origin is the native assembly pivot, independent of the contact box.
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height, 6,
+                    index == indexes[0] && sequence.Count == 0);
+            }
+        }
+    }
+}

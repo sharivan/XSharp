@@ -1,0 +1,639 @@
+[
+  {
+    "Name": "Planty",
+    "Packet": "x1/06-planty",
+    "Sheet": "sprites-0022",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3
+    ],
+    "Attack": [
+      3,
+      4,
+      5
+    ],
+    "Shot": [
+      7
+    ],
+    "Hitbox": [
+      -10,
+      -6,
+      10,
+      6
+    ]
+  },
+  {
+    "Name": "Crusher",
+    "Packet": "x1/0f-crusher",
+    "Sheet": "sprites-003c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      17
+    ],
+    "Hitbox": [
+      -20,
+      -22,
+      20,
+      6
+    ]
+  },
+  {
+    "Name": "RoadAttacker",
+    "Packet": "x1/11-road-attacker",
+    "Sheet": "sprites-003a",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      8,
+      9
+    ],
+    "Shot": [
+      30
+    ],
+    "Hitbox": [
+      -20,
+      -18,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "DodgeBlaster",
+    "Packet": "x1/13-dodge-blaster",
+    "Sheet": "sprites-0006",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "Hitbox": [
+      -9,
+      -14,
+      11,
+      14
+    ]
+  },
+  {
+    "Name": "Gulpfer",
+    "Packet": "x1/1d-gulpfer",
+    "Sheet": "sprites-0082",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7
+    ],
+    "Shot": [
+      26
+    ],
+    "Hitbox": [
+      -14,
+      -21,
+      20,
+      22
+    ]
+  },
+  {
+    "Name": "MadPecker",
+    "Packet": "x1/1e-mad-pecker",
+    "Sheet": "sprites-0084",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -9,
+      -16,
+      11,
+      19
+    ]
+  },
+  {
+    "Name": "Amenhopper",
+    "Packet": "x1/20-amenhopper",
+    "Sheet": "sprites-0088",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7
+    ],
+    "Shot": [
+      8
+    ],
+    "Hitbox": [
+      -16,
+      -16,
+      19,
+      5
+    ]
+  },
+  {
+    "Name": "BallDeVoux",
+    "Packet": "x1/27-ball-de-voux",
+    "Sheet": "sprites-008e",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      10
+    ],
+    "Hitbox": [
+      -8,
+      -7,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "MoleBorer",
+    "Packet": "x1/2c-mole-borer",
+    "Sheet": "sprites-00e4",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3
+    ],
+    "Shot": [
+      4
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "ArmorSoldier",
+    "Packet": "x1/2f-ride-armor",
+    "Sheet": "sprites-00e6",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      32
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "CragMan",
+    "Packet": "x1/34-crag-man",
+    "Sheet": "sprites-00ee",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "Shot": [
+      2
+    ],
+    "Hitbox": [
+      -14,
+      -14,
+      13,
+      14
+    ]
+  },
+  {
+    "Name": "MetalWing",
+    "Packet": "x1/35-metal-wing",
+    "Sheet": "sprites-00fc",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      11
+    ],
+    "Hitbox": [
+      -20,
+      -13,
+      20,
+      7
+    ]
+  },
+  {
+    "Name": "Hotarion",
+    "Packet": "x1/37-hotarion",
+    "Sheet": "sprites-00fa",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      2,
+      3
+    ],
+    "Shot": [
+      4
+    ],
+    "Hitbox": [
+      -8,
+      -22,
+      20,
+      22
+    ]
+  },
+  {
+    "Name": "Compressor",
+    "Packet": "x1/39-compressor",
+    "Sheet": "sprites-00fe",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "LadderYadder",
+    "Packet": "x1/3b-ladder-yadder",
+    "Sheet": "sprites-0148",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      7
+    ],
+    "Hitbox": [
+      -14,
+      -14,
+      14,
+      14
+    ]
+  },
+  {
+    "Name": "RayField",
+    "Packet": "x1/42-ray-field",
+    "Sheet": "sprites-013a",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      1
+    ],
+    "Shot": [
+      2
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "RayTrap",
+    "Packet": "x1/44-ray-trap",
+    "Sheet": "sprites-013a",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -10,
+      -10,
+      9,
+      10
+    ]
+  },
+  {
+    "Name": "Missile",
+    "Packet": "x1/46-missiles",
+    "Sheet": "sprites-014e",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [
+      1
+    ],
+    "Hitbox": [
+      -10,
+      -10,
+      9,
+      9
+    ]
+  },
+  {
+    "Name": "FlamePillar",
+    "Packet": "x1/47-flame-pillar",
+    "Sheet": "sprites-0150",
+    "Idle": [
+      0,
+      1,
+      2
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      0,
+      1,
+      2
+    ],
+    "Shot": [
+      3
+    ],
+    "Hitbox": [
+      -14,
+      -28,
+      14,
+      24
+    ]
+  },
+  {
+    "Name": "SkyClaw",
+    "Packet": "x1/49-sky-claw",
+    "Sheet": "sprites-0156",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      14
+    ],
+    "Hitbox": [
+      -14,
+      -21,
+      14,
+      13
+    ]
+  },
+  {
+    "Name": "RollingGabyoall",
+    "Packet": "x1/4f-rolling-gabyoall",
+    "Sheet": "sprites-diagnostic-grayscale",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5
+    ],
+    "Shot": [
+      6
+    ],
+    "Hitbox": [
+      -14,
+      -22,
+      13,
+      -2
+    ]
+  },
+  {
+    "Name": "DeathRogumerCannon",
+    "Packet": "x1/50-death-rogumer-cannon",
+    "Sheet": "sprites-0096",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      6,
+      7
+    ],
+    "Hitbox": [
+      -20,
+      -16,
+      14,
+      12
+    ]
+  },
+  {
+    "Name": "LiftCannon",
+    "Packet": "x1/59-lift-cannon",
+    "Sheet": "sprites-0182",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Shot": [
+      6
+    ],
+    "Hitbox": [
+      -14,
+      -9,
+      14,
+      9
+    ]
+  }
+]

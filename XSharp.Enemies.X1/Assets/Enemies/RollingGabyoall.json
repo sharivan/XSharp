@@ -1,0 +1,197 @@
+{
+  "Game": "x1",
+  "EventId": 79,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/4f-rolling-gabyoall",
+  "Fidelity": "Original geometry; diagnostic palette; approximate animation",
+  "Diagnostics": [
+    "No stage palette binding found; atlas uses an explicitly marked diagnostic grayscale palette."
+  ],
+  "Palette": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      16,
+      16,
+      16,
+      255
+    ],
+    [
+      32,
+      32,
+      32,
+      255
+    ],
+    [
+      48,
+      48,
+      48,
+      255
+    ],
+    [
+      64,
+      64,
+      64,
+      255
+    ],
+    [
+      80,
+      80,
+      80,
+      255
+    ],
+    [
+      96,
+      96,
+      96,
+      255
+    ],
+    [
+      112,
+      112,
+      112,
+      255
+    ],
+    [
+      128,
+      128,
+      128,
+      255
+    ],
+    [
+      144,
+      144,
+      144,
+      255
+    ],
+    [
+      160,
+      160,
+      160,
+      255
+    ],
+    [
+      176,
+      176,
+      176,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      208,
+      208,
+      208,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      240,
+      240,
+      240,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 31,
+      "Height": 24,
+      "OriginX": 16,
+      "OriginY": 24
+    },
+    {
+      "Left": 32,
+      "Top": 0,
+      "Width": 31,
+      "Height": 24,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 64,
+      "Top": 0,
+      "Width": 32,
+      "Height": 31,
+      "OriginX": 16,
+      "OriginY": 16
+    },
+    {
+      "Left": 96,
+      "Top": 0,
+      "Width": 31,
+      "Height": 24,
+      "OriginX": 16,
+      "OriginY": 8
+    },
+    {
+      "Left": 128,
+      "Top": 0,
+      "Width": 31,
+      "Height": 16,
+      "OriginX": 16,
+      "OriginY": -3
+    },
+    {
+      "Left": 160,
+      "Top": 0,
+      "Width": 31,
+      "Height": 16,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 192,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 224,
+      "Top": 0,
+      "Width": 31,
+      "Height": 24,
+      "OriginX": 16,
+      "OriginY": 0
+    }
+  ],
+  "Idle": [
+    0,
+    1
+  ],
+  "Move": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "Attack": [
+    4,
+    5
+  ],
+  "Shot": [
+    6
+  ],
+  "Hitbox": [
+    -14,
+    -22,
+    13,
+    -2
+  ]
+}

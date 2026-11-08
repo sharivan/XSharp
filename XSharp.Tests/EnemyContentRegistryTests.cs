@@ -120,7 +120,7 @@ public class EnemyContentRegistryTests
         foreach (var module in modules)
         {
             Assert.DoesNotContain(module.GetType().Assembly.GetReferencedAssemblies(), reference =>
-                reference.Name!.StartsWith("XSharp.Enemies.") || reference.Name.StartsWith("XSharp.Bosses."));
+                (reference.Name!.StartsWith("XSharp.Enemies.") && reference.Name != "XSharp.Enemies.Common") || reference.Name.StartsWith("XSharp.Bosses."));
             registry.RegisterModule(module);
         }
         Assert.Equal(6, registry.Modules.Count);

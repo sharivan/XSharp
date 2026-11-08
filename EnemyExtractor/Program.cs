@@ -5,6 +5,7 @@ using XSharp.Tools.Enemies;
 var roms = new List<string>();
 string? output = null, source = null;
 int[]? ids = null;
+string? packets = null, recipe = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
 try
@@ -14,6 +15,8 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--packets": packets = Next(); break;
+            case "--recipe": recipe = Next(); break;
             case "--rom": roms.Add(Next()); break;
             case "--output": output = Next(); break;
             case "--source-root": source = Next(); break;
@@ -24,6 +27,13 @@ try
             case "--help" or "-h": Help(); return 0;
             default: throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (packets != null || recipe != null)
+    {
+        if (packets == null || recipe == null || output == null || roms.Count != 0)
+            throw new ArgumentException("Runtime art export needs --packets, --recipe and --output, without --rom.");
+        Console.WriteLine($"Exported {RuntimeArtExporter.Export(packets, recipe, output)} reviewed enemy art resources.");
+        return 0;
     }
     if (roms.Count == 0 || output == null) { Help(); return 2; }
     using var cancellation = new CancellationTokenSource();
@@ -46,5 +56,7 @@ static void Help() => Console.WriteLine("""
       --call-depth N          0..4; default 1
       --all-palettes          Export all recovered palette bindings
       --source-root <repo>    Optionally identify existing XSharp C# candidates
+    EnemyExtractor --packets <directory> --recipe <reviewed.json> --output <Assets/Enemies>
+      Validates packet checksums and selected frames before exporting runtime resources.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

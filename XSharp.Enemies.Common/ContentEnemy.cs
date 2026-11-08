@@ -1,0 +1,189 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Fixed.Physics;
+
+namespace XSharp.Enemies.Common;
+
+/// <summary>Optional content actor: shares the engine's collision, damage, drops and lifecycle.
+/// Native Scriver/Aclanda controllers and existing implemented X1 actors are not replaced.</summary>
+public abstract class ContentEnemy : Enemy
+{
+    public abstract EnemyDefinition Definition { get; }
+    public ushort Subtype { get; set; }
+    private EnemyBrain brain = new();
+    private EntityReference<Player> captured;
+    private int captureAge;
+    private bool capturedInputLock;
+    public int ControllerAge => brain.Age;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = Definition.Key;
+        PaletteName = Definition.Key;
+        SetAnimationNames("Idle", "Move", "Attack");
+        InitialAnimationName = "Idle";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        var p = Definition.Profile;
+        Health = p.Health;
+        ContactDamage = p.Damage;
+        CheckCollisionWithWorld = p.Motion is not (EnemyMotion.Fly or EnemyMotion.Wave or EnemyMotion.Dive or EnemyMotion.Leech or EnemyMotion.Orbit);
+        CheckCollisionWithSolidSprites = CheckCollisionWithWorld;
+        brain.Reset(Origin, Direction.GetHorizontalSignal());
+        captured = null;
+        // A conservative engine drop distribution; native weapon/drop table parity is separate.
+        SmallHealthDropOdd = 5; SmallAmmoDropOdd = 5; NothingDropOdd = 90;
+    }
+
+    public override FixedSingle GetGravity() => EnemyBrain.UsesGravity(Definition.Profile.Motion) ? Definition.Profile.Gravity : 0;
+    protected override Box GetHitbox() => Definition.Hitbox;
+    protected override Box GetCollisionBox() => Definition.Hitbox;
+    protected override FixedSingle GetCollisionBoxLegsHeight() => 4;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        var player = Engine.Player;
+        var p = Definition.Profile;
+        var decision = brain.Step(p, new(Origin, player?.Origin ?? Origin, player is { Alive: true }, Velocity,
+            Landed, BlockedLeft, BlockedRight, BlockedUp));
+        Velocity = decision.Velocity;
+        Direction = decision.Facing < 0 ? Direction.LEFT : Direction.RIGHT;
+        HitResponse = decision.Reflect ? HitResponse.REFLECT : HitResponse.ACCEPT;
+        string animation = decision.Attacking ? "Attack" : Velocity != Vector.NULL_VECTOR ? "Move" : "Idle";
+        if (CurrentAnimationName != animation) CurrentAnimationName = animation;
+        if (decision.Fire && player is { Alive: true }) Fire(player.Origin);
+        if (captured is not null)
+        {
+            Player victim = captured;
+            if (victim is not { Alive: true } || ++captureAge >= 40) ReleasePlayer();
+            else { victim.Origin = Origin + (0, 18); victim.Velocity = Vector.NULL_VECTOR; }
+        }
+    }
+
+    protected virtual void Fire(Vector target)
+    {
+        var p = Definition.Profile;
+        Vector muzzle = Origin + (Direction.GetHorizontalSignal() * 10, -4);
+        Vector delta = target - muzzle;
+        Vector aim = delta == Vector.NULL_VECTOR ? (Direction.GetHorizontalSignal(), 0) : delta.Versor();
+        Vector velocity = aim * p.ShotSpeed;
+        FixedSingle gravity = 0;
+        switch (p.Attack)
+        {
+            case EnemyAttack.Horizontal: velocity = (Direction.GetHorizontalSignal() * p.ShotSpeed, 0); break;
+            case EnemyAttack.Drop: velocity = (0, p.ShotSpeed); break;
+            case EnemyAttack.Lob:
+                gravity = p.Gravity;
+                MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, gravity, out velocity);
+                break;
+            case EnemyAttack.Spread:
+                Emit(muzzle, (velocity.X, velocity.Y - 1), 0);
+                Emit(muzzle, (velocity.X, velocity.Y + 1), 0);
+                break;
+        }
+        Emit(muzzle, velocity, gravity);
+    }
+
+    private void Emit(Vector origin, Vector velocity, FixedSingle gravity)
+    {
+        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return;
+        EnemyShot shot = Engine.Entities.Create<EnemyShot>(new
+        {
+            Origin = origin, LaunchVelocity = velocity, Source = Engine.Entities.GetReferenceTo(this),
+            Acceleration = gravity, Returning = Definition.Profile.Attack == EnemyAttack.Returning,
+            Beam = Definition.Profile.Attack == EnemyAttack.Beam
+        });
+        shot.Configure(this);
+        shot.Spawn();
+    }
+
+    protected override void OnContactDamage(Player player)
+    {
+        base.OnContactDamage(player);
+        if (Definition.Profile.Grab && captured is null && !player.InputLocked)
+        {
+            captured = Engine.Entities.GetReferenceTo(player);
+            capturedInputLock = player.InputLocked; captureAge = 0;
+            player.InputLocked = true;
+        }
+    }
+
+    private void ReleasePlayer()
+    {
+        Player victim = captured;
+        if (victim is not null) victim.InputLocked = capturedInputLock;
+        captured = null;
+    }
+
+    protected override void OnDeath()
+    {
+        ReleasePlayer();
+        base.OnDeath();
+    }
+}
+
+/// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
+public sealed class EnemyShot : Enemy
+{
+    public EntityReference<ContentEnemy> Source { get; set; }
+    public FixedSingle Acceleration { get; set; }
+    public bool Returning { get; set; }
+    public bool Beam { get; set; }
+    private int age;
+    public Vector LaunchVelocity { get; set; }
+    private Box hitbox;
+
+    public void Configure(ContentEnemy source)
+    {
+        SpriteSheetName = source.Definition.Key;
+        PaletteName = source.Definition.Key;
+        SetAnimationNames("Shot"); InitialAnimationName = "Shot";
+        hitbox = new Box(-4, -4, 8, 8);
+        ContactDamage = source.Definition.Profile.Damage;
+    }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0; Velocity = LaunchVelocity;
+        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
+        Invincible = true; HitResponse = HitResponse.IGNORE;
+        CurrentAnimationName = "Shot";
+    }
+    public override FixedSingle GetGravity() => Acceleration;
+    protected override Box GetHitbox() => hitbox;
+    protected override void OnThink()
+    {
+        base.OnThink();
+        age++;
+        if (Returning && age > 24)
+        {
+            ContentEnemy owner = Source;
+            if (owner is not { Alive: true }) { Kill(); return; }
+            Vector delta = owner.Origin - Origin;
+            if (delta.Length <= LaunchVelocity.Length) { Kill(); return; }
+            Velocity = delta.Versor() * LaunchVelocity.Length;
+        }
+        if (age >= (Beam ? 45 : 180)) Kill();
+    }
+    protected override void OnContactDamage(Player player)
+    {
+        base.OnContactDamage(player);
+        if (!Beam) Kill();
+    }
+}

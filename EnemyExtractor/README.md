@@ -137,3 +137,12 @@ pwsh -File tools/Test-EnemyExtractor.ps1 `
 This checks exit codes, revision/ID/duplicate-game rejection before output, copier-header normalization, deterministic packets across repeated/headered exports, all-palette mode and existing-output protection. It retains test artifacts in a new temporary directory for inspection and invokes no engine runtime.
 
 The local C# trilogy run scanned 318 object IDs and emitted 318 tile/sprite-sheet sets. The independent comparison passed for 106 graphics streams per game, 301 palettes and 290,578 decoded byte spans. The 39 automated tests cover individual stages, malformed inputs and actual console error paths without ROM files or engine dependencies. Some packet diagnostics still require contextual resource or code analysis; these counts do not certify enemy implementations or complete logic extraction.
+
+## Reviewed runtime art export
+
+`--packets <root> --recipe <json> --output <Assets/Enemies>` exports curated
+body/attack/projectile sequences without loading a ROM, renderer or audio device.
+The API is `RuntimeArtExporter.Export`. Recipes preserve native assembly pivots
+and palette colors, reject missing tiles and verify the packet SHA256 hashes.
+Animation timing and behavior conversion remain explicit authoring work. See
+[the functional content roster](../docs/enemies/common-enemy-roster.md).

@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.Common/XSharp.Enemies.Common.csproj" />
+    <EmbeddedResource Include="Assets/Enemies/*" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X1/Sine Faller.png" />
   </ItemGroup>
 </Project>

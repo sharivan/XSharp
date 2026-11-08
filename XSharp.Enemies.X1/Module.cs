@@ -8,6 +8,7 @@ public sealed class X1EnemiesModule : IGameContentModule
     public string Id => "XSharp.Enemies.X1";
     public void Register(EnemyContentRegistry registry)
     {
+        X1EnemyRoster.Register(registry);
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFaller));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerMotion));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerState));
