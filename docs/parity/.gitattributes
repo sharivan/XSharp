@@ -20,3 +20,4 @@ stag-slow-wall-turn-*.json -text whitespace=blank-at-eol,blank-at-eof,space-befo
 stag-landing-speed-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-camera-transition-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-ten-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-camera-bounds-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

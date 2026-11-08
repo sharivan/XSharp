@@ -53,5 +53,13 @@
     "first_frame": 1269,
     "last_frame": 1274,
     "scope": "Read-only camera research: pre-instruction entries with D/X identifying $1E58; pre-completion writes to $1E58..$1E97. PC/register widths and old camera coordinates are retained; this is an executed subset."
+  },
+  "fixture": {
+    "file": "XSharp.Tests/Fixtures/X2/stag-camera-bounds.json.gz",
+    "sha256": "4D46FEE6AE091F1F8E62E359DECE39D01A76E6E0025517D393D058864BF4476E"
+  },
+  "fixture_source": {
+    "file": "XSharp.Tests/Fixtures/X2/stag-camera-bounds-source.json",
+    "sha256": "8307872A2AE782BA9B102C429AF2CE05D8066F35BC5AF75E9EACE33F50DE849D"
   }
 }

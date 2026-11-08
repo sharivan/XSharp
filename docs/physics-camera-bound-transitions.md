@@ -2,7 +2,8 @@
 
 The Stag USA replay has a camera-only discrepancy on frame 1272 while all four
 player motion values still match. This research isolates its native cause;
-the corresponding XSharp transition controller is not implemented yet.
+the corresponding optional XSharp controller now resolves it. The full scene
+still diverges, and native execution cadence remains a declared diagnostic input.
 
 ## Executed observation
 
@@ -56,12 +57,52 @@ linear interpolation or replacing limits with recorded per-frame values.
 In particular, `SBC target; ADC #0002; CMP #0004` retains carry from subtraction.
 The near-target interval needs a regression for each side before generalizing.
 
-The proposed implementation belongs in the optional X2 gameplay module, with
-a device-free model and serialized state. Common camera behavior and default
-player physics must remain independent. The hosted replay should import this
-native state once and generate later boundary requests from its own level
-events. Source requests may be supplied only in explicitly isolated model tests,
-not as a hidden correction in the continuous replay.
+## Optional implementation and validation
+
+`X2CameraBoundsControl` is a device-free, serialized model in
+`XSharp.Gameplay.X2`. `CameraBoundsController` applies its effective world box
+before camera movement, clamps with the old limits after following, advances
+those limits, then commits newly generated level requests for the next update.
+The native request delay is independently visible at Stag 189. Applying the new
+request during that same update incorrectly changed effective minimum X from
+1042 to 2558; the original retained 1042 until the following update.
+
+The engine's generic `ICameraConstraintRequestObserver` observes explicit level
+requests, including requests equal to the effective box which can cancel an
+older transition. Publishing an effective box is separate. Every observer gets
+the same request snapshot even when an earlier observer changes effective bounds.
+The X2 controller is registered only with `EnableNativeCameraBounds = true`;
+common/legacy/X1/X3 and ordinary X2 module selection retain existing behavior.
+
+The isolated, hash-pinned `stag-camera-bounds.json.gz` fixture checks all **3,488**
+source states, including held logic updates. It supplies original player/camera
+positions and requested limits only as inputs to this boundary-model test. A
+second run restores its serialized state immediately before 1272. Separate tests
+check the asymmetric carry interval on all four edges, native record layout,
+request observation and module opt-in. The near-target interval is `[-2, 0]`
+relative to the screen target; `+1` is outside because carry changes the addend.
+
+The hosted comparison imports the pending native camera state **once** alongside
+its existing initial alignment. Every later request comes from XSharp level
+events. Its complete 3,487-input cadence diagnostic has:
+
+| Observable | First difference |
+| --- | ---: |
+| Player stored speed | 1532 |
+| Player position | 1579 |
+| Camera position / observed speed / observed acceleration | 1608 |
+| Effective camera limits | 2366 |
+| Requested camera limits | 3191 |
+| RNG seed / call count | 223 |
+
+Thus the 1272 defect is resolved in continuous playback, not just by replaying
+recorded boundaries. These first camera differences occur after player-position divergence;
+they do not by themselves establish an independent camera cause. Their causes
+must be assessed after resolving that trajectory. A
+20-update save-state replay from 1272 passes. Neither camera matching nor this
+component's complete native-state test certifies autonomous pacing, enemy
+controllers, background/parallax/pixel rendering or the complete scene. The
+shared progress manifest pins the corresponding reports/builds and archives.
 
 ## Reproduction
 
@@ -72,3 +113,16 @@ may identify the following instruction; pre-instruction entries retain the
 executing PC and P/M/X context. Decode this camera path with M=16, X=8 where
 the recorded P register requires it. The evidence exporter validates and retains
 both camera CSV hashes alongside the original frame/WRAM/RNG capture.
+
+The reproducible fixture generator verifies the original frame/scene hashes:
+
+```powershell
+python tools/parity/extract_x2_camera_bounds_fixture.py `
+  --capture 'C:\research\stag-original' `
+  --output 'C:\research\stag-camera-bounds.json.gz' `
+  --source 'C:\research\stag-camera-bounds-source.json'
+```
+
+It refuses existing outputs. The provenance record lists every projected WRAM
+word, fixture hash and generator. No ROM, native emulator state or per-frame
+correction is embedded in the hosted controller.

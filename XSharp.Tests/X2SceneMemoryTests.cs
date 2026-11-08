@@ -64,6 +64,18 @@ public sealed class X2SceneMemoryTests
     public void CameraLimitsRequireOneCompleteSourceRecord(int length) =>
         Assert.Throws<ArgumentException>(() => X2SceneMemory.DecodeCameraLimits(new byte[length]));
 
+    [Fact]
+    public void RequestedCameraLimitsUseTheirNoncontiguousNativeWords()
+    {
+        var memory = new byte[X2SceneMemory.BytesPerFrame];
+        int[] addresses = [0x1E6E, 0x1E70, 0x1E78, 0x1E7E];
+        ushort[] values = [1042, 2560, 64, 1536];
+        for (int i = 0; i < addresses.Length; i++)
+            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(addresses[i]), values[i]);
+        Assert.Equal(new X2CameraLimits(1042, 2560, 64, 1536), X2SceneMemory.DecodeRequestedCameraLimits(memory));
+        Assert.Equal(new X2CameraLimits(0, 0, 0, 0), X2SceneMemory.DecodeCameraLimits(memory));
+    }
+
     [Theory]
     [InlineData(0x1E66)] [InlineData(0x1E6A)]
     public void InvertedCameraLimitsAreRejectedBeforeHostInitialization(int address)

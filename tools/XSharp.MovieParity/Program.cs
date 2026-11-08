@@ -124,7 +124,7 @@ internal static class Program
             MovieParityEngine.SourceCheckpoint = checked((ushort)checkpoint);
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
-            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true,EnableNativePlayerAnimation=true } });
+            BaseEngine.Initialize<MovieParityEngine>(init, new IGameContentModule[] { new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Gameplay.X2.X2GameplayModule { EnableNativeBuster = true, EnableNativeDust = true,EnableNativePlayerAnimation=true, EnableNativeCameraBounds=true } });
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
             engine.UpdatePlayerWeaponsAfterPlayer = true;
@@ -161,6 +161,8 @@ internal static class Program
                 engine.Entities.OfType<XSharp.Gameplay.X2.PlayerWeaponController>().Single()
                     .ImportInitialState(initialMemory);
                 engine.Entities.OfType<XSharp.Gameplay.X2.PlayerAnimationController>().Single()
+                    .ImportInitialState(initialMemory);
+                engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Single()
                     .ImportInitialState(initialMemory);
                 foreach (var pool in engine.Entities.OfType<SnesObjectPoolController>())
                     pool.Pool.ImportInitialState(initialMemory);
@@ -199,6 +201,9 @@ internal static class Program
             using var engineActors = CompressedWriter(Path.Combine(output, "xsharp-entities.jsonl.gz"));
             using var rngCsv = new StreamWriter(Path.Combine(output, "xsharp-rng-calls.csv"));
             using var graphicsCsv = new StreamWriter(Path.Combine(output,"graphics-comparison.csv"));
+            using var cameraBoundsCsv = new StreamWriter(Path.Combine(output, "camera-bounds-comparison.csv"));
+            cameraBoundsCsv.WriteLine("frame,original_min_x,original_max_x,original_min_y,original_max_y,xsharp_min_x,xsharp_max_x,xsharp_min_y,xsharp_max_y,original_requested_min_x,original_requested_max_x,original_requested_min_y,original_requested_max_y,xsharp_requested_min_x,xsharp_requested_max_x,xsharp_requested_min_y,xsharp_requested_max_y");
+            int? firstCameraBoundsDifference = null, firstCameraRequestDifference = null;
             graphicsCsv.WriteLine("frame,original_load_set,xsharp_load_set,original_graphics_job,original_graphics_task_pending");
             rngCsv.WriteLine("frame,call,seed_before,seed_after");
             void ObserveRng(ushort previous, ushort next)
@@ -230,6 +235,14 @@ internal static class Program
                     X2SceneMemory.Decode(sceneMemory.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame));
                 if (originalScene != null)
                 {
+                    var frameMemory = sceneMemory!.AsSpan(frame * X2SceneMemory.BytesPerFrame, X2SceneMemory.BytesPerFrame);
+                    var bounds = X2SceneMemory.DecodeCameraLimits(frameMemory);
+                    var requests = X2SceneMemory.DecodeRequestedCameraLimits(frameMemory);
+                    var controller = engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Single();
+                    var actualBounds = controller.EffectiveBounds; var actualRequests = controller.RequestedBounds;
+                    if (bounds != actualBounds) firstCameraBoundsDifference ??= frame;
+                    if (requests != actualRequests) firstCameraRequestDifference ??= frame;
+                    cameraBoundsCsv.WriteLine($"{frame},{bounds.MinX},{bounds.MaxX},{bounds.MinY},{bounds.MaxY},{actualBounds.MinX},{actualBounds.MaxX},{actualBounds.MinY},{actualBounds.MaxY},{requests.MinX},{requests.MaxX},{requests.MinY},{requests.MaxY},{actualRequests.MinX},{actualRequests.MaxX},{actualRequests.MinY},{actualRequests.MaxY}");
                     unmappedObjectAudit.Observe(frame,originalScene);
                     int nativeLoadSet=sceneMemory![frame*X2SceneMemory.BytesPerFrame+0x1F18];
                     if(nativeLoadSet!=engine.ObjectTile) firstGraphicsLoadSetDifference??=frame;
@@ -342,7 +355,7 @@ internal static class Program
             }
             var report = new
             {
-                status = firstDifference == null && firstCameraDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null ? "incomplete-scene-parity" : "diverged",
+                status = firstDifference == null && firstCameraDifference == null && firstCameraBoundsDifference == null && firstCameraRequestDifference == null && firstRngDifference == null && firstPlayerHealthDifference == null && firstRngCallCountDifference == null ? "incomplete-scene-parity" : "diverged",
                 timingAssistance = new { enabled = referenceCadence, source = referenceCadence ? "independent native logic counter; diagnostic only" : "one engine tick per movie input", skippedDisplayFrames = referenceCadence ? Enumerable.Range(startFrame + 1, framesToRun - startFrame).Where(frame => !sourceTick[frame]).ToArray() : [] },
                 movie = Path.GetFileName(moviePath), movieSha256 = Hash(moviePath), romSha1 = RomSha1,
                 referenceSha256 = Hash(reference), engineBuild = typeof(BaseEngine).Assembly.ManifestModule.ModuleVersionId,
@@ -353,6 +366,7 @@ internal static class Program
                 scene = new
                 {
                     firstCameraDifference, firstCameraVelocityDifference, firstCameraAccelerationDifference,
+                    firstCameraBoundsDifference, firstCameraRequestDifference,
                     firstRngDifference, firstPlayerAccelerationDifference = firstAccelerationDifference, firstPlayerHealthDifference,
                     firstRngCallCountDifference, xsharpRngCalls = totalRngCalls,
                     originalRngCalls = sourceRngCalls?.Skip(startFrame + 1).Take(framesToRun - startFrame).Sum(),
@@ -376,7 +390,7 @@ internal static class Program
                     initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null && engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Any(),
                     initialGraphicsLoadSet=sceneMemory==null ? (int?)null : initialMemory[0x1F18],initialNativeGraphicsLoadSetImported=sceneMemory!=null,
                     initialCameraLimits, cameraBoundsImported = initialCameraLimits != null,
-                    pendingCameraLimitInterpolationImported = false, unsupportedNativeActorControllersImported = false },
+                    pendingCameraLimitInterpolationImported = sceneMemory != null, unsupportedNativeActorControllersImported = false },
                 stateVerification = new { frame = stateFrame, updates = expectedReplay.Count, passed = snapshot != null },
                 scope = "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
             };

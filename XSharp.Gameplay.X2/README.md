@@ -158,3 +158,19 @@ queues and restoration of the initial clock. Native initial clocks and queues ar
 explicit test inputs. The planner supplies no PPU/audio side effects and is not
 enabled by the gameplay host; see the investigation for unsupported contexts and
 remaining autonomous scheduling work.
+
+
+## Optional native camera-bound transitions
+
+Enable `X2GameplayModule.EnableNativeCameraBounds` explicitly to select the
+source-backed distinction between effective and requested camera limits. It
+remains independent of the player physics preset, original actor limits and
+native CPU/graphics pacing. The normal following adapter uses XSharp level
+requests and stable player/camera update callbacks; it does not read a reference
+trace during playback. A source movie can import pending state once through
+`CameraBoundsController.ImportInitialState` during explicit initialization.
+
+`X2CameraBoundsControl` runs without an engine, video or sound device. Its Stag
+fixture checks all 3,488 original boundary states and a save/restore before a
+pending release. See `docs/physics-camera-bound-transitions.md` for the executed
+source windows, native carry/phase semantics and hosted validation limits.

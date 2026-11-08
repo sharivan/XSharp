@@ -9,7 +9,8 @@
     "docs/physics-stag-gator-parity.md",
     "tools/parity/capture_bizhawk_movie.py",
     "tools/bizhawk/MMX2_Debug_BizHawk.lua",
-    "docs/physics-stag-calibration.md"
+    "docs/physics-stag-calibration.md",
+    "docs/physics-camera-bound-transitions.md"
   ],
   "symbols": [
     {
@@ -323,6 +324,86 @@
       "bytes": 1,
       "encoding": "u8-controller-dependent",
       "description": "Player +4F is the idle walking-resume countdown; wall-kick request writes retained wall facing (00 left/40 right). Slide-to-idle preserves it. Landing completion clears it. Do not infer its meaning from motion alone."
+    },
+    {
+      "name": "Camera.BoundaryTransitionStep",
+      "address": "7E:1E62",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Camera +0A is the effective-bound transition step in ordinary following (2 in Stag); it is not the follow movement cap."
+    },
+    {
+      "name": "Camera.FollowMovementCap",
+      "address": "7E:1E64",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Camera +0C limits ordinary following on both axes (8 in Stag)."
+    },
+    {
+      "name": "Camera.FocusTop",
+      "address": "7E:1E80",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Upper player screen target; 96 in Stag. Near-target release preserves the native subtraction carry."
+    },
+    {
+      "name": "Camera.FocusBottom",
+      "address": "7E:1E82",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Lower player screen target; 128 in Stag."
+    },
+    {
+      "name": "Camera.FocusLeft",
+      "address": "7E:1E84",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Minimum player screen X target; 128 in Stag."
+    },
+    {
+      "name": "Camera.FocusRight",
+      "address": "7E:1E86",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Maximum player screen X target; 128 in Stag."
+    },
+    {
+      "name": "Player.PreviousIntegerX",
+      "address": "7E:09FA",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Native player integer X history word used by camera-bound expansion; distinct from stored velocity."
+    },
+    {
+      "name": "Player.PreviousIntegerY",
+      "address": "7E:09FC",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Native player integer Y history word used by camera-bound expansion."
+    },
+    {
+      "name": "Camera.AdvanceRequestedLimits",
+      "address": "00:E166",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Advances effective limits after following/clamping; stage requests generated this update are consumed on the next update."
+    },
+    {
+      "name": "Camera.ClampEffectiveLimits",
+      "address": "00:E08F",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Clamps ordinary following against effective limits before their transition advances."
     }
   ],
   "source_project": "XSharp"

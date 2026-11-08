@@ -3960,6 +3960,12 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         cameraConstraints.AddRange(extensions);
 
         UpdateCameraConstraintsBox();
+        // An optional policy may retain different effective bounds. Notify equal
+        // requests too, and retain this request while observers publish their state.
+        Box requested = CameraConstraintsBox;
+        if (aliveEntities is not null)
+            foreach (var observer in aliveEntities.OfType<ICameraConstraintRequestObserver>().ToArray())
+                observer.OnCameraConstraintsRequested(requested);
     }
 
     public void SetCameraConstraints(Vector origin, params Vector[] extensions)

@@ -65,6 +65,21 @@ public static class X2SceneMemory
     }
 
     private static int U24(ReadOnlySpan<byte> bytes) => bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+
+    /// <summary>Requested top-left limits, which may differ from effective limits for many updates.</summary>
+    public static X2CameraLimits DecodeRequestedCameraLimits(ReadOnlySpan<byte> memory)
+    {
+        if (memory.Length != BytesPerFrame)
+            throw new ArgumentException("Expected one complete $0000..$1FFF WRAM record.", nameof(memory));
+        var limits = new X2CameraLimits(
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E6E)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E70)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E78)),
+            BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(0x1E7E)));
+        if (limits.MinX > limits.MaxX || limits.MinY > limits.MaxY)
+            throw new ArgumentException("Inverted requested native camera limits.", nameof(memory));
+        return limits;
+    }
 }
 
 public sealed record X2ObjectPool(int Start, int End, int Stride);

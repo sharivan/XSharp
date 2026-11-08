@@ -3,7 +3,9 @@
 The active physics reference is `Stag Final Climb.bk2`. This 2026-11-08 milestone
 corrects ten player-motion discrepancies from the [baseline](physics-stag-gator-parity.md).
 The full scene remains divergent. No new enemy or autonomous native CPU pacing
-is implemented by this milestone.
+is implemented by this milestone. The latest measurements explicitly enable
+the independent optional X2 camera-bound controller; the player physics preset
+does not select that whole-scene accuracy feature automatically.
 
 ## Continuous measurements
 
@@ -14,13 +16,13 @@ Both runs execute all 3,487 original inputs from the explicit frame-zero adapter
 | Matching player position/velocity prefix | 0–215 | 0–1531 |
 | First stored velocity difference | 216 | 1532 |
 | First player position difference | 216 | 1579 |
-| Matching camera-position prefix | 0–215 | 0–1271 |
+| Matching camera-position prefix | 0–215 | 0–1607 |
 | First RNG seed / call-count difference | 216 / 216 | 223 / 223 |
-| 20-update XSharp restoration from 1296 | Passed | Passed |
+| 20-update XSharp restoration from 1272 | Passed | Passed |
 | Whole-scene acceptance | False | False |
 
-Reports: [autonomous](parity/stag-ten-corrections-autonomous.json) and
-[diagnostic](parity/stag-ten-corrections-cadence-diagnostic.json). The diagnostic
+Reports: [autonomous](parity/stag-camera-bounds-autonomous.json) and
+[diagnostic](parity/stag-camera-bounds-cadence-diagnostic.json). The diagnostic
 explicitly supplies held logic updates from the independent native counter at
 216, 254, 763, 768, 1276, 1323, 1328, 2041 and 2616. It isolates physics but
 cannot certify autonomous pacing. Original and engine state/animation IDs are
@@ -79,7 +81,7 @@ without another serialized contact-phase field.
 
 `stag-right-floor-probe.json` first reproduced the 343 Y failure, then passed
 native 340–347 motion/contact. Profile regressions verify the probe boundary.
-All **816** core/content/replay/ROM tests pass, including earlier floor/ladder/wall
+All **849** core/content/replay/ROM tests pass, including earlier floor/ladder/wall
 cases. Neither continuous run enters the engine's dying state.
 
 ## Landing against a wall retains stored speed
@@ -175,9 +177,11 @@ clears them on 1300. XSharp's generic no-direction branch cleared VX too early.
 It now preserves VX under the selected original landing policy as well as VY.
 The 1293–1302 regression compares coordinates, both speeds and landing state.
 
-The independent camera difference at 1272 is a pending effective-bound
-transition, not a player-motion error. Its new read-only instruction/write
-capture is registered in [camera boundary research](physics-camera-bound-transitions.md).
+The independent camera difference at 1272 is an effective-bound transition,
+resolved by the explicitly enabled optional X2 controller. Camera motion now
+matches through 1607; player position first differs at 1579. The pure model and
+full hosted limits/request audits are recorded in
+[camera boundary research](physics-camera-bound-transitions.md).
 
 ## Preserved evidence and reproduction
 
@@ -224,8 +228,8 @@ these windows, full scene/RNG data, comparison reports, source and fixtures.
 - **223, diagnostic RNG:** an extra call uses direct page `$0F58`, dispatch `1F`,
   stacked return `$02:BC12` before RTL increment. The pinned MegaED X catalog
   identifies it as Morgun. Its translation belongs in `feature/new-enemies`.
-- **1272, diagnostic camera:** follow/clamp must use effective limits before
-  advancing their pending transition; the executed camera evidence is preserved.
+- **1608, diagnostic camera:** this now follows player-position divergence at
+  1579. Effective/requested limits first differ later at 2366/3191.
 - **1532, diagnostic physics:** isolate the next stored-speed/controller mismatch;
   position still matches until 1578. Later matches do not repair the trajectory.
 - Initial dust, unported actors/controllers, native animation work, pixels and

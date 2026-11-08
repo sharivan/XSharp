@@ -24,6 +24,9 @@ public sealed class Mmx2RuntimeResearchTests
         Assert.Equal(0x7E1F2Eu, symbols.Single(s => s.Name == "Collision.PlayerPhaseFlag").Address);
         Assert.Equal(0x08BA57u, symbols.Single(s => s.Name == "Player.WallSlideRequest").Address);
         Assert.Equal(0x7E0A27u, symbols.Single(s => s.Name == "Player.IdleResumeOrWallKickDirection").Address);
+        Assert.Equal(0x7E1E62u, symbols.Single(s => s.Name == "Camera.BoundaryTransitionStep").Address);
+        Assert.Equal(0x7E1E64u, symbols.Single(s => s.Name == "Camera.FollowMovementCap").Address);
+        Assert.Equal(0x00E166u, symbols.Single(s => s.Name == "Camera.AdvanceRequestedLimits").Address);
         Assert.All(symbols.Where(s => s.Kind == "Ram"), s => Assert.InRange(s.Address, 0x7E0000u, 0x7E1FFFu));
     }
 
