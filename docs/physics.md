@@ -1,5 +1,7 @@
 # Player physics and original-game traces
 
+The active calibration uses [Stag Final Climb](physics-stag-calibration.md). The X2 profile now retains horizontally corrected floor contact, gives a new Dash request priority over an immediate walking jump, and includes the final integer pixel in world-floor probes. Other profiles keep their existing probe dimensions. The older Gap Jumps milestones below retain their original validation scope.
+
 For the current acceptance scope, measurements and next divergences, see [scene-wide Gap Jumps comparison](physics-scene-parity.md). It includes camera tracking, entity observations, RNG call provenance and expanded state-restoration checks. The older milestones below describe player-only progress and do not establish full-scene parity.
 
 ## Selection

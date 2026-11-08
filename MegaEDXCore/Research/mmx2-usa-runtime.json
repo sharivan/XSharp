@@ -8,7 +8,8 @@
     "docs/physics-scene-parity.md",
     "docs/physics-stag-gator-parity.md",
     "tools/parity/capture_bizhawk_movie.py",
-    "tools/bizhawk/MMX2_Debug_BizHawk.lua"
+    "tools/bizhawk/MMX2_Debug_BizHawk.lua",
+    "docs/physics-stag-calibration.md"
   ],
   "symbols": [
     {
@@ -234,6 +235,55 @@
       "bytes": 0,
       "encoding": "65816-entry",
       "description": "Native RNG entry used by read-only execution callbacks; the captured stacked return PC precedes RTL increment."
+    },
+    {
+      "name": "Player.ResolvedContacts",
+      "address": "7E:0A03",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "flags-1-right-2-left-4-floor-8-ceiling",
+      "description": "Collision result from the completed sweep; Stag frame 130 acquires floor bit 04 after integer Y correction."
+    },
+    {
+      "name": "Player.PreviousContacts",
+      "address": "7E:0A36",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "flags-1-right-2-left-4-floor-8-ceiling",
+      "description": "Controller contact snapshot at player +5E; consumed before requesting new movement."
+    },
+    {
+      "name": "Player.WalkingControl",
+      "address": "08:97B1",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Walking dispatcher; its ordinary jump request dispatches immediate movement after the global dash-request phase."
+    },
+    {
+      "name": "Player.GroundJumpRequest",
+      "address": "08:B9C8",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Native ground-jump request distinguishes walking from dash/idle control."
+    },
+    {
+      "name": "Player.DashJumpRequest",
+      "address": "08:BA14",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Dash-origin jump sets air speed 0375, then prepares the impulse without ordinary displacement on the request update."
+    },
+    {
+      "name": "Collision.WorldFloorProbes",
+      "address": "08:CDE2",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Floor probe setup: native center, left and right integer points. Stag 343 hits at offset +6 while center/left miss; see physics-stag-calibration.md."
     }
-  ]
+  ],
+  "source_project": "XSharp"
 }

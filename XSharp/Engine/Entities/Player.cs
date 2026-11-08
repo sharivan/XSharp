@@ -768,6 +768,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public override bool Landed => base.Landed && (!UsesDeferredWorldFloorContact || WasLanded);
 
+    protected internal override bool UseInclusiveWorldFloorProbes => Physics.UseInclusiveWorldFloorProbes;
+
     private bool UsesDeferredWorldCeilingContact => Physics.DeferWorldCeilingContact && !spawning && !teleporting &&
         !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
         !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
@@ -1462,7 +1464,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         bool originalIdleLadderControl = Standing;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused) idleWallTurnPending = false;
-        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed;
+        // X2's global dash request runs before walking control ($08:BBB8..BBC1).
+        // A newly accepted dash + jump therefore uses $08:BA14's prepared jump;
+        // an already-held dash does not preempt the immediate walking-jump path.
+        bool dashPreemptsWalkingJump = PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
+        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed && !dashPreemptsWalkingJump;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
@@ -3182,10 +3188,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             TryGetLadderMountOrigin(out Vector mount))
             RequestOriginalLadderMount(mount, false);
         allowLadderMountAfterMotion = false;
-        // Horizontal floor adjustment can resolve an overlap with a ladder top before the vertical sweep runs.
-        // Acquire that corrected contact too; do not consume it or clear the stored fall speed in this update.
-        if (Physics.DeferTopLadderContact && UsesOriginalFloorTiming && !OnLadder && CheckCollisionWithWorld &&
-            Velocity.Y > 0 && Origin.Y < before.Y && WorldCollider.LandedOnTopLadder)
+        // Horizontal floor adjustment can resolve an overlap before the vertical sweep runs,
+        // including flat platform edges (X2 $08:D261 / Stag frame 130) as well as ladder tops.
+        // Latch that corrected world contact without consuming it or clearing stored fall speed.
+        if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
         ResolveWorldCeilingPenetration();
         if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||

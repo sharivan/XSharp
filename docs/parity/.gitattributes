@@ -5,3 +5,5 @@
 # Preserve the source/report bytes pinned by the shared Stag/Gator progress manifest.
 stag-final-climb-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 gator-capsule-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-platform-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-control-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

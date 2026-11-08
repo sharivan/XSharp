@@ -28,7 +28,7 @@ def sibling(root, name):
     return path
 
 
-def package(capture, comparison, output, note=None):
+def package(capture, comparison, output, note=None, extra_captures=()):
     capture, comparison, output = (Path(p).resolve() for p in (capture, comparison, output))
     metadata = json.loads(sibling(capture, "metadata.json").read_text(encoding="utf-8-sig"))
     report = json.loads(sibling(comparison, "report.json").read_text(encoding="utf-8-sig"))
@@ -44,7 +44,7 @@ def package(capture, comparison, output, note=None):
         files["original/" + name] = path
 
     measured("frames.csv", metadata["trace_sha256"])
-    for key in ("scene_memory", "rng_calls"):
+    for key in ("scene_memory", "rng_calls", "player_control"):
         if key in metadata:
             measured(metadata[key]["file"], metadata[key]["sha256"])
     if "floor_trace" in metadata:
@@ -54,6 +54,26 @@ def package(capture, comparison, output, note=None):
     for name in ("capture.lua",):
         if (capture / name).is_file():
             files["original/" + name] = sibling(capture, name)
+    for index, extra in enumerate(extra_captures):
+        extra = Path(extra).resolve()
+        data = json.loads(sibling(extra, "metadata.json").read_text(encoding="utf-8-sig"))
+        if any(data[key] != metadata[key] for key in ("movie_sha256", "rom_sha1", "trace_sha256")):
+            raise ValueError("Additional capture has different movie/ROM/frame-trace provenance.")
+        prefix = f"original-extra/{index}/"
+        files[prefix + "metadata.json"] = extra / "metadata.json"
+        artifacts = [("frames.csv", data["trace_sha256"])]
+        for key in ("scene_memory", "rng_calls", "player_control"):
+            if key in data:
+                artifacts.append((data[key]["file"], data[key]["sha256"]))
+        if "floor_trace" in data:
+            artifacts.append(("floor-writes.csv", data["floor_trace"]["writes_sha256"]))
+        for name, expected in artifacts:
+            path = sibling(extra, name)
+            if sha256(path) != expected:
+                raise ValueError("Additional measurement hash mismatch: " + name)
+            files[prefix + name] = path
+        if (extra / "capture.lua").is_file():
+            files[prefix + "capture.lua"] = sibling(extra, "capture.lua")
     for name in ("comparison.csv", "scene-comparison.csv", "graphics-comparison.csv",
                  "original-entities.jsonl.gz", "xsharp-entities.jsonl.gz", "xsharp-rng-calls.csv",
                  "player-animation-control.csv", "state-replay-difference.json"):
@@ -73,6 +93,12 @@ def package(capture, comparison, output, note=None):
     for name in ("docs/x2-runtime-research.md", "MegaEDXCore/Research/mmx2-usa-runtime.json",
                  "MegaEDXCore/MegaEDX/Mmx2RuntimeResearch.cs", "XSharpShared/Engine/Parity/X2SceneMemory.cs"):
         files["source/" + name] = repository / name
+    for name in ("docs/physics-stag-calibration.md", "XSharp/Engine/Entities/Player.cs", "XSharp/Engine/Entities/Sprite.cs",
+                 "XSharp/Engine/Collision/SpriteCollider.cs", "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+                 "XSharpShared/Engine/MegaManX2PhysicsProfile.cs", "XSharp.Tests/LadderGapPhysicsTests.cs",
+                 "XSharp.Tests/Fixtures/X2/stag-platform-contact.json", "XSharp.Tests/Fixtures/X2/stag-right-floor-probe.json"):
+        if (repository / name).is_file():
+            files["source/" + name] = repository / name
     manifest = {
         "schema": "xsharp-movie-investigation-v1",
         "movie": metadata["movie"], "movie_sha256": metadata["movie_sha256"], "rom_sha1": metadata["rom_sha1"],
@@ -119,8 +145,9 @@ if __name__ == "__main__":
     for argument in ("capture", "comparison", "output"):
         export.add_argument("--" + argument, type=Path, required=True)
     export.add_argument("--note", type=Path)
+    export.add_argument("--extra-capture", type=Path, action="append", default=[], help="Additional independently captured windows of the same unmodified movie/frame trace.")
     check = subcommands.add_parser("verify")
     check.add_argument("archive", type=Path)
     args = parser.parse_args()
-    result = verify(args.archive) if args.command == "verify" else package(args.capture, args.comparison, args.output, args.note)
+    result = verify(args.archive) if args.command == "verify" else package(args.capture, args.comparison, args.output, args.note, args.extra_capture)
     print(f"Verified {len(result['files'])} evidence files for {result['movie']}.")

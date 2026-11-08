@@ -47,7 +47,7 @@ Historical acceptance results are not implicitly revalidated by a newer run.
 | Weapons and small-object phases | [Weapon timing](physics-weapon-timing.md), [small-object phase](physics-small-object-phase.md), [allocation](physics-state-allocation.md), original call/slot fixtures |
 | Animation, graphics transfers, decompression and CPU/NMI timing | [Scheduler analysis](physics-graphics-scheduler.md), `x2-player-*-source.json`, `x2-object-graphics-source.json`, `x2-graphics-decode-cpu-source.json`, `snes-ntsc-refresh-gap-source.json`, `x2-nmi-work-source.json` |
 | External recompilation comparison | [MegaManX2Recomp audit](megaman-x2-recomp-audit.md); static inspection only, no external runtime/build claim |
-| Current Stag/Gator verification | [Measured differences](physics-stag-gator-parity.md), source metadata and comparison reports under `docs/parity` |
+| Current Stag calibration and Gator baseline | [Stag calibration](physics-stag-calibration.md), [initial differences](physics-stag-gator-parity.md), original instruction/write captures and comparison reports under `docs/parity` |
 
 Component timing fixtures initialized from native clocks are component evidence.
 They are not autonomous whole-engine timing validation. Reference-cadence

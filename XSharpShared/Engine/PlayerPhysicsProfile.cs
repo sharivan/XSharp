@@ -90,6 +90,8 @@ public record PlayerPhysicsProfile
     /// <summary>Insets for the world's horizontal contact probes, interpreted by SpriteCollider.</summary>
     public FixedSingle SideCollisionHeadHeight { get; init; } = 8;
     public FixedSingle SideCollisionLegsHeight { get; init; } = 8;
+    /// <summary>Include the native rightmost integer pixel in world-floor detection without widening body/side probes.</summary>
+    public bool UseInclusiveWorldFloorProbes { get; init; }
 
     public static PlayerPhysicsProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
     {

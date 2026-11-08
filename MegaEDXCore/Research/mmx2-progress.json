@@ -1,11 +1,11 @@
 {
   "schema": "mmx2-research-progress-v1",
-  "updated": "2026-11-07",
+  "updated": "2026-11-08",
   "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
-  "catalog_sha256": "1407667ED128F2063FA53DF866D99CA3A9A3C57F8C00D0E32BB197E3BDCAFC71",
+  "catalog_sha256": "8E2B4CF8BAF708396205CEFD6068DE689BBBF425338AE59E94F6578DF1E7D88A",
   "research_register": "docs/x2-runtime-research.md",
-  "source_engine_base_commit": "0f472fb",
-  "source_note": "Paired runs used the working feature/physics movie-adapter changes on this base. Exact comparison host source and player/scene decoder are retained in each portable archive. Reports retain the actual engine build identity.",
+  "source_engine_base_commit": "7d9ef52",
+  "source_note": "Stag calibration candidate based on 7d9ef52; relevant exact source and engine build identities are retained in its reports/archives. Gator remains the previous baseline and was not rerun with these physics corrections.",
   "active_movies": [
     {
       "movie": "Stag Final Climb.bk2",
@@ -15,31 +15,32 @@
       "last_compared_frame": 3487,
       "excluded_prefix_input_frames": 0,
       "executed_inputs": 3487,
-      "first_player_position_difference": 131,
-      "first_player_velocity_difference": 131,
-      "first_camera_difference": 141,
+      "first_player_position_difference": 216,
+      "first_player_velocity_difference": 216,
+      "first_camera_difference": 216,
       "first_rng_difference": 216,
       "whole_scene_parity": false,
       "reference_cadence_assistance": false,
-      "engine_build": "f0d936f2-77c4-472f-bbff-f6fe782b843b",
+      "engine_build": "c0f366cf-f1c5-4b34-afb3-9626960b0b64",
       "source_metadata": {
         "path": "docs/parity/stag-final-climb-source.json",
         "sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767"
       },
       "comparison_report": {
-        "path": "docs/parity/stag-final-climb-baseline.json",
-        "sha256": "60E6D51CFBD679555DE2DAF675E981CD86B35FB961DC3DC6EA7D2941D72B9324"
+        "path": "docs/parity/stag-platform-physics-autonomous.json",
+        "sha256": "B3B8DE0EFC028E4FC2F71792289F18C3D886F49B1AB175C5789BE2D23AA5331C"
       },
       "portable_archive": {
-        "file": "stag-final-climb-investigation-v1.zip",
-        "sha256": "0E6271D49183470BE2F19E8926C103AE3EF2FEC0E39A8F284339642A2D92CB55",
-        "bytes": 4988379
+        "file": "stag-physics-calibration-autonomous-v1.zip",
+        "sha256": "9D162F7D290550625A04EB3E4D0AD4FCB636CBC96AC7FE649483D81CBB9EEB08",
+        "bytes": 5296909
       },
       "snapshot_replay": {
-        "frame": 30,
+        "frame": 343,
         "updates": 20,
         "passed": true
-      }
+      },
+      "source_engine_base_commit": "7d9ef52"
     },
     {
       "movie": "Gator Capsule.bk2",
@@ -73,7 +74,8 @@
         "frame": 910,
         "updates": 20,
         "passed": true
-      }
+      },
+      "source_engine_base_commit": "0f472fb"
     }
   ],
   "gap_jumps_status": "Set aside at user request; no new Gap Jumps fidelity result is claimed by this milestone.",
@@ -82,20 +84,68 @@
     "hunter_base_studio": "Identical catalog/progress mirrored; USA symbols integrated into X2 profile. X2 stage codec parity, runtime replay/archive UI and emulator debugger bridge remain pending."
   },
   "validation": {
-    "xsharp_tests_passed": 784,
+    "xsharp_tests_passed": 796,
     "xsharp_tests_skipped": 0,
     "clip_rejections_passed": 9,
-    "evidence_export_tests_passed": 7,
+    "evidence_export_tests_passed": 9,
     "hunter_base_studio_tests_passed": 68,
     "hunter_base_studio_optional_rom_tests_skipped": 3
   },
   "pending": [
-    "Trace and resolve the Stag platform-contact transition at 131.",
     "Implement autonomous native timing for Stag held-logic frames; first observed at 216.",
     "Investigate Gator camera X two-pixel oscillation; first mismatch at 908.",
     "Translate/audit the Gator 1518/16 controller RNG context at 949.",
     "Trace and resolve Gator wall-jump stored velocity/control timing at 952.",
     "Support the original Gator stage-entry prefix 0..905.",
-    "Import/audit initial effects and all remaining scene entities; rendered pixel/audio equivalence is unverified."
-  ]
+    "Import/audit initial effects and all remaining scene entities; rendered pixel/audio equivalence is unverified.",
+    "Resolve Stag landing against the wall at 363/364 (stored speed), then isolate position divergence at 826 under declared reference cadence.",
+    "Translate/audit Morgun 0D18/1F RNG/controller behavior in feature/new-enemies; first extra Stag RNG call at 223 in the diagnostic.",
+    "Port/audit the intermediate native dash/animation work at Stag 211; physics now matches but native animation still differs."
+  ],
+  "stag_calibration": {
+    "reference": "Stag Final Climb.bk2",
+    "document": "docs/physics-stag-calibration.md",
+    "physics_corrections": [
+      "Retain deferred flat-floor contact acquired by horizontal adjustment.",
+      "New accepted Dash request preempts the immediate walking-jump path.",
+      "X2 world-floor detector includes its final integer right pixel without widening body/side/sprite detectors."
+    ],
+    "autonomous_matching_motion_last_frame": 215,
+    "diagnostic_matching_motion_last_frame": 363,
+    "diagnostic_first_position_difference": 826,
+    "diagnostic_first_velocity_difference": 364,
+    "diagnostic_first_camera_difference": 826,
+    "diagnostic_first_rng_difference": 223,
+    "diagnostic_timing_assistance": true,
+    "diagnostic_report": {
+      "path": "docs/parity/stag-platform-physics-cadence-diagnostic.json",
+      "sha256": "793AFF58570BD79F1129161C8C7B2A2A89DD7D08DD33E883CEAED8940B62BF2C"
+    },
+    "diagnostic_archive": {
+      "file": "stag-physics-calibration-cadence-diagnostic-v1.zip",
+      "sha256": "ABBFF54431617141B7F56114098B15077621AD774C0BC9FEEE53248EC509BC0A",
+      "bytes": 5254525
+    },
+    "original_instruction_windows": [
+      {
+        "source": "docs/parity/stag-platform-contact-source.json",
+        "sha256": "8C78B812C2415B55787A2DA8661FC5B9D65A8246D194D7F9DA6BAA8104015495"
+      },
+      {
+        "source": "docs/parity/stag-control-priority-source.json",
+        "sha256": "BAE69AC70A5A841C2F01F3969135D6347CC32416A6E1521F2C062C105EEA1845"
+      },
+      {
+        "source": "docs/parity/stag-platform-right-probe-source.json",
+        "sha256": "F30D4FDFB9599EF74427483250DD1A22E4BAD66EAA628F6684214857E2193FDA"
+      }
+    ],
+    "morgun_rng_context": {
+      "frame": 223,
+      "direct_page": "0F58",
+      "dispatch": "1F",
+      "stacked_return_pc": "02BC12",
+      "implemented": false
+    }
+  }
 }

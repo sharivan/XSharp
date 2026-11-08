@@ -50,6 +50,34 @@ class EvidenceTests(unittest.TestCase):
             package(self.capture, self.comparison, self.output)
         self.assertFalse(self.output.exists())
 
+    def test_retains_and_checks_declared_player_control_evidence(self):
+        path = self.capture / "player-control.csv"
+        path.write_bytes(b"frame,PC\n211,08BA14\n")
+        self.metadata["player_control"] = dict(file=path.name, sha256=sha256(path))
+        self.write_metadata()
+        package(self.capture, self.comparison, self.output)
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(path.read_bytes(), archive.read("original/player-control.csv"))
+        path.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            package(self.capture, self.comparison, self.root / "changed.zip")
+
+    def test_additional_trace_windows_preserve_layout_and_require_matching_provenance(self):
+        extra = self.root / "extra"
+        extra.mkdir()
+        (extra / "frames.csv").write_bytes((self.capture / "frames.csv").read_bytes())
+        (extra / "player-control.csv").write_bytes(b"frame,PC\n211,08BA14\n")
+        data = {key: value for key, value in self.metadata.items() if key != "scene_memory"}
+        data["player_control"] = dict(file="player-control.csv", sha256=sha256(extra / "player-control.csv"))
+        (extra / "metadata.json").write_text(json.dumps(data))
+        package(self.capture, self.comparison, self.output, extra_captures=[extra])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual((extra / "player-control.csv").read_bytes(), archive.read("original-extra/0/player-control.csv"))
+        data["movie_sha256"] = "ANOTHER-MOVIE"
+        (extra / "metadata.json").write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            package(self.capture, self.comparison, self.root / "other.zip", extra_captures=[extra])
+
     def test_rejects_mismatched_comparison_provenance(self):
         for key in ("movieSha256", "romSha1", "referenceSha256"):
             with self.subTest(key=key):

@@ -16,6 +16,10 @@ public sealed class Mmx2RuntimeResearchTests
         Assert.Equal(3, symbols.Single(s => s.Name == "Player.PositionX").Bytes);
         Assert.Equal(0x7E1E66u, symbols.Single(s => s.Name == "Camera.EffectiveMinX").Address);
         Assert.Equal(0x7E1E6Eu, symbols.Single(s => s.Name == "Camera.RequestedMinX").Address);
+        Assert.Equal(0x7E0A03u, symbols.Single(s => s.Name == "Player.ResolvedContacts").Address);
+        Assert.Equal(0x7E0A36u, symbols.Single(s => s.Name == "Player.PreviousContacts").Address);
+        Assert.Equal(0x08BA14u, symbols.Single(s => s.Name == "Player.DashJumpRequest").Address);
+        Assert.Equal(0x08CDE2u, symbols.Single(s => s.Name == "Collision.WorldFloorProbes").Address);
         Assert.All(symbols.Where(s => s.Kind == "Ram"), s => Assert.InRange(s.Address, 0x7E0000u, 0x7E1FFFu));
     }
 

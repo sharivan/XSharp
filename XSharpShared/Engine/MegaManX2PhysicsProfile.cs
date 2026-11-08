@@ -37,6 +37,7 @@ public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
         DeferFlatFloorContact = true;
         DeferTopLadderContact = true;
         DeferWorldCeilingContact = true;
+        UseInclusiveWorldFloorProbes = true;
         WallJumpDuration = 13;
     }
 }

@@ -34,7 +34,7 @@ def inspect_movie(path):
     return header, sync, inputs
 
 
-def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False):
+def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False, control_window=None):
     # A Lua long string avoids treating Windows paths as escape sequences.
     root = output.as_posix() + "/"
     if "]]" in root:
@@ -139,14 +139,43 @@ client.exit()
 '''
         script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
         script = script.replace("  out:close()\n", "  event.unregisterbyid(rng_callback)\n  rng_calls:close()\n  out:close()\n", 1)
+    if control_window is not None:
+        start, end = control_window
+        setup = r'''
+  assert(first < CONTROL_START, "Player control trace start already passed")
+  local control_log, control_callback
+  local function start_control_trace()
+    control_log = assert(io.open(ROOT .. "player-control.csv", "w"))
+    control_log:write("frame,PC,P,D,A,X,Y,player_x,player_y,vx,vy,state,substate,contacts,previous_contacts,scratch_00,scratch_02,probe_x_offset,probe_y_offset\n")
+    control_callback = event.on_bus_exec_any(function(address)
+      local pc = address % 0x800000
+      if not ((pc >= 0x089400 and pc < 0x08C700) or (pc >= 0x08CD5E and pc < 0x08D6B0)) then return end
+      local dp, x = emu.getregister("D"), emu.getregister("X")
+      if dp ~= 0x9D8 and x ~= 0x9D8 then return end
+      control_log:write(string.format("%d,%06X,%02X,%04X,%04X,%04X,%04X,%d,%d,%d,%d,%d,%d,%02X,%02X,%04X,%04X,%d,%d\n",
+        emu.framecount()+1,pc,emu.getregister("P"),dp,emu.getregister("A"),x,emu.getregister("Y"),
+        memory.read_u24_le(0x9DC),memory.read_u24_le(0x9DF),memory.read_s16_le(0x9F2),memory.read_s16_le(0x9F4),
+        memory.read_u8(0x9DA),memory.read_u8(0x9DB),memory.read_u8(0xA03),memory.read_u8(0xA36),
+        memory.read_u16_le(0),memory.read_u16_le(2),memory.read_s8(0xA01),memory.read_s8(0xA02)))
+    end, "X2 player control entries", "System Bus")
+  end
+  local function stop_control_trace()
+    event.unregisterbyid(control_callback)
+    control_log:close()
+  end
+'''.replace("CONTROL_START", str(start))
+        script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
+        script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_control_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_control_trace() end")
     return script
 
 
-def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
     header, sync, inputs = inspect_movie(movie)
     if trace_window is not None and not 1 <= trace_window[0] <= trace_window[1] <= len(inputs):
         raise ValueError("Trace window must be inside the movie's post-input frames.")
+    if control_window is not None and not 1 <= control_window[0] <= control_window[1] <= len(inputs):
+        raise ValueError("Player control trace window must be inside the movie's post-input frames.")
     raw = rom.read_bytes()
     raw = raw[512:] if len(raw) % 0x8000 == 512 else raw
     if hashlib.sha1(raw).hexdigest().upper() != ROM_SHA1:
@@ -180,7 +209,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng), encoding="utf-8")
+    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window), encoding="utf-8")
     command = [str(bizhawk), "--gdi", "--chromeless", "--config=" + str(private_config),
                "--movie=" + str(private_movie), "--lua=" + str(script), str(rom)]
     startup = None
@@ -218,6 +247,10 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     if trace_rng:
         metadata["rng_calls"] = dict(file="rng-calls.csv", sha256=sha256(output / "rng-calls.csv"),
             entry_address="08CB42", seed_address="0009D6", note="Read-only CPU entry callbacks; return_pc is the stacked return address before RTL increments it.")
+    if control_window is not None:
+        metadata["player_control"] = dict(file="player-control.csv", sha256=sha256(output / "player-control.csv"),
+            first_frame=control_window[0], last_frame=control_window[1],
+            scope="Read-only pre-instruction callbacks in player/controller and collision ranges with D or X identifying the player. PC/register widths are captured; this is an executed subset, not a complete CPU trace.")
     if trace_window is not None:
         metadata["floor_trace"] = dict(first_frame=trace_window[0], last_frame=trace_window[1],
                                       writes_sha256=sha256(output / "floor-writes.csv"),
@@ -238,8 +271,9 @@ if __name__ == "__main__":
     parser.add_argument("--bizhawk", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--trace-player-control", type=int, nargs=2, metavar=("FIRST", "LAST"))
     parser.add_argument("--trace-floor", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log player/contact WRAM writes during this inclusive frame window.")
     parser.add_argument("--scene-memory", action="store_true", help="Capture raw low WRAM for every frame, including all known actor pools and camera globals.")
     parser.add_argument("--trace-rng", action="store_true", help="Log original RNG calls and their source object context throughout the movie.")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control)

@@ -490,6 +490,9 @@ public abstract class Sprite : Entity, IRenderable
 
     public virtual bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
 
+    /// <summary>Opt into an inclusive rightmost world-floor pixel; body and solid-sprite probes retain their dimensions.</summary>
+    protected internal virtual bool UseInclusiveWorldFloorProbes => false;
+
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
     protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
 

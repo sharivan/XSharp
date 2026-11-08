@@ -1,5 +1,7 @@
 # Stag Final Climb and Gator Capsule parity baseline
 
+The newer [Stag calibration](physics-stag-calibration.md) supersedes this Stag baseline with three physics corrections and separate autonomous/native-cadence measurements. Gator was not recalibrated in that milestone; the measurements below remain historical evidence.
+
 Measured on 2026-11-07 in `feature/physics`, after the user set Gap Jumps aside.
 Both original movies were replayed completely in a private BizHawk 2.11 /
 BSNESv115+ instance from their embedded states. Read-only captures include state

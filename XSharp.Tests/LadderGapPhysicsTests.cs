@@ -211,6 +211,113 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
+    public void StagPlatformOverlapAcquiresContactBeforeTheFollowingWalkingUpdate()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.AscendingJump(7);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            // Stop before the next dash creates effects; this case isolates floor acquisition.
+            if (row.GetProperty("frame").GetInt32() > 137) break;
+            player.Tick(Input(row));
+            string frame = $"Stag movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.True(row.GetProperty("floor_contact").GetBoolean() == player.Landed, frame + " floor contact");
+        }
+    }
+
+    [Fact]
+    public void StagSimultaneousDashJumpPreemptsTheImmediateWalkingJump()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("dash_jump_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.LEFT);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Stag movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+        }
+    }
+
+    [Fact]
+    public void StagRightmostFloorPixelAcquiresThePlatformOnTheOriginalUpdate()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.AscendingJump(20);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Stag movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            Assert.True(row.GetProperty("floor_contact").GetBoolean() == player.Landed, frame + " floor contact");
+        }
+    }
+
+    [Theory]
+    [InlineData("legacy", 0)] [InlineData("common", 0)] [InlineData("x1", 0)]
+    [InlineData("x2", 1)] [InlineData("x3", 0)]
+    public void NativeFloorPixelOnlyExtendsTheSelectedWorldDownProbe(string profile, int extension)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
+        Assert.Equal(player.WorldCollider.Box.Right + extension, player.WorldCollider.DownCollider.Right);
+        Assert.Equal(player.WorldCollider.Box.Width, player.WorldCollider.UpCollider.Width);
+        Assert.Equal(player.SpriteCollider.Box.Width, player.SpriteCollider.DownCollider.Width);
+        Assert.Equal(player.Physics.CollisionBox.Width, player.CollisionBox.Width);
+    }
+
+    [Theory]
+    [InlineData(false, false)] [InlineData(true, false)]
+    [InlineData(false, true)] [InlineData(true, true)]
+    public void WalkingJumpOnlyUsesDashPreparationForANewDashPress(bool left, bool alreadyHeld)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        Direction facing = left ? Direction.LEFT : Direction.RIGHT;
+        Keys direction = left ? Keys.LEFT : Keys.RIGHT;
+        player.Walk(facing);
+        player.PushKeys(direction | (alreadyHeld ? Keys.DASH : Keys.NONE));
+        player.PushKeys(direction | (alreadyHeld ? Keys.DASH : Keys.NONE));
+        Vector origin = player.Origin;
+        player.Tick(direction | Keys.DASH | Keys.JUMP);
+        if (!alreadyHeld)
+        {
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(Vector.UP_VECTOR * player.Physics.JumpSpeed, player.Velocity);
+            player.Tick(direction | Keys.DASH | Keys.JUMP);
+            Assert.Equal(left ? -player.Physics.DashSpeed : player.Physics.DashSpeed, player.Velocity.X);
+        }
+        else
+        {
+            Assert.Equal(origin.X + (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed), player.Origin.X);
+            Assert.Equal(origin.Y - player.Physics.JumpSpeed + player.Physics.Gravity, player.Origin.Y);
+        }
+    }
+
+    [Fact]
     public void FirstWallSlideAndFollowingKickMatchAllFourOriginalMotionValues()
     {
         using var geometry = LoadGeometry();
