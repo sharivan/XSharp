@@ -63,6 +63,7 @@ internal static class Program
             BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(),
+                new XSharp.Objects.X1.X1ObjectsModule(),
                 new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
                 new XSharp.Enemies.X3.X3EnemiesModule(),
                 new XSharp.Gameplay.X2.X2GameplayModule(),

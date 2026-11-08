@@ -1,0 +1,150 @@
+{
+  "Game": "x1",
+  "EventId": 61,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/3d-object-3d",
+  "TileBias": 0,
+  "ContextLevel": -2,
+  "ContextLoadSet": -1,
+  "TransparentTiles": [
+    48,
+    49,
+    50,
+    51,
+    52,
+    53
+  ],
+  "AssemblyId": -1,
+  "GraphicsId": -1,
+  "PaletteIndex": -1,
+  "ResolvedContextLevel": 7,
+  "ResolvedContextLoadSet": 3,
+  "Fidelity": "Original geometry and palette; approximate animation; explicitly transparent unloaded tile padding",
+  "Diagnostics": [
+    "Palette 014c: sprite parts reference unloaded tiles; contextual graphics loads are required."
+  ],
+  "Palette": [
+    [
+      8,
+      32,
+      144,
+      0
+    ],
+    [
+      208,
+      208,
+      208,
+      255
+    ],
+    [
+      248,
+      184,
+      64,
+      255
+    ],
+    [
+      160,
+      104,
+      32,
+      255
+    ],
+    [
+      48,
+      16,
+      8,
+      255
+    ],
+    [
+      40,
+      0,
+      0,
+      255
+    ],
+    [
+      16,
+      0,
+      0,
+      255
+    ],
+    [
+      8,
+      0,
+      0,
+      255
+    ],
+    [
+      0,
+      0,
+      8,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      112,
+      112,
+      112,
+      255
+    ],
+    [
+      88,
+      88,
+      88,
+      255
+    ],
+    [
+      56,
+      56,
+      56,
+      255
+    ],
+    [
+      32,
+      32,
+      32,
+      255
+    ],
+    [
+      16,
+      16,
+      16,
+      255
+    ],
+    [
+      0,
+      0,
+      80,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 160,
+      "Height": 32,
+      "OriginX": 80,
+      "OriginY": 16
+    }
+  ],
+  "Idle": [
+    0
+  ],
+  "Move": [
+    0
+  ],
+  "Attack": [
+    0
+  ],
+  "Shot": [],
+  "Hitbox": [
+    -80,
+    -19,
+    80,
+    19
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "Schema": 1,
+  "Scope": "Initial reviewed named infrastructure/vehicle events and known stubs; unnamed-event classification pending",
+  "Validation": "Compilation only; behavioral tests and native runtime parity deferred",
+  "Entries": [
+    {
+      "Game": "X1",
+      "EventId": 61,
+      "Names": [
+        "Boomer Kuwanger Elevator"
+      ],
+      "Status": "functional ROM-derived movement integrated; native stage camera/effects and behavioral validation pending",
+      "Actor": "XSharp.Objects.X1.BoomerKuwangerElevator, XSharp.Objects.X1",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "ControlEntry": "87ADD8",
+      "SourceLength": 389,
+      "SourceSha256": "25A0A47780BDEA5F84678CD5C2CC98B45CD5B36581CF217A939F8067F0397FCA",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "EventId": 22,
+      "Names": [
+        "Hover Platform"
+      ],
+      "Status": "existing HoverPlatform retained; native control audit pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "EventId": 43,
+      "Names": [
+        "Mine Cart"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "EventId": 47,
+      "Names": [
+        "Ride Armor"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 28,
+      "Names": [
+        "Elevator Lift"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 44,
+      "Names": [
+        "Probe 8201-U"
+      ],
+      "Status": "existing Probe8201U retained; native variants and Barite Laser carrier wiring pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 47,
+      "Names": [
+        "Rabbit Ride Armor"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 64,
+      "Names": [
+        "Ice Block"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 81,
+      "Names": [
+        "Crystal Block"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "EventId": 98,
+      "Names": [
+        "Lift Platform"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 5,
+      "Names": [
+        "Lift Platform"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 25,
+      "Names": [
+        "Elevator"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 38,
+      "Names": [
+        "Ride Armor Platform"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 47,
+      "Names": [
+        "Ride Armor"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 49,
+      "Names": [
+        "Elevator"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 55,
+      "Names": [
+        "Lift Platform"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "EventId": 57,
+      "Names": [
+        "Boulder"
+      ],
+      "Status": "pending functional implementation",
+      "NativeRuntimeParity": "not verified"
+    }
+  ]
+}

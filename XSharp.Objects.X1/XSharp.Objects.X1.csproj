@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../XSharp.Objects.Common/XSharp.Objects.Common.csproj" />
+    <EmbeddedResource Include="Assets/Objects/*" />
+  </ItemGroup>
+</Project>

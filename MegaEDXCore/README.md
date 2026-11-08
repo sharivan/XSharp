@@ -49,3 +49,10 @@ durations, flags and loop words for per-actor animation sidecars. The next
 [X1/X2/X3 direct-control batch](../docs/enemies/native/direct-control-batches.md)
 retains original pool identity (notably Planty's common object 06 versus its
 enemy-projectile 05 Iworm). Keep those identities distinct during editor reuse.
+
+Original infrastructure/vehicles are tracked separately in
+[the object implementation notes](../docs/objects/README.md). Optional
+`XSharp.Objects.Common` and `XSharp.Objects.X1` do not reference enemy/boss content.
+The importer continues to preserve game/event/subtype identities; a matching
+editor label alone does not establish native identity or completeness. Runtime art
+recipes can explicitly select subtype assembly, graphics and palette resources.
