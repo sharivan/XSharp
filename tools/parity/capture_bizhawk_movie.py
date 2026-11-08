@@ -34,7 +34,7 @@ def inspect_movie(path):
     return header, sync, inputs
 
 
-def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False, control_window=None):
+def lua_script(output, frames, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None):
     # A Lua long string avoids treating Windows paths as escape sequences.
     root = output.as_posix() + "/"
     if "]]" in root:
@@ -166,16 +166,53 @@ client.exit()
 '''.replace("CONTROL_START", str(start))
         script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
         script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_control_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_control_trace() end")
+    if camera_window is not None:
+        start, end = camera_window
+        setup = r'''
+  assert(first < CAMERA_START, "Camera trace start already passed")
+  local camera_control, camera_writes, camera_exec_callback, camera_write_callback
+  local function camera_context()
+    return string.format("%06X,%02X,%04X,%04X,%04X,%04X,%d,%d,%d,%d,%04X,%04X",
+      emu.getregister("PC"),emu.getregister("P"),emu.getregister("D"),emu.getregister("A"),
+      emu.getregister("X"),emu.getregister("Y"),memory.read_u24_le(0x9DC),memory.read_u24_le(0x9DF),
+      memory.read_u16_le(0x1E5D),memory.read_u16_le(0x1E60),memory.read_u16_le(0),memory.read_u16_le(2))
+  end
+  local function start_camera_trace()
+    camera_control = assert(io.open(ROOT .. "camera-control.csv", "w"))
+    camera_writes = assert(io.open(ROOT .. "camera-writes.csv", "w"))
+    local columns = "PC,P,D,A,X,Y,player_x,player_y,camera_x,camera_y,scratch_00,scratch_02\n"
+    camera_control:write("frame," .. columns)
+    camera_writes:write("frame,address,value," .. columns)
+    camera_exec_callback = event.on_bus_exec_any(function(address)
+      if emu.getregister("D") ~= 0x1E58 and emu.getregister("X") ~= 0x1E58 then return end
+      camera_control:write(tostring(emu.framecount()+1) .. "," .. camera_context() .. "\n")
+    end, "X2 camera control entries", "System Bus")
+    camera_write_callback = event.on_bus_write(function(address,value,flags)
+      local lo = address % 65536
+      if lo < 0x1E58 or lo >= 0x1E98 then return end
+      camera_writes:write(string.format("%d,%06X,%02X,",emu.framecount()+1,address,value%256) .. camera_context() .. "\n")
+    end, nil, "X2 camera structure writes", "System Bus")
+  end
+  local function stop_camera_trace()
+    event.unregisterbyid(camera_exec_callback)
+    event.unregisterbyid(camera_write_callback)
+    camera_control:close(); camera_writes:close()
+  end
+'''.replace("CAMERA_START", str(start))
+        script = script.replace("  client.unpause()", setup + "\n  client.unpause()")
+        script = script.replace("    emu.frameadvance()", f"    if frame == {start} then start_camera_trace() end\n    emu.frameadvance()\n    if frame == {end} then stop_camera_trace() end")
     return script
 
 
-def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
     header, sync, inputs = inspect_movie(movie)
     if trace_window is not None and not 1 <= trace_window[0] <= trace_window[1] <= len(inputs):
         raise ValueError("Trace window must be inside the movie's post-input frames.")
     if control_window is not None and not 1 <= control_window[0] <= control_window[1] <= len(inputs):
         raise ValueError("Player control trace window must be inside the movie's post-input frames.")
+    if camera_window is not None and not 1 <= camera_window[0] <= camera_window[1] <= len(inputs):
+        raise ValueError("Camera trace window must be inside the movie's post-input frames.")
     raw = rom.read_bytes()
     raw = raw[512:] if len(raw) % 0x8000 == 512 else raw
     if hashlib.sha1(raw).hexdigest().upper() != ROM_SHA1:
@@ -209,7 +246,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window), encoding="utf-8")
+    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window, camera_window), encoding="utf-8")
     command = [str(bizhawk), "--gdi", "--chromeless", "--config=" + str(private_config),
                "--movie=" + str(private_movie), "--lua=" + str(script), str(rom)]
     startup = None
@@ -260,6 +297,11 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
             offset = ((address & 0x7F0000) >> 1) | (address & 0x7FFF)
             sites[f"{address:06X}"] = raw[offset:offset+2].hex(" ").upper()
         metadata["floor_trace"]["rom_instruction_bytes"] = sites
+    if camera_window is not None:
+        for key, name in (("camera_control", "camera-control.csv"), ("camera_writes", "camera-writes.csv")):
+            metadata[key] = dict(file=name, sha256=sha256(output / name),
+                first_frame=camera_window[0], last_frame=camera_window[1],
+                scope="Read-only camera research: pre-instruction entries with D/X identifying $1E58; pre-completion writes to $1E58..$1E97. PC/register widths and old camera coordinates are retained; this is an executed subset.")
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Captured {len(inputs)} movie frames: {output}")
 
@@ -273,7 +315,8 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--trace-player-control", type=int, nargs=2, metavar=("FIRST", "LAST"))
     parser.add_argument("--trace-floor", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log player/contact WRAM writes during this inclusive frame window.")
+    parser.add_argument("--trace-camera", type=int, nargs=2, metavar=("FIRST", "LAST"), help="Log camera-structure writes and camera-context instructions during this inclusive frame window.")
     parser.add_argument("--scene-memory", action="store_true", help="Capture raw low WRAM for every frame, including all known actor pools and camera globals.")
     parser.add_argument("--trace-rng", action="store_true", help="Log original RNG calls and their source object context throughout the movie.")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control, args.trace_camera)

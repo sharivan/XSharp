@@ -18,6 +18,7 @@ public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
         LaunchWalkingJumpImmediately = true;
         UseOriginalWallJumpTiming = true;
         UseOriginalWallSlideTiming = true;
+        WallSlideFloorSnapDistance = 6;
         AirMovementInputLatency = 0;
         LadderMovementInputLatency = 0;
         LadderDescentInputLatency = 0;

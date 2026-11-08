@@ -2,10 +2,10 @@
   "schema": "mmx2-research-progress-v1",
   "updated": "2026-11-08",
   "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
-  "catalog_sha256": "8E2B4CF8BAF708396205CEFD6068DE689BBBF425338AE59E94F6578DF1E7D88A",
+  "catalog_sha256": "A651A63B925EB35D5AF2EC52CACDC23BB472ECC9F8BACBADC20845BD46050032",
   "research_register": "docs/x2-runtime-research.md",
-  "source_engine_base_commit": "35f5147",
-  "source_note": "Six Stag physics corrections based on 35f5147; exact source/build identities retained in reports and archives. Diagnostic cadence remains supplied by the native counter. Gator was not rerun.",
+  "source_engine_base_commit": "e5a6c27",
+  "source_note": "Ten Stag physics corrections based on e5a6c27; exact source/build identities retained in full reports/archives. Cadence diagnostic remains native-counter assisted. Effective camera-bound transitions are investigated but not implemented. Gator was not rerun.",
   "active_movies": [
     {
       "movie": "Stag Final Climb.bk2",
@@ -21,26 +21,26 @@
       "first_rng_difference": 216,
       "whole_scene_parity": false,
       "reference_cadence_assistance": false,
-      "engine_build": "8b0a0a0a-ab10-498a-be4f-8f3404fa6fb3",
+      "engine_build": "c43e7be2-eb62-4181-a848-329f39682203",
       "source_metadata": {
         "path": "docs/parity/stag-final-climb-source.json",
         "sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767"
       },
       "comparison_report": {
-        "path": "docs/parity/stag-six-corrections-autonomous.json",
-        "sha256": "C81D11944F04DBA2B71170D31E6F9A690D93C7F3D053B877E41CF3B3728BB867"
+        "path": "docs/parity/stag-ten-corrections-autonomous.json",
+        "sha256": "CD761D722CBEE6C92AF9DD142CEB2B5D5DB3A9F2165540911C4094E315416005"
       },
       "portable_archive": {
-        "file": "stag-physics-calibration-autonomous-v2.zip",
-        "sha256": "98EDE88281ACC40819B176AD4A7E65FF7FFA90CBAC3FCE66ADDE671B068C035F",
-        "bytes": 5417699
+        "file": "stag-physics-calibration-autonomous-v3.zip",
+        "sha256": "EC24B634BF381EAE7E4DA472DE66C732D0E9BA1A965A1AD2313DB701AAD9F45A",
+        "bytes": 5759958
       },
       "snapshot_replay": {
-        "frame": 1055,
+        "frame": 1296,
         "updates": 20,
         "passed": true
       },
-      "source_engine_base_commit": "35f5147"
+      "source_engine_base_commit": "e5a6c27"
     },
     {
       "movie": "Gator Capsule.bk2",
@@ -84,10 +84,10 @@
     "hunter_base_studio": "Identical catalog/progress mirrored; USA symbols integrated into X2 profile. X2 stage codec parity, runtime replay/archive UI and emulator debugger bridge remain pending."
   },
   "validation": {
-    "xsharp_tests_passed": 799,
+    "xsharp_tests_passed": 816,
     "xsharp_tests_skipped": 0,
     "clip_rejections_passed": 9,
-    "evidence_export_tests_passed": 9,
+    "evidence_export_tests_passed": 10,
     "hunter_base_studio_tests_passed": 68,
     "hunter_base_studio_optional_rom_tests_skipped": 3
   },
@@ -98,9 +98,10 @@
     "Trace and resolve Gator wall-jump stored velocity/control timing at 952.",
     "Support the original Gator stage-entry prefix 0..905.",
     "Import/audit initial effects and all remaining scene entities; rendered pixel/audio equivalence is unverified.",
-    "Resolve the Stag floor snap/slide exit at 1177/1178 under declared diagnostic cadence.",
+    "Resolve the next Stag stored-speed/controller difference at 1532 (position first differs at 1579).",
     "Translate/audit Morgun 0D18/1F RNG/controller behavior in feature/new-enemies; first extra Stag RNG call at 223 in the diagnostic.",
-    "Port/audit the intermediate native dash/animation work at Stag 211; physics now matches but native animation still differs."
+    "Port/audit the intermediate native dash/animation work at Stag 211; physics now matches but native animation still differs.",
+    "Implement optional X2 effective/requested camera-bound transitions; native 1272 follows/clamps before its effective minimum advances."
   ],
   "stag_calibration": {
     "reference": "Stag Final Climb.bk2",
@@ -111,32 +112,36 @@
       "X2 world-floor detector includes its final integer right pixel without widening body/side/sprite detectors.",
       "X2 landing/collision callbacks retain blocked walking speed through the one-update idle request.",
       "Dash support loss requests falling without moving until its following initialization.",
-      "Resolve the whole initial downward floor overlap before preserving the movement-produced Y fraction."
+      "Resolve the whole initial downward floor overlap before preserving the movement-produced Y fraction.",
+      "Wall-slide entry uses six extra floor-probe pixels and latches exact support for the next idle request.",
+      "Retain the native wall-kick facing byte in the shared idle-resume counter when a slide reaches the floor.",
+      "Pause both slow and full walking requests after a blocked idle reversal, then initialize the correct speed.",
+      "Preserve incoming VX as well as VY during no-direction landing until ordinary idle initialization."
     ],
     "autonomous_matching_motion_last_frame": 215,
-    "diagnostic_matching_motion_last_frame": 1176,
-    "diagnostic_first_position_difference": 1177,
-    "diagnostic_first_velocity_difference": 1178,
-    "diagnostic_first_camera_difference": 1192,
+    "diagnostic_matching_motion_last_frame": 1531,
+    "diagnostic_first_position_difference": 1579,
+    "diagnostic_first_velocity_difference": 1532,
+    "diagnostic_first_camera_difference": 1272,
     "diagnostic_first_rng_difference": 223,
     "diagnostic_timing_assistance": true,
     "diagnostic_report": {
-      "path": "docs/parity/stag-six-corrections-cadence-diagnostic.json",
-      "sha256": "5FF290FD08DEA9B7C0A01A6BC64339A082A409E92B8C4BB0B5A42B8686DDFB60"
+      "path": "docs/parity/stag-ten-corrections-cadence-diagnostic.json",
+      "sha256": "ECC4C834B73364BC135D761D196382DD14ACB570E43AD1C4E1EB207C38367D0B"
     },
     "diagnostic_archive": {
-      "file": "stag-physics-calibration-cadence-diagnostic-v2.zip",
-      "sha256": "E536F7B390142ED719B2E86495D7FB8A11D67468EB625445367E20553FF1AD7D",
-      "bytes": 5420199
+      "file": "stag-physics-calibration-cadence-diagnostic-v3.zip",
+      "sha256": "4EAD1A5CD206941AA3A6A8AFD50526D1C97B6ADE60B4B33ED312C96AF4BBA190",
+      "bytes": 5756365
     },
     "original_instruction_windows": [
       {
         "source": "docs/parity/stag-platform-contact-source.json",
-        "sha256": "1DD9967C08C762C88FA4D5C48F56137175F2FFA82D5D3929B84159F9ED38CB5E"
+        "sha256": "7EFC7D6D4C800F89B670763C19DFC5F6640509F81ED62983666CB8C9A6C4B375"
       },
       {
         "source": "docs/parity/stag-control-priority-source.json",
-        "sha256": "E4880CAA79E6335BD9042E06BA724E930EBA5C1020F8E2BCF14BDF3150B6DB34"
+        "sha256": "E8812DB5FB63E534795B2E578786D1C35200A7829C941DF3733114FAE5E17226"
       },
       {
         "source": "docs/parity/stag-platform-right-probe-source.json",
@@ -148,11 +153,35 @@
       },
       {
         "source": "docs/parity/stag-dash-edge-source.json",
-        "sha256": "CDCFAFA8C8FD94FDFEEB9656462CA0516248CBC7E32A907E12DFE31A6206A0A4"
+        "sha256": "002ACBF221B158EDF2990FD6A02A39FAC987CD88D94417FB33EC05AF47F67C4A"
       },
       {
         "source": "docs/parity/stag-vertical-overlap-source.json",
-        "sha256": "EE78C2C9D9990F9E8CA204F9C3913EE875177116851AEA5D2D95CDF33020F4D6"
+        "sha256": "80C3DEF4508816BFA5F17919A56787092346668678E51FD36987DD05F23A32EF"
+      },
+      {
+        "source": "docs/parity/stag-wall-floor-source.json",
+        "sha256": "DA635BB785F1D157C2E5A07FFA7F4E7771E7BE474D5E78C3CFF165E9EF81CE49"
+      },
+      {
+        "source": "docs/parity/stag-idle-resume-source.json",
+        "sha256": "E587E83ECF2643D2AFD154DBB64CF8405A0775146B9483E0F8AA87CCDED038CC"
+      },
+      {
+        "source": "docs/parity/stag-floor-touch-source.json",
+        "sha256": "9ACCDFF427A75054F802D0FD600BCBE85C3A65729290CB85516250D36C0D6FF1"
+      },
+      {
+        "source": "docs/parity/stag-slow-wall-turn-source.json",
+        "sha256": "63E13750B14BF7AA1490E159DE5F27326AFD19211722F5E14571DB86481EBB1F"
+      },
+      {
+        "source": "docs/parity/stag-landing-speed-source.json",
+        "sha256": "A206D33756F95FDD469161AA40DBFA9B3D1A8D84BFEC371339347632C3AFFE84"
+      },
+      {
+        "source": "docs/parity/stag-camera-transition-source.json",
+        "sha256": "2F3AD8A5E8483F5DA0778CF85FE53CC9439A57F27A4FAF21349AE3FFDA08814E"
       }
     ],
     "morgun_rng_context": {
@@ -161,6 +190,15 @@
       "dispatch": "1F",
       "stacked_return_pc": "02BC12",
       "implemented": false
+    },
+    "camera_transition": {
+      "first_camera_difference": 1272,
+      "document": "docs/physics-camera-bound-transitions.md",
+      "implemented": false,
+      "old_effective_minimum_y": 1131,
+      "requested_minimum_y": 64,
+      "candidate_y": 1130,
+      "clamped_y": 1131
     }
   }
 }

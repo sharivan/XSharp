@@ -20,6 +20,10 @@ public sealed class Mmx2RuntimeResearchTests
         Assert.Equal(0x7E0A36u, symbols.Single(s => s.Name == "Player.PreviousContacts").Address);
         Assert.Equal(0x08BA14u, symbols.Single(s => s.Name == "Player.DashJumpRequest").Address);
         Assert.Equal(0x08CDE2u, symbols.Single(s => s.Name == "Collision.WorldFloorProbes").Address);
+        Assert.Equal(0x7E0A07u, symbols.Single(s => s.Name == "Player.FloorProbeExtensionInhibit").Address);
+        Assert.Equal(0x7E1F2Eu, symbols.Single(s => s.Name == "Collision.PlayerPhaseFlag").Address);
+        Assert.Equal(0x08BA57u, symbols.Single(s => s.Name == "Player.WallSlideRequest").Address);
+        Assert.Equal(0x7E0A27u, symbols.Single(s => s.Name == "Player.IdleResumeOrWallKickDirection").Address);
         Assert.All(symbols.Where(s => s.Kind == "Ram"), s => Assert.InRange(s.Address, 0x7E0000u, 0x7E1FFFu));
     }
 

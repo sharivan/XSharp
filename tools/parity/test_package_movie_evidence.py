@@ -62,6 +62,20 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             package(self.capture, self.comparison, self.root / "changed.zip")
 
+    def test_camera_trace_is_portable_and_its_hash_is_required(self):
+        for key, name in (("camera_control", "camera-control.csv"), ("camera_writes", "camera-writes.csv")):
+            path = self.capture / name
+            path.write_bytes(b"frame,PC\n1272,00E000\n")
+            self.metadata[key] = dict(file=name, sha256=sha256(path))
+        self.write_metadata()
+        package(self.capture, self.comparison, self.output)
+        with zipfile.ZipFile(self.output) as archive:
+            for name in ("camera-control.csv", "camera-writes.csv"):
+                self.assertEqual((self.capture / name).read_bytes(), archive.read("original/" + name))
+        (self.capture / "camera-writes.csv").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            package(self.capture, self.comparison, self.root / "changed-camera.zip")
+
     def test_additional_trace_windows_preserve_layout_and_require_matching_provenance(self):
         extra = self.root / "extra"
         extra.mkdir()

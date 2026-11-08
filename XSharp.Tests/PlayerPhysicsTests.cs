@@ -95,7 +95,16 @@ public class PlayerPhysicsTests
         var profile = PlayerPhysicsProfile.FromName(name);
         Assert.Equal(enabled, profile.UseOriginalWalkingStopTiming);
         Assert.Equal(enabled, profile.UseOriginalLandingTiming);
+        Assert.Equal(enabled ? 6 : 0, profile.WallSlideFloorSnapDistance);
     }
+
+    [Theory]
+    [InlineData(-1)] [InlineData(16)]
+    public void WallSlideFloorProbeMustStayInsideOneCollisionCell(int distance) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => (PlayerPhysicsProfile.MegaManX2 with
+        {
+            WallSlideFloorSnapDistance = distance
+        }).Validate());
 
     [Fact]
     public void LegacyPreservesExistingMovementParameters()

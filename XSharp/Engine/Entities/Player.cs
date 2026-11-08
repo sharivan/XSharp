@@ -528,7 +528,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Elapsed controller updates in the active wall jump; zero outside that sequence.</summary>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
 
-    /// <summary>Remaining idle updates that preserve a recently released walking speed.</summary>
+    /// <summary>Native idle resume counter; a slide can also retain the wall-kick direction byte here.</summary>
     public int WalkingResumeUpdatesRemaining => walkingResumeFrames;
 
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
@@ -809,7 +809,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private void ConsumeFloorContact()
     {
         if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0 &&
-            !(Physics.UseOriginalLandingTiming && (Landing || Standing)))
+            !(Physics.UseOriginalLandingTiming && (Landing || Standing)) &&
+            !(Physics.UseOriginalWallSlideTiming && WallSliding))
             OnLanded();
     }
 
@@ -1448,11 +1449,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (!Engine.Paused && initializeWalkingAfterTransition)
         {
-            // $04/00 initializes its base speed before checking release/support.
-            // The previous $02/02 transition retained its slow speed without motion.
-            if (WalkingOnly)
+            // $02/00 and $04/00 initialize their speeds before release/support.
+            // The request update may retain speed or stop without displacement.
+            if (Walking)
             {
-                baseHSpeed = Physics.WalkingSpeed;
+                baseHSpeed = PreWalking ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                 Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
             }
             initializeWalkingAfterTransition = false;
@@ -1679,7 +1680,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
-                                    if (delayWalkingRequestAfterTurn && WalkingOnly)
+                                    if (delayWalkingRequestAfterTurn && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
@@ -1730,7 +1731,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
-                                    if (delayWalkingRequestAfterTurn && WalkingOnly)
+                                    if (delayWalkingRequestAfterTurn && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
@@ -1772,7 +1773,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                         bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
                                         if (Physics.UseOriginalWalkingResumeTiming && (WalkingLeftOnly || WalkingRightOnly))
                                             walkingResumeFrames = Physics.WalkingSpeedPreservationFrames;
-                                        if (!WallJumping && !originalWalkingStop)
+                                        // $08:99AB's landing animation retains both
+                                        // incoming speeds until idle initialization.
+                                        if (!WallJumping && !originalWalkingStop && !(Physics.UseOriginalLandingTiming && Landing))
                                             Velocity = new Vector(0, Velocity.Y);
 
                                         if (!Landing && !PostDashing)
@@ -1997,6 +2000,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 WallJumping = true;
                                 wallJumpFrameCounter = 0;
                                 Direction = wallJumpDir;
+                                // $08:BA4D..BA50 reuses idle's +4F counter as the
+                                // retained wall-facing direction. A slide that reaches
+                                // the floor can return to idle with that byte intact.
+                                if (Physics.UseOriginalWalkingResumeTiming)
+                                    walkingResumeFrames = wallJumpDir == Direction.RIGHT ? 0x40 : 0;
                                 baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
 
                                 jumping = true;
@@ -3145,6 +3153,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private void UpdateOriginalWallSlide()
     {
         bool towardLeft = stateDirection == Direction.LEFT;
+        if (Landed)
+        {
+            // $08:9BB9 prepares slide speeds before $9C23 consumes the old floor
+            // contact and requests idle. Its first idle update clears them later.
+            if (wallSlideFrameCounter == 0)
+                Velocity = (towardLeft ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed, Physics.WallSlideSpeed);
+            SetStandState(0, false);
+            skipIdleTransitionMotion = true;
+            return;
+        }
         bool touching = (originalWallContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
@@ -3216,6 +3234,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
         ResolveWorldCeilingPenetration();
+        if (Physics.UseOriginalWallSlideTiming && WallSliding)
+            ResolveWallSlideFloorSnap();
         if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
             return;
@@ -3228,7 +3248,38 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         wallSlideFrameCounter = 0;
         SetState(PlayerState.WALL_SLIDE, wall, 0);
+        ResolveWallSlideFloorSnap();
         PlaySound("X Land");
+    }
+
+    private void ResolveWallSlideFloorSnap()
+    {
+        if (Physics.WallSlideFloorSnapDistance == 0 || !UsesOriginalFloorTiming ||
+            !CheckCollisionWithWorld || Static || NoClip || TakingDamage || Dying)
+            return;
+        // $08:BA57 clears $2F on slide entry. During the player collision phase,
+        // $1F2E is temporarily 80 ($00:CF10..CF1E), so $08:CDE4..CDF9 extends
+        // the floor sample by six pixels, independently of water physics.
+        var collider = WorldCollider;
+        Box original = collider.Box;
+        if (collider.Landed)
+        {
+            // Contact may already be exact, without a correcting sweep/callback
+            // (Stag 1256). The native floor probe still records it for next update.
+            if (collider.LandedOnBlock && Physics.DeferFlatFloorContact ||
+                collider.LandedOnTopLadder && Physics.DeferTopLadderContact)
+                WasLanded = true;
+            return;
+        }
+        collider.Translate((0, Physics.WallSlideFloorSnapDistance));
+        if ((collider.LandedOnBlock && Physics.DeferFlatFloorContact ||
+            collider.LandedOnTopLadder && Physics.DeferTopLadderContact) && collider.AdjustOnTheFloor(MAP_SIZE))
+        {
+            Origin += collider.Box.Origin - original.Origin;
+            WasLanded = true;
+        }
+        else
+            collider.Box = original;
     }
 
     private void ResolveWorldCeilingPenetration()

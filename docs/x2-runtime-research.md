@@ -115,3 +115,11 @@ reproduction command, engine build identity, tested scope, first divergence and
 remaining hypotheses. Trace only the relevant instruction window when needed.
 Static 65C816 decoding must track M/X widths and callee effects; byte patterns
 alone are candidate references, not verified instruction boundaries.
+
+## Stag effective camera boundary transition
+
+The camera-only mismatch on 1272 is isolated in
+[effective-bound transition research](physics-camera-bound-transitions.md).
+The original follows to Y=1130, clamps to old effective minimum 1131, then
+updates that minimum to requested 64. The read-only camera-context/write
+window is preserved for reuse. Its optional native controller remains pending.

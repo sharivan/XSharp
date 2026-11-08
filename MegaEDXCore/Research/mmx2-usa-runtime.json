@@ -122,7 +122,7 @@
       "kind": "Ram",
       "bytes": 1,
       "encoding": "u8",
-      "description": "Player health in the paired traces."
+      "description": "Raw player health/status byte. Recorded Stag 1275 briefly has high bit 80 set; preserve raw flags rather than treating the full byte as certified hit points."
     },
     {
       "name": "Camera.PositionX",
@@ -283,6 +283,46 @@
       "bytes": 0,
       "encoding": "65816-entry",
       "description": "Floor probe setup: native center, left and right integer points. Stag 343 hits at offset +6 while center/left miss; see physics-stag-calibration.md."
+    },
+    {
+      "name": "Player.FloorProbeExtensionInhibit",
+      "address": "7E:0A07",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-nonzero-inhibits-extension",
+      "description": "Player +2F: nonzero removes the extra floor reach. Ground-jump/fall requests set 08; wall-slide entry clears it. It is not simply a velocity sign."
+    },
+    {
+      "name": "Collision.PlayerPhaseFlag",
+      "address": "7E:1F2E",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-temporary-player-collision-phase",
+      "description": "00:CF10..CF1E temporarily stores 80 around the player collision call. Floor setup selects six extra pixels in this phase when +2F is zero; it is not the water flag."
+    },
+    {
+      "name": "Player.WallSlideRequest",
+      "address": "08:BA57",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Clears +2F and requests 12/00 without initializing wall-slide velocities until the following update."
+    },
+    {
+      "name": "Collision.PlayerPhase",
+      "address": "00:CF10",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Sets temporary player collision phase, calls 08:C314 when enabled, then clears the phase flag."
+    },
+    {
+      "name": "Player.IdleResumeOrWallKickDirection",
+      "address": "7E:0A27",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-controller-dependent",
+      "description": "Player +4F is the idle walking-resume countdown; wall-kick request writes retained wall facing (00 left/40 right). Slide-to-idle preserves it. Landing completion clears it. Do not infer its meaning from motion alone."
     }
   ],
   "source_project": "XSharp"

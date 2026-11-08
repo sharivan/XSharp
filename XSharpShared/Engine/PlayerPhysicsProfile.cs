@@ -58,7 +58,7 @@ public record PlayerPhysicsProfile
     public bool UseOriginalDashStopTiming { get; init; }
     /// <summary>Read walking direction on the current update and retain stored speed while stopping without displacement (X2).</summary>
     public bool UseOriginalWalkingStopTiming { get; init; }
-    /// <summary>Resume fast walking only within the ground-release timer, never from recent airborne motion.</summary>
+    /// <summary>Use the native idle resume counter, including its retained wall-kick direction value when a slide reaches the floor.</summary>
     public bool UseOriginalWalkingResumeTiming { get; init; }
 
     /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
@@ -78,6 +78,8 @@ public record PlayerPhysicsProfile
     public bool UseOriginalWallJumpTiming { get; init; }
     /// <summary>Select wall sliding from pre-motion contact, retain entry-frame motion/speeds, and hang for eight updates (X2).</summary>
     public bool UseOriginalWallSlideTiming { get; init; }
+    /// <summary>World-floor probe extension after a wall slide clears the native airborne flag; zero disables snapping.</summary>
+    public int WallSlideFloorSnapDistance { get; init; }
     /// <summary>Pause walking-transition displacement without clearing the stored slow-walk speed (X2).</summary>
     public bool PreserveWalkingTransitionVelocity { get; init; }
     /// <summary>Acquire flat world-floor contact during collision, consume it on the next player update, and preserve Y's fraction (X2).</summary>
@@ -118,6 +120,8 @@ public record PlayerPhysicsProfile
                 throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Movement speeds and gravity must be positive.");
         if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0 || LadderMountDuration < 1)
             throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Invalid movement duration.");
+        if (WallSlideFloorSnapDistance is < 0 or >= Consts.MAP_SIZE)
+            throw new ArgumentOutOfRangeException(nameof(WallSlideFloorSnapDistance));
         if (MovementInputLatency < 0 || MovementInputLatency >= Consts.KEY_BUFFER_COUNT - 1)
             throw new ArgumentOutOfRangeException(nameof(MovementInputLatency));
         if (AirMovementInputLatency is < 0 or >= Consts.KEY_BUFFER_COUNT - 1)

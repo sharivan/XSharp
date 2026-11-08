@@ -44,7 +44,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
         files["original/" + name] = path
 
     measured("frames.csv", metadata["trace_sha256"])
-    for key in ("scene_memory", "rng_calls", "player_control"):
+    for key in ("scene_memory", "rng_calls", "player_control", "camera_control", "camera_writes"):
         if key in metadata:
             measured(metadata[key]["file"], metadata[key]["sha256"])
     if "floor_trace" in metadata:
@@ -62,7 +62,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
         prefix = f"original-extra/{index}/"
         files[prefix + "metadata.json"] = extra / "metadata.json"
         artifacts = [("frames.csv", data["trace_sha256"])]
-        for key in ("scene_memory", "rng_calls", "player_control"):
+        for key in ("scene_memory", "rng_calls", "player_control", "camera_control", "camera_writes"):
             if key in data:
                 artifacts.append((data[key]["file"], data[key]["sha256"]))
         if "floor_trace" in data:
@@ -96,6 +96,8 @@ def package(capture, comparison, output, note=None, extra_captures=()):
     for name in ("docs/physics-stag-calibration.md", "XSharp/Engine/Entities/Player.cs", "XSharp/Engine/Entities/Sprite.cs",
                  "XSharp/Engine/Collision/SpriteCollider.cs", "XSharpShared/Engine/PlayerPhysicsProfile.cs",
                  "XSharpShared/Engine/MegaManX2PhysicsProfile.cs", "XSharp.Tests/LadderGapPhysicsTests.cs",
+                 "XSharp.Tests/PlayerPhysicsTests.cs", "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
+                 "docs/physics-walking-stop.md", "docs/physics-camera-bound-transitions.md",
                  "XSharp.Tests/Fixtures/X2/stag-platform-contact.json", "XSharp.Tests/Fixtures/X2/stag-right-floor-probe.json"):
         if (repository / name).is_file():
             files["source/" + name] = repository / name
