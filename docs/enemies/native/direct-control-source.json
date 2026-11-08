@@ -128,6 +128,15 @@
       "Length": 880,
       "Sha256": "B824E81F34E8CAA6EDC3264DF145448F2E53087F78F671D5B1014D17A44ABBC9",
       "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/TubamailS.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "NotorBanger",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "07879F",
+      "Length": 772,
+      "Sha256": "B40672C633D224CC62785C81BF2DEDEAAE02C23856E52F938F2EDE0375C3BB83",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/NotorBanger.animations.json"
     }
   ]
 }

@@ -1055,9 +1055,12 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/08-notor-banger",
       "Entry": "07879F",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "07879F"
     },
     {
       "Game": "X3",
@@ -1197,6 +1200,6 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 17,
-  "ManuallyAdaptedControllerActors": 16
+  "RomDerivedControllerActors": 18,
+  "ManuallyAdaptedControllerActors": 17
 }
