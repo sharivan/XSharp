@@ -137,6 +137,15 @@
       "Length": 772,
       "Sha256": "B40672C633D224CC62785C81BF2DEDEAAE02C23856E52F938F2EDE0375C3BB83",
       "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/NotorBanger.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "Escanail",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "05B7AC",
+      "Length": 540,
+      "Sha256": "81B31CD9A84188879AFDCE6A78C1E7A135C9D39F766E393A7C742BB1EB024546",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/Escanail.animations.json"
     }
   ]
 }

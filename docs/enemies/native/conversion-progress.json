@@ -901,9 +901,12 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/09-escanail",
       "Entry": "05B7AC",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "05B7AC"
     },
     {
       "Game": "X3",
@@ -1200,6 +1203,6 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 18,
-  "ManuallyAdaptedControllerActors": 17
+  "RomDerivedControllerActors": 19,
+  "ManuallyAdaptedControllerActors": 18
 }
