@@ -157,6 +157,13 @@ during packet extraction. The runtime export remains independent of the host.
 
 ## Native animation metadata extraction
 
+Runtime art recipes may explicitly select `AssemblyId`, `GraphicsId` and
+`PaletteIndex` for subtype variants. These overrides require the packet's exact
+ROM revision and recompose the original frame geometry from that ROM. For example,
+X1 object 2D defaults to M-501 assembly 4C/resource 4B/palette EA; its Bone subtype
+instead selects assembly 4B/resource 4A/palette E8 in `$87:A11C`. The shared packet
+name alone does not distinguish these variants. Palette indices are word offsets.
+
 `--rom <local.sfc> --animation-assembly <hex> --animation-count N --output <json>`
 extracts reviewed selector pointers and reached duration/flags/frame scripts,
 including relative loop words. `NativeAnimationExtractor.Extract` is the reusable

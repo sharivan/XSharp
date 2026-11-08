@@ -5,7 +5,8 @@ using System.Text.RegularExpressions;
 namespace XSharp.Tools.Enemies;
 
 public sealed record RuntimeArtRequest(string Name, string Packet, string Sheet, int[] Idle, int[] Move,
-    int[] Attack, int[] Shot, int[] Hitbox, int TileBias = 0, int ContextLevel = -1, int ContextLoadSet = -1, int[]? TransparentTiles = null);
+    int[] Attack, int[] Shot, int[] Hitbox, int TileBias = 0, int ContextLevel = -1, int ContextLoadSet = -1, int[]? TransparentTiles = null,
+    int AssemblyId = -1, int GraphicsId = -1, int PaletteIndex = -1);
 
 /// <summary>Exports reviewed assembly selections into host-independent embedded content.
 /// This step intentionally does not infer an animation or translate recovered machine code.</summary>
@@ -42,7 +43,8 @@ public static class RuntimeArtExporter
             RgbaCanvas? canvas = null;
             SheetFrame[]? composed = null;
             int resolvedLevel = -1, resolvedLoad = -1;
-            if (r.TileBias != 0 || r.ContextLevel >= 0 || r.ContextLevel == -2 || r.TransparentTiles is { Length: > 0 })
+            if (r.TileBias != 0 || r.ContextLevel >= 0 || r.ContextLevel == -2 || r.TransparentTiles is { Length: > 0 } ||
+                r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0)
             {
                 if (rom == null || rom.Profile.Game != m.GetProperty("game").GetString() ||
                     !rom.Sha1.Equals(m.GetProperty("rom_sha1").GetString(), StringComparison.OrdinalIgnoreCase))
@@ -51,12 +53,13 @@ public static class RuntimeArtExporter
                     if (!Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(packet, file)))).Equals(
                         m.GetProperty("artifacts_sha256").GetProperty(file).GetString(), StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Contextual source checksum mismatch.");
-                var original = JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet,"assembly.json")),
+                var original = r.AssemblyId >= 0 ? SpriteExtractor.Frames(rom, r.AssemblyId).Frames.ToArray() :
+                    JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet,"assembly.json")),
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
                 var (tiles, level, load) = ResolveTiles(rom, m, r, original, packet);
                 resolvedLevel = level; resolvedLoad = load;
                 bool gray=r.Sheet=="sprites-diagnostic-grayscale";
-                int[][] rgba=gray ? Enumerable.Range(0,16).Select(i=>new[]{i*16,i*16,i*16,i==0?0:255}).ToArray() :
+                int[][] rgba=r.PaletteIndex >= 0 ? OriginalPalette(rom, r.PaletteIndex) : gray ? Enumerable.Range(0,16).Select(i=>new[]{i*16,i*16,i*16,i==0?0:255}).ToArray() :
                     m.GetProperty("palettes").EnumerateArray().Single(p=>p.GetProperty("index").GetInt32()==Convert.ToInt32(r.Sheet[8..],16))
                         .GetProperty("colors_rgba").EnumerateArray().Select(c=>c.EnumerateArray().Select(n=>n.GetInt32()).ToArray()).ToArray();
                 var result=SpriteExtractor.ComposeSheet(original,tiles,rgba.Select(c=>new Rgba((byte)c[0],(byte)c[1],(byte)c[2],(byte)c[3])).ToArray());
@@ -64,26 +67,26 @@ public static class RuntimeArtExporter
             }
             foreach (var sequence in new[] { r.Idle, r.Move, r.Attack, r.Shot })
                 foreach (int index in sequence)
-                    if (index < 0 || index >= rows.Length || composed == null && rows[index].GetProperty("missing_tiles").GetArrayLength() != 0)
+                    if (index < 0 || index >= (composed?.Length ?? rows.Length) || composed == null && rows[index].GetProperty("missing_tiles").GetArrayLength() != 0)
                         throw new InvalidDataException($"Unresolved assembly frame: {r.Name}/{index}");
             if (r.Idle.Length == 0 || r.Move.Length == 0 || r.Attack.Length == 0 || r.Hitbox.Length != 4 ||
                 r.Hitbox[0] >= r.Hitbox[2] || r.Hitbox[1] >= r.Hitbox[3])
                 throw new InvalidDataException($"Invalid runtime sequences or collision box: {r.Name}");
             bool diagnostic = r.Sheet == "sprites-diagnostic-grayscale";
-            var palette = diagnostic
+            var palette = r.PaletteIndex >= 0 ? OriginalPalette(rom!, r.PaletteIndex) : diagnostic
                 ? Enumerable.Range(0, 16).Select(i => new[] { i * 16, i * 16, i * 16, i == 0 ? 0 : 255 }).ToArray()
                 : m.GetProperty("palettes").EnumerateArray().Single(p => p.GetProperty("index").GetInt32() == Convert.ToInt32(r.Sheet[8..], 16))
                     .GetProperty("colors_rgba").EnumerateArray().Select(c => c.EnumerateArray().Select(n => n.GetInt32()).ToArray()).ToArray();
-            var frames = rows.Select((f,i) => new
+            var frames = Enumerable.Range(0, composed?.Length ?? rows.Length).Select(i => new
             {
-                Left = composed?[i].Left ?? f.GetProperty("left").GetInt32(), Top = composed?[i].Top ?? f.GetProperty("top").GetInt32(),
-                Width = f.GetProperty("width").GetInt32(), Height = f.GetProperty("height").GetInt32(),
-                OriginX = f.GetProperty("origin")[0].GetInt32(), OriginY = f.GetProperty("origin")[1].GetInt32()
+                Left = composed?[i].Left ?? rows[i].GetProperty("left").GetInt32(), Top = composed?[i].Top ?? rows[i].GetProperty("top").GetInt32(),
+                Width = composed?[i].Width ?? rows[i].GetProperty("width").GetInt32(), Height = composed?[i].Height ?? rows[i].GetProperty("height").GetInt32(),
+                OriginX = composed?[i].Origin[0] ?? rows[i].GetProperty("origin")[0].GetInt32(), OriginY = composed?[i].Origin[1] ?? rows[i].GetProperty("origin")[1].GetInt32()
             }).ToArray();
             prepared.Add((r.Name, image, canvas, new
             {
                 Game = m.GetProperty("game").GetString(), EventId = m.GetProperty("event_id").GetInt32(),
-                RomSha1 = m.GetProperty("rom_sha1").GetString(), SourcePacket = r.Packet, r.TileBias, r.ContextLevel, r.ContextLoadSet, r.TransparentTiles, ResolvedContextLevel = resolvedLevel, ResolvedContextLoadSet = resolvedLoad,
+                RomSha1 = m.GetProperty("rom_sha1").GetString(), SourcePacket = r.Packet, r.TileBias, r.ContextLevel, r.ContextLoadSet, r.TransparentTiles, r.AssemblyId, r.GraphicsId, r.PaletteIndex, ResolvedContextLevel = resolvedLevel, ResolvedContextLoadSet = resolvedLoad,
                 Fidelity = diagnostic ? "Original geometry; diagnostic palette; approximate animation" : "Original geometry and palette; approximate animation" + (r.TransparentTiles is { Length: > 0 } ? "; explicitly transparent unloaded tile padding" : ""),
                 Diagnostics = m.GetProperty("diagnostics").EnumerateArray().Select(d => d.GetString()).ToArray(),
                 Palette = palette, Frames = frames, r.Idle, r.Move, r.Attack, r.Shot, r.Hitbox
@@ -101,7 +104,7 @@ public static class RuntimeArtExporter
     private static (byte[][] Tiles, int Level, int Load) ResolveTiles(RomImage rom, JsonElement manifest,
         RuntimeArtRequest request, SpriteFrame[] frames, string packet)
     {
-        int main=manifest.GetProperty("graphics_id").GetInt32();
+        int main=request.GraphicsId >= 0 ? request.GraphicsId : manifest.GetProperty("graphics_id").GetInt32();
         var contexts=request.ContextLevel != -1 ? SpriteExtractor.ResourceContexts(rom) : new Dictionary<int,List<ResourceContext>>();
         var all=contexts.Values.SelectMany(c=>c).ToArray();
         var candidates=request.ContextLevel == -2 ? all.Where(c=>c.GraphicsId==main)
@@ -135,7 +138,10 @@ public static class RuntimeArtExporter
             }
             else
             {
-                byte[] raw=File.ReadAllBytes(Path.Combine(packet,"tiles.4bpp"));
+                int descriptor=rom.Profile.Graphics+main*5;
+                byte[] raw=request.GraphicsId >= 0 ? GraphicsDecoder.Decompress(rom.RawBytes,
+                    rom.Offset(rom.Number(descriptor+2,3)), rom.Number(descriptor+(rom.Profile.Game=="x1"?0:5),2), rom.Profile.Game).Bytes :
+                    File.ReadAllBytes(Path.Combine(packet,"tiles.4bpp"));
                 Add(GraphicsDecoder.Tiles4Bpp(raw[..(raw.Length/32*32)]),request.TileBias);
             }
             foreach(int tile in request.TransparentTiles ?? [])
@@ -148,6 +154,16 @@ public static class RuntimeArtExporter
             if(complete) return(tiles,level,load);
         }
         throw new InvalidDataException($"No complete original tile context for {request.Name}.");
+    }
+
+    private static int[][] OriginalPalette(RomImage rom, int index)
+    {
+        byte[] bytes = SpriteExtractor.ReadPalette(rom, index).Raw;
+        return Enumerable.Range(0, 16).Select(i =>
+        {
+            int color = bytes[i * 2] | bytes[i * 2 + 1] << 8;
+            return new[] { (color & 31) * 8, ((color >> 5) & 31) * 8, ((color >> 10) & 31) * 8, i == 0 ? 0 : 255 };
+        }).ToArray();
     }
 
 }
