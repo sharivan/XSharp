@@ -19,11 +19,11 @@ C# from those original routines; extending the bounded transpiler is not require
 Behavioral/regression tests and original-runtime comparisons are deferred while
 implementation is prioritized. Current milestones are checked by compilation.
 
-[Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) replace two more
-generic controls with ROM-derived decisions. Creeper now supports the parent's
-original held/released lifecycle. Three actors have at least part of their control
-derived from original code: one generated earlier, two adapted directly. The other
-101 actors remain pending. These counts do not certify complete ports or parity.
+[Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
+[direct control batches across X1/X2/X3](direct-control-batches.md). Thirteen actors
+now have at least part of their control derived from original code: one generated
+earlier and twelve adapted directly. The other 91 actors remain pending. These
+counts do not certify complete ports, complete helper coverage or native parity.
 
 ## Reproducible translation
 

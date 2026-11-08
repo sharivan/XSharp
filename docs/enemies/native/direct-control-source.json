@@ -1,0 +1,97 @@
+{
+  "Schema": 1,
+  "Method": "Direct semantic C# adaptation of extracted original assembly and metadata; no AI transpilation.",
+  "Validation": "Compilation only; behavioral, regression and native runtime verification deferred by user instruction.",
+  "Actors": [
+    {
+      "Game": "X1",
+      "Name": "DodgeBlaster",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "8299D8",
+      "Length": 419,
+      "Sha256": "98F82CE9B1969746C5BCDE0727FD0334C11CB8918C0013499B360841632A6857",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/DodgeBlaster.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayField",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "87B824",
+      "Length": 590,
+      "Sha256": "80E3B19CAAD345A2AA2D09EBF46FD21A95B7FED251F08A1F981294614014B16C",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/RayField.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayTrap",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "87BAAC",
+      "Length": 268,
+      "Sha256": "CAFF097764A153A873D7CEB2BFDD624FAFF6ED18C87C82178191E1C6C3745CEA",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/RayTrap.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "Planty",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "81C255",
+      "Length": 462,
+      "Sha256": "DB49C9F45EF55D34FDD87A686698E4793880A327AC128CE6DA9B2F03C920A22F",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/Planty.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "Iworm",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "81ABFC",
+      "Length": 546,
+      "Sha256": "3B5F593C01E46900FB896DD1F16875BB89AE7253022837BDE527C49E492DFBD4",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/Iworm.animations.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "Morgun",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Address": "02B952",
+      "Length": 875,
+      "Sha256": "F99E8EA83CCD88EE2EDEFC2F8F9049D2DA44E665CB87015A15F62F7DA78F3E01",
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/Morgun.animations.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "GasPipe",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Address": "02CB3A",
+      "Length": 330,
+      "Sha256": "696031CF5F7C69FDD0DCABEB5AF04AE9F6C9C88F9DA33BD97FAEEF68589EC2B7",
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/GasPipe.animations.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "Refleczer",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Address": "2FF653",
+      "Length": 560,
+      "Sha256": "FBB0A459067B3A7EB819E3B3FE2CE1B3A0DB33DB6A299F05203799101BFB20D6",
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/Refleczer.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "WallShock",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "05BB14",
+      "Length": 210,
+      "Sha256": "FA78958247737A7FA47E7F89B04ACD31D295013DC2EBCF4270F7B12BB165F7F2",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/WallShock.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "Atareeter",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "07DC00",
+      "Length": 536,
+      "Sha256": "B572A3A9C6D851D5AC771B8064FB4DA93DD02520E87EE78C9DDF29E0F8863B26",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/Atareeter.animations.json"
+    }
+  ]
+}

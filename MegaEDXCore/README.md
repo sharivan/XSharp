@@ -43,3 +43,9 @@ Current AI ports use direct C# adaptation of extracted assembly; the extractor
 does not need to transpile them. See [the Mad Pecker/Metal Wing source notes](../docs/enemies/native/x1-direct-ai-ports.md).
 Their behavioral verification is deferred and must remain distinct from level
 decoding or original-data provenance in editor integrations.
+
+`NativeAnimationExtractor` additionally exports original script pointers, frame
+durations, flags and loop words for per-actor animation sidecars. The next
+[X1/X2/X3 direct-control batch](../docs/enemies/native/direct-control-batches.md)
+retains original pool identity (notably Planty's common object 06 versus its
+enemy-projectile 05 Iworm). Keep those identities distinct during editor reuse.

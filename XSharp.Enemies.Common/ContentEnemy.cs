@@ -138,7 +138,7 @@ public abstract class ContentEnemy : Enemy
         base.OnBroke();
     }
 
-    private void Emit(Vector origin, Vector velocity, FixedSingle gravity)
+    protected void Emit(Vector origin, Vector velocity, FixedSingle gravity)
     {
         if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return;
         EnemyShot shot = Engine.Entities.Create<EnemyShot>(new

@@ -8,10 +8,12 @@ an actor explicitly supplies a translated native controller.
 
 The [native conversion ledger](native/README.md) tracks all 104 actors from the
 recent functional batch. Creeper runs generated original procedures. Mad Pecker
-and Metal Wing now use direct C# adaptations of original control (Metal Wing's
-activation/death stages remain pending). The other 101 actors retain approximate
-controllers. Behavioral verification of the new direct ports is deferred; no
-actor in this batch is classified as a completed native conversion.
+and Metal Wing use direct C# adaptations of original control (Metal Wing's
+activation/death stages remain pending). The [next direct-adaptation batch](native/direct-control-batches.md)
+adds Dodge Blaster, Ray Field/Ray Trap, Planty/Iworm, Morgun/Gas Pipe, Refleczer,
+Wall Shock and Atareeter. Thirteen actors have original-derived control in some
+form; the other 91 retain generic controls. Behavioral verification is deferred;
+no actor in this batch is classified as a completed native conversion.
 
 ## Architecture
 

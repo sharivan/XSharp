@@ -131,9 +131,12 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/13-dodge-blaster",
       "Entry": "82999F",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "8299D8"
     },
     {
       "Game": "X1",
@@ -197,9 +200,13 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/06-planty",
       "Entry": "81C241",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "81ABFC",
+      "ControlPool": "X1 enemy projectile 05 (1428..1628, stride 40)"
     },
     {
       "Game": "X1",
@@ -278,9 +285,12 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/06-planty",
       "Entry": "81C241",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "81C255"
     },
     {
       "Game": "X1",
@@ -289,9 +299,12 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/42-ray-field",
       "Entry": "87B808",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "87B824"
     },
     {
       "Game": "X1",
@@ -300,9 +313,12 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/44-ray-trap",
       "Entry": "87BA72",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "87BAAC"
     },
     {
       "Game": "X1",
@@ -531,9 +547,12 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/30-gas-pipe",
       "Entry": "02CB2F",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "02CB3A"
     },
     {
       "Game": "X2",
@@ -586,9 +605,12 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/1f-morgun",
       "Entry": "02B945",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "02B952"
     },
     {
       "Game": "X2",
@@ -630,9 +652,12 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/44-refleczer",
       "Entry": "2FF648",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "2FF653"
     },
     {
       "Game": "X2",
@@ -773,9 +798,12 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/22-atareeter",
       "Entry": "07DBEE",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "07DC00"
     },
     {
       "Game": "X3",
@@ -1125,9 +1153,12 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/32-wall-shock",
       "Entry": "05BB08",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "05BB14"
     },
     {
       "Game": "X3",
@@ -1154,6 +1185,6 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 3,
-  "ManuallyAdaptedControllerActors": 2
+  "RomDerivedControllerActors": 13,
+  "ManuallyAdaptedControllerActors": 12
 }

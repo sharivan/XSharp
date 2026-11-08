@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry and palette; approximate animation",
+  "Fidelity": "Original geometry/palette and animation scripts; direct ROM-derived body controller",
   "Diagnostics": [],
   "Palette": [
     [

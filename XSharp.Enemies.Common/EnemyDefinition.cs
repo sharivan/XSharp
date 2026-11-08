@@ -40,6 +40,28 @@ public sealed class EnemyArt
     public int[] Attack { get; set; } = [0];
     public int[] Shot { get; set; } = [];
     public int[] Hitbox { get; set; } = [-10, -12, 10, 12];
+    public OriginalAnimationMetadata OriginalAnimation { get; set; }
+}
+
+public sealed class OriginalAnimationMetadata
+{
+    public string RomSha1 { get; set; }
+    public int Table { get; set; }
+    public OriginalAnimationSegment[] Segments { get; set; } = [];
+    private Dictionary<int, byte> bytes;
+    public int Read(int address, bool byteWidth)
+    {
+        bytes ??= Segments.SelectMany(s => s.Bytes.Select((b, i) => new KeyValuePair<int, byte>(s.Address + i, b)))
+            .ToDictionary(p => p.Key, p => p.Value);
+        int ReadByte(int at) => bytes.TryGetValue(at, out byte value) ? value :
+            throw new InvalidDataException($"Unmapped original animation byte ${at:X6}.");
+        return ReadByte(address) | (byteWidth ? 0 : ReadByte(address + 1) << 8);
+    }
+}
+public sealed class OriginalAnimationSegment
+{
+    public int Address { get; set; }
+    public byte[] Bytes { get; set; } = [];
 }
 
 public sealed class EnemyDefinition
@@ -63,6 +85,13 @@ public sealed class EnemyDefinition
         using var stream = actorType.Assembly.GetManifestResourceStream($"{actorType.Assembly.GetName().Name}.Assets.Enemies.{actorType.Name}.json")
             ?? throw new InvalidDataException($"Missing enemy art: {actorType.FullName}");
         Art = JsonSerializer.Deserialize<EnemyArt>(stream) ?? throw new InvalidDataException("Missing art document.");
+        // Animation/control metadata has its own sidecar so a graphics-only re-export does not erase it.
+        using var animation = actorType.Assembly.GetManifestResourceStream($"{actorType.Assembly.GetName().Name}.Assets.Enemies.{actorType.Name}.animations.json");
+        if (animation is not null)
+            Art.OriginalAnimation = JsonSerializer.Deserialize<OriginalAnimationMetadata>(animation)
+                ?? throw new InvalidDataException("Missing original animation metadata.");
+        if (Art.OriginalAnimation?.RomSha1 is {} sourceSha && !string.Equals(sourceSha, Art.RomSha1, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Animation and graphics ROM revisions differ.");
         if (Art.Palette.Length != 16 || Art.Frames.Length == 0 || Art.Hitbox.Length != 4 ||
             Art.Hitbox[0] >= Art.Hitbox[2] || Art.Hitbox[1] >= Art.Hitbox[3])
             throw new InvalidDataException($"Invalid art geometry: {Key}");

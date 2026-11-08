@@ -8,6 +8,8 @@ int[]? ids = null;
 string? packets = null, recipe = null, transpile = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
+int? animationAssembly = null;
+int animationCount = 0;
 try
 {
     for (int index = 0; index < args.Length; index++)
@@ -18,6 +20,8 @@ try
             case "--packets": packets = Next(); break;
             case "--recipe": recipe = Next(); break;
             case "--transpile": transpile = Next(); break;
+            case "--animation-assembly": animationAssembly = int.Parse(Next(), NumberStyles.HexNumber, CultureInfo.InvariantCulture); break;
+            case "--animation-count": animationCount = int.Parse(Next(), CultureInfo.InvariantCulture); break;
             case "--rom": roms.Add(Next()); break;
             case "--output": output = Next(); break;
             case "--source-root": source = Next(); break;
@@ -28,6 +32,15 @@ try
             case "--help" or "-h": Help(); return 0;
             default: throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (animationAssembly.HasValue)
+    {
+        if (roms.Count != 1 || output == null || packets != null || recipe != null || transpile != null)
+            throw new ArgumentException("Animation extraction needs one --rom, --animation-assembly <hex>, --animation-count <count> and --output <json>.");
+        var metadata = NativeAnimationExtractor.Extract(RomImage.Load(roms[0]), animationAssembly.Value, animationCount);
+        File.WriteAllText(output, JsonSerializer.Serialize(metadata, new JsonSerializerOptions { WriteIndented = true }), new System.Text.UTF8Encoding(false));
+        Console.WriteLine($"Extracted {metadata.Entries.Length} original animation scripts.");
+        return 0;
     }
     if (transpile != null)
     {
@@ -72,5 +85,7 @@ static void Help() => Console.WriteLine("""
       Validates packet checksums and selected frames before exporting runtime resources.
     EnemyExtractor --rom <local.sfc> --transpile <reviewed-controller.json> --output <controller.cs>
       Translates bounded procedures; rejects unsupported instructions and unreviewed calls.
+    EnemyExtractor --rom <local.sfc> --animation-assembly <hex> --animation-count N --output <scripts.json>
+      Extracts selected original animation scripts, loop words and source metadata without translating AI.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

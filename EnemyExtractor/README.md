@@ -155,7 +155,21 @@ Context selection and transparent padding are authoring decisions, not proof of
 native VRAM equivalence. Alternate palette bindings require `--all-palettes`
 during packet extraction. The runtime export remains independent of the host.
 
-## Reviewed native controller translation
+## Native animation metadata extraction
+
+`--rom <local.sfc> --animation-assembly <hex> --animation-count N --output <json>`
+extracts reviewed selector pointers and reached duration/flags/frame scripts,
+including relative loop words. `NativeAnimationExtractor.Extract` is the reusable
+C# API. Its X1/X2/X3 directories are revision-pinned; the output retains ROM SHA1
+and byte segments. This is data extraction, not AI translation. Selector count is
+an explicit reviewed input, rather than an inferred universal table boundary.
+
+The engine reads optional `Actor.animations.json` sidecars independently of the
+graphics JSON, so art re-exports preserve control metadata. Native shape, muzzle
+or vector tables can be retained as additional reviewed byte segments. See the
+[direct control notes](../docs/enemies/native/direct-control-batches.md).
+
+## Earlier bounded translation prototype
 
 This is an optional previous prototype, used for the first Creeper milestone.
 It is not required by the current workflow and is not being expanded for the
