@@ -10,6 +10,7 @@ deferred while implementation proceeds; the current integration check is compila
 
 | Actor | Original routine | Adapted behavior and remaining adapter limits |
 | --- | --- | --- |
+| Batton Bone / Batton M-501 | X1 `$87:A07F..A45E` | Shared wake/open/pursue/return/close/cooldown control, 600-tick flight budget, native sector velocities and closed/flight shapes. Flap clock uses engine slot identity; angle ties, terrain sweeps, afterimages and drops remain unverified. Bone now uses its own assembly 4B/resource 4A/palette E8, rather than M-501's 4C/4B/EA. |
 | Dodge Blaster | X1 `$82:99D8..9B7A` | Eight attachment probes, low-byte approach gate, vertical tracking/dodge, 48-tick shot preparation. The ordinary horizontal shot still uses the engine projectile adapter. |
 | Ray Field | X1 `$87:B824..BA71` | Subtype scripts, charge/cooldown, growing 50-tick contact beam and global Ray Trap activation. Subtype bit 5's special-event spawn remains pending. |
 | Ray Trap | X1 `$87:BAAC..BBB7` | Waits for the field trigger, 32-tick preparation, delayed aim selection and one shot. Aim uses engine angle quantization; native velocity table is `$86:EE37`, not the historical disassembly's EE3A. |
