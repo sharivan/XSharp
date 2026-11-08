@@ -278,6 +278,70 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    [Fact]
+    public void StagLandingAgainstTheWallRetainsTheBlockedWalkingSpeedForOneUpdate()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("blocked_landing_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.AscendingJump(11);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+            if (frame == 363) Assert.False(player.Standing);
+            if (frame == 364) Assert.True(player.Standing);
+        }
+    }
+
+    [Fact]
+    public void StagDashLeavingThePlatformRequestsFallingWithoutMovingOnThatUpdate()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("dash_edge_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Dash(Direction.LEFT, 1);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+        }
+    }
+
+    [Fact]
+    public void StagVerticalFallFromInsideTheFloorResolvesTheFullIntegerOverlap()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("vertical_overlap_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.AscendingJump(11);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+        }
+    }
+
     [Theory]
     [InlineData("legacy", 0)] [InlineData("common", 0)] [InlineData("x1", 0)]
     [InlineData("x2", 1)] [InlineData("x3", 0)]

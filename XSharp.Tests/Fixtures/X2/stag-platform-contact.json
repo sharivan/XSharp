@@ -1853,5 +1853,169 @@
       "buttons": "..L....B.A..",
       "floor_contact": false
     }
+  ],
+  "dash_edge_trace": [
+    {
+      "frame": 824,
+      "x": 31761,
+      "y": 69559,
+      "vx": -885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 825,
+      "x": 30876,
+      "y": 69559,
+      "vx": -885,
+      "vy": 0,
+      "state": 20,
+      "substate": 1,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 826,
+      "x": 30876,
+      "y": 69559,
+      "vx": -885,
+      "vy": 0,
+      "state": 8,
+      "substate": 0,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 827,
+      "x": 29991,
+      "y": 69623,
+      "vx": -885,
+      "vy": -64,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 828,
+      "x": 29106,
+      "y": 69751,
+      "vx": -885,
+      "vy": -128,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 829,
+      "x": 28221,
+      "y": 69943,
+      "vx": -885,
+      "vy": -192,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 830,
+      "x": 27336,
+      "y": 70199,
+      "vx": -885,
+      "vy": -256,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 831,
+      "x": 26451,
+      "y": 70519,
+      "vx": -885,
+      "vy": -320,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y..A.."
+    },
+    {
+      "frame": 832,
+      "x": 25566,
+      "y": 70903,
+      "vx": -885,
+      "vy": -384,
+      "state": 8,
+      "substate": 2,
+      "buttons": "..L...Y....."
+    }
+  ],
+  "vertical_overlap_trace": [
+    {
+      "frame": 1052,
+      "x": 40138,
+      "y": 58689,
+      "vx": 0,
+      "vy": 659,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A.."
+    },
+    {
+      "frame": 1053,
+      "x": 40138,
+      "y": 58094,
+      "vx": 0,
+      "vy": 595,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A.."
+    },
+    {
+      "frame": 1054,
+      "x": 40138,
+      "y": 57563,
+      "vx": 0,
+      "vy": 531,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A.."
+    },
+    {
+      "frame": 1055,
+      "x": 40138,
+      "y": 57115,
+      "vx": 0,
+      "vy": -64,
+      "state": 8,
+      "substate": 2,
+      "buttons": "......Y....."
+    },
+    {
+      "frame": 1056,
+      "x": 40138,
+      "y": 57115,
+      "vx": 0,
+      "vy": -64,
+      "state": 10,
+      "substate": 2,
+      "buttons": "......Y....."
+    },
+    {
+      "frame": 1057,
+      "x": 40138,
+      "y": 57115,
+      "vx": 0,
+      "vy": -64,
+      "state": 10,
+      "substate": 2,
+      "buttons": "......Y....."
+    },
+    {
+      "frame": 1058,
+      "x": 40138,
+      "y": 57115,
+      "vx": 0,
+      "vy": -64,
+      "state": 10,
+      "substate": 2,
+      "buttons": "......Y....."
+    }
   ]
 }

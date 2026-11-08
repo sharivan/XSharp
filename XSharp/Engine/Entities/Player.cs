@@ -786,6 +786,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             return;
 
         // X2 $08:D261 writes the integer Y word only, retaining the fraction produced by this update's motion.
+        // The first downward step may begin with the feet already inside a platform
+        // after rising vertically beside its edge. Resolve the whole overlap now,
+        // rather than leaving the ordinary next-update floor adjustment to finish it.
+        collider.AdjustOnTheFloor(MAP_SIZE);
         FixedSingle fraction = FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart);
         FixedSingle resolvedFraction = FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
         collider.Translate((0, fraction - resolvedFraction));
@@ -1046,7 +1050,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (Landed && !(Physics.UseOriginalWalkingStopTiming && Walking))
+            if (Landed && !Physics.UseOriginalWalkingStopTiming)
                 SetStandState(0, false);
         }
     }
@@ -1080,7 +1084,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (Landed && !(Physics.UseOriginalWalkingStopTiming && Walking))
+            if (Landed && !Physics.UseOriginalWalkingStopTiming)
                 SetStandState(0, false);
         }
     }
@@ -1121,7 +1125,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 if (state == PlayerState.FALL && !ContainsAnimation(PlayerState.LAND, CurrentAnimation, true))
                     PlaySound("X Land");
 
-                if (PressingLeft)
+                if (Physics.UseOriginalLandingTiming)
+                {
+                    // Native landing dispatches current input in the controller phase,
+                    // not in the preceding collision callback. Walking initialization
+                    // clears vertical speed even when its old side contact requests idle.
+                    SetState(PlayerState.LAND, 0);
+                    if (PressingLeft || PressingRight)
+                        Velocity = Velocity.XVector;
+                }
+                else if (PressingLeft)
                     TryMoveLeft();
                 else if (PressingRight)
                     TryMoveRight();
@@ -1243,7 +1256,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
-        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Walking && Landed;
+        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
+            (Walking || Physics.UseOriginalLandingTiming && Landing);
         bool blocked = originalWalkingContact ? (originalWallContact & Direction.LEFT) != 0 : BlockedLeft;
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
@@ -1252,7 +1266,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (standOnly || blocked)
             {
                 bool wasStanding = Standing;
-                SetStandState(Direction.LEFT, !wasStanding ? 0 : -1, !WalkingLeft);
+                SetStandState(Direction.LEFT, !wasStanding ? 0 : -1, !WalkingLeft && !(originalWalkingContact && blocked));
                 if (originalWalkingContact && blocked)
                     skipIdleTransitionMotion = true;
             }
@@ -1318,7 +1332,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
-        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Walking && Landed;
+        bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
+            (Walking || Physics.UseOriginalLandingTiming && Landing);
         bool blocked = originalWalkingContact ? (originalWallContact & Direction.RIGHT) != 0 : BlockedRight;
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
@@ -1327,7 +1342,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (standOnly || blocked)
             {
                 bool wasStanding = Standing;
-                SetStandState(Direction.RIGHT, !wasStanding ? 0 : -1, !WalkingRight);
+                SetStandState(Direction.RIGHT, !wasStanding ? 0 : -1, !WalkingRight && !(originalWalkingContact && blocked));
                 if (originalWalkingContact && blocked)
                     skipIdleTransitionMotion = true;
             }
@@ -1453,8 +1468,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (ConsumeCeilingContact())
             return;
         if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
-            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing) && !Landed)
+            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
         {
+            if (Dashing)
+            {
+                // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
+                SpriteEffect spark = dashSparkEffect;
+                spark?.KillOnNextFrame();
+                dashSparkEffect = null;
+            }
             jumping = false; WallJumping = false;
             SetState(PlayerState.FALL, 0);
             initializeFallAfterTransition = true;

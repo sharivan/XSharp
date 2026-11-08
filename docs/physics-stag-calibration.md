@@ -1,7 +1,7 @@
 # Stag Final Climb physics calibration
 
 The active physics reference is `Stag Final Climb.bk2`. This 2026-11-08 milestone
-corrects three player-motion discrepancies from the [baseline](physics-stag-gator-parity.md).
+corrects six player-motion discrepancies from the [baseline](physics-stag-gator-parity.md).
 The full scene remains divergent. No new enemy or autonomous native CPU pacing
 is implemented by this milestone.
 
@@ -11,21 +11,20 @@ Both runs execute all 3,487 original inputs from the explicit frame-zero adapter
 
 | Measurement | Autonomous | Native-cadence diagnostic |
 | --- | ---: | ---: |
-| Matching player position/velocity prefix | 0–215 | 0–363 |
-| First stored velocity difference | 216 | 364 |
-| First player position difference | 216 | 826 |
-| Matching camera-position prefix | 0–215 | 0–825 |
+| Matching player position/velocity prefix | 0Ã¢â‚¬â€œ215 | 0Ã¢â‚¬â€œ363 |
+| First stored velocity difference | 216 | 1178 |
+| First player position difference | 216 | 1177 |
+| Matching camera-position prefix | 0Ã¢â‚¬â€œ215 | 0Ã¢â‚¬â€œ825 |
 | First RNG seed / call-count difference | 216 / 216 | 223 / 223 |
-| 20-update XSharp restoration from 343 | Passed | Passed |
+| 20-update XSharp restoration from 1055 | Passed | Passed |
 | Whole-scene acceptance | False | False |
 
-Reports: [autonomous](parity/stag-platform-physics-autonomous.json) and
-[diagnostic](parity/stag-platform-physics-cadence-diagnostic.json). The diagnostic
+Reports: [autonomous](parity/stag-six-corrections-autonomous.json) and
+[diagnostic](parity/stag-six-corrections-cadence-diagnostic.json). The diagnostic
 explicitly supplies held logic updates from the independent native counter at
 216, 254, 763, 768, 1276, 1323, 1328, 2041 and 2616. It isolates physics but
 cannot certify autonomous pacing. Original and engine state/animation IDs are
-not numerically equated. Matching positions alone conceals the speed mismatch
-at 364. Initial dust and unsupported scene controllers already prevent full-scene
+not numerically equated. The previously observed stored-speed mismatch at 364 is now corrected. Initial dust and unsupported scene controllers already prevent full-scene
 acceptance at the start.
 
 ## Contact acquired during horizontal floor adjustment
@@ -42,7 +41,7 @@ used for ladder tops, now covers the selected deferred flat-world-floor policy.
 It reuses the serialized latch and retains incoming fall speed for that update.
 Slope and solid-sprite support do not acquire this new flat-world path.
 
-`stag-platform-contact.json` checks native 126–137 motion and contact. It first
+`stag-platform-contact.json` checks native 126Ã¢â‚¬â€œ137 motion and contact. It first
 failed at acquisition. The first full rerun moved the next player mismatch from
 131 to 211 and passed a 20-update restoration from pending-contact frame 130.
 
@@ -58,7 +57,7 @@ XSharp instead launched an immediate full-walking jump and retained walking spee
 The immediate-walking selection now excludes a newly accepted dash request. An
 already-held Dash keeps its separate behavior. The X2 walking-jump policy selects
 this path; other presets retain their previous selection. The same fixture
-checks native 208–215. Additional tests cover both directions and new/held Dash.
+checks native 208Ã¢â‚¬â€œ215. Additional tests cover both directions and new/held Dash.
 
 The native animation adapter still differs at 211: intermediate dash/animation
 work is not fully represented by its resolved-state input. Correct movement does
@@ -79,13 +78,44 @@ down detectors keep their sizes. The collider derives this from its owner,
 without another serialized contact-phase field.
 
 `stag-right-floor-probe.json` first reproduced the 343 Y failure, then passed
-native 340–347 motion/contact. Profile regressions verify the probe boundary.
-All **796** core/content/replay/ROM tests pass, including earlier floor/ladder/wall
+native 340Ã¢â‚¬â€œ347 motion/contact. Profile regressions verify the probe boundary.
+All **799** core/content/replay/ROM tests pass, including earlier floor/ladder/wall
 cases. Neither continuous run enters the engine's dying state.
+
+## Landing against a wall retains stored speed
+
+On 363, native falling completes with floor/right contact `05`. On 364,
+`$08:BE74` prepares walking VX `0178`; `$08:97ED..97F7` observes the old
+right contact and requests idle without ordinary motion. Idle clears speed
+on 365. Selecting idle from a side-collision callback instead loses that
+intermediate walking speed. The X2 controller now owns this transition,
+including current-input dispatch after landing. The fixture checks 360â€“366.
+
+## Dash support loss requests falling before movement
+
+On 826, `$08:9CCF..9CD8` sees the absent previous floor contact, requests
+falling and returns. Coordinates and stored velocities stay unchanged until
+falling initializes on 827. The existing original support-loss path now also
+covers dash, cleaning its dash spark at that transition. The regression checks
+824â€“832 without changing other profiles' support-loss policy.
+
+## A downward sweep resolves the whole initial floor overlap
+
+On 1055, the first downward step after rising beside a platform integrates
+Y to `0561.1B`. `$08:D261` resolves it fully to `055F.1B`, retaining fraction
+`1B` and incoming fall speed. XSharp previously left one pixel for the following
+update's floor adjustment. Its deferred world-floor collision callback now
+finishes that initial overlap before preserving the requested fraction. The
+regression checks 1052â€“1058; a 20-update snapshot replay from 1055 also passes.
+
+The complete diagnostic now matches player position/speed through **1176**;
+position first differs on 1177 and stored speed on 1178. This does not extend
+the autonomous matching prefix beyond 215. Native instructions at 1177 show
+an additional downward floor probe/snap; that rule remains under investigation.
 
 ## Preserved evidence and reproduction
 
-All three instrumented full original replays retain frame-CSV SHA-256
+All six instrumented full original replays retain frame-CSV SHA-256
 `4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007`.
 Source records pin movie/ROM/core/settings, raw observations and fixture hashes.
 Callbacks only read memory/registers. Writes can report the following PC;
@@ -93,9 +123,9 @@ pre-instruction callbacks record the executing PC and P/M/X context.
 
 | Window | Source record | Native data |
 | --- | --- | --- |
-| 125–133 | [contact](parity/stag-platform-contact-source.json) | [writes](parity/stag-platform-contact-writes.csv) |
-| 209–213 | [priority](parity/stag-control-priority-source.json) | [instructions](parity/stag-control-priority-instructions.csv), [writes](parity/stag-control-priority-writes.csv) |
-| 342–345 | [right foot](parity/stag-platform-right-probe-source.json) | [instructions/probes](parity/stag-platform-right-probe-instructions.csv), [writes](parity/stag-platform-right-probe-writes.csv) |
+| 125Ã¢â‚¬â€œ133 | [contact](parity/stag-platform-contact-source.json) | [writes](parity/stag-platform-contact-writes.csv) |
+| 209Ã¢â‚¬â€œ213 | [priority](parity/stag-control-priority-source.json) | [instructions](parity/stag-control-priority-instructions.csv), [writes](parity/stag-control-priority-writes.csv) |
+| 342Ã¢â‚¬â€œ345 | [right foot](parity/stag-platform-right-probe-source.json) | [instructions/probes](parity/stag-platform-right-probe-instructions.csv), [writes](parity/stag-platform-right-probe-writes.csv) |
 
 Fixtures retain native 16-pixel collision IDs from stage 4, extracted through
 `MMXCore.LoadLevel/LoadLevelLayout`, `sceneLayout -> mapping -> pCollisions`.
@@ -119,11 +149,8 @@ these windows, full scene/RNG data, comparison reports, source and fixtures.
 - **223, diagnostic RNG:** an extra call uses direct page `$0F58`, dispatch `1F`,
   stacked return `$02:BC12` before RTL increment. The pinned MegaED X catalog
   identifies it as Morgun. Its translation belongs in `feature/new-enemies`.
-- **363/364, diagnostic physics:** XSharp enters standing on contact; the original
-  retains falling, then enters idle on 364 with stored VX `0178`. XSharp stores
-  zero. Positions still agree; this remains a real state/speed discrepancy.
-- **826:** isolate the next positional difference after resolving the earlier
-  transition. Downstream error alone is not evidence of an independent cause.
+- **1177/1178, diagnostic physics:** native floor snap acquires support below the
+  feet; inspect its enable conditions and wall-slide exit before porting it.
 - Initial dust, unported actors/controllers, native animation work, pixels and
   audio remain pending. The health CSV is a raw byte, including a transient high
   bit; it must not be treated as certified hit-point semantics in another project.

@@ -7,3 +7,9 @@ stag-final-climb-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-
 gator-capsule-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-platform-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-control-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve additional instrumented player-control source records.
+stag-blocked-landing-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-dash-edge-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-vertical-overlap-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-six-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
