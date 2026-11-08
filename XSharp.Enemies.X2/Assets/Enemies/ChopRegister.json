@@ -1,0 +1,157 @@
+{
+  "Game": "x2",
+  "EventId": 8,
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SourcePacket": "x2/08-chop-register",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "Fidelity": "Original geometry; diagnostic palette; approximate animation",
+  "Diagnostics": [
+    "No stage palette binding found; atlas uses an explicitly marked diagnostic grayscale palette."
+  ],
+  "Palette": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      16,
+      16,
+      16,
+      255
+    ],
+    [
+      32,
+      32,
+      32,
+      255
+    ],
+    [
+      48,
+      48,
+      48,
+      255
+    ],
+    [
+      64,
+      64,
+      64,
+      255
+    ],
+    [
+      80,
+      80,
+      80,
+      255
+    ],
+    [
+      96,
+      96,
+      96,
+      255
+    ],
+    [
+      112,
+      112,
+      112,
+      255
+    ],
+    [
+      128,
+      128,
+      128,
+      255
+    ],
+    [
+      144,
+      144,
+      144,
+      255
+    ],
+    [
+      160,
+      160,
+      160,
+      255
+    ],
+    [
+      176,
+      176,
+      176,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      208,
+      208,
+      208,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      240,
+      240,
+      240,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 16,
+      "Height": 64,
+      "OriginX": 8,
+      "OriginY": 64
+    },
+    {
+      "Left": 66,
+      "Top": 0,
+      "Width": 57,
+      "Height": 57,
+      "OriginX": 8,
+      "OriginY": 49
+    },
+    {
+      "Left": 132,
+      "Top": 0,
+      "Width": 66,
+      "Height": 45,
+      "OriginX": 4,
+      "OriginY": 35
+    }
+  ],
+  "Idle": [
+    0
+  ],
+  "Move": [
+    0,
+    1,
+    2
+  ],
+  "Attack": [
+    0,
+    1,
+    2
+  ],
+  "Shot": [],
+  "Hitbox": [
+    -6,
+    -28,
+    6,
+    -2
+  ]
+}

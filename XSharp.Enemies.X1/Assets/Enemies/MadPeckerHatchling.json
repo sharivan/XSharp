@@ -1,0 +1,286 @@
+{
+  "Game": "x1",
+  "EventId": 30,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/1e-mad-pecker",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      72,
+      136,
+      144,
+      0
+    ],
+    [
+      64,
+      96,
+      120,
+      255
+    ],
+    [
+      136,
+      32,
+      64,
+      255
+    ],
+    [
+      224,
+      64,
+      80,
+      255
+    ],
+    [
+      240,
+      120,
+      144,
+      255
+    ],
+    [
+      168,
+      120,
+      72,
+      255
+    ],
+    [
+      224,
+      160,
+      104,
+      255
+    ],
+    [
+      240,
+      208,
+      144,
+      255
+    ],
+    [
+      40,
+      128,
+      88,
+      255
+    ],
+    [
+      96,
+      184,
+      136,
+      255
+    ],
+    [
+      144,
+      216,
+      176,
+      255
+    ],
+    [
+      96,
+      96,
+      112,
+      255
+    ],
+    [
+      152,
+      152,
+      168,
+      255
+    ],
+    [
+      216,
+      208,
+      208,
+      255
+    ],
+    [
+      136,
+      176,
+      240,
+      255
+    ],
+    [
+      56,
+      40,
+      40,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 24,
+      "Height": 39,
+      "OriginX": 11,
+      "OriginY": 18
+    },
+    {
+      "Left": 33,
+      "Top": 0,
+      "Width": 25,
+      "Height": 39,
+      "OriginX": 11,
+      "OriginY": 18
+    },
+    {
+      "Left": 66,
+      "Top": 0,
+      "Width": 24,
+      "Height": 39,
+      "OriginX": 11,
+      "OriginY": 18
+    },
+    {
+      "Left": 99,
+      "Top": 0,
+      "Width": 33,
+      "Height": 36,
+      "OriginX": 11,
+      "OriginY": 15
+    },
+    {
+      "Left": 132,
+      "Top": 0,
+      "Width": 30,
+      "Height": 39,
+      "OriginX": 16,
+      "OriginY": 18
+    },
+    {
+      "Left": 165,
+      "Top": 0,
+      "Width": 24,
+      "Height": 16,
+      "OriginX": 10,
+      "OriginY": 9
+    },
+    {
+      "Left": 198,
+      "Top": 0,
+      "Width": 24,
+      "Height": 16,
+      "OriginX": 10,
+      "OriginY": 9
+    },
+    {
+      "Left": 231,
+      "Top": 0,
+      "Width": 24,
+      "Height": 16,
+      "OriginX": 11,
+      "OriginY": 9
+    },
+    {
+      "Left": 0,
+      "Top": 39,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 33,
+      "Top": 39,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 66,
+      "Top": 39,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 99,
+      "Top": 39,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 132,
+      "Top": 39,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 10,
+      "OriginY": 7
+    },
+    {
+      "Left": 165,
+      "Top": 39,
+      "Width": 16,
+      "Height": 24,
+      "OriginX": 11,
+      "OriginY": 13
+    },
+    {
+      "Left": 198,
+      "Top": 39,
+      "Width": 16,
+      "Height": 24,
+      "OriginX": 11,
+      "OriginY": 13
+    },
+    {
+      "Left": 231,
+      "Top": 39,
+      "Width": 16,
+      "Height": 24,
+      "OriginX": 11,
+      "OriginY": 11
+    },
+    {
+      "Left": 0,
+      "Top": 78,
+      "Width": 16,
+      "Height": 32,
+      "OriginX": 8,
+      "OriginY": 16
+    },
+    {
+      "Left": 33,
+      "Top": 78,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 11,
+      "OriginY": 8
+    },
+    {
+      "Left": 66,
+      "Top": 78,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 14,
+      "OriginY": 11
+    }
+  ],
+  "Idle": [
+    4
+  ],
+  "Move": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "Attack": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "Shot": [],
+  "Hitbox": [
+    -14,
+    -16,
+    12,
+    19
+  ]
+}

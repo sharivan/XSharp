@@ -31,10 +31,18 @@ public static class X1EnemyRoster
         RollingGabyoall.Data,
         DeathRogumerCannon.Data,
         LiftCannon.Data,
+        SeaAttacker.Data, Flamer.Data, SlideCannon.Data, ScrapRobo.Data,
+    });
+    public static IReadOnlyList<EnemyDefinition> Variants { get; } = Array.AsReadOnly(new[]
+    {
+        BattonBone.Data, BattonM501.Data, ArmorSoldierPilot.Data, Iworm.Data,
+        MadPeckerHatchling.Data, GroundSineFaller.Data, Scrap.Data
     });
     internal static void Register(EnemyContentRegistry registry)
     {
         ContentEnemyRegistration.Register(registry, OriginalGame.X1, Definitions);
+        registry.Register(OriginalGame.X1, 0x2D, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
+            subtype == 0 ? BattonM501.Data : BattonBone.Data, subtype, origin));
         registry.Register(OriginalGame.X1, 0x68, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine, MadPecker.Data, subtype, origin));
     }
 }

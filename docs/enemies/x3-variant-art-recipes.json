@@ -1,0 +1,92 @@
+[
+  {
+    "Name": "HeadGunnerCustomer",
+    "Packet": "x3/18-head-gunner",
+    "Sheet": "sprites-01d2",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Shot": [
+      21,
+      22
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      14,
+      22
+    ]
+  },
+  {
+    "Name": "VictoroidCustomer",
+    "Packet": "x3/1e-victoroid",
+    "Sheet": "sprites-01d0",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      15
+    ]
+  },
+  {
+    "Name": "IceDeVoux",
+    "Packet": "x3/29-ice-de-voux",
+    "Sheet": "sprites-01c6",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -14,
+      14,
+      21
+    ]
+  }
+]

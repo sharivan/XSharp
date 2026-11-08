@@ -146,3 +146,11 @@ The API is `RuntimeArtExporter.Export`. Recipes preserve native assembly pivots
 and palette colors, reject missing tiles and verify the packet SHA256 hashes.
 Animation timing and behavior conversion remain explicit authoring work. See
 [the functional content roster](../docs/enemies/common-enemy-roster.md).
+
+For reviewed contextual composition, add one exact original `--rom`. Recipes can
+specify `TileBias`, `ContextLevel` and `ContextLoadSet` (or `ContextLevel: -2` to
+search existing load contexts). `TransparentTiles` explicitly documents assumed
+transparent missing padding; recovered pixels are never replaced by that option.
+Context selection and transparent padding are authoring decisions, not proof of
+native VRAM equivalence. Alternate palette bindings require `--all-palettes`
+during packet extraction. The runtime export remains independent of the host.

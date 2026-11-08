@@ -64,6 +64,7 @@ internal static class Program
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(),
                 new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
+                new XSharp.Enemies.X3.X3EnemiesModule(),
                 new XSharp.Gameplay.X2.X2GameplayModule(),
                 new XSharp.Bosses.X1.X1BossesModule()
             });

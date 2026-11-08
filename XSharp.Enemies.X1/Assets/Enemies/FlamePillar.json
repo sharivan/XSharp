@@ -3,6 +3,10 @@
   "EventId": 71,
   "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
   "SourcePacket": "x1/47-flame-pillar",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
   "Fidelity": "Original geometry and palette; approximate animation",
   "Diagnostics": [],
   "Palette": [

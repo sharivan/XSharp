@@ -96,7 +96,7 @@ public class SineFallerIntegrationTests : IDisposable
         var romLoader = new MMXCoreLoader();
         typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte)0);
         SetField("mmx", romLoader);
-        Assert.Null(engine.AddObjectEvent(0x10, 1, (40, 33)));
+        Assert.Null(engine.AddObjectEvent(0x10, 2, (40, 33)));
     }
 
     [Fact]

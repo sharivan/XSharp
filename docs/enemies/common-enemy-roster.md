@@ -30,14 +30,168 @@ manifest entries. No ROM is needed at runtime. Runtime art JSON retains ROM SHA1
 source packet, original pivot and palette diagnostics for future editor reuse.
 A diagnostic grayscale palette is identified explicitly and is not native-color parity.
 
-## First X1 batch
+## Functional roster and variants
 
-23 formerly empty event handlers now have named content actors: Planty, Crusher,
-Road Attacker, Dodge Blaster, Gulpfer, Mad Pecker, Amenhopper, Ball de Voux,
-Mole Borer, Armor Soldier, Crag Man, Metal Wing, Hotarion, Compressor,
-Ladder Yadder, Ray Field, Ray Trap, Missile, Flame Pillar, Sky Claw,
-Rolling Gabyoall, Death Rogumer Cannon and Lift Cannon. Event 68 also resolves
-to Mad Pecker. Additional unnamed original events and variants are under inventory.
+The following are authored controllers, not empty class registrations. Shared movement
+primitives provide ground motion, jumping, airborne pursuit, wall movement, traps,
+ballistic aiming and finite projectiles. Per-enemy definitions select their mechanics,
+health, damage, artwork and attack patterns. Native timing/weapon/drop parity is pending.
+
+X1 retains the already implemented core enemies and Sine Faller. The tables below
+list new optional-module content. Child-only actors are also available through the
+entity factory; they are not additional original object-event IDs.
+
+### X1
+
+| Actor | Original event | Movement / attack |
+|---|---|---|
+| Amenhopper | `20` | Hop / None |
+| ArmorSoldier | `2F` | Patrol / None |
+| ArmorSoldierPilot | `2F` | Hop / Horizontal |
+| BallDeVoux | `27` | Hop / None |
+| BattonBone | `2D` | Dive / None |
+| BattonM501 | `2D` | Dive / None |
+| Compressor | `39` | Drop / None |
+| CragMan | `34` | Stationary / Lob |
+| Crusher | `0F` | Wave / Drop |
+| DeathRogumerCannon | `50` | Stationary / Horizontal |
+| DodgeBlaster | `13` | Stationary / Horizontal |
+| FlamePillar | `47` | Stationary / None |
+| Flamer | `38` | Stationary / Beam |
+| GroundSineFaller | `10` | Hop / None |
+| Gulpfer | `1D` | Swim / None |
+| Hotarion | `37` | Wave / Drop |
+| Iworm | `06` | Patrol / None |
+| LadderYadder | `3B` | Extend / Horizontal |
+| LiftCannon | `59` | Lift / Aimed |
+| MadPecker | `1E` | Stationary / Spawn |
+| MadPeckerHatchling | `1E` | Fly / None |
+| MetalWing | `35` | Fly / Horizontal |
+| Missile | `46` | Fly / None |
+| MoleBorer | `2C` | Patrol / None |
+| Planty | `06` | Stationary / Spawn |
+| RayField | `42` | Stationary / Beam |
+| RayTrap | `44` | Stationary / Spread |
+| RoadAttacker | `11` | Charge / Horizontal |
+| RollingGabyoall | `4F` | Patrol / None |
+| Scrap | `32` | Patrol / contact |
+| ScrapRobo | `32` | Patrol / Beam |
+| SeaAttacker | `1C` | Swim / None |
+| SkyClaw | `49` | Dive / None |
+| SlideCannon | `3F` | Lift / Aimed |
+
+### X2
+
+| Actor | Original event | Movement / attack |
+|---|---|---|
+| BariteLaser | `2D` | Stationary / Beam |
+| BarrierAttacker | `3A` | Wave / Aimed |
+| BarWaying | `1B` | Extend / None |
+| Beetron | `22` | Fly / Horizontal |
+| Blecker | `37` | Drop / Aimed |
+| CannonDriver | `0C` | Stationary / Spread |
+| ChopRegister | `08` | Orbit / None |
+| CrashRoader | `65` | Charge / None |
+| CroakerHopper | `17` | Hop / None |
+| DiskBoy08 | `49` | Patrol / Returning |
+| Fishern | `19` | Swim / None |
+| GarakutaRobot | `16` | Swim / Aimed |
+| GasPipe | `30` | Stationary / Horizontal |
+| HangedReploid | `11` | Drop / Spread |
+| Installer | `39` | Patrol / None |
+| JellySeeker | `32` | Swim / None |
+| MechaArm | `05` | Extend / None |
+| Morgun | `1F` | Crawl / Lob |
+| PararoidR5 | `0B` | Patrol / None |
+| PararoidS38 | `12` | Leech / None |
+| PararoidV1 | `10` | Leech / None |
+| Refleczer | `44` | Stationary / Spread |
+| RideroidG | `2F` | Patrol / Horizontal |
+| Rightod | `27` | Leech / Beam |
+| RoadRider | `47` | Fly / Horizontal |
+| Sabottein | `28` | Stationary / None |
+| Scrambler | `0A` | Stationary / Horizontal |
+| SeaCanthller | `29` | Swim / Aimed |
+| SkyFarmer | `21` | Wave / Spawn |
+| Slidame | `04` | Extend / None |
+| SoleSolar | `1A` | Wave / Aimed |
+| Tiranos | `3F` | Patrol / Spread |
+| TubamailS | `57` | Fly / Aimed |
+
+### X3
+
+| Actor | Original event | Movement / attack |
+|---|---|---|
+| Atareeter | `22` | Hop / Horizontal |
+| Blady | `03` | Orbit / Returning |
+| CarryArm | `0F` | Fly / None |
+| Caterkiller | `0B` | Crawl / Spread |
+| Crablaster | `11` | Patrol / Aimed |
+| DrillWaying | `2B` | Extend / Horizontal |
+| DrimoleW | `0C` | Charge / Horizontal |
+| EarthCommander | `06` | Fly / Horizontal |
+| Escanail | `09` | Patrol / Horizontal |
+| GansekiCarrier | `35` | Fly / Spawn |
+| GansekiMine | `1B` | Hop / None |
+| HammaHamma | `2D` | Patrol / Returning |
+| Hangerter | `4C` | Fly / None |
+| HeadGunner | `18` | Patrol / Horizontal |
+| HeadGunnerCustomer | `18` | Patrol / Aimed |
+| Helit | `0D` | Wave / Horizontal |
+| Hotareeca | `42` | Swim / Aimed |
+| IceDeVoux | `29` | Charge / None |
+| IwanDeVoux | `29` | Charge / None |
+| MetaCapsule | `16` | Stationary / Spread |
+| MineTortoise | `1C` | Patrol / Lob |
+| MudPourer | `3F` | Stationary / Drop |
+| NotorBanger | `08` | Hop / Lob |
+| RayTrapper | `10` | Stationary / Aimed |
+| SnowRider | `23` | Charge / Horizontal |
+| SnowRiderPilot | `23` | Hop / Horizontal |
+| Tombort | `1F` | Wave / Lob |
+| Trapper | `3D` | Stationary / Lob |
+| Victoroid | `1E` | Patrol / Lob |
+| VictoroidCustomer | `1E` | Patrol / Spread |
+| WalkBlaster | `28` | Patrol / Horizontal |
+| WallCancer | `0E` | Crawl / Lob |
+| WallShock | `32` | Crawl / None |
+| WildTank | `1D` | Patrol / Beam |
+| WindTurbine | `24` | Stationary / Horizontal |
+
+`Creeper` is currently an authoring alias for the small Iworm crawler, not a
+separately validated native species/variant. X1 event `2D` selects Batton M-501
+for subtype zero and Batton Bone otherwise. X3 subtype `18/80` selects Head Gunner
+Customer, `1E/01` selects Victoroid Customer, and levels 1/2 select Ice de Voux for
+event 29. Other levels use Iwan de Voux. Customer/ice palettes come from separate
+original palette bindings, not recolored approximations.
+
+Sky Farmer creates Sabottein with the current functional default weather;
+Rightod is separately available through event 27. Planty creates Iworms,
+Mad Pecker creates airborne hatchlings, and Ganseki Carrier creates damageable
+mines. Destroyed Armor Soldiers and Snow Riders leave active pilots. Weather
+transitions, possession details, multipart damage, precise surface wrapping and
+hardware entity limits still require native-parity work.
+
+Bosses/minibosses (including Genjibo/Shurikein, Mosquitus, RT-55J, Magna Quartz,
+Raider Killer, the large ocean minibosses and boss-specific summons), stage
+infrastructure and unoccupied player vehicles are outside this common-enemy batch.
+Cylinder Waying, rising lava, checkpoint devices and camera scripts are level
+objects, not additional common-enemy implementations.
+
+## Presentation limits
+
+Slidame, Chop Register and Rolling Gabyoall currently use the packet's explicitly
+identified diagnostic grayscale palette. Scrap Robo and Slide Cannon have selected
+unloaded padding tiles treated as transparent in their reviewed recipes. These
+are functional presentation approximations, not native-color or pixel parity.
+The recipes and exported metadata retain those decisions for follow-up repair.
+
+Contextual export accepts one exact original `--rom`, plus explicit `TileBias`,
+`ContextLevel`/`ContextLoadSet` or an automatic context search (`ContextLevel: -2`).
+Explicit `TransparentTiles` never overwrite recovered original pixels. This mode
+recomposes checked original assembly/graphics artifacts and records the context.
+It does not infer or certify native VRAM state. The X3 alternate-palette recipes
+use packets exported with `--all-palettes` in a separate packet root.
 
 ## Validation
 
@@ -48,3 +202,8 @@ runs lifecycle/physics ticks and checks original event placement. Projectile spa
 velocity is tested after the base sprite reset, as well as finite lifetime.
 `RuntimeArtExporterTests` checks checksum rejection, frame validation and metadata.
 GPU presentation and complete native-stage playthroughs require separate runtime verification.
+
+The current whole-engine run passes **1,409 tests** with the local X1/X2 USA ROMs
+enabled, and the extractor passes **43 tests**. These results validate executable
+controllers, resources, attacks, damage, save-state continuation and factories;
+they do not certify complete original-stage playthroughs or 1:1 behavior.

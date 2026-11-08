@@ -7,7 +7,7 @@ namespace XSharp.Enemies.X1;
 /// See docs/enemies/common-enemy-roster.md for native-data coverage and remaining fine parity.</summary>
 public sealed class ArmorSoldier : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(ArmorSoldier), new(EnemyMotion.Patrol, EnemyAttack.None, EnemyDefense.Normal, Health: 3, Damage: 2, Speed: 0.75, Range: 160, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(ArmorSoldier), new(EnemyMotion.Patrol, EnemyAttack.None, EnemyDefense.Normal, Health: 16, Damage: 3, Speed: 0.75, Range: 160, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3, DeathChildType: typeof(ArmorSoldierPilot)));
     public override EnemyDefinition Definition => Data;
     [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
 }

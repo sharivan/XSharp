@@ -41,5 +41,23 @@ public sealed class RuntimeArtExporterTests : IDisposable
         WriteRecipe("../elsewhere",0);
         Assert.Throws<InvalidDataException>(()=>RuntimeArtExporter.Export(root,Recipe,Path.Combine(root,"out")));
     }
+
+    [Fact]
+    public void RebuildsBiasedTilesFromCheckedOriginalArtifactsWithoutGuessingAPalette()
+    {
+        string packet=Path.Combine(root,"x1/01-test");
+        byte[] raw=new byte[32];for(int y=0;y<8;y++)raw[y*2]=255;
+        File.WriteAllBytes(Path.Combine(packet,"tiles.4bpp"),raw);
+        File.WriteAllText(Path.Combine(packet,"assembly.json"),JsonSerializer.Serialize(new[]{new SpriteFrame(0,0,new[]{new SpritePart(0,0,64,0,8)})}));
+        var hashes=Directory.GetFiles(packet).Where(p=>Path.GetFileName(p)!="manifest.json")
+            .ToDictionary(p=>Path.GetFileName(p)!,p=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))));
+        var rom=new RomImage(new byte[0x80000],RomImage.Profiles[0]);
+        File.WriteAllText(Path.Combine(packet,"manifest.json"),JsonSerializer.Serialize(new{game="x1",event_id=1,graphics_id=0,rom_sha1=rom.Sha1,diagnostics=Array.Empty<string>(),artifacts_sha256=hashes}));
+        File.WriteAllText(Recipe,JsonSerializer.Serialize(new[]{new RuntimeArtRequest("TestEnemy","x1/01-test","sprites-diagnostic-grayscale",[0],[0],[0],[],[-4,-4,4,4],TileBias:64)}));
+        Assert.Throws<InvalidDataException>(()=>RuntimeArtExporter.Export(root,Recipe,Path.Combine(root,"out")));
+        Assert.Equal(1,RuntimeArtExporter.Export(root,Recipe,Path.Combine(root,"out"),rom));
+        byte[] rebuilt=File.ReadAllBytes(Path.Combine(root,"out/TestEnemy.png"));
+        Assert.NotEqual(File.ReadAllBytes(Path.Combine(packet,"sprites-diagnostic-grayscale.png")),rebuilt);
+    }
     public void Dispose()=>Directory.Delete(root,true);
 }

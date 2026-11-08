@@ -1,0 +1,53 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using XSharp.Enemies.Common;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public class CommonEnemyArtTests
+{
+    public static IEnumerable<object[]> Actors => CommonEnemyIntegrationTests.Actors;
+    [Theory, MemberData(nameof(Actors))]
+    public void EverySelectedPoseHasVisiblePixelsThatMatchItsPalette(Type type)
+    {
+        var d=(EnemyDefinition)type.GetProperty("Data")!.GetValue(null)!;
+        using var png=type.Assembly.GetManifestResourceStream($"{type.Assembly.GetName().Name}.Assets.Enemies.{type.Name}.png")!;
+        var (width,height,pixels)=ReadPng(png);
+        var palette=d.Art.Palette.Select(c=>(c[0],c[1],c[2],c[3])).ToHashSet();
+        foreach(int index in d.Art.Idle.Concat(d.Art.Move).Concat(d.Art.Attack).Concat(d.Art.Shot).Distinct())
+        {
+            var frame=d.Art.Frames[index];
+            Assert.InRange(frame.Left,0,width-frame.Width);Assert.InRange(frame.Top,0,height-frame.Height);
+            int visible=0;
+            for(int y=frame.Top;y<frame.Top+frame.Height;y++) for(int x=frame.Left;x<frame.Left+frame.Width;x++)
+            {
+                int p=(y*width+x)*4;
+                if(pixels[p+3]==0) continue;
+                visible++;
+                Assert.Contains(((int)pixels[p],(int)pixels[p+1],(int)pixels[p+2],(int)pixels[p+3]),palette);
+            }
+            int minimum=d.Art.Idle.Concat(d.Art.Move).Concat(d.Art.Attack).Contains(index)?8:1;
+            Assert.True(visible>=minimum,$"{type.Name} frame {index} has only {visible} visible pixels.");
+        }
+    }
+    private static (int Width,int Height,byte[] Pixels) ReadPng(Stream stream)
+    {
+        Span<byte> header=stackalloc byte[8];stream.ReadExactly(header);
+        Assert.True(header.SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}));
+        using var compressed=new MemoryStream();int width=0,height=0;
+        while(true)
+        {
+            stream.ReadExactly(header);int size=BinaryPrimitives.ReadInt32BigEndian(header);
+            string tag=System.Text.Encoding.ASCII.GetString(header[4..]);
+            byte[] data=new byte[size];stream.ReadExactly(data);stream.ReadExactly(header[..4]);
+            if(tag=="IHDR") {width=BinaryPrimitives.ReadInt32BigEndian(data);height=BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(4));Assert.Equal(6,data[9]);}
+            if(tag=="IDAT") compressed.Write(data);
+            if(tag=="IEND") break;
+        }
+        compressed.Position=0;using var zlib=new ZLibStream(compressed,CompressionMode.Decompress);
+        byte[] pixels=new byte[width*height*4];
+        for(int y=0;y<height;y++) {Assert.Equal(0,zlib.ReadByte());zlib.ReadExactly(pixels.AsSpan(y*width*4,width*4));}
+        return(width,height,pixels);
+    }
+}

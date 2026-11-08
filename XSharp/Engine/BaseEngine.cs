@@ -339,6 +339,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     private List<Sprite>[] sprites;
     private List<HUD>[] huds;
     private ushort currentLevel;
+
+    /// <summary>The current level identifier, available to optional game-content factories.</summary>
+    public ushort CurrentLevel => currentLevel;
     private bool changeLevel;
     private ushort levelToChange;
     private bool gameOver;

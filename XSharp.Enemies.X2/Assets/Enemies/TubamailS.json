@@ -1,0 +1,200 @@
+{
+  "Game": "x2",
+  "EventId": 87,
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SourcePacket": "x2/57-tubamail-s",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      72,
+      112,
+      112,
+      0
+    ],
+    [
+      40,
+      48,
+      56,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      224,
+      208,
+      80,
+      255
+    ],
+    [
+      208,
+      112,
+      40,
+      255
+    ],
+    [
+      0,
+      208,
+      224,
+      255
+    ],
+    [
+      0,
+      176,
+      224,
+      255
+    ],
+    [
+      0,
+      120,
+      208,
+      255
+    ],
+    [
+      0,
+      32,
+      120,
+      255
+    ],
+    [
+      80,
+      80,
+      96,
+      255
+    ],
+    [
+      144,
+      144,
+      160,
+      255
+    ],
+    [
+      176,
+      176,
+      192,
+      255
+    ],
+    [
+      200,
+      48,
+      16,
+      255
+    ],
+    [
+      48,
+      200,
+      48,
+      255
+    ],
+    [
+      32,
+      160,
+      32,
+      255
+    ],
+    [
+      0,
+      0,
+      0,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 48,
+      "Height": 24,
+      "OriginX": 24,
+      "OriginY": 16
+    },
+    {
+      "Left": 48,
+      "Top": 0,
+      "Width": 48,
+      "Height": 24,
+      "OriginX": 24,
+      "OriginY": 16
+    },
+    {
+      "Left": 96,
+      "Top": 0,
+      "Width": 48,
+      "Height": 24,
+      "OriginX": 24,
+      "OriginY": 16
+    },
+    {
+      "Left": 144,
+      "Top": 0,
+      "Width": 48,
+      "Height": 16,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 192,
+      "Top": 0,
+      "Width": 32,
+      "Height": 24,
+      "OriginX": 16,
+      "OriginY": 16
+    },
+    {
+      "Left": 240,
+      "Top": 0,
+      "Width": 16,
+      "Height": 15,
+      "OriginX": -7,
+      "OriginY": 8
+    },
+    {
+      "Left": 288,
+      "Top": 0,
+      "Width": 37,
+      "Height": 16,
+      "OriginX": 14,
+      "OriginY": 8
+    },
+    {
+      "Left": 336,
+      "Top": 0,
+      "Width": 45,
+      "Height": 16,
+      "OriginX": 14,
+      "OriginY": 8
+    }
+  ],
+  "Idle": [
+    0,
+    1
+  ],
+  "Move": [
+    2,
+    3,
+    4
+  ],
+  "Attack": [
+    2,
+    3,
+    4
+  ],
+  "Shot": [
+    5,
+    6,
+    7
+  ],
+  "Hitbox": [
+    -20,
+    -14,
+    20,
+    6
+  ]
+}

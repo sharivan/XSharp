@@ -154,6 +154,14 @@ public static class SpriteExtractor
 
     public static IReadOnlyList<SheetFrame> WriteSheet(string path, IReadOnlyList<SpriteFrame> frames, byte[][] tiles, Rgba[] colors, int tileBias)
     {
+        var (canvas, metadata) = ComposeSheet(frames, tiles, colors, tileBias);
+        PngWriter.Write(path, canvas.Width, canvas.Height, canvas.Pixels);
+        return metadata;
+    }
+
+    public static (RgbaCanvas Canvas, IReadOnlyList<SheetFrame> Frames) ComposeSheet(IReadOnlyList<SpriteFrame> frames,
+        byte[][] tiles, Rgba[] colors, int tileBias = 0)
+    {
         var rendered = frames.Select(frame => Compose(frame, tiles, colors, tileBias)).ToArray();
         int cw = rendered.Max(row => row.Width), ch = rendered.Max(row => row.Height), columns = System.Math.Min(8, rendered.Length);
         int width = columns * cw, height = ((rendered.Length + columns - 1) / columns) * ch;
@@ -168,7 +176,6 @@ public static class SpriteExtractor
                 Array.Copy(frame.Pixels, row * frame.Width * 4, pixels, ((top + row) * width + left) * 4, frame.Width * 4);
             metadata.Add(new(index, left, top, frame.Width, frame.Height, frame.Origin, frame.MissingTiles));
         }
-        PngWriter.Write(path, width, height, pixels);
-        return metadata;
+        return (new(width, height, pixels), metadata);
     }
 }

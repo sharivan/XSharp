@@ -37,7 +37,7 @@ BaseEngine.Initialize<DX9Engine>(initializers,
 
 The WinForms demo includes this configuration. Other applications select their own module references. Registering an empty X2/X3 module currently adds no actors; the table above records implementation progress. X1 event `63` is supplied by the X1 bosses module; an application that omits that module intentionally omits Bosspider. `CreateBoss<T>` connects an optional boss factory to the core room/defeat lifecycle without introducing an engine dependency on game content.
 
-`EnemyContentRegistry` belongs to an engine instance. Module registration is transactional: duplicate IDs, invalid entries or failed composite modules leave the existing registry intact. Event IDs are scoped by game. A registered factory may return null for an unsupported subtype, which prevents accidental dispatch through a legacy fallback. Sine Faller event `10` supports airborne subtype zero; its ground subtype remains pending.
+`EnemyContentRegistry` belongs to an engine instance. Module registration is transactional: duplicate IDs, invalid entries or failed composite modules leave the existing registry intact. Event IDs are scoped by game. A registered factory may return null for an unsupported subtype, which prevents accidental dispatch through a legacy fallback. Sine Faller event `10` supports airborne subtype zero and the new functional ground subtype one. Other subtypes are rejected.
 
 ## Port structure
 
@@ -89,4 +89,4 @@ The ROM filename follows the current `Consts.ROM_NAME`; update it if that consta
 
 ## Migration still in progress
 
-Legacy common enemies and bosses remain in `XSharp` until their concrete factories and cross-entity references are moved. Consequently the core DLL still contains that older content. The six-project structure establishes the destination and registration boundary for all new ports; complete removal of legacy game-specific code from the engine is a separate remaining migration step. The [EnemyExtractor console and API](../EnemyExtractor/README.md) prepare original-game data for new ports. Additional common-enemy behavior ports and the existing boss work still need their own parity validation before integration.
+Legacy common enemies and bosses remain in `XSharp` until their concrete factories and cross-entity references are moved. Consequently the core DLL still contains that older content. The six-project structure establishes the destination and registration boundary for all new ports; complete removal of legacy game-specific code from the engine is a separate remaining migration step. The [EnemyExtractor console and API](../EnemyExtractor/README.md) prepare original-game data for new ports. The [functional common-enemy roster](enemies/common-enemy-roster.md) documents newly available actors, variants, validation and presentation limits. Their fine parity and the existing boss work require separate native validation.

@@ -62,4 +62,19 @@ public class CommonEnemyBrainTests
         for (int i = 1; i < 24; i++) brain.Step(p, Sense((100,100),(120,100)));
         Assert.False(brain.Step(p, Sense((100,100),(120,100))).Reflect);
     }
+    [Theory]
+    [InlineData(EnemyMotion.Hop)] [InlineData(EnemyMotion.Patrol)] [InlineData(EnemyMotion.Dive)]
+    [InlineData(EnemyMotion.Crawl)] [InlineData(EnemyMotion.Extend)]
+    public void SaveStateRestoresTimersFacingAndAnchorWithoutChangingContinuation(EnemyMotion motion)
+    {
+        var brain=new EnemyBrain();brain.Reset((100,100),-1);
+        var p=new EnemyProfile(motion,EnemyAttack.Aimed,Period:80);
+        var senses=Sense((104,105),(130,100),new Vector(1,-2));
+        for(int i=0;i<31;i++) brain.Step(p,senses);
+        using var bytes=new MemoryStream();using var serializer=new XSharp.Serialization.BinarySerializer(bytes);
+        serializer.WriteObject(brain);bytes.Position=0;
+        var restored=(EnemyBrain)serializer.ReadObject();
+        for(int i=0;i<200;i++) Assert.Equal(brain.Step(p,senses),restored.Step(p,senses));
+    }
+
 }

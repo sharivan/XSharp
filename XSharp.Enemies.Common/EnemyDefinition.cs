@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.Common;
 
 public enum EnemyMotion { Stationary, Patrol, Charge, Hop, Fly, Wave, Dive, Swim, Crawl, Extend, Drop, Orbit, Leech, Lift }
-public enum EnemyAttack { None, Aimed, Horizontal, Spread, Lob, Drop, Beam, Returning }
+public enum EnemyAttack { None, Aimed, Horizontal, Spread, Lob, Drop, Beam, Returning, Spawn }
 public enum EnemyDefense { Normal, Armored, ClosedUntilNear, ShieldWhenIdle }
 
 /// <summary>Gameplay parameters deliberately separate from extracted presentation data.
@@ -19,7 +19,7 @@ public sealed record EnemyProfile(
     EnemyDefense Defense = EnemyDefense.Normal, int Health = 3, int Damage = 2,
     double Speed = 1, double Gravity = 0.25, int Range = 160,
     int Period = 90, int Active = 32, double JumpSpeed = 4,
-    double ShotSpeed = 3, int Burst = 1, bool Grab = false, int Segments = 0);
+    double ShotSpeed = 3, int Burst = 1, bool Grab = false, Type ChildType = null, Type DeathChildType = null, bool Solid = false);
 
 /// <summary>One original assembly frame. Body and projectile frame lists are curated separately:
 /// an assembly table is not an animation and can contain debris and detached body parts.</summary>
@@ -53,6 +53,9 @@ public sealed class EnemyDefinition
 
     public EnemyDefinition(Type actorType, EnemyProfile profile)
     {
+        if (profile.Health < 1 || profile.Damage < 0 || profile.Period < 1 || profile.Active < 1 ||
+            profile.Range < 1 || profile.Burst < 1 || profile.Speed < 0 || profile.ShotSpeed <= 0 || profile.Gravity <= 0)
+            throw new ArgumentOutOfRangeException(nameof(profile));
         ActorType = actorType;
         Profile = profile;
         using var stream = actorType.Assembly.GetManifestResourceStream($"{actorType.Assembly.GetName().Name}.Assets.Enemies.{actorType.Name}.json")

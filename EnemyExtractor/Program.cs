@@ -30,9 +30,9 @@ try
     }
     if (packets != null || recipe != null)
     {
-        if (packets == null || recipe == null || output == null || roms.Count != 0)
-            throw new ArgumentException("Runtime art export needs --packets, --recipe and --output, without --rom.");
-        Console.WriteLine($"Exported {RuntimeArtExporter.Export(packets, recipe, output)} reviewed enemy art resources.");
+        if (packets == null || recipe == null || output == null || roms.Count > 1)
+            throw new ArgumentException("Runtime art export needs --packets, --recipe and --output, with at most one contextual --rom.");
+        Console.WriteLine($"Exported {RuntimeArtExporter.Export(packets, recipe, output, roms.Count == 1 ? RomImage.Load(roms[0]) : null)} reviewed enemy art resources.");
         return 0;
     }
     if (roms.Count == 0 || output == null) { Help(); return 2; }

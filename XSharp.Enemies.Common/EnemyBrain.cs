@@ -9,6 +9,7 @@ public readonly record struct EnemyDecision(Vector Velocity, bool Fire, bool Att
 
 /// <summary>Deterministic, renderer-independent common movement primitives. World collision and
 /// gravity remain owned by the engine; this controller never integrates position a second time.</summary>
+[XSharp.Serialization.Serializable]
 public sealed class EnemyBrain
 {
     public int Age { get; private set; }

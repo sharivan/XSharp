@@ -17,7 +17,9 @@ namespace XSharp.Tests;
 public class CommonEnemyIntegrationTests : IDisposable
 {
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
-    public static IEnumerable<object[]> Actors => XSharp.Enemies.X1.X1EnemyRoster.Definitions.Select(d => new object[] { d.ActorType });
+    public static IEnumerable<object[]> Actors => XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X1.X1EnemyRoster.Variants)
+        .Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Variants)
+        .Select(d => new object[] { d.ActorType });
     public CommonEnemyIntegrationTests()
     {
         typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
@@ -30,20 +32,24 @@ public class CommonEnemyIntegrationTests : IDisposable
         Set("spawnedEntities", new EntitySet<Entity>()); Set("removedEntities", new EntitySet<Entity>());
         Set("partition", new Partition<Entity>(new Box(0,0,1024,1024),4,4));
         var actions = new Dictionary<string,PrecacheAction>();
-        foreach (Type type in Actors.Select(a => (Type)a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)))
+        foreach (Type type in Actors.Select(a => (Type)a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)))
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         Set("precacheActions", actions);
         Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)256, Height = (FixedSingle)224 });
         Set("camera", engine.Entities.GetReferenceTo(camera));
     }
     private void Set(string name, object value) => typeof(BaseEngine).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,value);
+    private T Get<T>(string name) => (T)typeof(BaseEngine).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!;
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
-        var sheet = new MemorySheet(); EnemyDefinition.AddSequences(sheet,definition);
-        Set("spriteSheetsByName", new Dictionary<string,int> { [definition.Key] = 0 });
-        Set("spriteSheets", new List<SpriteSheet> { sheet });
-        Set("precachedPalettesByName", new Dictionary<string,int> { [definition.Key] = 0 });
+        var names=Get<Dictionary<string,int>>("spriteSheetsByName");
+        if (!names.ContainsKey(definition.Key))
+        {
+            var sheet = new MemorySheet(); EnemyDefinition.AddSequences(sheet,definition);
+            var sheets=Get<List<SpriteSheet>>("spriteSheets"); names[definition.Key]=sheets.Count; sheets.Add(sheet);
+            Get<Dictionary<string,int>>("precachedPalettesByName")[definition.Key]=0;
+        }
         return definition;
     }
     private ContentEnemy Spawn(Type type)
@@ -87,6 +93,66 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.False(shot.CheckCollisionWithWorld); Assert.NotNull(shot.CurrentAnimation);
         for(int i=0;i<180;i++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
         Assert.True(shot.MarkedToRemove);
+    }
+    private Player Target()
+    {
+        Player player=engine.Entities.Create<Player>(new { Origin=new Vector(150,100), CheckTouchingEntities=false });
+        player.Alive=true; player.Health=32;
+        Set("player",engine.Entities.GetReferenceTo(player)); return player;
+    }
+    public static IEnumerable<object[]> Shooters => Actors.Where(a=>((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).Profile.Attack!=EnemyAttack.None);
+    [Theory, MemberData(nameof(Shooters))]
+    public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
+    {
+        var d=Prepare(type); if(d.Profile.ChildType is {} childType) Prepare(childType);
+        Target(); var enemy=Spawn(type);
+        for(int i=0;i<24;i++) {enemy.PreThink();enemy.DoFrame();}
+        var emitted=engine.Entities.OfType<Sprite>().Where(e=>e!=enemy && e is not Player).ToArray();
+        Assert.NotEmpty(emitted);
+        foreach(var sprite in emitted)
+        {
+            Assert.True(sprite.Spawning); sprite.NotifySpawn();sprite.PostSpawn();
+            Assert.NotNull(sprite.CurrentAnimation); Assert.True(sprite.Alive);
+            if(sprite is EnemyShot shot) {Assert.NotEqual(Vector.NULL_VECTOR,shot.Velocity);Assert.Same(enemy,shot.Source.Target);}
+            else Assert.Equal(d.Profile.ChildType,sprite.GetType());
+        }
+    }
+    [Fact]
+    public void HarmlessGrabbingArmCapturesAndDeathReleasesPlayerInput()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.MechaArm)); var player=Target();var arm=Spawn(typeof(XSharp.Enemies.X2.MechaArm));
+        typeof(ContentEnemy).GetMethod("OnTouching",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(arm,[player]);
+        Assert.True(player.InputLocked);arm.Kill();Assert.False(player.InputLocked);
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void DamageUsesTheEngineHealthAndReflectionProtocol(Type type)
+    {
+        var d=Prepare(type); var enemy=Spawn(type);
+        if(d.Profile.Health<2) return;
+        var before=enemy.Health;enemy.Hurt(enemy,1);
+        Assert.Equal(before-(enemy.ReflectShots?0:1),enemy.Health);
+    }
+
+    [Theory]
+    [InlineData(0x18,0x80,0,typeof(XSharp.Enemies.X3.HeadGunnerCustomer))]
+    [InlineData(0x18,0,0,typeof(XSharp.Enemies.X3.HeadGunner))]
+    [InlineData(0x1E,1,0,typeof(XSharp.Enemies.X3.VictoroidCustomer))]
+    [InlineData(0x29,0,1,typeof(XSharp.Enemies.X3.IceDeVoux))]
+    [InlineData(0x29,0,6,typeof(XSharp.Enemies.X3.IwanDeVoux))]
+    public void X3ModuleSelectsOriginalSubtypeAndStageVariants(int id,int subtype,int level,Type expected)
+    {
+        Prepare(expected);Set("currentLevel",(ushort)level);
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X3,(ushort)id,engine,(ushort)subtype,(100,100),out var actor));
+        Assert.Equal(expected,actor.GetType());
+    }
+    [Fact]
+    public void X1ModuleNowProvidesThePreviouslyMissingGroundSineFaller()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.GroundSineFaller));
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X1,0x10,engine,1,(100,100),out var actor));
+        Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(actor);
     }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null,null);
     private sealed class MemorySheet : SpriteSheet

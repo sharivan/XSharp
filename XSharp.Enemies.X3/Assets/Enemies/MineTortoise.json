@@ -1,0 +1,348 @@
+{
+  "Game": "x3",
+  "EventId": 28,
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SourcePacket": "x3/1c-mine-tortoise",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      96,
+      128,
+      160,
+      0
+    ],
+    [
+      136,
+      168,
+      248,
+      255
+    ],
+    [
+      224,
+      224,
+      96,
+      255
+    ],
+    [
+      224,
+      128,
+      32,
+      255
+    ],
+    [
+      192,
+      64,
+      0,
+      255
+    ],
+    [
+      0,
+      224,
+      0,
+      255
+    ],
+    [
+      0,
+      160,
+      0,
+      255
+    ],
+    [
+      32,
+      96,
+      0,
+      255
+    ],
+    [
+      0,
+      64,
+      0,
+      255
+    ],
+    [
+      96,
+      128,
+      224,
+      255
+    ],
+    [
+      32,
+      64,
+      192,
+      255
+    ],
+    [
+      0,
+      32,
+      160,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      160,
+      160,
+      160,
+      255
+    ],
+    [
+      96,
+      96,
+      96,
+      255
+    ],
+    [
+      32,
+      32,
+      32,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 40,
+      "Height": 39,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 47,
+      "Top": 0,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 94,
+      "Top": 0,
+      "Width": 43,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 141,
+      "Top": 0,
+      "Width": 43,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 188,
+      "Top": 0,
+      "Width": 43,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 235,
+      "Top": 0,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 282,
+      "Top": 0,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 329,
+      "Top": 0,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 0,
+      "Top": 39,
+      "Width": 47,
+      "Height": 39,
+      "OriginX": 24,
+      "OriginY": 19
+    },
+    {
+      "Left": 47,
+      "Top": 39,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 17,
+      "OriginY": 19
+    },
+    {
+      "Left": 94,
+      "Top": 39,
+      "Width": 40,
+      "Height": 37,
+      "OriginX": 17,
+      "OriginY": 19
+    },
+    {
+      "Left": 141,
+      "Top": 39,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 188,
+      "Top": 39,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 235,
+      "Top": 39,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 282,
+      "Top": 39,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 329,
+      "Top": 39,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 0,
+      "Top": 78,
+      "Width": 31,
+      "Height": 27,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 47,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 94,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 141,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 188,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 235,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 282,
+      "Top": 78,
+      "Width": 31,
+      "Height": 30,
+      "OriginX": 16,
+      "OriginY": 19
+    },
+    {
+      "Left": 329,
+      "Top": 78,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 0,
+      "Top": 117,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 47,
+      "Top": 117,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    }
+  ],
+  "Idle": [
+    0,
+    1
+  ],
+  "Move": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "Attack": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "Shot": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "Hitbox": [
+    -20,
+    -17,
+    14,
+    18
+  ]
+}

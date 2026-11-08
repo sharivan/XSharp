@@ -1,5 +1,7 @@
 using XSharp.Engine;
+using XSharp.Serialization;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -17,6 +19,11 @@ public abstract class ContentEnemy : Enemy
     private EntityReference<Player> captured;
     private int captureAge;
     private bool capturedInputLock;
+    [NotSerializable] private EnemyProfile activeProfile;
+    private List<EntityReference<ContentEnemy>> children = [];
+    public Vector LaunchVelocity { get; set; }
+    protected virtual EnemyProfile SelectProfile() => Definition.Profile;
+    protected EnemyProfile SimulationProfile => activeProfile ??= SelectProfile();
     public int ControllerAge => brain.Age;
 
     protected override void OnCreate()
@@ -32,9 +39,14 @@ public abstract class ContentEnemy : Enemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        var p = Definition.Profile;
+        activeProfile = SelectProfile();
+        var p = SimulationProfile;
         Health = p.Health;
+        Velocity = LaunchVelocity;
+        CollisionData = p.Solid ? CollisionData.SOLID : CollisionData.NONE;
+        children.Clear();
         ContactDamage = p.Damage;
+        HitResponse = p.Defense == EnemyDefense.Normal ? HitResponse.ACCEPT : HitResponse.REFLECT;
         CheckCollisionWithWorld = p.Motion is not (EnemyMotion.Fly or EnemyMotion.Wave or EnemyMotion.Dive or EnemyMotion.Leech or EnemyMotion.Orbit);
         CheckCollisionWithSolidSprites = CheckCollisionWithWorld;
         brain.Reset(Origin, Direction.GetHorizontalSignal());
@@ -43,7 +55,7 @@ public abstract class ContentEnemy : Enemy
         SmallHealthDropOdd = 5; SmallAmmoDropOdd = 5; NothingDropOdd = 90;
     }
 
-    public override FixedSingle GetGravity() => EnemyBrain.UsesGravity(Definition.Profile.Motion) ? Definition.Profile.Gravity : 0;
+    public override FixedSingle GetGravity() => EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
     protected override Box GetHitbox() => Definition.Hitbox;
     protected override Box GetCollisionBox() => Definition.Hitbox;
     protected override FixedSingle GetCollisionBoxLegsHeight() => 4;
@@ -52,7 +64,7 @@ public abstract class ContentEnemy : Enemy
     {
         base.OnThink();
         var player = Engine.Player;
-        var p = Definition.Profile;
+        var p = SimulationProfile;
         var decision = brain.Step(p, new(Origin, player?.Origin ?? Origin, player is { Alive: true }, Velocity,
             Landed, BlockedLeft, BlockedRight, BlockedUp));
         Velocity = decision.Velocity;
@@ -71,7 +83,8 @@ public abstract class ContentEnemy : Enemy
 
     protected virtual void Fire(Vector target)
     {
-        var p = Definition.Profile;
+        var p = SimulationProfile;
+        if (p.ChildType is not null) { SpawnChild(p.ChildType, Origin + (0, 12)); return; }
         Vector muzzle = Origin + (Direction.GetHorizontalSignal() * 10, -4);
         Vector delta = target - muzzle;
         Vector aim = delta == Vector.NULL_VECTOR ? (Direction.GetHorizontalSignal(), 0) : delta.Versor();
@@ -93,6 +106,22 @@ public abstract class ContentEnemy : Enemy
         Emit(muzzle, velocity, gravity);
     }
 
+    protected ContentEnemy SpawnChild(Type type, Vector origin)
+    {
+        children.RemoveAll(reference => reference.Target is not { Alive: true } || reference.Target.MarkedToRemove);
+        if (children.Count >= 4 || Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return null;
+        var child = (ContentEnemy)Engine.Entities.Create(type, new { Origin = origin }).Target;
+        child.Spawn();
+        children.Add(Engine.Entities.GetReferenceTo(child));
+        return child;
+    }
+
+    protected override void OnBroke()
+    {
+        if (SimulationProfile.DeathChildType is {} type) SpawnChild(type, Origin);
+        base.OnBroke();
+    }
+
     private void Emit(Vector origin, Vector velocity, FixedSingle gravity)
     {
         if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return;
@@ -106,10 +135,11 @@ public abstract class ContentEnemy : Enemy
         shot.Spawn();
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override void OnTouching(Entity entity)
     {
-        base.OnContactDamage(player);
-        if (Definition.Profile.Grab && captured is null && !player.InputLocked)
+        base.OnTouching(entity);
+        if (SimulationProfile.Grab && entity is Player player && player.Alive && !player.Dying &&
+            captured is null && !player.InputLocked)
         {
             captured = Engine.Entities.GetReferenceTo(player);
             capturedInputLock = player.InputLocked; captureAge = 0;
@@ -147,13 +177,17 @@ public sealed class EnemyShot : Enemy
         SpriteSheetName = source.Definition.Key;
         PaletteName = source.Definition.Key;
         SetAnimationNames("Shot"); InitialAnimationName = "Shot";
-        hitbox = new Box(-4, -4, 8, 8);
+        var art = source.Definition.Art;
+        var frame = art.Frames[art.Shot.Length > 0 ? art.Shot[0] : art.Idle[0]];
+        int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
+        hitbox = new Box(-width / 2, -height / 2, width, height);
         ContactDamage = source.Definition.Profile.Damage;
     }
     protected override void OnCreate()
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
+        DefaultDirection = Direction.LEFT;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
     }
@@ -164,6 +198,7 @@ public sealed class EnemyShot : Enemy
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
         Invincible = true; HitResponse = HitResponse.IGNORE;
         CurrentAnimationName = "Shot";
+        Direction = Velocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
     }
     public override FixedSingle GetGravity() => Acceleration;
     protected override Box GetHitbox() => hitbox;

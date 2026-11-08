@@ -3,6 +3,10 @@
   "EventId": 79,
   "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
   "SourcePacket": "x1/4f-rolling-gabyoall",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
   "Fidelity": "Original geometry; diagnostic palette; approximate animation",
   "Diagnostics": [
     "No stage palette binding found; atlas uses an explicitly marked diagnostic grayscale palette."
@@ -185,9 +189,7 @@
     4,
     5
   ],
-  "Shot": [
-    6
-  ],
+  "Shot": [],
   "Hitbox": [
     -14,
     -22,

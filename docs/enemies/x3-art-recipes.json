@@ -1,0 +1,981 @@
+[
+  {
+    "Name": "Blady",
+    "Packet": "x3/03-blady",
+    "Sheet": "sprites-003c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      8,
+      9
+    ],
+    "Hitbox": [
+      -10,
+      -10,
+      10,
+      10
+    ]
+  },
+  {
+    "Name": "EarthCommander",
+    "Packet": "x3/06-earth-commander",
+    "Sheet": "sprites-0020",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -14,
+      -9,
+      13,
+      11
+    ]
+  },
+  {
+    "Name": "NotorBanger",
+    "Packet": "x3/08-notor-banger",
+    "Sheet": "sprites-0008",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      12
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      15,
+      14
+    ]
+  },
+  {
+    "Name": "Escanail",
+    "Packet": "x3/09-escanail",
+    "Sheet": "sprites-01ee",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      -2,
+      22
+    ]
+  },
+  {
+    "Name": "Caterkiller",
+    "Packet": "x3/0b-caterkiller",
+    "Sheet": "sprites-000a",
+    "Idle": [
+      6
+    ],
+    "Move": [
+      6,
+      7,
+      8
+    ],
+    "Attack": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "Shot": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "Hitbox": [
+      -16,
+      -17,
+      12,
+      18
+    ]
+  },
+  {
+    "Name": "DrimoleW",
+    "Packet": "x3/0c-drimole-w",
+    "Sheet": "sprites-001e",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Hitbox": [
+      -20,
+      -17,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "Helit",
+    "Packet": "x3/0d-helit",
+    "Sheet": "sprites-00c4",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -10,
+      -14,
+      10,
+      14
+    ]
+  },
+  {
+    "Name": "WallCancer",
+    "Packet": "x3/0e-wall-cancer",
+    "Sheet": "sprites-0080",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7
+    ],
+    "Shot": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Hitbox": [
+      -20,
+      -19,
+      6,
+      19
+    ]
+  },
+  {
+    "Name": "CarryArm",
+    "Packet": "x3/0f-carry-arm",
+    "Sheet": "sprites-0026",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "RayTrapper",
+    "Packet": "x3/10-object-10",
+    "Sheet": "sprites-0022",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      20,
+      21,
+      22
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "Crablaster",
+    "Packet": "x3/11-crablaster",
+    "Sheet": "sprites-0058",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "Shot": [
+      11,
+      12
+    ],
+    "Hitbox": [
+      -20,
+      -16,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "MetaCapsule",
+    "Packet": "x3/16-meta-capsule",
+    "Sheet": "sprites-0088",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      20,
+      21,
+      22
+    ],
+    "Hitbox": [
+      -14,
+      -12,
+      14,
+      14
+    ]
+  },
+  {
+    "Name": "HeadGunner",
+    "Packet": "x3/18-head-gunner",
+    "Sheet": "sprites-0086",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Shot": [
+      19,
+      20
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      14,
+      22
+    ]
+  },
+  {
+    "Name": "GansekiMine",
+    "Packet": "x3/1b-ganseki-mine",
+    "Sheet": "sprites-0092",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -23,
+      20,
+      23
+    ]
+  },
+  {
+    "Name": "MineTortoise",
+    "Packet": "x3/1c-mine-tortoise",
+    "Sheet": "sprites-0090",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "Shot": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "Hitbox": [
+      -20,
+      -17,
+      14,
+      18
+    ]
+  },
+  {
+    "Name": "WildTank",
+    "Packet": "x3/1d-wild-tank",
+    "Sheet": "sprites-0084",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Hitbox": [
+      -17,
+      -19,
+      19,
+      17
+    ]
+  },
+  {
+    "Name": "Victoroid",
+    "Packet": "x3/1e-victoroid",
+    "Sheet": "sprites-0082",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      15
+    ]
+  },
+  {
+    "Name": "Tombort",
+    "Packet": "x3/1f-tombort",
+    "Sheet": "sprites-00c6",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      12
+    ],
+    "Hitbox": [
+      -17,
+      -16,
+      20,
+      12
+    ]
+  },
+  {
+    "Name": "Atareeter",
+    "Packet": "x3/22-atareeter",
+    "Sheet": "sprites-00e8",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      1,
+      2,
+      3
+    ],
+    "Shot": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      18,
+      -2
+    ]
+  },
+  {
+    "Name": "SnowRider",
+    "Packet": "x3/23-snow-slider",
+    "Sheet": "sprites-003a",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      0,
+      1
+    ],
+    "Shot": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Hitbox": [
+      -20,
+      -15,
+      20,
+      15
+    ]
+  },
+  {
+    "Name": "WindTurbine",
+    "Packet": "x3/24-wind-turbine",
+    "Sheet": "sprites-00a6",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "WalkBlaster",
+    "Packet": "x3/28-walk-blaster",
+    "Sheet": "sprites-00f0",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      26,
+      27,
+      28
+    ],
+    "Hitbox": [
+      -20,
+      -13,
+      16,
+      23
+    ]
+  },
+  {
+    "Name": "IwanDeVoux",
+    "Packet": "x3/29-ice-de-voux",
+    "Sheet": "sprites-00f4",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -14,
+      14,
+      21
+    ]
+  },
+  {
+    "Name": "DrillWaying",
+    "Packet": "x3/2b-drill-waying",
+    "Sheet": "sprites-00ee",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -9,
+      -6,
+      10,
+      6
+    ]
+  },
+  {
+    "Name": "HammaHamma",
+    "Packet": "x3/2d-hamma-hamma",
+    "Sheet": "sprites-0116",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      16,
+      17
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "WallShock",
+    "Packet": "x3/32-wall-shock",
+    "Sheet": "sprites-013e",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -8,
+      -8,
+      8,
+      7
+    ]
+  },
+  {
+    "Name": "GansekiCarrier",
+    "Packet": "x3/35-ganseki-carrier",
+    "Sheet": "sprites-016e",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      11,
+      12,
+      13
+    ],
+    "Hitbox": [
+      -15,
+      -23,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "Trapper",
+    "Packet": "x3/3d-trapper",
+    "Sheet": "sprites-01ec",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      3,
+      4,
+      5
+    ],
+    "Shot": [
+      6,
+      7
+    ],
+    "Hitbox": [
+      -14,
+      -7,
+      14,
+      5
+    ]
+  },
+  {
+    "Name": "MudPourer",
+    "Packet": "x3/3f-mud-pourer",
+    "Sheet": "sprites-0002",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "Hitbox": [
+      -10,
+      -28,
+      10,
+      -20
+    ]
+  },
+  {
+    "Name": "Hotareeca",
+    "Packet": "x3/42-hotareeca",
+    "Sheet": "sprites-0022",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      20,
+      21,
+      22
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "Hangerter",
+    "Packet": "x3/4c-hangerter",
+    "Sheet": "sprites-00c2",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -6,
+      20,
+      16
+    ]
+  },
+  {
+    "Name": "SnowRiderPilot",
+    "Packet": "x3/23-snow-slider",
+    "Sheet": "sprites-003a",
+    "Idle": [
+      8
+    ],
+    "Move": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "Attack": [
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      15,
+      16,
+      17
+    ],
+    "Hitbox": [
+      -20,
+      -15,
+      20,
+      15
+    ]
+  }
+]
