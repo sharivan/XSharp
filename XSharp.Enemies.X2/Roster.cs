@@ -22,7 +22,7 @@ public static class X2EnemyRoster
         SoleSolar.Data,
         BarWaying.Data,
         Morgun.Data,
-        SkyFarmer.Data,
+        SkyFarmer.Data, WeatherSeed.Data,
         Beetron.Data,
         Rightod.Data,
         Sabottein.Data,
@@ -41,5 +41,10 @@ public static class X2EnemyRoster
         TubamailS.Data,
         CrashRoader.Data,
     });
-    internal static void Register(EnemyContentRegistry registry) => ContentEnemyRegistration.Register(registry, OriginalGame.X2, Definitions);
+    internal static void Register(EnemyContentRegistry registry)
+    {
+        ContentEnemyRegistration.Register(registry, OriginalGame.X2, Definitions.Where(d => d.Art.EventId != 0x2F));
+        registry.Register(OriginalGame.X2, 0x2F, (engine, subtype, origin) => subtype != 1
+            ? ContentEnemyRegistration.Create(engine, RideroidG.Data, subtype, origin) : null);
+    }
 }

@@ -7,7 +7,7 @@ namespace XSharp.Enemies.X1;
 /// See docs/enemies/common-enemy-roster.md for native-data coverage and remaining fine parity.</summary>
 public sealed class MadPecker : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(MadPecker), new(EnemyMotion.Stationary, EnemyAttack.Spawn, EnemyDefense.Normal, Health: 6, Damage: 2, Speed: 0, Range: 200, Period: 100, Active: 32, JumpSpeed: 4, ShotSpeed: 2, ChildType: typeof(MadPeckerHatchling)));
+    public static EnemyDefinition Data { get; } = new(typeof(MadPecker), new(EnemyMotion.Stationary, EnemyAttack.Lob, EnemyDefense.Normal, Health: 6, Damage: 2, Speed: 0, Range: 200, Period: 100, Active: 32, JumpSpeed: 4, ShotSpeed: 2, ChildType: typeof(Creeper)));
     public override EnemyDefinition Definition => Data;
     [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
 }

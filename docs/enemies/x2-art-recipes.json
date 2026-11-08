@@ -936,5 +936,28 @@
       20,
       18
     ]
+  },
+  {
+    "Name": "WeatherSeed",
+    "Packet": "x2/24-object-24",
+    "Sheet": "sprites-008c",
+    "Idle": [
+      19
+    ],
+    "Move": [
+      19,
+      20,
+      21
+    ],
+    "Attack": [
+      19
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -6,
+      -6,
+      6,
+      6
+    ]
   }
 ]

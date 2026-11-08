@@ -941,5 +941,51 @@
       20,
       12
     ]
+  },
+  {
+    "Name": "SlideCannonBase",
+    "Packet": "x1/3f-object-3f",
+    "Sheet": "sprites-0130",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -32,
+      -8,
+      32,
+      8
+    ]
+  },
+  {
+    "Name": "Creeper",
+    "Packet": "x1/1f-object-1f",
+    "Sheet": "sprites-0084",
+    "Idle": [
+      5
+    ],
+    "Move": [
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      5,
+      6,
+      7
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -10,
+      -5,
+      10,
+      5
+    ]
   }
 ]

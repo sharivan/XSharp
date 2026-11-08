@@ -8,9 +8,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.Common;
 
-public enum EnemyMotion { Stationary, Patrol, Charge, Hop, Fly, Wave, Dive, Swim, Crawl, Extend, Drop, Orbit, Leech, Lift }
+public enum EnemyMotion { Stationary, Patrol, Charge, Hop, Fly, Wave, Dive, Swim, Crawl, Extend, Drop, Orbit, Leech, Lift, Slide }
 public enum EnemyAttack { None, Aimed, Horizontal, Spread, Lob, Drop, Beam, Returning, Spawn }
-public enum EnemyDefense { Normal, Armored, ClosedUntilNear, ShieldWhenIdle }
+public enum EnemyDefense { Normal, Armored, ClosedUntilNear, ShieldWhenIdle, FrontalShield }
 
 /// <summary>Gameplay parameters deliberately separate from extracted presentation data.
 /// Timings marked approximate in the roster are functional defaults, not a native replay contract.</summary>

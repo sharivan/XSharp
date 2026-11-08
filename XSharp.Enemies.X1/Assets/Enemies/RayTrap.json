@@ -7,6 +7,8 @@
   "ContextLevel": -1,
   "ContextLoadSet": -1,
   "TransparentTiles": null,
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
   "Fidelity": "Original geometry and palette; approximate animation",
   "Diagnostics": [],
   "Palette": [

@@ -53,6 +53,7 @@ entity factory; they are not additional original object-event IDs.
 | BattonM501 | `2D` | Dive / None |
 | Compressor | `39` | Drop / None |
 | CragMan | `34` | Stationary / Lob |
+| Creeper | `1F` | Patrol / contact |
 | Crusher | `0F` | Wave / Drop |
 | DeathRogumerCannon | `50` | Stationary / Horizontal |
 | DodgeBlaster | `13` | Stationary / Horizontal |
@@ -64,12 +65,11 @@ entity factory; they are not additional original object-event IDs.
 | Iworm | `06` | Patrol / None |
 | LadderYadder | `3B` | Extend / Horizontal |
 | LiftCannon | `59` | Lift / Aimed |
-| MadPecker | `1E` | Stationary / Spawn |
-| MadPeckerHatchling | `1E` | Fly / None |
+| MadPecker | `1E` | Stationary / Lob |
 | MetalWing | `35` | Fly / Horizontal |
 | Missile | `46` | Fly / None |
 | MoleBorer | `2C` | Patrol / None |
-| Planty | `06` | Stationary / Spawn |
+| Planty | `06` | Stationary / Lob |
 | RayField | `42` | Stationary / Beam |
 | RayTrap | `44` | Stationary / Spread |
 | RoadAttacker | `11` | Charge / Horizontal |
@@ -78,15 +78,16 @@ entity factory; they are not additional original object-event IDs.
 | ScrapRobo | `32` | Patrol / Beam |
 | SeaAttacker | `1C` | Swim / None |
 | SkyClaw | `49` | Dive / None |
-| SlideCannon | `3F` | Lift / Aimed |
+| SlideCannon | `3F` | Slide / Aimed |
+| SlideCannonBase | `3F` | Stationary / contact |
 
 ### X2
 
 | Actor | Original event | Movement / attack |
 |---|---|---|
+| BarWaying | `1B` | Extend / None |
 | BariteLaser | `2D` | Stationary / Beam |
 | BarrierAttacker | `3A` | Wave / Aimed |
-| BarWaying | `1B` | Extend / None |
 | Beetron | `22` | Fly / Horizontal |
 | Blecker | `37` | Drop / Aimed |
 | CannonDriver | `0C` | Stationary / Spread |
@@ -97,7 +98,7 @@ entity factory; they are not additional original object-event IDs.
 | Fishern | `19` | Swim / None |
 | GarakutaRobot | `16` | Swim / Aimed |
 | GasPipe | `30` | Stationary / Horizontal |
-| HangedReploid | `11` | Drop / Spread |
+| HangedReploid | `11` | Stationary / None |
 | Installer | `39` | Patrol / None |
 | JellySeeker | `32` | Swim / None |
 | MechaArm | `05` | Extend / None |
@@ -117,6 +118,7 @@ entity factory; they are not additional original object-event IDs.
 | SoleSolar | `1A` | Wave / Aimed |
 | Tiranos | `3F` | Patrol / Spread |
 | TubamailS | `57` | Fly / Aimed |
+| WeatherSeed | `24` | Patrol / contact |
 
 ### X3
 
@@ -158,19 +160,31 @@ entity factory; they are not additional original object-event IDs.
 | WildTank | `1D` | Patrol / Beam |
 | WindTurbine | `24` | Stationary / Horizontal |
 
-`Creeper` is currently an authoring alias for the small Iworm crawler, not a
-separately validated native species/variant. X1 event `2D` selects Batton M-501
-for subtype zero and Batton Bone otherwise. X3 subtype `18/80` selects Head Gunner
-Customer, `1E/01` selects Victoroid Customer, and levels 1/2 select Ice de Voux for
-event 29. Other levels use Iwan de Voux. Customer/ice palettes come from separate
-original palette bindings, not recolored approximations.
+Creeper is a separate actor (X1 object 1F, handler `$82:A989`, assembly shared
+with Mad Pecker). Mad Pecker launches it using the engine's ballistic API; it then
+falls and crawls. Planty launches the distinct Iworm. The old `MadPeckerHatchling`
+type remains only for demos created during the initial port, and is not counted
+as another enemy species.
 
-Sky Farmer creates Sabottein with the current functional default weather;
-Rightod is separately available through event 27. Planty creates Iworms,
-Mad Pecker creates airborne hatchlings, and Ganseki Carrier creates damageable
-mines. Destroyed Armor Soldiers and Snow Riders leave active pilots. Weather
-transitions, possession details, multipart damage, precise surface wrapping and
-hardware entity limits still require native-parity work.
+X1 event `2D` selects Batton M-501 for subtype zero and Batton Bone otherwise.
+Batton M-501 retains its guaranteed extra-life drop. Occupied Ride Armors resolve
+to enemies; unoccupied vehicle subtypes are rejected by the enemy modules.
+X3 subtype `18/80` selects Head Gunner Customer, `1E/01` selects Victoroid Customer,
+and levels 1/2 select Ice de Voux for event 29. Other levels use Iwan de Voux.
+Customer/ice palettes come from separate original palette bindings.
+
+Sky Farmer drops WeatherSeed (X2 object 24, handler `$02:C024`; initialization
+writes health 3 at `$02:C03B` and contact damage 1 at `$02:C03F`). The capsule
+lands before creating Sabottein or Rightod. A host can set `SkyFarmer.Rainy`;
+automatic synchronization with a complete native weather controller remains
+fine-parity work. Sabottein grows into its contact box. Ganseki Carrier creates
+mines. Destroyed Armor Soldiers and Snow Riders leave pilots; Slide Cannon leaves
+a solid stepping stone. Hanged Reploid releases after damage. Hamma Hamma and
+Mole Borer protect the front while exposing the back.
+
+Weather timing, possession details, multipart damage timing, exact surface wrapping
+and hardware entity limits remain native-parity work. The [machine-readable inventory](common-enemy-inventory.json)
+records new and retained actors without equating actor counts with species counts.
 
 Bosses/minibosses (including Genjibo/Shurikein, Mosquitus, RT-55J, Magna Quartz,
 Raider Killer, the large ocean minibosses and boss-specific summons), stage
@@ -203,7 +217,25 @@ velocity is tested after the base sprite reset, as well as finite lifetime.
 `RuntimeArtExporterTests` checks checksum rejection, frame validation and metadata.
 GPU presentation and complete native-stage playthroughs require separate runtime verification.
 
-The current whole-engine run passes **1,409 tests** with the local X1/X2 USA ROMs
+The current whole-engine run passes **1,637 tests** with the local X1/X2 USA ROMs
 enabled, and the extractor passes **43 tests**. These results validate executable
 controllers, resources, attacks, damage, save-state continuation and factories;
 they do not certify complete original-stage playthroughs or 1:1 behavior.
+
+Every roster actor and its spawned entities also runs a 240-frame arena encounter
+with actual world collision maps, without GPU/audio devices. Targeted cases cover
+terrain landing, weather-seed hatching, surviving parts, front/back shield hits,
+passive grabbing, vehicle subtype filtering and binary controller continuation.
+The table describes executable behavior; it does not promise full original-stage parity.
+
+The inventory currently has **125 concrete actors**: **104 new functional actors**
+and **21 retained implementations**. Actor totals include child entities, variants
+and selected hostile devices; they are not a count of enemy species. The two final
+inventory/module-routing checks also pass. All new primary factories are exercised
+through the actual X1/X2/X3 modules, including vehicle subtype exclusions.
+
+For authored levels, reference the desired game project, register its module and
+use its public game-scoped actor types or the original-object factory. Some older
+`BaseEngine.Add...` helpers still reference historical core compatibility shells;
+use the content-module path documented here for the new implementations. Removing
+those old game-specific core APIs is a separate compatibility migration.

@@ -18,12 +18,13 @@ public sealed class EnemyBrain
     private int lastHop = -1000;
     private int crawlSide;
     private bool diving;
+    private int cornerFrames;
     private int attackAge = -1000;
 
     public void Reset(Vector origin, int facing)
     {
         Age = 0; Facing = facing < 0 ? -1 : 1; Anchor = origin;
-        lastHop = -1000; crawlSide = 0; diving = false; attackAge = -1000;
+        lastHop = -1000; crawlSide = 0; cornerFrames = 0; diving = false; attackAge = -1000;
     }
 
     public EnemyDecision Step(EnemyProfile p, EnemySenses s)
@@ -88,11 +89,25 @@ public sealed class EnemyBrain
                 }
                 break;
             case EnemyMotion.Crawl:
+                if (cornerFrames > 0) cornerFrames--;
                 if (crawlSide == 0 && hitWall) crawlSide = 1;
                 else if (crawlSide == 1 && s.Ceiling) crawlSide = 2;
-                else if (crawlSide == 2 && (Facing < 0 ? s.Right : s.Left)) crawlSide = 3;
+                else if (crawlSide == 1 && !hitWall)
+                {
+                    // Bridge the body width over an outside corner, then probe down
+                    // again. Continuing upward after losing wall support climbs air.
+                    crawlSide = 0; cornerFrames = System.Math.Max(1,(int)(24 / System.Math.Max(p.Speed,0.125)));
+                }
+                else if (crawlSide == 0 && !s.Grounded && cornerFrames == 0 && Age > 1) crawlSide = 3;
+                else if (crawlSide == 2 && ((Facing < 0 ? s.Right : s.Left) || !s.Ceiling)) crawlSide = 3;
                 else if (crawlSide == 3 && s.Grounded) crawlSide = 0;
                 velocity = crawlSide switch { 0 => (speed * Facing, 0), 1 => (0, -speed), 2 => (-speed * Facing, 0), _ => (0, speed) };
+                break;
+            case EnemyMotion.Slide:
+                attacking = near && phase < p.Active;
+                var desiredX = Anchor.X + (attacking ? Facing * p.Range / 2 : 0);
+                var dx = desiredX - s.Origin.X;
+                velocity = (dx.Abs <= speed ? dx : dx > 0 ? speed : -speed, 0);
                 break;
             case EnemyMotion.Extend:
             case EnemyMotion.Drop:
@@ -120,7 +135,7 @@ public sealed class EnemyBrain
         bool fire = near && p.Attack != EnemyAttack.None && Age >= 24 &&
             phase >= 24 && phase < 24 + p.Burst * 8 && (phase - 24) % 8 == 0;
         attacking |= fire || (near && phase is >= 18 and < 40 && p.Attack != EnemyAttack.None);
-        bool reflect = p.Defense == EnemyDefense.Armored ||
+        bool reflect = p.Defense is EnemyDefense.Armored or EnemyDefense.FrontalShield ||
             p.Defense == EnemyDefense.ClosedUntilNear && !near ||
             p.Defense == EnemyDefense.ShieldWhenIdle && !attacking;
         return new(velocity, fire, attacking, reflect, Facing);

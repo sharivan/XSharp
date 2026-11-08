@@ -15,6 +15,8 @@
     204,
     205
   ],
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
   "Fidelity": "Original geometry and palette; approximate animation; explicitly transparent unloaded tile padding",
   "Diagnostics": [
     "Palette 00e6: sprite parts reference unloaded tiles; contextual graphics loads are required."

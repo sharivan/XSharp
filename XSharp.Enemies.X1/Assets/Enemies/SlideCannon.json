@@ -9,6 +9,8 @@
   "TransparentTiles": [
     23
   ],
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
   "Fidelity": "Original geometry and palette; approximate animation; explicitly transparent unloaded tile padding",
   "Diagnostics": [
     "Palette 0130: sprite parts reference unloaded tiles; contextual graphics loads are required."

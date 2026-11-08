@@ -23,6 +23,7 @@ public abstract class ContentEnemy : Enemy
     private List<EntityReference<ContentEnemy>> children = [];
     public Vector LaunchVelocity { get; set; }
     protected virtual EnemyProfile SelectProfile() => Definition.Profile;
+    protected void RefreshProfile() => activeProfile = SelectProfile();
     protected EnemyProfile SimulationProfile => activeProfile ??= SelectProfile();
     public int ControllerAge => brain.Age;
 
@@ -84,8 +85,17 @@ public abstract class ContentEnemy : Enemy
     protected virtual void Fire(Vector target)
     {
         var p = SimulationProfile;
-        if (p.ChildType is not null) { SpawnChild(p.ChildType, Origin + (0, 12)); return; }
         Vector muzzle = Origin + (Direction.GetHorizontalSignal() * 10, -4);
+        if (p.ChildType is not null)
+        {
+            var child = SpawnChild(p.ChildType, p.Attack == EnemyAttack.Lob ? muzzle : Origin + (0,12));
+            if (child is not null && p.Attack == EnemyAttack.Lob)
+            {
+                MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, p.Gravity, out Vector launch);
+                child.LaunchVelocity = launch;
+            }
+            return;
+        }
         Vector delta = target - muzzle;
         Vector aim = delta == Vector.NULL_VECTOR ? (Direction.GetHorizontalSignal(), 0) : delta.Versor();
         Vector velocity = aim * p.ShotSpeed;
@@ -133,6 +143,17 @@ public abstract class ContentEnemy : Enemy
         });
         shot.Configure(this);
         shot.Spawn();
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (SimulationProfile.Defense != EnemyDefense.FrontalShield || attacker is null)
+            return base.OnTakeDamage(attacker, ref damage);
+        bool front = Direction == Direction.LEFT ? attacker.Origin.X <= Origin.X : attacker.Origin.X >= Origin.X;
+        HitResponse previous = HitResponse;
+        HitResponse = front ? HitResponse.REFLECT : HitResponse.ACCEPT;
+        try { return base.OnTakeDamage(attacker, ref damage); }
+        finally { HitResponse = previous; }
     }
 
     protected override void OnTouching(Entity entity)

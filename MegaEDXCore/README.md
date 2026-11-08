@@ -21,3 +21,14 @@ Checkpoint camera maximums become world edges after adding viewport dimensions;
 effective/requested runtime top-left limits remain distinct. A later movie's
 active limits, graphics set and controllers are not reconstructed by loading the
 checkpoint alone.
+
+## Optional enemy content
+
+The level-import API preserves original game, event type, object ID and subtype;
+optional `XSharp.Enemies.X1/X2/X3` modules resolve hostile object events in the
+engine. Keep this library independent of enemy AI, renderer and audio hosts.
+The [functional roster and provenance](../docs/enemies/common-enemy-roster.md) and
+[machine-readable inventory](../docs/enemies/common-enemy-inventory.json) document
+available actors and their native-parity limits. `XSharp.Tools.Enemies.RuntimeArtExporter`
+exports reviewed native frame/palette selections for reuse by editor hosts;
+this is separate from level decoding and is not integrated into HunterBaseStudio yet.

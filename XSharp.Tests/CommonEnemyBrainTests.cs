@@ -77,4 +77,21 @@ public class CommonEnemyBrainTests
         for(int i=0;i<200;i++) Assert.Equal(brain.Step(p,senses),restored.Step(p,senses));
     }
 
+    [Fact]
+    public void CrawlerTurnsOverTheOutsideCornerInsteadOfContinuingUpwardInAir()
+    {
+        var brain=new EnemyBrain();brain.Reset((100,100),1);
+        var p=new EnemyProfile(EnemyMotion.Crawl);
+        Assert.Equal(new Vector(0,-1),brain.Step(p,Sense((100,100),(150,100),right:true)).Velocity);
+        Assert.Equal(new Vector(1,0),brain.Step(p,Sense((100,80),(150,100))).Velocity);
+    }
+    [Fact]
+    public void SlideTrapExtendsHorizontallyAndReturnsToItsAnchor()
+    {
+        var brain=new EnemyBrain();brain.Reset((100,100),-1);Vector origin=(100,100);
+        var p=new EnemyProfile(EnemyMotion.Slide,Range:80,Speed:2,Period:100,Active:25);
+        for(int i=0;i<99;i++){origin+=brain.Step(p,Sense(origin,(80,100))).Velocity;Assert.Equal(100,(int)origin.Y);Assert.InRange((int)origin.X,60,100);}
+        Assert.Equal(new Vector(100,100),origin);
+    }
+
 }

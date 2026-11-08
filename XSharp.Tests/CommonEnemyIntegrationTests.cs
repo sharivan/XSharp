@@ -1,5 +1,8 @@
 using System.Reflection;
 using Moq;
+using Moq.Protected;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -24,6 +27,7 @@ public class CommonEnemyIntegrationTests : IDisposable
     {
         typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
         typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
+        typeof(BaseEngine).GetProperty("RNG")!.SetValue(engine,new RNG(1));
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(4, 4));
         Set("precachedPalettesByName", new Dictionary<string,int>());
         Set("precachedPalettes", new List<Palette> { null! });
@@ -32,7 +36,7 @@ public class CommonEnemyIntegrationTests : IDisposable
         Set("spawnedEntities", new EntitySet<Entity>()); Set("removedEntities", new EntitySet<Entity>());
         Set("partition", new Partition<Entity>(new Box(0,0,1024,1024),4,4));
         var actions = new Dictionary<string,PrecacheAction>();
-        foreach (Type type in Actors.Select(a => (Type)a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)))
+        foreach (Type type in Actors.Select(a => (Type)a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)).Append(typeof(ExplosionEffect)))
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         Set("precacheActions", actions);
         Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)256, Height = (FixedSingle)224 });
@@ -153,6 +157,146 @@ public class CommonEnemyIntegrationTests : IDisposable
         engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
         Assert.True(engine.Content.TryCreate(OriginalGame.X1,0x10,engine,1,(100,100),out var actor));
         Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(actor);
+    }
+
+    [Theory, MemberData(nameof(Actors))]
+    public void DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(Type type)
+    {
+        var d=Prepare(type);if(d.Profile.DeathChildType is {} survivor)Prepare(survivor);
+        var explosion=new MemorySheet();var sequence=explosion.AddFrameSquence("Explosion");
+        sequence.AddFrame(new Box(0,0,8,8),new Box(-4,-4,8,8));
+        var sheets=Get<List<SpriteSheet>>("spriteSheets");Get<Dictionary<string,int>>("spriteSheetsByName")["Explosion"]=sheets.Count;sheets.Add(explosion);
+        var enemy=Spawn(type);
+        enemy.SmallHealthDropOdd=enemy.SmallAmmoDropOdd=enemy.BigHealthDropOdd=enemy.BigAmmoDropOdd=enemy.LifeUpDropOdd=0;enemy.NothingDropOdd=100;
+        enemy.Break();
+        Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
+        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        if(d.Profile.DeathChildType is {} childType)
+        {
+            var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=enemy);
+            Assert.Equal(childType,child.GetType());Assert.True(child.Spawning);child.NotifySpawn();child.PostSpawn();Assert.NotNull(child.CurrentAnimation);
+        }
+    }
+    [Fact]
+    public void HangedReploidWaitsForDamageThenFallsAndCanFight()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.HangedReploid));Target();
+        var enemy=(XSharp.Enemies.X2.HangedReploid)Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
+        for(int i=0;i<40;i++){enemy.PreThink();enemy.DoFrame();enemy.PostThink();}
+        Assert.Equal(new Vector(100,100),enemy.Origin);Assert.False(enemy.Released);
+        enemy.Hurt(enemy,1);Assert.True(enemy.Released);Assert.True(enemy.Gravity>0);
+        enemy.PreThink();enemy.DoFrame();enemy.PostThink();Assert.True(enemy.Origin.Y>100);
+    }
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void HammaHammaShieldBlocksTheFrontButExposesItsBack(bool facingLeft)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.HammaHamma));Prepare(typeof(XSharp.Enemies.X1.Iworm));
+        var enemy=Spawn(typeof(XSharp.Enemies.X3.HammaHamma));var attacker=Spawn(typeof(XSharp.Enemies.X1.Iworm));
+        enemy.Direction=facingLeft?Direction.LEFT:Direction.RIGHT;
+        attacker.Origin=(facingLeft?50:150,100);var health=enemy.Health;attacker.Hurt(enemy,1);Assert.Equal(health,enemy.Health);
+        attacker.Origin=(facingLeft?150:50,100);attacker.Hurt(enemy,1);Assert.Equal(health-1,enemy.Health);
+    }
+    [Theory]
+    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)]
+    public void EnemyModulesDoNotTurnUnoccupiedRideArmorIntoHostileActors(OriginalGame game)
+    {
+        engine.Content.RegisterModule(game==OriginalGame.X1?new XSharp.Enemies.X1.X1EnemiesModule():new XSharp.Enemies.X2.X2EnemiesModule());
+        Assert.True(engine.Content.TryCreate(game,0x2F,engine,1,(100,100),out var actor));Assert.Null(actor);
+    }
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X1.BallDeVoux))]
+    [InlineData(typeof(XSharp.Enemies.X2.CroakerHopper))]
+    [InlineData(typeof(XSharp.Enemies.X3.NotorBanger))]
+    public void HopperIntegratesGravityAndLandsOnRealWorldCollisionMaps(Type type)
+    {
+        Prepare(type);Target();
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene",ItExpr.IsAny<int>()).Returns<int>(id=>new Mock<Scene>(id).Object);
+        for(int x=0;x<512;x+=16)engine.World.ForegroundLayout.AddMap((x,192),CollisionData.SOLID);
+        engine.Camera.NoConstraints=true;engine.Camera.SetOrigin((128,128),false);
+        var enemy=Spawn(type);bool landed=false,jumped=false;
+        for(int i=0;i<120;i++)
+        {
+            enemy.PreThink();enemy.DoFrame();enemy.PostThink();
+            if(enemy.Landed)landed=true;
+            if(landed && enemy.Velocity.Y<0)jumped=true;
+            Assert.True(enemy.Hitbox.Bottom<=192.01,$"{type.Name} passed through the floor at {enemy.Origin}.");
+        }
+        Assert.True(landed,$"No landing: origin={enemy.Origin} velocity={enemy.Velocity} gravity={(double)enemy.Gravity} collision={enemy.CheckCollisionWithWorld} marked={enemy.MarkedToRemove} age={enemy.ControllerAge}");Assert.True(jumped,"Landed but did not jump");
+    }
+
+    private void Floor()
+    {
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene",ItExpr.IsAny<int>()).Returns<int>(id=>new Mock<Scene>(id).Object);
+        for(int x=0;x<512;x+=16)engine.World.ForegroundLayout.AddMap((x,192),CollisionData.SOLID);
+        engine.Camera.NoConstraints=true;engine.Camera.SetOrigin((128,128),false);
+    }
+    private void PrepareFamily(Type type,HashSet<Type> visited)
+    {
+        if(!visited.Add(type))return;
+        var d=Prepare(type);
+        if(d.Profile.ChildType is {} child)PrepareFamily(child,visited);
+        if(d.Profile.DeathChildType is {} survivor)PrepareFamily(survivor,visited);
+        if(type==typeof(XSharp.Enemies.X2.WeatherSeed))
+        {
+            PrepareFamily(typeof(XSharp.Enemies.X2.Sabottein),visited);
+            PrepareFamily(typeof(XSharp.Enemies.X2.Rightod),visited);
+        }
+    }
+    private void CompleteSpawns()
+    {
+        foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e.Spawning).ToArray())
+        {sprite.NotifySpawn();sprite.PostSpawn();}
+        Get<EntitySet<Entity>>("spawnedEntities").Clear();
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(Type type)
+    {
+        PrepareFamily(type,[]);Floor();Target();var actor=Spawn(type);actor.KillOnOffscreen=false;
+        CompleteSpawns();
+        for(int frame=0;frame<240;frame++)
+        {
+            foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e is ContentEnemy or EnemyShot && e.Alive && !e.MarkedToRemove).ToArray())
+            {sprite.PreThink();sprite.DoFrame();sprite.PostThink();Assert.NotNull(sprite.CurrentAnimation);}
+            CompleteSpawns();
+        }
+        Assert.True(actor.ControllerAge>0);Assert.InRange(engine.Entities.Count,2,100);
+    }
+    [Theory]
+    [InlineData(false,typeof(XSharp.Enemies.X2.Sabottein))]
+    [InlineData(true,typeof(XSharp.Enemies.X2.Rightod))]
+    public void WeatherSeedFallsBeforeCreatingItsWeatherSpecificCreature(bool rainy,Type childType)
+    {
+        PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed),[]);Floor();
+        var seed=(XSharp.Enemies.X2.WeatherSeed)Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));seed.Rainy=rainy;
+        for(int i=0;i<80 && !seed.MarkedToRemove;i++){seed.PreThink();seed.DoFrame();seed.PostThink();CompleteSpawns();}
+        Assert.True(seed.MarkedToRemove);
+        var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=seed);
+        Assert.Equal(childType,child.GetType());// The regular collider reports adjacent floor contact within one pixel.
+        Assert.Equal(seed.Hitbox.Bottom,child.Hitbox.Bottom);
+        Assert.InRange((double)child.Hitbox.Bottom,191,192);
+    }
+    [Fact]
+    public void BattonM501PreservesItsGuaranteedExtraLifeReward()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.BattonM501));var actor=Spawn(typeof(XSharp.Enemies.X1.BattonM501));
+        Assert.Equal((ulong)100,actor.LifeUpDropOdd);Assert.Equal((ulong)100,actor.TotalDropOdd);
+    }
+
+    [Fact]
+    public void AllPrimaryFactoriesAreReachableThroughTheActualGameModules()
+    {
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
+        engine.Content.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda=true });
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        foreach(var definition in XSharp.Enemies.X1.X1EnemyRoster.Definitions
+            .Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
+        {
+            Prepare(definition.ActorType);
+            Assert.True(engine.Content.TryCreate(Enum.Parse<OriginalGame>(definition.Art.Game,true),
+                (ushort)definition.Art.EventId,engine,0,(100,100),out var entity));
+            Assert.Equal(definition.ActorType,entity.GetType());
+        }
     }
     public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null,null);
     private sealed class MemorySheet : SpriteSheet

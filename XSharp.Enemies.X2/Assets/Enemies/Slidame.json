@@ -6,6 +6,9 @@
   "TileBias": 0,
   "ContextLevel": -1,
   "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
   "Fidelity": "Original geometry; diagnostic palette; approximate animation",
   "Diagnostics": [
     "No stage palette binding found; atlas uses an explicitly marked diagnostic grayscale palette."
