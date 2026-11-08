@@ -6,6 +6,12 @@ from revision-pinned local ROM packets; animation selections, collision boxes,
 attack timing, drops and movement are reviewed functional approximations unless
 an actor explicitly supplies a translated native controller.
 
+The [native conversion ledger](native/README.md) now tracks all 104 actors from
+the recent functional batch. Creeper is the first to run generated original
+procedures; its shared host services still require native integration validation.
+The other 103 actors retain their approximate controllers. No actor in this batch
+is yet classified as a completed native conversion.
+
 ## Architecture
 
 - `XSharp.Enemies.Common`: optional shared movement, aiming and projectile lifecycle.
@@ -53,7 +59,7 @@ entity factory; they are not additional original object-event IDs.
 | BattonM501 | `2D` | Dive / None |
 | Compressor | `39` | Drop / None |
 | CragMan | `34` | Stationary / Lob |
-| Creeper | `1F` | Patrol / contact |
+| Creeper | `1F` | Generated native air/ground procedures; host parity pending |
 | Crusher | `0F` | Wave / Drop |
 | DeathRogumerCannon | `50` | Stationary / Horizontal |
 | DodgeBlaster | `13` | Stationary / Horizontal |
@@ -161,8 +167,10 @@ entity factory; they are not additional original object-event IDs.
 | WindTurbine | `24` | Stationary / Horizontal |
 
 Creeper is a separate actor (X1 object 1F, handler `$82:A989`, assembly shared
-with Mad Pecker). Mad Pecker launches it using the engine's ballistic API; it then
-falls and crawls. Planty launches the distinct Iworm. The old `MadPeckerHatchling`
+with Mad Pecker). Its generated controller uses the original subtype speed table,
+landing/ledge transitions and animation scripts. Engine spawning maps to release
+from the parent; Mad Pecker's spawning logic remains approximate. Planty launches
+the distinct Iworm using the engine's ballistic API. The old `MadPeckerHatchling`
 type remains only for demos created during the initial port, and is not counted
 as another enemy species.
 

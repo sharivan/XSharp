@@ -19,9 +19,14 @@
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X2/XSharp.Bosses.X2.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X3/XSharp.Bosses.X3.csproj" />
+    <ProjectReference Include="../EnemyExtractor/EnemyExtractor.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X2/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/Enemies/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/x1-creeper.json" Link="Fixtures/Enemies/x1-creeper.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/conversion-progress.json" Link="Fixtures/Enemies/conversion-progress.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs" Link="Fixtures/Enemies/CreeperCode.g.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

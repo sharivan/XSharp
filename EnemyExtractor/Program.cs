@@ -5,7 +5,7 @@ using XSharp.Tools.Enemies;
 var roms = new List<string>();
 string? output = null, source = null;
 int[]? ids = null;
-string? packets = null, recipe = null;
+string? packets = null, recipe = null, transpile = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
 try
@@ -17,6 +17,7 @@ try
         {
             case "--packets": packets = Next(); break;
             case "--recipe": recipe = Next(); break;
+            case "--transpile": transpile = Next(); break;
             case "--rom": roms.Add(Next()); break;
             case "--output": output = Next(); break;
             case "--source-root": source = Next(); break;
@@ -27,6 +28,17 @@ try
             case "--help" or "-h": Help(); return 0;
             default: throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (transpile != null)
+    {
+        if (roms.Count != 1 || output == null || packets != null || recipe != null)
+            throw new ArgumentException("Controller translation needs one --rom, --transpile <reviewed.json> and --output <controller.cs>.");
+        var controller = JsonSerializer.Deserialize<NativeControllerRecipe>(File.ReadAllText(transpile))
+            ?? throw new InvalidDataException("Empty controller recipe.");
+        string code = NativeControllerTranspiler.Generate(RomImage.Load(roms[0]), controller);
+        File.WriteAllText(output, code, new System.Text.UTF8Encoding(false));
+        Console.WriteLine("Generated reviewed native controller: " + Path.GetFileName(output));
+        return 0;
     }
     if (packets != null || recipe != null)
     {
@@ -58,5 +70,7 @@ static void Help() => Console.WriteLine("""
       --source-root <repo>    Optionally identify existing XSharp C# candidates
     EnemyExtractor --packets <directory> --recipe <reviewed.json> --output <Assets/Enemies>
       Validates packet checksums and selected frames before exporting runtime resources.
+    EnemyExtractor --rom <local.sfc> --transpile <reviewed-controller.json> --output <controller.cs>
+      Translates bounded procedures; rejects unsupported instructions and unreviewed calls.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

@@ -32,3 +32,9 @@ The [functional roster and provenance](../docs/enemies/common-enemy-roster.md) a
 available actors and their native-parity limits. `XSharp.Tools.Enemies.RuntimeArtExporter`
 exports reviewed native frame/palette selections for reuse by editor hosts;
 this is separate from level decoding and is not integrated into HunterBaseStudio yet.
+
+`NativeControllerTranspiler` is a separate, bounded EnemyExtractor API for reviewed
+original procedures. The [native conversion ledger](../docs/enemies/native/README.md)
+tracks all 104 recent actors and distinguishes generated code, host adaptation
+and unverified runtime parity. Level import preserves event/subtype metadata;
+it must not infer native AI fidelity from an available factory or extracted art.

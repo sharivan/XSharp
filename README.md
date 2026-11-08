@@ -64,7 +64,7 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj
 
 The module documentation includes application configuration, save-state type aliases, migration boundaries and a Windows integration probe.
 
-The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan the supported X1/X2/X3 ROM revisions and produce per-object palettes, tile atlases, composed sprite sheets and 65C816 code packets for conversion into those content projects. The program embeds its identification catalog and runs without Python, rendering or audio. It preserves source addresses, contextual aliases and unresolved code/resource diagnostics. Exporting a packet prepares the original material; C# behavior conversion and 1:1 validation remain implementation work.
+The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan the supported X1/X2/X3 ROM revisions and produce per-object palettes, tile atlases, composed sprite sheets and 65C816 code packets for conversion into those content projects. The program embeds its identification catalog and runs without Python, rendering or audio. It preserves source addresses, contextual aliases and unresolved code/resource diagnostics. Exporting a packet prepares the original material; C# behavior conversion and 1:1 validation remain implementation work. The initial `--transpile` backend now generates reviewed Creeper procedures; the [native conversion ledger](docs/enemies/native/README.md) tracks all 104 recent actors and the remaining host/runtime validation.
 
 Modifications currently in progress:
 

@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry and palette; approximate animation",
+  "Fidelity": "Original geometry and palette; native controller selects the original animation script",
   "Diagnostics": [],
   "Palette": [
     [
@@ -278,9 +278,9 @@
   ],
   "Shot": [],
   "Hitbox": [
-    -10,
+    -6,
     -5,
-    10,
-    5
+    6,
+    7
   ]
 }

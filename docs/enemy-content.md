@@ -4,9 +4,9 @@ Common enemies and bosses use separate projects for each original game. Applicat
 
 | Project | Role | Content migrated on this branch |
 | --- | --- | --- |
-| `XSharp.Enemies.X1` | Mega Man X common enemies | Airborne Sine Faller, motion model and embedded sprite sheet |
-| `XSharp.Enemies.X2` | Mega Man X2 common enemies | Validated Aclanda body AI/animation model; complete actor registration pending |
-| `XSharp.Enemies.X3` | Mega Man X3 common enemies | Registration entry point ready for translated enemies |
+| `XSharp.Enemies.X1` | Mega Man X common enemies | Sine Faller and functional roster; Creeper generated native control with host parity pending |
+| `XSharp.Enemies.X2` | Mega Man X2 common enemies | Scriver, opt-in Aclanda and functional roster |
+| `XSharp.Enemies.X3` | Mega Man X3 common enemies | Functional roster and subtype variants |
 | `XSharp.Bosses.X1` | Mega Man X bosses | Bosspider, Petitpider helpers and embedded sprite sheet |
 | `XSharp.Bosses.X2` | Mega Man X2 bosses | Registration entry point ready for migrated/translated bosses |
 | `XSharp.Bosses.X3` | Mega Man X3 bosses | Registration entry point ready for migrated/translated bosses |
@@ -35,11 +35,16 @@ BaseEngine.Initialize<DX9Engine>(initializers,
     new IGameContentModule[] { new X1EnemiesModule(), new X1BossesModule() });
 ```
 
-The WinForms demo includes this configuration. Other applications select their own module references. Registering an empty X2/X3 module currently adds no actors; the table above records implementation progress. X1 event `63` is supplied by the X1 bosses module; an application that omits that module intentionally omits Bosspider. `CreateBoss<T>` connects an optional boss factory to the core room/defeat lifecycle without introducing an engine dependency on game content.
+The WinForms demo registers the X1/X2/X3 enemy modules, with `X2EnemiesModule.EnableAclanda` enabled, and the X1 bosses module. Other applications select their own module references. X1 event `63` is supplied by the X1 bosses module; an application that omits that module intentionally omits Bosspider. `CreateBoss<T>` connects an optional boss factory to the core room/defeat lifecycle without introducing an engine dependency on game content.
 
 `EnemyContentRegistry` belongs to an engine instance. Module registration is transactional: duplicate IDs, invalid entries or failed composite modules leave the existing registry intact. Event IDs are scoped by game. A registered factory may return null for an unsupported subtype, which prevents accidental dispatch through a legacy fallback. Sine Faller event `10` supports airborne subtype zero and the new functional ground subtype one. Other subtypes are rejected.
 
 ## Port structure
+
+The [functional roster](enemies/common-enemy-roster.md) records available actors.
+The [assembly conversion ledger](enemies/native/README.md) separately tracks
+native-code generation, host adaptation and validation. Available content is not
+evidence of complete original AI translation.
 
 Put a translated common enemy under `XSharp.Enemies.Xn`, including its motion/state model, effects specific to that enemy and embedded assets. Put bosses and boss-specific helpers under `XSharp.Bosses.Xn`. Reusable engine mechanics and the common `Enemy`/`Boss` base classes belong to the engine. A game-specific motion model should perform deterministic simulation without creating graphics or audio devices.
 

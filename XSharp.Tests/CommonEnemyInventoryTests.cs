@@ -20,4 +20,21 @@ public class CommonEnemyInventoryTests
         }
         Assert.True(keys.Count>100);
     }
+
+    [Fact]
+    public void NativeConversionLedgerTracksEveryNewActorWithoutClaimingRuntimeParity()
+    {
+        using var inventory = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "common-enemy-inventory.json")));
+        using var progress = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies", "conversion-progress.json")));
+        var expected = inventory.RootElement.GetProperty("Entries").EnumerateArray()
+            .Where(e => e.GetProperty("Status").GetString() == "functional approximation")
+            .Select(e => (e.GetProperty("Game").GetString(), e.GetProperty("Name").GetString())).Order().ToArray();
+        var actual = progress.RootElement.GetProperty("Entries").EnumerateArray()
+            .Select(e => (e.GetProperty("Game").GetString(), e.GetProperty("Name").GetString())).Order().ToArray();
+        Assert.Equal(expected, actual);
+        Assert.Equal(104, actual.Length);
+        Assert.Equal(0, progress.RootElement.GetProperty("CompleteNativeConversions").GetInt32());
+        foreach (var entry in progress.RootElement.GetProperty("Entries").EnumerateArray())
+            Assert.Equal("not verified", entry.GetProperty("NativeRuntimeParity").GetString());
+    }
 }

@@ -25,7 +25,7 @@ public abstract class ContentEnemy : Enemy
     protected virtual EnemyProfile SelectProfile() => Definition.Profile;
     protected void RefreshProfile() => activeProfile = SelectProfile();
     protected EnemyProfile SimulationProfile => activeProfile ??= SelectProfile();
-    public int ControllerAge => brain.Age;
+    public virtual int ControllerAge => brain.Age;
 
     protected override void OnCreate()
     {
@@ -64,6 +64,18 @@ public abstract class ContentEnemy : Enemy
     protected override void OnThink()
     {
         base.OnThink();
+        UpdateController();
+        if (captured is not null)
+        {
+            Player victim = captured;
+            if (victim is not { Alive: true } || ++captureAge >= 40) ReleasePlayer();
+            else { victim.Origin = Origin + (0, 18); victim.Velocity = Vector.NULL_VECTOR; }
+        }
+    }
+
+    /// <summary>Override for reviewed native controllers without bypassing enemy lifecycle or capture cleanup.</summary>
+    protected virtual void UpdateController()
+    {
         var player = Engine.Player;
         var p = SimulationProfile;
         var decision = brain.Step(p, new(Origin, player?.Origin ?? Origin, player is { Alive: true }, Velocity,
@@ -74,12 +86,6 @@ public abstract class ContentEnemy : Enemy
         string animation = decision.Attacking ? "Attack" : Velocity != Vector.NULL_VECTOR ? "Move" : "Idle";
         if (CurrentAnimationName != animation) CurrentAnimationName = animation;
         if (decision.Fire && player is { Alive: true }) Fire(player.Origin);
-        if (captured is not null)
-        {
-            Player victim = captured;
-            if (victim is not { Alive: true } || ++captureAge >= 40) ReleasePlayer();
-            else { victim.Origin = Origin + (0, 18); victim.Velocity = Vector.NULL_VECTOR; }
-        }
     }
 
     protected virtual void Fire(Vector target)

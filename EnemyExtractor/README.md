@@ -154,3 +154,16 @@ transparent missing padding; recovered pixels are never replaced by that option.
 Context selection and transparent padding are authoring decisions, not proof of
 native VRAM equivalence. Alternate palette bindings require `--all-palettes`
 during packet extraction. The runtime export remains independent of the host.
+
+## Reviewed native controller translation
+
+`--rom <local.sfc> --transpile <reviewed-controller.json> --output <controller.cs>`
+now emits bounded C# object procedures from the pinned ROM. This is an initial,
+fail-closed instruction subset with explicit data-bank, width, code/data bounds
+and shared-service contracts, rather than automatic whole-game conversion.
+It rejects unknown instructions/services and emits source addresses, original
+bytes and hashes. The C# generator itself has no engine/render/audio dependency.
+
+See [native conversion and Creeper evidence](../docs/enemies/native/README.md)
+for the reproducible command, all 104 tracked actors, controlled opcode tests
+and the distinction between generated control and completed runtime parity.

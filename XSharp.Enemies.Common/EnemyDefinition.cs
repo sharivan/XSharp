@@ -47,17 +47,19 @@ public sealed class EnemyDefinition
     public Type ActorType { get; }
     public EnemyProfile Profile { get; }
     public EnemyArt Art { get; }
+    public bool HasNativeAnimation { get; }
     public string Key => ActorType.FullName;
     public Box Hitbox => new(0, 0, Art.Hitbox[0], Art.Hitbox[1],
         Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);
 
-    public EnemyDefinition(Type actorType, EnemyProfile profile)
+    public EnemyDefinition(Type actorType, EnemyProfile profile, bool nativeAnimation = false)
     {
         if (profile.Health < 1 || profile.Damage < 0 || profile.Period < 1 || profile.Active < 1 ||
             profile.Range < 1 || profile.Burst < 1 || profile.Speed < 0 || profile.ShotSpeed <= 0 || profile.Gravity <= 0)
             throw new ArgumentOutOfRangeException(nameof(profile));
         ActorType = actorType;
         Profile = profile;
+        HasNativeAnimation = nativeAnimation;
         using var stream = actorType.Assembly.GetManifestResourceStream($"{actorType.Assembly.GetName().Name}.Assets.Enemies.{actorType.Name}.json")
             ?? throw new InvalidDataException($"Missing enemy art: {actorType.FullName}");
         Art = JsonSerializer.Deserialize<EnemyArt>(stream) ?? throw new InvalidDataException("Missing art document.");
@@ -89,6 +91,7 @@ public sealed class EnemyDefinition
         Add("Move", definition.Art.Move);
         Add("Attack", definition.Art.Attack);
         Add("Shot", definition.Art.Shot.Length > 0 ? definition.Art.Shot : definition.Art.Idle);
+        if (definition.HasNativeAnimation) Add("Original", Enumerable.Range(0, definition.Art.Frames.Length).ToArray());
         void Add(string name, int[] indexes)
         {
             var sequence = sheet.AddFrameSquence(name);

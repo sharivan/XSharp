@@ -231,6 +231,26 @@ public class CommonEnemyIntegrationTests : IDisposable
         for(int x=0;x<512;x+=16)engine.World.ForegroundLayout.AddMap((x,192),CollisionData.SOLID);
         engine.Camera.NoConstraints=true;engine.Camera.SetOrigin((128,128),false);
     }
+    [Fact]
+    public void CreeperUsesNativeAirSpeedThenHalfPixelGroundSpeedWithoutMovingTwice()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.Creeper)); Floor(); Target();
+        var enemy = (XSharp.Enemies.X1.Creeper)Spawn(typeof(XSharp.Enemies.X1.Creeper));
+        enemy.KillOnOffscreen = false;
+        Vector previous = enemy.Origin;
+        enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+        Assert.Equal((FixedSingle)2, (enemy.Origin.X - previous.X).Abs);
+        Assert.Equal((FixedSingle)0.25, enemy.Origin.Y - previous.Y);
+        Assert.Equal(8, enemy.NativeState.Frame);
+        for (int frame = 0; frame < 90 && enemy.NativeState.Mode != 6; frame++)
+        { enemy.PreThink(); enemy.DoFrame(); enemy.PostThink(); }
+        Assert.Equal(6, enemy.NativeState.Mode);
+        Assert.Equal((FixedSingle)0.5, enemy.Velocity.X.Abs);
+        previous = enemy.Origin;
+        enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+        Assert.Equal((FixedSingle)0.5, (enemy.Origin.X - previous.X).Abs);
+        Assert.Equal(previous.Y, enemy.Origin.Y);
+    }
     private void PrepareFamily(Type type,HashSet<Type> visited)
     {
         if(!visited.Add(type))return;

@@ -1,0 +1,18 @@
+{
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Namespace": "XSharp.Enemies.X1.Native",
+  "ClassName": "CreeperCode",
+  "DataBank": 134,
+  "Entries": [
+    { "Name": "Initialize", "Address": 8563153 },
+    { "Name": "Airborne", "Address": 8563235 },
+    { "Name": "Grounded", "Address": 8563337 }
+  ],
+  "Code": [{ "Address": 8563153, "Length": 255 }],
+  "Data": [
+    { "Address": 8833882, "Length": 16 },
+    { "Address": 11516181, "Length": 4 },
+    { "Address": 11516261, "Length": 39 }
+  ],
+  "Calls": [8553085, 8687367, 8552936, 8688062, 8687338, 8552558, 8553368, 8553022]
+}
