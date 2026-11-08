@@ -6,11 +6,12 @@ from revision-pinned local ROM packets; animation selections, collision boxes,
 attack timing, drops and movement are reviewed functional approximations unless
 an actor explicitly supplies a translated native controller.
 
-The [native conversion ledger](native/README.md) now tracks all 104 actors from
-the recent functional batch. Creeper is the first to run generated original
-procedures; its shared host services still require native integration validation.
-The other 103 actors retain their approximate controllers. No actor in this batch
-is yet classified as a completed native conversion.
+The [native conversion ledger](native/README.md) tracks all 104 actors from the
+recent functional batch. Creeper runs generated original procedures. Mad Pecker
+and Metal Wing now use direct C# adaptations of original control (Metal Wing's
+activation/death stages remain pending). The other 101 actors retain approximate
+controllers. Behavioral verification of the new direct ports is deferred; no
+actor in this batch is classified as a completed native conversion.
 
 ## Architecture
 
@@ -71,8 +72,8 @@ entity factory; they are not additional original object-event IDs.
 | Iworm | `06` | Patrol / None |
 | LadderYadder | `3B` | Extend / Horizontal |
 | LiftCannon | `59` | Lift / Aimed |
-| MadPecker | `1E` | Stationary / Lob |
-| MetalWing | `35` | Fly / Horizontal |
+| MadPecker | `1E` | ROM-derived proximity, held Creeper, animation release and RNG |
+| MetalWing | `35` | ROM-derived live flight; activation/death pending |
 | Missile | `46` | Fly / None |
 | MoleBorer | `2C` | Patrol / None |
 | Planty | `06` | Stationary / Lob |
@@ -169,7 +170,8 @@ entity factory; they are not additional original object-event IDs.
 Creeper is a separate actor (X1 object 1F, handler `$82:A989`, assembly shared
 with Mad Pecker). Its generated controller uses the original subtype speed table,
 landing/ledge transitions and animation scripts. Engine spawning maps to release
-from the parent; Mad Pecker's spawning logic remains approximate. Planty launches
+from the parent for direct spawns; Mad Pecker now explicitly holds/releases its
+child through its ROM-derived control. Validation is deferred. Planty launches
 the distinct Iworm using the engine's ballistic API. The old `MadPeckerHatchling`
 type remains only for demos created during the initial port, and is not counted
 as another enemy species.

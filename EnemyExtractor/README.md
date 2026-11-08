@@ -157,6 +157,11 @@ during packet extraction. The runtime export remains independent of the host.
 
 ## Reviewed native controller translation
 
+This is an optional previous prototype, used for the first Creeper milestone.
+It is not required by the current workflow and is not being expanded for the
+remaining roster: extraction supplies the original material, and enemy logic is
+adapted directly to C#. See [the direct X1 adaptations](../docs/enemies/native/x1-direct-ai-ports.md).
+
 `--rom <local.sfc> --transpile <reviewed-controller.json> --output <controller.cs>`
 now emits bounded C# object procedures from the pinned ROM. This is an initial,
 fail-closed instruction subset with explicit data-bank, width, code/data bounds

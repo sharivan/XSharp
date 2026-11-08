@@ -38,3 +38,8 @@ original procedures. The [native conversion ledger](../docs/enemies/native/READM
 tracks all 104 recent actors and distinguishes generated code, host adaptation
 and unverified runtime parity. Level import preserves event/subtype metadata;
 it must not infer native AI fidelity from an available factory or extracted art.
+
+Current AI ports use direct C# adaptation of extracted assembly; the extractor
+does not need to transpile them. See [the Mad Pecker/Metal Wing source notes](../docs/enemies/native/x1-direct-ai-ports.md).
+Their behavioral verification is deferred and must remain distinct from level
+decoding or original-data provenance in editor integrations.

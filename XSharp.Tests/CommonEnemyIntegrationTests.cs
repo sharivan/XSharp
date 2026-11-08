@@ -109,7 +109,10 @@ public class CommonEnemyIntegrationTests : IDisposable
     public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
     {
         var d=Prepare(type); if(d.Profile.ChildType is {} childType) Prepare(childType);
-        Target(); var enemy=Spawn(type);
+        var player = Target(); var enemy=Spawn(type);
+        // Native Mad Pecker shifts away by 14px and requires a strict distance below 64px.
+        // The generic fixture's original 50px separation becomes exactly 64px after initialization.
+        if (enemy is XSharp.Enemies.X1.MadPecker) player.Origin = enemy.Origin + (32, 0);
         for(int i=0;i<24;i++) {enemy.PreThink();enemy.DoFrame();}
         var emitted=engine.Entities.OfType<Sprite>().Where(e=>e!=enemy && e is not Player).ToArray();
         Assert.NotEmpty(emitted);

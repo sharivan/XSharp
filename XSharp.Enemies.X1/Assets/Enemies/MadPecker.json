@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry and palette; approximate animation",
+  "Fidelity": "Original geometry and palette; ROM-derived animation script",
   "Diagnostics": [],
   "Palette": [
     [
@@ -282,9 +282,9 @@
     7
   ],
   "Hitbox": [
-    -9,
-    -16,
-    11,
-    19
+    -5,
+    -13,
+    7,
+    13
   ]
 }

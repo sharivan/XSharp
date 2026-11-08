@@ -11,6 +11,20 @@ state. A shared handler does not mean its subtypes have identical behavior.
 `CompleteNativeConversions` remains zero: generated procedures with controlled
 service tests do not establish full native integration or gameplay parity.
 
+## Current workflow: direct adaptation
+
+The extractor's role is to extract graphics, assembly, tables and provenance.
+Following the user's updated direction, new controls are adapted directly into
+C# from those original routines; extending the bounded transpiler is not required.
+Behavioral/regression tests and original-runtime comparisons are deferred while
+implementation is prioritized. Current milestones are checked by compilation.
+
+[Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) replace two more
+generic controls with ROM-derived decisions. Creeper now supports the parent's
+original held/released lifecycle. Three actors have at least part of their control
+derived from original code: one generated earlier, two adapted directly. The other
+101 actors remain pending. These counts do not certify complete ports or parity.
+
 ## Reproducible translation
 
 `EnemyExtractor --transpile` translates an explicitly reviewed procedure graph
@@ -71,8 +85,9 @@ wall contact negates the 16-bit horizontal velocity and toggles facing.
 The adapter executes movement at the generated call site and suppresses the
 later Sprite integration to avoid moving twice. It uses original animation
 durations, frames and loop pointers, with ordinary XSharp collision maps and
-content resources. `Spawn` currently maps to the parent's release boundary;
-Mad Pecker still has approximate spawning/AI. Its generic ballistic launch is
+content resources. Direct spawns default to released state 4; Mad Pecker now
+creates held state 2 and releases it from its original animation flag. The
+parent's new direct adaptation still needs runtime verification. A generic ballistic launch is
 not used to replace Creeper's native horizontal-speed table or vertical fall.
 The ballistic API remains available to actors whose original behavior needs it.
 

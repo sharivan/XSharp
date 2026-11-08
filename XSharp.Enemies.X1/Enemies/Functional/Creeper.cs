@@ -17,6 +17,8 @@ public sealed class Creeper : ContentEnemy, INativeObjectHost
     public override EnemyDefinition Definition => Data;
     private NativeObjectCpu cpu = new();
     private int age;
+    public bool HeldByParent { get; set; }
+    public bool? NativeSpawnFacingRight { get; set; }
     public override int ControllerAge => age;
     public CreeperNativeState NativeState => new(cpu.Slot[1], (short)cpu.Read(0x1A, false), (short)cpu.Read(0x1C, false),
         cpu.Slot[0x11], cpu.Slot[0x13], (ushort)cpu.Read(0x14, false), (byte)(cpu.Slot[0x17] & 127));
@@ -32,12 +34,10 @@ public sealed class Creeper : ContentEnemy, INativeObjectHost
         if (Subtype > 2) throw new ArgumentOutOfRangeException(nameof(Subtype), "Native Creeper speed table contains subtypes 0..2.");
         age = 0; cpu = new();
         cpu.Slot[0] = 1; cpu.Slot[0x0A] = 0x1F; cpu.Slot[0x0B] = (byte)Subtype;
-        cpu.Slot[0x11] = Direction == Direction.RIGHT ? (byte)0x40 : (byte)0;
+        cpu.Slot[0x11] = (NativeSpawnFacingRight ?? Direction == Direction.RIGHT) ? (byte)0x40 : (byte)0;
         SyncPosition();
         CreeperCode.Initialize(cpu, this);
-        // The original parent keeps state 2 inert until it releases this child.
-        // Engine Spawn is the release boundary; MadPecker's parent controller is still approximate.
-        cpu.Slot[1] = 4;
+        cpu.Slot[1] = HeldByParent ? (byte)2 : (byte)4;
         Health = cpu.Slot[0x27]; ContactDamage = cpu.Slot[0x26];
         SyncPresentation();
     }
@@ -45,10 +45,19 @@ public sealed class Creeper : ContentEnemy, INativeObjectHost
     protected override void UpdateController()
     {
         age++; SyncPosition();
+        if (cpu.Slot[1] == 2) return; // The native parent, not a timer on the child, decides when to release it.
         if (cpu.Slot[1] == 4) CreeperCode.Airborne(cpu, this);
         else if (cpu.Slot[1] == 6) CreeperCode.Grounded(cpu, this);
         else throw new InvalidOperationException("Unreviewed Creeper state.");
         SyncPresentation();
+    }
+
+    public void ReleaseFromParent(Vector origin)
+    {
+        HeldByParent = false; Origin = origin;
+        // A release during the same frame as allocation also precedes NotifySpawn.
+        // OnSpawn reads HeldByParent again and initializes the released mode correctly.
+        if (Alive && !Spawning) { cpu.Slot[1] = 4; SyncPosition(); }
     }
 
     // Movement runs at the native call site, before its contact-dependent branches.
