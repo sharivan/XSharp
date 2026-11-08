@@ -38,3 +38,24 @@ The actor is a functional implementation, not a completed native-parity port.
 Validation: the demo compiled with zero warnings/errors after adding the module.
 Behavioral tests, save-state continuation, real rendering and emulator comparisons
 remain deferred under the current implementation-first instruction.
+
+## Lift Platform, X2 object 62
+
+`XSharp.Objects.X2` registers this solid platform independently of enemies. Its
+five native route variants are down/up, right/left, left/right, a four-direction
+loop and up/down. Vertical speed is 1.25 pixels/tick; horizontal speed is 1.5.
+Boarding advances the route and applies the original eight-tick down/up response.
+Original direction/rider frame selections and shapes are retained as extracted
+control metadata. Cosmetic propeller/flame helper entities are still pending.
+
+Evidence: X2 USA SHA1 `637079014421563283CDED6AEAA0604597B2E33C`,
+`$29:B7F6..BA32`, shape `$06:DB98`, route directory `$06:DBA2`,
+velocity table `$06:DBBD`, direction/animation table `$06:DBED`.
+Unlike the Kuwanger art recipe, this actor uses fully available packet tiles
+without transparent-padding assumptions. Solid support and boarding use engine
+collision adapters, whose ordering is not yet certified against the original.
+
+The demo compiles with both object modules. A separate metadata smoke loaded both
+object types and extracted resources without initializing an engine, renderer or
+audio device. It also checked that their assemblies do not reference enemy/boss
+modules. This smoke does not validate movement, carrying or native frame parity.

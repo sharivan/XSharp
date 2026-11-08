@@ -1,7 +1,7 @@
 {
   "Schema": 1,
   "Scope": "Initial reviewed named infrastructure/vehicle events and known stubs; unnamed-event classification pending",
-  "Validation": "Compilation only; behavioral tests and native runtime parity deferred",
+  "Validation": "Demo compilation and device-free object metadata initialization passed; movement/carrying behavior and native runtime parity deferred",
   "Entries": [
     {
       "Game": "X1",
@@ -95,8 +95,14 @@
       "Names": [
         "Lift Platform"
       ],
-      "Status": "pending functional implementation",
-      "NativeRuntimeParity": "not verified"
+      "Status": "functional ROM-derived routes integrated; cosmetic helpers and behavioral validation pending",
+      "NativeRuntimeParity": "not verified",
+      "Actor": "XSharp.Objects.X2.LiftPlatform, XSharp.Objects.X2",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ControlEntry": "29B7F6",
+      "SourceLength": 573,
+      "SourceSha256": "86BE93D82C941B068826BA14B2D1EA8664A00A7F4E3F9735C4F2E1E57FEBB65D",
+      "ControlMetadata": "XSharp.Objects.X2/Assets/Objects/LiftPlatform.control.json"
     },
     {
       "Game": "X3",
