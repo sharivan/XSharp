@@ -28,5 +28,27 @@
       52,
       53
     ]
+  },
+  {
+    "Idle": [
+      0
+    ],
+    "Name": "MineCart",
+    "Packet": "x1/2b-mine-cart",
+    "Sheet": "sprites-00e2",
+    "Shot": [],
+    "Hitbox": [
+      -24,
+      -11,
+      24,
+      11
+    ],
+    "Attack": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ]
   }
 ]

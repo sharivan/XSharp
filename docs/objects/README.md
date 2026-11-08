@@ -10,8 +10,8 @@ ROM events is still pending; this initial list is not an exhaustive certificatio
 `XSharp.Objects.Common` owns a neutral extracted-art/physics bridge with no
 enemy/boss dependency. `XSharp.Objects.X1` is an optional content module; the demo
 selects it explicitly. The existing content registry accepts general `Sprite`
-factories despite its historical `EnemyContentRegistry` name. Future X2/X3 object
-modules should use the same boundary. Shared vehicle/enemy event IDs will need
+factories despite its historical `EnemyContentRegistry` name. The X2 objects
+module uses the same boundary; X3 content should follow it. Shared vehicle/enemy event IDs will need
 explicit subtype routing rather than duplicate whole-event registrations.
 
 ## Boomer Kuwanger elevator, X1 object 3D
@@ -59,3 +59,26 @@ The demo compiles with both object modules. A separate metadata smoke loaded bot
 object types and extracted resources without initializing an engine, renderer or
 audio device. It also checked that their assemblies do not reference enemy/boss
 modules. This smoke does not validate movement, carrying or native frame parity.
+
+## Mine Cart, X1 object 2B
+
+The optional X1 object module replaces the empty core `MineCart` class for this
+event. The cart starts when boarded and carries the player through engine solid
+support. Original slope-category remapping/acceleration tables are embedded from
+`$86:BB9A` and `$86:CE55`; speed is capped at five pixels/tick. The air path uses
+the original 13/256 gravity, three-pixel downward cap, eight-position launch
+history and quarter-speed landing rebound. Ordinary walls reverse movement,
+breakable terrain removes the affected placed cells, and collision type 34
+starts the short crash presentation/removal phase.
+
+Original control entry is X1 USA `$88:97BA`. The pinned packet is
+`x1/2b-mine-cart`, assembly 43/resource 46/palette E2; its tiles need no assumed
+padding. The actual body-shape pointer is `$86:CE43`, not CE46 from the historical
+disassembly. Walking body frames 0/1 use the original three-tick timing.
+
+Mine-cart terrain/slope sweeps, rider momentum/animation flags, native crash
+debris/RNG, rail helper object 1B and camera integration still need work and
+behavioral verification. This is usable vehicle control implemented from the
+original state flow with explicit engine adapters, not a complete native replay.
+The demo build and device-free metadata smoke passed for all three object types;
+movement/carrying and crash behavior were not executed in a gameplay test.

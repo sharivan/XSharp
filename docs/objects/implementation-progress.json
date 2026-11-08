@@ -32,8 +32,14 @@
       "Names": [
         "Mine Cart"
       ],
-      "Status": "pending functional implementation",
-      "NativeRuntimeParity": "not verified"
+      "Status": "functional ROM-derived cart control integrated; rail/camera/debris helpers and behavioral validation pending",
+      "NativeRuntimeParity": "not verified",
+      "Actor": "XSharp.Objects.X1.MineCart, XSharp.Objects.X1",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "ControlEntry": "8897BA",
+      "SourcePacket": "x1/2b-mine-cart",
+      "PacketLogicSha256": "C4544131A3208493432B335C4E29A32E54749347D9728CFFF7433146526E5DDD",
+      "ControlMetadata": "XSharp.Objects.X1/Assets/Objects/MineCart.control.json"
     },
     {
       "Game": "X1",
