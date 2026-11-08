@@ -56,6 +56,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
             typeof(Player).GetField("dashReleased", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, false);
         }
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
+        internal int LandingUpdatesRemaining => (int)typeof(Player).GetField("landingFramesRemaining", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
         internal FixedSingle AirSpeed => (FixedSingle)typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
         internal void ClearFloorContact() => WasLanded = false;
         internal void ConfirmFloorContact() => WasLanded = true;
@@ -401,6 +402,47 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    [Fact]
+    public void StagLandingCompletionPrecedesTheNewWalkingRequest()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("landing_completion_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row), animate: true);
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+            Assert.Equal(row.GetProperty("state").GetInt32() == 10, player.Landing);
+            if (player.Landing) Assert.Equal(row.GetProperty("landing_timer").GetInt32(), player.LandingUpdatesRemaining);
+        }
+    }
+
+    [Fact]
+    public void StagFirstSlideUpdatePreparesItsSpeedsBeforeAcceptingAWallKick()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-upper-wall-kick.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+        }
+    }
+
     private List<PlayerWeaponKind> ObserveWeaponRequestsWithoutAllocatingEntities()
     {
         var core = new MMXCoreLoader();
@@ -548,6 +590,35 @@ public sealed class LadderGapPhysicsTests : IDisposable
         Assert.Equal(-player.Physics.JumpSpeed + player.Physics.Gravity, player.Velocity.Y);
         Assert.True(player.Origin.Y < origin.Y);
         Assert.Equal(speed, player.AirSpeed);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void FirstSlideWallKickRetainsInitializedContactSpeedsInBothDirections(bool left)
+    {
+        for (int y = 208; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
+        var direction = left ? Direction.LEFT : Direction.RIGHT;
+        var input = (left ? Keys.LEFT : Keys.RIGHT) | Keys.JUMP;
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = (left ? 214 : 233, 250);
+        player.Slide(direction); player.ClearFloorContact();
+        player.ResolvedWallContact = direction;
+        player.Velocity = (left ? -player.Physics.DashSpeed : player.Physics.DashSpeed, FixedSingle.FromSubpixels(320));
+        player.PushKeys(input & ~Keys.JUMP); player.PushKeys(input & ~Keys.JUMP);
+        var origin = player.Origin;
+        var contactSpeed = new Vector(left ? -player.Physics.PreWalkingSpeed : player.Physics.PreWalkingSpeed, player.Physics.WallSlideSpeed);
+        for (int update = 1; update <= 5; update++)
+        {
+            player.Tick(input);
+            Assert.True(player.WallJumping);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(contactSpeed, player.Velocity);
+        }
+        player.Tick(input);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(new Vector(left ? player.Physics.WalkingSpeed : -player.Physics.WalkingSpeed, -player.Physics.JumpSpeed), player.Velocity);
     }
 
     [Theory]
@@ -1429,6 +1500,45 @@ public sealed class LadderGapPhysicsTests : IDisposable
         player.Tick(Keys.NONE, animate: true);
         Assert.True(player.Landing);
         return player;
+    }
+
+    [Theory]
+    [InlineData(1, false)] [InlineData(2, false)] [InlineData(4, false)] [InlineData(6, false)]
+    [InlineData(1, true)] [InlineData(2, true)] [InlineData(4, true)] [InlineData(6, true)]
+    public void NativeLandingCountdownDoesNotDependOnVisualAnimationLength(int duration, bool animate)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { LandingDuration = duration });
+        player.PushKeys(Keys.NONE); player.PushKeys(Keys.NONE);
+        player.Fall();
+        player.Velocity = (0, player.Physics.MaximumFallSpeed);
+        var origin = player.Origin;
+        for (int update = 1; update <= duration; update++)
+        {
+            player.Tick(Keys.NONE, animate);
+            Assert.Equal(origin, player.Origin);
+            Assert.Equal(player.Physics.MaximumFallSpeed, player.Velocity.Y);
+            Assert.Equal(duration - update, player.LandingUpdatesRemaining);
+            Assert.Equal(update < duration, player.Landing);
+            Assert.Equal(update == duration, player.Standing);
+        }
+        player.Tick(Keys.NONE, animate);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Theory]
+    [InlineData(Keys.LEFT)] [InlineData(Keys.RIGHT)] [InlineData(Keys.JUMP)]
+    public void LandingCompletionTakesPriorityOverMovementAndJumpRequests(Keys input)
+    {
+        var player = BeginLanding(PlayerPhysicsProfile.MegaManX2);
+        for (int i = 0; i < 2; i++) player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.Landing);
+        var origin = player.Origin;
+        player.Tick(input, animate: true);
+        Assert.True(player.Standing);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(new Vector(0, player.Physics.MaximumFallSpeed), player.Velocity);
+        player.Tick(Keys.NONE, animate: true);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
     }
 
     [Fact]

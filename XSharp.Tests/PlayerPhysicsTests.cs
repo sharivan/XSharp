@@ -258,6 +258,7 @@ public class PlayerPhysicsTests
             PlayerPhysicsProfile.Legacy with { SideCollisionLegsHeight = -1 },
             PlayerPhysicsProfile.Legacy with { SideCollisionHeadHeight = 34 },
             PlayerPhysicsProfile.Legacy with { WalkingSpeedPreservationFrames = -1 },
+            PlayerPhysicsProfile.Legacy with { LandingDuration = 0 },
             PlayerPhysicsProfile.Legacy with { CollisionBox = Box.EMPTY_BOX }
         };
         foreach (var profile in invalid)

@@ -104,7 +104,8 @@ def package(capture, comparison, output, note=None, extra_captures=()):
                  "XSharp.Gameplay.X2/X2CameraBoundsControl.cs", "XSharp.Tests/X2CameraBoundsTests.cs",
                  "XSharp.Tests/CameraConstraintObserverTests.cs", "XSharp.Tests/X2SceneMemoryTests.cs",
                  "XSharp.Tests/Fixtures/X2/stag-camera-bounds.json.gz", "XSharp.Tests/Fixtures/X2/stag-camera-bounds-source.json",
-                 "XSharp.Tests/Fixtures/X2/stag-platform-contact.json", "XSharp.Tests/Fixtures/X2/stag-right-floor-probe.json"):
+                 "XSharp.Tests/Fixtures/X2/stag-platform-contact.json", "XSharp.Tests/Fixtures/X2/stag-right-floor-probe.json",
+                 "XSharp.Tests/Fixtures/X2/stag-upper-wall-kick.json"):
         if (repository / name).is_file():
             files["source/" + name] = repository / name
     manifest = {

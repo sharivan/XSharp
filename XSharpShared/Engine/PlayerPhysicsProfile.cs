@@ -66,6 +66,8 @@ public record PlayerPhysicsProfile
 
     /// <summary>Retain the incoming fall speed during landing and the idle transition without displacement; read landing direction immediately (X2).</summary>
     public bool UseOriginalLandingTiming { get; init; }
+    /// <summary>Controller updates in the native landing phase, independent of visual animation duration.</summary>
+    public int LandingDuration { get; init; } = 4;
     public bool PauseOnAirTurn { get; init; } = true;
     /// <summary>Insert an additional stationary facing turn beyond the selected input latency.</summary>
     public bool PauseOnGroundTurn { get; init; } = true;
@@ -120,7 +122,7 @@ public record PlayerPhysicsProfile
         })
             if (value <= 0)
                 throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Movement speeds and gravity must be positive.");
-        if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0 || LadderMountDuration < 1)
+        if (DashDuration < 1 || WallJumpDuration < 7 || WalkingSpeedPreservationFrames < 0 || LadderMountDuration < 1 || LandingDuration < 1)
             throw new ArgumentOutOfRangeException(nameof(PlayerPhysicsProfile), "Invalid movement duration.");
         if (WallSlideFloorSnapDistance is < 0 or >= Consts.MAP_SIZE)
             throw new ArgumentOutOfRangeException(nameof(WallSlideFloorSnapDistance));

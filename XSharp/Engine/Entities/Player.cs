@@ -400,7 +400,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
     private int walkingResumeFrames;
+    private int landingFramesRemaining;
     private bool initializeWalkingAfterTransition;
+    // A blocked turn or completed landing leaves a stationary walking request before initialization.
     private bool idleWallTurnPending;
     private int dashFrameCounter;
     private bool spawning;
@@ -890,6 +892,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         bool enteringTopClimb = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_CLIMB && this.state != state;
         bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
+        if (Physics.UseOriginalLandingTiming && state == PlayerState.LAND && this.state != state)
+            landingFramesRemaining = Physics.LandingDuration;
         var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
@@ -1193,6 +1197,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         frameCounter = 0;
         walkingResumeFrames = 0;
+        landingFramesRemaining = 0;
         initializeWalkingAfterTransition = false;
         idleWallTurnPending = false;
         immediateWalkingJump = false;
@@ -1438,6 +1443,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
+        bool originalLandingComplete = false;
         base.OnThink();
         if (!Engine.Paused && initializeFallAfterTransition)
         {
@@ -1454,6 +1460,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (Walking)
             {
                 baseHSpeed = PreWalking ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+                if (PreWalking) CurrentAnimation?.Start();
                 Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
             }
             initializeWalkingAfterTransition = false;
@@ -1654,11 +1661,24 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
+                    if (Physics.UseOriginalLandingTiming && Landing && --landingFramesRemaining <= 0)
+                    {
+                        // $08:99AA..99B0 completes landing before reading Jump or
+                        // walking input. Its idle request retains incoming speed.
+                        walkingResumeFrames = 0;
+                        SetStandState(0, false);
+                        skipIdleTransitionMotion = true;
+                        // The buffered idle input must still request walking on
+                        // the following update before initialization can move.
+                        idleWallTurnPending = true;
+                        originalLandingComplete = true;
+                    }
+
                     bool originalPostDash = Physics.UseOriginalDashStopTiming && PostDashing && Landed;
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
-                    if (!WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
+                    if (!originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -1684,6 +1704,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
+                                        if (PreWalking) CurrentAnimation?.Stop();
                                     }
                                 }
                                 else if (WalkingLeftOnly && Landed)
@@ -1735,6 +1756,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
+                                        if (PreWalking) CurrentAnimation?.Stop();
                                     }
                                 }
                                 else if (WalkingRightOnly && Landed)
@@ -1909,7 +1931,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                     }
 
-                    if (PressedJump && !TopLadderClimbing && !TopLadderDescending)
+                    if (!originalLandingComplete && PressedJump && !TopLadderClimbing && !TopLadderDescending)
                     {
                         SpriteCollider worldCollider = WorldCollider;
                         SpriteCollider spriteCollider = SpriteCollider;
@@ -2006,6 +2028,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
 
+                                // $08:9BB9 initializes slide speeds before $9C20
+                                // accepts Jump on the slide's first controller update.
+                                if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
+                                    PrepareOriginalWallSlideSpeeds();
                                 WallJumping = true;
                                 wallJumpFrameCounter = 0;
                                 Direction = wallJumpDir;
@@ -2855,15 +2881,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.LAND, animation, true))
         {
-            if (Physics.UseOriginalLandingTiming)
-            {
-                walkingResumeFrames = 0;
-                // X2 $08:99AC..99B0 returns to idle without clearing the incoming
-                // stored fall speed or running motion on this final landing update.
-                SetStandState(0, false);
-                skipIdleTransitionMotion = true;
-            }
-            else
+            // Native landing timing belongs to the controller countdown. Visual
+            // animation completion must not dispatch a second transition.
+            if (!Physics.UseOriginalLandingTiming)
                 SetStandState();
         }
         else if (ContainsAnimation(PlayerState.PRE_DASH, animation, true))
@@ -3166,6 +3186,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
     }
 
+    private void PrepareOriginalWallSlideSpeeds()
+    {
+        Velocity = (stateDirection == Direction.LEFT ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed, Physics.WallSlideSpeed);
+    }
+
     private void UpdateOriginalWallSlide()
     {
         bool towardLeft = stateDirection == Direction.LEFT;
@@ -3174,7 +3199,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             // $08:9BB9 prepares slide speeds before $9C23 consumes the old floor
             // contact and requests idle. Its first idle update clears them later.
             if (wallSlideFrameCounter == 0)
-                Velocity = (towardLeft ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed, Physics.WallSlideSpeed);
+                PrepareOriginalWallSlideSpeeds();
             SetStandState(0, false);
             skipIdleTransitionMotion = true;
             return;

@@ -1,7 +1,7 @@
 # Stag Final Climb physics calibration
 
 The active physics reference is `Stag Final Climb.bk2`. This 2026-11-08 milestone
-corrects twelve player-motion discrepancies from the [baseline](physics-stag-gator-parity.md).
+corrects fourteen player-motion discrepancies from the [baseline](physics-stag-gator-parity.md).
 The full scene remains divergent. No new enemy or autonomous native CPU pacing
 is implemented by this milestone. The latest measurements explicitly enable
 the independent optional X2 camera-bound controller; the player physics preset
@@ -13,21 +13,23 @@ Both runs execute all 3,487 original inputs from the explicit frame-zero adapter
 
 | Measurement | Autonomous | Native-cadence diagnostic |
 | --- | ---: | ---: |
-| Matching player position/velocity prefix | 0–215 | 0–2408 |
-| First stored velocity difference | 216 | 2409 |
-| First player position difference | 216 | 2409 |
-| Matching camera-position prefix | 0–215 | 0–2408 |
+| Matching player position/velocity prefix | 0–215 | 0–3487 |
+| First stored velocity difference | 216 | None through 3487 |
+| First player position difference | 216 | None through 3487 |
+| Matching camera-position prefix | 0–215 | 0–3487 |
 | First RNG seed / call-count difference | 216 / 216 | 223 / 223 |
-| 20-update XSharp restoration from 1578 | Passed | Passed |
+| 20-update XSharp restoration from 2985 | Passed | Passed |
 | Whole-scene acceptance | False | False |
 
-Reports: [autonomous](parity/stag-twelve-corrections-autonomous.json) and
-[diagnostic](parity/stag-twelve-corrections-cadence-diagnostic.json). The diagnostic
+Reports: [autonomous](parity/stag-fourteen-corrections-autonomous.json) and
+[diagnostic](parity/stag-fourteen-corrections-cadence-diagnostic.json). The diagnostic
 explicitly supplies held logic updates from the independent native counter at
 216, 254, 763, 768, 1276, 1323, 1328, 2041 and 2616. It isolates physics but
 cannot certify autonomous pacing. Original and engine state/animation IDs are
 not numerically equated. The previously observed stored-speed mismatch at 364 is now corrected. Initial dust and unsupported scene controllers already prevent full-scene
 acceptance at the start.
+
+Exact input-result frame counts exclude the aligned frame zero. The diagnostic matches position, velocity and their conjunction on 3,487/3,487 updates (**100%** each). Autonomous position matches on 215/3,487 (**6.17%**); velocity on 3,290/3,487 (**94.35%**); both together on 215/3,487 (**6.17%**). These are exact numeric equality rates, not visual-error scores or whole-scene fidelity percentages. Later velocity coincidences do not repair a diverged trajectory. The raw comparison CSVs and reports are preserved in the portable archives; the shared progress register records the counts and denominator.
 
 ## Contact acquired during horizontal floor adjustment
 
@@ -178,8 +180,9 @@ It now preserves VX under the selected original landing policy as well as VY.
 The 1293–1302 regression compares coordinates, both speeds and landing state.
 
 The independent camera difference at 1272 is an effective-bound transition,
-resolved by the explicitly enabled optional X2 controller. Camera motion now
-matches through 2408; player position and stored speed first differ at 2409. The pure model and
+resolved by the explicitly enabled optional X2 controller. Camera coordinates, observed derivatives and both requested/effective limits now
+match all 3,488 compared states in the cadence diagnostic. Stored player speed
+also matches throughout after the first-slide initialization correction. The pure model and
 full hosted limits/request audits are recorded in
 [camera boundary research](physics-camera-bound-transitions.md).
 
@@ -191,11 +194,23 @@ Stag 1532 requests idle and fires a new shot. The native controller retains VX `
 
 Stag 1577 rejects Dash while facing the wall. The jump requested on 1578 therefore retains native air-control speed `0178`, despite Dash remaining held. The prepared launch previously promoted it to `0375`, first changing position/velocity on 1579. The native comparison mode now captures only an active/newly accepted dash. The engine's intentional held-Dash ground-jump feature is preserved through `AllowHeldDashGroundJumps = true`, the default in all shared/game profiles. Only the comparison host explicitly disables it, and its report records that value. Prepared versus immediate walking-jump timing remains independent. See [profile configuration](physics.md) and [native walking/jump findings](physics-walking-stop.md).
 
-The suite passes **882 tests**, with no skips and supplied X1/X2 ROMs. Controlled cases cover both directions, enabled/disabled extension, held/new Dash, idle/full-walking launch and blocked/accepted dash admission. The full diagnostic now matches all four player-motion fields and camera coordinates through 2408, with a passing 20-update restoration from 1578. This diagnostic still supplies native held-logic cadence and does not certify autonomous scene parity.
+The preceding shooting/dash milestone passed **882 tests**, with no skips and supplied X1/X2 ROMs. Controlled cases cover both directions, enabled/disabled extension, held/new Dash, idle/full-walking launch and blocked/accepted dash admission. The full diagnostic now matches all four player-motion fields and camera coordinates through 2408, with a passing 20-update restoration from 1578. This diagnostic still supplies native held-logic cadence and does not certify autonomous scene parity.
+
+## Landing completion has controller priority
+
+The native four-update landing countdown completes on 2409 before reading Left or Jump. XSharp previously moved left early and cleared incoming VY. The selected native landing policy now owns a serialized `LandingDuration` countdown (default four); visual animation completion cannot change the controller state. Its final idle request preserves stored speed, followed by ordinary idle initialization and a stationary slow-walking request. The existing pending walking-initialization path starts the slow animation on initialization rather than consuming a frame on its request.
+
+The 2404–2416 native fixture compares all four motion fields, landing state and its state-specific timer. Eight controlled cases vary duration 1/2/4/6 and visual updates enabled/disabled; three more cover final-update Left/Right/Jump priority. At that landing milestone, **894 tests** passed with no skips and supplied X1/X2 ROMs. Before the first-slide correction, full diagnostic player coordinates and camera coordinates/derivatives/effective/requested limits match through 3487. Stored speed/observed player acceleration first differs at wall-kick preparation 2985. A snapshot immediately before the completion (2408) reproduces the next 20 engine updates. None of this removes the explicit reference-cadence assistance or certifies RNG/entities/graphics/audio.
+
+## First-slide initialization precedes the wall-kick request
+
+The original slide request on 2984 retains falling speed. On its first controller update, 2985, `$08:9BB9` initializes VX `0100` and VY `FE00` before `$08:9C20` accepts Jump. Those speeds remain during the five stationary wall-kick preparation updates. XSharp accepted Jump before its slide-update method and kept the incoming fall speeds instead. The first accepted slide kick now invokes the same speed-initialization helper as the slide-to-floor path.
+
+The 2982–2999 fixture and both wall directions cover the initialized contact speed, five stationary updates, impulse preparation and following motion. The suite passes **897 tests**, with no skips and supplied X1/X2 ROMs. The complete diagnostic now has **no player position, stored velocity, observed acceleration, camera coordinate, camera derivative, effective-bound or requested-bound differences** through 3487. Restoration from wall-kick preparation 2985 reproduces the next 20 engine updates. This is completion of the measured motion/camera stage under declared reference-cadence assistance; native RNG, pacing, entities, animation, pixels and audio remain outside that acceptance.
 
 ## Preserved evidence and reproduction
 
-All fourteen instrumented full original replays retain frame-CSV SHA-256
+All sixteen instrumented full original replays retain frame-CSV SHA-256
 `4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007`.
 Source records pin movie/ROM/core/settings, raw observations and fixture hashes.
 Callbacks only read memory/registers. Writes can report the following PC;
@@ -217,6 +232,8 @@ pre-instruction callbacks record the executing PC and P/M/X context.
 | 1269–1274 | [camera bounds](parity/stag-camera-transition-source.json) | [instructions](parity/stag-camera-transition-instructions.csv), [writes](parity/stag-camera-transition-writes.csv) |
 | 1530–1534 | [shooting stop](parity/stag-shot-walking-stop-source.json) | [instructions](parity/stag-shot-walking-stop-instructions.csv), [writes](parity/stag-shot-walking-stop-writes.csv) |
 | 1576–1581 | [dash admission](parity/stag-blocked-dash-jump-source.json) | [instructions](parity/stag-blocked-dash-jump-instructions.csv), [writes](parity/stag-blocked-dash-jump-writes.csv) |
+| 2406–2412 | [landing completion](parity/stag-landing-completion-source.json) | [instructions](parity/stag-landing-completion-instructions.csv), [writes](parity/stag-landing-completion-writes.csv) |
+| 2983–2993 | [first-slide kick](parity/stag-wall-kick-entry-source.json) | [instructions](parity/stag-wall-kick-entry-instructions.csv), [writes](parity/stag-wall-kick-entry-writes.csv) |
 
 Fixtures retain native 16-pixel collision IDs from stage 4, extracted through
 `MMXCore.LoadLevel/LoadLevelLayout`, `sceneLayout -> mapping -> pCollisions`.
@@ -227,7 +244,7 @@ Capture with `--trace-player-control FIRST LAST --trace-floor FIRST LAST`.
 The executed subset covers player/controller and collision ranges when D or X
 identifies the player. Scratch/probe fields retain raw meanings and require
 instruction context. Run the comparison host with the original full scene/RNG
-capture and `--verify-state-at 1578`; add `--reference-cadence 1` only for the
+capture and `--verify-state-at 2985`; add `--reference-cadence 1` only for the
 declared diagnostic. The exporter accepts repeated `--extra-capture` directories,
 requires identical movie/ROM/full frame-trace provenance and preserves each
 window's sibling layout. Portable archives in the shared progress manifest retain
@@ -240,9 +257,9 @@ these windows, full scene/RNG data, comparison reports, source and fixtures.
 - **223, diagnostic RNG:** an extra call uses direct page `$0F58`, dispatch `1F`,
   stacked return `$02:BC12` before RTL increment. The pinned MegaED X catalog
   identifies it as Morgun. Its translation belongs in `feature/new-enemies`.
-- **2409, diagnostic physics/camera:** isolate the landing-completion/input request.
-  Effective/requested camera limits first differ later at 3192/3191.
-  The earlier 1532 stored-speed and 1579 dash-admission discrepancies are corrected.
+- Player motion and camera fields have no remaining differences in this
+  complete cadence-assisted diagnostic. This does not certify autonomous
+  scheduling, untested stages/inputs, other profiles or complete scene fidelity.
 - Initial dust, unported actors/controllers, native animation work, pixels and
   audio remain pending. The health CSV is a raw byte, including a transient high
   bit; it must not be treated as certified hit-point semantics in another project.

@@ -2481,5 +2481,163 @@
       "wall_contact": 4,
       "buttons": "......Y....."
     }
+  ],
+  "landing_completion_trace": [
+    {
+      "frame": 2404,
+      "x": 31158,
+      "y": 84610,
+      "vx": 0,
+      "vy": -1472,
+      "state": 8,
+      "substate": 2,
+      "wall_contact": 0,
+      "landing_timer": 0,
+      "buttons": "............"
+    },
+    {
+      "frame": 2405,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": -1472,
+      "state": 8,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 0,
+      "buttons": "............"
+    },
+    {
+      "frame": 2406,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": -1472,
+      "state": 10,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 3,
+      "buttons": "............"
+    },
+    {
+      "frame": 2407,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": -1472,
+      "state": 10,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 2,
+      "buttons": "............"
+    },
+    {
+      "frame": 2408,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": -1472,
+      "state": 10,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 1,
+      "buttons": "............"
+    },
+    {
+      "frame": 2409,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": -1472,
+      "state": 0,
+      "substate": 0,
+      "wall_contact": 4,
+      "landing_timer": 0,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2410,
+      "x": 31158,
+      "y": 85826,
+      "vx": 0,
+      "vy": 0,
+      "state": 2,
+      "substate": 0,
+      "wall_contact": 4,
+      "landing_timer": 0,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2411,
+      "x": 30902,
+      "y": 85826,
+      "vx": -256,
+      "vy": 0,
+      "state": 2,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 4,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2412,
+      "x": 30646,
+      "y": 85826,
+      "vx": -256,
+      "vy": 0,
+      "state": 2,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 3,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2413,
+      "x": 30390,
+      "y": 85826,
+      "vx": -256,
+      "vy": 0,
+      "state": 2,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 2,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2414,
+      "x": 30134,
+      "y": 85826,
+      "vx": -256,
+      "vy": 0,
+      "state": 2,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 1,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2415,
+      "x": 30134,
+      "y": 85826,
+      "vx": -256,
+      "vy": 0,
+      "state": 4,
+      "substate": 0,
+      "wall_contact": 4,
+      "landing_timer": 0,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 2416,
+      "x": 29758,
+      "y": 85826,
+      "vx": -376,
+      "vy": 0,
+      "state": 4,
+      "substate": 2,
+      "wall_contact": 4,
+      "landing_timer": 0,
+      "buttons": "..L........."
+    }
   ]
 }

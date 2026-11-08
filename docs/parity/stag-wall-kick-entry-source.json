@@ -1,0 +1,83 @@
+{
+  "movie": "Stag Final Climb.bk2",
+  "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "header": {
+    "MovieVersion": "BizHawk v2.0.0",
+    "Author": "Sharivan",
+    "StartsFromSavestate": "True",
+    "Core": "BSNESv115+",
+    "Platform": "SNES",
+    "emuVersion": "Version 2.11",
+    "OriginalEmuVersion": "Version 2.11",
+    "GameName": "Mega Man X2 (USA)",
+    "SHA1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "BoardName": "HITACHI-LOROM",
+    "SNES_Firmware_CX4": "A002F4EFBA42775A31185D443F3ED1790B0E949A",
+    "rerecordCount": "5"
+  },
+  "sync_settings": {
+    "o": {
+      "$type": "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore+SnesSyncSettings, BizHawk.Emulation.Cores",
+      "LeftPort": 1,
+      "RightPort": 0,
+      "LimitAnalogChangeSensitivity": true,
+      "Entropy": 1,
+      "RegionOverride": 0,
+      "Hotfixes": true,
+      "FastPPU": true,
+      "FastDSP": true,
+      "FastCoprocessors": true,
+      "UseSGB2": true,
+      "SatellaviewCartridge": 0,
+      "UseRealTime": true,
+      "InitialTime": "2010-01-01T00:00:00"
+    }
+  },
+  "input_frames": 3487,
+  "first_captured_frame": 0,
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "executable_sha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "trace_sha256": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+  "coordinates": "X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
+  "indexing": "Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.",
+  "scene_memory": {
+    "file": "scene-memory.bin",
+    "sha256": "E8F550AEBD08A3A5BD643986A10C12EC614357D66A3F68BBECE85DD25CDF3A90",
+    "frame_count": 3488,
+    "bytes_per_frame": 8192,
+    "first_frame": 0,
+    "domain": "WRAM",
+    "first_address": 0,
+    "layout": "x2-usa-low-wram-v1",
+    "scope": "Raw $0000..$1FFF includes all known dispatcher pools, player, camera and stage globals. Class-specific actor semantics and state equivalence require separate verification."
+  },
+  "rng_calls": {
+    "file": "rng-calls.csv",
+    "sha256": "014E97DC3D0A9F06BC976FDC32BCC83A559241AA7C95756EB3EFCAF7DFDA8D77",
+    "entry_address": "08CB42",
+    "seed_address": "0009D6",
+    "note": "Read-only CPU entry callbacks; return_pc is the stacked return address before RTL increments it."
+  },
+  "player_control": {
+    "file": "player-control.csv",
+    "sha256": "9E63D3A92425FFED0605DF5177E0907FA5AECF793F4ABDE673A83AF97B357FC9",
+    "first_frame": 2983,
+    "last_frame": 2993,
+    "scope": "Read-only pre-instruction callbacks in player/controller and collision ranges with D or X identifying the player. PC/register widths are captured; this is an executed subset, not a complete CPU trace."
+  },
+  "floor_trace": {
+    "first_frame": 2983,
+    "last_frame": 2993,
+    "writes_sha256": "DF2BAC12A9D48A38FC74C5356BFB362A1F0F4A97B052BCAC186721516B249103",
+    "note": "Writes are logged before completion; PC is the core's write-time program counter. Inputs and memory are unchanged.",
+    "rom_instruction_bytes": {
+      "08D261": "95 08",
+      "08D199": "95 2B",
+      "08BE91": "85 1C"
+    }
+  },
+  "fixture": {
+    "file": "XSharp.Tests/Fixtures/X2/stag-upper-wall-kick.json",
+    "sha256": "0419E617637204807BA49440BAFBDBD40D08F416F9A01F6E6DDF8E88E7B383A4"
+  }
+}

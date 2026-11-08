@@ -436,6 +436,30 @@
       "bytes": 2,
       "encoding": "u16-8-fractional-bits",
       "description": "Player +5C horizontal air-control magnitude. Stag 1578..1582 ordinary jump keeps 0178 despite held Dash. Not equivalent to ground pre-walking speed."
+    },
+    {
+      "name": "Player.LandingControl",
+      "address": "08:9979",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Landing substate dispatcher. Initialization sets +4E to 4; 99AA decrements it and zero branches to idle before Jump/walking input checks. Stag 2406..2409."
+    },
+    {
+      "name": "Player.ControllerTimer",
+      "address": "7E:0A26",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-controller-dependent",
+      "description": "Player +4E controller timer. Landing initializes 4 and decrements each controller update; slow-walking reuses it differently. Interpret using state/substate, not animation duration."
+    },
+    {
+      "name": "Player.WallSlideInitializeSpeeds",
+      "address": "08:9BB9",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "First slide controller update calls C669 before testing Jump. Stag 2985 initializes VX 0100/VY FE00 before the wall-kick request, retaining them through 2989."
     }
   ],
   "source_project": "XSharp"
