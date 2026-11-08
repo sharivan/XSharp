@@ -21,3 +21,6 @@ stag-landing-speed-*.json -text whitespace=blank-at-eol,blank-at-eof,space-befor
 stag-camera-transition-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-ten-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-camera-bounds-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-shot-walking-stop-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-blocked-dash-jump-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-twelve-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

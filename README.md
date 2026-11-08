@@ -116,6 +116,9 @@ Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2`, or `x3` before starting 
 The default `legacy` profile preserves the previous movement parameters. Code can
 select the next spawn's profile with
 `BaseEngine.Engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`.
+The intentional held-Dash ground-jump extension remains enabled by default in all profiles.
+Set `AllowHeldDashGroundJumps = false` in a custom profile for native demo comparisons;
+the comparison host does this explicitly. See [profile configuration](docs/physics.md).
 A player captures the profile when spawning. Changing the selection takes effect
 on the next spawn or reload. Custom immutable profiles can be created with a
 record `with` expression and are validated before selection.

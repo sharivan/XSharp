@@ -10,6 +10,17 @@ Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2` or `x3` before initializi
 
 `PlayerPhysicsProfile` is the common, immutable record. `MegaManXPhysicsProfile`, `MegaManX2PhysicsProfile` and `MegaManX3PhysicsProfile` derive directly from it, in separate files. Shared defaults and validation live in the base; game-specific constructors contain only their overrides. `Common` exposes the common preset, while `Legacy` preserves the existing engine default and selection compatibility. A `with` customization preserves the concrete game profile type. X3 currently has no verified overrides beyond its identity; it deliberately does not inherit X2's calibrated timing.
 
+`AllowHeldDashGroundJumps` defaults to `true` in the shared profile and all three game profiles. This intentional engine feature permits dash-speed ground jumps while Dash remains held, even after the preceding dash has ended. Disable it explicitly for original-game replay comparisons:
+
+```csharp
+engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2 with
+{
+    AllowHeldDashGroundJumps = false
+};
+```
+
+Select the profile before spawning/loading X. This flag controls horizontal speed independently of prepared/immediate jump timing. Native mode still inherits a currently active or newly accepted dash; holding a dash rejected by a wall does not accelerate a later ordinary ground jump. It does not change wall-kick dash selection. `XSharp.MovieParity` explicitly disables the extension and records the selected value in its report. Keep the same custom profile when restoring snapshots; arbitrary profile overrides are not embedded in legacy positional save states.
+
 These profiles describe X's ordinary movement, independently of optional original-hardware constraints. `engine.UseOriginalObjectSlots = true` opts into native slot capacities, opaque initial occupancy and recycled fractional bytes; set it before loading content. It defaults to false for every physics profile. `ContentObjectSlotPool` captures this choice and serializes its allocation state. Ordinary mode allocates beyond the native capacity and reports address zero (no original identity), while strict mode delegates to `SnesObjectSlotPool`. The option is recorded in XSharp demo metadata. Exact SNES scheduling and loading stalls still require separate implementation; selecting a player profile or native slots does not certify those constraints or full-scene movie parity.
 
 The optional `SnesNtscCpuClock` compatibility component separately tracks intrinsic

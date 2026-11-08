@@ -1917,7 +1917,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         bool groundContact = UsesDeferredWorldFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
                         if (groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
-                            if (PressingDash)
+                            if (Physics.PrepareGroundJumpImpulse)
+                            {
+                                // $08:BA14 selects dash air speed only after an
+                                // accepted dash. Holding a rejected wall-facing
+                                // request must keep the ordinary jump's +5C speed
+                                // when the engine's held-dash extension is disabled.
+                                baseHSpeed = Dashing || dashPreemptsWalkingJump || Physics.AllowHeldDashGroundJumps && PressingDash
+                                    ? Physics.DashSpeed : Physics.WalkingSpeed;
+                            }
+                            else if (Physics.AllowHeldDashGroundJumps && PressingDash)
                                 baseHSpeed = Physics.DashSpeed;
 
                             if (!BlockedUp)
@@ -2215,13 +2224,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             else if (jumpAction == GroundJumpAction.Launch)
                             {
                                 bool hspeedNull = false;
-                                if (immediateWalkingJump)
-                                {
-                                    baseHSpeed = walkingJumpSpeed.Abs;
-                                }
-                                else if (PressingDash)
+                                if (Physics.AllowHeldDashGroundJumps && PressingDash)
                                 {
                                     baseHSpeed = Physics.DashSpeed;
+                                }
+                                else if (immediateWalkingJump)
+                                {
+                                    baseHSpeed = walkingJumpSpeed.Abs;
                                 }
                                 else if (PreWalking)
                                 {
@@ -2294,7 +2303,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             }
                             else if (Standing || PreWalking)
                             {
-                                SetStandState();
+                                RefreshStandingShotAnimation();
                             }
                             else
                             {
@@ -2348,7 +2357,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         }
                         else if (Standing || PreWalking)
                         {
-                            SetStandState();
+                            RefreshStandingShotAnimation();
                         }
                         else
                         {
@@ -2779,6 +2788,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private void RefreshAnimation()
     {
         CurrentAnimation = GetAnimation(state, Shooting);
+    }
+
+    private void RefreshStandingShotAnimation()
+    {
+        // The native idle-request update retains incoming speed even when a
+        // shot changes the pose. Physics consumes the existing transition latch.
+        SetStandState(0, !(Standing && skipIdleTransitionMotion));
     }
 
     protected bool ContainsAnimation(PlayerState state, AnimationReference animation, bool checkShooting = false)

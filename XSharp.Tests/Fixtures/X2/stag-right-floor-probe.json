@@ -1205,5 +1205,157 @@
       "buttons": "...R........",
       "floor_contact": true
     }
+  ],
+  "shot_walking_stop_trace": [
+    {
+      "frame": 1529,
+      "x": 40477,
+      "y": 49002,
+      "vx": -376,
+      "vy": 0,
+      "state": 4,
+      "substate": 2,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 1530,
+      "x": 40101,
+      "y": 49002,
+      "vx": -376,
+      "vy": 0,
+      "state": 4,
+      "substate": 2,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 1531,
+      "x": 39725,
+      "y": 49002,
+      "vx": -376,
+      "vy": 0,
+      "state": 4,
+      "substate": 2,
+      "buttons": "..L........."
+    },
+    {
+      "frame": 1532,
+      "x": 39725,
+      "y": 49002,
+      "vx": -376,
+      "vy": 0,
+      "state": 0,
+      "substate": 0,
+      "buttons": "......Y....."
+    },
+    {
+      "frame": 1533,
+      "x": 39725,
+      "y": 49002,
+      "vx": 0,
+      "vy": 0,
+      "state": 0,
+      "substate": 2,
+      "buttons": "......Y....."
+    },
+    {
+      "frame": 1534,
+      "x": 39725,
+      "y": 49002,
+      "vx": 0,
+      "vy": 0,
+      "state": 0,
+      "substate": 2,
+      "buttons": "......Y....."
+    }
+  ],
+  "blocked_dash_jump_trace": [
+    {
+      "frame": 1575,
+      "x": 47573,
+      "y": 36654,
+      "vx": 0,
+      "vy": 0,
+      "state": 0,
+      "substate": 2,
+      "buttons": "...R..Y.....",
+      "air_speed": 376
+    },
+    {
+      "frame": 1576,
+      "x": 47573,
+      "y": 36654,
+      "vx": 0,
+      "vy": 0,
+      "state": 0,
+      "substate": 2,
+      "buttons": "...R..Y.....",
+      "air_speed": 376
+    },
+    {
+      "frame": 1577,
+      "x": 47573,
+      "y": 36654,
+      "vx": 0,
+      "vy": 0,
+      "state": 0,
+      "substate": 2,
+      "buttons": "...R..Y..A..",
+      "air_speed": 376
+    },
+    {
+      "frame": 1578,
+      "x": 47573,
+      "y": 36654,
+      "vx": 0,
+      "vy": 1363,
+      "state": 6,
+      "substate": 0,
+      "buttons": "...R..YB.A..",
+      "air_speed": 376
+    },
+    {
+      "frame": 1579,
+      "x": 47437,
+      "y": 35355,
+      "vx": 376,
+      "vy": 1299,
+      "state": 6,
+      "substate": 2,
+      "buttons": "...R..YB.A..",
+      "air_speed": 376
+    },
+    {
+      "frame": 1580,
+      "x": 47437,
+      "y": 34120,
+      "vx": 0,
+      "vy": 1235,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A..",
+      "air_speed": 376
+    },
+    {
+      "frame": 1581,
+      "x": 47437,
+      "y": 32949,
+      "vx": 0,
+      "vy": 1171,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A..",
+      "air_speed": 376
+    },
+    {
+      "frame": 1582,
+      "x": 47437,
+      "y": 31842,
+      "vx": 0,
+      "vy": 1107,
+      "state": 6,
+      "substate": 2,
+      "buttons": "......YB.A..",
+      "air_speed": 376
+    }
   ]
 }

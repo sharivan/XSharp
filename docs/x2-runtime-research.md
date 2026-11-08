@@ -124,3 +124,9 @@ The original follows to Y=1130, clamps to old effective minimum 1131, then
 updates that minimum to requested 64. The read-only camera-context/write
 window is preserved for reuse. Its optional X2 native controller now resolves the 1272 defect; see the
 component and hosted measurements in that document.
+
+## Stag shooting pose and accepted-dash state
+
+Read-only full original replays isolate 1530–1534 and 1576–1581. A new shot on the walking-to-idle request retains VX until the following idle initialization. A held Dash rejected by the facing-wall probe does not select the native dash-origin jump path or change air-control speed `+5C` to `0375`. See [walking control findings](physics-walking-stop.md) and the instruction/write windows in [Stag calibration](physics-stag-calibration.md).
+
+The intentional engine feature `AllowHeldDashGroundJumps` remains enabled in the shared and X1/X2/X3 profiles. The comparison host disables it explicitly and records its value, independently of the optional camera/slot/cadence settings. Reuse these observations as revision-specific controller semantics rather than imposing strict movie policies on general fangame projects. Studio/internal MegaEDX metadata include the verified idle request, wall-facing probe, dash-origin flag and air-control speed.

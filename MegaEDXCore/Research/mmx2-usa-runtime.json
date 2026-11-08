@@ -404,6 +404,38 @@
       "bytes": 0,
       "encoding": "65816-entry",
       "description": "Clamps ordinary following against effective limits before their transition advances."
+    },
+    {
+      "name": "Player.IdleRequest",
+      "address": "08:B9BC",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Walking release requests idle without clearing stored velocity. Stag 1532 retains FE88 while a new shot changes pose; idle initialization clears it next update."
+    },
+    {
+      "name": "Player.DashFacingWallProbe",
+      "address": "08:D60C",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Wall-facing probe in movement/dash admission. Stag 1577 rejects Dash at the right wall; the following ordinary jump never enters BA14."
+    },
+    {
+      "name": "Player.DashJumpOrigin",
+      "address": "7E:0A2D",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-controller-flag",
+      "description": "Player +55 dash-origin flag. Remains zero after the rejected Stag 1577 Dash request; distinguish an accepted dash from the held input bit."
+    },
+    {
+      "name": "Player.AirControlSpeed",
+      "address": "7E:0A34",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16-8-fractional-bits",
+      "description": "Player +5C horizontal air-control magnitude. Stag 1578..1582 ordinary jump keeps 0178 despite held Dash. Not equivalent to ground pre-walking speed."
     }
   ],
   "source_project": "XSharp"

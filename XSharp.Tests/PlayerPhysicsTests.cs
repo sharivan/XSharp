@@ -71,6 +71,16 @@ public class PlayerPhysicsTests
         Assert.True(engine.UseOriginalObjectSlots);
     }
 
+    [Theory]
+    [InlineData("common")] [InlineData("legacy")] [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    public void EngineProfilesKeepHeldDashGroundJumpsEnabledByDefault(string name)
+    {
+        var profile = PlayerPhysicsProfile.FromName(name);
+        Assert.True(profile.AllowHeldDashGroundJumps);
+        Assert.False((profile with { AllowHeldDashGroundJumps = false }).AllowHeldDashGroundJumps);
+        Assert.True(profile.AllowHeldDashGroundJumps);
+    }
+
     [Fact]
     public void X2UsesOriginalFixedPointBaseParameters()
     {

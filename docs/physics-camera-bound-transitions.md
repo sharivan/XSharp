@@ -126,3 +126,5 @@ python tools/parity/extract_x2_camera_bounds_fixture.py `
 It refuses existing outputs. The provenance record lists every projected WRAM
 word, fixture hash and generator. No ROM, native emulator state or per-frame
 correction is embedded in the hosted controller.
+
+The subsequent shooting-pose and dash-admission corrections extend hosted diagnostic camera motion through 2408 and effective bounds through 3191; requests still match through 3190. The first camera/motion difference is now 2409. Earlier report values above retain their historical implementation-stage scope. The latest [Stag calibration](physics-stag-calibration.md) pins the new full reports and the explicit disabled held-Dash extension.

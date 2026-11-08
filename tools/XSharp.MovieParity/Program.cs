@@ -23,6 +23,7 @@ public sealed class MovieParityEngine : DX9Engine
     protected override void LoadInitialLevel()
     {
         UseOriginalObjectSlots = true;
+        PlayerPhysics = PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false };
         LoadLevel(SourceRom, SourceStage, SourceCheckpoint);
     }
 }
@@ -387,6 +388,7 @@ internal static class Program
                     facing = facing.ToString(), health = initial.Health, updatePlayerWeaponsAfterPlayer = engine.UpdatePlayerWeaponsAfterPlayer,
                     updatePlayerPhysicsBeforeActors = engine.UpdatePlayerPhysicsBeforeActors,
                     useOriginalObjectSlots = engine.UseOriginalObjectSlots,
+                    allowHeldDashGroundJumps = engine.Player.Physics.AllowHeldDashGroundJumps,
                     initialNativeEnemyAndProjectilePoolsImported = sceneMemory != null && engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Any(),
                     initialGraphicsLoadSet=sceneMemory==null ? (int?)null : initialMemory[0x1F18],initialNativeGraphicsLoadSetImported=sceneMemory!=null,
                     initialCameraLimits, cameraBoundsImported = initialCameraLimits != null,

@@ -94,7 +94,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
     for name in ("docs/x2-runtime-research.md", "MegaEDXCore/Research/mmx2-usa-runtime.json",
                  "MegaEDXCore/MegaEDX/Mmx2RuntimeResearch.cs", "XSharpShared/Engine/Parity/X2SceneMemory.cs"):
         files["source/" + name] = repository / name
-    for name in ("docs/physics-stag-calibration.md", "XSharp/Engine/Entities/Player.cs", "XSharp/Engine/Entities/Sprite.cs",
+    for name in ("README.md", "docs/physics.md", "docs/physics-stag-calibration.md", "XSharp/Engine/Entities/Player.cs", "XSharp/Engine/Entities/Sprite.cs",
                  "XSharp/Engine/Collision/SpriteCollider.cs", "XSharpShared/Engine/PlayerPhysicsProfile.cs",
                  "XSharpShared/Engine/MegaManX2PhysicsProfile.cs", "XSharp.Tests/LadderGapPhysicsTests.cs",
                  "XSharp.Tests/PlayerPhysicsTests.cs", "XSharp.Tests/Mmx2RuntimeResearchTests.cs",

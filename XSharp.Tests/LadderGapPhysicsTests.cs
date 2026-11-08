@@ -4,11 +4,13 @@ using Moq;
 using Moq.Protected;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Graphics;
+using XSharp.MegaEDX;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Util;
@@ -54,6 +56,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
             typeof(Player).GetField("dashReleased", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, false);
         }
         internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
+        internal FixedSingle AirSpeed => (FixedSingle)typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
         internal void ClearFloorContact() => WasLanded = false;
         internal void ConfirmFloorContact() => WasLanded = true;
         internal Direction ResolvedWallContact
@@ -398,6 +401,155 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    private List<PlayerWeaponKind> ObserveWeaponRequestsWithoutAllocatingEntities()
+    {
+        var core = new MMXCoreLoader();
+        typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte)OriginalGame.X2);
+        Set("mmx", core);
+        var requests = new List<PlayerWeaponKind>();
+        foreach (var kind in Enum.GetValues<PlayerWeaponKind>())
+            engine.Content.RegisterPlayerWeapon(OriginalGame.X2, kind, (_, _, _, _) =>
+            {
+                requests.Add(kind);
+                return null!; // Exercise the normal handled/full-pool path without creating video/audio resources.
+            });
+        return requests;
+    }
+
+    [Fact]
+    public void StagNewShotOnWalkingReleasePreservesTheNativeIdleRequestSpeed()
+    {
+        var requests = ObserveWeaponRequestsWithoutAllocatingEntities();
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("shot_walking_stop_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.LEFT);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index];
+            var input = Input(row) | (row.GetProperty("buttons").GetString()![6] == '.' ? Keys.NONE : Keys.SHOT);
+            player.Tick(input);
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+        }
+        Assert.Equal(PlayerWeaponKind.Lemon, Assert.Single(requests));
+    }
+
+    [Theory]
+    [InlineData(false, 0)] [InlineData(true, 0)]
+    [InlineData(false, 4)] [InlineData(true, 4)]
+    [InlineData(false, 60)] [InlineData(true, 60)]
+    public void ShotPoseChangesPreserveBothWalkingReleaseDirectionsAndChargeKinds(bool left, int chargeFrames)
+    {
+        var requests = ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var direction = left ? Direction.LEFT : Direction.RIGHT;
+        player.Walk(direction);
+        var previousInput = (left ? Keys.LEFT : Keys.RIGHT) | (chargeFrames == 0 ? Keys.NONE : Keys.SHOT);
+        player.PushKeys(previousInput); player.PushKeys(previousInput);
+        if (chargeFrames > 0)
+        {
+            typeof(Player).GetField("charging", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, true);
+            typeof(Player).GetField("chargingFrameCounter", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, chargeFrames);
+        }
+        var origin = player.Origin; var speed = player.Velocity;
+        player.Tick(chargeFrames == 0 ? Keys.SHOT : Keys.NONE);
+        Assert.True(player.Standing);
+        Assert.True(player.Shooting);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(speed, player.Velocity);
+        Assert.Equal(chargeFrames == 0 ? PlayerWeaponKind.Lemon : chargeFrames < 60 ?
+            PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged, Assert.Single(requests));
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Fact]
+    public void StagRejectedDashAtTheWallDoesNotAccelerateTheFollowingGroundJump()
+    {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("blocked_dash_jump_trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        player.SetStandState(0, false);
+        player.SetAirSpeed(player.Physics.WalkingSpeed);
+        Assert.True(player.BlockedRight);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
+        {
+            var row = trace[index]; player.Tick(Input(row));
+            // +5C is the native air-control speed; the engine reuses its base speed for ground control too.
+            if (row.GetProperty("state").GetInt32() == 6)
+                Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("air_speed").GetInt32()), player.AirSpeed);
+            int frame = row.GetProperty("frame").GetInt32();
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false, false)] [InlineData(true, false, false)]
+    [InlineData(false, true, false)] [InlineData(true, true, false)]
+    [InlineData(false, false, true)] [InlineData(true, false, true)]
+    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    public void PreparedGroundJumpRespectsDashAdmissionUnlessTheExtensionIsEnabled(bool left, bool blocked, bool enabled)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
+        if (blocked)
+            for (int y = 256; y <= 304; y += 16)
+                engine.World.ForegroundLayout.AddMap((left ? 48 : 80, y), CollisionData.SOLID);
+        player.Origin = (left ? 70 : 73, 303);
+        player.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        player.ConfirmFloorContact();
+        var origin = player.Origin;
+        var input = (left ? Keys.LEFT : Keys.RIGHT) | Keys.DASH | Keys.JUMP;
+        player.Tick(input);
+        Assert.Equal(origin, player.Origin);
+        var speed = blocked && !enabled ? player.Physics.WalkingSpeed : player.Physics.DashSpeed;
+        Assert.Equal(speed, player.AirSpeed);
+        Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
+        player.Tick(input);
+        Assert.Equal(left ? -speed : speed, player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed + player.Physics.Gravity, player.Velocity.Y);
+        Assert.True(player.Origin.Y < origin.Y);
+    }
+
+    [Theory]
+    [InlineData(false, false, false)] [InlineData(true, false, false)]
+    [InlineData(false, true, false)] [InlineData(true, true, false)]
+    [InlineData(false, false, true)] [InlineData(true, false, true)]
+    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    public void HeldDashGroundJumpExtensionIsIndependentOfNativeJumpTiming(bool left, bool enabled, bool walking)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
+        player.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        if (walking) player.Walk(player.Direction);
+        // Holding Dash on previous updates represents a completed earlier dash;
+        // it must not become a new dash request when Jump is pressed.
+        var input = (left ? Keys.LEFT : Keys.RIGHT) | Keys.DASH;
+        player.PushKeys(input); player.PushKeys(input);
+        var origin = player.Origin;
+        var speed = enabled ? player.Physics.DashSpeed : player.Physics.WalkingSpeed;
+        player.Tick(input | Keys.JUMP);
+        if (!walking)
+        {
+            Assert.Equal(origin, player.Origin);
+            player.Tick(input | Keys.JUMP);
+        }
+        Assert.Equal(left ? -speed : speed, player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed + player.Physics.Gravity, player.Velocity.Y);
+        Assert.True(player.Origin.Y < origin.Y);
+        Assert.Equal(speed, player.AirSpeed);
+    }
+
     [Theory]
     [InlineData(false)] [InlineData(true)]
     public void X2WallKickDirectionIsRetainedByTheSharedIdleResumeCounter(bool left)
@@ -483,11 +635,13 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false)] [InlineData(true, false)]
-    [InlineData(false, true)] [InlineData(true, true)]
-    public void WalkingJumpOnlyUsesDashPreparationForANewDashPress(bool left, bool alreadyHeld)
+    [InlineData(false, false, false)] [InlineData(true, false, false)]
+    [InlineData(false, true, false)] [InlineData(true, true, false)]
+    [InlineData(false, false, true)] [InlineData(true, false, true)]
+    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    public void WalkingJumpOnlyUsesDashPreparationForANewDashPress(bool left, bool alreadyHeld, bool enabled)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
         Direction facing = left ? Direction.LEFT : Direction.RIGHT;
         Keys direction = left ? Keys.LEFT : Keys.RIGHT;
         player.Walk(facing);
@@ -504,7 +658,8 @@ public sealed class LadderGapPhysicsTests : IDisposable
         }
         else
         {
-            Assert.Equal(origin.X + (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed), player.Origin.X);
+            var speed = enabled ? player.Physics.DashSpeed : player.Physics.WalkingSpeed;
+            Assert.Equal(origin.X + (left ? -speed : speed), player.Origin.X);
             Assert.Equal(origin.Y - player.Physics.JumpSpeed + player.Physics.Gravity, player.Origin.Y);
         }
     }

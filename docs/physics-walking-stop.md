@@ -68,3 +68,15 @@ The expired-window clip extends through 3403 to cover releasing Left on the firs
 ## Idle reversal beside a wall
 
 At 3715, the original idle controller selects Right in `$69`, but `$08:D60C` still tests the previous sprite orientation in `$11` and sees the left wall. Its sprite facing then changes. At 3716 it can request full walking, without displacement or stored VX; motion starts at 3717. The engine retains its existing idle input buffer and stores this rejected turn as a pending request, so the successful following entry gets its own stationary initialization instead of moving one update early. The pending state is serialized. This applies to the X2 walking policy and a real blocked prior facing, not a movie frame number. The original trace in `gap-dash-expiry.json` extends through 3725 to cover the reversal, resume-window timer and retained-speed release.
+
+## Shooting on the idle-request update
+
+Stag 1532 releases Left and newly presses Shot. `$08:B9BC..B9BE` requests idle without displacement and preserves VX `FE88`; the following idle initialization clears it on 1533. The engine's movement path already retained this speed, but its later standing shooting-pose refresh called `SetStandState()` again and cleared it. Both new-shot and charged-release refreshes now preserve speed when the existing idle-request latch is pending. No extra controller phase or serialized field is introduced. The native fixture compares all four motion fields through 1529–1534 with the real Shot input. Six additional left/right tests cover new lemon, semi-charged and fully charged release paths using handled weapon allocation requests without graphics/audio devices.
+
+## Dash admission and the optional held-button extension
+
+Stag 1577 presses Dash while facing a wall. Executed `$08:D60C` rejects the request; the player remains idle, dash-origin `+55` is zero, and the air-control speed `+5C` remains `0178`. The jump request on 1578 executes `$08:B9C8`/`$08:B9D8`, without `$08:BA14`. The first moving update on 1579 therefore uses VX `0178`, not `0375`.
+
+The engine intentionally supports dash-speed ground jumps while Dash remains held. `PlayerPhysicsProfile.AllowHeldDashGroundJumps` preserves that feature by default. Original-movie comparisons disable it explicitly. With the extension disabled, the prepared jump captures an active/newly accepted dash rather than the held button and retains that admission decision on launch. Immediate walking jumps retain their own native input-frame timing. Controlled tests cover held Dash from idle/full walking, new Dash+Jump, both directions, and accepted/blocked requests with the extension enabled and disabled. The recorded trace checks `+5C` only in the native jump state: the engine's base speed is also reused for ground pre-walking and is not semantically equivalent to native air-only `+5C` while idle.
+
+Source instruction/write windows are linked in [Stag calibration](physics-stag-calibration.md). They are read-only full original replays with the same frame-trace hash as the baseline. This corrects admission/speed policy; full-scene parity and native CPU pacing remain separate pending work.

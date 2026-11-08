@@ -72,6 +72,8 @@ public record PlayerPhysicsProfile
     public bool PauseAfterWalkingAnimation { get; init; } = Consts.PAUSE_AFTER_WALKING_SPEED_ENDS;
     /// <summary>Prepare the ground-jump impulse one update before displacement; X2 can cancel it on release.</summary>
     public bool PrepareGroundJumpImpulse { get; init; }
+    /// <summary>Allow ground jumps at dash speed whenever Dash is held, including after an earlier dash ends. Disable for native movie comparisons.</summary>
+    public bool AllowHeldDashGroundJumps { get; init; } = true;
     /// <summary>X2 full-walking control runs jump initialization and motion on the button update.</summary>
     public bool LaunchWalkingJumpImmediately { get; init; }
     /// <summary>Preserve pending wall-kick speeds, prepare on update 6, and pause on the exit substate (X2).</summary>
