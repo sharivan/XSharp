@@ -1,5 +1,7 @@
 # Gap Jumps: scene-wide comparison
 
+The [2026-11-08 complete movie verification](physics-demo-motion-verification.md) supersedes historical Gap motion acceptance for the current optional-camera configuration. Gap now diverges at position 605 / stored velocity 636; both autonomous movies fail complete motion equality. Earlier results below retain their original build/configuration scope.
+
 ## Current autonomous milestone
 
 The full 4,186-input run in `parity/gap-jumps-native-controller-autonomous.json` matches player X/Y/VX/VY, camera motion and RNG seeds/call counts through **2184 (52.2%)**. The first difference for all three is native display frame **2185**, which executes no original game update. Every mapped Scriver, Aclanda body/head and Aclanda projectile observation before that pacing difference matches; the first subsequent mapped actor difference is 2471. Save restoration from 2184 reproduces 20 complete observed engine updates. This is not whole-scene acceptance: other actors/effects and rendered animation remain incompletely mapped. Native player weapons have a separate active-state audit, described below. `gap-jumps-ceiling-dust.json` retains the preceding autonomous milestone.

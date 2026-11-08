@@ -75,7 +75,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
         if (extra / "capture.lua").is_file():
             files[prefix + "capture.lua"] = sibling(extra, "capture.lua")
     for name in ("comparison.csv", "scene-comparison.csv", "graphics-comparison.csv",
-                 "camera-bounds-comparison.csv",
+                 "camera-bounds-comparison.csv", "motion-audit.json",
                  "original-entities.jsonl.gz", "xsharp-entities.jsonl.gz", "xsharp-rng-calls.csv",
                  "player-animation-control.csv", "state-replay-difference.json"):
         if (comparison / name).is_file():
@@ -85,7 +85,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
         files["research/notes.md"] = note
     here = Path(__file__).resolve().parent
     for name in ("capture_bizhawk_movie.py", "package_movie_evidence.py", "normalize_x2_decode_cpu_trace.py",
-                 "sync_x2_research.py", "validate_movie_clip_inputs.py", "extract_x2_camera_bounds_fixture.py"):
+                 "sync_x2_research.py", "validate_movie_clip_inputs.py", "extract_x2_camera_bounds_fixture.py", "audit_movie_motion.py"):
         files["tools/" + name] = here / name
     host = here.parent / "XSharp.MovieParity"
     for path in sorted(host.glob("*.cs")):
@@ -98,7 +98,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
                  "XSharp/Engine/Collision/SpriteCollider.cs", "XSharpShared/Engine/PlayerPhysicsProfile.cs",
                  "XSharpShared/Engine/MegaManX2PhysicsProfile.cs", "XSharp.Tests/LadderGapPhysicsTests.cs",
                  "XSharp.Tests/PlayerPhysicsTests.cs", "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
-                 "docs/physics-walking-stop.md", "docs/physics-camera-bound-transitions.md",
+                 "docs/physics-walking-stop.md", "docs/physics-camera-bound-transitions.md", "docs/physics-demo-motion-verification.md",
                  "XSharp/Engine/BaseEngine.cs", "XSharp/Engine/Entities/ICameraConstraintRequestObserver.cs",
                  "XSharp.Gameplay.X2/Module.cs", "XSharp.Gameplay.X2/CameraBoundsController.cs",
                  "XSharp.Gameplay.X2/X2CameraBoundsControl.cs", "XSharp.Tests/X2CameraBoundsTests.cs",

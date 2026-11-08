@@ -1,0 +1,36 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Stag Final Climb.bk2",
+  "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engine_build": "1699613d-c30c-41e1-80ec-e97a4b15922f",
+  "input_results": 3487,
+  "compared_states": 3488,
+  "reference_cadence_assistance": true,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. Frame zero is checked but excluded from percentages. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+  "original_metadata_sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767",
+  "comparison_csv_sha256": "FBF6ED7CBCDBC6829EFEF760964392D1A51FBA67D67AC7196D9F8AEAED408965",
+  "comparison_report_sha256": "6C5155C89DE6309C41B465C3154F55B4B58D56A0D032ECC34DD86D5C3077C557",
+  "metrics": {
+    "position": {
+      "exact_input_results": 3487,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "velocity": {
+      "exact_input_results": 3487,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "joint": {
+      "exact_input_results": 3487,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    }
+  },
+  "first_difference_observation": null
+}

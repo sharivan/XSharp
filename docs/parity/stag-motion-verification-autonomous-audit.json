@@ -1,0 +1,65 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Stag Final Climb.bk2",
+  "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engine_build": "1699613d-c30c-41e1-80ec-e97a4b15922f",
+  "input_results": 3487,
+  "compared_states": 3488,
+  "reference_cadence_assistance": false,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. Frame zero is checked but excluded from percentages. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+  "original_metadata_sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767",
+  "comparison_csv_sha256": "B940524183F50C538D8D97FAFA505A002E769D6D2CCCC0F635D6ABAAC87E2C95",
+  "comparison_report_sha256": "8CE1306C08275A4B22FC0C12EE6BA66DF8EAE992C146D7E354456006C484B019",
+  "metrics": {
+    "position": {
+      "exact_input_results": 215,
+      "percentage": 6.165758531689131,
+      "first_difference": 216,
+      "every_state_equal": false
+    },
+    "velocity": {
+      "exact_input_results": 3290,
+      "percentage": 94.35044450817321,
+      "first_difference": 216,
+      "every_state_equal": false
+    },
+    "joint": {
+      "exact_input_results": 215,
+      "percentage": 6.165758531689131,
+      "first_difference": 216,
+      "every_state_equal": false
+    }
+  },
+  "first_difference_observation": {
+    "frame": "216",
+    "input": "97",
+    "original_x": "697341",
+    "original_y": "310562",
+    "original_vx": "-885",
+    "original_vy": "1107",
+    "xsharp_x": "696456",
+    "xsharp_y": "309519",
+    "xsharp_vx": "-885",
+    "xsharp_vy": "1043",
+    "dx": "-885",
+    "dy": "-1043",
+    "dvx": "0",
+    "dvy": "-64",
+    "original_state": "6",
+    "original_substate": "2",
+    "xsharp_state": "GOING_UP",
+    "alive": "True",
+    "landed": "False",
+    "blocked_up": "False",
+    "blocked_left": "False",
+    "blocked_right": "False",
+    "camera_x": "655360",
+    "camera_y": "284928",
+    "x_residue": "0",
+    "y_residue": "0",
+    "vx_residue": "0",
+    "vy_residue": "0"
+  }
+}
