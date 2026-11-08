@@ -119,6 +119,15 @@
       "Length": 660,
       "Sha256": "8392833DFC858BF6621966BBF0D1144351566FA0348C2BD936CEB1170C563772",
       "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/RollingGabyoall.animations.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "TubamailS",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Address": "08F793",
+      "Length": 880,
+      "Sha256": "B824E81F34E8CAA6EDC3264DF145448F2E53087F78F671D5B1014D17A44ABBC9",
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/TubamailS.animations.json"
     }
   ]
 }

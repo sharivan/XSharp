@@ -1,0 +1,19 @@
+{
+  "Table": 3142513,
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "AssemblyId": 138,
+  "Segments": [
+    {
+      "Bytes": "CAANACcA",
+      "Address": 3142513
+    },
+    {
+      "Bytes": "EIAA/f8EAAEEAAIQAAMBAQMQAAMEAAIEAAEEgAHo/xCABP3/",
+      "Address": 3142521
+    },
+    {
+      "Bytes": "AAAUBwD/AAoHAA==",
+      "Address": 448768
+    }
+  ]
+}
