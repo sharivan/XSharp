@@ -43,6 +43,19 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
         if (initialized && CanFollow) Publish();
     }
 
+    public void OnCameraConstraintsRequested(CameraConstraintRequest request)
+    {
+        // Effective bounds may be between destinations. A partial level request
+        // replaces only explicit edges, including repeated equal-edge requests.
+        // Multiple requests in one update compose against the newest pending one.
+        Box previous = hasPendingRequest ? pendingRequest : initialized ? ToWorldBox(control.Requested, Engine.Camera) : request.Bounds;
+        var left = (request.ChangedEdges & CameraConstraintEdges.Left) != 0 ? request.Left : previous.Left;
+        var right = (request.ChangedEdges & CameraConstraintEdges.Right) != 0 ? request.Right : previous.Right;
+        var top = (request.ChangedEdges & CameraConstraintEdges.Top) != 0 ? request.Top : previous.Top;
+        var bottom = (request.ChangedEdges & CameraConstraintEdges.Bottom) != 0 ? request.Bottom : previous.Bottom;
+        OnCameraConstraintsRequested(new Box(left, top, right - left, bottom - top));
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -112,11 +125,13 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
 
     private void Publish()
     {
-        var limits = control.Effective;
-        published = new Box(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + Engine.Camera.Width,
-            limits.MaxY - limits.MinY + Engine.Camera.Height);
+        published = ToWorldBox(control.Effective, Engine.Camera);
         Engine.CameraConstraintsBox = published;
     }
+
+    private static Box ToWorldBox(X2CameraLimits limits, Camera camera) =>
+        new(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + camera.Width,
+            limits.MaxY - limits.MinY + camera.Height);
 
     private static X2CameraLimits ToLimits(Box box, Camera camera) =>
         new(box.Left.Floor(), (box.Right - camera.Width).Floor(), box.Top.Floor(), (box.Bottom - camera.Height).Floor());

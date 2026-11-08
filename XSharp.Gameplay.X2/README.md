@@ -174,3 +174,5 @@ trace during playback. A source movie can import pending state once through
 fixture checks all 3,488 original boundary states and a save/restore before a
 pending release. See `docs/physics-camera-bound-transitions.md` for the executed
 source windows, native carry/phase semantics and hosted validation limits.
+
+Native camera requests preserve pending destinations for unchanged edges. The shared `CameraConstraintRequest` identifies explicit world-edge values before box normalization, and the optional policy composes successive partial requests without replacing untouched targets with effective interpolating values. Existing whole-box observers and immediate default behavior remain supported. See [partial-request regression](../docs/physics-camera-partial-requests.md).

@@ -3923,7 +3923,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return trigger;
     }
 
-    internal void UpdateCameraConstraintsBox()
+    internal CameraConstraintRequest UpdateCameraConstraintsBox()
     {
         Box boundingBox = CameraConstraintsBox;
         FixedSingle minX = boundingBox.Left;
@@ -3931,25 +3931,40 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         FixedSingle maxX = boundingBox.Right;
         FixedSingle maxY = boundingBox.Bottom;
 
+        CameraConstraintEdges changedEdges = CameraConstraintEdges.None;
         foreach (Vector constraint in cameraConstraints)
         {
             if (constraint.Y == 0)
             {
                 if (constraint.X < 0)
+                {
                     minX = CameraConstraintsOrigin.X + constraint.X;
+                    changedEdges |= CameraConstraintEdges.Left;
+                }
                 else
+                {
                     maxX = CameraConstraintsOrigin.X + constraint.X;
+                    changedEdges |= CameraConstraintEdges.Right;
+                }
             }
             else if (constraint.X == 0)
             {
                 if (constraint.Y < 0)
+                {
                     minY = CameraConstraintsOrigin.Y + constraint.Y;
+                    changedEdges |= CameraConstraintEdges.Top;
+                }
                 else
+                {
                     maxY = CameraConstraintsOrigin.Y + constraint.Y;
+                    changedEdges |= CameraConstraintEdges.Bottom;
+                }
             }
         }
 
-        CameraConstraintsBox = new Box(minX, minY, maxX - minX, maxY - minY);
+        var request = new CameraConstraintRequest(minX, maxX, minY, maxY, changedEdges);
+        CameraConstraintsBox = request.Bounds;
+        return request;
     }
 
     public void SetCameraConstraints(Vector origin, IEnumerable<Vector> extensions)
@@ -3959,10 +3974,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         cameraConstraints.Clear();
         cameraConstraints.AddRange(extensions);
 
-        UpdateCameraConstraintsBox();
+        CameraConstraintRequest requested = UpdateCameraConstraintsBox();
         // An optional policy may retain different effective bounds. Notify equal
         // requests too, and retain this request while observers publish their state.
-        Box requested = CameraConstraintsBox;
         if (aliveEntities is not null)
             foreach (var observer in aliveEntities.OfType<ICameraConstraintRequestObserver>().ToArray())
                 observer.OnCameraConstraintsRequested(requested);
