@@ -98,7 +98,7 @@ def package(capture, comparison, output, note=None, extra_captures=()):
                  "XSharp/Engine/Collision/SpriteCollider.cs", "XSharpShared/Engine/PlayerPhysicsProfile.cs",
                  "XSharpShared/Engine/MegaManX2PhysicsProfile.cs", "XSharp.Tests/LadderGapPhysicsTests.cs",
                  "XSharp.Tests/PlayerPhysicsTests.cs", "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
-                 "docs/physics-walking-stop.md", "docs/physics-camera-bound-transitions.md", "docs/physics-demo-motion-verification.md",
+                 "docs/physics-walking-stop.md", "docs/physics-camera-bound-transitions.md", "docs/physics-demo-motion-verification.md", "docs/physics-camera-partial-requests.md",
                  "XSharp/Engine/BaseEngine.cs", "XSharp/Engine/Entities/ICameraConstraintRequestObserver.cs",
                  "XSharp.Gameplay.X2/Module.cs", "XSharp.Gameplay.X2/CameraBoundsController.cs",
                  "XSharp.Gameplay.X2/X2CameraBoundsControl.cs", "XSharp.Tests/X2CameraBoundsTests.cs",

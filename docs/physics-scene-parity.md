@@ -1,6 +1,6 @@
 # Gap Jumps: scene-wide comparison
 
-The [2026-11-08 complete movie verification](physics-demo-motion-verification.md) supersedes historical Gap motion acceptance for the current optional-camera configuration. Gap now diverges at position 605 / stored velocity 636; both autonomous movies fail complete motion equality. Earlier results below retain their original build/configuration scope.
+The [partial camera-request correction](physics-camera-partial-requests.md) restores complete Gap and Stag motion/camera agreement under supplied native cadence. Autonomous timing still differs at Gap 2185 / Stag 216. The [preceding verification](physics-demo-motion-verification.md) retains the now-corrected regression; older results below retain their original build/configuration scope.
 
 ## Current autonomous milestone
 

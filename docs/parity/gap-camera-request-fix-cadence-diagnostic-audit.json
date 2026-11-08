@@ -1,0 +1,36 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engine_build": "8150e1ef-248f-4442-be38-6bd9acaae219",
+  "input_results": 4186,
+  "compared_states": 4187,
+  "reference_cadence_assistance": true,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. Frame zero is checked but excluded from percentages. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "original_metadata_sha256": "D8298D2D2DB4872B17E5373A931E2D18C14FDC75EDD66FB7FFE1D86AA749D289",
+  "comparison_csv_sha256": "123AA413C7C441DEE83B4BE6852D5F645BD7E3A8537F766C4FF599DA1F958CF9",
+  "comparison_report_sha256": "F20F01110AA2BD7A976826A6E4AC2ECAC1E2BB89D6AC5EAF167C4C73526EF5ED",
+  "metrics": {
+    "position": {
+      "exact_input_results": 4186,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "velocity": {
+      "exact_input_results": 4186,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "joint": {
+      "exact_input_results": 4186,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    }
+  },
+  "first_difference_observation": null
+}

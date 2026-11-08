@@ -22,4 +22,21 @@ The existing phase is preserved: follow and clamp with old effective limits, adv
 
 ## Regression coverage
 
-The headless production-engine/controller regression reproduces the old failure (expected requested max X 5632; actual 5382) and passes with the new contract. Coverage includes each changed edge, multiple requests in one update, a later request after interpolation, repeated equal-edge replacement, empty and explicit whole-box requests, crossing the opposite effective edge, legacy observers and stable notification snapshots. The 917-test engine suite passes with supplied X1/X2 ROMs. The first corrected 4,186-input Gap cadence run also matches player motion, camera and RNG; final complete runs of both movies are recorded below after validation.
+The headless production-engine/controller regression reproduces the old failure (expected requested max X 5632; actual 5382) and passes with the new contract. Coverage includes each changed edge, multiple requests in one update, a later request after interpolation, repeated equal-edge replacement, empty and explicit whole-box requests, crossing the opposite effective edge, legacy observers and stable notification snapshots. The 917-test engine suite passes with supplied X1/X2 ROMs. The final complete movie results follow.
+
+## Complete validation after correction
+
+The final implementation is committed as `dc363e8`; the tested engine module is `8150e1ef-248f-4442-be38-6bd9acaae219`. It was compiled before committing the change, on base `7c9d49f`; archive hashes pin the exact compiled source. Four complete fresh runs and independent audits include all low engine fractional bits and exclude the aligned frame zero from input-result percentages.
+
+| Movie | Mode | Exact position results | Exact velocity results | First position / velocity difference |
+| --- | --- | --- | --- | --- |
+| Gap Jumps.bk2 | Autonomous | 2184/4186 (52.17%) | 3495/4186 (83.49%) | 2185 / 2185 |
+| Gap Jumps.bk2 | Native-cadence diagnostic | 4186/4186 (100.00%) | 4186/4186 (100.00%) | None / None |
+| Stag Final Climb.bk2 | Autonomous | 215/3487 (6.17%) | 3290/3487 (94.35%) | 216 / 216 |
+| Stag Final Climb.bk2 | Native-cadence diagnostic | 3487/3487 (100.00%) | 3487/3487 (100.00%) | None / None |
+
+Both cadence-assisted runs match every player position, stored velocity, observed acceleration, camera coordinate/derivative and effective/requested limit. Gap also matches RNG seed/call count and the mapped enemy/effect/animation audits. Full-scene/autonomous acceptance remains false: Gap's first remaining autonomous difference is 2185 and Stag's is 216; Stag's diagnostic RNG difference remains 223. The correction removes the camera regression without implementing native CPU pacing or new enemies.
+
+All four 20-update engine snapshot checks pass: Gap from 556 (across the original failure), Stag from 1272 (its pending-boundary crossing). The [numeric before/after window](parity/gap-camera-request-fix-observation.json) pins native and engine CSV/WRAM hashes. Source movie/ROM provenance is unchanged. Both native-camera opt-in and the default enabled held-Dash ground-jump extension retain their existing configuration; comparisons explicitly disable that extension.
+
+The current reports/audits are linked by the shared progress register; each has a verified portable archive with original raw measurements, full comparison CSVs/timelines, independent audit, tool/source snapshots and these notes. The preceding [cb4a470 verification](physics-demo-motion-verification.md) remains historical evidence.

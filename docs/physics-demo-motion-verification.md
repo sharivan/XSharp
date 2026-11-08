@@ -1,5 +1,7 @@
 # Complete Gap Jumps and Stag player-motion verification
 
+**Historical pre-fix verification.** The [partial-request correction](physics-camera-partial-requests.md) supersedes these results for the current implementation: both complete native-cadence motion/camera diagnostics now pass; remaining autonomous timing differs at Gap 2185 / Stag 216. The original regression measurements below are preserved.
+
 Verified on 2026-11-08 against XSharp source `cb4a470009a8df6a58e60a5da8f672548da92d5e`, engine module `1699613d-c30c-41e1-80ec-e97a4b15922f`. Four fresh continuous runs cover all 4,186 Gap inputs and all 3,487 Stag inputs. **Neither movie has exact autonomous position/velocity reproduction.** Stag passes the complete motion comparison only with explicitly supplied original execution cadence. Gap currently fails in both modes.
 
 ## Exact numeric results

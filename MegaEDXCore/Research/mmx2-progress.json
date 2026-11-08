@@ -4,8 +4,8 @@
   "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
   "catalog_sha256": "D392727567798341C2369A3BADFCBB39B65DF363AD759BBBAE26AB125CAD4FAD",
   "research_register": "docs/x2-runtime-research.md",
-  "source_engine_base_commit": "168f812",
-  "source_note": "Fourteen Stag corrections based on 168f812. Full cadence diagnostic matches player coordinates/stored speeds/observed acceleration and camera coordinates/derivatives/effective/requested limits through 3487; reference cadence is explicitly supplied. Default held-Dash extension remains enabled, comparison disables it. Autonomous/RNG/entities/animation/pixels/audio remain pending; Gator was not rerun.",
+  "source_engine_base_commit": "7c9d49f",
+  "source_note": "Partial camera-request correction dc363e8 on base 7c9d49f. Four fresh complete Gap/Stag runs retain 100% motion/camera equality under explicit native cadence; remaining autonomous differences begin at Gap 2185 / Stag 216. The compiled source is pinned by portable archives. Earlier calibration milestones and pre-fix verification retain their historical provenance.",
   "active_movies": [
     {
       "movie": "Stag Final Climb.bk2",
@@ -21,26 +21,27 @@
       "first_rng_difference": 216,
       "whole_scene_parity": false,
       "reference_cadence_assistance": false,
-      "engine_build": "211c73df-bad4-4df1-b14c-72773d84e459",
+      "engine_build": "8150e1ef-248f-4442-be38-6bd9acaae219",
       "source_metadata": {
         "path": "docs/parity/stag-final-climb-source.json",
         "sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767"
       },
       "comparison_report": {
-        "path": "docs/parity/stag-fourteen-corrections-autonomous.json",
-        "sha256": "D015C8B03E989FFBCCFAA625DFC59F239D6BC5AA2EFA7C0C92BE3FD3247A31BC"
+        "path": "docs/parity/stag-camera-request-fix-autonomous.json",
+        "sha256": "385D71C3AEF713EFF3E636E654F1034510361E129A9F545DB9A8C63B794C8641"
       },
       "portable_archive": {
-        "file": "stag-physics-calibration-autonomous-v6.zip",
-        "sha256": "E92439A92E4EAD18C82C7690BF48839DBDE5216A0839BA0EB6C6520DAABA5078",
-        "bytes": 7560083
+        "file": "stag-camera-request-fix-autonomous-v1.zip",
+        "sha256": "3D33192FD47D961F71AB2C5773A370142CEB6796D5BC60F4324037937AC95835",
+        "bytes": 5287538
       },
       "snapshot_replay": {
-        "frame": 2985,
+        "frame": 1272,
         "updates": 20,
         "passed": true
       },
-      "source_engine_base_commit": "168f812"
+      "source_engine_base_commit": "7c9d49f",
+      "source_changes_commit": "dc363e8"
     },
     {
       "movie": "Gator Capsule.bk2",
@@ -76,6 +77,42 @@
         "passed": true
       },
       "source_engine_base_commit": "0f472fb"
+    },
+    {
+      "movie": "Gap Jumps.bk2",
+      "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+      "original_input_frames": 4186,
+      "first_compared_frame": 0,
+      "last_compared_frame": 4186,
+      "excluded_prefix_input_frames": 0,
+      "executed_inputs": 4186,
+      "first_player_position_difference": 2185,
+      "first_player_velocity_difference": 2185,
+      "first_camera_difference": 2185,
+      "first_rng_difference": 2185,
+      "whole_scene_parity": false,
+      "reference_cadence_assistance": false,
+      "engine_build": "8150e1ef-248f-4442-be38-6bd9acaae219",
+      "source_metadata": {
+        "path": "docs/parity/gap-camera-request-fix-source.json",
+        "sha256": "D8298D2D2DB4872B17E5373A931E2D18C14FDC75EDD66FB7FFE1D86AA749D289"
+      },
+      "comparison_report": {
+        "path": "docs/parity/gap-camera-request-fix-autonomous.json",
+        "sha256": "E5FED9102A26A60065BB34E9A2447A0D84A58F0E007A055E26A2DFB59CF0EE3E"
+      },
+      "portable_archive": {
+        "file": "gap-camera-request-fix-autonomous-v1.zip",
+        "sha256": "F65C1684FE3F97C5CCD93948F370AF883561928855BD825AAC36BA23B2056F42",
+        "bytes": 7962933
+      },
+      "snapshot_replay": {
+        "frame": 556,
+        "updates": 20,
+        "passed": true
+      },
+      "source_engine_base_commit": "7c9d49f",
+      "source_changes_commit": "dc363e8"
     }
   ],
   "gap_jumps_status": "Set aside at user request; no new Gap Jumps fidelity result is claimed by this milestone.",
@@ -84,7 +121,7 @@
     "hunter_base_studio": "Identical catalog/progress mirrored; USA symbols integrated into X2 profile. X2 stage codec parity, runtime replay/archive UI and emulator debugger bridge remain pending."
   },
   "validation": {
-    "xsharp_tests_passed": 897,
+    "xsharp_tests_passed": 917,
     "xsharp_tests_skipped": 0,
     "clip_rejections_passed": 9,
     "evidence_export_tests_passed": 10,
@@ -101,7 +138,7 @@
     "Import/audit initial effects and all remaining scene entities; rendered pixel/audio equivalence is unverified.",
     "Translate/audit Morgun 0D18/1F RNG/controller behavior in feature/new-enemies; first extra Stag RNG call at 223 in the diagnostic.",
     "Port/audit the intermediate native dash/animation work at Stag 211; physics now matches but native animation still differs.",
-    "Resolve the optional-camera partial-request baseline regression in Gap: requested max X differs at 557, effective bounds at 558, camera at 559, player position at 605 and stored velocity at 636 in current cb4a470 verification."
+    "Reproduce native held-logic updates autonomously for Gap; first remaining motion/camera/RNG difference at 2185."
   ],
   "stag_calibration": {
     "reference": "Stag Final Climb.bk2",
@@ -269,9 +306,10 @@
   },
   "current_movie_motion_verification": {
     "date": "2026-11-08",
-    "source_engine_commit": "cb4a470009a8df6a58e60a5da8f672548da92d5e",
-    "engine_build": "1699613d-c30c-41e1-80ec-e97a4b15922f",
-    "document": "docs/physics-demo-motion-verification.md",
+    "source_engine_commit": "dc363e8b16da575bf2803b8d9d24b33d5aa94fea",
+    "build_source_base_commit": "7c9d49f",
+    "engine_build": "8150e1ef-248f-4442-be38-6bd9acaae219",
+    "document": "docs/physics-camera-partial-requests.md",
     "configuration": {
       "player_profile": "x2",
       "allow_held_dash_ground_jumps": false,
@@ -283,71 +321,211 @@
         "movie": "Gap Jumps.bk2",
         "reference_cadence_assistance": false,
         "comparison_report": {
-          "path": "docs/parity/gap-motion-verification-autonomous.json",
-          "sha256": "753215FF8D7554CE76129DF2241DB07F91B95193992020B98B0062010F9D3A38"
+          "path": "docs/parity/gap-camera-request-fix-autonomous.json",
+          "sha256": "E5FED9102A26A60065BB34E9A2447A0D84A58F0E007A055E26A2DFB59CF0EE3E"
         },
         "motion_audit": {
-          "path": "docs/parity/gap-motion-verification-autonomous-audit.json",
-          "sha256": "65A95CE3242F9FCE0483151BAF23182B06252F8D4B33DA9E172C543D5C053194"
+          "path": "docs/parity/gap-camera-request-fix-autonomous-audit.json",
+          "sha256": "D1971E05BF9682DC72F887C2EB8305AC9C23EB3BBAB533472A479F998DA664D2"
         },
         "portable_archive": {
-          "file": "gap-motion-verification-autonomous-cb4a470.zip",
-          "sha256": "E1CD46C1DD6863DD7680BFB74F078DE3000372B9A975BBB13E07DE9E1C405B6C",
-          "bytes": 7101939
+          "file": "gap-camera-request-fix-autonomous-v1.zip",
+          "sha256": "F65C1684FE3F97C5CCD93948F370AF883561928855BD825AAC36BA23B2056F42",
+          "bytes": 7962933
         }
       },
       {
         "movie": "Gap Jumps.bk2",
         "reference_cadence_assistance": true,
         "comparison_report": {
-          "path": "docs/parity/gap-motion-verification-cadence-diagnostic.json",
-          "sha256": "62A48DFFB37386C27B419BB66C4E1D52CECDEE84A871C4827D802657585E25E7"
+          "path": "docs/parity/gap-camera-request-fix-cadence-diagnostic.json",
+          "sha256": "F20F01110AA2BD7A976826A6E4AC2ECAC1E2BB89D6AC5EAF167C4C73526EF5ED"
         },
         "motion_audit": {
-          "path": "docs/parity/gap-motion-verification-cadence-diagnostic-audit.json",
-          "sha256": "70F8D14167F1A993666C9964B434480390A2CF210760038D60FB4ED4E1C4F36D"
+          "path": "docs/parity/gap-camera-request-fix-cadence-diagnostic-audit.json",
+          "sha256": "EBD396EDF07D5D477DD64CE41B4EAC5BE939967842E7873D0459088D6365CF47"
         },
         "portable_archive": {
-          "file": "gap-motion-verification-cadence-diagnostic-cb4a470.zip",
-          "sha256": "F4FB3E190776DA4890E251B96C0D63FB991262C8D22A30074EF21C931569D730",
-          "bytes": 7083120
+          "file": "gap-camera-request-fix-cadence-diagnostic-v1.zip",
+          "sha256": "8202A9638A0F76464DA731C1735899BAAAA02C50101137BC37C8A9492C0FBA85",
+          "bytes": 8051930
         }
       },
       {
         "movie": "Stag Final Climb.bk2",
         "reference_cadence_assistance": false,
         "comparison_report": {
-          "path": "docs/parity/stag-motion-verification-autonomous.json",
-          "sha256": "8CE1306C08275A4B22FC0C12EE6BA66DF8EAE992C146D7E354456006C484B019"
+          "path": "docs/parity/stag-camera-request-fix-autonomous.json",
+          "sha256": "385D71C3AEF713EFF3E636E654F1034510361E129A9F545DB9A8C63B794C8641"
         },
         "motion_audit": {
-          "path": "docs/parity/stag-motion-verification-autonomous-audit.json",
-          "sha256": "521B58FD50C64D873ED15C84546BF5C524093438BB0584F7603913ED11D186D0"
+          "path": "docs/parity/stag-camera-request-fix-autonomous-audit.json",
+          "sha256": "0CB0F4A24A591DCD0980B6FB37E46A4A9B4AB0D55DDA4CECDFF724A55A1057C2"
         },
         "portable_archive": {
-          "file": "stag-motion-verification-autonomous-cb4a470.zip",
-          "sha256": "14F7B76476D55E415683B460371E680D19BC82936702344695FCED926E9F1266",
-          "bytes": 5284678
+          "file": "stag-camera-request-fix-autonomous-v1.zip",
+          "sha256": "3D33192FD47D961F71AB2C5773A370142CEB6796D5BC60F4324037937AC95835",
+          "bytes": 5287538
         }
       },
       {
         "movie": "Stag Final Climb.bk2",
         "reference_cadence_assistance": true,
         "comparison_report": {
-          "path": "docs/parity/stag-motion-verification-cadence-diagnostic.json",
-          "sha256": "6C5155C89DE6309C41B465C3154F55B4B58D56A0D032ECC34DD86D5C3077C557"
+          "path": "docs/parity/stag-camera-request-fix-cadence-diagnostic.json",
+          "sha256": "3E9D234D15CAE0D418B21ABA071C211173755297427C830DC16F3ADFF1D04706"
         },
         "motion_audit": {
-          "path": "docs/parity/stag-motion-verification-cadence-diagnostic-audit.json",
-          "sha256": "C278312765C45683502FB2FAC71B1E22A68D8F755A6AFED7F121F6B9873EF581"
+          "path": "docs/parity/stag-camera-request-fix-cadence-diagnostic-audit.json",
+          "sha256": "E9ADCF1BD2F8095230B83B8528BA2BD96ED6727EA3737197C2DB2363903DBAAA"
         },
         "portable_archive": {
-          "file": "stag-motion-verification-cadence-diagnostic-cb4a470.zip",
-          "sha256": "F085B13F70B598A588C191307111F15CF24C875A45A7EB00D367236B72D02D8A",
-          "bytes": 5258607
+          "file": "stag-camera-request-fix-cadence-diagnostic-v1.zip",
+          "sha256": "7ECEF3F68238DD5E3CB9875CBD0801AB1456735A57E581CE50987D04D1FD1E78",
+          "bytes": 5261468
         }
       }
     ],
-    "scope": "Complete original input playback, one explicit initial-state alignment, no per-frame position/velocity corrections. Extra fractional bits checked. Autonomous equality fails for both movies; only Stag motion passes with reference cadence. Gap optional-camera request regression precedes player divergence."
-  }
+    "scope": "Both complete player-motion/camera diagnostics pass with explicit reference cadence. Engine compiled before the source changes were committed; archives pin exact source. No per-update source-state correction. Autonomous pacing/full-scene parity remain incomplete."
+  },
+  "movie_motion_verification_history": [
+    {
+      "date": "2026-11-08",
+      "source_engine_commit": "cb4a470009a8df6a58e60a5da8f672548da92d5e",
+      "engine_build": "1699613d-c30c-41e1-80ec-e97a4b15922f",
+      "document": "docs/physics-demo-motion-verification.md",
+      "configuration": {
+        "player_profile": "x2",
+        "allow_held_dash_ground_jumps": false,
+        "native_object_slots": true,
+        "native_camera_bounds": true
+      },
+      "records": [
+        {
+          "movie": "Gap Jumps.bk2",
+          "reference_cadence_assistance": false,
+          "comparison_report": {
+            "path": "docs/parity/gap-motion-verification-autonomous.json",
+            "sha256": "753215FF8D7554CE76129DF2241DB07F91B95193992020B98B0062010F9D3A38"
+          },
+          "motion_audit": {
+            "path": "docs/parity/gap-motion-verification-autonomous-audit.json",
+            "sha256": "65A95CE3242F9FCE0483151BAF23182B06252F8D4B33DA9E172C543D5C053194"
+          },
+          "portable_archive": {
+            "file": "gap-motion-verification-autonomous-cb4a470.zip",
+            "sha256": "E1CD46C1DD6863DD7680BFB74F078DE3000372B9A975BBB13E07DE9E1C405B6C",
+            "bytes": 7101939
+          }
+        },
+        {
+          "movie": "Gap Jumps.bk2",
+          "reference_cadence_assistance": true,
+          "comparison_report": {
+            "path": "docs/parity/gap-motion-verification-cadence-diagnostic.json",
+            "sha256": "62A48DFFB37386C27B419BB66C4E1D52CECDEE84A871C4827D802657585E25E7"
+          },
+          "motion_audit": {
+            "path": "docs/parity/gap-motion-verification-cadence-diagnostic-audit.json",
+            "sha256": "70F8D14167F1A993666C9964B434480390A2CF210760038D60FB4ED4E1C4F36D"
+          },
+          "portable_archive": {
+            "file": "gap-motion-verification-cadence-diagnostic-cb4a470.zip",
+            "sha256": "F4FB3E190776DA4890E251B96C0D63FB991262C8D22A30074EF21C931569D730",
+            "bytes": 7083120
+          }
+        },
+        {
+          "movie": "Stag Final Climb.bk2",
+          "reference_cadence_assistance": false,
+          "comparison_report": {
+            "path": "docs/parity/stag-motion-verification-autonomous.json",
+            "sha256": "8CE1306C08275A4B22FC0C12EE6BA66DF8EAE992C146D7E354456006C484B019"
+          },
+          "motion_audit": {
+            "path": "docs/parity/stag-motion-verification-autonomous-audit.json",
+            "sha256": "521B58FD50C64D873ED15C84546BF5C524093438BB0584F7603913ED11D186D0"
+          },
+          "portable_archive": {
+            "file": "stag-motion-verification-autonomous-cb4a470.zip",
+            "sha256": "14F7B76476D55E415683B460371E680D19BC82936702344695FCED926E9F1266",
+            "bytes": 5284678
+          }
+        },
+        {
+          "movie": "Stag Final Climb.bk2",
+          "reference_cadence_assistance": true,
+          "comparison_report": {
+            "path": "docs/parity/stag-motion-verification-cadence-diagnostic.json",
+            "sha256": "6C5155C89DE6309C41B465C3154F55B4B58D56A0D032ECC34DD86D5C3077C557"
+          },
+          "motion_audit": {
+            "path": "docs/parity/stag-motion-verification-cadence-diagnostic-audit.json",
+            "sha256": "C278312765C45683502FB2FAC71B1E22A68D8F755A6AFED7F121F6B9873EF581"
+          },
+          "portable_archive": {
+            "file": "stag-motion-verification-cadence-diagnostic-cb4a470.zip",
+            "sha256": "F085B13F70B598A588C191307111F15CF24C875A45A7EB00D367236B72D02D8A",
+            "bytes": 5258607
+          }
+        }
+      ],
+      "scope": "Complete original input playback, one explicit initial-state alignment, no per-frame position/velocity corrections. Extra fractional bits checked. Autonomous equality fails for both movies; only Stag motion passes with reference cadence. Gap optional-camera request regression precedes player divergence."
+    }
+  ],
+  "camera_partial_request_correction": {
+    "implemented": true,
+    "document": "docs/physics-camera-partial-requests.md",
+    "code_commit": "dc363e8",
+    "core_request": "CameraConstraintRequest",
+    "changed_edges": "CameraConstraintEdges",
+    "legacy_box_observer_compatible": true,
+    "new_serialized_fields": false,
+    "observation": {
+      "path": "docs/parity/gap-camera-request-fix-observation.json",
+      "sha256": "0DD0BBF42CE1B9537DAC89D14A2F619BDFDEDBACB5408AE2BD36832808B78FD2"
+    },
+    "gap_cadence_matching_input_results": 4186,
+    "stag_cadence_matching_input_results": 3487,
+    "gap_first_autonomous_difference": 2185,
+    "stag_first_autonomous_difference": 216,
+    "whole_scene_parity": false
+  },
+  "prior_active_movie_measurements": [
+    {
+      "movie": "Stag Final Climb.bk2",
+      "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+      "original_input_frames": 3487,
+      "first_compared_frame": 0,
+      "last_compared_frame": 3487,
+      "excluded_prefix_input_frames": 0,
+      "executed_inputs": 3487,
+      "first_player_position_difference": 216,
+      "first_player_velocity_difference": 216,
+      "first_camera_difference": 216,
+      "first_rng_difference": 216,
+      "whole_scene_parity": false,
+      "reference_cadence_assistance": false,
+      "engine_build": "211c73df-bad4-4df1-b14c-72773d84e459",
+      "source_metadata": {
+        "path": "docs/parity/stag-final-climb-source.json",
+        "sha256": "E6FEADE294E6FAADA560C53E5A41D475FFD789947D4EB4874130E17D0BCDE767"
+      },
+      "comparison_report": {
+        "path": "docs/parity/stag-fourteen-corrections-autonomous.json",
+        "sha256": "D015C8B03E989FFBCCFAA625DFC59F239D6BC5AA2EFA7C0C92BE3FD3247A31BC"
+      },
+      "portable_archive": {
+        "file": "stag-physics-calibration-autonomous-v6.zip",
+        "sha256": "E92439A92E4EAD18C82C7690BF48839DBDE5216A0839BA0EB6C6520DAABA5078",
+        "bytes": 7560083
+      },
+      "snapshot_replay": {
+        "frame": 2985,
+        "updates": 20,
+        "passed": true
+      },
+      "source_engine_base_commit": "168f812"
+    }
+  ]
 }

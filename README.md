@@ -4,7 +4,7 @@
 
 This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
-The latest [complete Gap/Stag motion verification](docs/physics-demo-motion-verification.md) distinguishes autonomous playback from cadence-assisted diagnostics and records the current Gap optional-camera regression.
+The [partial camera-request correction](docs/physics-camera-partial-requests.md) restores complete Gap and Stag motion/camera agreement with native cadence and records remaining autonomous timing differences. The [earlier verification](docs/physics-demo-motion-verification.md) preserves the regression measurements.
 
 The [reusable X2 runtime research register](docs/x2-runtime-research.md) indexes ROM/runtime findings, revision-pinned evidence, portable investigation exports and synchronized metadata for the internal MegaEDX API and HunterBaseStudio. The active [Stag calibration](docs/physics-stag-calibration.md) records fourteen corrections, complete player-motion/camera agreement under explicitly supplied native cadence, and remaining autonomous/RNG/scene differences; the [Stag/Gator baseline](docs/physics-stag-gator-parity.md) preserves earlier measurements.
 

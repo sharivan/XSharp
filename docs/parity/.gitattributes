@@ -29,3 +29,4 @@ stag-landing-countdown-*.json -text whitespace=blank-at-eol,blank-at-eof,space-b
 stag-wall-kick-entry-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 stag-fourteen-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *motion-verification*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*-camera-request-fix-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
