@@ -435,9 +435,12 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/2d-barite-laser",
       "Entry": "07DEC1",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "07DEC1"
     },
     {
       "Game": "X2",
@@ -1203,6 +1206,6 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 19,
-  "ManuallyAdaptedControllerActors": 18
+  "RomDerivedControllerActors": 20,
+  "ManuallyAdaptedControllerActors": 19
 }

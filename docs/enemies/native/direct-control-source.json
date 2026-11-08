@@ -146,6 +146,15 @@
       "Length": 540,
       "Sha256": "81B31CD9A84188879AFDCE6A78C1E7A135C9D39F766E393A7C742BB1EB024546",
       "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/Escanail.animations.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "BariteLaser",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Address": "07DEC1",
+      "Length": 480,
+      "Sha256": "C7536F99EDAC7B16E399FC32A16C0AF1B42B615371A4420AE9B30E3DB2A1DEDD",
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/BariteLaser.animations.json"
     }
   ]
 }
