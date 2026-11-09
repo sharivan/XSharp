@@ -44,6 +44,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   assembly 59, script 6. Its shot frames are 29/30 (16x8 and 14x8), while the former
   26..28 selection contained recoil poses of the entire enemy. The existing
   generic launch/cooldown remains in place pending controller adaptation.
+- Dodge Blaster: the unused Shot recipe no longer contains body pose 11; only
+  projectile frames 12..14 remain. The native child also retains an explicit
+  facing property across spawn. Two focused cases check its own animation and
+  two-pixel movement to the left and right after the full spawn lifecycle.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.

@@ -181,6 +181,22 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.InRange((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
         Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
     }
+    [Theory]
+    [InlineData(Direction.LEFT, -2)]
+    [InlineData(Direction.RIGHT, 2)]
+    public void DodgeBlasterProjectileKeepsItsFacingAndOwnAnimationAfterSpawn(Direction facing, int dx)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.DodgeBlaster));
+        var type = typeof(XSharp.Enemies.X1.DodgeBlaster).Assembly.GetType("XSharp.Enemies.X1.DodgeBlasterShot")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var shot = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100, 100), Facing = facing }).Target;
+        shot.Spawn(); shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(facing, shot.Direction);
+        Assert.InRange(shot.CurrentAnimation.CurrentFrame, 12, 14);
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(new Vector(100 + dx, 100), shot.Origin);
+        Assert.InRange(shot.CurrentAnimation.CurrentFrame, 12, 14);
+    }
     [Theory, MemberData(nameof(Shooters))]
     public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
     {

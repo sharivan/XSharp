@@ -12,7 +12,7 @@ namespace XSharp.Enemies.X1;
 /// approach gate, vertical tracking/dodge and shot preparation; projectile/combat are engine services.</summary>
 public sealed class DodgeBlaster : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(DodgeBlaster), new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 0, ShotSpeed: 3), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(DodgeBlaster), new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 0, ShotSpeed: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     private byte mode, dodgeTimer, shotTimer;
     private bool dodging, playerBelow;
@@ -51,7 +51,7 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
             {
                 DodgeBlasterShot shot = Engine.Entities.Create<DodgeBlasterShot>();
                 shot.Origin = Origin + (Direction.GetHorizontalSignal() * 12, 0);
-                shot.Direction = Direction; shot.Spawn();
+                shot.Facing = Direction; shot.Spawn();
             }
             mode = 4; SetOriginalAnimation(0); return;
         }
@@ -92,11 +92,12 @@ internal sealed class DodgeBlasterShot : OriginalAnimatedEnemy
 {
     public DodgeBlasterShot() { }
     public override EnemyDefinition Definition => DodgeBlaster.Data;
+    public Direction Facing { get; set; }
     private byte remaining;
     [Precache] internal static void Precache() { }
     protected override void InitializeOriginalControl()
     {
-        remaining = 60; Health = 2; ContactDamage = 2; Invincible = true;
+        Direction = Facing; remaining = 60; Health = 2; ContactDamage = 2; Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(4);
     }

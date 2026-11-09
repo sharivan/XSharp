@@ -49,12 +49,11 @@
       "Name": "DodgeBlaster",
       "SourcePacket": "x1/13-dodge-blaster",
       "Shot": [
-        11,
         12,
         13,
         14
       ],
-      "Status": "runtime uses native projectile script; unused Shot recipe still contains body pose 11",
+      "Status": "native projectile script integrated; unused body pose 11 removed from Shot recipe; facing/animation regressions passed",
       "NativeRuntimeParity": "not verified"
     },
     {
