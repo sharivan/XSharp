@@ -132,6 +132,12 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   17/18 selection mixed other shield/disc poses. The functional returning shot
   now uses the native emitted art. Native two-tick animation, launch offsets,
   four-pixel speed, return states and hundred-tick lifetime remain pending.
+- Head Gunner Customer: `$07:C6A5` allocates projectile 0B with subtype 1;
+  `$04:F6A0..F6BC` selects script 08 in inherited assembly 2A. Its four 8x8
+  frames are 21/26/27/28. Frame 22 is the detached arm (script 09), not a bullet,
+  and has been removed. The original mass-production variant already selects
+  script 07's frames 19/20 correctly. Customer launch is originally ballistic;
+  the generic aimed trajectory, damage and six-tick animation remain adapters.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

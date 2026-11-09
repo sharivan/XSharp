@@ -529,6 +529,21 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void HeadGunnerCustomerShotNeverChangesIntoItsDetachedArm()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
     public void DiskBoyThrowsTheOriginalSpinningDiscWithoutMixingInItsHeldShieldPose()
     {
         Prepare(typeof(XSharp.Enemies.X2.DiskBoy08)); var actor = Spawn(typeof(XSharp.Enemies.X2.DiskBoy08));

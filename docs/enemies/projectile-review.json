@@ -428,9 +428,11 @@
       "SourcePacket": "x3/18-head-gunner",
       "Shot": [
         21,
-        22
+        26,
+        27,
+        28
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 0B subtype 1 script 08 selects four eight-pixel frames; detached arm frame 22 removed; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {
