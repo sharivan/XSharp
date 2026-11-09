@@ -22,9 +22,9 @@ headless regressions in the [presentation review](../projectile-review.md);
 their scope must not be generalized to full controller or native parity.
 
 [Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
-[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-one actors
+[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-two actors
 now have at least part of their control derived from original code: one generated
-earlier and twenty adapted directly. Eighty-two retain generic control; the
+earlier and twenty-one adapted directly. Eighty-one retain generic control; the
 historical RayTrapper entry is excluded after event 10 was identified as a fixed
 screen/palette controller. All 104 original batch entries remain in the ledger
 so the invalid association is recorded rather than silently counted as complete. These

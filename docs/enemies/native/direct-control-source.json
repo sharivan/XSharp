@@ -164,6 +164,15 @@
       "Length": 377,
       "Sha256": "2265F3BCF72A17319A66905723AA577EDB0D526F3EC9964E93E548C788631A52",
       "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/WindTurbine.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "Blady",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "078580",
+      "Length": 543,
+      "Sha256": "87F89FA1DF7A7DA4C205C4C490C51B9A1F9E800AE8E12C55DC27374D615AC619",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/Blady.animations.json"
     }
   ]
 }

@@ -827,9 +827,13 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/03-blady",
       "Entry": "078580",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "078580",
+      "FocusedValidation": "Five headless direction, gravity, native animation, uncharged-buster deployment, expanded shape, acceleration, finite lifetime and no-shot cases passed; native runtime not verified"
     },
     {
       "Game": "X3",
@@ -1210,6 +1214,6 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 21,
-  "ManuallyAdaptedControllerActors": 20
+  "RomDerivedControllerActors": 22,
+  "ManuallyAdaptedControllerActors": 21
 }

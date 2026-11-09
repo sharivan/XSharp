@@ -664,6 +664,68 @@ public class CommonEnemyIntegrationTests : IDisposable
         return shot;
     }
     [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void BladyRollsWithNativeVelocityGravityAndBodyFramesWithoutDustBoomerangs(int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); var player = Target(); player.Origin = (100 + sign * 80, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady));
+        typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(actor, false); actor.KillOnOffscreen = false;
+        Assert.Equal((FixedSingle)16, actor.Health); Assert.Equal((FixedSingle)26, actor.Hitbox.Width);
+        for (int tick = 1; tick <= 15; tick++)
+        {
+            actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            Assert.Equal(new Vector(100 + sign * tick, 100 + FixedSingle.FromSubpixels(64 * tick * (tick - 1) / 2)), actor.Origin);
+            Assert.Equal((short)(sign * 256), actor.NativeState.VelocityX);
+            Assert.Equal((ushort)(480 - tick), actor.NativeState.RemainingWalkTicks);
+            Assert.Equal(new[] { 0, 1, 15, 0 }[tick / 5], actor.CurrentAnimation.CurrentFrame);
+        }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void BladyDefersItsBusterTriggeredDeploymentUntilLandingThenUsesOriginalAcceleration(int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); Floor(); var player = Target(); player.Origin = (100 + sign * 80, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady)); actor.KillOnOffscreen = false;
+        typeof(XSharp.Enemies.X3.Blady).GetMethod("OnTakeDamagePost", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(actor, [new XSharp.Engine.Entities.Weapons.BusterLemon(), (FixedSingle)1]);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.False(actor.NativeState.Deploying);
+        for (int tick = 0; tick < 60 && !actor.NativeState.Deploying; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.NativeState.Deploying);
+        var heightBefore = actor.Origin.Y; ushort lifeBefore = actor.NativeState.RemainingWalkTicks;
+        for (int tick = 0; tick < 60 && !actor.NativeState.Deployed; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); Assert.False(actor.MarkedToRemove); }
+        Assert.True(actor.NativeState.Deployed); Assert.False(actor.NativeState.Deploying);
+        Assert.Equal(lifeBefore, actor.NativeState.RemainingWalkTicks);
+        Assert.Equal(heightBefore - 10, actor.Origin.Y);
+        Assert.Equal((FixedSingle)42, actor.Hitbox.Width); Assert.Equal((FixedSingle)44, actor.Hitbox.Height);
+        Assert.Equal((short)0, actor.NativeState.VelocityX);
+        for (int tick = 1; tick <= 16; tick++)
+        {
+            actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            Assert.False(actor.MarkedToRemove);
+            Assert.Equal((short)(sign * 32 * tick), actor.NativeState.VelocityX);
+        }
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.Equal((short)(sign * 512), actor.NativeState.VelocityX);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+    [Fact]
+    public void BladyRetainsItsNativeFiniteWalkLifetime()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); var player = Target(); player.Origin = (500, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady));
+        actor.KillOnOffscreen = false; typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(actor, false);
+        for (int tick = 1; tick <= 479; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); Assert.False(actor.MarkedToRemove); }
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.True(actor.MarkedToRemove); Assert.Equal((ushort)0, actor.NativeState.RemainingWalkTicks);
+    }
+    [Theory]
     [InlineData(Direction.LEFT, 0, -608)]
     [InlineData(Direction.RIGHT, 0, 608)]
     [InlineData(Direction.LEFT, 1, -576)]

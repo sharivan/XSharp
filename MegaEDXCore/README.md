@@ -77,3 +77,11 @@ Original infrastructure/vehicles are tracked separately in
 The importer continues to preserve game/event/subtype identities; a matching
 editor label alone does not establish native identity or completeness. Runtime art
 recipes can explicitly select subtype assembly, graphics and palette resources.
+
+Sprite-record properties are source metadata and can be overridden by native
+initialization. X3 Blady, for example, has header health 9 but explicitly writes
+runtime health 16 at `$07:859A..859D`. Preserve the original record in extraction/
+editor APIs; associate an address-backed runtime override separately. The
+[projectile/helper source register](../docs/enemies/native/projectile-source.json)
+also distinguishes cosmetic pool 01 dust from enemy-projectile 01. Neither a
+matching numeric ID nor an extracted frame alone establishes a gameplay role.

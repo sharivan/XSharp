@@ -823,6 +823,68 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Subtype 0 launches script 03, three 16x16 frames at two ticks each; parent byte 38 selects a velocity angle through 06D20D/06E18E. Subtype 1 is parent-linked, script 0E holds large frames 31/30 and is a separate native role. Generic aimed projectile timing/motion retained; full composite/parent control pending."
+    },
+    {
+      "Actor": "BladyDustHelper",
+      "Game": "X3",
+      "SourcePacket": "x3/03-blady",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "cosmetic-helper",
+      "HelperId": 1,
+      "DispatchTable": "80F527",
+      "Entry": "01F2BB",
+      "AssemblyId": 28,
+      "AnimationSelector": 5,
+      "Frames": [
+        8,
+        9
+      ],
+      "SourceSpans": [
+        {
+          "Address": "078580",
+          "FileOffset": 230784,
+          "Length": 543,
+          "Sha256": "87F89FA1DF7A7DA4C205C4C490C51B9A1F9E800AE8E12C55DC27374D615AC619",
+          "BytesBase64": "pgH8hoVrkoX+hdyG5oXzhfmFIlzhAqkGhRKpEIUnqQKFJmQeZB9kNWQ3ZDZkOiI/4QKlEYUQZDCpASJnuQTCIKngAYU4qZ68hSCpAP+FGoU8ZBziIKURiUDwBqkBhRuFPWQCZANgpTMwBMYw0BAiP9sCYKkChQGABSL23QJgpRAEEaYC/DyGIkq5BCJ0ywTwDTAgrS8fCYCFNqkOFBEiMcsEIjbWAqUO0AipBIUB5gJkN2DmN6kEhQFkAmBAhp6GIE+HIvjWAiAMh/AYIvfABKUriQPQDokE0BOpAYUvqUCFHoARqQSFAWQCZDdgZB5kHGQdZC+lNTAkiQHQCKU2EBwpf9AYqQGFNaUv0BCpAoUCqUQiK4ABqQIiZ7kEYKUPMAyJIPAzwiDGCIAt4iClNQmAhTUgcIdkAmQ2qQQiZ7kEogKlEIlA8AKiBsIgvbK8hTxkGqmovIUg4iBgpQLQJ+YCIuDWBCAXh6U38BmuLx+9JrzwCzrwBKkIgAapB4ACqQIi5dUEYCIX2QJgwiClOPACxjjiIGCpAo0AAKkrjQEApTXwDKkGIsDZAqkJIsDZAqkIIsDZAqkHIsDZAqlrjQEAqQgiwNkCqQgiwNkCYMIgpRrFPPAUpTwwBakgAIADqeD/GGUahRriIGDiIGQfYAjCECJZ2ALQJMIhe50aAOIgqQGdAACpAZ0KAKURnREApRadFgClGJ0YAJ4BAChg"
+        },
+        {
+          "Address": "01F2BB",
+          "FileOffset": 62139,
+          "Length": 94,
+          "Sha256": "53CDE9DBC7171BBB67C8CA5BC56F8BD28ABF92897EE9C4A584C2BD185A4EC0B8",
+          "BytesBase64": "pgF8wPLG8vTyFvPCEKYavQEAiQLwRb0vANAbwiG9CABpEgCFCL0FAIUF4jCpAoUBqQVcZ7kE4jBrIorVArAcwhCmGr0BAIkC8BHiEKUPMAgiNtYCXEq5BGQBa+IwXA=="
+        },
+        {
+          "Address": "80DB04",
+          "FileOffset": 23300,
+          "Length": 29,
+          "Sha256": "9B7102BA25CC83E2441A83E925A54939B4D130B64E32E40F7F9050BB0C8845FC",
+          "BytesBase64": "fJv0wiCpGBhb4jClAPALqYAUDqUKCqr8J/XCIXs="
+        },
+        {
+          "Address": "80F529",
+          "FileOffset": 29993,
+          "Length": 2,
+          "Sha256": "68820774CC5553DBB9AB18BB2AF096D0270022B5C6B3FE780BE3B3281A1D13E0",
+          "BytesBase64": "tPU="
+        },
+        {
+          "Address": "06BC9E",
+          "FileOffset": 212126,
+          "Length": 28,
+          "Sha256": "DA3627A5F70B0CDB836FC7B090F9C8E0E9C3A893AF98E07F7CA4948323317617",
+          "BytesBase64": "AAANDQAAAA0NBgAAFRYAAAAWFggA/wD+AAEAAg=="
+        },
+        {
+          "Address": "3F8FCA",
+          "FileOffset": 2068426,
+          "Length": 8,
+          "Sha256": "084744AE5EF2ED7AE89A01D33CF2B402153300FF2DADFC4220AD88D3C2FC468D",
+          "BytesBase64": "AwAIA4AJ+v8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Frames 8/9 are the ground dust helper at parent Y+18, not returning bullets. Body 078580..879E rolls, deploys integral blades after a qualifying weapon hit and accelerates toward signed 0200. Initialization overwrites header health with 16. Current adapter maps the uncharged buster hit only; full combat, culling, debris and collision service fidelity pending."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

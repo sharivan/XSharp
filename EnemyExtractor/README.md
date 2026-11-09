@@ -101,6 +101,14 @@ Names can be contextual. For example, X3 ID `29` is labeled Ice de Voux or Iwan 
 
 ## Code recovery and AI conversion
 
+The five-byte sprite record supplies resource/damage-table and initial health/
+contact metadata, not an immutable gameplay contract. Object initialization can
+overwrite it: X3 Blady's record contains health 9, but `$07:859A..859D` sets its
+runtime health to 16. Keep the extracted record intact and document runtime
+overrides separately with the controlling code. See the revision-pinned
+[control notes](../docs/enemies/native/direct-control-batches.md) and
+[projectile/helper source register](../docs/enemies/native/projectile-source.json).
+
 The decoder covers all 256 opcodes and tracks accumulator/index widths through REP/SEP and PHP/PLP paths. Branch alternatives and direct calls are followed within explicit instruction/depth budgets. Indexed tables are followed only when a bounded extent can be inferred. Unknown status restoration, indirect jumps, call-return width assumptions and budget limits are recorded in `logic.json`.
 
 All recovered code currently has **`coverage: requires-review`**. The analysis does not establish complete function boundaries, stack behavior, data-bank/direct-page context, callee M/X summaries, relocated RAM code or all computed control flow. Exact ROM bytes remain the authority. Do not translate a guessed instruction boundary as confirmed game logic; resolve it with the original code context or an execution trace.

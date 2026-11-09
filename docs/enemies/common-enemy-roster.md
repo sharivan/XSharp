@@ -13,7 +13,7 @@ activation/death stages remain pending). The [next direct-adaptation batch](nati
 adds Dodge Blaster, Ray Field/Ray Trap, Planty/Iworm, Morgun/Gas Pipe, Refleczer,
 Wall Shock and Atareeter. Subsequent individual integrations add the two Batton
 variants, Rolling Gabyoall, Tubamail S, Notor Banger, Escanail and Barite Laser.
-Twenty-one actors have original-derived control in some form; 82 retain generic
+Twenty-two actors have original-derived control in some form; 81 retain generic
 controls and one historical actor (RayTrapper) is excluded after its event
 identification proved invalid. Behavioral verification is deferred;
 no actor in this batch is classified as a completed native conversion.
@@ -137,7 +137,7 @@ entity factory; they are not additional original object-event IDs.
 | Actor | Original event | Movement / attack |
 |---|---|---|
 | Atareeter | `22` | Hop / Horizontal |
-| Blady | `03` | Orbit / Returning |
+| Blady | `03` | Native rolling, weapon-triggered blade deployment; combat/services pending |
 | CarryArm | `0F` | Fly / None |
 | Caterkiller | `0B` | Crawl / Spread |
 | Crablaster | `11` | Patrol / Aimed |

@@ -38,7 +38,10 @@ $checks = @(
     'DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets',
     'HelitMissileUsesItsNativeSpriteLateralSpeedAndLifetime',
     'HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight',
-    'CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast'
+    'CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast',
+    'BladyRollsWithNativeVelocityGravityAndBodyFramesWithoutDustBoomerangs',
+    'BladyDefersItsBusterTriggeredDeploymentUntilLandingThenUsesOriginalAcceleration',
+    'BladyRetainsItsNativeFiniteWalkLifetime'
 )
 $filter = ($checks | ForEach-Object { 'FullyQualifiedName~' + $_ }) -join '|'
 $testArgs = @('test', 'XSharp.Tests/XSharp.Tests.csproj', '--nologo', '--filter', $filter, '-v', 'quiet')

@@ -332,11 +332,8 @@
       "Game": "X3",
       "Name": "Blady",
       "SourcePacket": "x3/03-blady",
-      "Shot": [
-        8,
-        9
-      ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Shot": [],
+      "Status": "native rolling and script-driven blade deployment adapted; invented dust boomerangs removed; native combat/services and runtime parity pending",
       "NativeRuntimeParity": "not verified"
     },
     {

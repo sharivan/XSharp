@@ -234,8 +234,26 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   remain pending. The source span keeps the REP-20 context at `$04:F07A` before
   word loads; decoding that block as an M8 entry produces false instructions.
 
-The current focused group passes 185 cases together, including all selected-pose
-pixel/palette checks, 22 native frame-table mappings, actual emissions and native
+- Blady: the full reviewed body handler `$07:8580..879E` rolls and opens its own
+  blades; it does not throw a returning weapon. `$07:8770` allocates cosmetic
+  helper 01 through `$02:D859`, whose pool begins at WRAM 1818 with 20-byte slots.
+  Its dispatch table is `$80:F527`, distinct from the enemy-projectile table.
+  `$01:F2BB..F318` places ground dust at parent Y+18 and selects script 05,
+  frames 8/9, previously mistaken for a boomerang. The body now uses the native
+  one-pixel rolling velocity, 480-tick walk timer, falling acceleration, original
+  scripts and grounded deployment gate. Its animation raises the origin by ten
+  pixels before expanding the contact shape from 26x26 to 42x44; the deployed
+  roll accelerates by raw 0020 toward signed 0200. The current damage adapter
+  maps the uncharged buster to the native qualifying weapon index; complete
+  weapon tables, dust, debris, collision/contact ordering and culling are pending.
+  Initialization at `$07:859A` sets health 16, overriding header health 9.
+  Five cases cover both directions, actual scripts, gravity, no false shots,
+  deferred deployment after a real buster-type notification, origin clearance,
+  shape expansion, acceleration and finite walking lifetime. This is a partial
+  body conversion, not merely a removed attack or a native-runtime certification.
+
+The current focused group passes 191 cases together, including all selected-pose
+pixel/palette checks, 23 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control
 regression group, not original-runtime or full generic-suite certification.

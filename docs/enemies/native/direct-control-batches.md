@@ -3,13 +3,15 @@
 These changes replace generic `EnemyBrain` behavior with direct C# adaptations
 of original routines. Native scripts and tables are retained as data. Engine
 collision, projectile, lifetime, damage and effect adapters do not imply native
-runtime equivalence. At the user's request, behavior/regression/BizHawk tests are
-deferred while implementation proceeds; the current integration check is compilation.
+runtime equivalence. Broad behavior/BizHawk comparisons remain deferred while
+implementation proceeds. Named focused headless regressions are recorded per actor
+below and in the projectile review; they do not certify the full old arena suite.
 
 ## Current batch
 
 | Actor | Original routine | Adapted behavior and remaining adapter limits |
 | --- | --- | --- |
+| Blady | X3 `$07:8580..879E`; cosmetic helper 01 `$01:F2BB..F318` | Replaces invented orbit/returning dust bullets with rolling at one pixel/tick, 480 walking ticks, 64/256 gravity when airborne, script-driven blade deployment after the uncharged-buster hit and landing, ten-pixel shape clearance, expanded 42x44 contact shape and 32/256 acceleration toward two pixels/tick. Initialization overrides header health 9 with 16. Script 05 frames 8/9 are ground dust at Y+18, not weapons. Complete weapon-index tables, dust/debris, native culling, collision/contact order and engine damage integration remain pending; five focused headless cases pass. |
 | Wind Turbine | X3 `$07:E1A9..E321` | Removes invented horizontal fan-copy shots. Activation requires horizontal distance below 160; the running updraft directly subtracts six Y pixels when X is above/at the turbine and horizontal distance is below 32, preserving stored velocity. Static housing uses script 0. Fixed ROM coordinates 1138/0390 are adapted to placement for custom stages. Cosmetic helper 1F (blades/dust), wind state flag 0A14 bit 0, native damage tables and destruction map edits remain pending. |
 | Barite Laser | X2 `$07:DEC1..E0A0`; projectile 11 `$02:DE81..DF4E` | Wall attachment, 24-tick vertical alignment, ten-tick preparation, three script-controlled laser releases and sixty-tick recovery. Lasers retain growth script, original offsets/sector vectors, sixty-tick lifetime and final flicker. Carrier subtype exposes an explicit parent/delay adapter; Probe 8201-U (object 2C) wiring and native combat/collision ordering remain pending. |
 | Escanail | X3 `$05:B7AC..B9C7` | Replaces horizontal patrol/shots with the original 120-tick waits, 1-pixel descent and 0.25-pixel ascent; leading wall/support probes choose transitions. Shell loss switches scripts/shapes and makes the body rideable and non-damaging. Detached shell/debris, native weapon thresholds and platform pushout still require verification. |
