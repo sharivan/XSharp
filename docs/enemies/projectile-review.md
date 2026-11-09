@@ -62,6 +62,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   14..17 are the 16x16 shot animation; poses 12/13 included the complete turret.
   The focused check advances every configured shot frame to catch body poses
   appearing later in an otherwise correct initial projectile image.
+- Ladder Yadder: its original `$87:A9DF..ABA2` control contains ladder motion,
+  extension and contact behavior, not a projectile attack. The invented generic
+  firing profile and its retracted-body Shot frame 7 have been removed. A focused
+  180-tick control check confirms it does not allocate shots; full ladder AI is pending.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.

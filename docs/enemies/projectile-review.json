@@ -1,6 +1,6 @@
 {
   "Schema": 1,
-  "Scope": "Static presentation review of explicit firing profiles in recent functional content",
+  "Scope": "Initial reviewed firing profiles, including corrected actors whose invented shooting was removed",
   "Validation": "Only named focused headless checks are executed; complete native and gameplay parity remain unverified",
   "Entries": [
     {
@@ -83,10 +83,8 @@
       "Game": "X1",
       "Name": "LadderYadder",
       "SourcePacket": "x1/3b-ladder-yadder",
-      "Shot": [
-        7
-      ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Shot": [],
+      "Status": "incorrect generic shooting removed; original actor has no projectile attack; 180-tick no-shot regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

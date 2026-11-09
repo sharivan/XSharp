@@ -234,6 +234,15 @@ public class CommonEnemyIntegrationTests : IDisposable
             shot.PreThink(); shot.DoFrame(); shot.PostThink();
         }
     }
+    [Fact]
+    public void LadderYadderDoesNotFireCopiesOfItsRetractedBody()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.LadderYadder));
+        var actor = Spawn(typeof(XSharp.Enemies.X1.LadderYadder)); Target();
+        for (int frame = 0; frame < 180; frame++) { actor.PreThink(); actor.DoFrame(); }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(180, actor.ControllerAge);
+    }
     [Theory]
     [InlineData(Direction.LEFT, -2)]
     [InlineData(Direction.RIGHT, 2)]
