@@ -624,6 +624,68 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
         Assert.Equal(180, actor.ControllerAge);
     }
+    private ContentEnemy FireHelitMissile(Direction facing, ushort subtype, byte heightVariant)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Helit));
+        var type = typeof(XSharp.Enemies.X3.Helit).Assembly.GetType("XSharp.Enemies.X3.HelitMissile")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Helit));
+        actor.Origin = (500, 100); actor.Direction = facing; actor.Subtype = subtype;
+        typeof(XSharp.Enemies.X3.Helit).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(600, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        type.GetProperty("HeightVariant")!.SetValue(shot, heightVariant);
+        shot.NotifySpawn(); shot.PostSpawn(); shot.KillOnOffscreen = false;
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(subtype, shot.Subtype); Assert.Equal(facing, shot.Direction);
+        Assert.Equal(new Vector(500, 110), shot.Origin);
+        Assert.Equal((FixedSingle)3, shot.Health); Assert.Equal((FixedSingle)3, shot.ContactDamage);
+        Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)10, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)12, shot.Hitbox.Width); Assert.Equal((FixedSingle)12, shot.Hitbox.Height);
+        return shot;
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, 0, -608)]
+    [InlineData(Direction.RIGHT, 0, 608)]
+    [InlineData(Direction.LEFT, 1, -576)]
+    [InlineData(Direction.RIGHT, 1, 576)]
+    public void HelitMissileUsesItsNativeSpriteLateralSpeedAndLifetime(Direction facing, byte variant, int rawX)
+    {
+        var shot = FireHelitMissile(facing, 0, variant);
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        // Native initialization and lateral selection do not apply movement twice on the first tick.
+        Assert.Equal(new Vector(500, 110), shot.Origin);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), 0), shot.Velocity);
+        for (int update = 1; update <= 119; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.False(shot.MarkedToRemove);
+            Assert.Equal(new Vector(500 + FixedSingle.FromSubpixels(rawX * update), 110), shot.Origin);
+            Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
+        }
+        Vector beforeExpiry = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.True(shot.MarkedToRemove); Assert.Equal(beforeExpiry, shot.Origin);
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, 0, -608)]
+    [InlineData(Direction.RIGHT, 0, 608)]
+    [InlineData(Direction.LEFT, 1, -576)]
+    [InlineData(Direction.RIGHT, 1, 576)]
+    public void HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight(Direction facing, byte variant, int rawX)
+    {
+        var player = Target(); player.Origin = (600, variant == 0 ? 114 : 138);
+        var shot = FireHelitMissile(facing, 0x80, variant);
+        for (int update = 1; update <= 4; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(new Vector(500, 110 + update), shot.Origin);
+            Assert.Equal(update < 4 ? new Vector(0, 1) : new Vector(FixedSingle.FromSubpixels(rawX), 0), shot.Velocity);
+        }
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(new Vector(500 + FixedSingle.FromSubpixels(rawX), 114), shot.Origin);
+    }
     [Fact]
     public void SnowRiderPilotFiresItsSmallBulletInsteadOfVehicleAndEquipmentDebris()
     {

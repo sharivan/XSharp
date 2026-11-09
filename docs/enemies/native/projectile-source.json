@@ -708,6 +708,59 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Subtype 0 is an attached drill mechanism, not a dust bullet. Parent probes four free slots recursively; three temporary marks are cleared on return. Composite child, slot and terrain control remain pending."
+    },
+    {
+      "Actor": "HelitMissile",
+      "Game": "X3",
+      "SourcePacket": "x3/0d-helit",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 8,
+      "Entry": "04EEF5",
+      "AssemblyId": 22,
+      "AnimationSelector": 2,
+      "Frames": [
+        9
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07ABEC",
+          "FileOffset": 240620,
+          "Length": 72,
+          "Sha256": "E70D2F06CB1B49787D3BFE1D15951D923ABB816D03A53A114B606E82EAB8EF8F",
+          "BytesBase64": "CCLe2ALQP8IxpQhpCgCdCAClBZ0FAHudPgDiIKkInQoA/gAApQudCwClNZ01AJ4BAJ4CAJ4DAKUWnRYApRGdEQClGJ0YAChg"
+        },
+        {
+          "Address": "04EEF5",
+          "FileOffset": 159477,
+          "Length": 313,
+          "Sha256": "B1C3E71561DD2D655716FAAA1462EF40040BF6E91ADA3B09038DE00654D22891",
+          "BytesBase64": "4jCmAfz97msJ717vBPBG71PvWe+pBoUSZDCpA4UoqQaFJ6kDhSapeIU4qQGFL6URhRCpAiJnuQTCIKkA/4UcZBpkHqnv0YUg4iCpAoUBZAJgpTMwBMYw0BAiP9sCYKkChQGABSL23QJgpRCFEaYC/JrvIkq5BCKK1QKwGiJ0ywTwBjAaqQ4UESIxywTQECI21gKlDtAOqQSFAYUCgAapBIUBZAJgnu/w78IgpQspgADwKSKO1wIgFfClNSn/ANAJpQjN4AmQMYASpQgYaRgAzeAJkCSpwP2FGoAFqaD9hRpkHOIgqQKFAqURiUDwCsIgpRpJ//8ahRriIGDGOPAJIo7XAiAV8IAGqQSFAWQCYKUC0Agi4NYE5gKABCIz2QJgCOIgIvfABKUriQzQBIkD8AapBIUBZAIoYA=="
+        },
+        {
+          "Address": "06D1EF",
+          "FileOffset": 217583,
+          "Length": 5,
+          "Sha256": "D4972D88B865B836E9E659CE85F5D0EE2957A76DD4597B434961DF40CB404BA5",
+          "BytesBase64": "AAAGBgA="
+        },
+        {
+          "Address": "3F8F33",
+          "FileOffset": 2068275,
+          "Length": 2,
+          "Sha256": "ADE0274F84B828B0980112609BB51775D0A4E39BF4728F21DCDD04A627ABB92A",
+          "BytesBase64": "LwA="
+        },
+        {
+          "Address": "3F8F5E",
+          "FileOffset": 2068318,
+          "Length": 5,
+          "Sha256": "34B406ACDA8B44BA00023DA8BE03722145554207FB8C36013DA366CCEC40B3D4",
+          "BytesBase64": "/4AJ/f8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Parent subtype/facing and byte 35 copied at allocation. Normal variant selects lateral velocity without moving; high subtype bit descends one pixel per tick until player-height threshold. Horizontal speeds 0260/0240, 120-tick decrement-before-motion lifetime. Rotor helper script 01 is separate. Parent firing/body AI, weapon damage table, explosion services and scheduling unported."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

@@ -151,7 +151,7 @@ entity factory; they are not additional original object-event IDs.
 | Hangerter | `4C` | Fly / None |
 | HeadGunner | `18` | Patrol / Horizontal |
 | HeadGunnerCustomer | `18` | Patrol / Aimed |
-| Helit | `0D` | Wave / Horizontal |
+| Helit | `0D` | Wave / native missile 08; body/firing cadence pending |
 | Hotareeca | `42` | Swim / Aimed |
 | IceDeVoux | `29` | Charge / None |
 | IwanDeVoux | `29` | Charge / None |

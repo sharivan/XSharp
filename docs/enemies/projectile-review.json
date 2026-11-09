@@ -439,12 +439,9 @@
       "Name": "Helit",
       "SourcePacket": "x3/0d-helit",
       "Shot": [
-        4,
-        5,
-        6,
-        7
+        9
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "native missile 08 script 02 frame 9 replaces rotor helper poses; missile motion adapted; parent AI and full runtime parity pending",
       "NativeRuntimeParity": "not verified"
     },
     {

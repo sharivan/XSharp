@@ -205,8 +205,25 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   A focused 180-update case checks removal of the invented bullets, without
   claiming native slot/child/terrain/destruction behavior.
 
-The current focused group passes 175 cases together, including all selected-pose
-pixel/palette checks, 21 native frame-table mappings, actual emissions and native
+- Helit: `$07:ABEC..AC33` allocates enemy-projectile 08, copying subtype/facing,
+  parent byte `$35` and a muzzle ten pixels below the body. `$04:EF27` selects
+  assembly 16/script 02 at `$3F:8F5E`, holding missile frame 9 (16x10).
+  The previous Shot frames 4..7 belong to the rotor helper's script 01, not the
+  missile. A dedicated child now keeps the original one-pixel descent for subtype
+  bit 80, turns at player Y (or player Y minus 24 for nonzero parent byte 35),
+  and moves laterally at raw 8.8 speed 0260/0240 in the inherited direction.
+  The normal subtype selects lateral motion without an initial movement tick.
+  Its 120-tick lateral countdown decrements before motion, so expiration does
+  not add a final displacement. Eight headless cases cover both speeds/facings,
+  deferred descent-to-lateral transition, exact fixed-point movement, lifetime,
+  real source-frame geometry, health/contact 3 and 12x12 collision geometry.
+  Native body/firing cadence, parent byte-35 evolution, rotor helper, weapon
+  damage tables, projectile pool/culling and explosion services remain pending.
+  The body remains generic; enabling its Original sheet is needed by the child
+  and does not add a converted body to the conversion ledger.
+
+The current focused group passes 184 cases together, including all selected-pose
+pixel/palette checks, 22 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control
 regression group, not original-runtime or full generic-suite certification.

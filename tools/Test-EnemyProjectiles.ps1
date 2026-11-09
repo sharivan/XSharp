@@ -35,7 +35,9 @@ $checks = @(
     'RefleczerNativeBeamChangesFromChargeToItsSmallFlightSprite',
     'BariteLaserNativeBeamKeepsItsSelectedFlightFormAfterGrowth',
     'NotorBangerEmitsItsSmallNativeShotWithEachOriginalLaunchVector',
-    'DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets'
+    'DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets',
+    'HelitMissileUsesItsNativeSpriteLateralSpeedAndLifetime',
+    'HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight'
 )
 $filter = ($checks | ForEach-Object { 'FullyQualifiedName~' + $_ }) -join '|'
 $testArgs = @('test', 'XSharp.Tests/XSharp.Tests.csproj', '--nologo', '--filter', $filter, '-v', 'quiet')
