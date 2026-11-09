@@ -48,6 +48,9 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   projectile frames 12..14 remain. The native child also retains an explicit
   facing property across spawn. Two focused cases check its own animation and
   two-pixel movement to the left and right after the full spawn lifecycle.
+- Victoroid's functional lob now uses original assembly 28, projectile script 1A
+  (frame 29, 8x8), selected by `$04:FB56..FB80`, rather than walking poses 16..19.
+  Native attack scheduling and melee-hitbox helpers are still pending adaptation.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.

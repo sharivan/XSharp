@@ -573,12 +573,9 @@
       "Name": "Victoroid",
       "SourcePacket": "x3/1e-victoroid",
       "Shot": [
-        16,
-        17,
-        18,
-        19
+        29
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "original lob projectile script 26 frame 29 selected; generic control retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

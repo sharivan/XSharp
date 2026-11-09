@@ -181,6 +181,18 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.InRange((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
         Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
     }
+    [Fact]
+    public void VictoroidLobsTheSmallOriginalGrenadeInsteadOfWalkingBodyPoses()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Victoroid));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Victoroid));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.True(shot.Acceleration > 0);
+    }
     [Theory]
     [InlineData(Direction.LEFT, -2)]
     [InlineData(Direction.RIGHT, 2)]
