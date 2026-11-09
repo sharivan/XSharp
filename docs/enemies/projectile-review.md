@@ -194,8 +194,18 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   (8x8), damage 2 and explicit collision integration. These fixed original vectors
   do not use an approximate oblique-aim solver. Terrain/contact ordering and
   full enemy firing cadence are still outside the focused trajectory check.
+- Drill Waying: `$07:F05A..F1AC` owns an attached mechanism. `$07:F115` allocates
+  enemy-projectile 14 (`$08:C26F`), copies health/contact and installs mutual
+  parent references. Subtype 0 initializes script 01 at `$08:C2AB..C2D2`; it is
+  an attached drill part, not a traveling weapon. The old generic horizontal
+  attack incorrectly emitted cosmetic dust poses 5..7 and is removed. Its generic
+  extending contact motion remains until the composite controller is adapted.
+  `$07:F184` recursively probes four free projectile slots, temporarily marking
+  and then clearing three slots; it does not permanently spawn four entities.
+  A focused 180-update case checks removal of the invented bullets, without
+  claiming native slot/child/terrain/destruction behavior.
 
-The current focused group passes 174 cases together, including all selected-pose
+The current focused group passes 175 cases together, including all selected-pose
 pixel/palette checks, 21 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control

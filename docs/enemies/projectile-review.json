@@ -369,12 +369,8 @@
       "Game": "X3",
       "Name": "DrillWaying",
       "SourcePacket": "x3/2b-drill-waying",
-      "Shot": [
-        5,
-        6,
-        7
-      ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Shot": [],
+      "Status": "native projectile 14 is an attached drill mechanism; invented cosmetic-dust shooting removed; complete composite control pending; focused 180-update regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

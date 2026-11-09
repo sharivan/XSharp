@@ -616,6 +616,15 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(before + (sign, 0), beam.Origin); Assert.Equal(facing, beam.Direction);
     }
     [Fact]
+    public void DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.DrillWaying)); Target();
+        var actor = Spawn(typeof(XSharp.Enemies.X3.DrillWaying)); actor.KillOnOffscreen = false;
+        for (int frame = 0; frame < 180; frame++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(180, actor.ControllerAge);
+    }
+    [Fact]
     public void SnowRiderPilotFiresItsSmallBulletInsteadOfVehicleAndEquipmentDebris()
     {
         Prepare(typeof(XSharp.Enemies.X3.SnowRiderPilot)); var actor = Spawn(typeof(XSharp.Enemies.X3.SnowRiderPilot));

@@ -676,6 +676,38 @@
       "Frames": [
         12
       ]
+    },
+    {
+      "Actor": "DrillWaying",
+      "Game": "X3",
+      "SourcePacket": "x3/2b-drill-waying",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 20,
+      "Entry": "08C26F",
+      "AssemblyId": 88,
+      "AnimationSelector": 1,
+      "Frames": [
+        1
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07F05A",
+          "FileOffset": 258138,
+          "Length": 339,
+          "Sha256": "D3EBA92F8460DF602DF75832C91E0BF0541D91D029866DC96C7CF0D7E2F25ABE",
+          "BytesBase64": "pgH8YPBrbPDR8OPwufDG8MzwIlzhAqkEhRKpAYUwZC+pAoUBZAJkH6kAIme5BGQeZB9kNmQ3qQCFOyCE8fAHqQSFAYUCYCAV8cIgpQgYaQgAhQhkGmQcqa/DhSDiIGClMzAExjDQECI/2wJgqQKFAYAFIvbdAmAiNtYCInTLBKYC/N/wYPPw+PAgWfGlNtAIqQKFOyIX2QJgqQKFAmDCEKY+vREAhRG9AQDJBNAKqWCFNqkEhQGFAuIQYMIQIt7YAtA5/gAAqRSdCgClGJ0YAKUWnRYApRGdEQClJ50nAKUmnSYAngsAwiClBZ0FAKUInQgAe50+AJ08AIY+4jBgqQCFO6U2ySAQDMkQEA7JAikH0BSACikB0A6ABCkD0AipAYU7IjbWAsY2YMIQIt7YAtAa5jelN8kE8A3+AADaIITxwhD6ngAA4hClNmDiEKkBhTZg"
+        },
+        {
+          "Address": "08C26F",
+          "FileOffset": 279151,
+          "Length": 100,
+          "Sha256": "27CCBFB3223A56A9D1A04571E5C46CD2A770A1AB988549A1C496F15CC1E134D2",
+          "BytesBase64": "pgH8dcJrgcI9w0nDIsMvwzXD4iCpAoUBZANkL6lABAClEYUQZB9kHsIgZBxkGuIgpgv8pcJgq8LTwvzCqQaFEmQwqQKFKGQ5wiClCBhp+/+FCIU3qQHThSDiIKkBIme5BGQCYA=="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Subtype 0 is an attached drill mechanism, not a dust bullet. Parent probes four free slots recursively; three temporary marks are cleared on return. Composite child, slot and terrain control remain pending."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

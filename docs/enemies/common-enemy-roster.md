@@ -141,7 +141,7 @@ entity factory; they are not additional original object-event IDs.
 | CarryArm | `0F` | Fly / None |
 | Caterkiller | `0B` | Crawl / Spread |
 | Crablaster | `11` | Patrol / Aimed |
-| DrillWaying | `2B` | Extend / Horizontal |
+| DrillWaying | `2B` | Extend / None; native composite drill mechanism pending |
 | DrimoleW | `0C` | Charge / Horizontal |
 | EarthCommander | `06` | Fly / Horizontal |
 | Escanail | `09` | Patrol / Horizontal |
