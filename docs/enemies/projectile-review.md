@@ -36,6 +36,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
 - Ray Trap: X1 projectile 1C, dispatch `$80:F793` to `$83:AC6A`. The aim lookup at
   `$86:D226` selects scripts 2..10. Script 11 handles impact. The shot now keeps
   its direction instead of cycling through unrelated ray orientations.
+- Tiranos: X2 projectile 1C dispatches to `$03:E216`. Initialization selects
+  assembly 75/resource 76 and script 4, whose original frame is 14 (8x8 pixels).
+  Shot poses 8/9 were dinosaur body poses. The existing generic firing schedule
+  is still pending AI adaptation; only projectile presentation is corrected here.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.

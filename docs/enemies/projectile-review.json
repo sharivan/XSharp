@@ -327,10 +327,9 @@
       "Name": "Tiranos",
       "SourcePacket": "x2/3f-tiranos",
       "Shot": [
-        8,
-        9
+        14
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "original projectile 1C script 4 frame 14 selected; generic attack timing retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

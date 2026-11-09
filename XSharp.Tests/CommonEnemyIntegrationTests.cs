@@ -132,6 +132,21 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(3, (int)shot.ContactDamage);
     }
     public static IEnumerable<object[]> Shooters => Actors.Where(a=>((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).Profile.Attack!=EnemyAttack.None);
+    [Fact]
+    public void TiranosEmitsTheOriginalEightPixelShotInsteadOfDinosaurPoses()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Tiranos));
+        var actor = Spawn(typeof(XSharp.Enemies.X2.Tiranos));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shots = engine.Entities.OfType<EnemyShot>().ToArray();
+        Assert.NotEmpty(shots);
+        foreach (var shot in shots)
+        {
+            shot.NotifySpawn(); shot.PostSpawn();
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        }
+    }
     [Theory]
     [InlineData(50, 0, 9)]
     [InlineData(-50, 0, 9)]
