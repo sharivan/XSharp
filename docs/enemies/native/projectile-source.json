@@ -885,6 +885,81 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Frames 8/9 are the ground dust helper at parent Y+18, not returning bullets. Body 078580..879E rolls, deploys integral blades after a qualifying weapon hit and accelerates toward signed 0200. Initialization overwrites header health with 16. Current adapter maps the uncharged buster hit only; full combat, culling, debris and collision service fidelity pending."
+    },
+    {
+      "Actor": "CragManRock",
+      "Game": "X1",
+      "SourcePacket": "x1/34-crag-man",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 23,
+      "Subtype": 23,
+      "Entry": "83A73E",
+      "AssemblyId": 10,
+      "AnimationSelector": 12,
+      "Frames": [
+        23
+      ],
+      "SourceSpans": [
+        {
+          "Address": "83DA2E",
+          "FileOffset": 121390,
+          "Length": 101,
+          "Sha256": "6377DEAB03C533A0E4FCC75EF89DD9D7C756F2037B00E7A1177121B8793032F4",
+          "BytesBase64": "IpushCBn2yLqjoSlAtBFpQ8pD/BP5gIiWIOC0DX+AACpF50KAJ0LAKUYnRgApRadFgClEZ0RAAoKwiCpFgCwA6nq/xhlBZ0FAKUIOOkIAJ0IAOIwpQ8QDKkQIgePhKkKhQFkAmA="
+        },
+        {
+          "Address": "83A73E",
+          "FileOffset": 108350,
+          "Length": 286,
+          "Sha256": "99F8ECEB0D760D7C28139A4C5C1F19388613483BC7161120562809BAF0BAABB6",
+          "BytesBase64": "pgF8Q6dJp7+nA6jCIKnVwoUg4iCpDCIHj4SpAoUnhSZkKKUL8EepBIUBInyghIULpREKCqULkBDJDZAEqQyAFskEsBKpBIAOyR2QBKkcgAbJFLACqRQKCqrCIL037gqFGr057gqFHOIgXLSAgqkChQHCIGQcZBriIKlAhR5ctICCIuiBgiIDm4SlAtAcwhCmDL0AAPAPIg6chJANqQGdCwBco4OC4hDmAuIQIrSAgqUO8AFrpQLQCcIQpgypgJ0LAFyjg4IiCoKCIgObhNAPIm6AgrAJIrSAgqUO8D1rZDipGIU3qQOFPGQ7IFyoqUCFOKkZhTepA4U8ZDsgXKhkOKkZhTdkO2Q8IFyoqUCFOKkahTdkO2Q8IFyoXKODgg=="
+        },
+        {
+          "Address": "84A07C",
+          "FileOffset": 139388,
+          "Length": 140,
+          "Sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+          "BytesBase64": "CMIgpQWNAAClCI0CAK2tC40EAK2wC40GAIADCMIg4hALqQAAW6IApQQ45QCFCBAMSf//GoUIihhpIACqpQI45QaFChAMSf//GoUKihhpEACqpQrFCLAOSKUIhQpohQiKGGkIAKqlCAoKCoUIpQoKhQygBKUKxQiwC6UKGGUMhQroiNDvK+IgvVq7KGs="
+        },
+        {
+          "Address": "86BB5A",
+          "FileOffset": 211802,
+          "Length": 64,
+          "Sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "BytesBase64": "AAECAwQAAAAIBwYFBAAAABAPDg0MAAAACAkKCwwAAAAAHx4dHAAAABgZGhscAAAAEBESExQAAAAYFxYVFAAAAA=="
+        },
+        {
+          "Address": "86EE37",
+          "FileOffset": 224823,
+          "Length": 128,
+          "Sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "BytesBase64": "AAAAAnwA8AHkAMkBMwGZAWkBaQGZATMByQHkAPABfAAAAgAA8AGE/8kBHP+ZAc3+aQGX/jMBZ/7kADf+fAAQ/gAAAP6E/xD+HP83/s3+Z/6X/pf+Z/7N/jf+HP8Q/oT/AP4AABD+fAA3/uQAZ/4zAZf+aQHN/pkBHP/JAYT/8AE="
+        },
+        {
+          "Address": "86C2D5",
+          "FileOffset": 213717,
+          "Length": 5,
+          "Sha256": "DA0839E1C02A957892B8C669E8289A74394A2940167D40997FEEB4C5F6CAABBF",
+          "BytesBase64": "AAAICAA="
+        },
+        {
+          "Address": "AFA944",
+          "FileOffset": 1550660,
+          "Length": 2,
+          "Sha256": "FF7DA8928F0464B97BF9DF4EDD359F7D5C62B255F1CB2E0DD0AC78598A7AFC49",
+          "BytesBase64": "ngA="
+        },
+        {
+          "Address": "AFA9CA",
+          "FileOffset": 1550794,
+          "Length": 5,
+          "Sha256": "B89265059ACB154C51F5F7EC8C3FBD40887B2068A2C44B481703B1DFCA3B3EC4",
+          "BytesBase64": "AoAX/f8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Nonzero subtype aimed rock. Parent muzzle +/-22,-8; exact integer selector 84A07C uses 86BB5A, clamps to 04..0C or 14..1C and doubles 86EE37 8.8 vectors. Constant flight, no ballistic gravity/terrain sweep; shape 16x16, health/contact 2. Subtype 0 falling/capture linkage, breakup debris, native culling/damage, body/firing cadence remain unported."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

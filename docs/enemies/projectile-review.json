@@ -18,9 +18,9 @@
       "Name": "CragMan",
       "SourcePacket": "x1/34-crag-man",
       "Shot": [
-        2
+        23
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "native projectile 17 nonzero subtype script 0C frame 23 and integer aim/velocity adapted; body/cadence, subtype 0 and native services pending",
       "NativeRuntimeParity": "not verified"
     },
     {

@@ -7,6 +7,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $checks = @(
     'CommonEnemyArtTests',
     'CommonEnemyInventoryTests',
+    'NativeAim32Tests',
     'ProjectileKeepsItsLaunchVelocityAfterSpriteSpawnReset',
     'MissingProjectileArtCannotFallBackToTheEnemyBody',
     'MorgunFiresFlameFramesInsteadOfItsFullBodyPose',
@@ -41,7 +42,8 @@ $checks = @(
     'CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast',
     'BladyRollsWithNativeVelocityGravityAndBodyFramesWithoutDustBoomerangs',
     'BladyDefersItsBusterTriggeredDeploymentUntilLandingThenUsesOriginalAcceleration',
-    'BladyRetainsItsNativeFiniteWalkLifetime'
+    'BladyRetainsItsNativeFiniteWalkLifetime',
+    'CragManLaunchesItsNativeRockWithClampedIntegerAimAndNoInventedBallisticArc'
 )
 $filter = ($checks | ForEach-Object { 'FullyQualifiedName~' + $_ }) -join '|'
 $testArgs = @('test', 'XSharp.Tests/XSharp.Tests.csproj', '--nologo', '--filter', $filter, '-v', 'quiet')

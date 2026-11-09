@@ -252,8 +252,25 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   shape expansion, acceleration and finite walking lifetime. This is a partial
   body conversion, not merely a removed attack or a native-runtime certification.
 
-The current focused group passes 191 cases together, including all selected-pose
-pixel/palette checks, 23 native frame-table mappings, actual emissions and native
+- Crag Man: `$83:DA2E..DA92` allocates projectile 17 with nonzero subtype 17
+  from muzzle (+/-22,-8), not the debris frame 2 previously selected. Initialization
+  `$83:A749..A7AA` selects assembly 0A/script 0C/frame 23 (16x16), health/contact 2
+  and the native aim helper `$84:A07C..A107`. A reusable device-independent
+  `NativeAim32` now reproduces that helper's signed word differences, octant
+  selection, comparison boundaries, wrapping arithmetic and `$86:BB5A` lookup.
+  The child clamps the resulting code to 04..0C when right-facing or 14..1C when
+  left-facing, then doubles the original `$86:EE37` velocity words. Its original
+  traveling state has no ballistic gravity or terrain sweep; the former generic
+  lob is replaced by constant fixed-point motion. Twenty-one selector cases cover
+  compass directions, coincident positions, exact octant-ratio ties and wrapped
+  coordinates. Eight actual child cases cover both facings, forward arc limits,
+  targets behind the owner, original source frame, subtype/muzzle and eight exact
+  movement updates. The body remains generic. Subtype 0's falling/capture linkage,
+  breakup debris, native culling, combat tables and full original timing remain
+  pending; this shot port does not count as another converted body.
+
+The current focused group passes 221 cases together, including all selected-pose
+pixel/palette checks, 24 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control
 regression group, not original-runtime or full generic-suite certification.

@@ -64,7 +64,7 @@ entity factory; they are not additional original object-event IDs.
 | BattonBone | `2D` | Dive / None |
 | BattonM501 | `2D` | Dive / None |
 | Compressor | `39` | Drop / None |
-| CragMan | `34` | Stationary / Lob |
+| CragMan | `34` | Stationary / native aimed rock 17; body/cadence pending |
 | Creeper | `1F` | Generated native air/ground procedures; host parity pending |
 | Crusher | `0F` | Wave / Drop |
 | DeathRogumerCannon | `50` | Stationary / Horizontal |

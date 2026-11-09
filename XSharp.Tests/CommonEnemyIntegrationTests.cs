@@ -726,6 +726,43 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.True(actor.MarkedToRemove); Assert.Equal((ushort)0, actor.NativeState.RemainingWalkTicks);
     }
     [Theory]
+    [InlineData(Direction.RIGHT, 100, -100, 4, 722, -722)]
+    [InlineData(Direction.RIGHT, 100, 0, 8, 1024, 0)]
+    [InlineData(Direction.RIGHT, 100, 100, 12, 722, 722)]
+    [InlineData(Direction.RIGHT, -100, 0, 12, 722, 722)]
+    [InlineData(Direction.LEFT, -100, -100, 28, -722, -722)]
+    [InlineData(Direction.LEFT, -100, 0, 24, -1024, 0)]
+    [InlineData(Direction.LEFT, -100, 100, 20, -722, 722)]
+    [InlineData(Direction.LEFT, 100, 0, 20, -722, 722)]
+    public void CragManLaunchesItsNativeRockWithClampedIntegerAimAndNoInventedBallisticArc(
+        Direction facing, int dx, int dy, byte code, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.CragMan));
+        var type = typeof(XSharp.Enemies.X1.CragMan).Assembly.GetType("XSharp.Enemies.X1.CragManRock")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X1.CragMan)); actor.Direction = facing;
+        Vector muzzle = actor.Origin + (facing == Direction.RIGHT ? 22 : -22, -8);
+        typeof(XSharp.Enemies.X1.CragMan).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [muzzle + (dx, dy)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn(); shot.KillOnOffscreen = false;
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(code, type.GetProperty("AimCode")!.GetValue(shot));
+        Assert.Equal((ushort)0x17, shot.Subtype);
+        Assert.Equal(facing, shot.Direction); Assert.Equal(muzzle, shot.Origin);
+        Assert.Equal(23, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)2, shot.Health); Assert.Equal((FixedSingle)2, shot.ContactDamage);
+        Assert.False(shot.CheckCollisionWithWorld); Assert.Equal(FixedSingle.ZERO, shot.GetGravity());
+        for (int tick = 1; tick <= 8; tick++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(rawY)), shot.Velocity);
+            Assert.Equal(muzzle + new Vector(FixedSingle.FromSubpixels(rawX * tick), FixedSingle.FromSubpixels(rawY * tick)), shot.Origin);
+            Assert.Equal(23, shot.CurrentAnimation.CurrentFrame);
+        }
+    }
+    [Theory]
     [InlineData(Direction.LEFT, 0, -608)]
     [InlineData(Direction.RIGHT, 0, 608)]
     [InlineData(Direction.LEFT, 1, -576)]
