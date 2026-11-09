@@ -148,7 +148,21 @@
       "PaletteIndex": 34,
       "Pool": "enemy-projectile",
       "ProjectileId": 48,
-      "Entry": "3DFCEA"
+      "Entry": "3DFCEA",
+      "ProjectileVariants": [
+        {
+          "Frame": 22,
+          "Role": "aimed/homing",
+          "Selector": 11,
+          "Subtype": 2
+        },
+        {
+          "Frame": 24,
+          "Role": "ballistic",
+          "Selector": 13,
+          "Subtype": 0
+        }
+      ]
     },
     {
       "FixedDirectPage": "0D58",
@@ -411,7 +425,12 @@
       "AssemblyId": 41,
       "Frames": [
         12
-      ]
+      ],
+      "DeferredAnimationSelectors": [
+        8,
+        9
+      ],
+      "OriginalArithmeticNote": "04F938..F943 left-facing VX initialization complements the table word without incrementing; preserve the one-subpixel asymmetry in a future native trajectory port"
     },
     {
       "SourceSpans": [
@@ -457,7 +476,8 @@
       "AssemblyId": 33,
       "Frames": [
         2
-      ]
+      ],
+      "Subtype": 0
     },
     {
       "SourceSpans": [
@@ -510,7 +530,8 @@
       "AssemblyId": 33,
       "Frames": [
         14
-      ]
+      ],
+      "Subtype": 2
     },
     {
       "SourceSpans": [
@@ -593,6 +614,28 @@
         16,
         27,
         28
+      ],
+      "AnimationSelectors": [
+        9,
+        10,
+        11
+      ],
+      "FlightVariants": [
+        {
+          "Frame": 16,
+          "Selector": 9,
+          "Kind": 0
+        },
+        {
+          "Frame": 27,
+          "Selector": 10,
+          "Kind": 1
+        },
+        {
+          "Frame": 28,
+          "Selector": 11,
+          "Kind": 2
+        }
       ]
     },
     {

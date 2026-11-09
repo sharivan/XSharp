@@ -154,6 +154,9 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   states (13/14, scripts 08/09) with debris/body material (15). The functional
   shot now holds its valid initial form. Native ballistic flight, transformation,
   orientation, floor interaction, parent coupling and damage remain pending.
+  The native left-facing initialization at `$04:F938..F943` complements the
+  velocity word without incrementing it; a future trajectory port must preserve
+  this one-subpixel asymmetry instead of applying a symmetric C# negation.
   An initialized large projectile can be legitimate; its native role, not size,
   determines whether a frame should be retained.
 - Snow Rider/Snow Slider: explicit review of the eight states at `$07:DF81`
