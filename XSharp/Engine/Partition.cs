@@ -525,45 +525,31 @@ internal class Partition<T>(Box box, int rows, int cols) : ISerializable where T
         }
     }
 
-    private void ResizeQuads(int rows, int cols)
-    {
-        var newArray = new PartitionCell<T>[rows, cols];
-        int minRows = System.Math.Min(grid.GetLength(0), newArray.GetLength(0));
-        int minCols = System.Math.Min(grid.GetLength(1), newArray.GetLength(1));
-
-        for (int i = 0; i < minCols; i++)
-            Array.Copy(grid, i * grid.GetLength(0), newArray, i * newArray.GetLength(0), minRows);
-
-        grid = newArray;
-    }
-
     public void Deserialize(ISerializer serializer)
     {
         box = serializer.ReadBox();
         rows = serializer.ReadInt();
         cols = serializer.ReadInt();
 
-        if (grid == null)
-            grid = new PartitionCell<T>[rows, cols];
-        else
-            ResizeQuads(rows, cols);
+        grid = new PartitionCell<T>[cols, rows];
 
         cellWidth = serializer.ReadFixedSingle();
         cellHeight = serializer.ReadFixedSingle();
 
-        for (int col = 0; col < cols; col++)
+        // Row-major wire order preserves the historical square-grid save layout.
+        for (int row = 0; row < rows; row++)
         {
-            for (int row = 0; row < rows; row++)
+            for (int col = 0; col < cols; col++)
             {
                 bool isSet = serializer.ReadBool();
                 if (isSet)
                 {
                     var cell = new PartitionCell<T>();
                     cell.Deserialize(serializer);
-                    grid[row, col] = cell;
+                    grid[col, row] = cell;
                 }
                 else
-                    grid[row, col] = null;
+                    grid[col, row] = null;
             }
         }
     }
@@ -577,11 +563,12 @@ internal class Partition<T>(Box box, int rows, int cols) : ISerializable where T
         serializer.WriteFixedSingle(cellWidth);
         serializer.WriteFixedSingle(cellHeight);
 
-        for (int col = 0; col < cols; col++)
+        // Row-major wire order preserves the historical square-grid save layout.
+        for (int row = 0; row < rows; row++)
         {
-            for (int row = 0; row < rows; row++)
+            for (int col = 0; col < cols; col++)
             {
-                var cell = grid[row, col];
+                var cell = grid[col, row];
                 if (cell == null)
                 {
                     serializer.WriteBool(false);
