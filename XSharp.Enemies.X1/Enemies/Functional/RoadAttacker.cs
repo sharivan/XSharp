@@ -15,7 +15,7 @@ public sealed class RoadAttacker : ContentEnemy
     [Precache] internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
-        EnemyDefinition.Precache(RoadAttackerShot.Data);
+        Engine.CallPrecacheAction<RoadAttackerShot>();
     }
     protected override void Fire(Vector target)
     {
