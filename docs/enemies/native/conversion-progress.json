@@ -1199,13 +1199,17 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/24-wind-turbine",
       "Entry": "07E1A9",
-      "Status": "pending native translation",
+      "Status": "ROM-derived body control integrated; engine adapters and behavioral validation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "SourceReview": "direct-control-batches.md",
+      "ControlEntry": "07E1A9",
+      "FocusedValidation": "Seven headless proximity, wind-column, velocity-preservation and no-shot cases passed; native runtime not verified"
     }
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 20,
-  "ManuallyAdaptedControllerActors": 19
+  "RomDerivedControllerActors": 21,
+  "ManuallyAdaptedControllerActors": 20
 }

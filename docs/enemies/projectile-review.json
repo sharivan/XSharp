@@ -620,13 +620,8 @@
       "Game": "X3",
       "Name": "WindTurbine",
       "SourcePacket": "x3/24-wind-turbine",
-      "Shot": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Shot": [],
+      "Status": "native control uses a six-pixel updraft, not bullets; blade frames removed from Shot; seven focused wind/proximity/no-shot regressions passed",
       "NativeRuntimeParity": "not verified"
     }
   ]

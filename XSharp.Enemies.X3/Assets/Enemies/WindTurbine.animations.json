@@ -1,0 +1,19 @@
+{
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "AssemblyId": 67,
+  "Table": 4167802,
+  "Entries": [
+    4167814,
+    4167819
+  ],
+  "Segments": [
+    {
+      "Address": 4167802,
+      "Bytes": "DAARAA=="
+    },
+    {
+      "Address": 4167814,
+      "Bytes": "/4AA/f8GAAEGAAIGAAMGgAT0/w=="
+    }
+  ]
+}

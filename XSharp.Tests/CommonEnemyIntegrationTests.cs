@@ -529,6 +529,38 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void WindTurbineWaitsForOriginalProximityAndNeverFiresCopiesOfItsFan()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WindTurbine)); var player = Target();
+        var turbine = (XSharp.Enemies.X3.WindTurbine)Spawn(typeof(XSharp.Enemies.X3.WindTurbine));
+        player.Origin = turbine.Origin + (160, -10);
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Assert.False(turbine.WindActive); Assert.False(turbine.Visible);
+        player.Origin = turbine.Origin + (159, -10);
+        for (int frame = 0; frame < 200; frame++) { turbine.PreThink(); turbine.DoFrame(); turbine.PostThink(); }
+        Assert.True(turbine.WindActive); Assert.True(turbine.Visible);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(0, turbine.CurrentAnimation.CurrentFrame);
+    }
+    [Theory]
+    [InlineData(0, -1, true)]
+    [InlineData(31, -1, true)]
+    [InlineData(-31, 0, true)]
+    [InlineData(32, -1, false)]
+    [InlineData(-32, -1, false)]
+    [InlineData(0, 1, false)]
+    public void WindTurbineLiftsOnlyItsOriginalColumnWithoutChangingPlayerVelocity(int dx, int dy, bool lifted)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WindTurbine)); var player = Target();
+        var turbine = Spawn(typeof(XSharp.Enemies.X3.WindTurbine));
+        player.Origin = turbine.Origin + (dx, dy); player.Velocity = (2, -1);
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Vector before = player.Origin;
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Assert.Equal(before + (0, lifted ? -6 : 0), player.Origin);
+        Assert.Equal(new Vector(2, -1), player.Velocity);
+    }
+    [Fact]
     public void X3SystemEvent10DoesNotSpawnTheMisidentifiedRayTrapperOrHotareecaCopy()
     {
         engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());

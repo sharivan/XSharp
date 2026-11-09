@@ -119,6 +119,13 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   guessed actor or spawns a Hotareeca copy for this event. Its historical class
   remains for source compatibility, with the invented shooting removed. The
   conversion ledger retains the excluded entry instead of counting it as a port.
+- Wind Turbine: `$07:E1A9..E321` never allocates a damaging projectile. Helper 1F
+  from `$07:E27E` is visual blade/dust art, not a horizontal weapon. `$07:E2D4`
+  applies the original six-pixel upward displacement in a strict 64px-wide column,
+  leaving X's velocity unchanged. The generic fan-copy shots have been removed
+  in favor of that control. Native placement was fixed at 1138/0390; XSharp keeps
+  the authored placement for reuse. Blade helpers, player wind flag, weapon-table
+  behavior and destruction map edits are documented as pending.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

@@ -13,7 +13,7 @@ activation/death stages remain pending). The [next direct-adaptation batch](nati
 adds Dodge Blaster, Ray Field/Ray Trap, Planty/Iworm, Morgun/Gas Pipe, Refleczer,
 Wall Shock and Atareeter. Subsequent individual integrations add the two Batton
 variants, Rolling Gabyoall, Tubamail S, Notor Banger, Escanail and Barite Laser.
-Twenty actors have original-derived control in some form; 83 retain generic
+Twenty-one actors have original-derived control in some form; 82 retain generic
 controls and one historical actor (RayTrapper) is excluded after its event
 identification proved invalid. Behavioral verification is deferred;
 no actor in this batch is classified as a completed native conversion.
@@ -170,7 +170,7 @@ entity factory; they are not additional original object-event IDs.
 | WallCancer | `0E` | Crawl / Lob |
 | WallShock | `32` | Crawl / None |
 | WildTank | `1D` | Patrol / Beam |
-| WindTurbine | `24` | Stationary / Horizontal |
+| WindTurbine | `24` | Native proximity activation and vertical updraft; no gun |
 
 Creeper is a separate actor (X1 object 1F, handler `$82:A989`, assembly shared
 with Mad Pecker). Its generated controller uses the original subtype speed table,

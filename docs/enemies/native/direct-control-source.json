@@ -155,6 +155,15 @@
       "Length": 480,
       "Sha256": "C7536F99EDAC7B16E399FC32A16C0AF1B42B615371A4420AE9B30E3DB2A1DEDD",
       "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/BariteLaser.animations.json"
+    },
+    {
+      "Game": "X3",
+      "Name": "WindTurbine",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Address": "07E1A9",
+      "Length": 377,
+      "Sha256": "2265F3BCF72A17319A66905723AA577EDB0D526F3EC9964E93E548C788631A52",
+      "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/WindTurbine.animations.json"
     }
   ]
 }
