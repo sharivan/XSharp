@@ -163,6 +163,13 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   player after contact, not the flying pellet; frames 3..5 are removed from
   the traveling functional shot. Original capture/freeze, timer and movement
   integration remain pending; the generic horizontal shot is retained.
+- The unmounted Snow Rider pilot uses `$07:E123` to allocate the same projectile
+  01 with subtype 2. `$08:BCC9..BCE6` chooses script 0C, holding frame 14 (8x8),
+  not the equipment/debris poses 15..17. Directional muzzle/velocity tables at
+  `$06:D113..D125`, native damage/cadence and mounted-to-pilot entity continuity
+  remain pending. Helpers `$08:BE13/BE2D` change position/velocity, not assembly;
+  the sprite selection was checked through initialization rather than inferred
+  from a small-looking part on the sheet.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art
