@@ -63,6 +63,9 @@ public abstract class GameManager
     public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level) { }
     public virtual void OnPlayerSpawned(BaseEngine engine) { }
     public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player) => player.Lives--;
+    /// <summary>Called after the player's exit teleport and fade have finished.
+    /// Campaigns may override this to return to stage selection or advance the game.</summary>
+    public virtual void OnPlayerTeleportCompleted(BaseEngine engine) => engine.ReloadLevel();
     public virtual void OnBossDefeated(BaseEngine engine, Entities.Player player)
     {
         if (engine.CurrentLevelDefinition != null) CompleteStage(engine.CurrentLevelDefinition.Id);
@@ -95,6 +98,9 @@ public class DemoGameManager : GameManager
     private SessionContext context = new();
     public override SessionContext Context => context;
     public DemoGameManager(string id, LevelDefinition level) : base(id, new[] { level }, level.Id) { }
+    // A single-stage demo loops from checkpoint zero after the victory exit,
+    // independently of the checkpoint reached (or selected for a test) before it.
+    public override void OnPlayerTeleportCompleted(BaseEngine engine) => engine.LoadLevel(InitialLevel, 0);
     protected override void RestoreContext(SessionContext restored) => context = restored;
 }
 

@@ -34,7 +34,8 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
-            if (args.Contains("--boss-room")) return CheckBossRoom((ScriptedLevelEngine)engine, capturePath);
+            if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
+                return CheckBossRoom((ScriptedLevelEngine)engine, capturePath, args.Contains("--boss-victory"));
             if (capturePath != null)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
@@ -111,7 +112,7 @@ internal static class Program
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
     }
-    private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath)
+    private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)
     {
         var boss = engine.Boss as XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin
             ?? throw new InvalidOperationException("The imported Penguin boss event was not registered.");
@@ -143,15 +144,47 @@ internal static class Program
             BaseEngine.RunSingleFrame();
         bool firstProjectile = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive);
         if (!firstProjectile) throw new InvalidOperationException("Penguin never performed its first attack after the health fill.");
+        if (defeatBoss)
+        {
+            var previousPlayer = engine.Player; int lives = previousPlayer.Lives;
+            ushort checkpoint = engine.CurrentCheckpoint.Point;
+            string stageId = engine.CurrentLevelDefinition.Id;
+            bool victoryMusic = false, teleported = false;
+            // Apply lethal damage through the production damage/defeat path;
+            // the explosion, victory delay, pose, teleport and fade run normally.
+            previousPlayer.Hurt(boss, boss.Health);
+            if (boss.Health != 0) throw new InvalidOperationException("Controlled lethal hit was not accepted.");
+            int victoryFrames = 0;
+            while (victoryFrames++ < 1800)
+            {
+                victoryMusic |= engine.GetSoundChannelByIndex(3).Stream.Source?.Names.Contains("Boss Defeated") == true;
+                teleported |= previousPlayer.Teleporting;
+                BaseEngine.RunSingleFrame();
+                if (!ReferenceEquals(previousPlayer, engine.Player) && engine.Player.Alive && engine.Player.Standing && !engine.Player.InputLocked)
+                    break;
+            }
+            ushort expectedCheckpoint = engine.GameManager is DemoGameManager ? (ushort)0 : checkpoint;
+            if (victoryFrames >= 1800 || !victoryMusic || !teleported || engine.CurrentCheckpoint.Point != expectedCheckpoint ||
+                engine.Player.Lives != lives || engine.BossBattle || engine.BossIntroducing || engine.Boss.Alive ||
+                ReferenceEquals(boss, engine.Boss) || engine.Player.Origin.X != engine.CurrentCheckpoint.CharacterPos.X)
+                throw new InvalidOperationException($"Victory restart failed: frames={victoryFrames}, checkpoint={engine.CurrentCheckpoint.Point}, expected={expectedCheckpoint}, victory={victoryMusic}, teleport={teleported}, lives={engine.Player.Lives}, battle={engine.BossBattle}, introducing={engine.BossIntroducing}.");
+            if (engine.GameManager is CampaignGameManager campaign && !campaign.Context.CompletedStages.Contains(stageId))
+                throw new InvalidOperationException("Campaign stage completion was lost during the post-victory reload.");
+            Console.WriteLine(JsonSerializer.Serialize(new { victoryFrames, victoryMusic, teleported, checkpoint = engine.CurrentCheckpoint.Point,
+                lives = engine.Player.Lives, playerX = (double)engine.Player.Origin.X, playerY = (double)engine.Player.Origin.Y,
+                cameraX = (double)engine.Camera.LeftTop.X, cameraY = (double)engine.Camera.LeftTop.Y,
+                engine.BossBattle, engine.BossIntroducing, manager = engine.GameManager.GetType().Name }));
+        }
         if (capturePath != null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
             using var surface = engine.Device.GetRenderTarget(0);
             SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
         }
-        Console.WriteLine(JsonSerializer.Serialize(new { standalone = engine.ROMPath == null, entryFrames, introductionFrames, attackFrames, firstProjectile,
-            opened, crossed, closing, closed, bossAlive = boss.Alive, bossVisible = boss.Visible,
-            bossHealth = (double)boss.Health, playerInputLocked = engine.Player.InputLocked, introTrack, battleTrack }));
+        if (!defeatBoss)
+            Console.WriteLine(JsonSerializer.Serialize(new { standalone = engine.ROMPath == null, entryFrames, introductionFrames, attackFrames, firstProjectile,
+                opened, crossed, closing, closed, bossAlive = boss.Alive, bossVisible = boss.Visible,
+                bossHealth = (double)boss.Health, playerInputLocked = engine.Player.InputLocked, introTrack, battleTrack }));
         return 0;
     }
 

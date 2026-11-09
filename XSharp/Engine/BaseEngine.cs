@@ -2573,6 +2573,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     private void UnloadLevel()
     {
         UnloadLevelLogic();
+        // Battle flags belong to this level instance, not to the game/session.
+        BossBattle = false;
+        BossIntroducing = false;
         ClearEntities();
 
         DisposeResource(World);
@@ -5831,7 +5834,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     internal void OnPlayerTeleported()
     {
         FadingControl.Reset();
-        FadingControl.Start(Color.Black, 60, ReloadLevel);
+        FadingControl.Start(Color.Black, 60, OnPlayerTeleportCompleted);
+    }
+
+    private void OnPlayerTeleportCompleted()
+    {
+        if (GameManager is {} manager) manager.OnPlayerTeleportCompleted(this);
+        else ReloadLevel();
     }
 
     internal void UpdateSpriteLayer(Sprite sprite, int newLayer)

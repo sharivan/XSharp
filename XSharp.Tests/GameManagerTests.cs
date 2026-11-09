@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using Xunit;
@@ -12,8 +13,20 @@ public class GameManagerTests
     {
         private ScoreContext context = new();
         public override ScoreContext Context => context;
+        public BaseEngine? TeleportCompletedEngine { get; private set; }
         public ScoreManager() : base("custom-game", new[] { Level() }, "stage") { }
+        public override void OnPlayerTeleportCompleted(BaseEngine engine) => TeleportCompletedEngine = engine;
         protected override void RestoreContext(SessionContext restored) => context = (ScoreContext)restored;
+    }
+    [Fact]
+    public void CompletedExitTeleportDelegatesToTheCurrentGamePolicy()
+    {
+        var manager = new ScoreManager();
+        var engine = new Moq.Mock<BaseEngine>().Object;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        typeof(BaseEngine).GetMethod("OnPlayerTeleportCompleted", System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, null);
+        Assert.Same(engine, manager.TeleportCompletedEngine);
     }
     [Fact]
     public void CustomManagerContextsKeepTheirAdditionalDataOnRestore()

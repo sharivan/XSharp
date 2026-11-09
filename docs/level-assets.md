@@ -123,6 +123,12 @@ snapshots. Collected hearts/sub-tanks do not respawn as fresh collectibles.
 games can derive their own manager/policy. The sandbox overrides death handling
 to keep testing; the demo keeps a local life counter. Player lives are delegated
 to the active context, so respawning does not reset campaign lives.
+After a completed exit teleport and its fade, the engine calls
+`GameManager.OnPlayerTeleportCompleted`. The single-stage demo reloads its
+authored initial level at checkpoint zero, preserving session lives. The base
+policy retains the current-checkpoint reload; a campaign can override it for
+stage selection or progression. Ordinary death continues to use checkpoint
+respawn. Level teardown clears the previous battle/introduction flags.
 Custom session-context fields are serialized using the context type owned by the
 registered manager. The state document cannot select an executable type.
 
