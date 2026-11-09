@@ -167,6 +167,20 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(2, (int)shot.ContactDamage);
         Assert.NotEqual(Vector.NULL_VECTOR, shot.LaunchVelocity);
     }
+    [Fact]
+    public void WalkBlasterEmitsItsSmallShotInsteadOfTheRecoilBodyAnimation()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WalkBlaster));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.WalkBlaster));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        for (int frame = 0; frame < 12; frame++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
+        Assert.InRange((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+    }
     [Theory, MemberData(nameof(Shooters))]
     public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
     {

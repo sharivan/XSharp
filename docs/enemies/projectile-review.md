@@ -40,6 +40,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   assembly 75/resource 76 and script 4, whose original frame is 14 (8x8 pixels).
   Shot poses 8/9 were dinosaur body poses. The existing generic firing schedule
   is still pending AI adaptation; only projectile presentation is corrected here.
+- Walk Blaster: X3 projectile 12 dispatches to `$3A:F980`, selecting the parent's
+  assembly 59, script 6. Its shot frames are 29/30 (16x8 and 14x8), while the former
+  26..28 selection contained recoil poses of the entire enemy. The existing
+  generic launch/cooldown remains in place pending controller adaptation.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.

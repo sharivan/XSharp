@@ -600,11 +600,10 @@
       "Name": "WalkBlaster",
       "SourcePacket": "x3/28-walk-blaster",
       "Shot": [
-        26,
-        27,
-        28
+        29,
+        30
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "original projectile 12 script 6 frames 29/30 selected; generic firing logic retained; emission geometry checked",
       "NativeRuntimeParity": "not verified"
     },
     {
