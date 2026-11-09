@@ -67,6 +67,15 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   firing profile and its retracted-body Shot frame 7 have been removed. A focused
   180-tick control check confirms it does not allocate shots; full ladder AI is pending.
 
+- Hotareeca: its `$3D:FC75` allocator creates projectile 30, copies assembly 23,
+  and passes the encounter subtype. `$3D:FD71..FDB3` selects script 0B for the
+  aimed/homing subtype, which holds frame 22 (8x16). The functional aimed shot
+  now uses that frame alone; body pose 21 is removed. The other native subtype
+  uses script 0D/frame 24, a separate ballistic projectile, not a subsequent frame
+  of the aimed shot. Native homing, encounter scheduling and subtype selection
+  are still pending. Fourteen script selectors were checked; reading beyond
+  this table would interpret unrelated data as animation offsets.
+
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
 The rest of the old generic arena suite has not been certified after native AI

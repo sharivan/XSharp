@@ -235,6 +235,21 @@ public class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
+    public void HotareecaAimedShotDoesNotCycleThroughItsEntireBody()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Hotareeca));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Hotareeca));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
     public void LadderYadderDoesNotFireCopiesOfItsRetractedBody()
     {
         Prepare(typeof(XSharp.Enemies.X1.LadderYadder));
