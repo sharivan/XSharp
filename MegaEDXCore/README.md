@@ -24,6 +24,18 @@ checkpoint alone.
 
 ## Optional enemy content
 
+The [projectile investigation register](../docs/enemies/projectile-review.md) and
+[revision-pinned byte spans](../docs/enemies/native/projectile-source.json) also
+record shared stage graphics, projectile-pool identities and palette initialization.
+An event's default sprite record is not necessarily its projectile resource:
+Road Attacker (X1) and Rideroid G (X2) use global graphics 0A, with separate native
+assemblies, palettes and tile-page placement. Preserve source pool and context in
+editor/import metadata; do not derive shot art from the owning actor's sheet.
+Native animation frame indices address an assembly table directly, while engine
+sequence entries may be repeated for timing. Keep those two indexing domains
+separate in previews. These records establish extraction provenance, not gameplay
+equivalence; no executable enemy-art integration is added to this API.
+
 The level-import API preserves original game, event type, object ID and subtype;
 optional `XSharp.Enemies.X1/X2/X3` modules resolve hostile object events in the
 engine. Keep this library independent of enemy AI, renderer and audio hosts.

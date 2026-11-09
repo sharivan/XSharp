@@ -2,6 +2,10 @@
 
 The initial functional recipes incorrectly classified several full-body poses as
 projectile frames. Disjoint body/shot index lists did not establish their meaning.
+The [source register](native/projectile-source.json) retains exact local-ROM byte
+spans, SHA256 hashes and revision identities for the shared-graphics discoveries
+and Hotareeca selectors; original packets and animation sidecars remain immutable
+source references for the other corrections.
 The [review ledger](projectile-review.json) records visual findings separately
 from original-code validation and integrated corrections. The current snapshot
 covers all actors with an explicit firing profile in the recent functional files;

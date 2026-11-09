@@ -1,0 +1,146 @@
+{
+  "Method": "Static inspection of revision-pinned local ROMs; selected bytes and hashes retained for repeatable independent analysis",
+  "Schema": 1,
+  "Entries": [
+    {
+      "Frames": [
+        0
+      ],
+      "RuntimeParity": "not verified",
+      "AssemblyId": 33,
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "AnimationSelector": 0,
+      "Actor": "RoadAttackerShot",
+      "SourceSpans": [
+        {
+          "Sha256": "11657FEDF805CD92253BC74606269AB21FFE3880DE6CB2F67F070CA06AB34D13",
+          "Length": 118,
+          "BytesBase64": "xjbQTSJYg4LQQ/4AAKkKnQoAngsApRGdEQApQMIh8AWpGACAA6no/2UFnQUApQgYafT/nQgA4iAihpCEKQ/rqQDrqr0byYU2pjP+OwDiEOY2YMIwpjO9BQCFBb0IAIUI4iC9EQCFEeIQpgH8Dd0g0N3CMKU1GA==",
+          "Address": "81DC6E"
+        },
+        {
+          "Sha256": "21B1DB600FD1FD4DBB2EFF838E55737FB4361BC785A8941821613DA17C2B4276",
+          "Length": 89,
+          "BytesBase64": "pgH8CYwiA5uEIrSAgqUO0ARco4OCaw2MR4ypAoUBhShkGKkhhRapACIHj4SpAYUnhSZkEqURKfAJIIURKUDCIPAFqQAEgAOpAPyFGqkNwYUg4iBgIj6CgmA=",
+          "Address": "828BF3"
+        },
+        {
+          "Sha256": "11B9A8EF13711B14DC51DDD8D90265218F77A4D2FC576EED4912250BB631B390",
+          "Length": 10,
+          "BytesBase64": "CgAIAGgACADs/w==",
+          "Address": "86F5E7"
+        },
+        {
+          "Sha256": "2FECDACBDB077F3FEC24FCE5A736CD4D193B23F47B22264B685E9C7A0597EB00",
+          "Length": 5,
+          "BytesBase64": "EOC3gAA=",
+          "Address": "86833D"
+        },
+        {
+          "Sha256": "E2E3AD93522D4E864717E80D652C473404E84589FFBB4D92BA20F79B06C72BF8",
+          "Length": 32,
+          "BytesBase64": "FUL/f/5//X/8f/t/+n/5f/h/93/2f/V/9H/zf/J/8X8=",
+          "Address": "85B7E0"
+        },
+        {
+          "Sha256": "1F1C852503B1E8CA9A66C629468F214062EC23A71E070D670A44AEFDFDFD0A3F",
+          "Length": 5,
+          "BytesBase64": "AAADAQA=",
+          "Address": "86C10D"
+        }
+      ],
+      "Game": "X1",
+      "PaletteIndex": 160
+    },
+    {
+      "Frames": [
+        12,
+        4
+      ],
+      "RuntimeParity": "not verified",
+      "AssemblyId": 8,
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "AnimationSelector": 4,
+      "Actor": "RideroidBullet",
+      "SourceSpans": [
+        {
+          "Sha256": "34A6505B5F7ACAD5F0B6FB74D54F8A89FD84082350DE066EF81FC95E1026CC65",
+          "Length": 45,
+          "BytesBase64": "IhzbANAp/gAAqSGdCgClM50RAMIhpQhp+v+dCACpEwAkMnADqe3/GGUFnQUA",
+          "Address": "039BF6"
+        },
+        {
+          "Sha256": "246F69F03EF9F5EE6475721A33D8C6F6897989AA1E992B8AA6DD7B098D68DEE9",
+          "Length": 81,
+          "BytesBase64": "pgHQOeYBZDBkGGQopREpQAk0hRFkEqkBhSaFJ4UOwiCpAAMkEHADqQD9hRqp1M2FIOIgqQiFFqkEIpDGCKUO0ARcZ9sAIuPZACJZ2ABcUtcI",
+          "Address": "039E33"
+        },
+        {
+          "Sha256": "6A40B727D82F96183E5B1F56D1118137A37F94DD266ADA2CF7A6151733ABF640",
+          "Length": 6,
+          "BytesBase64": "CgAQAOj/",
+          "Address": "86F8B3"
+        },
+        {
+          "Sha256": "BB9335649E907CB3DB8D3C7E1E229EFF013C4868BF8DAF2F7408197747D36F58",
+          "Length": 13,
+          "BytesBase64": "oiCgHCIAgAGgoCIRgA==",
+          "Address": "009F03"
+        },
+        {
+          "Sha256": "92612D5BE218E9B93D781C6B75A41EE1A4B852920F4EEA12EA7CFB96F970EDB6",
+          "Length": 5,
+          "BytesBase64": "ECCygAA=",
+          "Address": "86837F"
+        },
+        {
+          "Sha256": "3E59A9CAE341453C388F6748F87427764C956B09CBDCFC3489D3106B7A6486B5",
+          "Length": 32,
+          "BytesBase64": "8j3/f5873h5eMt8dfwiUUkV/5WEDWR8DGgUYYzFGYww=",
+          "Address": "85B220"
+        },
+        {
+          "Sha256": "00DB4FFB113BD84085251AD08EE1F331ED8025E97BE0F749996DAE746DD71A30",
+          "Length": 5,
+          "BytesBase64": "AAAFBAQ=",
+          "Address": "06CDD4"
+        }
+      ],
+      "Game": "X2",
+      "PaletteIndex": 28
+    },
+    {
+      "Frames": [
+        22
+      ],
+      "RuntimeParity": "not verified",
+      "AssemblyId": 35,
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "AnimationSelector": 11,
+      "Actor": "Hotareeca",
+      "SourceSpans": [
+        {
+          "Sha256": "0F212134099829206CBCA40EE9CF78F711BA35318A32FBE58FE70BD5B2CD1F19",
+          "Length": 59,
+          "BytesBase64": "whAi3tgC0DL+AACpMJ0KAKU1nTcA5jWlGJ0YAKUWnRYApQsKnQsApTgaGp0RAMIgpQWdBQClCJ0IAOI=",
+          "Address": "3DFC75"
+        },
+        {
+          "Sha256": "7177BB8BFB6CD8C68B2B38588276FA1F0B56F0BAC6BEFF59915F0AB6DB1EC2E6",
+          "Length": 163,
+          "BytesBase64": "r5DNfxqPkM1/pgt8Iv0m/XH9wiClCBhpyP+FCKmR84UgqQAChRxkGuIgqUCFHmQfpTcKqsIgvbfzhRqpAgCFAakCAIUoZDCpAQCFL6kDAIUmqQIAhSepDQBcZ7kEqQCFOgoKqsIgpQgYacj/hQi9juGFGr2Q4YUcqZHzhSDiIKk8hTmpAoU9qQKFAakChShkMKkBhS+pAoUmqQGFJ6kLXGe5BA==",
+          "Address": "3DFD14"
+        },
+        {
+          "Sha256": "4AFD391850C5BC1F700CDB8351BFBEE198DB9D9753B89767074AA3AD08B1B2CD",
+          "Length": 182,
+          "BytesBase64": "HAAhAEcAbQByAHcAfACBAJgAnQCiAKcArACxAP+AAP3/BAEABAABBAACBAADBAAEBAAFBAAGBAAHBAAIBAAJBAAVBIAX3P8EAQAEABcEABUEAAkEAAgEAAcEAAYEAAUEAAQEAAMEAAIEgAHc//+AAP3//4AA/f8MgAr9/wyAC/3/AwAMAwANAwAOAwAPAwASAwARA4AQ6///gBP9//+AFP3//4AU/f//gBb9//+AFv3//4AY/f8=",
+          "Address": "3FAF8B"
+        }
+      ],
+      "Game": "X3",
+      "PaletteIndex": 34
+    }
+  ],
+  "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."
+}
