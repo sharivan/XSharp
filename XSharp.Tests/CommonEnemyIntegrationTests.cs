@@ -122,6 +122,26 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(3, (int)shot.ContactDamage);
     }
     public static IEnumerable<object[]> Shooters => Actors.Where(a=>((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).Profile.Attack!=EnemyAttack.None);
+    [Theory]
+    [InlineData(50, 0, 9)]
+    [InlineData(-50, 0, 9)]
+    [InlineData(0, -50, 13)]
+    [InlineData(0, 50, 5)]
+    public void RayTrapKeepsTheLaserOrientationSelectedForItsTarget(int dx, int dy, int expectedFrame)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RayTrap));
+        var shotType = typeof(XSharp.Enemies.X1.RayTrap).Assembly.GetType("XSharp.Enemies.X1.RayTrapLaser")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new PrecacheAction(shotType) { Called = true };
+        var trap = (XSharp.Enemies.X1.RayTrap)Spawn(typeof(XSharp.Enemies.X1.RayTrap));
+        Target().Origin = trap.Origin + (dx, dy); trap.Trigger();
+        for (int i = 0; i < 34; i++) { trap.PreThink(); trap.DoFrame(); }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), entity => entity != trap);
+        Assert.Equal("RayTrapLaser", shot.GetType().Name);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(expectedFrame, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(2, (int)shot.ContactDamage);
+        Assert.NotEqual(Vector.NULL_VECTOR, shot.LaunchVelocity);
+    }
     [Theory, MemberData(nameof(Shooters))]
     public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
     {
