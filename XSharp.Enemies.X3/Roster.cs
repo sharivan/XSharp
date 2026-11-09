@@ -1,0 +1,57 @@
+using XSharp.Engine.Content;
+using XSharp.Enemies.Common;
+
+namespace XSharp.Enemies.X3;
+
+public static class X3EnemyRoster
+{
+    public static IReadOnlyList<EnemyDefinition> Definitions { get; } = Array.AsReadOnly(new[]
+    {
+        Blady.Data,
+        EarthCommander.Data,
+        NotorBanger.Data,
+        Escanail.Data,
+        Caterkiller.Data,
+        DrimoleW.Data,
+        Helit.Data,
+        WallCancer.Data,
+        CarryArm.Data,
+        // Event 10 redirects to a fixed screen/palette controller ($07:B440),
+        // not the guessed RayTrapper actor. Do not spawn a Hotareeca copy for it.
+        Crablaster.Data,
+        MetaCapsule.Data,
+        HeadGunner.Data,
+        GansekiMine.Data,
+        MineTortoise.Data,
+        WildTank.Data,
+        Victoroid.Data,
+        Tombort.Data,
+        Atareeter.Data,
+        SnowRider.Data,
+        WindTurbine.Data,
+        WalkBlaster.Data,
+        IwanDeVoux.Data,
+        DrillWaying.Data,
+        HammaHamma.Data,
+        WallShock.Data,
+        GansekiCarrier.Data,
+        Trapper.Data,
+        MudPourer.Data,
+        Hotareeca.Data,
+        Hangerter.Data,
+    });
+    public static IReadOnlyList<EnemyDefinition> Variants { get; } = Array.AsReadOnly(new[]
+    {
+        HeadGunnerCustomer.Data, VictoroidCustomer.Data, IceDeVoux.Data, SnowRiderPilot.Data
+    });
+    internal static void Register(EnemyContentRegistry registry)
+    {
+        ContentEnemyRegistration.Register(registry, OriginalGame.X3, Definitions.Where(d => d.Art.EventId is not (0x18 or 0x1E or 0x29)));
+        registry.Register(OriginalGame.X3, 0x18, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
+            (subtype & 0x80) != 0 ? HeadGunnerCustomer.Data : HeadGunner.Data, subtype, origin));
+        registry.Register(OriginalGame.X3, 0x1E, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
+            subtype == 1 ? VictoroidCustomer.Data : Victoroid.Data, subtype, origin));
+        registry.Register(OriginalGame.X3, 0x29, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
+            engine.CurrentLevel is 1 or 2 ? IceDeVoux.Data : IwanDeVoux.Data, subtype, origin));
+    }
+}

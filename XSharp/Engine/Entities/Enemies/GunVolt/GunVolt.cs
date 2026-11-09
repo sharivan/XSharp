@@ -38,7 +38,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         Color.FromBgra(0xFF202028)  // F
     ];
 
-    public const int HEALTH = 32;
+    public const int HEALTH = 16;
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((0, 1), (-16, -29), (16, 29));
     public static readonly Box COLLISION_BOX = ((0, 0), (-16, -29), (16, 29));
@@ -315,4 +315,6 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         idleFrames = LONG_IDLE_FRAMES;
         State = GunVoltState.IDLE;
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

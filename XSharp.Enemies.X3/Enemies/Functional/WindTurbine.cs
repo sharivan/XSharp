@@ -1,0 +1,40 @@
+using XSharp.Engine.Graphics;
+using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>X3 USA $07:E1A9..E321. A proximity-activated updraft device,
+/// not a gun. Original fixed coordinates are adapted to the engine placement;
+/// blade/dust helpers, native combat tables and destruction map edits remain pending.</summary>
+public sealed class WindTurbine : OriginalAnimatedEnemy
+{
+    public static EnemyDefinition Data { get; } = new(typeof(WindTurbine),
+        new(EnemyMotion.Stationary, Health: 32, Damage: 1, Speed: 0), nativeAnimation: true);
+    public override EnemyDefinition Definition => Data;
+    private bool active;
+    public bool WindActive => active;
+    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    protected override void InitializeOriginalControl()
+    {
+        active = false; Visible = false; Invincible = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        SetOriginalAnimation(0);
+    }
+    protected override void ThinkOriginalControl()
+    {
+        var player = Engine.Player;
+        if (player is not { Alive: true }) return;
+        if (!active)
+        {
+            if ((player.Origin.X - Origin.X).Abs >= 160) return;
+            active = true; Visible = true; Invincible = false; CheckTouchingEntities = true;
+            return; // Initialization does not execute the running updraft controller.
+        }
+        // $07:E2D4..E308 directly subtracts six integer Y pixels. It leaves
+        // native vertical speed unchanged; replacing this with a jump is incorrect.
+        if (player.Origin.Y <= Origin.Y && (player.Origin.X - Origin.X).Abs < 32)
+            player.Origin += new Vector(0, -6);
+    }
+}

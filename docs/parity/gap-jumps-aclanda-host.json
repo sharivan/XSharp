@@ -1,0 +1,191 @@
+{
+  "status": "diverged",
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "29595c6a-b7c7-40b3-9d3a-ea876a58b7ae",
+  "movieInputFrames": 4186,
+  "inputFrames": 1070,
+  "comparedStates": 1071,
+  "exactFrames": 1071,
+  "firstDifference": null,
+  "firstPositionDifference": null,
+  "firstVelocityDifference": null,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 0,
+  "maximumYErrorSubpixels": 0,
+  "firstDifferences": [],
+  "scene": {
+    "firstCameraDifference": null,
+    "firstCameraVelocityDifference": null,
+    "firstCameraAccelerationDifference": null,
+    "firstRngDifference": 1055,
+    "firstPlayerAccelerationDifference": null,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": 1055,
+    "xsharpRngCalls": 2163,
+    "originalRngCalls": 2173,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [],
+    "nativeEnemyAudit": {
+      "FirstDifference": 762,
+      "ComparedActors": 1177,
+      "ExactActors": 1165,
+      "FirstDifferences": [
+        {
+          "frame": 762,
+          "address": 3416,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 43, got 35"
+          ]
+        },
+        {
+          "frame": 781,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 24, got 21"
+          ]
+        },
+        {
+          "frame": 833,
+          "address": 3416,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 32, got 29"
+          ]
+        },
+        {
+          "frame": 885,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 21, got 18"
+          ]
+        },
+        {
+          "frame": 925,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 18, got 15"
+          ]
+        },
+        {
+          "frame": 941,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 15, got 12"
+          ]
+        },
+        {
+          "frame": 983,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 12, got 9"
+          ]
+        },
+        {
+          "frame": 995,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 9, got 6"
+          ]
+        },
+        {
+          "frame": 1038,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 6, got 3"
+          ]
+        },
+        {
+          "frame": 1053,
+          "address": 3480,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "health: expected 3, got 0",
+            "routine: expected 2, got 4"
+          ]
+        },
+        {
+          "frame": 1054,
+          "address": 3416,
+          "type": "XSharp.Engine.Entities.Enemies.Aclanda",
+          "errors": [
+            "head-lost: expected 0, got 1"
+          ]
+        },
+        {
+          "frame": 1054,
+          "address": 3480,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        }
+      ]
+    },
+    "entityComparison": "partial: Scriver, Aclanda and Aclanda projectile slots have class-specific comparisons; other actors, effects and native player weapons remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 1071,
+      "1318/19": 1071,
+      "1518/02": 462,
+      "1818/33": 3213,
+      "1818/21": 1071,
+      "1818/19": 1071,
+      "1D18/15": 479,
+      "1D18/00": 2057,
+      "1818/31": 575,
+      "1818/0B": 50,
+      "1818/10": 24,
+      "1D18/1A": 227,
+      "0D18/09": 112,
+      "10D8/06": 36,
+      "1818/02": 44,
+      "1818/2B": 624,
+      "1818/09": 91,
+      "0B48/01": 114,
+      "0D18/5B": 915,
+      "10D8/01": 41,
+      "1518/07": 409,
+      "1318/29": 150,
+      "10D8/03": 10,
+      "10D8/00": 67,
+      "1818/37": 80
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "initialNativeObjectPoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 635,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. All allocated engine entities and occupied original dispatcher slots are recorded. Entity identities, class-specific state, animation and lifecycle equivalence remain unmapped; full-scene parity cannot pass yet. No per-frame state correction."
+}

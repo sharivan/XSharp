@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 using XSharp.Engine.Collision;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
@@ -18,7 +19,6 @@ using XSharp.Engine.Entities.Enemies.BombBeen;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.ArmoredArmadillo;
 using XSharp.Engine.Entities.Enemies.Bosses.BoomerKuwanger;
-using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
 using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Bosses.DRex;
 using XSharp.Engine.Entities.Enemies.Bosses.FlameMammoth;
@@ -73,7 +73,7 @@ using MMXWorld = XSharp.Engine.World.World;
 
 namespace XSharp.Engine;
 
-public abstract class BaseEngine : IRenderable, IRenderTarget
+public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 {
     public static BaseEngine Engine
     {
@@ -340,6 +340,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     private List<Sprite>[] sprites;
     private List<HUD>[] huds;
     private ushort currentLevel;
+
+    /// <summary>The current level identifier, available to optional game-content factories.</summary>
+    public ushort CurrentLevel => currentLevel;
     private bool changeLevel;
     private ushort levelToChange;
     private bool gameOver;
@@ -840,6 +843,47 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         private set;
     }
 
+    private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
+
+    /// <summary>
+    /// Opt into original object-slot capacities, occupancy and retained fractions.
+    /// Set before loading content; pools capture this policy when created.
+    /// Independent of the selected X physics profile; disabled for ordinary engine use.
+    /// </summary>
+    public bool UseOriginalObjectSlots { get; set; }
+
+    /// <summary>Runtime camera policy: allowed screen region for the followed entity; null retains legacy tracking.</summary>
+    public Box? CameraFocusScreenBounds { get; set; }
+
+    /// <summary>Run player-owned shots, including newly created shots, after the player and before other controllers (X2).</summary>
+    public bool UpdatePlayerWeaponsAfterPlayer { get; set; }
+
+    /// <summary>Complete player and weapon motion before actor AI reads their positions.</summary>
+    public bool UpdatePlayerPhysicsBeforeActors
+    {
+        get => updatePlayerPhysicsBeforeActors ?? PlayerPhysics.CompletePlayerPhysicsBeforeActors;
+        set => updatePlayerPhysicsBeforeActors = value;
+    }
+    private bool? updatePlayerPhysicsBeforeActors;
+    private readonly HashSet<Entity> earlyPostThinkEntities = [];
+
+    internal void CompleteEntityPostThink(Entity entity)
+    {
+        if (!earlyPostThinkEntities.Contains(entity))
+            entity.PostThink();
+    }
+
+    public PlayerPhysicsProfile PlayerPhysics
+    {
+        get => playerPhysics;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            value.Validate();
+            playerPhysics = value;
+        }
+    }
+
     protected BaseEngine()
     {
     }
@@ -920,11 +964,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         resultSet = [];
 
         ResetDevice();
-        string levelPackagePath = Environment.GetEnvironmentVariable("XSHARP_LEVEL_PACKAGE");
-        if (!string.IsNullOrWhiteSpace(levelPackagePath))
-            LoadLevelPackage(levelPackagePath);
-        else
-            LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
+        LoadInitialLevel();
 
         FrameCounter = 0;
         renderFrameCounter = 0;
@@ -1450,6 +1490,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingLoadState = false;
             }
 
+            HandleDemoShortcuts(state.IsPressed(Key.F9), state.IsPressed(Key.F10));
+
             if (state.IsPressed(Key.Equals))
             {
                 if (!wasPressingNextSlot)
@@ -1484,7 +1526,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingPreviousSlot = false;
             }
 
-            if (state.IsPressed(Key.N))
+            if (state.IsPressed(Key.N) && !Demo.Active)
             {
                 if (!wasPressingToggleNoClip)
                 {
@@ -1498,7 +1540,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 wasPressingToggleNoClip = false;
             }
 
-            if (state.IsPressed(Key.M))
+            if (state.IsPressed(Key.M) && !Demo.Active)
             {
                 if (!wasPressingToggleCameraConstraints)
                 {
@@ -1882,12 +1924,164 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         }
     }
 
+    // Keep initial and mid-update activation identical, including render-layer and partition membership.
+    private void CompleteEntitySpawn(Entity added)
+    {
+        aliveEntities.Add(added);
+        added.NotifySpawn();
+
+        if (added is Sprite sprite)
+        {
+            if (sprite is HUD hud)
+            {
+                int newLayer = hud.Layer;
+                if (newLayer < 0 || newLayer >= huds.Length)
+                    throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
+
+                var layer = huds[newLayer];
+
+                if (hud.priority >= 0)
+                {
+                    layer.Insert(hud.priority, hud);
+
+                    for (int i = hud.priority + 1; i < layer.Count; i++)
+                    {
+                        var otherHUD = layer[i];
+                        otherHUD.priority = i;
+                    }
+                }
+                else
+                {
+                    hud.priority = layer.Count;
+                    layer.Add(hud);
+                }
+
+                hud.priority = layer.Count - 1;
+            }
+            else
+            {
+                int newLayer = sprite.Layer;
+                if (newLayer < 0 || newLayer >= huds.Length)
+                    throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
+
+                var layer = sprites[newLayer];
+
+                if (sprite.priority >= 0)
+                {
+                    layer.Insert(sprite.priority, sprite);
+
+                    for (int i = sprite.priority + 1; i < layer.Count; i++)
+                    {
+                        var otherSprite = layer[i];
+                        otherSprite.priority = i;
+                    }
+                }
+                else
+                {
+                    sprite.priority = layer.Count;
+                    layer.Add(sprite);
+                }
+
+                sprite.priority = layer.Count - 1;
+            }
+        }
+
+        added.PostSpawn();
+    }
+
+    private bool IsPlayerWeapon(Entity entity) => entity is Weapon weapon && weapon.Shooter == Player;
+
+    internal void NotifyCameraUpdated()
+    {
+        // A stable snapshot permits observers to allocate the following update's actors.
+        foreach (var observer in aliveEntities.OfType<ICameraUpdateObserver>().ToArray())
+            observer.OnCameraUpdated();
+    }
+
+    /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
+    internal void AdvanceEntityControllers(bool spritesFrozen)
+    {
+        earlyPostThinkEntities.Clear();
+        bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
+        {
+            foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
+                if (entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
+                    entity.DoFrame();
+            InitializeLateSpawns(CanUpdate);
+            return;
+        }
+
+        // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
+        var playerObservers = aliveEntities.OfType<IPlayerUpdateObserver>().ToArray();
+        foreach (var observer in playerObservers) observer.BeforePlayerUpdate(Player);
+        Player.DoFrame();
+        if (UpdatePlayerPhysicsBeforeActors)
+        {
+            Player.PostThink();
+            earlyPostThinkEntities.Add(Player);
+            foreach (var observer in playerObservers) observer.AfterPlayerMotion(Player);
+        }
+        foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity)).ToArray())
+        {
+            spawnedEntities.Remove(shot);
+            CompleteEntitySpawn(shot);
+            shot.PreThink();
+        }
+        foreach (var entity in aliveEntities)
+            if (IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            {
+                entity.DoFrame();
+                if (UpdatePlayerPhysicsBeforeActors)
+                {
+                    entity.PostThink();
+                    earlyPostThinkEntities.Add(entity);
+                }
+            }
+        foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
+            if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+                entity.DoFrame();
+        InitializeLateSpawns(CanUpdate);
+    }
+
+    /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>
+    internal void AdvanceAfterCameraControllers(bool spritesFrozen)
+    {
+        bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        foreach(var entity in aliveEntities.OrderBy(entity=>entity.ControllerPriority))
+            if(entity!=Player && entity!=Camera && entity.UpdateAfterCamera && CanUpdate(entity)) entity.DoFrame();
+        InitializeLateSpawns(CanUpdate,afterCamera:true);
+    }
+
+    private void InitializeLateSpawns(Func<Entity, bool> canUpdate,bool afterCamera=false)
+    {
+        // Snapshot first: an initializer may request another spawn, which must
+        // wait for the next update rather than recursively extending this phase.
+        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera==afterCamera &&
+            !entity.MarkedToRemove && canUpdate(entity)).ToArray())
+        {
+            spawnedEntities.Remove(entity);
+            CompleteEntitySpawn(entity);
+            entity.PreThink();
+        }
+    }
+
     protected virtual bool OnFrame()
     {
-        Keys keys = HandleInput(out bool nextFrame);
+        earlyPostThinkEntities.Clear();
+        demoFramePending = false;
+        Keys keys = ReadFrameInput(out bool nextFrame);
 
         if (!nextFrame)
             return false;
+
+        // Host frame-advance pauses consume no movie rows. EOF holds the simulation until explicitly stopped.
+        if (!Demo.TryResolveInput(keys, out keys))
+            return false;
+        lastDemoInput = keys;
+        demoFramePending = Demo.Active;
+        recording = Demo.Mode == DemoMode.Recording;
+        playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
         RNG.NextValue();
 
@@ -1940,74 +2134,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         if (!loadingLevel)
         {
-            if (spawnedEntities.Count > 0)
-            {
-                foreach (var added in spawnedEntities)
-                {
-                    aliveEntities.Add(added);
-                    added.NotifySpawn();
-
-                    if (added is Sprite sprite)
-                    {
-                        if (sprite is HUD hud)
-                        {
-                            int newLayer = hud.Layer;
-                            if (newLayer < 0 || newLayer >= huds.Length)
-                                throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
-
-                            var layer = huds[newLayer];
-
-                            if (hud.priority >= 0)
-                            {
-                                layer.Insert(hud.priority, hud);
-
-                                for (int i = hud.priority + 1; i < layer.Count; i++)
-                                {
-                                    var otherHUD = layer[i];
-                                    otherHUD.priority = i;
-                                }
-                            }
-                            else
-                            {
-                                hud.priority = layer.Count;
-                                layer.Add(hud);
-                            }
-
-                            hud.priority = layer.Count - 1;
-                        }
-                        else
-                        {
-                            int newLayer = sprite.Layer;
-                            if (newLayer < 0 || newLayer >= huds.Length)
-                                throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
-
-                            var layer = sprites[newLayer];
-
-                            if (sprite.priority >= 0)
-                            {
-                                layer.Insert(sprite.priority, sprite);
-
-                                for (int i = sprite.priority + 1; i < layer.Count; i++)
-                                {
-                                    var otherSprite = layer[i];
-                                    otherSprite.priority = i;
-                                }
-                            }
-                            else
-                            {
-                                sprite.priority = layer.Count;
-                                layer.Add(sprite);
-                            }
-
-                            sprite.priority = layer.Count - 1;
-                        }
-                    }
-
-                    added.PostSpawn();
-                }
-
-                spawnedEntities.Clear();
-            }
+            foreach (var added in spawnedEntities)
+                CompleteEntitySpawn(added);
+            spawnedEntities.Clear();
 
             Player?.PushKeys(keys);
 
@@ -2037,14 +2166,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                     Player?.PreThink();
                     Camera?.PreThink();
 
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
-                        {
-                            if (entity != Camera)
-                                entity.DoFrame();
-                        }
-                    }
+                    AdvanceEntityControllers(spritesFrozen: true);
                 }
                 else
                 {
@@ -2057,11 +2179,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                     Player?.PreThink();
                     Camera?.PreThink();
 
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (entity != Camera)
-                            entity.DoFrame();
-                    }
+                    AdvanceEntityControllers(spritesFrozen: false);
                 }
             }
 
@@ -2184,6 +2302,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         gameOver = true;
     }
 
+    /// <summary>Lets an application select its starting ROM/stage before any simulation tick runs.</summary>
+    protected virtual void LoadInitialLevel() => LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
+
     public void SpawnPlayer()
     {
         Vector spawnPos;
@@ -2202,7 +2323,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         Camera.LeftTop = cameraPos;
 
-        SpawnX(spawnPos);
+        // X1 checkpoints can deliberately descend through an upper platform.
+        // Do not apply X1's field interpretation to unverified X2/X3 spawn controls.
+        SpawnX(spawnPos, romLoaded && mmx.Type == 0 ? mmx.TeleportCollisionDelay : (byte)0);
         HP?.Spawn();
 
         Camera.FocusOn = Player;
@@ -2320,6 +2443,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
                     CurrentCheckpoint = checkpoints[mmx.Point];
                     CameraConstraintsBox = CurrentCheckpoint.Hitbox;
+
+                    foreach (var controller in Content.CreateLevelControllers((Content.OriginalGame)mmx.Type, level, this))
+                        controller.Spawn();
 
                     if (mmx.Type == 0)
                     {
@@ -2781,25 +2907,34 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
-                            entity.PostThink();
+                        if (entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
+                            CompleteEntityPostThink(entity);
                     }
                 }
                 else
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && entity is not HUD)
-                            entity.PostThink();
+                        if (entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
+                            CompleteEntityPostThink(entity);
                     }
                 }
             }
             else
             {
-                Player?.PostThink();
+                if (Player != null) CompleteEntityPostThink(Player);
             }
 
             Camera?.PostThink();
+
+            if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
+            {
+                NotifyCameraUpdated();
+                AdvanceAfterCameraControllers(FreezingSprites);
+                foreach(var entity in aliveEntities.Where(entity=>entity.UpdateAfterCamera && entity!=Camera && entity is not HUD).ToArray())
+                    if(!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
+                        CompleteEntityPostThink(entity);
+            }
 
             foreach (var layer in huds)
             {
@@ -2807,6 +2942,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                     hud.PostThink();
             }
         }
+
+        CompleteDemoFrame();
 
         if (!Editing && (respawning || SpawningBlackScreen))
             FillRectangle(Camera != null ? WorldBoxToScreen(Camera.BoundingBox) : RenderRectangle, Color.Black, FadingControl);
@@ -3094,11 +3231,19 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void Deserialize(BinaryReader reader)
     {
+        if (Demo.Active && !Demo.RestoringState)
+            throw new InvalidOperationException("Stop the active demo before loading a state.");
         using var serializer = new EngineBinarySerializer(reader);
+        bool originalCombatStats = false;
 
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == CombatStateHeader)
+            {
+                originalCombatStats = true;
+                romPath = serializer.ReadString(false);
+            }
             ushort level = serializer.ReadUShort();
             ushort point = serializer.ReadUShort();
             int objLoad = serializer.ReadInt();
@@ -3182,6 +3327,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         }
 
         Entities.Deserialize(serializer);
+        if (!originalCombatStats)
+            foreach (var entity in Entities)
+                if (entity is Enemy enemy)
+                    enemy.RestoreLegacyCombatStats();
 
         RNG.Deserialize(serializer);
 
@@ -3307,6 +3456,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         {
             string typeName = serializer.ReadString(false);
             var action = new PrecacheAction(serializer);
+            typeName = action.Type.AssemblyQualifiedName;
             precacheActions.Add(typeName, action);
             if (this.precacheActions.TryAdd(typeName, action))
             {
@@ -3446,6 +3596,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
         if (LOAD_ROM)
         {
+            serializer.WriteString(CombatStateHeader, false);
             serializer.WriteString(customLevel != null ? "xsharp-level:" + customLevelPath : ROMPath, false);
             serializer.WriteUShort(currentLevel);
             serializer.WriteUShort(customLevel != null ? CurrentCheckpoint?.Point ?? customCheckpoint : mmx.Point);
@@ -3627,6 +3778,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void LoadState(int slot = -1)
     {
+        if (Demo.Active)
+        {
+            ShowInfoMessage("Stop the active demo before loading a state.");
+            return;
+        }
         if (slot == -1)
             slot = CurrentSaveSlot;
 
@@ -3683,7 +3839,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(trigger);
     }
 
-    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll)
+    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll, byte teleportCollisionDelay = 0)
     {
         Checkpoint checkpoint = Entities.Create<Checkpoint>(new
         {
@@ -3694,7 +3850,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
             CameraPos = cameraPos,
             BackgroundPos = backgroundPos,
             ForceBackground = forceBackground,
-            Scroll = scroll
+            Scroll = scroll,
+            TeleportCollisionDelay = teleportCollisionDelay
         });
 
         checkpoints.Add(checkpoint);
@@ -3717,6 +3874,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public Sprite AddObjectEvent(ushort id, ushort subid, Vector origin)
     {
+        if (ENABLE_ENEMIES && Content.TryCreate((Content.OriginalGame)mmx.Type, id, this, subid, origin, out var contentEntity))
+            return contentEntity;
         return !ENABLE_ENEMIES && id != 0x2
             ? null
             : id switch
@@ -3728,12 +3887,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 0x05 when mmx.Type == 0 => AddBoomerKuwanger(origin),
                 0x06 when mmx.Type == 0 => AddPlanty(subid, origin),
                 0x07 when mmx.Type == 0 => AddLaunchOctupus(subid, origin),
-                0x09 when mmx.Type == 1 => AddScriver(subid, origin),
+                0x09 when mmx.Type == 1 => null, // Scriver belongs to the optional X2 enemies module.
                 0x0A when mmx.Type == 0 => AddStingChameleon(subid, origin),
                 0x0B when mmx.Type == 0 => AddAxeMax(subid, origin),
                 0x0C when mmx.Type == 0 => AddFlameMammoth(origin),
                 0x0D when mmx.Type == 0 => AddRushRoader(subid, origin),
                 0x0F when mmx.Type == 0 => AddCrusher(subid, origin),
+                0x10 when mmx.Type == 0 => null, // Sine Faller belongs to the optional X1 enemies module.
                 0x11 when mmx.Type == 0 => AddRoadAttacker(subid, origin),
                 0x13 when mmx.Type == 0 => AddDodgeBlaster(subid, origin),
                 0x14 when mmx.Type == 0 => AddArmoredArmadillo(subid, origin),
@@ -3780,12 +3940,12 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
                 0x5B when mmx.Type == 0 => AddMegaTortoise(subid, origin),
                 0x5D when mmx.Type == 0 => AddRangdaBangda(subid, origin),
                 0x62 when mmx.Type == 0 => AddDRex(subid, origin),
-                0x63 when mmx.Type == 0 => AddBosspider(subid, origin),
+                0x63 when mmx.Type == 0 => null, // Bosspider belongs to the optional X1 bosses module.
                 0x64 when mmx.Type == 0 => AddPrisionCapsule(subid, origin),
                 0x65 when mmx.Type == 0 => AddJediSigma(origin),
                 0x66 when mmx.Type == 0 => AddVile(subid, origin),
                 0x67 when mmx.Type == 0 => AddRideArmorVile(subid, origin),
-                _ => mmx.Type == 0 && mmx.Level == 8 ? AddScriver(subid, origin) : null
+                _ => null
             };
     }
 
@@ -3813,7 +3973,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return trigger;
     }
 
-    internal void UpdateCameraConstraintsBox()
+    internal CameraConstraintRequest UpdateCameraConstraintsBox()
     {
         Box boundingBox = CameraConstraintsBox;
         FixedSingle minX = boundingBox.Left;
@@ -3821,25 +3981,40 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         FixedSingle maxX = boundingBox.Right;
         FixedSingle maxY = boundingBox.Bottom;
 
+        CameraConstraintEdges changedEdges = CameraConstraintEdges.None;
         foreach (Vector constraint in cameraConstraints)
         {
             if (constraint.Y == 0)
             {
                 if (constraint.X < 0)
+                {
                     minX = CameraConstraintsOrigin.X + constraint.X;
+                    changedEdges |= CameraConstraintEdges.Left;
+                }
                 else
+                {
                     maxX = CameraConstraintsOrigin.X + constraint.X;
+                    changedEdges |= CameraConstraintEdges.Right;
+                }
             }
             else if (constraint.X == 0)
             {
                 if (constraint.Y < 0)
+                {
                     minY = CameraConstraintsOrigin.Y + constraint.Y;
+                    changedEdges |= CameraConstraintEdges.Top;
+                }
                 else
+                {
                     maxY = CameraConstraintsOrigin.Y + constraint.Y;
+                    changedEdges |= CameraConstraintEdges.Bottom;
+                }
             }
         }
 
-        CameraConstraintsBox = new Box(minX, minY, maxX - minX, maxY - minY);
+        var request = new CameraConstraintRequest(minX, maxX, minY, maxY, changedEdges);
+        CameraConstraintsBox = request.Bounds;
+        return request;
     }
 
     public void SetCameraConstraints(Vector origin, IEnumerable<Vector> extensions)
@@ -3849,7 +4024,12 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         cameraConstraints.Clear();
         cameraConstraints.AddRange(extensions);
 
-        UpdateCameraConstraintsBox();
+        CameraConstraintRequest requested = UpdateCameraConstraintsBox();
+        // An optional policy may retain different effective bounds. Notify equal
+        // requests too, and retain this request while observers publish their state.
+        if (aliveEntities is not null)
+            foreach (var observer in aliveEntities.OfType<ICameraConstraintRequestObserver>().ToArray())
+                observer.OnCameraConstraintsRequested(requested);
     }
 
     public void SetCameraConstraints(Vector origin, params Vector[] extensions)
@@ -3877,8 +4057,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         cameraConstraints.Clear();
     }
 
-    internal EntityReference<BusterLemon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
+    internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(false);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterLemon lemon = Entities.Create<BusterLemon>(new
         {
             Shooter = shooter,
@@ -3887,11 +4073,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         });
 
         lemon.Spawn();
-        return Entities.GetReferenceTo(lemon);
+        return Entities.GetReferenceTo<Weapon>(lemon);
     }
 
-    internal EntityReference<BusterSemiCharged> ShootSemiCharged(Player shooter, Vector origin)
+    internal EntityReference<Weapon> ShootSemiCharged(Player shooter, Vector origin)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(true);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
@@ -3899,11 +4091,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         });
 
         semiCharged.Spawn();
-        return Entities.GetReferenceTo(semiCharged);
+        return Entities.GetReferenceTo<Weapon>(semiCharged);
     }
 
-    internal EntityReference<BusterCharged> ShootCharged(Player shooter, Vector origin)
+    internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
     {
+        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
+        {
+            if (custom != null) custom.Spawn();
+            else shooter.NotifyShotEnded(true);
+            return Entities.GetReferenceTo<Weapon>(custom);
+        }
         BusterCharged charged = Entities.Create<BusterCharged>(new
         {
             Shooter = shooter,
@@ -3911,7 +4109,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         });
 
         charged.Spawn();
-        return Entities.GetReferenceTo(charged);
+        return Entities.GetReferenceTo<Weapon>(charged);
     }
 
     internal EntityReference<ChargingEffect> StartChargingEffect(Player player)
@@ -3925,8 +4123,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<DashSparkEffect> StartDashSparkEffect(Player player)
+    internal EntityReference<SpriteEffect> StartDashSparkEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSpark, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         DashSparkEffect effect = Entities.Create<DashSparkEffect>(new
         {
             Parent = player,
@@ -3935,7 +4138,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     public EntityReference<Smoke> SpawnSmoke(Vector origin)
@@ -3955,15 +4158,20 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<DashSmokeEffect> StartDashSmokeEffect(Player player)
+    internal EntityReference<SpriteEffect> StartDashSmokeEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSmoke, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         DashSmokeEffect effect = Entities.Create<DashSmokeEffect>(new
         {
             Player = player
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     internal EntityReference<WallSlideEffect> StartWallSlideEffect(Player player)
@@ -3977,15 +4185,20 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(effect);
     }
 
-    internal EntityReference<WallKickEffect> StartWallKickEffect(Player player)
+    internal EntityReference<SpriteEffect> StartWallKickEffect(Player player)
     {
+        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.WallKick, this, player, out var custom))
+        {
+            custom?.Spawn();
+            return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
         WallKickEffect effect = Entities.Create<WallKickEffect>(new
         {
             Player = player
         });
 
         effect.Spawn();
-        return Entities.GetReferenceTo(effect);
+        return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
     internal EntityReference<ExplosionEffect> CreateExplosionEffect(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
@@ -4092,17 +4305,6 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         entity.BossDefeatedEvent += OnBossDefeated;
         Boss = entity;
 
-        return Entities.GetReferenceTo(entity);
-    }
-
-    public EntityReference<Scriver> AddScriver(ushort subid, Vector origin)
-    {
-        Scriver entity = Entities.Create<Scriver>(new
-        {
-            Origin = origin
-        });
-
-        entity.Place();
         return Entities.GetReferenceTo(entity);
     }
 
@@ -4693,9 +4895,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(entity);
     }
 
-    public EntityReference<Bosspider> AddBosspider(ushort subid, Vector origin)
+    /// <summary>Creates an optional content boss and connects it to the engine's room/defeat lifecycle.</summary>
+    public EntityReference<T> CreateBoss<T>(Vector origin) where T : Boss, new()
     {
-        Bosspider entity = Entities.Create<Bosspider>(new
+        T entity = Entities.Create<T>(new
         {
             Origin = origin
         });
@@ -4756,9 +4959,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         return Entities.GetReferenceTo(entity);
     }
 
-    private void SpawnX(Vector origin)
+    private void SpawnX(Vector origin, byte collisionDelay = 0)
     {
         Player.Origin = origin;
+        Player.SpawnCollisionDelay = collisionDelay;
         Player.Spawn();
         Player.Lives = lastLives;
     }
@@ -5117,6 +5321,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     public void StopBossBattleOST()
     {
         StopOST("Boss Battle");
+        StopOST("Sigma Boss Battle");
     }
 
     public void StopSound(int channelIndex)
@@ -5511,6 +5716,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void PlaySigmaBossIntroOST()
     {
+        // Existing loop shared by Jedi Sigma and the X1 fortress/Vile introductions.
         PlayOST("Sigma Boss Intro", 16.418, 8.226);
     }
 
@@ -5521,6 +5727,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
 
     public void PlaySigmaBossBatleOST()
     {
+        // Existing file-specific loop: return to 0.023 s at 55.348 s.
         PlayOST("Sigma Boss Battle", 55.348, 0.023);
     }
 
@@ -5550,7 +5757,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
         {
             BossBattle = true;
             BossIntroducing = true;
-            PlayBossIntroOST();
+            if (Boss.UsesSigmaBossMusic)
+                PlaySigmaBossIntroOST();
+            else
+                PlayBossIntroOST();
 
             DoDelayedAction(64, Boss.Spawn);
         }
@@ -5877,5 +6087,143 @@ public abstract class BaseEngine : IRenderable, IRenderTarget
     public Tilemap AddTilemap(string name, Tileset tileset, int rows, int cols)
     {
         return new Tilemap(name, tileset, rows, cols);
+    }
+
+    public Content.EnemyContentRegistry Content { get; } = new();
+
+    /// <summary>Loads selected modules before level initialization and original-object event dispatch.</summary>
+    public static void Initialize<EngineType>(dynamic initializers, IEnumerable<Content.IGameContentModule> modules) where EngineType : BaseEngine
+        => Initialize(typeof(EngineType), initializers, modules);
+
+    /// <summary>Selects a render host at runtime while preserving optional content registration.</summary>
+    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules)
+    {
+        ArgumentNullException.ThrowIfNull(engineType);
+        ArgumentNullException.ThrowIfNull(modules);
+        if (!typeof(BaseEngine).IsAssignableFrom(engineType) || engineType.IsAbstract)
+            throw new ArgumentException("Expected a concrete engine host type.", nameof(engineType));
+        if (Engine != null) throw new InvalidOperationException("The engine is already initialized.");
+        var instance = (BaseEngine)Activator.CreateInstance(engineType, true);
+        foreach (var module in modules) instance.Content.RegisterModule(module);
+        Engine = instance;
+        instance.Initialize(initializers);
+    }
+
+    /// <summary>Override to supply scripted inputs without a keyboard or joystick.</summary>
+    protected virtual Keys ReadFrameInput(out bool nextFrame) => HandleInput(out nextFrame);
+
+    private const string CombatStateHeader = "xsharp-state:combat-v2";
+
+    // Append demo members to preserve compiler-generated callback names embedded in legacy save states.
+    private DemoController demo;
+    private bool demoFramePending;
+    private Keys lastDemoInput;
+
+    public DemoController Demo => demo ??= new DemoController(this);
+
+    /// <summary>Default F9/F10 movie path, resolved against the application's working directory.</summary>
+    public string DemoPath { get; set; } = @"demos\latest.bk2";
+
+    /// <summary>Raised after the accepted tick's PostThink/physics phase, including the last movie frame.</summary>
+    public event Action<DemoFrame> DemoFrameCompleted;
+
+    Guid IDemoStateHost.BuildId => typeof(BaseEngine).Module.ModuleVersionId;
+
+    IReadOnlyDictionary<string, string> IDemoStateHost.DemoMetadata
+    {
+        get
+        {
+            var metadata = new Dictionary<string, string>
+            {
+                ["GameName"] = Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
+                ["XSharpEngine"] = GetType().FullName,
+                ["XSharpPhysics"] = PlayerPhysics.Name,
+                ["XSharpOriginalObjectSlots"] = UseOriginalObjectSlots ? "1" : "0",
+                ["PAL"] = "0"
+            };
+            if (LOAD_ROM && !string.IsNullOrEmpty(ROMPath))
+            {
+                using var stream = File.OpenRead(ROMPath);
+                metadata["SHA1"] = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(stream));
+            }
+            return metadata;
+        }
+    }
+
+    byte[] IDemoStateHost.CaptureDemoState()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        Serialize(writer);
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    void IDemoStateHost.RestoreDemoState(ReadOnlyMemory<byte> state)
+    {
+        using var reader = new BinaryReader(new MemoryStream(state.ToArray(), false));
+        Deserialize(reader);
+        if (reader.BaseStream.Position != reader.BaseStream.Length)
+            throw new InvalidDataException("The demo snapshot contains trailing state data.");
+    }
+
+    private void HandleDemoShortcuts(bool recordPressed, bool playbackPressed)
+    {
+        try
+        {
+            if (recordPressed && !wasPressingRecord)
+            {
+                if (Demo.Mode == DemoMode.Recording)
+                {
+                    var movie = Demo.StopRecording();
+                    recording = false;
+                    ShowInfoMessage($"Demo saved: {movie.FrameCount} frames. {DemoPath}");
+                }
+                else
+                {
+                    Demo.StartRecording(DemoPath);
+                    recording = true;
+                    ShowInfoMessage($"Recording demo. Press F9 to save. {DemoPath}");
+                }
+            }
+            if (playbackPressed && !wasPressingPlayback)
+            {
+                if (Demo.Mode is DemoMode.Playback or DemoMode.Completed)
+                {
+                    Demo.StopPlayback();
+                    playbacking = false;
+                    ShowInfoMessage("Demo playback stopped.");
+                }
+                else
+                {
+                    Demo.StartPlayback(DemoPath);
+                    playbacking = true;
+                    ShowInfoMessage("Playing demo. Press F10 to stop; EOF holds the final frame.");
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
+        {
+            ShowInfoMessage($"Demo error: {error.Message}");
+        }
+        finally
+        {
+            wasPressingRecord = recordPressed;
+            wasPressingPlayback = playbackPressed;
+        }
+    }
+
+    private void CompleteDemoFrame()
+    {
+        if (!demoFramePending)
+            return;
+        demoFramePending = false;
+        if (DemoFrameCompleted == null)
+            return;
+        var origin = Player?.Origin;
+        var velocity = Player?.Velocity;
+        DemoFrameCompleted(new DemoFrame(FrameCounter, Demo.Position - 1, lastDemoInput,
+            origin?.X.RawValue, origin?.Y.RawValue, velocity?.X.RawValue, velocity?.Y.RawValue,
+            Player?.CurrentStateID, RNG.Value));
     }
 }

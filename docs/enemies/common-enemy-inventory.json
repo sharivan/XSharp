@@ -1,0 +1,1007 @@
+{
+  "Schema": 1,
+  "Scope": "Common enemies, their child actors and selected hostile devices; excludes bosses and minibosses",
+  "FineNativeParityRequired": false,
+  "Entries": [
+    {
+      "Game": "X1",
+      "Name": "Amenhopper",
+      "Actor": "XSharp.Enemies.X1.Amenhopper, XSharp.Enemies.X1",
+      "EventId": 32,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "ArmorSoldier",
+      "Actor": "XSharp.Enemies.X1.ArmorSoldier, XSharp.Enemies.X1",
+      "EventId": 47,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "ArmorSoldierPilot",
+      "Actor": "XSharp.Enemies.X1.ArmorSoldierPilot, XSharp.Enemies.X1",
+      "EventId": 47,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "AxeMax",
+      "Actor": "XSharp.Engine.Entities.Enemies.AxeMax.AxeMax, XSharp",
+      "EventId": 11,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "BallDeVoux",
+      "Actor": "XSharp.Enemies.X1.BallDeVoux, XSharp.Enemies.X1",
+      "EventId": 39,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "BattonBone",
+      "Actor": "XSharp.Enemies.X1.BattonBone, XSharp.Enemies.X1",
+      "EventId": 45,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "BattonM501",
+      "Actor": "XSharp.Enemies.X1.BattonM501, XSharp.Enemies.X1",
+      "EventId": 45,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "BombBeen",
+      "Actor": "XSharp.Engine.Entities.Enemies.BombBeen.BombBeen, XSharp",
+      "EventId": 25,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Compressor",
+      "Actor": "XSharp.Enemies.X1.Compressor, XSharp.Enemies.X1",
+      "EventId": 57,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "CragMan",
+      "Actor": "XSharp.Enemies.X1.CragMan, XSharp.Enemies.X1",
+      "EventId": 52,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Creeper",
+      "Actor": "XSharp.Enemies.X1.Creeper, XSharp.Enemies.X1",
+      "EventId": 31,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Crusher",
+      "Actor": "XSharp.Enemies.X1.Crusher, XSharp.Enemies.X1",
+      "EventId": 15,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "DeathRogumerCannon",
+      "Actor": "XSharp.Enemies.X1.DeathRogumerCannon, XSharp.Enemies.X1",
+      "EventId": 80,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "DigLabour",
+      "Actor": "XSharp.Engine.Entities.Enemies.DigLabour.DigLabour, XSharp",
+      "EventId": 48,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "DodgeBlaster",
+      "Actor": "XSharp.Enemies.X1.DodgeBlaster, XSharp.Enemies.X1",
+      "EventId": 19,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "FlamePillar",
+      "Actor": "XSharp.Enemies.X1.FlamePillar, XSharp.Enemies.X1",
+      "EventId": 71,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Flamer",
+      "Actor": "XSharp.Enemies.X1.Flamer, XSharp.Enemies.X1",
+      "EventId": 56,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Flammingle",
+      "Actor": "XSharp.Engine.Entities.Enemies.Flammingle.Flammingle, XSharp",
+      "EventId": 4,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "GroundSineFaller",
+      "Actor": "XSharp.Enemies.X1.GroundSineFaller, XSharp.Enemies.X1",
+      "EventId": 16,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Gulpfer",
+      "Actor": "XSharp.Enemies.X1.Gulpfer, XSharp.Enemies.X1",
+      "EventId": 29,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "GunVolt",
+      "Actor": "XSharp.Engine.Entities.Enemies.GunVolt.GunVolt, XSharp",
+      "EventId": 41,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Hoganmer",
+      "Actor": "XSharp.Engine.Entities.Enemies.Hoganmer.Hoganmer, XSharp",
+      "EventId": 1,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Hotarion",
+      "Actor": "XSharp.Enemies.X1.Hotarion, XSharp.Enemies.X1",
+      "EventId": 55,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Igloo",
+      "Actor": "XSharp.Engine.Entities.Enemies.Igloo, XSharp",
+      "EventId": 87,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Iworm",
+      "Actor": "XSharp.Enemies.X1.Iworm, XSharp.Enemies.X1",
+      "EventId": 6,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Jamminger",
+      "Actor": "XSharp.Engine.Entities.Enemies.Jamminger, XSharp",
+      "EventId": 54,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "LadderYadder",
+      "Actor": "XSharp.Enemies.X1.LadderYadder, XSharp.Enemies.X1",
+      "EventId": 59,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "LiftCannon",
+      "Actor": "XSharp.Enemies.X1.LiftCannon, XSharp.Enemies.X1",
+      "EventId": 89,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "MadPecker",
+      "Actor": "XSharp.Enemies.X1.MadPecker, XSharp.Enemies.X1",
+      "EventId": 30,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "MegaTortoise",
+      "Actor": "XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoise, XSharp",
+      "EventId": 91,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "MetalWing",
+      "Actor": "XSharp.Enemies.X1.MetalWing, XSharp.Enemies.X1",
+      "EventId": 53,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "MetallC15",
+      "Actor": "XSharp.Engine.Entities.Enemies.MetallC15.MetallC15, XSharp",
+      "EventId": 46,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Missile",
+      "Actor": "XSharp.Enemies.X1.Missile, XSharp.Enemies.X1",
+      "EventId": 70,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "MoleBorer",
+      "Actor": "XSharp.Enemies.X1.MoleBorer, XSharp.Enemies.X1",
+      "EventId": 44,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "Planty",
+      "Actor": "XSharp.Enemies.X1.Planty, XSharp.Enemies.X1",
+      "EventId": 6,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayBit",
+      "Actor": "XSharp.Engine.Entities.Enemies.RayBit.RayBit, XSharp",
+      "EventId": 81,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayField",
+      "Actor": "XSharp.Enemies.X1.RayField, XSharp.Enemies.X1",
+      "EventId": 66,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayTrap",
+      "Actor": "XSharp.Enemies.X1.RayTrap, XSharp.Enemies.X1",
+      "EventId": 68,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "RoadAttacker",
+      "Actor": "XSharp.Enemies.X1.RoadAttacker, XSharp.Enemies.X1",
+      "EventId": 17,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "RollingGabyoall",
+      "Actor": "XSharp.Enemies.X1.RollingGabyoall, XSharp.Enemies.X1",
+      "EventId": 79,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "RushRoader",
+      "Actor": "XSharp.Engine.Entities.Enemies.RushRoader, XSharp",
+      "EventId": 13,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Scrap",
+      "Actor": "XSharp.Enemies.X1.Scrap, XSharp.Enemies.X1",
+      "EventId": 50,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "ScrapRobo",
+      "Actor": "XSharp.Enemies.X1.ScrapRobo, XSharp.Enemies.X1",
+      "EventId": 50,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SeaAttacker",
+      "Actor": "XSharp.Enemies.X1.SeaAttacker, XSharp.Enemies.X1",
+      "EventId": 28,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SineFaller",
+      "Actor": "XSharp.Engine.Entities.Enemies.SineFaller, XSharp.Enemies.X1",
+      "EventId": 16,
+      "Status": "existing translated controller retained",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SkyClaw",
+      "Actor": "XSharp.Enemies.X1.SkyClaw, XSharp.Enemies.X1",
+      "EventId": 73,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SlideCannon",
+      "Actor": "XSharp.Enemies.X1.SlideCannon, XSharp.Enemies.X1",
+      "EventId": 63,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SlideCannonBase",
+      "Actor": "XSharp.Enemies.X1.SlideCannonBase, XSharp.Enemies.X1",
+      "EventId": 63,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X1",
+      "Name": "SnowShooter",
+      "Actor": "XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter, XSharp",
+      "EventId": 83,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Snowball",
+      "Actor": "XSharp.Engine.Entities.Enemies.Snowball.Snowball, XSharp",
+      "EventId": 84,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Spiky",
+      "Actor": "XSharp.Engine.Entities.Enemies.Spiky, XSharp",
+      "EventId": 21,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "Tombot",
+      "Actor": "XSharp.Engine.Entities.Enemies.Tombot.Tombot, XSharp",
+      "EventId": 58,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X1",
+      "Name": "TurnCannon",
+      "Actor": "XSharp.Engine.Entities.Enemies.TurnCannon.TurnCannon, XSharp",
+      "EventId": 23,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X2",
+      "Name": "Aclanda",
+      "Actor": "XSharp.Engine.Entities.Enemies.Aclanda, XSharp.Enemies.X2",
+      "EventId": 91,
+      "Status": "existing translated controller retained",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "BarWaying",
+      "Actor": "XSharp.Enemies.X2.BarWaying, XSharp.Enemies.X2",
+      "EventId": 27,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "BariteLaser",
+      "Actor": "XSharp.Enemies.X2.BariteLaser, XSharp.Enemies.X2",
+      "EventId": 45,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "BarrierAttacker",
+      "Actor": "XSharp.Enemies.X2.BarrierAttacker, XSharp.Enemies.X2",
+      "EventId": 58,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "BattonBoneG",
+      "Actor": "XSharp.Engine.Entities.Enemies.BattonBoneG, XSharp",
+      "EventId": 80,
+      "Status": "existing implementation retained",
+      "Implementation": "legacy core content"
+    },
+    {
+      "Game": "X2",
+      "Name": "Beetron",
+      "Actor": "XSharp.Enemies.X2.Beetron, XSharp.Enemies.X2",
+      "EventId": 34,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Blecker",
+      "Actor": "XSharp.Enemies.X2.Blecker, XSharp.Enemies.X2",
+      "EventId": 55,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "CannonDriver",
+      "Actor": "XSharp.Enemies.X2.CannonDriver, XSharp.Enemies.X2",
+      "EventId": 12,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "ChopRegister",
+      "Actor": "XSharp.Enemies.X2.ChopRegister, XSharp.Enemies.X2",
+      "EventId": 8,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "CrashRoader",
+      "Actor": "XSharp.Enemies.X2.CrashRoader, XSharp.Enemies.X2",
+      "EventId": 101,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "CroakerHopper",
+      "Actor": "XSharp.Enemies.X2.CroakerHopper, XSharp.Enemies.X2",
+      "EventId": 23,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "DiskBoy08",
+      "Actor": "XSharp.Enemies.X2.DiskBoy08, XSharp.Enemies.X2",
+      "EventId": 73,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Fishern",
+      "Actor": "XSharp.Enemies.X2.Fishern, XSharp.Enemies.X2",
+      "EventId": 25,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "GarakutaRobot",
+      "Actor": "XSharp.Enemies.X2.GarakutaRobot, XSharp.Enemies.X2",
+      "EventId": 22,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "GasPipe",
+      "Actor": "XSharp.Enemies.X2.GasPipe, XSharp.Enemies.X2",
+      "EventId": 48,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "HangedReploid",
+      "Actor": "XSharp.Enemies.X2.HangedReploid, XSharp.Enemies.X2",
+      "EventId": 17,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Installer",
+      "Actor": "XSharp.Enemies.X2.Installer, XSharp.Enemies.X2",
+      "EventId": 57,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "JellySeeker",
+      "Actor": "XSharp.Enemies.X2.JellySeeker, XSharp.Enemies.X2",
+      "EventId": 50,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "MechaArm",
+      "Actor": "XSharp.Enemies.X2.MechaArm, XSharp.Enemies.X2",
+      "EventId": 5,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Morgun",
+      "Actor": "XSharp.Enemies.X2.Morgun, XSharp.Enemies.X2",
+      "EventId": 31,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "PararoidR5",
+      "Actor": "XSharp.Enemies.X2.PararoidR5, XSharp.Enemies.X2",
+      "EventId": 11,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "PararoidS38",
+      "Actor": "XSharp.Enemies.X2.PararoidS38, XSharp.Enemies.X2",
+      "EventId": 18,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "PararoidV1",
+      "Actor": "XSharp.Enemies.X2.PararoidV1, XSharp.Enemies.X2",
+      "EventId": 16,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Refleczer",
+      "Actor": "XSharp.Enemies.X2.Refleczer, XSharp.Enemies.X2",
+      "EventId": 68,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "RideroidG",
+      "Actor": "XSharp.Enemies.X2.RideroidG, XSharp.Enemies.X2",
+      "EventId": 47,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Rightod",
+      "Actor": "XSharp.Enemies.X2.Rightod, XSharp.Enemies.X2",
+      "EventId": 39,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "RoadRider",
+      "Actor": "XSharp.Enemies.X2.RoadRider, XSharp.Enemies.X2",
+      "EventId": 71,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Sabottein",
+      "Actor": "XSharp.Enemies.X2.Sabottein, XSharp.Enemies.X2",
+      "EventId": 40,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Scrambler",
+      "Actor": "XSharp.Enemies.X2.Scrambler, XSharp.Enemies.X2",
+      "EventId": 10,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Scriver",
+      "Actor": "XSharp.Engine.Entities.Enemies.Scriver, XSharp.Enemies.X2",
+      "EventId": 9,
+      "Status": "existing translated controller retained",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "SeaCanthller",
+      "Actor": "XSharp.Enemies.X2.SeaCanthller, XSharp.Enemies.X2",
+      "EventId": 41,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "SkyFarmer",
+      "Actor": "XSharp.Enemies.X2.SkyFarmer, XSharp.Enemies.X2",
+      "EventId": 33,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Slidame",
+      "Actor": "XSharp.Enemies.X2.Slidame, XSharp.Enemies.X2",
+      "EventId": 4,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "SoleSolar",
+      "Actor": "XSharp.Enemies.X2.SoleSolar, XSharp.Enemies.X2",
+      "EventId": 26,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "Tiranos",
+      "Actor": "XSharp.Enemies.X2.Tiranos, XSharp.Enemies.X2",
+      "EventId": 63,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "TubamailS",
+      "Actor": "XSharp.Enemies.X2.TubamailS, XSharp.Enemies.X2",
+      "EventId": 87,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X2",
+      "Name": "WeatherSeed",
+      "Actor": "XSharp.Enemies.X2.WeatherSeed, XSharp.Enemies.X2",
+      "EventId": 36,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Atareeter",
+      "Actor": "XSharp.Enemies.X3.Atareeter, XSharp.Enemies.X3",
+      "EventId": 34,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Blady",
+      "Actor": "XSharp.Enemies.X3.Blady, XSharp.Enemies.X3",
+      "EventId": 3,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "CarryArm",
+      "Actor": "XSharp.Enemies.X3.CarryArm, XSharp.Enemies.X3",
+      "EventId": 15,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Caterkiller",
+      "Actor": "XSharp.Enemies.X3.Caterkiller, XSharp.Enemies.X3",
+      "EventId": 11,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Crablaster",
+      "Actor": "XSharp.Enemies.X3.Crablaster, XSharp.Enemies.X3",
+      "EventId": 17,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrillWaying",
+      "Actor": "XSharp.Enemies.X3.DrillWaying, XSharp.Enemies.X3",
+      "EventId": 43,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrimoleW",
+      "Actor": "XSharp.Enemies.X3.DrimoleW, XSharp.Enemies.X3",
+      "EventId": 12,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "EarthCommander",
+      "Actor": "XSharp.Enemies.X3.EarthCommander, XSharp.Enemies.X3",
+      "EventId": 6,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Escanail",
+      "Actor": "XSharp.Enemies.X3.Escanail, XSharp.Enemies.X3",
+      "EventId": 9,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "GansekiCarrier",
+      "Actor": "XSharp.Enemies.X3.GansekiCarrier, XSharp.Enemies.X3",
+      "EventId": 53,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "GansekiMine",
+      "Actor": "XSharp.Enemies.X3.GansekiMine, XSharp.Enemies.X3",
+      "EventId": 27,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "HammaHamma",
+      "Actor": "XSharp.Enemies.X3.HammaHamma, XSharp.Enemies.X3",
+      "EventId": 45,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Hangerter",
+      "Actor": "XSharp.Enemies.X3.Hangerter, XSharp.Enemies.X3",
+      "EventId": 76,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunner",
+      "Actor": "XSharp.Enemies.X3.HeadGunner, XSharp.Enemies.X3",
+      "EventId": 24,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunnerCustomer",
+      "Actor": "XSharp.Enemies.X3.HeadGunnerCustomer, XSharp.Enemies.X3",
+      "EventId": 24,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Helit",
+      "Actor": "XSharp.Enemies.X3.Helit, XSharp.Enemies.X3",
+      "EventId": 13,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Hotareeca",
+      "Actor": "XSharp.Enemies.X3.Hotareeca, XSharp.Enemies.X3",
+      "EventId": 66,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "IceDeVoux",
+      "Actor": "XSharp.Enemies.X3.IceDeVoux, XSharp.Enemies.X3",
+      "EventId": 41,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "IwanDeVoux",
+      "Actor": "XSharp.Enemies.X3.IwanDeVoux, XSharp.Enemies.X3",
+      "EventId": 41,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "MetaCapsule",
+      "Actor": "XSharp.Enemies.X3.MetaCapsule, XSharp.Enemies.X3",
+      "EventId": 22,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "MineTortoise",
+      "Actor": "XSharp.Enemies.X3.MineTortoise, XSharp.Enemies.X3",
+      "EventId": 28,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "MudPourer",
+      "Actor": "XSharp.Enemies.X3.MudPourer, XSharp.Enemies.X3",
+      "EventId": 63,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "NotorBanger",
+      "Actor": "XSharp.Enemies.X3.NotorBanger, XSharp.Enemies.X3",
+      "EventId": 8,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "RayTrapper",
+      "Actor": "XSharp.Enemies.X3.RayTrapper, XSharp.Enemies.X3",
+      "EventId": 16,
+      "Status": "excluded invalid identification",
+      "Implementation": "historical compatibility class only; no original-event registration"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRider",
+      "Actor": "XSharp.Enemies.X3.SnowRider, XSharp.Enemies.X3",
+      "EventId": 35,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRiderPilot",
+      "Actor": "XSharp.Enemies.X3.SnowRiderPilot, XSharp.Enemies.X3",
+      "EventId": 35,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Tombort",
+      "Actor": "XSharp.Enemies.X3.Tombort, XSharp.Enemies.X3",
+      "EventId": 31,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Trapper",
+      "Actor": "XSharp.Enemies.X3.Trapper, XSharp.Enemies.X3",
+      "EventId": 61,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "Victoroid",
+      "Actor": "XSharp.Enemies.X3.Victoroid, XSharp.Enemies.X3",
+      "EventId": 30,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "VictoroidCustomer",
+      "Actor": "XSharp.Enemies.X3.VictoroidCustomer, XSharp.Enemies.X3",
+      "EventId": 30,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "WalkBlaster",
+      "Actor": "XSharp.Enemies.X3.WalkBlaster, XSharp.Enemies.X3",
+      "EventId": 40,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "WallCancer",
+      "Actor": "XSharp.Enemies.X3.WallCancer, XSharp.Enemies.X3",
+      "EventId": 14,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "WallShock",
+      "Actor": "XSharp.Enemies.X3.WallShock, XSharp.Enemies.X3",
+      "EventId": 50,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "WildTank",
+      "Actor": "XSharp.Enemies.X3.WildTank, XSharp.Enemies.X3",
+      "EventId": 29,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    },
+    {
+      "Game": "X3",
+      "Name": "WindTurbine",
+      "Actor": "XSharp.Enemies.X3.WindTurbine, XSharp.Enemies.X3",
+      "EventId": 36,
+      "Status": "functional approximation",
+      "Implementation": "optional content module"
+    }
+  ]
+}

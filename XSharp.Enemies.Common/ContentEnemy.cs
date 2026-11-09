@@ -1,0 +1,254 @@
+using XSharp.Engine;
+using XSharp.Serialization;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Fixed.Physics;
+
+namespace XSharp.Enemies.Common;
+
+/// <summary>Optional content actor: shares the engine's collision, damage, drops and lifecycle.
+/// Native Scriver/Aclanda controllers and existing implemented X1 actors are not replaced.</summary>
+public abstract class ContentEnemy : Enemy
+{
+    public abstract EnemyDefinition Definition { get; }
+    public ushort Subtype { get; set; }
+    private EnemyBrain brain = new();
+    private EntityReference<Player> captured;
+    private int captureAge;
+    private bool capturedInputLock;
+    [NotSerializable] private EnemyProfile activeProfile;
+    private List<EntityReference<ContentEnemy>> children = [];
+    public Vector LaunchVelocity { get; set; }
+    protected virtual EnemyProfile SelectProfile() => Definition.Profile;
+    protected void RefreshProfile() => activeProfile = SelectProfile();
+    protected EnemyProfile SimulationProfile => activeProfile ??= SelectProfile();
+    public virtual int ControllerAge => brain.Age;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = Definition.Key;
+        PaletteName = Definition.Key;
+        SetAnimationNames("Idle", "Move", "Attack");
+        InitialAnimationName = "Idle";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        activeProfile = SelectProfile();
+        var p = SimulationProfile;
+        Health = p.Health;
+        Velocity = LaunchVelocity;
+        CollisionData = p.Solid ? CollisionData.SOLID : CollisionData.NONE;
+        children.Clear();
+        ContactDamage = p.Damage;
+        HitResponse = p.Defense == EnemyDefense.Normal ? HitResponse.ACCEPT : HitResponse.REFLECT;
+        CheckCollisionWithWorld = p.Motion is not (EnemyMotion.Fly or EnemyMotion.Wave or EnemyMotion.Dive or EnemyMotion.Leech or EnemyMotion.Orbit);
+        CheckCollisionWithSolidSprites = CheckCollisionWithWorld;
+        brain.Reset(Origin, Direction.GetHorizontalSignal());
+        captured = null;
+        // A conservative engine drop distribution; native weapon/drop table parity is separate.
+        SmallHealthDropOdd = 5; SmallAmmoDropOdd = 5; NothingDropOdd = 90;
+    }
+
+    public override FixedSingle GetGravity() => EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
+    protected override Box GetHitbox() => Definition.Hitbox;
+    protected override Box GetCollisionBox() => Definition.Hitbox;
+    protected override FixedSingle GetCollisionBoxLegsHeight() => 4;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        UpdateController();
+        if (captured is not null)
+        {
+            Player victim = captured;
+            if (victim is not { Alive: true } || ++captureAge >= 40) ReleasePlayer();
+            else { victim.Origin = Origin + (0, 18); victim.Velocity = Vector.NULL_VECTOR; }
+        }
+    }
+
+    /// <summary>Override for reviewed native controllers without bypassing enemy lifecycle or capture cleanup.</summary>
+    protected virtual void UpdateController()
+    {
+        var player = Engine.Player;
+        var p = SimulationProfile;
+        var decision = brain.Step(p, new(Origin, player?.Origin ?? Origin, player is { Alive: true }, Velocity,
+            Landed, BlockedLeft, BlockedRight, BlockedUp));
+        Velocity = decision.Velocity;
+        Direction = decision.Facing < 0 ? Direction.LEFT : Direction.RIGHT;
+        HitResponse = decision.Reflect ? HitResponse.REFLECT : HitResponse.ACCEPT;
+        string animation = decision.Attacking ? "Attack" : Velocity != Vector.NULL_VECTOR ? "Move" : "Idle";
+        if (CurrentAnimationName != animation) CurrentAnimationName = animation;
+        if (decision.Fire && player is { Alive: true }) Fire(player.Origin);
+    }
+
+    protected virtual void Fire(Vector target)
+    {
+        var p = SimulationProfile;
+        Vector muzzle = Origin + (Direction.GetHorizontalSignal() * 10, -4);
+        if (p.ChildType is not null)
+        {
+            var child = SpawnChild(p.ChildType, p.Attack == EnemyAttack.Lob ? muzzle : Origin + (0,12));
+            if (child is not null && p.Attack == EnemyAttack.Lob)
+            {
+                MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, p.Gravity, out Vector launch);
+                child.LaunchVelocity = launch;
+            }
+            return;
+        }
+        Vector delta = target - muzzle;
+        Vector aim = delta == Vector.NULL_VECTOR ? (Direction.GetHorizontalSignal(), 0) : delta.Versor();
+        Vector velocity = aim * p.ShotSpeed;
+        FixedSingle gravity = 0;
+        switch (p.Attack)
+        {
+            case EnemyAttack.Horizontal: velocity = (Direction.GetHorizontalSignal() * p.ShotSpeed, 0); break;
+            case EnemyAttack.Drop: velocity = (0, p.ShotSpeed); break;
+            case EnemyAttack.Lob:
+                gravity = p.Gravity;
+                MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, gravity, out velocity);
+                break;
+            case EnemyAttack.Spread:
+                Emit(muzzle, (velocity.X, velocity.Y - 1), 0);
+                Emit(muzzle, (velocity.X, velocity.Y + 1), 0);
+                break;
+        }
+        Emit(muzzle, velocity, gravity);
+    }
+
+    protected ContentEnemy SpawnChild(Type type, Vector origin)
+    {
+        children.RemoveAll(reference => reference.Target is not { Alive: true } || reference.Target.MarkedToRemove);
+        if (children.Count >= 4 || Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return null;
+        var child = (ContentEnemy)Engine.Entities.Create(type, new { Origin = origin }).Target;
+        child.Spawn();
+        children.Add(Engine.Entities.GetReferenceTo(child));
+        return child;
+    }
+
+    protected override void OnBroke()
+    {
+        if (SimulationProfile.DeathChildType is {} type) SpawnChild(type, Origin);
+        base.OnBroke();
+    }
+
+    protected void Emit(Vector origin, Vector velocity, FixedSingle gravity)
+    {
+        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return;
+        EnemyShot shot = Engine.Entities.Create<EnemyShot>(new
+        {
+            Origin = origin, LaunchVelocity = velocity, Source = Engine.Entities.GetReferenceTo(this),
+            Acceleration = gravity, Returning = Definition.Profile.Attack == EnemyAttack.Returning,
+            Beam = Definition.Profile.Attack == EnemyAttack.Beam
+        });
+        shot.Configure(this);
+        shot.Spawn();
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (SimulationProfile.Defense != EnemyDefense.FrontalShield || attacker is null)
+            return base.OnTakeDamage(attacker, ref damage);
+        bool front = Direction == Direction.LEFT ? attacker.Origin.X <= Origin.X : attacker.Origin.X >= Origin.X;
+        HitResponse previous = HitResponse;
+        HitResponse = front ? HitResponse.REFLECT : HitResponse.ACCEPT;
+        try { return base.OnTakeDamage(attacker, ref damage); }
+        finally { HitResponse = previous; }
+    }
+
+    protected override void OnTouching(Entity entity)
+    {
+        base.OnTouching(entity);
+        if (SimulationProfile.Grab && entity is Player player && player.Alive && !player.Dying &&
+            captured is null && !player.InputLocked)
+        {
+            captured = Engine.Entities.GetReferenceTo(player);
+            capturedInputLock = player.InputLocked; captureAge = 0;
+            player.InputLocked = true;
+        }
+    }
+
+    private void ReleasePlayer()
+    {
+        Player victim = captured;
+        if (victim is not null) victim.InputLocked = capturedInputLock;
+        captured = null;
+    }
+
+    protected override void OnDeath()
+    {
+        ReleasePlayer();
+        base.OnDeath();
+    }
+}
+
+/// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
+public sealed class EnemyShot : Enemy
+{
+    public EntityReference<ContentEnemy> Source { get; set; }
+    public FixedSingle Acceleration { get; set; }
+    public bool Returning { get; set; }
+    public bool Beam { get; set; }
+    private int age;
+    public Vector LaunchVelocity { get; set; }
+    private Box hitbox;
+
+    public void Configure(ContentEnemy source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var art = source.Definition.Art;
+        if (art.Shot.Length == 0)
+            throw new InvalidOperationException($"{source.Definition.Key} has no projectile frames; use an explicit child actor instead of its body sprite.");
+        SpriteSheetName = source.Definition.Key;
+        PaletteName = source.Definition.Key;
+        SetAnimationNames("Shot"); InitialAnimationName = "Shot";
+        var frame = art.Frames[art.Shot[0]];
+        int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
+        hitbox = new Box(-width / 2, -height / 2, width, height);
+        ContactDamage = source.Definition.Profile.Damage;
+    }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        DefaultDirection = Direction.LEFT;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0; Velocity = LaunchVelocity;
+        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
+        Invincible = true; HitResponse = HitResponse.IGNORE;
+        CurrentAnimationName = "Shot";
+        Direction = Velocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
+    }
+    public override FixedSingle GetGravity() => Acceleration;
+    protected override Box GetHitbox() => hitbox;
+    protected override void OnThink()
+    {
+        base.OnThink();
+        age++;
+        if (Returning && age > 24)
+        {
+            ContentEnemy owner = Source;
+            if (owner is not { Alive: true }) { Kill(); return; }
+            Vector delta = owner.Origin - Origin;
+            if (delta.Length <= LaunchVelocity.Length) { Kill(); return; }
+            Velocity = delta.Versor() * LaunchVelocity.Length;
+        }
+        if (age >= (Beam ? 45 : 180)) Kill();
+    }
+    protected override void OnContactDamage(Player player)
+    {
+        base.OnContactDamage(player);
+        if (!Beam) Kill();
+    }
+}

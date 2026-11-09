@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Content;
+
+public enum PlayerWeaponKind : byte { Lemon, SemiCharged, Charged }
+
+public delegate Weapon PlayerWeaponFactory(BaseEngine engine, Player shooter, Vector legacyOrigin, bool dash);
+public enum PlayerEffectKind : byte { WallKick, DashSmoke, DashSpark }
+public delegate SpriteEffect PlayerEffectFactory(BaseEngine engine, Player player);
+
+public enum OriginalGame : byte { X1, X2, X3 }
+
+public interface IGameContentModule
+{
+    string Id { get; }
+    void Register(EnemyContentRegistry registry);
+}
+
+public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, Vector origin);
+
+/// <summary>Explicit, per-engine game content. Referencing the engine never loads a game module.</summary>
+public sealed class EnemyContentRegistry
+{
+    private Dictionary<(OriginalGame Game, ushort Event), OriginalObjectFactory> factories = [];
+    private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
+    private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
+    private Dictionary<(OriginalGame Game, PlayerWeaponKind Kind), PlayerWeaponFactory> playerWeapons = [];
+    private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
+    private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
+    private readonly HashSet<string> modules = new(StringComparer.Ordinal);
+    public IReadOnlyCollection<string> Modules => modules;
+
+    public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (eventId is 0 or > 255) throw new ArgumentOutOfRangeException(nameof(eventId));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!factories.TryAdd((game, eventId), factory))
+            throw new InvalidOperationException($"An object factory already exists for {game}/{eventId:X2}.");
+    }
+
+    /// <summary>Registers a module transactionally, preserving existing content on a duplicate or invalid entry.</summary>
+    public void RegisterModule(IGameContentModule module)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
+            throw new InvalidOperationException("The module ID is empty or already registered.");
+        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers) };
+        staged.modules.UnionWith(modules);
+        staged.modules.Add(module.Id);
+        module.Register(staged);
+        factories = staged.factories;
+        legacyTypes = staged.legacyTypes;
+        levelControllers = staged.levelControllers;
+        playerWeapons = staged.playerWeapons;
+        playerEffects = staged.playerEffects;
+        gameControllers = staged.gameControllers;
+        modules.Clear();
+        modules.UnionWith(staged.modules);
+    }
+
+    /// <summary>A registered factory can return null to reject a subtype without invoking legacy fallback.</summary>
+    public bool TryCreate(OriginalGame game, ushort eventId, BaseEngine engine, ushort subtype, Vector origin, out Sprite entity)
+    {
+        entity = null;
+        if (!factories.TryGetValue((game, eventId), out var factory)) return false;
+        entity = factory(engine, subtype, origin);
+        return true;
+    }
+
+    public void RegisterLegacyType(string previousAssembly, Type type)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(previousAssembly);
+        ArgumentNullException.ThrowIfNull(type);
+        if (!legacyTypes.TryAdd((previousAssembly, type.FullName), type))
+            throw new InvalidOperationException("A legacy type alias is already registered.");
+    }
+
+    internal Type ResolveLegacyType(string assembly, string name) => legacyTypes.GetValueOrDefault((assembly, name));
+
+    /// <summary>Registers optional, renderer-independent level logic, independently of enemy factories.</summary>
+    public void RegisterLevelController(OriginalGame game, ushort level, string id, Func<BaseEngine, Entity> factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!levelControllers.TryAdd((game, level, id), factory))
+            throw new InvalidOperationException($"A level controller already exists for {game}/{level}/{id}.");
+    }
+
+    /// <summary>Optional player weapons, scoped to one original game without a core dependency on that game.</summary>
+    public void RegisterPlayerWeapon(OriginalGame game, PlayerWeaponKind kind, PlayerWeaponFactory factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!playerWeapons.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player weapon factory already exists.");
+    }
+
+    internal bool TryCreatePlayerWeapon(OriginalGame game, PlayerWeaponKind kind, BaseEngine engine, Player shooter,
+        Vector origin, bool dash, out Weapon weapon)
+    {
+        weapon = null;
+        if (!playerWeapons.TryGetValue((game, kind), out var factory)) return false;
+        weapon = factory(engine, shooter, origin, dash);
+        return true; // Null means the native pool was full; do not fall back to another implementation.
+    }
+
+    /// <summary>Optional effects owned by game content, independently of the movement profile.</summary>
+    public void RegisterPlayerEffect(OriginalGame game, PlayerEffectKind kind, PlayerEffectFactory factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!playerEffects.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player effect factory already exists.");
+    }
+
+    internal bool TryCreatePlayerEffect(OriginalGame game, PlayerEffectKind kind, BaseEngine engine, Player player, out SpriteEffect effect)
+    {
+        effect = null;
+        if (!playerEffects.TryGetValue((game, kind), out var factory)) return false;
+        effect = factory(engine, player);
+        // Null also permits content whose independent controller owns the native emission phase.
+        return true;
+    }
+
+    public void RegisterGameController(OriginalGame game, string id, Func<BaseEngine, Entity> factory)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!gameControllers.TryAdd((game, id), factory)) throw new InvalidOperationException("A game controller already exists.");
+    }
+
+    internal IEnumerable<Entity> CreateLevelControllers(OriginalGame game, ushort level, BaseEngine engine)
+    {
+        foreach (var registration in gameControllers)
+            if (registration.Key.Game == game)
+                yield return registration.Value(engine) ?? throw new InvalidOperationException("A game controller factory returned null.");
+        foreach (var registration in levelControllers)
+            if (registration.Key.Game == game && registration.Key.Level == level)
+                yield return registration.Value(engine) ?? throw new InvalidOperationException("A level controller factory returned null.");
+    }
+}

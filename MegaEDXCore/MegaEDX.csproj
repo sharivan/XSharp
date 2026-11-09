@@ -7,4 +7,8 @@
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Research/mmx2-usa-runtime.json" LogicalName="MegaEDX.Mmx2RuntimeResearch.json" />
+  </ItemGroup>
+
 </Project>

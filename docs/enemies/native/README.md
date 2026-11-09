@@ -1,0 +1,122 @@
+# Assembly-based common-enemy conversion
+
+The current scope is the 104 actors added by commits `0cdc047`, `d2901fd` and
+`b2c3311`, including child actors, variants and hostile devices. They were built
+with approximate functional controllers, not transpiled native AI. The retained
+legacy actors and the earlier Scriver/Aclanda controllers are outside this batch.
+
+[conversion-progress.json](conversion-progress.json) tracks every actor in this
+scope, its original entry when recovered, packet, pinned ROM revision and review
+state. A shared handler does not mean its subtypes have identical behavior.
+`CompleteNativeConversions` remains zero: generated procedures with controlled
+service tests do not establish full native integration or gameplay parity.
+
+## Current workflow: direct adaptation
+
+The extractor's role is to extract graphics, assembly, tables and provenance.
+Following the user's updated direction, new controls are adapted directly into
+C# from those original routines; extending the bounded transpiler is not required.
+Broad behavior and original-runtime comparisons remain deferred while
+implementation is prioritized. Projectile defects now also have named focused
+headless regressions in the [presentation review](../projectile-review.md);
+their scope must not be generalized to full controller or native parity.
+
+[Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
+[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-two actors
+now have at least part of their control derived from original code: one generated
+earlier and twenty-one adapted directly. Eighty-one retain generic control; the
+historical RayTrapper entry is excluded after event 10 was identified as a fixed
+screen/palette controller. All 104 original batch entries remain in the ledger
+so the invalid association is recorded rather than silently counted as complete. These
+counts do not certify complete ports, complete helper coverage or native parity.
+
+## Reproducible translation
+
+`EnemyExtractor --transpile` translates an explicitly reviewed procedure graph
+into C#. It is a bounded backend, not a complete 65C816 decompiler. A recipe
+declares the exact ROM hash, native M=8/X=8/binary-arithmetic entry contract,
+data bank, entry points, code/data spans and external service addresses.
+
+```powershell
+dotnet run --project EnemyExtractor -- `
+  --rom 'C:\path\to\Megaman X (USA).sfc' `
+  --transpile docs/enemies/native/x1-creeper.json `
+  --output XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs
+```
+
+The generator rejects unknown instructions/services, computed calls, ambiguous
+widths, overlapping instruction boundaries and flow outside reviewed spans.
+It emits original addresses/bytes, ROM/instruction hashes, bounded execution
+and explicit calls to `INativeObjectHost`. Calls must preserve M/X and the private
+stack; violations throw. Data reads outside the reviewed ROM constants reach
+the host, which must reject unmapped addresses. No whole ROM is embedded or
+required when playing the generated controller.
+
+`NativeObjectCpu` retains 8/16-bit accumulator behavior, the hidden high byte,
+N/Z/C/V, index width and a bounded private stack. SEP/REP preserve N/Z. Only the
+initial reviewed subset is implemented. New enemies require reviewed extensions
+for their actual instructions and services, rather than generic AI fallbacks.
+Procedures returning through native RTS become C# returns; no emulated CPU call
+stack, scheduler, PPU, APU, DMA or memory bus is implied.
+
+## Creeper: first integrated procedure translation
+
+Source is X1 USA SHA-1 `449A00631208FBCC8D58209E66D0D488674B7FB1`:
+
+| Native address | Meaning |
+| --- | --- |
+| `$82:A989` | Object 1F handler and common damage/render wrapper |
+| `$82:A9C9` | Dispatch: `$A9D1`, `$AA22`, `$AA23`, `$AA89` |
+| `$82:A9D1..AA22` | Generated initialization; native state 2 waits for parent release |
+| `$82:AA23..AA88` | Generated airborne state 4, wall reversal and landing |
+| `$82:AA89..AACF` | Generated ground state 6 and loss of floor support |
+| `$86:CB64..CB69` | Subtype 0/1/2 speed words: `$0200`, `$0100`, `$0080` |
+| `$86:CB5A..CB63` | Native contact/hurt box records; center `(0,1)`, half-size `(6,6)` |
+| `$AF:B915..B918` | Animation selectors 3/4, relative to `$AF:B90F` |
+| `$AF:B965..B98B` | Ground/air frame scripts, including shared backward loop |
+
+The data bank is **86**, not the code bank 82. X1 reset sets DBR=86 with
+`A9 86 48 AB` at `$80:801B..801E`; the object runtime uses this data context.
+The historical external disassembly has revision-offset differences (for example
+CB67/CB5D), so the pinned ROM bytes determine all addresses here.
+
+The generated landing sequence retains the native carry through SEP, ROR and
+ASL: player X equal to object X selects right and `$0080`; a player to the left
+selects `$FF80`. Ground movement therefore uses **0.5 pixel/frame**, replacing
+the previous generic 0.75. Airborne horizontal speed comes from the subtype
+table. Leaving the floor clears native vertical velocity and selects state 4;
+wall contact negates the 16-bit horizontal velocity and toggles facing.
+
+The adapter executes movement at the generated call site and suppresses the
+later Sprite integration to avoid moving twice. It uses original animation
+durations, frames and loop pointers, with ordinary XSharp collision maps and
+content resources. Direct spawns default to released state 4; Mad Pecker now
+creates held state 2 and releases it from its original animation flag. The
+parent's new direct adaptation still needs runtime verification. A generic ballistic launch is
+not used to replace Creeper's native horizontal-speed table or vertical fall.
+The ballistic API remains available to actors whose original behavior needs it.
+
+The following boundaries are **not** transpiled: the common damage/render wrapper,
+resource initialization, world sweeps/surface-following, activation, damage,
+drops and actor scheduling. Animation service semantics are adapted from
+`$84:8EEA/8F07`; motion and contacts use XSharp services. Consequently this is
+an integrated native-control milestone, not completed 1:1 enemy parity.
+
+## Validation evidence
+
+- The fixture retains the original 255 procedure bytes and their SHA256.
+- A separate test-only raw-opcode executor compares all three generated entries
+  across 5,000 contexts each: slots, registers/flags and ordered service calls.
+  It does not reuse the production decoder or register arithmetic.
+- These 15,000 cases use **controlled services**. They do not test the original
+  collision, animation, rendering, RNG, damage or scene scheduling routines.
+- A local-ROM test regenerates the committed source byte for byte when
+  `XSHARP_TEST_ROM_X1` is supplied. Other procedure tests always run without a ROM.
+- Headless engine integration checks first-frame native displacement, landing
+  and ground speed, absence of duplicate movement, and real collision maps.
+- CPU save-state continuation and host-contract failures are tested separately.
+
+Remaining work per actor is to close its actual native code/data graph, define
+and verify shared services, adapt it to the content module, and compare recorded
+original behavior. Passing functional arena tests is not a substitute for those
+steps. Preserve this distinction in editor integrations and progress reporting.

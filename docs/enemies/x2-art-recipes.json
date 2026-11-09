@@ -1,0 +1,964 @@
+[
+  {
+    "Name": "Slidame",
+    "Packet": "x2/04-slidame",
+    "Sheet": "sprites-diagnostic-grayscale",
+    "Idle": [
+      6
+    ],
+    "Move": [
+      7,
+      8
+    ],
+    "Attack": [
+      9,
+      10,
+      11
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -17,
+      -4,
+      17,
+      16
+    ]
+  },
+  {
+    "Name": "MechaArm",
+    "Packet": "x2/05-mecha-arm",
+    "Sheet": "sprites-015a",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -14,
+      14,
+      6
+    ]
+  },
+  {
+    "Name": "ChopRegister",
+    "Packet": "x2/08-chop-register",
+    "Sheet": "sprites-diagnostic-grayscale",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      0,
+      1,
+      2
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -6,
+      -28,
+      6,
+      -2
+    ]
+  },
+  {
+    "Name": "Scrambler",
+    "Packet": "x2/0a-scrambler",
+    "Sheet": "sprites-001e",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Hitbox": [
+      -16,
+      -22,
+      16,
+      12
+    ]
+  },
+  {
+    "Name": "PararoidR5",
+    "Packet": "x2/0b-pararoid-r-5",
+    "Sheet": "sprites-0026",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -8,
+      14,
+      7
+    ]
+  },
+  {
+    "Name": "CannonDriver",
+    "Packet": "x2/0c-cannon-driver",
+    "Sheet": "sprites-0022",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      1,
+      2
+    ],
+    "Shot": [
+      3,
+      4
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "PararoidV1",
+    "Packet": "x2/10-pararoid-v-1",
+    "Sheet": "sprites-0026",
+    "Idle": [
+      37,
+      38
+    ],
+    "Move": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "Attack": [
+      45,
+      46,
+      47,
+      48
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -17,
+      -12,
+      16,
+      12
+    ]
+  },
+  {
+    "Name": "HangedReploid",
+    "Packet": "x2/11-hanged-reploid",
+    "Sheet": "sprites-002c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      4,
+      5
+    ],
+    "Shot": [
+      12,
+      13
+    ],
+    "Hitbox": [
+      -14,
+      -15,
+      14,
+      14
+    ]
+  },
+  {
+    "Name": "PararoidS38",
+    "Packet": "x2/12-pararoid-s-38",
+    "Sheet": "sprites-0026",
+    "Idle": [
+      70
+    ],
+    "Move": [
+      70,
+      71,
+      72,
+      73
+    ],
+    "Attack": [
+      76,
+      77,
+      78
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -3,
+      -6,
+      2,
+      6
+    ]
+  },
+  {
+    "Name": "GarakutaRobot",
+    "Packet": "x2/16-garakuta-robot",
+    "Sheet": "sprites-003e",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      3,
+      4,
+      5
+    ],
+    "Shot": [
+      9
+    ],
+    "Hitbox": [
+      -16,
+      -20,
+      20,
+      14
+    ]
+  },
+  {
+    "Name": "CroakerHopper",
+    "Packet": "x2/17-croaker-hopper",
+    "Sheet": "sprites-003c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Attack": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -5,
+      -22,
+      10,
+      -9
+    ]
+  },
+  {
+    "Name": "Fishern",
+    "Packet": "x2/19-fishern",
+    "Sheet": "sprites-0084",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -9,
+      20,
+      10
+    ]
+  },
+  {
+    "Name": "SoleSolar",
+    "Packet": "x2/1a-sole-solar",
+    "Sheet": "sprites-0036",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      18
+    ],
+    "Hitbox": [
+      -9,
+      -22,
+      12,
+      6
+    ]
+  },
+  {
+    "Name": "BarWaying",
+    "Packet": "x2/1b-bar-waying",
+    "Sheet": "sprites-0086",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -14,
+      20,
+      15
+    ]
+  },
+  {
+    "Name": "Morgun",
+    "Packet": "x2/1f-morgun",
+    "Sheet": "sprites-0094",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      28,
+      29,
+      30,
+      31
+    ],
+    "Hitbox": [
+      -16,
+      -28,
+      20,
+      10
+    ]
+  },
+  {
+    "Name": "SkyFarmer",
+    "Packet": "x2/21-sky-farmer",
+    "Sheet": "sprites-008c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "Shot": [
+      19,
+      20,
+      21
+    ],
+    "Hitbox": [
+      -14,
+      -15,
+      14,
+      12
+    ]
+  },
+  {
+    "Name": "Beetron",
+    "Packet": "x2/22-beetron",
+    "Sheet": "sprites-00a8",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      20,
+      21,
+      22,
+      23
+    ],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      19
+    ]
+  },
+  {
+    "Name": "Rightod",
+    "Packet": "x2/27-object-27",
+    "Sheet": "sprites-008c",
+    "Idle": [
+      22,
+      23
+    ],
+    "Move": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "Attack": [
+      54,
+      55,
+      56
+    ],
+    "Shot": [
+      11,
+      12,
+      13
+    ],
+    "Hitbox": [
+      -9,
+      -22,
+      9,
+      20
+    ]
+  },
+  {
+    "Name": "Sabottein",
+    "Packet": "x2/28-object-28",
+    "Sheet": "sprites-008c",
+    "Idle": [
+      31
+    ],
+    "Move": [
+      32,
+      33,
+      34
+    ],
+    "Attack": [
+      38,
+      39,
+      40,
+      41,
+      42
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -3,
+      10,
+      8,
+      15
+    ]
+  },
+  {
+    "Name": "SeaCanthller",
+    "Packet": "x2/29-sea-canthller",
+    "Sheet": "sprites-00e8",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1
+    ],
+    "Attack": [
+      0,
+      1
+    ],
+    "Shot": [
+      16,
+      17,
+      18
+    ],
+    "Hitbox": [
+      -8,
+      -8,
+      8,
+      8
+    ]
+  },
+  {
+    "Name": "BariteLaser",
+    "Packet": "x2/2d-barite-laser",
+    "Sheet": "sprites-0082",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      16,
+      27,
+      28
+    ],
+    "Hitbox": [
+      -13,
+      -19,
+      6,
+      19
+    ]
+  },
+  {
+    "Name": "RideroidG",
+    "Packet": "x2/2f-rabbit-ride-armor",
+    "Sheet": "sprites-00e6",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -28,
+      20,
+      24
+    ]
+  },
+  {
+    "Name": "GasPipe",
+    "Packet": "x2/30-gas-pipe",
+    "Sheet": "sprites-009c",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "Hitbox": [
+      2,
+      -1,
+      20,
+      3
+    ]
+  },
+  {
+    "Name": "JellySeeker",
+    "Packet": "x2/32-jelly-seeker",
+    "Sheet": "sprites-0088",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "Attack": [
+      5,
+      6,
+      7
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -18,
+      14,
+      18
+    ]
+  },
+  {
+    "Name": "Blecker",
+    "Packet": "x2/37-blecker",
+    "Sheet": "sprites-00e2",
+    "Idle": [
+      3
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "Hitbox": [
+      -14,
+      -14,
+      14,
+      14
+    ]
+  },
+  {
+    "Name": "Installer",
+    "Packet": "x2/39-installer",
+    "Sheet": "sprites-00fc",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -20,
+      -22,
+      20,
+      22
+    ]
+  },
+  {
+    "Name": "BarrierAttacker",
+    "Packet": "x2/3a-barrier-attacker",
+    "Sheet": "sprites-00f4",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "Shot": [
+      22
+    ],
+    "Hitbox": [
+      -17,
+      -13,
+      11,
+      14
+    ]
+  },
+  {
+    "Name": "Tiranos",
+    "Packet": "x2/3f-tiranos",
+    "Sheet": "sprites-0126",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      14
+    ],
+    "Hitbox": [
+      -19,
+      -14,
+      14,
+      14
+    ]
+  },
+  {
+    "Name": "Refleczer",
+    "Packet": "x2/44-refleczer",
+    "Sheet": "sprites-0122",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "Shot": [
+      16,
+      17,
+      18,
+      19
+    ],
+    "Hitbox": [
+      -14,
+      -10,
+      14,
+      10
+    ]
+  },
+  {
+    "Name": "RoadRider",
+    "Packet": "x2/47-object-47",
+    "Sheet": "sprites-005c",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      0,
+      1,
+      2
+    ],
+    "Attack": [
+      0,
+      1,
+      2
+    ],
+    "Shot": [
+      4,
+      5,
+      6
+    ],
+    "Hitbox": [
+      -20,
+      -18,
+      20,
+      18
+    ]
+  },
+  {
+    "Name": "DiskBoy08",
+    "Packet": "x2/49-disk-boy-08",
+    "Sheet": "sprites-0134",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3
+    ],
+    "Attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "Shot": [
+      22,
+      23
+    ],
+    "Hitbox": [
+      -18,
+      -18,
+      15,
+      16
+    ]
+  },
+  {
+    "Name": "TubamailS",
+    "Packet": "x2/57-tubamail-s",
+    "Sheet": "sprites-014a",
+    "Idle": [
+      0,
+      1
+    ],
+    "Move": [
+      2,
+      3,
+      4
+    ],
+    "Attack": [
+      2,
+      3,
+      4
+    ],
+    "Shot": [
+      5,
+      6,
+      7
+    ],
+    "Hitbox": [
+      -20,
+      -14,
+      20,
+      6
+    ]
+  },
+  {
+    "Name": "CrashRoader",
+    "Packet": "x2/65-roader",
+    "Sheet": "sprites-013c",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -18,
+      -14,
+      20,
+      18
+    ]
+  },
+  {
+    "Name": "WeatherSeed",
+    "Packet": "x2/24-object-24",
+    "Sheet": "sprites-008c",
+    "Idle": [
+      19
+    ],
+    "Move": [
+      19,
+      20,
+      21
+    ],
+    "Attack": [
+      19
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -6,
+      -6,
+      6,
+      6
+    ]
+  }
+]

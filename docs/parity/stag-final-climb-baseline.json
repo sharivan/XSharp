@@ -1,0 +1,1378 @@
+{
+  "status": "diverged",
+  "timingAssistance": {
+    "enabled": false,
+    "source": "one engine tick per movie input",
+    "skippedDisplayFrames": []
+  },
+  "movie": "Stag Final Climb.bk2",
+  "movieSha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+  "engineBuild": "f0d936f2-77c4-472f-bbff-f6fe782b843b",
+  "movieInputFrames": 3487,
+  "firstComparedFrame": 0,
+  "lastComparedFrame": 3487,
+  "excludedPrefixInputFrames": 0,
+  "inputFrames": 3487,
+  "comparedStates": 3488,
+  "exactFrames": 131,
+  "firstDifference": 131,
+  "firstPositionDifference": 131,
+  "firstVelocityDifference": 131,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 33733,
+  "maximumYErrorSubpixels": 219452,
+  "firstDifferences": [
+    {
+      "frame": 131,
+      "input": "RIGHT",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 509,
+      "dvy": -128,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 132,
+      "input": "RIGHT",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 133,
+      "input": "RIGHT",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 2,
+      "xsharpState": "WALK"
+    },
+    {
+      "frame": 134,
+      "input": "NONE",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 0,
+      "originalSubstate": 0,
+      "xsharpState": "STAND"
+    },
+    {
+      "frame": 135,
+      "input": "NONE",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 0,
+      "originalSubstate": 2,
+      "xsharpState": "STAND"
+    },
+    {
+      "frame": 136,
+      "input": "NONE",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 0,
+      "originalSubstate": 2,
+      "xsharpState": "STAND"
+    },
+    {
+      "frame": 137,
+      "input": "LEFT",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 4,
+      "originalSubstate": 0,
+      "xsharpState": "STAND"
+    },
+    {
+      "frame": 138,
+      "input": "65",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 20,
+      "originalSubstate": 1,
+      "xsharpState": "PRE_DASH"
+    },
+    {
+      "frame": 139,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 0,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 140,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 141,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "JUMP"
+    },
+    {
+      "frame": 142,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 143,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 144,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 145,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 146,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 147,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 148,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 149,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    },
+    {
+      "frame": 150,
+      "input": "97",
+      "dx": 509,
+      "dy": -128,
+      "dvx": 0,
+      "dvy": 0,
+      "originalState": 6,
+      "originalSubstate": 2,
+      "xsharpState": "GOING_UP"
+    }
+  ],
+  "scene": {
+    "firstCameraDifference": 141,
+    "firstCameraVelocityDifference": 141,
+    "firstCameraAccelerationDifference": 141,
+    "firstRngDifference": 216,
+    "firstPlayerAccelerationDifference": 131,
+    "firstPlayerHealthDifference": 1110,
+    "firstRngCallCountDifference": 216,
+    "xsharpRngCalls": 3508,
+    "originalRngCalls": 3503,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      216,
+      254,
+      763,
+      768,
+      1276,
+      1323,
+      1328,
+      2041,
+      2616
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": null,
+      "ComparedActors": 0,
+      "ExactActors": 0,
+      "FirstDifferences": []
+    },
+    "nativeWeaponAudit": {
+      "FirstDifference": 466,
+      "ComparedWeapons": 516,
+      "ExactWeapons": 0,
+      "FirstDifferences": [
+        {
+          "frame": 466,
+          "address": 4312,
+          "errors": [
+            "x: expected 707072, got 707328",
+            "y: expected 201216, got 307968",
+            "gun-pose: expected 6, got 12"
+          ]
+        },
+        {
+          "frame": 467,
+          "address": 4312,
+          "errors": [
+            "x: expected 708608, got 708864",
+            "y: expected 201216, got 307968",
+            "routine: expected 6, got 2",
+            "gun-pose: expected 6, got 12"
+          ]
+        },
+        {
+          "frame": 468,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 469,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 470,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 471,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 472,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 473,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 474,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 475,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 476,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 477,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 478,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 479,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 480,
+          "address": 4312,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 685,
+          "address": 4312,
+          "errors": [
+            "x: expected 678656, got 679168",
+            "y: expected 240384, got 322560"
+          ]
+        },
+        {
+          "frame": 686,
+          "address": 4312,
+          "errors": [
+            "x: expected 677120, got 677632",
+            "y: expected 240384, got 322560"
+          ]
+        },
+        {
+          "frame": 687,
+          "address": 4312,
+          "errors": [
+            "x: expected 675584, got 676096",
+            "y: expected 240384, got 322560"
+          ]
+        },
+        {
+          "frame": 688,
+          "address": 4312,
+          "errors": [
+            "x: expected 674048, got 674560",
+            "y: expected 240384, got 322560"
+          ]
+        },
+        {
+          "frame": 689,
+          "address": 4312,
+          "errors": [
+            "x: expected 672512, got 673024",
+            "y: expected 240384, got 322560"
+          ]
+        }
+      ],
+      "Scope": "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded."
+    },
+    "nativeSmallObjectAudit": {
+      "FirstDifference": 0,
+      "ComparedObjects": 8440,
+      "ExactObjects": 34,
+      "FirstDifferences": [
+        {
+          "frame": 0,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 0,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 1,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 1,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 2,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 3,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 3,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 4,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 4,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 5,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 5,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 6,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 6,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 7,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 7,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        }
+      ],
+      "FirstDifferenceByDispatch": {
+        "10": {
+          "frame": 0,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        "31": {
+          "frame": 138,
+          "address": 6328,
+          "type": "XSharp.Gameplay.X2.NativeDashDust",
+          "errors": [
+            "x: expected 697344, got 697856"
+          ]
+        },
+        "02": {
+          "frame": 467,
+          "address": 6296,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        "09": {
+          "frame": 468,
+          "address": 6360,
+          "type": "XSharp.Gameplay.X2.NativeWallSlideDust",
+          "errors": [
+            "dispatch: expected 9, got 16",
+            "x: expected 709376, got 706048",
+            "y: expected 201408, got 308672",
+            "animation-remaining: expected 4, got 2",
+            "animation-frame: expected 0, got 31",
+            "animation-script: expected 50866, got 50858"
+          ]
+        },
+        "0B": {
+          "frame": 827,
+          "address": 6328,
+          "type": "XSharp.Gameplay.X2.NativeDashSpark",
+          "errors": [
+            "lifetime"
+          ]
+        }
+      },
+      "Scope": "Fragments: identity, lifetime, position, velocity, counter, facing, animation and native draw request. Wall dust, dash smoke/sparks, death explosions and buster contact flashes: identity, lifetime, position, facing, animation and native draw request; active smoke velocity and contact producer weapon slots are also compared. Unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped."
+    },
+    "nativePlayerAnimationAudit": {
+      "FirstDifference": 131,
+      "ComparedStates": 3488,
+      "ExactStates": 1647,
+      "FirstDifferences": [
+        {
+          "frame": 131,
+          "expected": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "actual": [
+            2,
+            0,
+            153,
+            42282,
+            25
+          ],
+          "playerState": "GOING_UP",
+          "input": {
+            "before": "GOING_UP",
+            "after": "GOING_UP",
+            "beforeVy": 64,
+            "vy": 128,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 0
+          }
+        },
+        {
+          "frame": 132,
+          "expected": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "GOING_UP",
+            "after": "WALK",
+            "beforeVy": 128,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 0
+          }
+        },
+        {
+          "frame": 133,
+          "expected": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "WALK",
+            "after": "WALK",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 0
+          }
+        },
+        {
+          "frame": 134,
+          "expected": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "STAND",
+          "input": {
+            "before": "WALK",
+            "after": "STAND",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": false,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": false,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 10
+          }
+        },
+        {
+          "frame": 190,
+          "expected": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "actual": [
+            2,
+            0,
+            153,
+            42282,
+            25
+          ],
+          "playerState": "GOING_UP",
+          "input": {
+            "before": "GOING_UP",
+            "after": "GOING_UP",
+            "beforeVy": 64,
+            "vy": 128,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 191,
+          "expected": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "GOING_UP",
+            "after": "WALK",
+            "beforeVy": 128,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 192,
+          "expected": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "WALK",
+            "after": "WALK",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 202,
+          "expected": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "actual": [
+            2,
+            0,
+            25,
+            42282,
+            25
+          ],
+          "playerState": "GOING_UP",
+          "input": {
+            "before": "GOING_UP",
+            "after": "GOING_UP",
+            "beforeVy": 64,
+            "vy": 128,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 203,
+          "expected": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            1,
+            0,
+            3,
+            42231,
+            3
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "GOING_UP",
+            "after": "WALK",
+            "beforeVy": 128,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 204,
+          "expected": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "actual": [
+            2,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "WALK",
+            "after": "WALK",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 205,
+          "expected": [
+            3,
+            2,
+            5,
+            42237,
+            5
+          ],
+          "actual": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "WALK",
+          "input": {
+            "before": "WALK",
+            "after": "WALK",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": true,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 6
+          }
+        },
+        {
+          "frame": 206,
+          "expected": [
+            3,
+            2,
+            5,
+            42237,
+            5
+          ],
+          "actual": [
+            1,
+            1,
+            4,
+            42234,
+            4
+          ],
+          "playerState": "STAND",
+          "input": {
+            "before": "WALK",
+            "after": "STAND",
+            "beforeVy": 0,
+            "vy": 0,
+            "Moved": false,
+            "Landed": true,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": false,
+            "DirectionHeld": false,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 10
+          }
+        },
+        {
+          "frame": 211,
+          "expected": [
+            2,
+            0,
+            54,
+            42516,
+            54
+          ],
+          "actual": [
+            3,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "playerState": "JUMP",
+          "input": {
+            "before": "WALK",
+            "after": "JUMP",
+            "beforeVy": 0,
+            "vy": -1299,
+            "Moved": true,
+            "Landed": false,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": true,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 8
+          }
+        },
+        {
+          "frame": 212,
+          "expected": [
+            3,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "actual": [
+            2,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "playerState": "JUMP",
+          "input": {
+            "before": "JUMP",
+            "after": "JUMP",
+            "beforeVy": -1299,
+            "vy": -1235,
+            "Moved": true,
+            "Landed": false,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": true,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 8
+          }
+        },
+        {
+          "frame": 213,
+          "expected": [
+            2,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "actual": [
+            1,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "playerState": "JUMP",
+          "input": {
+            "before": "JUMP",
+            "after": "JUMP",
+            "beforeVy": -1235,
+            "vy": -1171,
+            "Moved": true,
+            "Landed": false,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": true,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 8
+          }
+        },
+        {
+          "frame": 214,
+          "expected": [
+            1,
+            0,
+            23,
+            42263,
+            23
+          ],
+          "actual": [
+            4,
+            1,
+            24,
+            42266,
+            24
+          ],
+          "playerState": "GOING_UP",
+          "input": {
+            "before": "JUMP",
+            "after": "GOING_UP",
+            "beforeVy": -1171,
+            "vy": -1107,
+            "Moved": true,
+            "Landed": false,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "LadderMoving": false,
+            "JumpHeld": true,
+            "DirectionHeld": true,
+            "PreviousFacingBlocked": false,
+            "WalkingResumeUpdates": 8
+          }
+        }
+      ],
+      "Scope": "Player sprite-00 animation countdown, entry flags, pending image flag, script address and cached tile image. Original controller commands are not supplied during hosted replay. Transfer timing, pixels and other player sprite variants remain separate acceptance work."
+    },
+    "unmappedObjectAudit": {
+      "Types": {
+        "0D18/02": {
+          "Observations": 3265,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 3241,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "0D18",
+            "0DD8",
+            "0E98"
+          ]
+        },
+        "0D18/22": {
+          "Observations": 3488,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 3487,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "0D58"
+          ]
+        },
+        "1818/33": {
+          "Observations": 10464,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 3487,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1818",
+            "1858",
+            "1878"
+          ]
+        },
+        "1818/3E": {
+          "Observations": 3488,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 3487,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1838"
+          ]
+        },
+        "1D18/15": {
+          "Observations": 1067,
+          "DrawRequests": 0,
+          "FirstFrame": 0,
+          "LastFrame": 3272,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D18",
+            "1D28",
+            "1D38"
+          ]
+        },
+        "0D18/30": {
+          "Observations": 11870,
+          "DrawRequests": 2082,
+          "FirstFrame": 71,
+          "LastFrame": 3254,
+          "FirstDrawFrame": 106,
+          "Addresses": [
+            "0D98",
+            "0DD8",
+            "0E18",
+            "0E58",
+            "0E98",
+            "0ED8",
+            "0F18",
+            "0F58"
+          ]
+        },
+        "1D18/00": {
+          "Observations": 2279,
+          "DrawRequests": 0,
+          "FirstFrame": 130,
+          "LastFrame": 3265,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D18",
+            "1D28",
+            "1D38"
+          ]
+        },
+        "0D18/1F": {
+          "Observations": 711,
+          "DrawRequests": 564,
+          "FirstFrame": 221,
+          "LastFrame": 2055,
+          "FirstDrawFrame": 226,
+          "Addresses": [
+            "0DD8",
+            "0E18",
+            "0E58",
+            "0E98",
+            "0ED8",
+            "0F58"
+          ]
+        },
+        "1518/02": {
+          "Observations": 460,
+          "DrawRequests": 427,
+          "FirstFrame": 359,
+          "LastFrame": 1678,
+          "FirstDrawFrame": 370,
+          "Addresses": [
+            "1518"
+          ]
+        },
+        "0B48/01": {
+          "Observations": 1168,
+          "DrawRequests": 1168,
+          "FirstFrame": 705,
+          "LastFrame": 3304,
+          "FirstDrawFrame": 705,
+          "Addresses": [
+            "0B48"
+          ]
+        },
+        "1518/12": {
+          "Observations": 660,
+          "DrawRequests": 321,
+          "FirstFrame": 797,
+          "LastFrame": 2596,
+          "FirstDrawFrame": 843,
+          "Addresses": [
+            "1518"
+          ]
+        },
+        "1518/07": {
+          "Observations": 212,
+          "DrawRequests": 0,
+          "FirstFrame": 3276,
+          "LastFrame": 3487,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1518"
+          ]
+        },
+        "1D18/17": {
+          "Observations": 206,
+          "DrawRequests": 0,
+          "FirstFrame": 3282,
+          "LastFrame": 3487,
+          "FirstDrawFrame": null,
+          "Addresses": [
+            "1D18"
+          ]
+        }
+      },
+      "Scope": "Original non-player pool/dispatch types without an active class-specific audit. Draw request means bit 80 of native slot 0E; absence of drawing does not prove that a controller is irrelevant. Existing audits cover selected fields, not entire raw slots or pixels."
+    },
+    "graphicsLoadSetDiagnostic": {
+      "firstDifference": null,
+      "scope": "Native 1F18 versus engine ObjectTile; task timing and rendered graphics are separate audits."
+    },
+    "entityComparison": "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/02": 3265,
+      "0D18/22": 3488,
+      "1818/33": 10464,
+      "1818/3E": 3488,
+      "1818/10": 7143,
+      "1D18/15": 1067,
+      "0D18/30": 11870,
+      "1818/31": 529,
+      "1D18/00": 2279,
+      "0D18/1F": 711,
+      "1518/02": 460,
+      "10D8/06": 114,
+      "1818/02": 132,
+      "1818/09": 7,
+      "0B48/01": 1168,
+      "1518/12": 660,
+      "10D8/03": 182,
+      "10D8/00": 127,
+      "10D8/01": 26,
+      "1818/0B": 13,
+      "1518/07": 212,
+      "1D18/17": 206
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; the initial clip frame has no derivative and its following frame has no acceleration."
+  },
+  "initialization": {
+    "stage": 4,
+    "checkpoint": 1,
+    "movieFrame": 0,
+    "warmupFrames": 420,
+    "playerX": 681680,
+    "playerY": 380690,
+    "cameraX": 2534,
+    "cameraY": 1385,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 37260,
+    "facing": "RIGHT",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "useOriginalObjectSlots": true,
+    "initialNativeEnemyAndProjectilePoolsImported": false,
+    "initialGraphicsLoadSet": 3,
+    "initialNativeGraphicsLoadSetImported": true,
+    "initialCameraLimits": {
+      "MinX": 1042,
+      "MaxX": 2560,
+      "MinY": 1024,
+      "MaxY": 1536
+    },
+    "cameraBoundsImported": true,
+    "pendingCameraLimitInterpolationImported": false,
+    "unsupportedNativeActorControllersImported": false
+  },
+  "stateVerification": {
+    "frame": 30,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
+}

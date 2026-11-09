@@ -1,0 +1,24 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "trace_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "observed_ranges": [
+    [
+      1580,
+      1591
+    ]
+  ],
+  "files": {
+    "gap-top-ladder-writes.csv": "AE026B4912DF3A0EE3FB148C34FE3BC0541C21DEA072B544D92F213C48679290",
+    "gap-top-ladder-control-flow.csv": "59E0EB0145ED56C76E485A8FC780F2810851E557A5F687740B74C201B572FFF6"
+  },
+  "rom_sites": {
+    "8B2C7": "C2 21 A5 05 29 F0 FF 69 08 00 85 05 E2",
+    "8B2E0": "C2 21 A5 08 69 18 00 85 08 E2 20",
+    "2FA477": "04 00 49 04 00 48 FF 80 48 FD FF"
+  },
+  "observation": "Read-only callbacks using private config/movie copies; original movie, inputs and ROM/RAM unchanged. Control-flow excerpt selects the top-ladder controller. Later animation/transition observations use the pinned complete scene capture."
+}

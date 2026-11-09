@@ -1,0 +1,12 @@
+{
+  "core": "BSNESv115+",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "samples_per_phase": 600,
+  "baseline_fps": 57.072196,
+  "idle_fps": 55.798382,
+  "moving_fps": 56.369786,
+  "passed": true,
+  "scope": "Private Sponge integration, live modeless form, sound disabled, GDI; performance is environment-specific and not original-game parity.",
+  "script_sha256": "F4B4287B02AB16784B46221A2B0ACD6583A9507A7654DBC03F7B6DD473D0042F",
+  "source_movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E"
+}

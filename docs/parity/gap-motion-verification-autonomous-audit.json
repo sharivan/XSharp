@@ -1,0 +1,65 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engine_build": "1699613d-c30c-41e1-80ec-e97a4b15922f",
+  "input_results": 4186,
+  "compared_states": 4187,
+  "reference_cadence_assistance": false,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. Frame zero is checked but excluded from percentages. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "original_metadata_sha256": "D8298D2D2DB4872B17E5373A931E2D18C14FDC75EDD66FB7FFE1D86AA749D289",
+  "comparison_csv_sha256": "121AE6DD828B9858D17EFA1C19B84B3ED7D02BFC98B3E69011B1A478357550B5",
+  "comparison_report_sha256": "753215FF8D7554CE76129DF2241DB07F91B95193992020B98B0062010F9D3A38",
+  "metrics": {
+    "position": {
+      "exact_input_results": 604,
+      "percentage": 14.429049211657908,
+      "first_difference": 605,
+      "every_state_equal": false
+    },
+    "velocity": {
+      "exact_input_results": 2344,
+      "percentage": 55.99617773530817,
+      "first_difference": 636,
+      "every_state_equal": false
+    },
+    "joint": {
+      "exact_input_results": 604,
+      "percentage": 14.429049211657908,
+      "first_difference": 605,
+      "every_state_equal": false
+    }
+  },
+  "first_difference_observation": {
+    "frame": "605",
+    "input": "20",
+    "original_x": "1441838",
+    "original_y": "44890",
+    "original_vx": "376",
+    "original_vy": "0",
+    "xsharp_x": "1441792",
+    "xsharp_y": "44890",
+    "xsharp_vx": "376",
+    "xsharp_vy": "0",
+    "dx": "-46",
+    "dy": "0",
+    "dvx": "0",
+    "dvy": "0",
+    "original_state": "4",
+    "original_substate": "2",
+    "xsharp_state": "WALK",
+    "alive": "True",
+    "landed": "True",
+    "blocked_up": "False",
+    "blocked_left": "False",
+    "blocked_right": "False",
+    "camera_x": "1377792",
+    "camera_y": "0",
+    "x_residue": "0",
+    "y_residue": "0",
+    "vx_residue": "0",
+    "vy_residue": "0"
+  }
+}

@@ -40,7 +40,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     public static readonly FixedSingle SECOND_BOMB_SPEED_X = 384 / 256.0;
     public static readonly FixedSingle THIRD_BOMB_SPEED_X = 768 / 256.0;
     public static readonly FixedSingle BOMB_DROP_OFFSET = 8;
-    public const int HEALTH = 4;
+    public const int HEALTH = 2;
     public const int BOMB_HEALTH = 1;
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
     public static readonly FixedSingle BOMB_EXPLOSION_DAMAGE = 1;
@@ -246,4 +246,6 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 
         State = BombBeenState.FLYING;
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

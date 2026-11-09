@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Keep the pinned hash of the selected instruction excerpt stable on checkout.
+# Native CSV byte preservation is configured in docs/parity/.gitattributes.
+/docs/parity/gap-second-wall-slide-instructions.txt text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

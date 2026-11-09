@@ -1,0 +1,71 @@
+using XSharp.Enemies.Common.Native;
+
+namespace XSharp.Enemies.X1;
+
+internal readonly record struct MadPeckerStep(bool CreateChild = false, byte Subtype = 0,
+    bool ReleaseChild = false, bool CheckCamera = false);
+
+/// <summary>Direct C# adaptation of X1 USA $82:A84F..A934 and proximity helper $82:A951..A988.
+/// Child allocation, population and RNG are explicit host inputs. No generic attack clock is used.</summary>
+[XSharp.Serialization.Serializable]
+internal sealed class MadPeckerControl
+{
+    internal byte Mode { get; private set; }
+    internal byte Substate { get; private set; }
+    internal byte Timer { get; private set; }
+    internal NativeSpriteAnimation Animation { get; private set; } = new();
+
+    internal void Reset()
+    {
+        Mode = 2; Substate = Timer = 0;
+        Animation = new(); Animation.Set(MadPeckerData.AnimationTable, 0, MadPeckerData.Read);
+    }
+
+    internal MadPeckerStep Step(bool playerNearInFront, int childCount, bool canAllocate, Func<ushort> nextRandom)
+    {
+        Animation.Advance(0xAF0000, MadPeckerData.Read);
+        bool mayAttack = playerNearInFront && childCount < 6; // $A983 CPY #0C counts two bytes per child.
+        switch (Mode)
+        {
+            case 2:
+                if (mayAttack) BeginAttack();
+                return new(CheckCamera: true);
+            case 4:
+                bool create = false; byte subtype = 0;
+                if (Substate == 0)
+                {
+                    Timer--;
+                    if (Timer != 0) return default;
+                    Substate = 1;
+                    if (!canAllocate)
+                    {
+                        Mode = 6; Substate = 0; Timer = 60;
+                        return default; // $A893 returns before the animation release test.
+                    }
+                    // $A89C draws only after allocation succeeds; both choices use the low RNG nibble.
+                    subtype = (byte)MadPeckerData.Read(0x86CB4A + (nextRandom() & 15), true);
+                    create = true;
+                }
+                if (Animation.Flags == 0) return new(CreateChild: create, Subtype: subtype);
+                Mode = 6; Timer = 60;
+                return new(CreateChild: create, Subtype: subtype, ReleaseChild: true);
+            case 6:
+                if (!mayAttack) Timer = 60;
+                Timer--;
+                if (Timer == 0)
+                {
+                    // $A918 retries after 60 ticks on a nonzero table entry.
+                    if (MadPeckerData.Read(0x86CB4A + (nextRandom() & 15), true) != 0) Timer = 60;
+                    else BeginAttack();
+                }
+                return new(CheckCamera: true);
+            default: throw new InvalidOperationException("Unknown Mad Pecker native state.");
+        }
+    }
+
+    private void BeginAttack()
+    {
+        Mode = 4; Substate = 0; Timer = 18;
+        Animation.Set(MadPeckerData.AnimationTable, 1, MadPeckerData.Read);
+    }
+}

@@ -1,0 +1,156 @@
+{
+  "Game": "x1",
+  "EventId": 70,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/46-missiles",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      144,
+      120,
+      120,
+      0
+    ],
+    [
+      248,
+      248,
+      248,
+      255
+    ],
+    [
+      144,
+      248,
+      232,
+      255
+    ],
+    [
+      88,
+      232,
+      200,
+      255
+    ],
+    [
+      32,
+      200,
+      160,
+      255
+    ],
+    [
+      0,
+      184,
+      152,
+      255
+    ],
+    [
+      104,
+      104,
+      104,
+      255
+    ],
+    [
+      224,
+      184,
+      248,
+      255
+    ],
+    [
+      192,
+      104,
+      240,
+      255
+    ],
+    [
+      168,
+      48,
+      224,
+      255
+    ],
+    [
+      112,
+      32,
+      176,
+      255
+    ],
+    [
+      248,
+      216,
+      136,
+      255
+    ],
+    [
+      216,
+      160,
+      80,
+      255
+    ],
+    [
+      184,
+      120,
+      48,
+      255
+    ],
+    [
+      152,
+      88,
+      16,
+      255
+    ],
+    [
+      40,
+      40,
+      40,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 23,
+      "Height": 23,
+      "OriginX": 12,
+      "OriginY": 12
+    },
+    {
+      "Left": 23,
+      "Top": 0,
+      "Width": 15,
+      "Height": 15,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 46,
+      "Top": 0,
+      "Width": 15,
+      "Height": 15,
+      "OriginX": 8,
+      "OriginY": 8
+    }
+  ],
+  "Idle": [
+    0
+  ],
+  "Move": [
+    0
+  ],
+  "Attack": [
+    0
+  ],
+  "Shot": [
+    1
+  ],
+  "Hitbox": [
+    -10,
+    -10,
+    9,
+    9
+  ]
+}

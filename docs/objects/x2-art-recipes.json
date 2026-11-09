@@ -1,0 +1,23 @@
+[
+  {
+    "Move": [
+      12
+    ],
+    "Attack": [
+      12
+    ],
+    "Shot": [],
+    "Packet": "x2/62-lift-platform",
+    "Sheet": "sprites-016a",
+    "Idle": [
+      12
+    ],
+    "Hitbox": [
+      -18,
+      -10,
+      18,
+      10
+    ],
+    "Name": "LiftPlatform"
+  }
+]

@@ -34,7 +34,7 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
         Color.FromBgra(0xFF282828)  // F
     ];
 
-    public const int HEALTH = 16;
+    public const int HEALTH = 8;
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
     public static readonly Box HITBOX = ((1, 14), (-5, -22), (5, 22));
     public static readonly Box IDLE_HITBOX = ((1, 0), (-5, -36), (5, 36));
@@ -218,4 +218,6 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
 
         State = FlammingleState.IDLE;
     }
+
+    protected override bool UseX1StandardBusterDamage => true;
 }

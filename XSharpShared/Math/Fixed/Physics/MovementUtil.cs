@@ -3,7 +3,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Math.Fixed.Physics;
 
-public static class MovementUtil
+public static partial class MovementUtil
 {
     /// <summary>
     /// Compute the initial velocity of an object launched obliquely to hit a target position with a given launch speed (scalar) and gravity.

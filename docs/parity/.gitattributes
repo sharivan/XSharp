@@ -1,0 +1,32 @@
+# Preserve native capture bytes so the archived CSV hashes remain valid on every checkout.
+# Native CRLF belongs to the checksum; keep normal whitespace checks while recognizing that line ending.
+*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve the source/report bytes pinned by the shared Stag/Gator progress manifest.
+stag-final-climb-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+gator-capsule-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-platform-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-control-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve additional instrumented player-control source records.
+stag-blocked-landing-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-dash-edge-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-vertical-overlap-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-six-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-wall-floor-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-idle-resume-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-floor-touch-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-slow-wall-turn-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-landing-speed-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-camera-transition-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-ten-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-camera-bounds-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-shot-walking-stop-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-blocked-dash-jump-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-twelve-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-landing-completion-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-landing-countdown-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-wall-kick-entry-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-fourteen-corrections-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*motion-verification*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*-camera-request-fix-*.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

@@ -1,0 +1,22 @@
+using XSharp.Engine.Content;
+
+namespace XSharp.Objects.X1;
+
+/// <summary>Optional X1 infrastructure and vehicles, independently of enemy/boss modules.</summary>
+public sealed class X1ObjectsModule : IGameContentModule
+{
+    public string Id => "XSharp.Objects.X1";
+    public void Register(EnemyContentRegistry registry)
+    {
+        registry.Register(OriginalGame.X1, 0x2B, (engine, subtype, origin) =>
+        {
+            MineCart cart = engine.Entities.Create<MineCart>(new { Origin = origin, Subtype = subtype });
+            cart.Place(); return cart;
+        });
+        registry.Register(OriginalGame.X1, 0x3D, (engine, subtype, origin) =>
+        {
+            BoomerKuwangerElevator lift = engine.Entities.Create<BoomerKuwangerElevator>(new { Origin = origin, Subtype = subtype });
+            lift.Place(); return lift;
+        });
+    }
+}

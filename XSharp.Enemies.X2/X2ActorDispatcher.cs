@@ -1,0 +1,135 @@
+using XSharp.Engine.Parity;
+using XSharp.Engine.Entities;
+using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
+public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
+{
+    [Serializable]
+    private sealed class FragmentRequest
+    {
+        internal Vector Origin;
+        internal Direction Direction;
+        internal byte[] Subtypes = [];
+    }
+
+    private X2EventScanner scanner = new();
+    private ContentObjectSlotPool enemySlots = null!;
+    private ContentObjectSlotPool projectileSlots = null!;
+    private byte initialLogicCounter;
+    private long initialLogicFrame;
+    private List<FragmentRequest> pendingScriverDeaths = [];
+    public override int ControllerPriority => 199;
+    public override bool UpdateAfterCamera => true;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = false; CheckTouchingEntities = false;
+        scanner = new();
+        enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
+        projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
+        initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
+        pendingScriverDeaths.Clear();
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+    }
+
+    /// <summary>One-time source-state import for paired replay; no subsequent frame corrections are accepted.</summary>
+    public void ImportInitialEnemyPool(ReadOnlySpan<byte> lowWram)
+    {
+        enemySlots.ImportInitialState(lowWram); projectileSlots.ImportInitialState(lowWram);
+        initialLogicCounter = lowWram[0x9CC]; initialLogicFrame = Engine.FrameCounter;
+    }
+    internal byte CurrentLogicCounter => unchecked((byte)(initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
+
+    internal bool AllocateEnemySlot(IX2PlacedEnemy actor)
+    {
+        if (!enemySlots.TryAllocate(actor.Actor.Index, out var slot)) return false;
+        actor.AssignNativeSlot(slot); return true;
+    }
+
+    internal void ReleaseEnemySlot(Sprite actor) => enemySlots.Release(actor.Index, actor.Origin);
+    internal bool HasFreeEnemySlot => enemySlots.HasFree;
+    internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
+
+    internal void SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
+    {
+        if (!projectileSlots.HasFree) return;
+        AclandaProjectile shot = Engine.Entities.Create<AclandaProjectile>(new
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Owner = owner, Subtype = subtype,
+            FacingRight = owner.Direction == Direction.RIGHT, LaunchVelocity = velocity
+        });
+        if (projectileSlots.TryAllocate(shot.Index, out var slot))
+        {
+            shot.AssignNativeSlot(slot); shot.Spawn();
+        }
+    }
+
+    internal void QueueScriverFragments(Vector origin, Direction direction)
+    {
+        pendingScriverDeaths.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
+    }
+
+    internal void SpawnExplosion(Vector origin)
+    {
+        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        if(!small.HasFree) return;
+        X2EnemyExplosion effect=Engine.Entities.Create<X2EnemyExplosion>(new { Origin=new Vector(origin.X.Floor(),origin.Y.Floor()) });
+        if(!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during death explosion.");
+        effect.AssignSlot(slot); effect.Spawn();
+    }
+
+    internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)
+    {
+        if (head) origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
+        pendingScriverDeaths.Add(new()
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Direction = direction,
+            Subtypes = head ? [22, 22, 22, 22, 23] : [24, 24, 25, 25, 26, 26, 27, 27, 28, 28]
+        });
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        foreach (var request in pendingScriverDeaths)
+            foreach (byte subtype in request.Subtypes)
+            {
+                var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+                if (!small.HasFree) break;
+                X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
+                {
+                    request.Origin, request.Direction, FragmentSubtype = subtype
+                });
+                if (!small.TryAllocate(fragment.Index, out var slot)) throw new InvalidOperationException("Small object allocation changed during fragment creation.");
+                fragment.AssignNativeSlot(slot);
+                fragment.InitializeNative(subtype);
+                fragment.Spawn();
+            }
+        pendingScriverDeaths.Clear();
+    }
+
+    public void OnCameraUpdated()
+    {
+        var bands = scanner.Step((ushort)Engine.Camera.Left.Floor(), (ushort)Engine.Camera.Top.Floor());
+        foreach (var placement in Engine.Entities.OfType<IX2PlacedEnemy>().Where(placement => placement.UsesNativeStreaming))
+        {
+            var actor = placement.Actor;
+            if (!actor.Respawnable) continue;
+            if (actor.Alive || actor.Spawning || Engine.FrameCounter - actor.DeathFrame < actor.MinimumIntervalToRespawn && actor.Dead)
+                continue;
+            if (bands.Any(band => band.Contains(placement.PlacementX, placement.PlacementY)) && AllocateEnemySlot(placement))
+            {
+                actor.Visible = true;
+                actor.Spawn();
+            }
+        }
+    }
+}

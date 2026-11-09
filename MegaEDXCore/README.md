@@ -1,0 +1,87 @@
+# Internal MegaEDX API
+
+This standalone library is the C# MegaED X reader used by XSharp's ROM world
+loading and level import/export tooling. It has no renderer/audio dependency.
+Existing ROM stage/checkpoint decoding remains separate from runtime simulation.
+
+The [X1 checkpoint spawn investigation](../docs/x1-checkpoint-spawn.md) identifies
+`telDwn` as a countdown suppressing world collision during teleport descent for
+the reviewed X1 USA ROM. `MMXCore.TeleportCollisionDelay` returns the selected
+checkpoint byte (zero before checkpoints are loaded). The runtime importer now
+passes X1's delay to the player, allowing the Mandrill/Kuwanger starting beams to
+pass upper platforms. [Original byte spans and record metadata](Research/mmx1-checkpoint-spawn.json)
+are reusable independently of the engine. Do not apply this interpretation or
+X1 player WRAM offsets to X2/X3 without validating their native controllers.
+
+The [X2 runtime research register](../docs/x2-runtime-research.md) links the
+revision-pinned investigations, original measurements, reusable fixtures and
+remaining parity work. `Research/mmx2-usa-runtime.json` is the canonical catalog
+synchronized with HunterBaseStudio; `Research/mmx2-progress.json` records the
+measured milestone and evidence hashes.
+
+```csharp
+var symbols = XSharp.MegaEDX.Mmx2RuntimeResearch.GetSymbols(romPayloadSha256);
+```
+
+The API returns read-only SNES bus addresses, widths, encodings and descriptions
+for the documented X2 USA payload only. Strip any copier header before hashing.
+It does not import native emulator save states or enable arbitrary ROM writes.
+Checkpoint camera maximums become world edges after adding viewport dimensions;
+effective/requested runtime top-left limits remain distinct. A later movie's
+active limits, graphics set and controllers are not reconstructed by loading the
+checkpoint alone.
+
+## Optional enemy content
+
+The [projectile investigation register](../docs/enemies/projectile-review.md) and
+[revision-pinned byte spans](../docs/enemies/native/projectile-source.json) also
+record shared stage graphics, projectile-pool identities and palette initialization.
+An event's default sprite record is not necessarily its projectile resource:
+Road Attacker (X1) and Rideroid G (X2) use global graphics 0A, with separate native
+assemblies, palettes and tile-page placement. Preserve source pool and context in
+editor/import metadata; do not derive shot art from the owning actor's sheet.
+Native animation frame indices address an assembly table directly, while engine
+sequence entries may be repeated for timing. Keep those two indexing domains
+separate in previews. These records establish extraction provenance, not gameplay
+equivalence; no executable enemy-art integration is added to this API.
+
+The level-import API preserves original game, event type, object ID and subtype;
+optional `XSharp.Enemies.X1/X2/X3` modules resolve hostile object events in the
+engine. Keep this library independent of enemy AI, renderer and audio hosts.
+The [functional roster and provenance](../docs/enemies/common-enemy-roster.md) and
+[machine-readable inventory](../docs/enemies/common-enemy-inventory.json) document
+available actors and their native-parity limits. `XSharp.Tools.Enemies.RuntimeArtExporter`
+exports reviewed native frame/palette selections for reuse by editor hosts;
+this is separate from level decoding and is not integrated into HunterBaseStudio yet.
+
+`NativeControllerTranspiler` is a separate, bounded EnemyExtractor API for reviewed
+original procedures. The [native conversion ledger](../docs/enemies/native/README.md)
+tracks all 104 recent actors and distinguishes generated code, host adaptation
+and unverified runtime parity. Level import preserves event/subtype metadata;
+it must not infer native AI fidelity from an available factory or extracted art.
+
+Current AI ports use direct C# adaptation of extracted assembly; the extractor
+does not need to transpile them. See [the Mad Pecker/Metal Wing source notes](../docs/enemies/native/x1-direct-ai-ports.md).
+Their behavioral verification is deferred and must remain distinct from level
+decoding or original-data provenance in editor integrations.
+
+`NativeAnimationExtractor` additionally exports original script pointers, frame
+durations, flags and loop words for per-actor animation sidecars. The next
+[X1/X2/X3 direct-control batch](../docs/enemies/native/direct-control-batches.md)
+retains original pool identity (notably Planty's common object 06 versus its
+enemy-projectile 05 Iworm). Keep those identities distinct during editor reuse.
+
+Original infrastructure/vehicles are tracked separately in
+[the object implementation notes](../docs/objects/README.md). Optional
+`XSharp.Objects.Common` and `XSharp.Objects.X1` do not reference enemy/boss content.
+The importer continues to preserve game/event/subtype identities; a matching
+editor label alone does not establish native identity or completeness. Runtime art
+recipes can explicitly select subtype assembly, graphics and palette resources.
+
+Sprite-record properties are source metadata and can be overridden by native
+initialization. X3 Blady, for example, has header health 9 but explicitly writes
+runtime health 16 at `$07:859A..859D`. Preserve the original record in extraction/
+editor APIs; associate an address-backed runtime override separately. The
+[projectile/helper source register](../docs/enemies/native/projectile-source.json)
+also distinguishes cosmetic pool 01 dust from enemy-projectile 01. Neither a
+matching numeric ID nor an extracted frame alone establishes a gameplay role.

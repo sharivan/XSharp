@@ -1,0 +1,12 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "resource_id": 25,
+  "compressed_bus_address": "1DC7C9",
+  "output_bytes": 352,
+  "yield_fixture_sha256": "F55F777AB1434EE2230C2CA123C9874DF67CF15674551E6B2E5FD8131F474CF7",
+  "workload_phases_sha256": "61121945B3D450E25C4F5C0528405FDAE8D8A2B7A3D56F781FD379C5974C19C1",
+  "scope": "Read-only BizHawk BSNESv115+ execution observations. No ROM bytes, inputs or memory corrections are stored in these fixtures. Component checkpoints do not establish autonomous CPU/DMA workload or whole-scene cadence.",
+  "original_output_sha256": "E6B86AADCF70D1B83A65C311C3AAF4815D98EA14978A671B045EC0BCC125BEB3",
+  "original_output_memory": "WRAM 10000..1015F at native B342, resource 19"
+}

@@ -1,0 +1,257 @@
+using System.Reflection;
+using System.Buffers.Binary;
+using XSharp.Engine.Parity;
+using XSharp.Engine.World;
+using XSharp.Math.Fixed;
+using Moq;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Util;
+using XSharp.Gameplay.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class CameraConstraintObserverTests : IDisposable
+{
+    public sealed class Observer : Entity, ICameraConstraintRequestObserver
+    {
+        public List<Box> Requests { get; } = [];
+        public Action? AfterRequest { get; set; }
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        public void OnCameraConstraintsRequested(Box bounds) { Requests.Add(bounds); AfterRequest?.Invoke(); }
+    }
+
+    public sealed class EdgeObserver : Entity, ICameraConstraintRequestObserver
+    {
+        public List<CameraConstraintEdges> Edges { get; } = [];
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        public void OnCameraConstraintsRequested(Box bounds) => Edges.Add(CameraConstraintEdges.All);
+        public void OnCameraConstraintsRequested(CameraConstraintRequest request) => Edges.Add(request.ChangedEdges);
+    }
+
+    private readonly BaseEngine engine;
+    private readonly EntitySet<Entity> active = [];
+    public CameraConstraintObserverTests()
+    {
+        engine = new Mock<BaseEngine>().Object;
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
+        typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
+        void Set(string field, object value) => typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+        Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
+        Set("aliveEntities", active);
+        Set("cameraConstraints", new List<Vector>());
+        Set("spriteSheetsByName", new Dictionary<string, int>());
+        Set("precacheActions", new Dictionary<string, PrecacheAction>
+        {
+            [typeof(EdgeObserver).AssemblyQualifiedName!] = new PrecacheAction(typeof(EdgeObserver)) { Called = true },
+            [typeof(Player).AssemblyQualifiedName!] = new PrecacheAction(typeof(Player)) { Called = true },
+            [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true },
+            [typeof(Observer).AssemblyQualifiedName!] = new PrecacheAction(typeof(Observer)) { Called = true },
+            [typeof(CameraBoundsController).AssemblyQualifiedName!] = new PrecacheAction(typeof(CameraBoundsController)) { Called = true }
+        });
+    }
+
+    private Observer Add()
+    {
+        Observer observer = engine.Entities.Create<Observer>(new { CheckTouchingEntities = false });
+        active.Add(observer); return observer;
+    }
+
+    [Fact]
+    public void EqualLevelRequestsAreObservableWhilePublishingEffectiveBoundsDoesNotCreateAnotherRequest()
+    {
+        var observer = Add(); Box bounds = new(0, 0, 512, 512);
+        engine.CameraConstraintsBox = bounds;
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>());
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>());
+        Assert.Equal(new[] { bounds, bounds }, observer.Requests);
+        engine.CameraConstraintsBox = new Box(16, 16, 496, 496);
+        Assert.Equal(2, observer.Requests.Count);
+    }
+
+    [Fact]
+    public void EveryObserverReceivesTheSameRequestEvenWhenAnotherPublishesEffectiveBounds()
+    {
+        var first = Add(); var second = Add(); Box bounds = new(0, 0, 512, 512);
+        engine.CameraConstraintsBox = bounds;
+        first.AfterRequest = () => engine.CameraConstraintsBox = new Box(16, 16, 496, 496);
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>());
+        Assert.Equal(bounds, Assert.Single(first.Requests));
+        Assert.Equal(bounds, Assert.Single(second.Requests));
+    }
+
+    [Fact]
+    public void NativeBoundaryTransitionsRequireExplicitX2GameplayOptIn()
+    {
+        var ordinary = new EnemyContentRegistry();
+        ordinary.RegisterModule(new X2GameplayModule());
+        Assert.Empty(ordinary.CreateLevelControllers(OriginalGame.X2, 4, engine));
+        var precise = new EnemyContentRegistry();
+        precise.RegisterModule(new X2GameplayModule { EnableNativeCameraBounds = true });
+        Assert.IsType<CameraBoundsController>(Assert.Single(precise.CreateLevelControllers(OriginalGame.X2, 4, engine)));
+        Assert.Empty(precise.CreateLevelControllers(OriginalGame.X1, 4, engine));
+        Assert.Empty(precise.CreateLevelControllers(OriginalGame.X3, 4, engine));
+    }
+
+    private CameraBoundsController CreatePolicy(X2CameraLimits effective, X2CameraLimits requested)
+    {
+        void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(engine, value);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(32, 16));
+        Set("partition", new Partition<Entity>(new Box(0, 0, 8192, 4096), 3, 3));
+        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)256, Height = (FixedSingle)224, CheckTouchingEntities = false });
+        Player player = engine.Entities.Create<Player>(new { Origin = new Vector(5508, 300), CheckTouchingEntities = false });
+        player.Alive = true;
+        Set("camera", engine.Entities.GetReferenceTo(camera));
+        Set("player", engine.Entities.GetReferenceTo(player));
+        camera.FocusOn = player;
+        camera.SetOrigin(new Vector(5380 + 128, 200 + 128), false);
+        CameraBoundsController policy = engine.Entities.Create<CameraBoundsController>();
+        active.Add(policy);
+        var memory = new byte[X2SceneMemory.BytesPerFrame];
+        void Word(int address, int value) => BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(address), (ushort)value);
+        Word(0x1E62, 2); Word(0x1E64, 8);
+        Word(0x1E66, effective.MinX); Word(0x1E68, effective.MaxX); Word(0x1E6A, effective.MinY); Word(0x1E6C, effective.MaxY);
+        Word(0x1E6E, requested.MinX); Word(0x1E70, requested.MaxX); Word(0x1E78, requested.MinY); Word(0x1E7E, requested.MaxY);
+        Word(0x1E80, 96); Word(0x1E82, 128); Word(0x1E84, 128); Word(0x1E86, 128);
+        policy.ImportInitialState(memory);
+        return policy;
+    }
+
+    [Fact]
+    public void PartialLevelRequestPreservesTheUnfinishedHorizontalDestination()
+    {
+        var effective = new X2CameraLimits(5376, 5382, 0, 280);
+        var requested = effective with { MaxX = 5632 };
+        var policy = CreatePolicy(effective, requested);
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, -136));
+        policy.OnCameraUpdated();
+        Assert.Equal(requested with { MinY = 64 }, policy.RequestedBounds);
+    }
+
+    [Theory]
+    [InlineData(-20, 0, CameraConstraintEdges.Left)]
+    [InlineData(20, 0, CameraConstraintEdges.Right)]
+    [InlineData(0, -20, CameraConstraintEdges.Top)]
+    [InlineData(0, 20, CameraConstraintEdges.Bottom)]
+    [InlineData(0, 0, CameraConstraintEdges.Right)]
+    [InlineData(10, 20, CameraConstraintEdges.None)]
+    public void CoreMarksOnlyTheEdgesItsConstraintActuallyChanges(int x, int y, CameraConstraintEdges expected)
+    {
+        EdgeObserver observer = engine.Entities.Create<EdgeObserver>(); active.Add(observer);
+        engine.CameraConstraintsBox = new Box(100, 100, 500, 500);
+        engine.SetCameraConstraints(new Vector(300, 300), new Vector(x, y));
+        Assert.Equal(expected, Assert.Single(observer.Edges));
+    }
+
+    [Theory]
+    [InlineData(CameraConstraintEdges.Left)] [InlineData(CameraConstraintEdges.Right)]
+    [InlineData(CameraConstraintEdges.Top)] [InlineData(CameraConstraintEdges.Bottom)]
+    public void EachPartialRequestPreservesAllOtherDestinations(CameraConstraintEdges edge)
+    {
+        var requested = new X2CameraLimits(5200, 5632, 0, 600);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), requested);
+        Vector extension = edge switch
+        {
+            CameraConstraintEdges.Left => (-200, 0), CameraConstraintEdges.Right => (500, 0),
+            CameraConstraintEdges.Top => (0, -136), _ => (0, 600)
+        };
+        engine.SetCameraConstraints(new Vector(5500, 200), extension);
+        policy.OnCameraUpdated();
+        var expected = edge switch
+        {
+            CameraConstraintEdges.Left => requested with { MinX = 5300 }, CameraConstraintEdges.Right => requested with { MaxX = 5744 },
+            CameraConstraintEdges.Top => requested with { MinY = 64 }, _ => requested with { MaxY = 576 }
+        };
+        Assert.Equal(expected, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void TwoPartialRequestsInOneUpdateComposeAgainstTheLatestPendingTarget()
+    {
+        var requested = new X2CameraLimits(5200, 5632, 0, 600);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), requested);
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(-200, 0));
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, 600));
+        Assert.Equal(requested, policy.RequestedBounds); // Requests commit after the camera's limit advancement.
+        policy.OnCameraUpdated();
+        Assert.Equal(requested with { MinX = 5300, MaxY = 576 }, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void AnEqualEffectiveEdgeStillReplacesOnlyThatRequestedDestination()
+    {
+        var requested = new X2CameraLimits(5200, 5632, 0, 600);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), requested);
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(-200, 0));
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, -136));
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, -150)); // Top=50 equals effective Top.
+        policy.OnCameraUpdated();
+        Assert.Equal(requested with { MinX = 5300, MinY = 50 }, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void EmptyRequestsDoNotReplaceAnyPendingDestination()
+    {
+        var requested = new X2CameraLimits(5200, 5632, 0, 600);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), requested);
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, -136));
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>());
+        policy.OnCameraUpdated();
+        Assert.Equal(requested with { MinY = 64 }, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void LaterRequestsRetainTheCommittedDestinationAfterInterpolationAdvances()
+    {
+        var requested = new X2CameraLimits(5200, 5632, 0, 600);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), requested);
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(0, -136));
+        policy.OnCameraUpdated();
+        engine.SetCameraConstraints(new Vector(5500, 200), new Vector(-200, 0));
+        policy.OnCameraUpdated();
+        Assert.Equal(requested with { MinX = 5300, MinY = 64 }, policy.RequestedBounds);
+    }
+
+    [Fact]
+    public void ExplicitWholeBoxRequestsStillReplaceAllDestinations()
+    {
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 50, 280), new X2CameraLimits(5200, 5632, 0, 600));
+        var requested = new X2CameraLimits(5376, 5382, 50, 280);
+        policy.OnCameraConstraintsRequested(new Box(5376, 50, 5382 - 5376 + 256, 280 - 50 + 224));
+        policy.OnCameraUpdated();
+        Assert.Equal(requested, policy.RequestedBounds);
+    }
+
+    [Theory]
+    [InlineData(CameraConstraintEdges.Left)] [InlineData(CameraConstraintEdges.Right)]
+    [InlineData(CameraConstraintEdges.Top)] [InlineData(CameraConstraintEdges.Bottom)]
+    public void PartialDestinationsMayCrossTheOppositeEffectiveEdge(CameraConstraintEdges edge)
+    {
+        var requested = new X2CameraLimits(1000, 8000, 0, 1200);
+        var policy = CreatePolicy(new X2CameraLimits(5376, 5382, 500, 600), requested);
+        Vector origin = edge switch
+        {
+            CameraConstraintEdges.Left => (6000, 200), CameraConstraintEdges.Right => (3000, 200),
+            CameraConstraintEdges.Top => (5500, 1400), _ => (5500, 200)
+        };
+        Vector extension = edge switch
+        {
+            CameraConstraintEdges.Left => (-100, 0), CameraConstraintEdges.Right => (256, 0),
+            CameraConstraintEdges.Top => (0, -400), _ => (0, 100)
+        };
+        engine.SetCameraConstraints(origin, extension);
+        policy.OnCameraUpdated();
+        var expected = edge switch
+        {
+            CameraConstraintEdges.Left => requested with { MinX = 5900 }, CameraConstraintEdges.Right => requested with { MaxX = 3000 },
+            CameraConstraintEdges.Top => requested with { MinY = 1000 }, _ => requested with { MaxY = 76 }
+        };
+        Assert.Equal(expected, policy.RequestedBounds);
+    }
+
+    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+}

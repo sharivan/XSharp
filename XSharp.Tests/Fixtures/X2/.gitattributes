@@ -1,0 +1,6 @@
+gap-rng.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+stag-platform-contact.json text eol=lf
+stag-right-floor-probe.json text eol=lf
+stag-camera-bounds-source.json text eol=lf
+stag-camera-bounds.json.gz -text
+stag-upper-wall-kick.json text eol=lf

@@ -1,0 +1,983 @@
+using System.Reflection;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.World;
+using XSharp.Enemies.Common;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Util;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public class CommonEnemyIntegrationTests : IDisposable
+{
+    private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
+    public static IEnumerable<object[]> Actors => XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X1.X1EnemyRoster.Variants)
+        .Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Variants)
+        .Select(d => new object[] { d.ActorType });
+    public CommonEnemyIntegrationTests()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
+        typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine, new EntityFactory());
+        typeof(BaseEngine).GetProperty("RNG")!.SetValue(engine,new RNG(1));
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(4, 4));
+        Set("precachedPalettesByName", new Dictionary<string,int>());
+        Set("precachedPalettes", new List<Palette> { null! });
+        Set("spriteSheetsByName", new Dictionary<string,int>());
+        Set("spriteSheets", new List<SpriteSheet>());
+        Set("spawnedEntities", new EntitySet<Entity>()); Set("removedEntities", new EntitySet<Entity>());
+        Set("partition", new Partition<Entity>(new Box(0,0,1024,1024),4,4));
+        var actions = new Dictionary<string,PrecacheAction>();
+        foreach (Type type in Actors.Select(a => (Type)a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)).Append(typeof(ExplosionEffect)))
+            actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        Set("precacheActions", actions);
+        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)256, Height = (FixedSingle)224 });
+        Set("camera", engine.Entities.GetReferenceTo(camera));
+    }
+    private void Set(string name, object value) => typeof(BaseEngine).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,value);
+    private T Get<T>(string name) => (T)typeof(BaseEngine).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!;
+    private EnemyDefinition Prepare(Type actorType)
+    {
+        var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        var names=Get<Dictionary<string,int>>("spriteSheetsByName");
+        if (!names.ContainsKey(definition.Key))
+        {
+            var sheet = new MemorySheet(); EnemyDefinition.AddSequences(sheet,definition);
+            var sheets=Get<List<SpriteSheet>>("spriteSheets"); names[definition.Key]=sheets.Count; sheets.Add(sheet);
+            Get<Dictionary<string,int>>("precachedPalettesByName")[definition.Key]=0;
+        }
+        return definition;
+    }
+    private ContentEnemy Spawn(Type type)
+    {
+        var enemy = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100,100) }).Target;
+        enemy.Spawn(); enemy.CreateResources(); enemy.NotifySpawn(); enemy.PostSpawn();
+        return enemy;
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void EveryActorUsesRealResourcesAndRunsItsLifecycle(Type type)
+    {
+        var definition = Prepare(type);
+        Assert.Contains(type.Assembly.GetManifestResourceNames(), n => n.EndsWith($"Assets.Enemies.{type.Name}.png",StringComparison.Ordinal));
+        var enemy = Spawn(type);
+        Assert.Equal(definition.Profile.Health,(int)enemy.Health);
+        Assert.Equal(definition.Profile.Damage,(int)enemy.ContactDamage);
+        Assert.Equal(definition.Key,enemy.SpriteSheetName);
+        Assert.NotNull(enemy.CurrentAnimation);
+        for(int i=0;i<8;i++) { enemy.PreThink(); enemy.DoFrame(); enemy.PostThink(); }
+        Assert.Equal(8,enemy.ControllerAge);
+        Assert.False(enemy.MarkedToRemove);
+        enemy.Kill(); Assert.True(enemy.MarkedToRemove);
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void EveryFactoryPreservesPlacementSubtypeAndOriginalGame(Type type)
+    {
+        var d = Prepare(type); var registry = engine.Content;
+        ContentEnemyRegistration.Register(registry, Enum.Parse<OriginalGame>(d.Art.Game,true),new[] { d });
+        Assert.True(registry.TryCreate(Enum.Parse<OriginalGame>(d.Art.Game,true),(ushort)d.Art.EventId,engine,0x40,(120,130),out var result));
+        var enemy=Assert.IsAssignableFrom<ContentEnemy>(result);
+        Assert.Equal(type,enemy.GetType()); Assert.Equal((ushort)0x40,enemy.Subtype);
+        Assert.Equal(new Vector(120,130),enemy.Origin); Assert.True(enemy.SpawnOnNear);
+    }
+    [Fact]
+    public void ProjectileKeepsItsLaunchVelocityAfterSpriteSpawnReset()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.LiftCannon)); var owner=Spawn(typeof(XSharp.Enemies.X1.LiftCannon));
+        EnemyShot shot=engine.Entities.Create<EnemyShot>(new { Origin=new Vector(110,100),LaunchVelocity=new Vector(3,-2),Source=engine.Entities.GetReferenceTo(owner) });
+        shot.Configure(owner); shot.Spawn(); shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(new Vector(3,-2),shot.Velocity);
+        Assert.False(shot.CheckCollisionWithWorld); Assert.NotNull(shot.CurrentAnimation);
+        for(int i=0;i<180;i++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
+        Assert.True(shot.MarkedToRemove);
+    }
+    [Fact]
+    public void MissingProjectileArtCannotFallBackToTheEnemyBody()
+    {
+        var definition = Prepare(typeof(XSharp.Enemies.X1.BattonBone));
+        var owner = Spawn(typeof(XSharp.Enemies.X1.BattonBone));
+        Assert.Empty(definition.Art.Shot);
+        EnemyShot shot = engine.Entities.Create<EnemyShot>();
+        var error = Assert.Throws<InvalidOperationException>(() => shot.Configure(owner));
+        Assert.Contains("no projectile frames", error.Message);
+    }
+    private Player Target()
+    {
+        Player player=engine.Entities.Create<Player>(new { Origin=new Vector(150,100), CheckTouchingEntities=false });
+        player.Alive=true; player.Health=32;
+        Set("player",engine.Entities.GetReferenceTo(player)); return player;
+    }
+    [Fact]
+    public void MorgunFiresFlameFramesInsteadOfItsFullBodyPose()
+    {
+        var definition = Prepare(typeof(XSharp.Enemies.X2.Morgun));
+        var shotType = typeof(XSharp.Enemies.X2.Morgun).Assembly.GetType("XSharp.Enemies.X2.MorgunFlame")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new PrecacheAction(shotType) { Called = true };
+        var morgun = Spawn(typeof(XSharp.Enemies.X2.Morgun));
+        typeof(XSharp.Enemies.X2.Morgun).GetMethod("FireOne", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(morgun, null);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), entity => entity != morgun);
+        Assert.Equal("MorgunFlame", shot.GetType().Name);
+        shot.NotifySpawn(); shot.PostSpawn();
+        var frame = Assert.IsType<Animation>(shot.CurrentAnimation).CurrentFrame;
+        Assert.InRange(frame, 28, 31);
+        Assert.InRange(definition.Art.Frames[frame].Width, 1, 16);
+        Assert.InRange(definition.Art.Frames[frame].Height, 1, 16);
+        Assert.Equal(3, (int)shot.ContactDamage);
+    }
+    public static IEnumerable<object[]> Shooters => Actors.Where(a=>((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).Profile.Attack!=EnemyAttack.None);
+    [Fact]
+    public void TiranosEmitsTheOriginalEightPixelShotInsteadOfDinosaurPoses()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Tiranos));
+        var actor = Spawn(typeof(XSharp.Enemies.X2.Tiranos));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shots = engine.Entities.OfType<EnemyShot>().ToArray();
+        Assert.NotEmpty(shots);
+        foreach (var shot in shots)
+        {
+            shot.NotifySpawn(); shot.PostSpawn();
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        }
+    }
+    [Theory]
+    [InlineData(50, 0, 9)]
+    [InlineData(-50, 0, 9)]
+    [InlineData(0, -50, 13)]
+    [InlineData(0, 50, 5)]
+    public void RayTrapKeepsTheLaserOrientationSelectedForItsTarget(int dx, int dy, int expectedFrame)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RayTrap));
+        var shotType = typeof(XSharp.Enemies.X1.RayTrap).Assembly.GetType("XSharp.Enemies.X1.RayTrapLaser")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new PrecacheAction(shotType) { Called = true };
+        var trap = (XSharp.Enemies.X1.RayTrap)Spawn(typeof(XSharp.Enemies.X1.RayTrap));
+        Target().Origin = trap.Origin + (dx, dy); trap.Trigger();
+        for (int i = 0; i < 34; i++) { trap.PreThink(); trap.DoFrame(); }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), entity => entity != trap);
+        Assert.Equal("RayTrapLaser", shot.GetType().Name);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(expectedFrame, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(2, (int)shot.ContactDamage);
+        Assert.NotEqual(Vector.NULL_VECTOR, shot.LaunchVelocity);
+    }
+    [Theory]
+    [InlineData(3, -8, 0, -4096)]
+    [InlineData(4, -8, 1824, -3656)]
+    [InlineData(-3, -8, -1824, -3656)]
+    [InlineData(3, 8, 1824, 3656)]
+    [InlineData(-3, 8, 0, 4096)]
+    public void RayTrapUsesNativeIntegerSectorBoundariesBeforeDiscardingTheOddDirection(int dx, int dy, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RayTrap));
+        var type = typeof(XSharp.Enemies.X1.RayTrap).Assembly.GetType("XSharp.Enemies.X1.RayTrapLaser")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var trap = (XSharp.Enemies.X1.RayTrap)Spawn(typeof(XSharp.Enemies.X1.RayTrap));
+        Target().Origin = trap.Origin + (dx, dy); trap.Trigger();
+        for (int tick = 0; tick < 34; tick++) { trap.PreThink(); trap.DoFrame(); trap.PostThink(); }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != trap);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Vector expected = new(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(rawY));
+        Assert.Equal(expected, shot.LaunchVelocity);
+        Vector before = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(expected, shot.Velocity); Assert.Equal(before + expected, shot.Origin);
+    }
+    [Fact]
+    public void WalkBlasterEmitsItsSmallShotInsteadOfTheRecoilBodyAnimation()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WalkBlaster));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.WalkBlaster));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        for (int frame = 0; frame < 12; frame++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
+        Assert.InRange((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+    }
+    [Fact]
+    public void VictoroidLobsTheSmallOriginalGrenadeInsteadOfWalkingBodyPoses()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Victoroid));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Victoroid));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.True(shot.Acceleration > 0);
+    }
+    [Fact]
+    public void VictoroidCustomerFiresSmallBulletsInsteadOfRecoloredBodyPoses()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.VictoroidCustomer));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.VictoroidCustomer));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shots = engine.Entities.OfType<EnemyShot>().ToArray(); Assert.NotEmpty(shots);
+        foreach (var shot in shots)
+        {
+            shot.NotifySpawn(); shot.PostSpawn();
+            Assert.InRange((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        }
+    }
+    [Fact]
+    public void HammaHammaReleasesItsMaceInsteadOfACompleteRobotSprite()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.HammaHamma));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.HammaHamma));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.True(shot.Returning);
+    }
+    [Fact]
+    public void BleckerProjectileAnimationDoesNotIncludeTheTurretBody()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Blecker));
+        var actor = Spawn(typeof(XSharp.Enemies.X2.Blecker));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RoadAttackerEmitsTheSharedBulletInsteadOfItsCarBody(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RoadAttacker));
+        var type = typeof(XSharp.Enemies.X1.RoadAttacker).Assembly.GetType("XSharp.Enemies.X1.RoadAttackerShot")!;
+        Prepare(type);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X1.RoadAttacker)); actor.Direction = facing;
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(type, shot.GetType()); Assert.NotEqual(actor.SpriteSheetName, shot.SpriteSheetName);
+        Assert.Equal(actor.Origin + (24 * sign, -12), shot.Origin);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)6, shot.Hitbox.Width); Assert.Equal((FixedSingle)2, shot.Hitbox.Height);
+        Assert.Equal(1, (int)shot.ContactDamage);
+        Vector origin = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(facing, shot.Direction); Assert.Equal(origin + (sign * 4, 0), shot.Origin);
+        Assert.Equal(new Vector(sign * 4, 0), shot.Velocity);
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RideroidEmitsTheSharedBulletInsteadOfItsRideArmor(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.RideroidG));
+        var type = typeof(XSharp.Enemies.X2.RideroidG).Assembly.GetType("XSharp.Enemies.X2.RideroidBullet")!;
+        Prepare(type);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X2.RideroidG)); actor.Direction = facing;
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(type, shot.GetType()); Assert.NotEqual(actor.SpriteSheetName, shot.SpriteSheetName);
+        Assert.Equal(actor.Origin + (19 * sign, -6), shot.Origin);
+        Assert.Equal((FixedSingle)10, shot.Hitbox.Width); Assert.Equal((FixedSingle)8, shot.Hitbox.Height);
+        Vector origin = shot.Origin;
+        for (int frame = 0; frame < 8; frame++)
+        {
+            Assert.Contains(shot.CurrentAnimation.CurrentFrame, new[] { 4, 12 });
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(origin + (sign * 3 * (frame + 1), 0), shot.Origin);
+            Assert.Equal(new Vector(sign * 3, 0), shot.Velocity);
+            Assert.Equal(facing, shot.Direction);
+        }
+        Assert.Equal(1, (int)shot.ContactDamage);
+    }
+    [Fact]
+    public void HotareecaAimedShotDoesNotCycleThroughItsEntireBody()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Hotareeca));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Hotareeca));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void LadderYadderDoesNotFireCopiesOfItsRetractedBody()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.LadderYadder));
+        var actor = Spawn(typeof(XSharp.Enemies.X1.LadderYadder)); Target();
+        for (int frame = 0; frame < 180; frame++) { actor.PreThink(); actor.DoFrame(); }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(180, actor.ControllerAge);
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, -2)]
+    [InlineData(Direction.RIGHT, 2)]
+    public void DodgeBlasterProjectileKeepsItsFacingAndOwnAnimationAfterSpawn(Direction facing, int dx)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.DodgeBlaster));
+        var type = typeof(XSharp.Enemies.X1.DodgeBlaster).Assembly.GetType("XSharp.Enemies.X1.DodgeBlasterShot")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var shot = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100, 100), Facing = facing }).Target;
+        shot.Spawn(); shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(facing, shot.Direction);
+        Assert.InRange(shot.CurrentAnimation.CurrentFrame, 12, 14);
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(new Vector(100 + dx, 100), shot.Origin);
+        Assert.InRange(shot.CurrentAnimation.CurrentFrame, 12, 14);
+    }
+    [Theory, MemberData(nameof(Shooters))]
+    public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
+    {
+        var d=Prepare(type); if(d.Profile.ChildType is {} childType) Prepare(childType);
+        var player = Target(); var enemy=Spawn(type);
+        // Native Mad Pecker shifts away by 14px and requires a strict distance below 64px.
+        // The generic fixture's original 50px separation becomes exactly 64px after initialization.
+        if (enemy is XSharp.Enemies.X1.MadPecker) player.Origin = enemy.Origin + (32, 0);
+        for(int i=0;i<24;i++) {enemy.PreThink();enemy.DoFrame();}
+        var emitted=engine.Entities.OfType<Sprite>().Where(e=>e!=enemy && e is not Player).ToArray();
+        Assert.NotEmpty(emitted);
+        foreach(var sprite in emitted)
+        {
+            Assert.True(sprite.Spawning); sprite.NotifySpawn();sprite.PostSpawn();
+            Assert.NotNull(sprite.CurrentAnimation); Assert.True(sprite.Alive);
+            if(sprite is EnemyShot shot) {Assert.NotEqual(Vector.NULL_VECTOR,shot.Velocity);Assert.Same(enemy,shot.Source.Target);}
+            else Assert.Equal(d.Profile.ChildType,sprite.GetType());
+        }
+    }
+    [Fact]
+    public void HarmlessGrabbingArmCapturesAndDeathReleasesPlayerInput()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.MechaArm)); var player=Target();var arm=Spawn(typeof(XSharp.Enemies.X2.MechaArm));
+        typeof(ContentEnemy).GetMethod("OnTouching",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(arm,[player]);
+        Assert.True(player.InputLocked);arm.Kill();Assert.False(player.InputLocked);
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void DamageUsesTheEngineHealthAndReflectionProtocol(Type type)
+    {
+        var d=Prepare(type); var enemy=Spawn(type);
+        if(d.Profile.Health<2) return;
+        var before=enemy.Health;enemy.Hurt(enemy,1);
+        Assert.Equal(before-(enemy.ReflectShots?0:1),enemy.Health);
+    }
+
+    [Theory]
+    [InlineData(0x18,0x80,0,typeof(XSharp.Enemies.X3.HeadGunnerCustomer))]
+    [InlineData(0x18,0,0,typeof(XSharp.Enemies.X3.HeadGunner))]
+    [InlineData(0x1E,1,0,typeof(XSharp.Enemies.X3.VictoroidCustomer))]
+    [InlineData(0x29,0,1,typeof(XSharp.Enemies.X3.IceDeVoux))]
+    [InlineData(0x29,0,6,typeof(XSharp.Enemies.X3.IwanDeVoux))]
+    public void X3ModuleSelectsOriginalSubtypeAndStageVariants(int id,int subtype,int level,Type expected)
+    {
+        Prepare(expected);Set("currentLevel",(ushort)level);
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X3,(ushort)id,engine,(ushort)subtype,(100,100),out var actor));
+        Assert.Equal(expected,actor.GetType());
+    }
+    [Fact]
+    public void X1ModuleNowProvidesThePreviouslyMissingGroundSineFaller()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.GroundSineFaller));
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X1,0x10,engine,1,(100,100),out var actor));
+        Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(actor);
+    }
+
+    [Theory, MemberData(nameof(Actors))]
+    public void DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(Type type)
+    {
+        var d=Prepare(type);if(d.Profile.DeathChildType is {} survivor)Prepare(survivor);
+        var explosion=new MemorySheet();var sequence=explosion.AddFrameSquence("Explosion");
+        sequence.AddFrame(new Box(0,0,8,8),new Box(-4,-4,8,8));
+        var sheets=Get<List<SpriteSheet>>("spriteSheets");Get<Dictionary<string,int>>("spriteSheetsByName")["Explosion"]=sheets.Count;sheets.Add(explosion);
+        var enemy=Spawn(type);
+        enemy.SmallHealthDropOdd=enemy.SmallAmmoDropOdd=enemy.BigHealthDropOdd=enemy.BigAmmoDropOdd=enemy.LifeUpDropOdd=0;enemy.NothingDropOdd=100;
+        enemy.Break();
+        Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
+        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        if(d.Profile.DeathChildType is {} childType)
+        {
+            var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=enemy);
+            Assert.Equal(childType,child.GetType());Assert.True(child.Spawning);child.NotifySpawn();child.PostSpawn();Assert.NotNull(child.CurrentAnimation);
+        }
+    }
+    [Fact]
+    public void HangedReploidWaitsForDamageThenFallsAndCanFight()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.HangedReploid));Target();
+        var enemy=(XSharp.Enemies.X2.HangedReploid)Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
+        for(int i=0;i<40;i++){enemy.PreThink();enemy.DoFrame();enemy.PostThink();}
+        Assert.Equal(new Vector(100,100),enemy.Origin);Assert.False(enemy.Released);
+        enemy.Hurt(enemy,1);Assert.True(enemy.Released);Assert.True(enemy.Gravity>0);
+        enemy.PreThink();enemy.DoFrame();enemy.PostThink();Assert.True(enemy.Origin.Y>100);
+    }
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void HammaHammaShieldBlocksTheFrontButExposesItsBack(bool facingLeft)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.HammaHamma));Prepare(typeof(XSharp.Enemies.X1.Iworm));
+        var enemy=Spawn(typeof(XSharp.Enemies.X3.HammaHamma));var attacker=Spawn(typeof(XSharp.Enemies.X1.Iworm));
+        enemy.Direction=facingLeft?Direction.LEFT:Direction.RIGHT;
+        attacker.Origin=(facingLeft?50:150,100);var health=enemy.Health;attacker.Hurt(enemy,1);Assert.Equal(health,enemy.Health);
+        attacker.Origin=(facingLeft?150:50,100);attacker.Hurt(enemy,1);Assert.Equal(health-1,enemy.Health);
+    }
+    [Theory]
+    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)]
+    public void EnemyModulesDoNotTurnUnoccupiedRideArmorIntoHostileActors(OriginalGame game)
+    {
+        engine.Content.RegisterModule(game==OriginalGame.X1?new XSharp.Enemies.X1.X1EnemiesModule():new XSharp.Enemies.X2.X2EnemiesModule());
+        Assert.True(engine.Content.TryCreate(game,0x2F,engine,1,(100,100),out var actor));Assert.Null(actor);
+    }
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X1.BallDeVoux))]
+    [InlineData(typeof(XSharp.Enemies.X2.CroakerHopper))]
+    [InlineData(typeof(XSharp.Enemies.X3.NotorBanger))]
+    public void HopperIntegratesGravityAndLandsOnRealWorldCollisionMaps(Type type)
+    {
+        Prepare(type);Target();
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene",ItExpr.IsAny<int>()).Returns<int>(id=>new Mock<Scene>(id).Object);
+        for(int x=0;x<512;x+=16)engine.World.ForegroundLayout.AddMap((x,192),CollisionData.SOLID);
+        engine.Camera.NoConstraints=true;engine.Camera.SetOrigin((128,128),false);
+        var enemy=Spawn(type);bool landed=false,jumped=false;
+        for(int i=0;i<120;i++)
+        {
+            enemy.PreThink();enemy.DoFrame();enemy.PostThink();
+            if(enemy.Landed)landed=true;
+            if(landed && enemy.Velocity.Y<0)jumped=true;
+            Assert.True(enemy.Hitbox.Bottom<=192.01,$"{type.Name} passed through the floor at {enemy.Origin}.");
+        }
+        Assert.True(landed,$"No landing: origin={enemy.Origin} velocity={enemy.Velocity} gravity={(double)enemy.Gravity} collision={enemy.CheckCollisionWithWorld} marked={enemy.MarkedToRemove} age={enemy.ControllerAge}");Assert.True(jumped,"Landed but did not jump");
+    }
+
+    private void Floor()
+    {
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene",ItExpr.IsAny<int>()).Returns<int>(id=>new Mock<Scene>(id).Object);
+        for(int x=0;x<512;x+=16)engine.World.ForegroundLayout.AddMap((x,192),CollisionData.SOLID);
+        engine.Camera.NoConstraints=true;engine.Camera.SetOrigin((128,128),false);
+    }
+    [Fact]
+    public void CreeperUsesNativeAirSpeedThenHalfPixelGroundSpeedWithoutMovingTwice()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.Creeper)); Floor(); Target();
+        var enemy = (XSharp.Enemies.X1.Creeper)Spawn(typeof(XSharp.Enemies.X1.Creeper));
+        enemy.KillOnOffscreen = false;
+        Vector previous = enemy.Origin;
+        enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+        Assert.Equal((FixedSingle)2, (enemy.Origin.X - previous.X).Abs);
+        Assert.Equal((FixedSingle)0.25, enemy.Origin.Y - previous.Y);
+        Assert.Equal(8, enemy.NativeState.Frame);
+        for (int frame = 0; frame < 90 && enemy.NativeState.Mode != 6; frame++)
+        { enemy.PreThink(); enemy.DoFrame(); enemy.PostThink(); }
+        Assert.Equal(6, enemy.NativeState.Mode);
+        Assert.Equal((FixedSingle)0.5, enemy.Velocity.X.Abs);
+        previous = enemy.Origin;
+        enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+        Assert.Equal((FixedSingle)0.5, (enemy.Origin.X - previous.X).Abs);
+        Assert.Equal(previous.Y, enemy.Origin.Y);
+    }
+    private void PrepareFamily(Type type,HashSet<Type> visited)
+    {
+        if(!visited.Add(type))return;
+        var d=Prepare(type);
+        if(d.Profile.ChildType is {} child)PrepareFamily(child,visited);
+        if(d.Profile.DeathChildType is {} survivor)PrepareFamily(survivor,visited);
+        if(type==typeof(XSharp.Enemies.X2.WeatherSeed))
+        {
+            PrepareFamily(typeof(XSharp.Enemies.X2.Sabottein),visited);
+            PrepareFamily(typeof(XSharp.Enemies.X2.Rightod),visited);
+        }
+    }
+    private void CompleteSpawns()
+    {
+        foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e.Spawning).ToArray())
+        {sprite.NotifySpawn();sprite.PostSpawn();}
+        Get<EntitySet<Entity>>("spawnedEntities").Clear();
+    }
+    [Theory, MemberData(nameof(Actors))]
+    public void EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(Type type)
+    {
+        PrepareFamily(type,[]);Floor();Target();var actor=Spawn(type);actor.KillOnOffscreen=false;
+        CompleteSpawns();
+        for(int frame=0;frame<240;frame++)
+        {
+            foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e is ContentEnemy or EnemyShot && e.Alive && !e.MarkedToRemove).ToArray())
+            {sprite.PreThink();sprite.DoFrame();sprite.PostThink();Assert.NotNull(sprite.CurrentAnimation);}
+            CompleteSpawns();
+        }
+        Assert.True(actor.ControllerAge>0);Assert.InRange(engine.Entities.Count,2,100);
+    }
+    [Theory]
+    [InlineData(false,typeof(XSharp.Enemies.X2.Sabottein))]
+    [InlineData(true,typeof(XSharp.Enemies.X2.Rightod))]
+    public void WeatherSeedFallsBeforeCreatingItsWeatherSpecificCreature(bool rainy,Type childType)
+    {
+        PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed),[]);Floor();
+        var seed=(XSharp.Enemies.X2.WeatherSeed)Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));seed.Rainy=rainy;
+        for(int i=0;i<80 && !seed.MarkedToRemove;i++){seed.PreThink();seed.DoFrame();seed.PostThink();CompleteSpawns();}
+        Assert.True(seed.MarkedToRemove);
+        var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=seed);
+        Assert.Equal(childType,child.GetType());// The regular collider reports adjacent floor contact within one pixel.
+        Assert.Equal(seed.Hitbox.Bottom,child.Hitbox.Bottom);
+        Assert.InRange((double)child.Hitbox.Bottom,191,192);
+    }
+    [Fact]
+    public void BattonM501PreservesItsGuaranteedExtraLifeReward()
+    {
+        Prepare(typeof(XSharp.Enemies.X1.BattonM501));var actor=Spawn(typeof(XSharp.Enemies.X1.BattonM501));
+        Assert.Equal((ulong)100,actor.LifeUpDropOdd);Assert.Equal((ulong)100,actor.TotalDropOdd);
+    }
+
+    [Theory]
+    [InlineData(0, Direction.LEFT, -16, -25, -768, 768)]
+    [InlineData(1, Direction.LEFT, 0, -30, -160, 1536)]
+    [InlineData(0, Direction.RIGHT, 16, -25, 768, 768)]
+    [InlineData(1, Direction.RIGHT, 0, -30, 160, 1536)]
+    public void NotorBangerEmitsItsSmallNativeShotWithEachOriginalLaunchVector(byte distance, Direction facing, int dx, int dy, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.NotorBanger));
+        var type = typeof(XSharp.Enemies.X3.NotorBanger).Assembly.GetType("XSharp.Enemies.X3.NotorBangerShot")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X3.NotorBanger)); actor.Direction = facing;
+        typeof(XSharp.Enemies.X3.NotorBanger).GetField("distanceKind", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(actor, distance);
+        typeof(XSharp.Enemies.X3.NotorBanger).GetMethod("FireNativeShot", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, null);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Vector muzzle = actor.Origin + (dx, dy);
+        Assert.Equal(facing, shot.Direction);
+        Assert.Equal(muzzle, shot.Origin); Assert.Equal(12, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)2, shot.ContactDamage);
+        for (int update = 1; update <= 4; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(muzzle + new Vector(FixedSingle.FromSubpixels(rawX * update),
+                FixedSingle.FromSubpixels(-rawY * update + 64 * update * (update + 1) / 2)), shot.Origin);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(-rawY + 64 * update)), shot.Velocity);
+        }
+    }
+    [Theory]
+    [InlineData(0, Direction.LEFT, 16)]
+    [InlineData(1, Direction.LEFT, 27)]
+    [InlineData(2, Direction.LEFT, 28)]
+    [InlineData(0, Direction.RIGHT, 16)]
+    [InlineData(1, Direction.RIGHT, 27)]
+    [InlineData(2, Direction.RIGHT, 28)]
+    public void BariteLaserNativeBeamKeepsItsSelectedFlightFormAfterGrowth(byte kind, Direction facing, int expectedFrame)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.BariteLaser));
+        var type = typeof(XSharp.Enemies.X2.BariteLaser).Assembly.GetType("XSharp.Enemies.X2.BariteLaserBeam")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var beam = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100, 100), Kind = kind, Facing = facing }).Target;
+        beam.Spawn(); beam.NotifySpawn(); beam.PostSpawn();
+        Assert.Equal(13, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)12, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        int updates = 0;
+        while (beam.ContactDamage == 0 && updates++ < 32) { beam.PreThink(); beam.DoFrame(); beam.PostThink(); }
+        Assert.Equal((FixedSingle)2, beam.ContactDamage);
+        for (int frame = 0; frame < 4; frame++)
+        {
+            Assert.Equal(expectedFrame, beam.CurrentAnimation.CurrentFrame);
+            Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            Assert.Equal(facing, beam.Direction);
+            beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        }
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RefleczerNativeBeamChangesFromChargeToItsSmallFlightSprite(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Refleczer));
+        var type = typeof(XSharp.Enemies.X2.Refleczer).Assembly.GetType("XSharp.Enemies.X2.RefleczerBeam")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var beam = (ContentEnemy)engine.Entities.Create(type, new {
+            Origin = new Vector(100, 100), Facing = facing,
+            NativeVelocityX = (short)(sign * 0x100), NativeVelocityY = (short)0
+        }).Target;
+        beam.Spawn(); beam.NotifySpawn(); beam.PostSpawn();
+        Assert.Equal(20, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        for (int frame = 0; frame < 11; frame++)
+        {
+            beam.PreThink(); beam.DoFrame(); beam.PostThink();
+            Assert.Equal((FixedSingle)0, beam.ContactDamage);
+        }
+        beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        Assert.Equal((FixedSingle)1, beam.ContactDamage);
+        Assert.Equal(16, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)4, beam.Hitbox.Width);
+        Vector before = beam.Origin;
+        beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        Assert.Equal(before + (sign, 0), beam.Origin); Assert.Equal(facing, beam.Direction);
+    }
+    [Fact]
+    public void DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.DrillWaying)); Target();
+        var actor = Spawn(typeof(XSharp.Enemies.X3.DrillWaying)); actor.KillOnOffscreen = false;
+        for (int frame = 0; frame < 180; frame++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(180, actor.ControllerAge);
+    }
+    [Fact]
+    public void CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast()
+    {
+        var data = Prepare(typeof(XSharp.Enemies.X3.Crablaster));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Crablaster));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        int[] originalFrames = [11, 12, 33];
+        for (int tick = 0; tick < 18; tick++)
+        {
+            var expected = data.Art.Frames[originalFrames[tick / 6]];
+            var bounds = shot.CurrentAnimation.CurrentFrameBoundingBox;
+            Assert.Equal(new Vector(expected.Left + expected.OriginX, expected.Top + expected.OriginY), bounds.Origin);
+            Assert.Equal((FixedSingle)16, bounds.Width); Assert.Equal((FixedSingle)16, bounds.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    private ContentEnemy FireHelitMissile(Direction facing, ushort subtype, byte heightVariant)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Helit));
+        var type = typeof(XSharp.Enemies.X3.Helit).Assembly.GetType("XSharp.Enemies.X3.HelitMissile")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Helit));
+        actor.Origin = (500, 100); actor.Direction = facing; actor.Subtype = subtype;
+        typeof(XSharp.Enemies.X3.Helit).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(600, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        type.GetProperty("HeightVariant")!.SetValue(shot, heightVariant);
+        shot.NotifySpawn(); shot.PostSpawn(); shot.KillOnOffscreen = false;
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(subtype, shot.Subtype); Assert.Equal(facing, shot.Direction);
+        Assert.Equal(new Vector(500, 110), shot.Origin);
+        Assert.Equal((FixedSingle)3, shot.Health); Assert.Equal((FixedSingle)3, shot.ContactDamage);
+        Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)10, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)12, shot.Hitbox.Width); Assert.Equal((FixedSingle)12, shot.Hitbox.Height);
+        return shot;
+    }
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void BladyRollsWithNativeVelocityGravityAndBodyFramesWithoutDustBoomerangs(int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); var player = Target(); player.Origin = (100 + sign * 80, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady));
+        typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(actor, false); actor.KillOnOffscreen = false;
+        Assert.Equal((FixedSingle)16, actor.Health); Assert.Equal((FixedSingle)26, actor.Hitbox.Width);
+        for (int tick = 1; tick <= 15; tick++)
+        {
+            actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            Assert.Equal(new Vector(100 + sign * tick, 100 + FixedSingle.FromSubpixels(64 * tick * (tick - 1) / 2)), actor.Origin);
+            Assert.Equal((short)(sign * 256), actor.NativeState.VelocityX);
+            Assert.Equal((ushort)(480 - tick), actor.NativeState.RemainingWalkTicks);
+            Assert.Equal(new[] { 0, 1, 15, 0 }[tick / 5], actor.CurrentAnimation.CurrentFrame);
+        }
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void BladyDefersItsBusterTriggeredDeploymentUntilLandingThenUsesOriginalAcceleration(int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); Floor(); var player = Target(); player.Origin = (100 + sign * 80, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady)); actor.KillOnOffscreen = false;
+        typeof(XSharp.Enemies.X3.Blady).GetMethod("OnTakeDamagePost", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(actor, [new XSharp.Engine.Entities.Weapons.BusterLemon(), (FixedSingle)1]);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.False(actor.NativeState.Deploying);
+        for (int tick = 0; tick < 60 && !actor.NativeState.Deploying; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.NativeState.Deploying);
+        var heightBefore = actor.Origin.Y; ushort lifeBefore = actor.NativeState.RemainingWalkTicks;
+        for (int tick = 0; tick < 60 && !actor.NativeState.Deployed; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); Assert.False(actor.MarkedToRemove); }
+        Assert.True(actor.NativeState.Deployed); Assert.False(actor.NativeState.Deploying);
+        Assert.Equal(lifeBefore, actor.NativeState.RemainingWalkTicks);
+        Assert.Equal(heightBefore - 10, actor.Origin.Y);
+        Assert.Equal((FixedSingle)42, actor.Hitbox.Width); Assert.Equal((FixedSingle)44, actor.Hitbox.Height);
+        Assert.Equal((short)0, actor.NativeState.VelocityX);
+        for (int tick = 1; tick <= 16; tick++)
+        {
+            actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            Assert.False(actor.MarkedToRemove);
+            Assert.Equal((short)(sign * 32 * tick), actor.NativeState.VelocityX);
+        }
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.Equal((short)(sign * 512), actor.NativeState.VelocityX);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+    [Fact]
+    public void BladyRetainsItsNativeFiniteWalkLifetime()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Blady)); var player = Target(); player.Origin = (500, 100);
+        var actor = (XSharp.Enemies.X3.Blady)Spawn(typeof(XSharp.Enemies.X3.Blady));
+        actor.KillOnOffscreen = false; typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(actor, false);
+        for (int tick = 1; tick <= 479; tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); Assert.False(actor.MarkedToRemove); }
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.True(actor.MarkedToRemove); Assert.Equal((ushort)0, actor.NativeState.RemainingWalkTicks);
+    }
+    [Theory]
+    [InlineData(Direction.RIGHT, 100, -100, 4, 722, -722)]
+    [InlineData(Direction.RIGHT, 100, 0, 8, 1024, 0)]
+    [InlineData(Direction.RIGHT, 100, 100, 12, 722, 722)]
+    [InlineData(Direction.RIGHT, -100, 0, 12, 722, 722)]
+    [InlineData(Direction.LEFT, -100, -100, 28, -722, -722)]
+    [InlineData(Direction.LEFT, -100, 0, 24, -1024, 0)]
+    [InlineData(Direction.LEFT, -100, 100, 20, -722, 722)]
+    [InlineData(Direction.LEFT, 100, 0, 20, -722, 722)]
+    public void CragManLaunchesItsNativeRockWithClampedIntegerAimAndNoInventedBallisticArc(
+        Direction facing, int dx, int dy, byte code, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.CragMan));
+        var type = typeof(XSharp.Enemies.X1.CragMan).Assembly.GetType("XSharp.Enemies.X1.CragManRock")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X1.CragMan)); actor.Direction = facing;
+        Vector muzzle = actor.Origin + (facing == Direction.RIGHT ? 22 : -22, -8);
+        typeof(XSharp.Enemies.X1.CragMan).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [muzzle + (dx, dy)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn(); shot.KillOnOffscreen = false;
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(code, type.GetProperty("AimCode")!.GetValue(shot));
+        Assert.Equal((ushort)0x17, shot.Subtype);
+        Assert.Equal(facing, shot.Direction); Assert.Equal(muzzle, shot.Origin);
+        Assert.Equal(23, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)2, shot.Health); Assert.Equal((FixedSingle)2, shot.ContactDamage);
+        Assert.False(shot.CheckCollisionWithWorld); Assert.Equal(FixedSingle.ZERO, shot.GetGravity());
+        for (int tick = 1; tick <= 8; tick++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(rawY)), shot.Velocity);
+            Assert.Equal(muzzle + new Vector(FixedSingle.FromSubpixels(rawX * tick), FixedSingle.FromSubpixels(rawY * tick)), shot.Origin);
+            Assert.Equal(23, shot.CurrentAnimation.CurrentFrame);
+        }
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, 0, -608)]
+    [InlineData(Direction.RIGHT, 0, 608)]
+    [InlineData(Direction.LEFT, 1, -576)]
+    [InlineData(Direction.RIGHT, 1, 576)]
+    public void HelitMissileUsesItsNativeSpriteLateralSpeedAndLifetime(Direction facing, byte variant, int rawX)
+    {
+        var shot = FireHelitMissile(facing, 0, variant);
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        // Native initialization and lateral selection do not apply movement twice on the first tick.
+        Assert.Equal(new Vector(500, 110), shot.Origin);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), 0), shot.Velocity);
+        for (int update = 1; update <= 119; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.False(shot.MarkedToRemove);
+            Assert.Equal(new Vector(500 + FixedSingle.FromSubpixels(rawX * update), 110), shot.Origin);
+            Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
+        }
+        Vector beforeExpiry = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.True(shot.MarkedToRemove); Assert.Equal(beforeExpiry, shot.Origin);
+    }
+    [Theory]
+    [InlineData(Direction.LEFT, 0, -608)]
+    [InlineData(Direction.RIGHT, 0, 608)]
+    [InlineData(Direction.LEFT, 1, -576)]
+    [InlineData(Direction.RIGHT, 1, 576)]
+    public void HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight(Direction facing, byte variant, int rawX)
+    {
+        var player = Target(); player.Origin = (600, variant == 0 ? 114 : 138);
+        var shot = FireHelitMissile(facing, 0x80, variant);
+        for (int update = 1; update <= 4; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(new Vector(500, 110 + update), shot.Origin);
+            Assert.Equal(update < 4 ? new Vector(0, 1) : new Vector(FixedSingle.FromSubpixels(rawX), 0), shot.Velocity);
+        }
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(new Vector(500 + FixedSingle.FromSubpixels(rawX), 114), shot.Origin);
+    }
+    [Fact]
+    public void SnowRiderPilotFiresItsSmallBulletInsteadOfVehicleAndEquipmentDebris()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.SnowRiderPilot)); var actor = Spawn(typeof(XSharp.Enemies.X3.SnowRiderPilot));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void SnowRiderFiresTheIcePelletWithoutItsPlayerFreezeEffect()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.SnowRider)); var actor = Spawn(typeof(XSharp.Enemies.X3.SnowRider));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void WildTankShotKeepsItsOriginalInitialFormInsteadOfCyclingIntoDebris()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WildTank)); var actor = Spawn(typeof(XSharp.Enemies.X3.WildTank));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void CaterkillerFlightUsesItsReleasedEnergyInsteadOfTheChargingFlash()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Caterkiller)); var actor = Spawn(typeof(XSharp.Enemies.X3.Caterkiller));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shots = engine.Entities.OfType<EnemyShot>().ToArray(); Assert.Equal(3, shots.Length);
+        foreach (var shot in shots) { shot.NotifySpawn(); shot.PostSpawn(); }
+        int[] widths = [8, 15, 15, 8, 31, 15], heights = [8, 31, 15, 8, 15, 15];
+        for (int frame = 0; frame < 36; frame++)
+        {
+            foreach (var shot in shots)
+            {
+                Assert.Equal((FixedSingle)widths[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+                Assert.Equal((FixedSingle)heights[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            }
+        }
+    }
+    [Fact]
+    public void HeadGunnerCustomerShotNeverChangesIntoItsDetachedArm()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int frame = 0; frame < 24; frame++)
+        {
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void DiskBoyThrowsTheOriginalSpinningDiscWithoutMixingInItsHeldShieldPose()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.DiskBoy08)); var actor = Spawn(typeof(XSharp.Enemies.X2.DiskBoy08));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.True(shot.Returning);
+        for (int frame = 0; frame < 12; frame++)
+        {
+            Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
+    [Fact]
+    public void WindTurbineWaitsForOriginalProximityAndNeverFiresCopiesOfItsFan()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WindTurbine)); var player = Target();
+        var turbine = (XSharp.Enemies.X3.WindTurbine)Spawn(typeof(XSharp.Enemies.X3.WindTurbine));
+        player.Origin = turbine.Origin + (160, -10);
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Assert.False(turbine.WindActive); Assert.False(turbine.Visible);
+        player.Origin = turbine.Origin + (159, -10);
+        for (int frame = 0; frame < 200; frame++) { turbine.PreThink(); turbine.DoFrame(); turbine.PostThink(); }
+        Assert.True(turbine.WindActive); Assert.True(turbine.Visible);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        Assert.Equal(0, turbine.CurrentAnimation.CurrentFrame);
+    }
+    [Theory]
+    [InlineData(0, -1, true)]
+    [InlineData(31, -1, true)]
+    [InlineData(-31, 0, true)]
+    [InlineData(32, -1, false)]
+    [InlineData(-32, -1, false)]
+    [InlineData(0, 1, false)]
+    public void WindTurbineLiftsOnlyItsOriginalColumnWithoutChangingPlayerVelocity(int dx, int dy, bool lifted)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WindTurbine)); var player = Target();
+        var turbine = Spawn(typeof(XSharp.Enemies.X3.WindTurbine));
+        player.Origin = turbine.Origin + (dx, dy); player.Velocity = (2, -1);
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Vector before = player.Origin;
+        turbine.PreThink(); turbine.DoFrame(); turbine.PostThink();
+        Assert.Equal(before + (0, lifted ? -6 : 0), player.Origin);
+        Assert.Equal(new Vector(2, -1), player.Velocity);
+    }
+    [Fact]
+    public void X3SystemEvent10DoesNotSpawnTheMisidentifiedRayTrapperOrHotareecaCopy()
+    {
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        Assert.False(engine.Content.TryCreate(OriginalGame.X3, 0x10, engine, 0, (100, 100), out var actor));
+        Assert.Null(actor);
+        Assert.Empty(engine.Entities.OfType<ContentEnemy>());
+        Assert.Equal(EnemyAttack.None, XSharp.Enemies.X3.RayTrapper.Data.Profile.Attack);
+        Assert.Empty(XSharp.Enemies.X3.RayTrapper.Data.Art.Shot);
+    }
+    [Fact]
+    public void AllPrimaryFactoriesAreReachableThroughTheActualGameModules()
+    {
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
+        engine.Content.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda=true });
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        foreach(var definition in XSharp.Enemies.X1.X1EnemyRoster.Definitions
+            .Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
+        {
+            Prepare(definition.ActorType);
+            Assert.True(engine.Content.TryCreate(Enum.Parse<OriginalGame>(definition.Art.Game,true),
+                (ushort)definition.Art.EventId,engine,0,(100,100),out var entity));
+            Assert.Equal(definition.ActorType,entity.GetType());
+        }
+    }
+    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null,null);
+    private sealed class MemorySheet : SpriteSheet
+    {
+        public override Frame AddFrame(Box box,Box hitbox)
+        {
+            var frame=CreateFrame(frames.Count,box,hitbox,null!,true);frames.Add(frame);return frame;
+        }
+    }
+}

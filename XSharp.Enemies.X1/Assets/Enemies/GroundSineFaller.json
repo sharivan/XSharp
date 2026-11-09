@@ -1,0 +1,173 @@
+{
+  "Game": "x1",
+  "EventId": 16,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/10-object-10",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "ResolvedContextLevel": -1,
+  "ResolvedContextLoadSet": -1,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      144,
+      120,
+      120,
+      0
+    ],
+    [
+      112,
+      240,
+      128,
+      255
+    ],
+    [
+      80,
+      176,
+      104,
+      255
+    ],
+    [
+      128,
+      192,
+      248,
+      255
+    ],
+    [
+      64,
+      112,
+      208,
+      255
+    ],
+    [
+      32,
+      56,
+      176,
+      255
+    ],
+    [
+      192,
+      152,
+      224,
+      255
+    ],
+    [
+      144,
+      72,
+      200,
+      255
+    ],
+    [
+      88,
+      48,
+      176,
+      255
+    ],
+    [
+      248,
+      200,
+      0,
+      255
+    ],
+    [
+      240,
+      144,
+      32,
+      255
+    ],
+    [
+      208,
+      88,
+      16,
+      255
+    ],
+    [
+      240,
+      240,
+      240,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 32,
+      "Height": 32,
+      "OriginX": 16,
+      "OriginY": 16
+    },
+    {
+      "Left": 32,
+      "Top": 0,
+      "Width": 24,
+      "Height": 32,
+      "OriginX": 12,
+      "OriginY": 16
+    },
+    {
+      "Left": 64,
+      "Top": 0,
+      "Width": 24,
+      "Height": 31,
+      "OriginX": 12,
+      "OriginY": 16
+    },
+    {
+      "Left": 96,
+      "Top": 0,
+      "Width": 24,
+      "Height": 31,
+      "OriginX": 12,
+      "OriginY": 16
+    },
+    {
+      "Left": 128,
+      "Top": 0,
+      "Width": 24,
+      "Height": 32,
+      "OriginX": 12,
+      "OriginY": 16
+    }
+  ],
+  "Idle": [
+    0
+  ],
+  "Move": [
+    1,
+    2,
+    3
+  ],
+  "Attack": [
+    3,
+    4
+  ],
+  "Shot": [],
+  "Hitbox": [
+    -14,
+    -14,
+    14,
+    14
+  ]
+}

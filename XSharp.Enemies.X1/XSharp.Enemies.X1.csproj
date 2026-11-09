@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.Common/XSharp.Enemies.Common.csproj" />
+    <EmbeddedResource Include="Assets/Enemies/*" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/X1/Sine Faller.png" />
+  </ItemGroup>
+</Project>

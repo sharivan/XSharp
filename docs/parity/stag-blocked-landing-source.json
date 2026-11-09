@@ -1,0 +1,65 @@
+{
+  "movie": "Stag Final Climb.bk2",
+  "movie_sha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "header": {
+    "MovieVersion": "BizHawk v2.0.0",
+    "Author": "Sharivan",
+    "StartsFromSavestate": "True",
+    "Core": "BSNESv115+",
+    "Platform": "SNES",
+    "emuVersion": "Version 2.11",
+    "OriginalEmuVersion": "Version 2.11",
+    "GameName": "Mega Man X2 (USA)",
+    "SHA1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "BoardName": "HITACHI-LOROM",
+    "SNES_Firmware_CX4": "A002F4EFBA42775A31185D443F3ED1790B0E949A",
+    "rerecordCount": "5"
+  },
+  "sync_settings": {
+    "o": {
+      "$type": "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore+SnesSyncSettings, BizHawk.Emulation.Cores",
+      "LeftPort": 1,
+      "RightPort": 0,
+      "LimitAnalogChangeSensitivity": true,
+      "Entropy": 1,
+      "RegionOverride": 0,
+      "Hotfixes": true,
+      "FastPPU": true,
+      "FastDSP": true,
+      "FastCoprocessors": true,
+      "UseSGB2": true,
+      "SatellaviewCartridge": 0,
+      "UseRealTime": true,
+      "InitialTime": "2010-01-01T00:00:00"
+    }
+  },
+  "input_frames": 3487,
+  "first_captured_frame": 0,
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "executable_sha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "trace_sha256": "4A064AC42BCF037AF03D0CC8962D24E50D3BF0DBD704B8D6F3FFD1EFCF88A007",
+  "coordinates": "X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
+  "indexing": "Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.",
+  "player_control": {
+    "file": "player-control.csv",
+    "sha256": "455D17C2F9F51C36244FA614A7CE5B0A82F8290DEC81556C51C24A45EBD78151",
+    "first_frame": 362,
+    "last_frame": 366,
+    "scope": "Read-only pre-instruction callbacks in player/controller and collision ranges with D or X identifying the player. PC/register widths are captured; this is an executed subset, not a complete CPU trace."
+  },
+  "floor_trace": {
+    "first_frame": 362,
+    "last_frame": 366,
+    "writes_sha256": "48A19316E7839208FAA5398ED5255C06E1CBC6153F0FEE7BF734469919930B94",
+    "note": "Writes are logged before completion; PC is the core's write-time program counter. Inputs and memory are unchanged.",
+    "rom_instruction_bytes": {
+      "08D261": "95 08",
+      "08D199": "95 2B",
+      "08BE91": "85 1C"
+    }
+  },
+  "fixture": {
+    "file": "XSharp.Tests/Fixtures/X2/stag-right-floor-probe.json",
+    "sha256": "E143AFDE2C0AB83C47D636F3EFC429BE40BA1305FD60568E0B2A0E0AF1D4BDBE"
+  }
+}

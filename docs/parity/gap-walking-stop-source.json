@@ -1,0 +1,19 @@
+{
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "bizhawk": "2.11",
+  "first_frame": 663,
+  "last_frame": 668,
+  "observation": "Read-only execution/write callbacks on an unmodified movie/ROM using private config. Control-flow CSV retains the selected current-input test and immediate idle return. No input or RAM corrections.",
+  "files": {
+    "gap-walking-stop-writes.csv": "C073C8EF24A30AD494A019488EBBD4F51691A41FB58C1323325B208912E91DD4",
+    "gap-walking-stop-control-flow.csv": "52925D0148A8E5D5047CF3EC61DBFCF54E0EF0A0EA76B98DA79625A2D357F1BA"
+  },
+  "rom_sites": {
+    "089803": "20 6A B9 D0 07 A9 0A 85 4F 4C B4 B9 20 9B BE",
+    "08B96A": "A5 37 89 02 F0 03 64 69 60 89 01 F0 04 A9 40 85 69 60",
+    "08B9B4": "E2 30 64 55 64 2F 64 02 64 03 60"
+  }
+}

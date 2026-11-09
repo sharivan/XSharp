@@ -1,0 +1,616 @@
+{
+  "Schema": 1,
+  "Scope": "Initial reviewed firing profiles, including corrected actors whose invented shooting was removed",
+  "Validation": "Only named focused headless checks are executed; complete native and gameplay parity remain unverified",
+  "Entries": [
+    {
+      "Game": "X1",
+      "Name": "ArmorSoldierPilot",
+      "SourcePacket": "x1/2f-ride-armor",
+      "Shot": [
+        33
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "CragMan",
+      "SourcePacket": "x1/34-crag-man",
+      "Shot": [
+        23
+      ],
+      "Status": "native projectile 17 nonzero subtype script 0C frame 23 and integer aim/velocity adapted; body/cadence, subtype 0 and native services pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Crusher",
+      "SourcePacket": "x1/0f-crusher",
+      "Shot": [
+        17
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "DeathRogumerCannon",
+      "SourcePacket": "x1/50-death-rogumer-cannon",
+      "Shot": [
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "DodgeBlaster",
+      "SourcePacket": "x1/13-dodge-blaster",
+      "Shot": [
+        12,
+        13,
+        14
+      ],
+      "Status": "native projectile script integrated; unused body pose 11 removed from Shot recipe; facing/animation regressions passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Flamer",
+      "SourcePacket": "x1/38-object-38",
+      "Shot": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Hotarion",
+      "SourcePacket": "x1/37-hotarion",
+      "Shot": [
+        4
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "LadderYadder",
+      "SourcePacket": "x1/3b-ladder-yadder",
+      "Shot": [],
+      "Status": "incorrect generic shooting removed; original actor has no projectile attack; 180-tick no-shot regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "LiftCannon",
+      "SourcePacket": "x1/59-lift-cannon",
+      "Shot": [
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayTrap",
+      "SourcePacket": "x1/44-ray-trap",
+      "Shot": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "Status": "native orientation/impact scripts and integer octant aim adapted; four orientation and five emitted boundary cases passed; full native runtime pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "RoadAttacker",
+      "SourcePacket": "x1/11-road-attacker",
+      "Shot": [],
+      "Status": "dedicated shared-graphics projectile 0A uses assembly 21 frame 0, graphics 0A and palette A0; two facing/muzzle/speed regressions passed",
+      "NativeRuntimeParity": "not verified",
+      "ProjectileResource": "XSharp.Enemies.X1/Assets/Enemies/RoadAttackerShot.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "ScrapRobo",
+      "SourcePacket": "x1/32-object-32",
+      "Shot": [
+        50
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "SlideCannon",
+      "SourcePacket": "x1/3f-object-3f",
+      "Shot": [
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "BariteLaser",
+      "SourcePacket": "x2/2d-barite-laser",
+      "Shot": [
+        16,
+        27,
+        28
+      ],
+      "Status": "native projectile 11 uses growth script 4 then exactly one directional script 9/10/11; flight metadata excludes charging poses; six real native-child form/facing regressions passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "BarrierAttacker",
+      "SourcePacket": "x2/3a-barrier-attacker",
+      "Shot": [
+        22
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Beetron",
+      "SourcePacket": "x2/22-beetron",
+      "Shot": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Blecker",
+      "SourcePacket": "x2/37-blecker",
+      "Shot": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "Status": "original projectile 1B script 3 frames 14..17 selected; generic firing timing retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "CannonDriver",
+      "SourcePacket": "x2/0c-cannon-driver",
+      "Shot": [
+        3,
+        4
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "DiskBoy08",
+      "SourcePacket": "x2/49-disk-boy-08",
+      "Shot": [
+        22,
+        23
+      ],
+      "Status": "original projectile 20 script 0A selects spinning-disc frames 22/23; generic returning trajectory retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "GarakutaRobot",
+      "SourcePacket": "x2/16-garakuta-robot",
+      "Shot": [
+        9
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Morgun",
+      "SourcePacket": "x2/1f-morgun",
+      "Shot": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "Status": "native flame-only script integrated; focused real-emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Refleczer",
+      "SourcePacket": "x2/44-refleczer",
+      "Shot": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "Status": "native projectile 1D charges with script 5 and selects flight script 4; charge/debris excluded from flight metadata; two real native-child transition/facing/movement regressions passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "RideroidG",
+      "SourcePacket": "x2/2f-rabbit-ride-armor",
+      "Shot": [],
+      "Status": "dedicated shared-graphics projectile 21 uses assembly 08 script 4, graphics 0A and palette 1C; two facing/muzzle/eight-tick regressions passed",
+      "NativeRuntimeParity": "not verified",
+      "ProjectileResource": "XSharp.Enemies.X2/Assets/Enemies/RideroidBullet.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "Rightod",
+      "SourcePacket": "x2/27-object-27",
+      "Shot": [
+        11,
+        12,
+        13
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "RoadRider",
+      "SourcePacket": "x2/47-object-47",
+      "Shot": [
+        4,
+        5,
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Scrambler",
+      "SourcePacket": "x2/0a-scrambler",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "SeaCanthller",
+      "SourcePacket": "x2/29-sea-canthller",
+      "Shot": [
+        16,
+        17,
+        18
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "SoleSolar",
+      "SourcePacket": "x2/1a-sole-solar",
+      "Shot": [
+        18
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Tiranos",
+      "SourcePacket": "x2/3f-tiranos",
+      "Shot": [
+        14
+      ],
+      "Status": "original projectile 1C script 4 frame 14 selected; generic attack timing retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Blady",
+      "SourcePacket": "x3/03-blady",
+      "Shot": [],
+      "Status": "native rolling and script-driven blade deployment adapted; invented dust boomerangs removed; native combat/services and runtime parity pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Caterkiller",
+      "SourcePacket": "x3/0b-caterkiller",
+      "Shot": [
+        17,
+        19,
+        18,
+        17,
+        20,
+        18
+      ],
+      "Status": "original projectile 05 flight script 04 selects 17/19/18/17/20/18; charge flash poses removed from flight; focused full-cycle emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Crablaster",
+      "SourcePacket": "x3/11-crablaster",
+      "Shot": [
+        11,
+        12,
+        33
+      ],
+      "Status": "native projectile 09 subtype 0 script 03 includes terminal spark frame 33; generic aimed motion and six-tick adapter retained; native parent-linked subtype 1 pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrillWaying",
+      "SourcePacket": "x3/2b-drill-waying",
+      "Shot": [],
+      "Status": "native projectile 14 is an attached drill mechanism; invented cosmetic-dust shooting removed; complete composite control pending; focused 180-update regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrimoleW",
+      "SourcePacket": "x3/0c-drimole-w",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "EarthCommander",
+      "SourcePacket": "x3/06-earth-commander",
+      "Shot": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HammaHamma",
+      "SourcePacket": "x3/2d-hamma-hamma",
+      "Shot": [
+        22,
+        23
+      ],
+      "Status": "isolated native mace frames from projectile 15 scripts 11/12 replace full-body attack poses; generic returning logic retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunner",
+      "SourcePacket": "x3/18-head-gunner",
+      "Shot": [
+        19,
+        20
+      ],
+      "Status": "original projectile 0B subtype 0 selects script 07 frames 19/20; existing flight art confirmed by static ROM review; generic control retained",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunnerCustomer",
+      "SourcePacket": "x3/18-head-gunner",
+      "Shot": [
+        21,
+        26,
+        27,
+        28
+      ],
+      "Status": "original projectile 0B subtype 1 script 08 selects four eight-pixel frames; detached arm frame 22 removed; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Helit",
+      "SourcePacket": "x3/0d-helit",
+      "Shot": [
+        9
+      ],
+      "Status": "native missile 08 script 02 frame 9 replaces rotor helper poses; missile motion adapted; parent AI and full runtime parity pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Hotareeca",
+      "SourcePacket": "x3/42-hotareeca",
+      "Shot": [
+        22
+      ],
+      "Status": "original aimed projectile 30 subtype 2 script 0B selects frame 22; generic motion retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MetaCapsule",
+      "SourcePacket": "x3/16-meta-capsule",
+      "Shot": [
+        20,
+        21,
+        22
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MineTortoise",
+      "SourcePacket": "x3/1c-mine-tortoise",
+      "Shot": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MudPourer",
+      "SourcePacket": "x3/3f-mud-pourer",
+      "Shot": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "NotorBanger",
+      "SourcePacket": "x3/08-notor-banger",
+      "Shot": [
+        12
+      ],
+      "Status": "dedicated native projectile 02 uses frame 12; four real-emission cases verify original muzzle/vector, facing and four gravity-before-motion updates",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "RayTrapper",
+      "SourcePacket": "x3/10-object-10",
+      "Shot": [],
+      "Status": "invalid event identification; excluded from original-event factories; invented shooting removed; focused registry/inventory regressions passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRider",
+      "SourcePacket": "x3/23-snow-slider",
+      "Shot": [
+        2
+      ],
+      "Status": "original projectile 01 subtype 0 uses script 01 frame 2 in flight; captured-player freeze frames removed from airborne cycle; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRiderPilot",
+      "SourcePacket": "x3/23-snow-slider",
+      "Shot": [
+        14
+      ],
+      "Status": "original projectile 01 subtype 2 script 0C holds frame 14; equipment/debris frames 15..17 removed; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Tombort",
+      "SourcePacket": "x3/1f-tombort",
+      "Shot": [
+        12
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Trapper",
+      "SourcePacket": "x3/3d-trapper",
+      "Shot": [
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Victoroid",
+      "SourcePacket": "x3/1e-victoroid",
+      "Shot": [
+        29
+      ],
+      "Status": "original lob projectile script 26 frame 29 selected; generic control retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "VictoroidCustomer",
+      "SourcePacket": "x3/1e-victoroid",
+      "Shot": [
+        27,
+        28
+      ],
+      "Status": "original horizontal projectile script 25 frames 27/28 selected; generic control retained; focused emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WalkBlaster",
+      "SourcePacket": "x3/28-walk-blaster",
+      "Shot": [
+        29,
+        30
+      ],
+      "Status": "original projectile 12 script 6 frames 29/30 selected; generic firing logic retained; emission geometry checked",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WallCancer",
+      "SourcePacket": "x3/0e-wall-cancer",
+      "Shot": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WildTank",
+      "SourcePacket": "x3/1d-wild-tank",
+      "Shot": [
+        12
+      ],
+      "Status": "original projectile 0D initial script 07 holds frame 12; debris pose and unrelated beam states removed from generic cycle; focused emission regression passed; native state transitions pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WindTurbine",
+      "SourcePacket": "x3/24-wind-turbine",
+      "Shot": [],
+      "Status": "native control uses a six-pixel updraft, not bullets; blade frames removed from Shot; seven focused wind/proximity/no-shot regressions passed",
+      "NativeRuntimeParity": "not verified"
+    }
+  ]
+}

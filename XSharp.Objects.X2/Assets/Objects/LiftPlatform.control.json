@@ -1,0 +1,57 @@
+{
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "Steps": [
+    {
+      "Flags": 0,
+      "VelocityY": 320,
+      "IdleFrame": 12,
+      "RiderFrame": 11,
+      "VelocityX": 0
+    },
+    {
+      "Flags": 0,
+      "VelocityY": 0,
+      "IdleFrame": 16,
+      "RiderFrame": 15,
+      "VelocityX": 384
+    },
+    {
+      "Flags": 0,
+      "VelocityY": -320,
+      "IdleFrame": 14,
+      "RiderFrame": 13,
+      "VelocityX": 0
+    },
+    {
+      "Flags": 64,
+      "VelocityY": 0,
+      "IdleFrame": 16,
+      "RiderFrame": 15,
+      "VelocityX": -384
+    }
+  ],
+  "Routes": [
+    [
+      3,
+      1
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      3,
+      4,
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ]
+  ]
+}

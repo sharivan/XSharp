@@ -48,6 +48,10 @@ public class Checkpoint : Entity
         set;
     }
 
+    /// <summary>Checkpoint-authored teleport descent collision delay in updates.
+    /// Imported from X1 telDwn; zero preserves the normal engine spawn policy.</summary>
+    public byte TeleportCollisionDelay { get; set; }
+
     public Checkpoint()
     {
         Respawnable = true;

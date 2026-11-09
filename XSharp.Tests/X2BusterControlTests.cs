@@ -1,0 +1,122 @@
+using System.Globalization;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
+using Xunit;
+namespace XSharp.Tests;
+
+public sealed class X2BusterControlTests
+{
+    private static Vector Position(int x, int y) => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
+    [Fact]
+    public void NativeFlightMatchesIndependentOriginalMovieStates()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "buster-flight-gap.csv")).Skip(1)
+            .Select(line => line.Split(',').Select(value => int.Parse(value, CultureInfo.InvariantCulture)).ToArray());
+        int count = 0;
+        foreach (var group in rows.GroupBy(row => row[0]))
+        {
+            var model = new X2BusterControl();
+            foreach (var r in group)
+            {
+                bool first = r[0] == r[1];
+                if (first) model.Initialize((byte)r[3], (byte)r[4], r[5] != 0, Position(r[6], r[7]));
+                else model.Step(Position(r[15], r[16]), r[17], r[18]);
+                string context = $"frame {r[1]} weapon {r[3]}";
+                Assert.True(Position(r[6], r[7]) == model.Origin, $"{context} origin: expected {Position(r[6], r[7])}, actual {model.Origin}");
+                if (!(first && r[3] == 3))
+                {
+                    Assert.Equal(r[8], model.Velocity.X.RawValue >> 8);
+                    var state = model.OriginalState;
+                    Assert.True(r[9] == state.State && r[10] == state.Substate && r[11] == state.AnimationRemaining && r[12] == state.AnimationFlags && r[13] == state.AnimationFrame && r[14] == state.AnimationScript,
+                        $"{context} controller: expected {string.Join(',', r.Skip(9).Take(6))}, actual {state}");
+                }
+                count++;
+            }
+        }
+        Assert.True(count > 200);
+    }
+
+    [Fact]
+    public void GunPlacementUsesNativePlayerCoordinatesAndDoesNotAddTerrainOffset()
+    {
+        Assert.Equal(new Vector(75, 94), X2BusterControl.GunOrigin((100.75,100.5), 2, false));
+        Assert.Equal(new Vector(125, 94), X2BusterControl.GunOrigin((100.75,100.5), 2, true));
+    }
+
+    [Fact]
+    public void NativeCollisionIncludesTheSharedIntegerEdgeWithIndependentFractions()
+    {
+        Box body = new((5783.48046875,115.88671875), (-20,-13), (20,13));
+        Box shot = new((5807.75,99), (-4,-4), (4,4));
+        Assert.True(X2BusterControl.Intersects(shot, body));
+        Assert.True(X2BusterControl.Intersects(body, shot));
+        Assert.False(X2BusterControl.Intersects(shot + (1,0), body));
+        Assert.False(X2BusterControl.Intersects(shot - (0,2), body));
+    }
+
+    [Fact]
+    public void EveryOriginalGunPlacementUsesTheUnresolvedPlayerPosition()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","buster-placement-gap.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+        Assert.Equal(35, rows.Length);
+        foreach (var r in rows)
+        {
+            var origin = X2BusterControl.GunOrigin(Position(r[5],r[6]),(byte)r[3],r[4]!=0);
+            Assert.True(origin.X.Floor() == r[7] >> 8 && origin.Y.Floor() == r[8] >> 8,
+                $"Native initial placement frame {r[0]}: expected {r[7] >> 8},{r[8] >> 8}, actual {origin}");
+        }
+    }
+
+    [Fact]
+    public void ChargedImpactUsesTheNativeHalfOverlapPositionAndPreservesSlotFractions()
+    {
+        Box enemy = new((5783.48046875,115.88671875),(-20,-13),(20,13));
+        Box shot = new((5809.5,118),(-13,-9),(13,9));
+        Vector contact = X2BusterControl.ContactPoint(enemy,shot,(5812.5,118));
+        Assert.Equal(new Vector(5799,118),contact);
+        var control = new X2BusterControl();control.Initialize(3,2,false,(5812.5,118));
+        control.Step((5837,130),5632,0); control.Hit(false,contact);
+        Assert.Equal(0,control.OriginalState.Substate);
+        control.Step((5837,130),5632,0);
+        Assert.Equal(new Vector(5799.5,118),control.Origin);
+    }
+
+    [Fact]
+    public void AShotOnTheFirstDashUpdateUsesTheNewDashPhase()
+    {
+        var clock=new X2GunPoseClock();
+        for(int i=0;i<10;i++) {clock.BeforeUpdate(XSharp.Engine.Entities.PlayerState.GOING_UP,-1);clock.AfterMotion(XSharp.Engine.Entities.PlayerState.GOING_UP,-1);}
+        clock.BeforeUpdate(XSharp.Engine.Entities.PlayerState.WALK,0);
+        Assert.Equal(38,clock.Capture(XSharp.Engine.Entities.PlayerState.PRE_DASH));
+    }
+
+    [Theory]
+    [InlineData(0, 1088)] [InlineData(6, 1536)]
+    public void SimpleShotsMoveOnlyAfterInitializationAndKeepAccelerationOrder(byte id, int speed)
+    {
+        var model = new X2BusterControl(); model.Initialize(id, 2, true, (100.5, 100));
+        Assert.Equal(new Vector(100.5,100), model.Origin);
+        model.Step((0,0), 0, 0);
+        Assert.Equal(FixedSingle.FromRawValue((100 * 256 + 128 + speed) << 8), model.Origin.X);
+        model.Hit(false, model.Origin); Assert.False(model.CanDamage);
+        model.Step((0,0),0,0); Assert.False(model.Alive);
+    }
+
+    [Fact]
+    public void FullChargeDefersDamageAndStateRestorationPreservesSubsequentMotion()
+    {
+        var model = new X2BusterControl(); model.Initialize(3,2,true,(120.5,100.25));
+        Assert.False(model.CanDamage); model.Step((100,100),0,0); Assert.True(model.CanDamage);
+        using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(model); stream.Position = 0;
+        var restored = (X2BusterControl)serializer.ReadObject();
+        for (int i=0; i<20; i++)
+        {
+            model.Step((100,100),0,0); restored.Step((100,100),0,0);
+            Assert.Equal(model.Origin, restored.Origin); Assert.Equal(model.OriginalState, restored.OriginalState);
+        }
+    }
+}

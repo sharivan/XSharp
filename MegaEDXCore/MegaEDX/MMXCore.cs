@@ -301,6 +301,7 @@ public class MMXCore : SNESCore
         }
     }
 
+    /// <summary>ROM checkpoint spawn camera; not a later runtime camera snapshot. See the shared X2 research register.</summary>
     public Point CameraPos
     {
         get
@@ -327,6 +328,12 @@ public class MMXCore : SNESCore
         }
     }
 
+    /// <summary>Raw checkpoint telDwn byte. X1 uses it as the teleport descent's
+    /// world-collision suppression counter, not as a flag or a Y coordinate.
+    /// Runtime interpretation in X2/X3 must be verified separately.</summary>
+    public byte TeleportCollisionDelay => checkpointInfoTable.Count == 0
+        ? (byte)0 : ReadByte(checkpointInfoTable[Point].telDwn);
+
     public Point MinCharacterPos
     {
         get
@@ -340,6 +347,7 @@ public class MMXCore : SNESCore
         }
     }
 
+    /// <summary>Checkpoint world right/bottom edges. Native camera top-left maxima gain one viewport here.</summary>
     public Point MaxCharacterPos
     {
         get

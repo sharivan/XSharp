@@ -2,7 +2,11 @@
 
 ![](XSharp.png)
 
-This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. You can test the executable version of this project by downloading the current release accessing https://github.com/sharivan/XSharp/releases. You will need the runtime of .NET 7.0 or newer to run this program.
+This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
+
+The [partial camera-request correction](docs/physics-camera-partial-requests.md) restores complete Gap and Stag motion/camera agreement with native cadence and records remaining autonomous timing differences. The [earlier verification](docs/physics-demo-motion-verification.md) preserves the regression measurements.
+
+The [reusable X2 runtime research register](docs/x2-runtime-research.md) indexes ROM/runtime findings, revision-pinned evidence, portable investigation exports and synchronized metadata for the internal MegaEDX API and HunterBaseStudio. The active [Stag calibration](docs/physics-stag-calibration.md) records fourteen corrections, complete player-motion/camera agreement under explicitly supplied native cadence, and remaining autonomous/RNG/scene differences; the [Stag/Gator baseline](docs/physics-stag-gator-parity.md) preserves earlier measurements.
 
 A video showing the version v0.2.1-alpha released on March 23, 2023 can be watched at https://www.youtube.com/watch?v=5SOOVi5R4s8
 
@@ -14,6 +18,9 @@ You can control the X using the following keys:
   - Left Arrow: Move to Left.
   - Right Arrow: Move to Right.
   - Enter: Toggle pause.
+  - D: Weapon action.
+  - L / R: Previous / next weapon.
+  - Escape: Select.
 
 Support to joypad was added (tested using DS4 joypad with DS4Windows only), but there is no support to bind custom keys for now. You can use joy2key or similar key mapping applications for map your keyboard or joypad with your prefered config if you want.
 
@@ -23,6 +30,8 @@ Shortcut Keys:
   - |: Next frame, if in frame advance mode. Otherwise, start the frame advance mode.
   - F5: Save state.
   - F7: Load state.
+  - F9: Start demo recording; press again to save to `demos/latest.bk2`.
+  - F10: Replay the saved demo from its initial XSharp state; press again to stop.
   - =: Next save slot.
   - -: Previous save slot.
   - N: Toggle no clip.
@@ -40,6 +49,22 @@ Shortcut Keys:
   - F2: Toggle foreground down layer.
   - F3: Toggle foreground up layer.
   - F4: Toggle sprites.
+
+Demos record one SNES joypad input per accepted simulation tick and include an initial XSharp save state. Playback holds the final frame until stopped. State loading, no clip and camera-constraint shortcuts are blocked while a demo is active. See [demo recording, BK2 interchange and frame traces](docs/demos.md) for the API, compatibility limits and tests. The BK2 input timeline and session controller can be tested without opening graphics or audio devices; the current full game lifecycle still initializes both devices.
+
+The [X1 enemy combat audit](XSharp.Tests/X1EnemyCombatParity.md) documents the reviewed health/damage values, ROM revision, save-state migration and remaining behavior audits. These checks establish the listed combat values; full frame-by-frame parity with all three original games remains in progress.
+
+New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset live in `XSharp.Enemies.X1`; Bosspider, Petitpider and their sprite asset live in `XSharp.Bosses.X1`. The demo registers both modules. Other entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress. See the [Bosspider validation notes](XSharp.Tests/BosspiderParity.md) for battle coverage and remaining parity work.
+
+Run the renderer-independent regression suite with:
+
+```powershell
+dotnet test XSharp.Tests/XSharp.Tests.csproj
+```
+
+The module documentation includes application configuration, save-state type aliases, migration boundaries and a Windows integration probe.
+
+The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan the supported X1/X2/X3 ROM revisions and produce per-object palettes, tile atlases, composed sprite sheets and 65C816 code packets for conversion into those content projects. The program embeds its identification catalog and runs without Python, rendering or audio. It preserves source addresses, contextual aliases and unresolved code/resource diagnostics. The current AI workflow is direct C# adaptation of that original material, without requiring a transpiler. Creeper retains its earlier generated procedures; [direct ROM-derived controls across X1/X2/X3](docs/enemies/native/direct-control-batches.md) now include scripted parent/child behavior, triggered traps, reflective projectiles and terrain interaction. The [native conversion ledger](docs/enemies/native/README.md) tracks all 104 recent actors, partial coverage and deferred behavioral validation.
 
 Modifications currently in progress:
 
@@ -67,5 +92,66 @@ Future additions:
 - Further polishing of physics.
 - Pause menu.
 - Weapons.
-- Demo recorder.
+- Broader demo tooling and automated comparisons against original-game traces.
 - Full documentation.
+
+## Render backends
+
+The Windows demo selects a renderer with `--renderer=dx9`, `--renderer=dx11`, or
+`--renderer=opengl`. The `XSHARP_RENDERER` environment variable accepts the same
+values. Direct3D 9 is the default when neither option is supplied.
+
+Direct3D 11 and OpenGL share the `XSharpSDL` implementation. SDL creates the
+explicitly requested native renderer. Indexed pixels, mutable palettes, fading,
+sprites, scene layers, render targets and debug drawing use the existing engine
+contracts. Palette expansion and fading currently run on the CPU before texture
+upload. SDL native libraries are supplied by the referenced NuGet package.
+
+Run the native rendering regressions on Windows with
+`dotnet test XSharp.Render.Tests/XSharp.Render.Tests.csproj`.
+The suite requires both graphics drivers and checks pixel readback, palette
+updates, mirroring, alpha, sprite-sheet crops, render targets and resource lifetime.
+
+## Player physics profiles
+
+Set `XSHARP_PHYSICS` to `common`, `legacy`, `x1`, `x2`, or `x3` before starting the engine.
+The default `legacy` profile preserves the previous movement parameters. Code can
+select the next spawn's profile with
+`BaseEngine.Engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2`.
+The intentional held-Dash ground-jump extension remains enabled by default in all profiles.
+Set `AllowHeldDashGroundJumps = false` in a custom profile for native demo comparisons;
+the comparison host does this explicitly. See [profile configuration](docs/physics.md).
+A player captures the profile when spawning. Changing the selection takes effect
+on the next spawn or reload. Custom immutable profiles can be created with a
+record `with` expression and are validated before selection.
+
+The X2 base walking, dashing, jump and gravity parameters match the supplied USA
+ROM bytes. The presets retain the engine's existing remaining parameters, with
+its X1 walking-animation pause and collision-width conventions. Further original
+frame traces are required to certify complete movement parity, especially slopes,
+water, wall jumps and input timing. The profile selection is runtime configuration.
+Save-state restoration uses the currently selected profile; keep that selection
+unchanged during replay comparisons. Native demos require the matching core build
+because saved simulation fields can change as the engine evolves.
+
+Run movement regressions with `dotnet test XSharp.Tests/XSharp.Tests.csproj`.
+
+The [physics documentation](docs/physics.md) describes the separate `XSharp.Physics` library,
+X2 ground-jump preparation/cancellation, original-game traces, reproduction commands and
+remaining parity limits. Run its device-independent regression suite with
+`dotnet test XSharp.Physics.Tests/XSharp.Physics.Tests.csproj`.
+
+[Movie calibration](docs/physics-movies.md) covers the user-recorded BizHawk X2 demos,
+isolated original-runtime captures and headless regressions for the final Sponge ladder gaps.
+
+The [continuous BK2 comparison console](tools/XSharp.MovieParity/README.md) runs all
+`Gap Jumps` inputs on the ROM-loaded Sponge stage, compares player/camera motion and RNG,
+and records original/engine entity timelines. The [scene-wide analysis](docs/physics-scene-parity.md)
+documents source captures, current divergences and save-restoration coverage. Full scene parity remains pending.
+
+Sprite image loading preserves original dimensions and palette colors across non-power-of-two sheets. See the [sprite palette regression](docs/render-sprite-palettes.md) for D3D9 evidence and native test commands.
+
+The [X2 BizHawk debug controls](tools/bizhawk/README.md) provide camera unlocking,
+XSharp-style no clip with a mapped Dash boost, checkpoint navigation and a live
+debug form. The script supports BizHawk 2.11 with BSNESv115+ and Snes9x using
+frame events and WRAM, with separate headless and real-core regressions.

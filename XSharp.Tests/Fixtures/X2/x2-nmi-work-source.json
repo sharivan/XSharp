@@ -1,0 +1,12 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "fixture_sha256": "D1341863F22F57C777B58B242DBEC0F54F63179D69BCF28197726AFFF60E0359",
+  "instruction_trace_sha256": "9F9356391015B4111140DD8DFEDC3353B2AB79C80F66638C9648A71FAAD84533",
+  "dma_trace_sha256": "87676B059E7E3C2C15632CA2A4162D67BF07CE2D69D3F64F8C9F3A5121F57A8F",
+  "inputs_trace_sha256": "ADD062DA31BCD655EBFD8E030EF91AA413A63A176F4320C66977319ACBBEB4E3",
+  "nmis": 52,
+  "dma_transfers": 159,
+  "instruction_transitions": 18635,
+  "scope": "Read-only original BSNESv115+ NMIs, normal video mode 0 / clear 09CE and 09D0 / ordinary OAM / no HDMA / enabled P1. Cases supply native initial clocks and semantic upload/audio queue inputs, not original instruction commands or elapsed-time corrections. Physical phases and field parity are reconstructed from native H dots including observed short-line behavior. Expected elapsed clocks and final video counters are native observations; nominal CPU clocks are independently counted from captured original instruction paths. Does not establish autonomous NMI phase, actual register/pixel/audio side effects, interrupt entry/RTI timing or complete engine cadence."
+}

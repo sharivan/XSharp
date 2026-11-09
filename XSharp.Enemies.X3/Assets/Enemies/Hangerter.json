@@ -1,0 +1,230 @@
+{
+  "Game": "x3",
+  "EventId": 76,
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SourcePacket": "x3/4c-hangerter",
+  "TileBias": 0,
+  "ContextLevel": -1,
+  "ContextLoadSet": -1,
+  "TransparentTiles": null,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [
+    "Palette 00c2: sprite parts reference unloaded tiles; contextual graphics loads are required."
+  ],
+  "Palette": [
+    [
+      96,
+      96,
+      64,
+      0
+    ],
+    [
+      32,
+      32,
+      32,
+      255
+    ],
+    [
+      192,
+      32,
+      0,
+      255
+    ],
+    [
+      224,
+      64,
+      160,
+      255
+    ],
+    [
+      224,
+      96,
+      32,
+      255
+    ],
+    [
+      224,
+      128,
+      96,
+      255
+    ],
+    [
+      224,
+      192,
+      32,
+      255
+    ],
+    [
+      224,
+      224,
+      160,
+      255
+    ],
+    [
+      0,
+      32,
+      128,
+      255
+    ],
+    [
+      32,
+      64,
+      160,
+      255
+    ],
+    [
+      32,
+      160,
+      192,
+      255
+    ],
+    [
+      32,
+      128,
+      64,
+      255
+    ],
+    [
+      96,
+      224,
+      128,
+      255
+    ],
+    [
+      64,
+      64,
+      64,
+      255
+    ],
+    [
+      128,
+      128,
+      128,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 47,
+      "Height": 26,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 47,
+      "Top": 0,
+      "Width": 47,
+      "Height": 28,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 94,
+      "Top": 0,
+      "Width": 47,
+      "Height": 34,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 141,
+      "Top": 0,
+      "Width": 47,
+      "Height": 36,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 188,
+      "Top": 0,
+      "Width": 47,
+      "Height": 20,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 235,
+      "Top": 0,
+      "Width": 47,
+      "Height": 21,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 282,
+      "Top": 0,
+      "Width": 47,
+      "Height": 22,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 329,
+      "Top": 0,
+      "Width": 47,
+      "Height": 21,
+      "OriginX": 24,
+      "OriginY": 8
+    },
+    {
+      "Left": 0,
+      "Top": 36,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 47,
+      "Top": 36,
+      "Width": 16,
+      "Height": 8,
+      "OriginX": 8,
+      "OriginY": 4
+    },
+    {
+      "Left": 94,
+      "Top": 36,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 141,
+      "Top": 36,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    }
+  ],
+  "Idle": [
+    0
+  ],
+  "Move": [
+    0,
+    1
+  ],
+  "Attack": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "Shot": [],
+  "Hitbox": [
+    -20,
+    -6,
+    20,
+    16
+  ]
+}

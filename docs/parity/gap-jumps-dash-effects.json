@@ -1,0 +1,323 @@
+{
+  "status": "incomplete-scene-parity",
+  "timingAssistance": {
+    "enabled": true,
+    "source": "independent native logic counter; diagnostic only",
+    "skippedDisplayFrames": [
+      2185
+    ]
+  },
+  "movie": "Gap Jumps.bk2",
+  "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "referenceSha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "engineBuild": "dd1b4a61-97f1-4f09-a8ac-5a76a381444a",
+  "movieInputFrames": 4186,
+  "inputFrames": 4186,
+  "comparedStates": 4187,
+  "exactFrames": 4187,
+  "firstDifference": null,
+  "firstPositionDifference": null,
+  "firstVelocityDifference": null,
+  "firstDyingFrame": null,
+  "firstNotAliveFrame": null,
+  "maximumXErrorSubpixels": 0,
+  "maximumYErrorSubpixels": 0,
+  "firstDifferences": [],
+  "scene": {
+    "firstCameraDifference": null,
+    "firstCameraVelocityDifference": null,
+    "firstCameraAccelerationDifference": null,
+    "firstRngDifference": null,
+    "firstPlayerAccelerationDifference": null,
+    "firstPlayerHealthDifference": null,
+    "firstRngCallCountDifference": null,
+    "xsharpRngCalls": 8458,
+    "originalRngCalls": 8458,
+    "originalMemoryCaptured": true,
+    "originalSkippedLogicFrames": [
+      2185
+    ],
+    "nativeEnemyAudit": {
+      "FirstDifference": null,
+      "ComparedActors": 1713,
+      "ExactActors": 1713,
+      "FirstDifferences": []
+    },
+    "nativeWeaponAudit": {
+      "FirstDifference": null,
+      "ComparedWeapons": 412,
+      "ExactWeapons": 412,
+      "FirstDifferences": [],
+      "Scope": "Native buster slot identity, lifetime, positions, active velocity, routine, phase, gun pose and active animation. Stale full-charge animation/velocity before initialization are excluded."
+    },
+    "nativeSmallObjectAudit": {
+      "FirstDifference": 554,
+      "ComparedObjects": 5675,
+      "ExactObjects": 540,
+      "FirstDifferences": [
+        {
+          "frame": 554,
+          "address": 6296,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 554,
+          "address": 6328,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "vx: expected -256, got 256",
+            "vy: expected 896, got 1152"
+          ]
+        },
+        {
+          "frame": 554,
+          "address": 6360,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "vx: expected 256, got 384",
+            "vy: expected 1152, got 640"
+          ]
+        },
+        {
+          "frame": 554,
+          "address": 6424,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "vx: expected 384, got -384",
+            "vy: expected 640, got 1408",
+            "animation-frame: expected 10, got 11",
+            "animation-script: expected 43148, got 43153"
+          ]
+        },
+        {
+          "frame": 554,
+          "address": 6456,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "vx: expected -384, got 128",
+            "vy: expected 1408, got 640",
+            "animation-frame: expected 11, got 12",
+            "animation-script: expected 43153, got 43158"
+          ]
+        },
+        {
+          "frame": 554,
+          "address": 6488,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6296,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6328,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1418624, got 1419136",
+            "y: expected 19008, got 18752",
+            "vx: expected -256, got 256",
+            "vy: expected 848, got 1104"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6360,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1419008, got 1419136",
+            "y: expected 18800, got 19312",
+            "vx: expected 256, got 384",
+            "vy: expected 1104, got 592"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6424,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1419264, got 1418496",
+            "y: expected 19184, got 18416",
+            "vx: expected 384, got -384",
+            "vy: expected 592, got 1360",
+            "animation-frame: expected 10, got 11",
+            "animation-script: expected 43148, got 43153"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6456,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1418496, got 1419008",
+            "y: expected 18496, got 19264",
+            "vx: expected -384, got 128",
+            "vy: expected 1360, got 592",
+            "animation-frame: expected 11, got 12",
+            "animation-script: expected 43153, got 43158"
+          ]
+        },
+        {
+          "frame": 555,
+          "address": 6488,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 556,
+          "address": 6296,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        {
+          "frame": 556,
+          "address": 6328,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1418368, got 1419392",
+            "y: expected 18208, got 17696",
+            "vx: expected -256, got 256",
+            "vy: expected 800, got 1056"
+          ]
+        },
+        {
+          "frame": 556,
+          "address": 6360,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1419264, got 1419520",
+            "y: expected 17744, got 18768",
+            "vx: expected 256, got 384",
+            "vy: expected 1056, got 544"
+          ]
+        },
+        {
+          "frame": 556,
+          "address": 6424,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "x: expected 1419648, got 1418112",
+            "y: expected 18640, got 17104",
+            "vx: expected 384, got -384",
+            "vy: expected 544, got 1312",
+            "animation-frame: expected 10, got 11",
+            "animation-script: expected 43148, got 43153"
+          ]
+        }
+      ],
+      "FirstDifferenceByDispatch": {
+        "2B": {
+          "frame": 554,
+          "address": 6296,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "lifetime"
+          ]
+        },
+        "31": {
+          "frame": 610,
+          "address": 6680,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        "0B": {
+          "frame": 612,
+          "address": 6712,
+          "type": null,
+          "errors": [
+            "lifetime"
+          ]
+        },
+        "10": {
+          "frame": 638,
+          "address": 6296,
+          "type": "XSharp.Gameplay.X2.NativeWallKickDust",
+          "errors": [
+            "y: expected 40096, got 40016"
+          ]
+        },
+        "37": {
+          "frame": 1055,
+          "address": 6296,
+          "type": "XSharp.Enemies.X2.X2EnemyDebris",
+          "errors": [
+            "lifetime"
+          ]
+        }
+      },
+      "Scope": "Scriver/Aclanda fragments: slot identity, lifetime, position, velocity, counter, facing and animation. Static wall dust: identity, lifetime, position, facing and animation; unrelated retained velocity/counter bytes are excluded. Other small objects remain unmapped."
+    },
+    "entityComparison": "partial: Scriver, Aclanda, Aclanda projectiles, native buster weapons, enemy fragments and wall dust have class-specific audits; other actors and effects remain unmapped",
+    "originalPoolDispatchObservations": {
+      "0D18/2B": 4187,
+      "1318/19": 4187,
+      "1518/02": 632,
+      "1818/33": 12561,
+      "1818/21": 4187,
+      "1818/19": 4187,
+      "1D18/15": 2680,
+      "1D18/00": 10102,
+      "1818/31": 2075,
+      "1818/0B": 190,
+      "1818/10": 97,
+      "1D18/1A": 1909,
+      "0D18/09": 386,
+      "10D8/06": 157,
+      "1818/02": 132,
+      "1818/2B": 1628,
+      "1818/09": 161,
+      "0B48/01": 512,
+      "0D18/5B": 1177,
+      "10D8/01": 96,
+      "1518/07": 771,
+      "1318/29": 150,
+      "10D8/03": 69,
+      "10D8/00": 90,
+      "1818/37": 1021
+    },
+    "fullSceneParityPassed": false,
+    "cameraDerivatives": "Observed displacement and its first difference, in 1/256 pixel units; frame zero has no derivative and frame one has no acceleration."
+  },
+  "initialization": {
+    "stage": 2,
+    "checkpoint": 1,
+    "warmupFrames": 420,
+    "playerX": 1386938,
+    "playerY": 110455,
+    "cameraX": 5289,
+    "cameraY": 280,
+    "cameraFocusScreenX": 128,
+    "cameraFocusScreenTop": 96,
+    "cameraFocusScreenBottom": 128,
+    "rngSeed": 24449,
+    "facing": "right",
+    "health": 18,
+    "updatePlayerWeaponsAfterPlayer": true,
+    "updatePlayerPhysicsBeforeActors": true,
+    "useOriginalObjectSlots": true,
+    "initialNativeEnemyAndProjectilePoolsImported": true
+  },
+  "stateVerification": {
+    "frame": 74,
+    "updates": 20,
+    "passed": true
+  },
+  "scope": "Continuous original inputs with one initial player/camera/RNG and enemy/projectile-pool alignment. Player motion, observed acceleration, camera positions/derived motion and RNG seeds are compared. Scriver, Aclanda and Aclanda projectile identities, lifecycle, state and animation have explicit comparisons. Native buster weapons have a separate active-state audit; other actors and effects remain unmapped; full-scene parity cannot pass yet. No per-frame state correction. Any reference execution cadence is declared in timingAssistance and cannot certify autonomous pacing."
+}

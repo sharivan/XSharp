@@ -1,0 +1,50 @@
+{
+  "Schema": 1,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Method": "Manual semantic C# adaptation; original graphics and assembly come from extraction packets. The transpiler was not extended.",
+  "Validation": "Compilation only for this milestone; behavioral, regression and original-runtime comparisons deferred by user instruction.",
+  "Actors": [
+    {
+      "Name": "MadPecker",
+      "Code": "XSharp.Enemies.X1/Enemies/Functional/MadPeckerControl.cs",
+      "Spans": [
+        {
+          "Address": "82A808",
+          "Length": 385,
+          "Sha256": "9147298961AFF5E53A881A10E454574BAE4A8CB52A869C70C7298DC17E7DA671"
+        },
+        {
+          "Address": "86CB46",
+          "Length": 20,
+          "Sha256": "3F254FFDCD0CEA3F67BBC0D5FB53C2C59D378F63DFC48E16C11B0FCC27EB16EE"
+        },
+        {
+          "Address": "AFB90F",
+          "Length": 125,
+          "Sha256": "F49662FC269102E557C67A4B5F94CC172FB90C54500D0E4B5474E304EBB2D406"
+        }
+      ]
+    },
+    {
+      "Name": "MetalWing",
+      "Code": "XSharp.Enemies.X1/Enemies/Functional/MetalWingControl.cs",
+      "Spans": [
+        {
+          "Address": "83DBA3",
+          "Length": 304,
+          "Sha256": "49C6BE780B5CC1A7290E7F5E960D242BEFE6610705950A9252EDE2F563CE4231"
+        },
+        {
+          "Address": "86D0BE",
+          "Length": 5,
+          "Sha256": "B80CD2E94EC97F2D1A1A4414F739809920F77BFC61C922C0C34749A8D3550454"
+        },
+        {
+          "Address": "AFC9D3",
+          "Length": 128,
+          "Sha256": "4290C24890962992304B8D362223F05DF9E908E2A50E4ED555B45BD54D58A81C"
+        }
+      ]
+    }
+  ]
+}

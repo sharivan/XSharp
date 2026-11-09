@@ -1,0 +1,132 @@
+{
+  "schema": "x2-camera-partial-request-observation-v1",
+  "movie": "Gap Jumps.bk2",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "original_frames_sha256": "935C26EC7EF309376CC3B8248D252C7B21E2820447612F280D523A02B4EBAD0C",
+  "original_scene_sha256": "3DFE1ABA99C90586329A32C0422C949CD2B7FD7D45F0442892B4042B6F0936A8",
+  "before_camera_csv_sha256": "92A2F287AD7668F175A596D2D9B45ED43BD126E75C845DA362708655EC81FDDE",
+  "after_camera_csv_sha256": "12BF1025DD8AB7FE63AA19294E52FEDAD12C6D2AD339DDE516F21FC6A7C3C531",
+  "scope": "Derived numeric window of the same unmodified original capture and continuous engine runs. Values constrain camera top-left, in pixels. Requests come from engine level events; no per-update source-state correction.",
+  "rows": [
+    {
+      "frame": 554,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5382,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5382,
+        "xsharp_max_x": 5382
+      }
+    },
+    {
+      "frame": 555,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5381,
+        "xsharp_max_x": 5381
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5381,
+        "xsharp_max_x": 5381
+      }
+    },
+    {
+      "frame": 556,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5382,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5382,
+        "xsharp_max_x": 5382
+      }
+    },
+    {
+      "frame": 557,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5382,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      }
+    },
+    {
+      "frame": 558,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5382,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      }
+    },
+    {
+      "frame": 559,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5382,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      }
+    },
+    {
+      "frame": 560,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5382,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      }
+    },
+    {
+      "frame": 561,
+      "before": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5382,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5382
+      },
+      "after": {
+        "original_requested_max_x": 5632,
+        "xsharp_requested_max_x": 5632,
+        "original_max_x": 5632,
+        "xsharp_max_x": 5632
+      }
+    }
+  ]
+}

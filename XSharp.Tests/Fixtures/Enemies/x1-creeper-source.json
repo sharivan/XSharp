@@ -1,0 +1,14 @@
+{
+  "Game": "X1 USA",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Start": "82A9D1",
+  "Length": 255,
+  "Sha256": "5B4942FF1F74857777EE53072061010B95DBF5FC2292ED8A397281DE46A7CE2C",
+  "DataBank": "86",
+  "Entries": [
+    "82A9D1",
+    "82AA23",
+    "82AA89"
+  ],
+  "Boundary": "Only object procedures; shared services are mocked in differential tests. No native world or replay parity is implied."
+}

@@ -280,6 +280,8 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         entitiesByTargetName.Clear();
         BaseEngine.Engine.partition.Clear();
 
+        freeEntities = new BitSet(MAX_ENTITIES);
+        freeEntities.Complementary();
         firstFreeEntityIndex = 0;
         count = 0;
         firstEntity = null;
@@ -322,25 +324,23 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         if (oldTargetName == targetName)
             return;
 
-        if (oldTargetName == null)
+        if (oldTargetName != null && entitiesByTargetName.TryGetValue(oldTargetName, out var oldSet))
         {
-            var entitySet = new EntitySet<Entity>();
+            oldSet.Remove(entity);
+            if (oldSet.Count == 0)
+                entitiesByTargetName.Remove(oldTargetName);
+        }
+
+        entity.targetName = targetName;
+        if (string.IsNullOrEmpty(targetName))
+            return;
+
+        if (!entitiesByTargetName.TryGetValue(targetName, out var entitySet))
+        {
+            entitySet = [];
             entitiesByTargetName.Add(targetName, entitySet);
-            entitySet.Add(entity);
         }
-        else
-        {
-            if (entitiesByTargetName.TryGetValue(oldTargetName, out var entitySet))
-                entitySet.Remove(entity);
-
-            if (!entitiesByTargetName.TryGetValue(targetName, out entitySet))
-            {
-                entitySet = [];
-                entitiesByTargetName.Add(targetName, entitySet);
-            }
-
-            entitySet.Add(entity);
-        }
+        entitySet.Add(entity);
     }
 
     public IEnumerable<Entity> GetEntitiesByTargetName(string targetName)
@@ -372,11 +372,18 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         else
             Array.Clear(references);
 
+        // Allocation is derived from restored occupancy. Keeping the live bitmap leaks future allocations
+        // into a rewind, changing newly spawned IDs or even reusing a restored entity's occupied slot.
+        freeEntities = new BitSet(MAX_ENTITIES);
+        freeEntities.Complementary();
+        entitiesByTargetName.Clear();
+
         count = serializer.ReadInt();
         for (int i = 0; i < count; i++)
         {
             var entity = (Entity) serializer.ReadObject(false, true);
             entities[entity.index] = entity;
+            freeEntities.Reset(entity.index);
             references[entity.index] = GetOrCreateReferenceTo(entity.index, entity.GetType());
         }
 
@@ -389,7 +396,10 @@ public class EntityFactory : IndexedNamedFactory<Entity>
             entitySet.Deserialize(serializer);
         }
 
-        firstFreeEntityIndex = serializer.ReadInt();
+        _ = serializer.ReadInt(); // Retain the stream layout; rebuild this derived cache with the occupancy bitmap.
+        firstFreeEntityIndex = freeEntities.FirstSetBit();
+        if (firstFreeEntityIndex == -1)
+            firstFreeEntityIndex = MAX_ENTITIES;
         firstEntity = serializer.ReadEntityReference();
         lastEntity = serializer.ReadEntityReference();
     }

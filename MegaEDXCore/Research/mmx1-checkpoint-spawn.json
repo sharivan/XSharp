@@ -1,0 +1,82 @@
+{
+  "Field": {
+    "Name": "telDwn",
+    "Offset": 28,
+    "PlayerWram": "7E0C0C",
+    "PlayerRelativeOffset": "64",
+    "Meaning": "Teleport descent world-collision suppression countdown",
+    "Width": 1
+  },
+  "SourceMethod": "Static inspection of revision-pinned original ROM and MMXCore collision extraction; no native runtime capture",
+  "Checkpoints": [
+    {
+      "level": 6,
+      "checkpoint": 0,
+      "checkpoint_address": "86AA19",
+      "checkpoint_bytes": "0000008000000300000003000000030000000B00030003000080010008",
+      "checkpoint_sha256": "4F5C1E29B9CE152FA689563B531F2DB0357D40937EA8E03D7FDEEC238E3D283D",
+      "y_offset": 768,
+      "spawn": [
+        128,
+        0
+      ],
+      "delay": 8
+    },
+    {
+      "level": 7,
+      "checkpoint": 0,
+      "checkpoint_address": "86AA70",
+      "checkpoint_bytes": "0000008000001700000017000000170000000000170017000000000E08",
+      "checkpoint_sha256": "3C041C378CD8C38B9CD87A30E024400B6DD6668309178193EF38D66CA1227187",
+      "y_offset": 5888,
+      "spawn": [
+        128,
+        0
+      ],
+      "delay": 8
+    }
+  ],
+  "Validation": "Headless platform-selection regression; original frame timing and rendering are not certified",
+  "Schema": 1,
+  "Regenerator": "tools/CheckpointSpawnResearch",
+  "RecordSize": 29,
+  "Fixture": "XSharp.Tests/Fixtures/X1/checkpoint-spawn.json",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourceSpans": [
+    {
+      "Purpose": "Checkpoint countdown and coordinate initialization",
+      "Length": 19,
+      "Sha256": "20D5EDE6E2A2200317221DB67FFFA2F902CA8BD37518473465564B5C22D50DEC",
+      "Address": "80E691",
+      "Hex": "BD9CA78564C220BD83A78505BD85A78508286B"
+    },
+    {
+      "Purpose": "World-collision countdown gate",
+      "Length": 10,
+      "Sha256": "4EA67F173DC83124184C7574E3EFABFA15809E5B330DB2509A4BC00B100AA4CD",
+      "Address": "819D66",
+      "Hex": "A564D00422BE91842B6B"
+    },
+    {
+      "Purpose": "Descending teleport beam initialization",
+      "Length": 32,
+      "Sha256": "7DC16FA340886BA5DD77951555681D93D4CEF7D73324A9B8EF07254E22B4CD1F",
+      "Address": "8189FB",
+      "Hex": "A9028503642B642CC220641AA900F8851CE220A90E22CD8880A94722078F8460"
+    },
+    {
+      "Purpose": "Countdown decrement and latched floor contact",
+      "Length": 30,
+      "Sha256": "0ECEB85604F1760BA47C5FD6725EFFCE1F8C087A151958B6E971058CF6E19AB8",
+      "Address": "818A1B",
+      "Hex": "A564F002C664A55E8904F00DA90485036464A94822078F8460220A828260"
+    }
+  ],
+  "Game": "X1",
+  "CheckpointDirectory": "86A780",
+  "RuntimeLimits": [
+    "X1 interpretation only; X2/X3 semantics not verified",
+    "Native entry scheduling, beam animation and sound not ported",
+    "Existing engine flat-floor one-pixel separation retained"
+  ]
+}

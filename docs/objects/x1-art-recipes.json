@@ -1,0 +1,54 @@
+[
+  {
+    "ContextLevel": -2,
+    "Idle": [
+      0
+    ],
+    "Name": "BoomerKuwangerElevator",
+    "Move": [
+      0
+    ],
+    "Sheet": "sprites-014c",
+    "Attack": [
+      0
+    ],
+    "Hitbox": [
+      -80,
+      -19,
+      80,
+      19
+    ],
+    "Shot": [],
+    "Packet": "x1/3d-object-3d",
+    "TransparentTiles": [
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ]
+  },
+  {
+    "Idle": [
+      0
+    ],
+    "Name": "MineCart",
+    "Packet": "x1/2b-mine-cart",
+    "Sheet": "sprites-00e2",
+    "Shot": [],
+    "Hitbox": [
+      -24,
+      -11,
+      24,
+      11
+    ],
+    "Attack": [
+      0
+    ],
+    "Move": [
+      0,
+      1
+    ]
+  }
+]

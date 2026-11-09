@@ -1,0 +1,77 @@
+{
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie_sha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+  "resources": [
+    {
+      "resource": 3,
+      "source_address": 1738698,
+      "output_size": 1312,
+      "transfer_script": "4060FF12E2"
+    },
+    {
+      "resource": 21,
+      "source_address": 1948455,
+      "output_size": 3008,
+      "transfer_script": "4060FF4062FF3CE4"
+    },
+    {
+      "resource": 25,
+      "source_address": 1951689,
+      "output_size": 352,
+      "transfer_script": "16E0"
+    },
+    {
+      "resource": 45,
+      "source_address": 2078736,
+      "output_size": 3072,
+      "transfer_script": "4060FF4062FF40E4"
+    },
+    {
+      "resource": 59,
+      "source_address": 2157466,
+      "output_size": 1536,
+      "transfer_script": "4060FF20E2"
+    },
+    {
+      "resource": 60,
+      "source_address": 2158714,
+      "output_size": 928,
+      "transfer_script": "3AE0"
+    },
+    {
+      "resource": 87,
+      "source_address": 2289779,
+      "output_size": 1760,
+      "transfer_script": "4060FF2EE2"
+    }
+  ],
+  "fixture_sha256": "EE98BA1F31FBB267F5E6CA9AAC1F33F90A8EF67FCF8354D0B12362B84A2277D5",
+  "display_frames": 2210,
+  "load_set_requests": 4,
+  "decompression_requests": 13,
+  "completed_resources": 12,
+  "transfers": 24,
+  "transfer_bytes": 19936,
+  "upload_yields": 13,
+  "callbacks": [
+    "00AD38",
+    "00B25E",
+    "00AE17",
+    "00AE7B",
+    "00AED1",
+    "00AEE4",
+    "00ADC9",
+    "00ADD1",
+    "00ADBC"
+  ],
+  "final_state": {
+    "frame": 2210,
+    "x": 1397256,
+    "y": 103784,
+    "camera_x": 5330,
+    "camera_y": 280,
+    "rng": 4702,
+    "logic_counter": 127
+  },
+  "scope": "Read-only native BSNESv115+ callbacks over display frames 1..2210 of Gap Jumps. Component replay supplies original shared-queue budgets at cooperative resumes; no frame number drives the task. Native queue entries are read after their original writes. Replacement of the unfinished set-5/resource-60 task at 2184 is observed, not modeled by the transfer component. This does not establish CPU/DMA time, autonomous cadence or whole-scene parity."
+}
