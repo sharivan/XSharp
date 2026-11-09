@@ -119,11 +119,10 @@
       "Game": "X1",
       "Name": "RoadAttacker",
       "SourcePacket": "x1/11-road-attacker",
-      "Shot": [
-        30
-      ],
-      "Status": "body pose found in Shot selection; correction pending",
-      "NativeRuntimeParity": "not verified"
+      "Shot": [],
+      "Status": "dedicated shared-graphics projectile 0A uses assembly 21 frame 0, graphics 0A and palette A0; two facing/muzzle/speed regressions passed",
+      "NativeRuntimeParity": "not verified",
+      "ProjectileResource": "XSharp.Enemies.X1/Assets/Enemies/RoadAttackerShot.json"
     },
     {
       "Game": "X1",

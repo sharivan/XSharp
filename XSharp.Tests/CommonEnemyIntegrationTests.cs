@@ -234,6 +234,30 @@ public class CommonEnemyIntegrationTests : IDisposable
             shot.PreThink(); shot.DoFrame(); shot.PostThink();
         }
     }
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RoadAttackerEmitsTheSharedBulletInsteadOfItsCarBody(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RoadAttacker));
+        var type = typeof(XSharp.Enemies.X1.RoadAttacker).Assembly.GetType("XSharp.Enemies.X1.RoadAttackerShot")!;
+        Prepare(type);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X1.RoadAttacker)); actor.Direction = facing;
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(type, shot.GetType()); Assert.NotEqual(actor.SpriteSheetName, shot.SpriteSheetName);
+        Assert.Equal(actor.Origin + (24 * sign, -12), shot.Origin);
+        Assert.Equal((FixedSingle)16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)6, shot.Hitbox.Width); Assert.Equal((FixedSingle)2, shot.Hitbox.Height);
+        Assert.Equal(1, (int)shot.ContactDamage);
+        Vector origin = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(facing, shot.Direction); Assert.Equal(origin + (sign * 4, 0), shot.Origin);
+        Assert.Equal(new Vector(sign * 4, 0), shot.Velocity);
+    }
     [Fact]
     public void HotareecaAimedShotDoesNotCycleThroughItsEntireBody()
     {

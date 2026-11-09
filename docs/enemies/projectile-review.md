@@ -75,6 +75,15 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   of the aimed shot. Native homing, encounter scheduling and subtype selection
   are still pending. Fourteen script selectors were checked; reading beyond
   this table would interpret unrelated data as animation offsets.
+- Road Attacker: `$81:DC6E` allocates projectile 0A. `$82:8C0D..8C47` uses
+  assembly 21/script 0 and clears tile-page offset 18; frame 0 mirrors shared
+  tile FE into a 16x8 shot. The common graphics list at `$86:F5E7` transfers
+  resource 0A into VRAM words 6800/6C00, mapping its tiles to OBJ indices 128..255.
+  Palette selector A0 (`$86:833D`, colors `$85:B7E0`) fills native OBJ palette 0.
+  The reusable projectile recipe retains these overrides, independent of the
+  car's art. The dedicated child uses damage 1, the C10D six-by-two hitbox,
+  muzzle (+/-24,-12), and horizontal speed 4. Parent charge/firing scheduling
+  remains approximate; native draw/camera culling is not certified.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
