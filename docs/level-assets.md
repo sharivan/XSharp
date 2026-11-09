@@ -1,0 +1,140 @@
+# Imported level assets and game sessions
+
+Production hosts load `.xlevel` assets, not original ROMs. `ROMExporter` is the
+standalone .NET 9 import console/API (`XSharp.Exporter.LevelWriter`). It references
+MegaEDXCore and shared data/math, not the engine or a renderer/audio host. The
+engine no longer references MegaEDXCore; the optional `XSharp.RomCompatibility`
+assembly retains direct-ROM loading for research tools and old ROM-backed states.
+Neither production host references that compatibility assembly or copies ROMs.
+
+## Import and validate
+
+```powershell
+dotnet run --project ROMExporter/ROMExporter.csproj -- --rom 'C:\ROMs\Megaman X (USA).sfc' --stage 8 --output XSharpDemo/Assets/Levels/Penguin.xlevel
+dotnet run --project ROMExporter/ROMExporter.csproj -- --rom 'C:\ROMs\Megaman X2 (USA).sfc' --all --output XSharp.LevelSandbox/Assets/Levels
+dotnet run --project tools/XSharp.LevelValidation/XSharp.LevelValidation.csproj -- XSharp.LevelSandbox/Assets/Levels
+```
+
+Repeat `--all` for the local X1/X3 ROMs. Stage numbers are decimal original stage
+indices, including intro/fortress stages (13 X1, 13 X2, 15 X3 slots). The importer
+accepts MegaEDX-supported originals/edited ROMs and records the normalized source
+SHA1; it does not embed the source ROM, native machine code or its path. A headered
+input's 512-byte copier header is excluded from that hash. Output is written to a
+temporary sibling and replaced only after export completes. The public `Load` /
+`Save` API also supports reuse from another C# host such as HunterBaseStudio.
+
+The CPU validator prepares every distinct shared graphics state, both atlases,
+checkpoint records and supported entity/trigger descriptors. It opens only the
+imported package and does not initialize an engine, renderer or audio device.
+This verifies asset/load contracts, not native gameplay/AI parity.
+
+## Package contents
+
+An asset is a ZIP containing the original JSON resource hierarchy:
+
+| Entry | Purpose |
+| --- | --- |
+| `level.json` | Format version 1, logical source ID, original game/stage, spawn/camera, initial selectors and source SHA1 |
+| `palettes/*.json` | Packed `#AABBGGRR` colors; alpha preserves transparent colors in each bank |
+| `tilesets/*.json` | Deduplicated 8x8 indexed tiles |
+| `tilemaps/*.json` | Native 16x16 map IDs, tile cells, palette banks, flips, priority and collision |
+| `blocks/blocks.json`, `scenes/scenes.json`, `layouts/layouts.json` | Map/block/scene references and foreground/background layout grids |
+| `checkpoints/checkpoints.json` | Ordered checkpoints, world bounds, spawn/camera/background, scroll, resource selectors, raw checkpoint records and X1 teleport collision delay |
+| `entities/entities.json` | Supported items, doors/triggers and `original_object` events retaining object ID/subtype |
+| `events/native.json` | Ordered source event identities/positions and raw match/flag bytes, including events without an engine implementation |
+| `resources/index.json` | Selector triples mapped to shared snapshots; null means reuse base graphics |
+| `resources/snapshots/*.xlevel` | Deduplicated palette/tileset/tilemap snapshots; geometry/entities remain in the base asset |
+
+The importer exports combinations of checkpoint/trigger selectors rather than
+looking them up during gameplay. Equal graphics share one snapshot, including
+selectors that alter native object graphics but leave the level graphics intact.
+Changing resources replaces atlas/palette resources without rebuilding entities
+or resetting live terrain. An unavailable selector combination fails explicitly.
+Native map IDs are preserved when map 0 is transparent in a nonzero palette bank.
+This matters to authored classes that refer to original map IDs.
+
+Raw checkpoint records retain unknown X2/X3 control bytes. Only X1 telDwn is
+currently interpreted as a teleport collision delay; that interpretation is not
+applied to the other games without original-code validation. Authored logic can
+read the immutable source metadata through `engine.CurrentLevelPackage`; current
+selectors and stage identity are also exposed for debugging.
+
+Object creation uses original game + object ID + subtype through the optional
+content registry. It does not hard-code imported actors to the former core
+compatibility shells. Unknown/unimplemented native events remain in the source
+event list for future authored logic; preserving them does not implement them.
+Resource snapshots describe graphics, not replacement layouts/collision logic.
+
+## Direct assets and authored levels
+
+```csharp
+engine.LoadLevelPackage("Assets/Levels/X2/02.xlevel", checkpoint: 0);
+
+var level = LevelDefinition.FromFile("Assets/Levels/X3/01.xlevel");
+engine.LoadLevel(level);
+```
+
+`LevelDefinition` can instead open an embedded resource or any supplied stream.
+A derived class overrides `OnLoaded`, `OnReady`, `OnPlayerSpawned`, `OnUnloaded`
+and boss-door callbacks. `XSharpDemo.PenguinLevel` embeds the Penguin asset and
+owns its music and authored door-map changes. Those edits are no longer inside
+the engine. Asset metadata selects the original game's X physics profile unless
+the host explicitly configures `PlayerPhysics` or `XSHARP_PHYSICS`.
+
+## Hosts
+
+- `XSharpDemo`: only the Penguin demo, using `DemoGameManager` and its embedded
+  `PenguinLevel`. Changing legacy ROM/stage constants does not change this host.
+- `XSharp.LevelSandbox`: a separate level test host with external copied assets
+  from all three games, no campaign progression and no life consumption on death.
+
+```powershell
+dotnet run --project XSharpDemo/XSharpDemo.csproj -- --renderer=dx9
+dotnet run --project XSharp.LevelSandbox/XSharp.LevelSandbox.csproj -- --game=X2 --stage=8 --checkpoint=1 --renderer=dx9
+dotnet run --project XSharp.LevelSandbox/XSharp.LevelSandbox.csproj -- --level='C:\Levels\custom.xlevel' --checkpoint=0
+```
+
+Both retain `--renderer=dx9|dx11|opengl`; renderer implementation/runtime limits
+are independent of this format. The hidden-window DX9 integration runner also
+checks normal startup and asset/session save-state continuation:
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- --penguin
+dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel 0
+```
+
+## Game manager ownership
+
+`GameManager` owns session policy, level resolution, player-death and boss-clear
+callbacks. `CampaignGameManager` owns `CampaignContext`: lives, completed stage
+IDs, collected heart/sub-tank IDs, tank energy and armor-part flags. Campaign
+collection is idempotent, survives stage reloads and is captured in state/demo
+snapshots. Collected hearts/sub-tanks do not respawn as fresh collectibles.
+
+`DemoGameManager` and `LevelTestGameManager` use a separate transient
+`SessionContext`, without completed-stage or armor inventory requirements. Custom
+games can derive their own manager/policy. The sandbox overrides death handling
+to keep testing; the demo keeps a local life counter. Player lives are delegated
+to the active context, so respawning does not reset campaign lives.
+
+`CaptureState()` / `RestoreState()` also expose JSON session persistence to an
+application. Restoration checks manager identity, context kind and schema before
+replacing context. Armor/tank inventory records do not implement missing armor
+weapons, campaign menus or tank-consumption UI; those remain game behavior.
+
+Engine states with a manager use `xsharp-state:session-v3`, capturing manager state
+and the asset source/selector/checkpoint. File assets restore from their path;
+embedded assets resolve their logical ID through the same manager registration.
+Existing combat-v2 states remain readable through the compatibility path; old
+ROM-backed states require the research assembly and source ROM, not the demo.
+Rectangular spatial partitions now use consistent column/row addressing while
+preserving the historical square-grid wire order.
+
+## HunterBaseStudio reuse
+
+Use the importer/data schema without importing production hosts, game actors or
+the optional direct-ROM runtime adapter. Preserve source game/stage, IDs/subtypes,
+checkpoint selectors and raw event records. A project/editor may attach a C# level
+class or game manager separately; the imported asset does not contain executable
+type names or automatically instantiate arbitrary code. No executable
+HunterBaseStudio integration is implied by this format documentation.

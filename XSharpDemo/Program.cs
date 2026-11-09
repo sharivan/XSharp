@@ -46,6 +46,21 @@ internal static class Program
         form.Resize += new EventHandler(Form_Resize);
         form.FormClosing += new FormClosingEventHandler(Form_Closing);
 
+#if LEVEL_SANDBOX
+        var levelArg = args.FirstOrDefault(a => a.StartsWith("--level=", StringComparison.OrdinalIgnoreCase))?[8..];
+        string game = args.FirstOrDefault(a => a.StartsWith("--game=", StringComparison.OrdinalIgnoreCase))?[7..]?.ToUpperInvariant() ?? "X1";
+        if (!Enum.TryParse<XSharp.Engine.Content.OriginalGame>(game, true, out var selectedGame) || !Enum.IsDefined(selectedGame))
+            throw new ArgumentException("Expected --game=X1, X2 or X3.");
+        ushort stage = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--stage=", StringComparison.OrdinalIgnoreCase))?[8..] ?? "0");
+        ushort checkpoint = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--checkpoint=", StringComparison.OrdinalIgnoreCase))?[13..] ?? "0");
+        string levelPath = levelArg ?? Path.Combine(AppContext.BaseDirectory, "Assets", "Levels", game, $"{stage:D2}.xlevel");
+        var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath);
+        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level) { InitialCheckpoint = checkpoint };
+        form.Text = $"XSharp Level Sandbox - {(levelArg == null ? game + "/" + stage.ToString("D2") : Path.GetFileNameWithoutExtension(levelPath))} - checkpoint {checkpoint}";
+#else
+        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.DemoGameManager("XSharp.PenguinDemo", new XSharp.Demo.PenguinLevel());
+        form.Text = "XSharp - Chill Penguin Demo";
+#endif
         dynamic initializers = new ExpandoObject();
         initializers.control = form;
 
@@ -64,12 +79,14 @@ internal static class Program
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(),
                 new XSharp.Objects.X1.X1ObjectsModule(),
+#if LEVEL_SANDBOX
                 new XSharp.Objects.X2.X2ObjectsModule(),
                 new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
                 new XSharp.Enemies.X3.X3EnemiesModule(),
                 new XSharp.Gameplay.X2.X2GameplayModule(),
+#endif
                 new XSharp.Bosses.X1.X1BossesModule()
-            });
+            }, manager);
             BaseEngine.Run();
         }
 #if !DEBUG

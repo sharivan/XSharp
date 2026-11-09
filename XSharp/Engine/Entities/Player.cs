@@ -623,13 +623,14 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public int Lives
     {
-        get;
+        get => Engine.GameManager?.Context.Lives ?? field;
         set
         {
             if (value is < MIN_LIVES or > MAX_LIVES)
                 return;
 
             field = value;
+            if (Engine.GameManager != null) Engine.GameManager.Context.Lives = value;
         }
     }
 
@@ -1218,7 +1219,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         CheckCollisionWithSolidSprites = false;
         PaletteName = "x1NormalPalette";
         Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
-        Lives = X_INITIAL_LIVES;
+        Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
         Freezed = false;
         CrossingBossDoor = false;
@@ -1242,7 +1243,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         // TODO : Implement the remaining
 
-        Lives--;
+        if (Engine.GameManager is {} manager) manager.OnPlayerDeath(Engine, this);
+        else Lives--;
 
         base.OnDeath();
     }

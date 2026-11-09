@@ -30,4 +30,5 @@
     <None Include="../docs/enemies/native/conversion-progress.json" Link="Fixtures/Enemies/conversion-progress.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs" Link="Fixtures/Enemies/CreeperCode.g.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../XSharp.RomCompatibility/XSharp.RomCompatibility.csproj" /></ItemGroup>
 </Project>

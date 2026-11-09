@@ -13,7 +13,7 @@ using Box = XSharp.Math.Fixed.Geometry.Box;
 
 namespace XSharp.MegaEDX;
 
-public class MMXCoreLoader : MMXCore
+public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
 {
     public static Engine.BaseEngine Engine => XSharp.Engine.BaseEngine.Engine;
 
@@ -65,6 +65,10 @@ public class MMXCoreLoader : MMXCore
             return new Vector(pos.X, pos.Y);
         }
     }
+
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadLevel() => LoadLevel();
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadBackground() => LoadBackground();
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadPalette(bool background) => LoadPalette(background);
 
     public MMXCoreLoader()
     {

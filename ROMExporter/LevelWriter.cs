@@ -16,6 +16,18 @@ namespace XSharp.Exporter;
 public class LevelWriter
 {
     private MMXCoreLoader loader;
+    private string sourceRom;
+    private object metadata;
+    private readonly Dictionary<string, TileProperties> uniqueTiles = [];
+    private readonly List<object> checkpoints = [];
+    private readonly List<object> originalEvents = [];
+    private readonly HashSet<int> objects = [], backgrounds = [], paletteIds = [];
+    private (int Obj, int Tile, int Pal) defaultResources;
+    public int CheckpointCount => checkpoints.Count;
+    public string Game => "X" + (loader.Type + 1);
+    public ushort Stage => loader.Level;
+    public IEnumerable<(int Obj, int Tile, int Pal)> RequiredResourceStates =>
+        from obj in objects.Order() from tile in backgrounds.Order() from pal in paletteIds.Order() select (obj, tile, pal);
 
     private List<PaletteProperties> palettes;
     private Dictionary<string, PaletteProperties> palettesByName;
@@ -62,16 +74,18 @@ public class LevelWriter
     internal TileProperties AddTile(string tilesetName, byte[] data)
     {
         var tileset = GetTilesetByName(tilesetName);
-        tileset ??= AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" + loader.PalLoad : "ForegroundPalette" + loader.PalLoad);
+        tileset ??= AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" : "ForegroundPalette");
 
-        return tileset.AddTile(data);
+        string key = tilesetName + ":" + Convert.ToHexString(data);
+        if (uniqueTiles.TryGetValue(key, out var cached)) return cached;
+        var added = tileset.AddTile(data); uniqueTiles.Add(key, added); return added;
     }
 
     internal TilemapProperties AddTilemap(string name, string tilesetName)
     {
         var tileset = GetTilesetByName(tilesetName);
         if (tileset == null)
-            AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" + loader.PalLoad : "ForegroundPalette" + loader.PalLoad);
+            AddTileset(tilesetName, tilesetName == "BackgroundTileset" ? "BackgroundPalette" : "ForegroundPalette");
 
         var tilemap = new TilemapProperties(this, name, tilesetName);
         tilemaps.Add(tilemap);
@@ -106,13 +120,26 @@ public class LevelWriter
 
     internal EntityProperties AddEntity(string entityClass, dynamic properties)
     {
+        if (entityClass == "trigger_change_dynamic_property")
+        {
+            var values = (IDictionary<string, object>)properties;
+            var set = (string)values["prop"] == "objectTile" ? objects : (string)values["prop"] == "backgroundTile" ? backgrounds : paletteIds;
+            set.Add(Convert.ToInt32(values["forward"])); set.Add(Convert.ToInt32(values["backward"]));
+        }
         var entity = new EntityProperties(entityClass, properties);
         entities.Add(entity);
         return entity;
     }
 
-    internal void AddCheckpoint(ushort point, Box box, Vector vector1, Vector vector2, Vector vector3, Vector vector4, byte v)
+    internal void AddOriginalEvent(byte type, byte id, byte subtype, ushort x, ushort y, byte match, byte flags)
+        => originalEvents.Add(new { index = originalEvents.Count, type, id, subtype, x, y, match, flags });
+
+    internal void AddCheckpoint(ushort point, Box bounds, Vector spawn, Vector camera, Vector background,
+        Vector forceBackground, byte scroll, byte teleportCollisionDelay, int objectTile, int backgroundTile, int palette, string nativeRecord)
     {
+        checkpoints.Add(new { id = point, boundingBox = bounds, spawn, camera, background, forceBackground, scroll,
+            teleportCollisionDelay, objectTile, backgroundTile, palette, nativeRecord });
+        objects.Add(objectTile); backgrounds.Add(backgroundTile); paletteIds.Add(palette);
     }
 
     internal PaletteProperties GetPaletteByID(int id)
@@ -185,13 +212,14 @@ public class LevelWriter
         scenes.Clear();
         layouts.Clear();
         entities.Clear();
+        uniqueTiles.Clear(); checkpoints.Clear(); originalEvents.Clear(); objects.Clear(); backgrounds.Clear(); paletteIds.Clear();
     }
 
-    public void Load(string romFilePath, int level)
+    public void Load(string romFilePath, int level, ushort checkpoint = 0, int objectTile = -1, int backgroundTile = -1, int palette = -1)
     {
         Clear();
-
-        loader.LoadNewRom(romFilePath);
+        sourceRom = Path.GetFullPath(romFilePath);
+        loader.LoadNewRom(sourceRom);
         loader.Init();
 
         if (loader.CheckROM() == 0)
@@ -200,9 +228,17 @@ public class LevelWriter
         loader.LoadFont();
         loader.LoadProperties();
 
-        loader.SetLevel((ushort) level, 0);
+        loader.SetLevel((ushort) level, checkpoint, objectTile, backgroundTile, palette);
 
         loader.LoadLevel();
+        if (checkpoint >= loader.CheckpointCount) throw new ArgumentOutOfRangeException(nameof(checkpoint));
+        defaultResources = (loader.ObjLoad, loader.TileLoad, loader.PalLoad);
+        byte[] romBytes = File.ReadAllBytes(sourceRom);
+        int header = romBytes.Length % 0x8000 == 512 ? 512 : 0;
+        metadata = new { version = 1, id = $"{Game}/{level:D2}", game = Game, stageId = level,
+            spawn = loader.CharacterPos, camera = loader.CameraPos, objectTile = loader.ObjLoad,
+            backgroundTile = loader.TileLoad, palette = loader.PalLoad,
+            sourceSha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(romBytes.AsSpan(header))) };
         loader.LoadEventsToEngine();
         loader.LoadToWorld(false);
 
@@ -351,22 +387,61 @@ public class LevelWriter
         Save(stream);
     }
 
-    public void Save(Stream stream)
+    public void Save(Stream stream) => Save(stream, includeResourceStates: true);
+
+    public void Save(Stream stream, bool includeResourceStates)
     {
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Create, false);
-
-        foreach (var palette in palettes)
-            SavePalette(archive, palette);
-
-        foreach (var tileset in tilesets)
-            SaveTileset(archive, tileset);
-
-        foreach (var tilemap in tilemaps)
-            SaveTilemap(archive, tilemap);
-
-        SaveBlocks(archive);
-        SaveScenes(archive);
-        SaveLayouts(archive);
-        SaveEntities(archive);
+        var states = RequiredResourceStates.ToArray();
+        if (includeResourceStates && states.Length > 256)
+            throw new InvalidDataException("The level requires more than 256 resource combinations; review its checkpoint/trigger selectors.");
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+        foreach (var palette in palettes) SavePalette(archive, palette);
+        foreach (var tileset in tilesets) SaveTileset(archive, tileset);
+        foreach (var tilemap in tilemaps) SaveTilemap(archive, tilemap);
+        SaveBlocks(archive); SaveScenes(archive); SaveLayouts(archive); SaveEntities(archive);
+        WriteJson(archive, "level.json", metadata);
+        WriteJson(archive, "checkpoints/checkpoints.json", checkpoints);
+        WriteJson(archive, "events/native.json", originalEvents);
+        if (!includeResourceStates) return;
+        var sharedGraphics = new Dictionary<string, string> { [GraphicsSignature()] = null };
+        var stateIndex = new List<object>();
+        foreach (var state in states)
+        {
+            if (state == defaultResources) { stateIndex.Add(new { objectTile = state.Obj, backgroundTile = state.Tile, palette = state.Pal, path = (string)null }); continue; }
+            var snapshot = new LevelWriter();
+            snapshot.Load(sourceRom, loader.Level, 0, state.Obj, state.Tile, state.Pal);
+            string signature = snapshot.GraphicsSignature();
+            if (!sharedGraphics.TryGetValue(signature, out string path))
+            {
+                path = "resources/snapshots/" + signature + ".xlevel";
+                sharedGraphics.Add(signature, path);
+                using var target = archive.CreateEntry(path, CompressionLevel.NoCompression).Open();
+                snapshot.SaveGraphicsSnapshot(target);
+            }
+            stateIndex.Add(new { objectTile = state.Obj, backgroundTile = state.Tile, palette = state.Pal, path });
+        }
+        WriteJson(archive, "resources/index.json", stateIndex);
+    }
+    private void SaveGraphicsSnapshot(Stream stream)
+    {
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+        foreach (var palette in palettes) SavePalette(archive, palette);
+        foreach (var tileset in tilesets) SaveTileset(archive, tileset);
+        foreach (var tilemap in tilemaps) SaveTilemap(archive, tilemap);
+    }
+    private string GraphicsSignature()
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new ColorConverter()); options.Converters.Add(new FixedSingleConverter());
+        options.Converters.Add(new VectorConverter()); options.Converters.Add(new BoxConverter());
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { palettes, tilesets, tilemaps }, options)));
+    }
+    private static void WriteJson(ZipArchive archive, string name, object value)
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new ColorConverter()); options.Converters.Add(new FixedSingleConverter());
+        options.Converters.Add(new VectorConverter()); options.Converters.Add(new BoxConverter());
+        using var output = archive.CreateEntry(name).Open();
+        JsonSerializer.Serialize(output, value, options);
     }
 }

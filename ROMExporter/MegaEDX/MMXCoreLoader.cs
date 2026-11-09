@@ -186,7 +186,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                 colors[k++] = Color.FromBgra(Transform(palCache[(i << 4) | j], j != 0));
         }
 
-        writer.AddPalette((background ? "BackgroundPalette" : "ForegroundPalette") + PalLoad, colors);
+        writer.AddPalette((background ? "BackgroundPalette" : "ForegroundPalette"), colors);
     }
 
     public void LoadToWorld(bool background = false)
@@ -222,7 +222,10 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                 new Vector(ReadWord(info.camX), ReadWord(info.camY)),
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
-                ReadByte(info.scroll)
+                ReadByte(info.scroll),
+                Type == 0 ? ReadByte(info.telDwn) : (byte)0,
+                ReadByte(info.objLoad), ReadByte(info.tileLoad), ReadByte(info.palLoad),
+                Convert.ToHexString(rom.AsSpan((int)info.objLoad, Type == 0 ? 29 : Type == 1 ? 31 : 32))
             );
         }
 
@@ -230,6 +233,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
         {
             foreach (EventInfo info in list)
             {
+                writer.AddOriginalEvent(info.type, info.eventId, info.eventSubId, info.xpos, info.ypos, info.match, info.eventFlag);
                 dynamic props = new ExpandoObject();
 
                 switch (info.type)
@@ -451,273 +455,8 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
-
-                        switch (info.eventId)
-                        {
-                            case 0x01 when Type == 0:
-                                writer.AddEntity("enemy_hoganmer", props);
-                                break;
-
-                            case 0x02 when Type == 0:
-                                writer.AddEntity("boss_chill_penguin", props);
-                                break;
-
-                            case 0x03 when Type == 0:
-                                writer.AddEntity("miniboss_thunder_slimer", props);
-                                break;
-
-                            case 0x04 when Type == 0:
-                                writer.AddEntity("enemy_flammingle", props);
-                                break;
-
-                            case 0x05 when Type == 0:
-                                writer.AddEntity("boss_boomer_kuwanger", props);
-                                break;
-
-                            case 0x06 when Type == 0:
-                                writer.AddEntity("enemy_planty", props);
-                                break;
-
-                            case 0x07 when Type == 0:
-                                writer.AddEntity("boss_launch_octupus", props);
-                                break;
-
-                            case 0x09 when Type == 1:
-                                writer.AddEntity("enemy_scriver", props);
-                                break;
-
-                            case 0x0A when Type == 0:
-                                writer.AddEntity("boss_sting_chameleon", props);
-                                break;
-
-                            case 0x0B when Type == 0:
-                                writer.AddEntity("enemy_axe_max", props);
-                                break;
-
-                            case 0x0C when Type == 0:
-                                writer.AddEntity("boss_flame_mammoth", props);
-                                break;
-
-                            case 0x0D when Type == 0:
-                                writer.AddEntity("enemy_rush_roader", props);
-                                break;
-
-                            case 0x0F when Type == 0:
-                                writer.AddEntity("enemy_crusher", props);
-                                break;
-
-                            case 0x11 when Type == 0:
-                                writer.AddEntity("enemy_road_attacker", props);
-                                break;
-
-                            case 0x13 when Type == 0:
-                                writer.AddEntity("enemy_dodge_blaster", props);
-                                break;
-
-                            case 0x14 when Type == 0:
-                                writer.AddEntity("boss_armored_armadillo", props);
-                                break;
-
-                            case 0x15 when Type == 0:
-                                writer.AddEntity("enemy_spiky", props);
-                                break;
-
-                            case 0x16 when Type == 0:
-                                writer.AddEntity("prop_hover_platform", props);
-                                break;
-
-                            case 0x17 when Type == 0:
-                                writer.AddEntity("enemy_turn_cannon", props);
-                                break;
-
-                            case 0x19 when Type == 0:
-                                writer.AddEntity("enemy_bomb_been", props);
-                                break;
-
-                            case 0x1D when Type == 0:
-                                writer.AddEntity("enemy_gulpfer", props);
-                                break;
-
-                            case 0x1E when Type == 0:
-                                writer.AddEntity("enemy_mad_pecker", props);
-                                break;
-
-                            case 0x20 when Type == 0:
-                                writer.AddEntity("enemy_amenhopper", props);
-                                break;
-
-                            case 0x22 when Type == 0:
-                                writer.AddEntity("enemy_bee_blader", props);
-                                break;
-
-                            case 0x27 when Type == 0:
-                                writer.AddEntity("enemy_ball_devoux", props);
-                                break;
-
-                            case 0x29 when Type == 0:
-                                writer.AddEntity("enemy_gunvolt", props);
-                                break;
-
-                            case 0x2B when Type == 0:
-                                writer.AddEntity("vehicle_minecart", props);
-                                break;
-
-                            case 0x2C when Type == 0:
-                                writer.AddEntity("enemy_mole_borer", props);
-                                break;
-
-                            case 0x2C when Type == 1:
-                                writer.AddEntity("prop_probe8201u", props);
-                                break;
-
-                            case 0x2D when Type == 0:
-                                writer.AddEntity("enemy_batton_bone_g", props);
-                                break;
-
-                            case 0x2E when Type == 0:
-                                writer.AddEntity("enemy_metall_c15", props);
-                                break;
-
-                            case 0x2F:
-                                writer.AddEntity("enemy_armor_soldier", props);
-                                break;
-
-                            case 0x30 when Type == 0:
-                                writer.AddEntity("enemy_dig_labour", props);
-                                break;
-
-                            case 0x31 when Type == 0:
-                                writer.AddEntity("boss_spirk_mandrill", props);
-                                break;
-
-                            case 0x36 when Type == 0:
-                                writer.AddEntity("enemy_kamminger", props);
-                                break;
-
-                            case 0x37 when Type == 0:
-                                writer.AddEntity("enemy_hotarion", props);
-                                break;
-
-                            case 0x39 when Type == 0:
-                                writer.AddEntity("enemy_compressor", props);
-                                break;
-
-                            case 0x3A when Type == 0:
-                                writer.AddEntity("enemy_tombot", props);
-                                break;
-
-                            case 0x3B when Type == 0:
-                                writer.AddEntity("enemy_ladder_yadder", props);
-                                break;
-
-                            case 0x3D when Type == 0:
-                                writer.AddEntity("func_bk_elevator", props);
-                                break;
-
-                            case 0x40 when Type == 0:
-                                writer.AddEntity("func_coil", props);
-                                break;
-
-                            case 0x42 when Type == 0:
-                                writer.AddEntity("enemy_ray_field", props);
-                                break;
-
-                            case 0x44 when Type == 0:
-                                writer.AddEntity("enemy_ray_trap", props);
-                                break;
-
-                            case 0x46 when Type == 0:
-                                writer.AddEntity("enemy_missiles", props);
-                                break;
-
-                            case 0x47 when Type == 0:
-                                writer.AddEntity("enemy_flame_pillar", props);
-                                break;
-
-                            case 0x49 when Type == 0:
-                                writer.AddEntity("enemy_sky_claw", props);
-                                break;
-
-                            case 0x4C when Type == 0:
-                                writer.AddEntity("enemy_dripping_lava", props);
-                                break;
-
-                            case 0x4D:
-                                writer.AddEntity("func_capsule", props);
-                                break;
-
-                            case 0x4F when Type == 0:
-                                writer.AddEntity("enemy_rolling_gabyoall", props);
-                                break;
-
-                            case 0x50 when Type == 0:
-                                writer.AddEntity("enemy_death_rogumer_cannon", props);
-                                break;
-
-                            case 0x50 when Type == 1:
-                                writer.AddEntity("enemy_batton_bone_g", props);
-                                break;
-
-
-                            case 0x51 when Type == 0:
-                                writer.AddEntity("enemy_raybit", props);
-                                break;
-
-                            case 0x53 when Type == 0:
-                                writer.AddEntity("enemy_snow_shooter", props);
-                                break;
-
-                            case 0x54 when Type == 0:
-                                writer.AddEntity("enemy_snow_ball", props);
-                                break;
-
-                            case 0x57 when Type == 0:
-                                writer.AddEntity("func_igloo", props);
-                                break;
-
-                            case 0x59 when Type == 0:
-                                writer.AddEntity("enemy_lift_cannon", props);
-                                break;
-
-                            case 0x5B when Type == 0:
-                                writer.AddEntity("enemy_mega_tortoise", props);
-                                break;
-
-                            case 0x5D when Type == 0:
-                                writer.AddEntity("boss_rangda_bangda", props);
-                                break;
-
-                            case 0x62 when Type == 0:
-                                writer.AddEntity("boss_drex", props);
-                                break;
-
-                            case 0x63 when Type == 0:
-                                writer.AddEntity("boss_bosspider", props);
-                                break;
-
-                            case 0x64 when Type == 0:
-                                writer.AddEntity("prop_prision_capsule", props);
-                                break;
-
-                            case 0x65 when Type == 0:
-                                writer.AddEntity("boss_jedi_sigma", props);
-                                break;
-
-                            case 0x66 when Type == 0:
-                                writer.AddEntity("boss_vile", props);
-                                break;
-
-                            case 0x67 when Type == 0:
-                                writer.AddEntity("boss_ride_armor_vile", props);
-                                break;
-
-                            default:
-                                props.eventID = info.eventId;
-                                props.eventSubID = info.eventSubId;
-                                writer.AddEntity("unknow_entity", props);
-                                break;
-                        }
-
+                        props.id = info.eventId; props.subid = info.eventSubId;
+                        writer.AddEntity("original_object", props);
                         break;
                 }
             }

@@ -38,6 +38,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        XSharp.RomCompatibility.Registration.Enable();
         if (args.Length < 4 || (args.Length - 4) % 2 != 0)
         {
             Console.Error.WriteLine("Usage: XSharp.MovieParity <movie.bk2> <X2-USA.sfc> <capture/frames.csv> <empty-output-directory> [--frames last-frame] [--start-frame frame] [--verify-state-at frame] [--reference-cadence 0|1]");

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows7.0</TargetFramework>
+    <Nullable>annotations</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>XSharp.LevelSandbox</RootNamespace>
+    <DefineConstants>$(DefineConstants);LEVEL_SANDBOX</DefineConstants>
+    <ApplicationIcon>../XSharpDemo/xsharp-logo_256x256_.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="../XSharpDemo/xsharp-logo_256x256_.ico" Link="xsharp-logo_256x256_.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
+    <ProjectReference Include="..\XSharpDX11\XSharpDX11.csproj" />
+    <ProjectReference Include="..\XSharpOpenGL\XSharpOpenGL.csproj" />
+
+    <ProjectReference Include="..\XSharp.Enemies.X1\XSharp.Enemies.X1.csproj" />
+    <ProjectReference Include="..\XSharp.Objects.X1\XSharp.Objects.X1.csproj" />
+    <ProjectReference Include="..\XSharp.Objects.X2\XSharp.Objects.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.X2\XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.X3\XSharp.Enemies.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Gameplay.X2\XSharp.Gameplay.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Bosses.X1\XSharp.Bosses.X1.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../XSharpDemo/Program.cs" Link="Program.cs" />
+    <Content Include="Assets/Levels/**/*.xlevel" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

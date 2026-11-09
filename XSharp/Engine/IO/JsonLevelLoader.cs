@@ -20,6 +20,11 @@ internal sealed class JsonLevelLoader
     private readonly LevelPackage package;
     private readonly List<Action<BaseEngine>> checkpoints = [];
     internal int CheckpointCount => checkpoints.Count;
+    internal Content.OriginalGame Game => package.Game;
+    internal ushort Stage => package.Stage;
+    private readonly List<LevelResourceState> checkpointResources = [];
+    internal LevelResourceState ResourcesFor(ushort checkpoint) => checkpointResources.Count > checkpoint
+        ? checkpointResources[checkpoint] : package.DefaultResources;
 
     internal void ValidateCheckpoint(ushort point)
     {
@@ -47,7 +52,9 @@ internal sealed class JsonLevelLoader
                 var background = checkpoint.TryGetProperty("background", out var value) ? Position(value) : Vector.NULL_VECTOR;
                 var force = checkpoint.TryGetProperty("forceBackground", out value) ? Position(value) : Vector.NULL_VECTOR;
                 uint scroll = checkpoint.TryGetProperty("scroll", out value) ? value.GetUInt32() : 0;
-                checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll));
+                byte delay = checkpoint.TryGetProperty("teleportCollisionDelay", out value) ? value.GetByte() : (byte)0;
+                checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll, delay));
+                checkpointResources.Add(LevelResourceState.Read(checkpoint));
             }
         entities = LevelEntityLoader.Prepare(package);
         _ = Spawn;
@@ -188,6 +195,15 @@ internal sealed class JsonLevelLoader
                     layout.SetScene(new Vector(col * SCENE_SIZE, row * SCENE_SIZE), scene);
                 }
 
+            ApplyGraphicsForLayout(engine, background, atlas);
+        }
+    }
+    internal void ApplyGraphics(BaseEngine engine)
+    {
+        foreach (var item in atlases) ApplyGraphicsForLayout(engine, item.Key == "BackgroundLayout", item.Value);
+    }
+    private void ApplyGraphicsForLayout(BaseEngine engine, bool background, LevelAtlas atlas)
+    {
             var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
             try
             {
@@ -218,14 +234,16 @@ internal sealed class JsonLevelLoader
             }
             if (background)
             {
+                engine.BackgroundTilemap?.Dispose();
                 engine.BackgroundTilemap = texture;
                 engine.BackgroundPalette = palette;
             }
             else
             {
+                engine.ForegroundTilemap?.Dispose();
                 engine.ForegroundTilemap = texture;
                 engine.ForegroundPalette = palette;
             }
-        }
     }
+
 }

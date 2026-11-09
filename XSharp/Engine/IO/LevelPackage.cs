@@ -14,11 +14,56 @@ public sealed class LevelPackage
     private const long MaxEntryBytes = 64 * 1024 * 1024;
     private const long MaxArchiveBytes = 256 * 1024 * 1024;
     public IReadOnlyDictionary<string, JsonElement> Entries { get; }
+    private readonly Dictionary<string, byte[]> snapshots;
+    private readonly Dictionary<string, LevelPackage> loadedSnapshots = [];
+    private readonly Dictionary<LevelResourceState, string> resourceIndex = [];
+    public Content.OriginalGame Game => Entries.TryGetValue("level.json", out var level) && level.TryGetProperty("game", out var game)
+        ? Enum.Parse<Content.OriginalGame>(game.GetString(), ignoreCase: true) : Content.OriginalGame.X1;
+    public ushort Stage => Entries.TryGetValue("level.json", out var level) && level.TryGetProperty("stageId", out var stage) ? stage.GetUInt16() : (ushort)0;
+    public LevelResourceState DefaultResources => Entries.TryGetValue("level.json", out var level) ? LevelResourceState.Read(level) : default;
+    public IEnumerable<LevelResourceState> AvailableResourceStates => resourceIndex.Keys.Prepend(DefaultResources).Distinct();
+    /// <summary>Preflights supported entities, checkpoints and both CPU map atlases.
+    /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
+    public void ValidateForRuntime() => _ = new JsonLevelLoader(this);
+    public LevelPackage ForResources(LevelResourceState state)
+    {
+        if (state == DefaultResources) return this;
+        if (!resourceIndex.TryGetValue(state, out string path)) throw new InvalidDataException($"Unknown level resource state {state.Key}.");
+        if (path == null) return this;
+        if (loadedSnapshots.TryGetValue(path, out var ready)) return ready;
+        if (!snapshots.TryGetValue(path, out var bytes)) throw new InvalidDataException($"The imported level does not contain resource state {state.Key}.");
+        using var input = new MemoryStream(bytes, writable: false);
+        using var archive = new ZipArchive(input, ZipArchiveMode.Read);
+        if (archive.Entries.Any(e => e.FullName.EndsWith(".xlevel", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Nested resource snapshots cannot contain further snapshots.");
+        var selected = ReadArchive(archive, this);
+        if (selected.Game != Game || selected.Stage != Stage) throw new InvalidDataException("Resource snapshot belongs to another level.");
+        loadedSnapshots.Add(path, selected);
+        return selected;
+    }
 
-    private LevelPackage(Dictionary<string, JsonElement> entries)
+    private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources)
     {
         Entries = new ReadOnlyDictionary<string, JsonElement>(entries);
+        snapshots = resources;
         Validate();
+        if (entries.TryGetValue("resources/index.json", out var index))
+            foreach (var entry in index.EnumerateArray())
+            {
+                var state = LevelResourceState.Read(entry);
+                string path = entry.GetProperty("path").GetString();
+                Require(state.ObjectTile is >= 0 and <= 255 && state.BackgroundTile is >= 0 and <= 255 && state.Palette is >= 0 and <= 255,
+                    "Invalid level resource selectors.");
+                Require(path == null || resources.ContainsKey(path), "Missing shared graphics snapshot.");
+                Require(resourceIndex.TryAdd(state, path), "Duplicate level resource state.");
+            }
+        else
+            foreach (string name in resources.Keys)
+            {
+                var values = name[10..^7].Split('-');
+                if (values.Length != 3 || !values.All(value => byte.TryParse(value, out _))) throw new InvalidDataException("Invalid legacy resource state path.");
+                resourceIndex.Add(new(int.Parse(values[0]), int.Parse(values[1]), int.Parse(values[2])), name);
+            }
     }
 
     public static LevelPackage Read(string path)
@@ -34,28 +79,37 @@ public sealed class LevelPackage
         return ReadArchive(archive);
     }
 
-    internal static LevelPackage ReadArchive(ZipArchive archive)
+    internal static LevelPackage ReadArchive(ZipArchive archive, LevelPackage basis = null)
     {
         if (archive.Entries.Count > 4096)
             throw new InvalidDataException("The level archive has too many entries.");
 
-        var entries = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        var entries = basis == null ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : new Dictionary<string, JsonElement>(basis.Entries, StringComparer.Ordinal);
+        if (basis != null) entries.Remove("resources/index.json");
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         long total = 0;
         foreach (var entry in archive.Entries)
         {
             total = checked(total + entry.Length);
             if (entry.Length > MaxEntryBytes || total > MaxArchiveBytes)
                 throw new InvalidDataException("The level archive exceeds the supported size.");
+            if (entry.FullName.StartsWith("resources/", StringComparison.Ordinal) && entry.FullName.EndsWith(".xlevel", StringComparison.Ordinal))
+            {
+                using var source = entry.Open(); using var buffer = new MemoryStream(); source.CopyTo(buffer);
+                if (!resources.TryAdd(entry.FullName, buffer.ToArray())) throw new InvalidDataException("Duplicate resource snapshot.");
+                continue;
+            }
             if (!entry.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (entries.ContainsKey(entry.FullName))
+            if (!seen.Add(entry.FullName))
                 throw new InvalidDataException($"Duplicate level entry '{entry.FullName}'.");
 
             try
             {
                 using var input = entry.Open();
                 using var document = JsonDocument.Parse(input);
-                entries.Add(entry.FullName, document.RootElement.Clone());
+                entries[entry.FullName] = document.RootElement.Clone();
             }
             catch (JsonException exception)
             {
@@ -65,7 +119,7 @@ public sealed class LevelPackage
 
         try
         {
-            return new LevelPackage(entries);
+            return new LevelPackage(entries, resources);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {
@@ -127,6 +181,9 @@ public sealed class LevelPackage
     {
         if (Entries.TryGetValue("level.json", out var metadata))
         {
+            if (metadata.TryGetProperty("game", out var game))
+                Require(Enum.TryParse<Content.OriginalGame>(game.GetString(), true, out var parsed) && Enum.IsDefined(parsed), "Invalid original game identity.");
+            _ = Stage;
             Require(metadata.GetProperty("version").GetInt32() == 1, "Unsupported level format version.");
             foreach (string key in new[] { "spawn", "camera" })
                 if (metadata.TryGetProperty(key, out var position))

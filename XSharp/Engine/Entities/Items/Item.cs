@@ -4,6 +4,9 @@ namespace XSharp.Engine.Entities.Items;
 
 public abstract class Item : Sprite
 {
+    private string sessionItemId;
+    private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
+
     public int DurationFrames
     {
         get;
@@ -32,6 +35,11 @@ public abstract class Item : Sprite
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;
+        if (PersistentKind != null && Engine.GameManager != null)
+        {
+            sessionItemId = $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{Origin.X.RawValue}/{Origin.Y.RawValue}";
+            if (Engine.GameManager.WasCollected(sessionItemId)) Kill();
+        }
     }
 
     protected virtual void OnCollecting(Player player)
@@ -44,6 +52,8 @@ public abstract class Item : Sprite
 
         if (entity is Player player)
         {
+            if (PersistentKind is {} kind && Engine.GameManager != null &&
+                !Engine.GameManager.TryCollect(kind, sessionItemId)) { Kill(); return; }
             Collected = true;
             OnCollecting(player);
             Kill();

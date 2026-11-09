@@ -20,6 +20,7 @@ public sealed class LevelAtlas
         var offsets = new Dictionary<string, int>();
         var tilemaps = package.Resources("tilemaps").ToDictionary(value => value.GetProperty("name").GetString());
         var tilesets = package.Resources("tilesets").ToDictionary(value => value.GetProperty("name").GetString());
+        var palettes = package.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
         int nextMap = 0;
         foreach (string name in tilemapNames.Distinct())
         {
@@ -31,7 +32,7 @@ public sealed class LevelAtlas
             PaletteName = paletteName;
             var maps = tilemap.GetProperty("maps");
             var tiles = tileset.GetProperty("tiles");
-            if (nextMap == 0 && maps.GetArrayLength() > 0 && !IsTransparent(tiles, maps[0].GetProperty("cells")[0][0]))
+            if (nextMap == 0 && maps.GetArrayLength() > 0 && !IsTransparent(tiles, maps[0].GetProperty("cells"), palettes[paletteName].GetProperty("colors")))
                 nextMap = 1;
             offsets.Add(name, nextMap);
             if (nextMap + maps.GetArrayLength() > 1024)
@@ -48,11 +49,19 @@ public sealed class LevelAtlas
         MapOffsets = offsets;
     }
 
-    private static bool IsTransparent(JsonElement tiles, JsonElement cell)
+    private static bool IsTransparent(JsonElement tiles, JsonElement cells, JsonElement colors)
     {
-        int tile = cell.GetProperty("tile").GetInt32();
-        return tile < 0 || cell.GetProperty("palette").GetInt32() == 0 &&
-            LevelPackage.Matrix(tiles[tile].GetProperty("data"), TILE_SIZE, TILE_SIZE).All(pixel => pixel.GetByte() == 0);
+        // A native empty map can use any palette bank. Check all four cells and
+        // their actual alpha, preserving map IDs instead of inserting a false offset.
+        foreach (var cell in LevelPackage.Matrix(cells, SIDE_TILES_PER_MAP, SIDE_TILES_PER_MAP))
+        {
+            int tile = cell.GetProperty("tile").GetInt32();
+            if (tile < 0) continue;
+            int bank = cell.GetProperty("palette").GetInt32() * 16;
+            foreach (var pixel in LevelPackage.Matrix(tiles[tile].GetProperty("data"), TILE_SIZE, TILE_SIZE))
+                if (colors[bank + pixel.GetByte()].GetString().Substring(1, 2) != "00") return false;
+        }
+        return true;
     }
 
     private void WriteTile(JsonElement tiles, JsonElement cell, int mapId, int tileRow, int tileCol)

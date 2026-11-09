@@ -233,16 +233,10 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <Content Include="Assets\ROMs\ShittyDash.mmx">
+<Content Include="Assets\ROMs\BestGame.mmx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\ROMs\BestGame.mmx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Assets\ROMs\ZeroIsJegue.mmx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
+</ItemGroup>
   
   <ItemGroup>
     <None Include="App.config" />
@@ -498,7 +492,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\MegaEDXCore\MegaEDX.csproj" />
+
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
     <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
   </ItemGroup>

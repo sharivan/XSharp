@@ -1,0 +1,28 @@
+{
+  "profiles": {
+    "X1 Intro": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X1 --stage=0"
+    },
+    "X1 Mandrill": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X1 --stage=6"
+    },
+    "X1 Kuwanger": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X1 --stage=7"
+    },
+    "X2 Sponge": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X2 --stage=2"
+    },
+    "X2 Stag": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X2 --stage=8"
+    },
+    "X3 Buffalo": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X3 --stage=1"
+    }
+  }
+}

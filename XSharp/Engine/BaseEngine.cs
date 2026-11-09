@@ -64,7 +64,7 @@ using XSharp.Interop;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Math.Geometry;
-using XSharp.MegaEDX;
+
 
 using static XSharp.Engine.Consts;
 using static XSharp.Engine.Functions;
@@ -383,7 +383,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     private bool wasPressingToggleDrawUpLayer;
     private bool wasPressingToggleDrawSprites;
 
-    private MMXCoreLoader mmx;
+    private IRomLevelRuntime mmx;
+    public static Func<IRomLevelRuntime> RomRuntimeFactory { get; set; }
+    private static IRomLevelRuntime CreateRomRuntime() => RomRuntimeFactory?.Invoke()
+        ?? throw new NotSupportedException("Direct ROM loading requires the optional XSharp.RomCompatibility research module. Import a level asset for normal gameplay.");
     private bool romLoaded;
 
     protected bool drawBackground = true;
@@ -580,10 +583,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     public int ObjectTile
     {
-        get => mmx.ObjLoad;
+        get => mmx?.ObjLoad ?? resourceState.ObjectTile;
 
         set
         {
+            if (customLevel != null) { SetPackageResources(resourceState with { ObjectTile = value }); return; }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, value, mmx.TileLoad, mmx.PalLoad);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -595,10 +599,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     public int BackgroundTile
     {
-        get => mmx.TileLoad;
+        get => mmx?.TileLoad ?? resourceState.BackgroundTile;
 
         set
         {
+            if (customLevel != null) { SetPackageResources(resourceState with { BackgroundTile = value }); return; }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, value, mmx.PalLoad);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -610,10 +615,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     public int Palette
     {
-        get => mmx.PalLoad;
+        get => mmx?.PalLoad ?? resourceState.Palette;
 
         set
         {
+            if (customLevel != null) { SetPackageResources(resourceState with { Palette = value }); return; }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, mmx.TileLoad, value);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -873,6 +879,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             entity.PostThink();
     }
 
+    private bool explicitPlayerPhysics = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
     public PlayerPhysicsProfile PlayerPhysics
     {
         get => playerPhysics;
@@ -880,7 +887,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         {
             ArgumentNullException.ThrowIfNull(value);
             value.Validate();
-            playerPhysics = value;
+            playerPhysics = value; explicitPlayerPhysics = true;
         }
     }
 
@@ -1165,6 +1172,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             World.Tessellate();
         }
 
+        if (customLevel != null) { customLevel.ApplyGraphics(this); World.Tessellate(); }
         foreach (var entity in Entities)
         {
             if (entity is Sprite sprite)
@@ -1181,7 +1189,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             {
                 CameraConstraintsBox = CurrentCheckpoint.Hitbox;
 
-                if (romLoaded)
+                if (customLevel != null)
+                {
+                    var defaults = customLevel.ResourcesFor(CurrentCheckpoint.Point);
+                    SetPackageResources(new(objectTile < 0 ? defaults.ObjectTile : objectTile,
+                        backgroundTile < 0 ? defaults.BackgroundTile : backgroundTile, palette < 0 ? defaults.Palette : palette));
+                }
+                else if (romLoaded)
                 {
                     mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, objectTile, backgroundTile, palette);
                     mmx.LoadTilesAndPalettes();
@@ -1366,7 +1380,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
         if (romLoaded)
         {
-            if (mmx.Type == 0)
+            if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
             {
                 switch (mmx.Level)
                 {
@@ -1381,6 +1395,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             }
         }
 
+        CurrentLevelDefinition?.OnReady(this);
         FadingControl.Reset();
         FadingControl.Start(Color.Black, 26, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
     }
@@ -2303,7 +2318,12 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     }
 
     /// <summary>Lets an application select its starting ROM/stage before any simulation tick runs.</summary>
-    protected virtual void LoadInitialLevel() => LoadLevel(@"Assets\ROMs\" + ROM_NAME, INITIAL_LEVEL, INITIAL_CHECKPOINT);
+    protected virtual void LoadInitialLevel()
+    {
+        if (GameManager != null) LoadLevel(GameManager.InitialLevel, GameManager.InitialCheckpoint);
+        else if (Environment.GetEnvironmentVariable("XSHARP_LEVEL_PACKAGE") is { Length: > 0 } package) LoadLevelPackage(package);
+        else throw new InvalidOperationException("Configure a game manager or XSHARP_LEVEL_PACKAGE with an imported level asset.");
+    }
 
     public void SpawnPlayer()
     {
@@ -2325,7 +2345,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
         // X1 checkpoints can deliberately descend through an upper platform.
         // Do not apply X1's field interpretation to unverified X2/X3 spawn controls.
-        SpawnX(spawnPos, romLoaded && mmx.Type == 0 ? mmx.TeleportCollisionDelay : (byte)0);
+        SpawnX(spawnPos, romLoaded && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
+        GameManager?.OnPlayerSpawned(this);
+        CurrentLevelDefinition?.OnPlayerSpawned(this);
         HP?.Spawn();
 
         Camera.FocusOn = Player;
@@ -2333,18 +2355,59 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             CurrentCheckpoint = checkpoints.Count > 0 ? checkpoints[mmx.Point] : null;
     }
 
+    public Games.GameManager GameManager { get; private set; }
+    public LevelPackage CurrentLevelPackage => customLevelPackage;
+    public LevelResourceState CurrentResourceState => resourceState;
+    public ushort CurrentStage => currentLevel;
+    public Levels.LevelDefinition CurrentLevelDefinition { get; private set; }
+    private bool levelLogicLoaded;
+    private void UnloadLevelLogic()
+    {
+        if (!levelLogicLoaded) return;
+        levelLogicLoaded = false;
+        CurrentLevelDefinition?.OnUnloaded(this);
+    }
+    public XSharp.Engine.Content.OriginalGame CurrentGame => customLevel?.Game ?? (XSharp.Engine.Content.OriginalGame)(mmx?.Type ?? 0);
+    private LevelPackage customLevelPackage;
+    private LevelResourceState resourceState;
     private JsonLevelLoader customLevel;
     private string customLevelPath;
     private ushort customCheckpoint;
 
-    public void LoadLevelPackage(string path, ushort checkpoint = 0)
+    private void SetPackageResources(LevelResourceState state)
     {
-        var prepared = new JsonLevelLoader(LevelPackage.Read(path));
+        if (state == resourceState) return;
+        var selected = new JsonLevelLoader(customLevelPackage.ForResources(state));
+        selected.ApplyGraphics(this);
+        resourceState = state; customLevel = selected;
+    }
+
+    public void LoadLevelPackage(string path, ushort checkpoint = 0) => LoadLevel(Levels.LevelDefinition.FromFile(path), checkpoint);
+
+    public void LoadLevel(Levels.LevelDefinition definition, ushort checkpoint = 0)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        using var input = definition.OpenPackage();
+        var package = LevelPackage.Read(input);
+        var prepared = new JsonLevelLoader(package);
         prepared.ValidateCheckpoint(checkpoint);
+        var initialResources = prepared.ResourcesFor(checkpoint);
+        prepared = new JsonLevelLoader(package.ForResources(initialResources));
+        UnloadLevelLogic();
+        CurrentLevelDefinition = definition;
+        customLevelPackage = package;
+        resourceState = initialResources;
+        if (!explicitPlayerPhysics) playerPhysics = package.Game switch
+        {
+            XSharp.Engine.Content.OriginalGame.X2 => PlayerPhysicsProfile.MegaManX2,
+            XSharp.Engine.Content.OriginalGame.X3 => PlayerPhysicsProfile.MegaManX3,
+            _ => PlayerPhysicsProfile.MegaManX
+        };
         customLevel = prepared;
-        customLevelPath = Path.GetFullPath(path);
+        customLevelPath = definition.FilePath;
         romLoaded = false;
-        LoadLevel(0, checkpoint);
+        DisposeResource(mmx); mmx = null; ROMPath = null;
+        LoadLevel(prepared.Stage, checkpoint);
     }
 
     public void ReloadLevel()
@@ -2366,13 +2429,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     public void LoadLevel(string romPath, ushort level, ushort point)
     {
 
-        customLevel = null;
+        UnloadLevelLogic();
+        customLevel = null; customLevelPackage = null; CurrentLevelDefinition = null;
         customLevelPath = null;
         ROMPath = romPath;
 
         if (LOAD_ROM)
         {
-            mmx = new MMXCoreLoader();
+            mmx = CreateRomRuntime();
             mmx.LoadNewRom(romPath);
             mmx.Init();
 
@@ -2398,6 +2462,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
         customLevel?.ValidateCheckpoint(checkpoint);
+        if (customLevelPackage != null && customLevel != null)
+        {
+            resourceState = customLevel.ResourcesFor(checkpoint);
+            customLevel = new JsonLevelLoader(customLevelPackage.ForResources(resourceState));
+        }
         customCheckpoint = checkpoint;
         paused = false;
         lock (this)
@@ -2444,10 +2513,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                     CurrentCheckpoint = checkpoints[mmx.Point];
                     CameraConstraintsBox = CurrentCheckpoint.Hitbox;
 
-                    foreach (var controller in Content.CreateLevelControllers((Content.OriginalGame)mmx.Type, level, this))
+                    foreach (var controller in Content.CreateLevelControllers(CurrentGame, level, this))
                         controller.Spawn();
 
-                    if (mmx.Type == 0)
+                    if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
                     {
                         switch (mmx.Level)
                         {
@@ -2469,6 +2538,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                     customLevel?.ApplyEntities(this);
                     if (customLevel?.CheckpointCount > 0)
                         CurrentCheckpoint = checkpoints[checkpoint];
+                    foreach (var controller in Content.CreateLevelControllers(CurrentGame, currentLevel, this)) controller.Spawn();
+                    if (CurrentLevelDefinition != null) GameManager?.OnLevelLoaded(this, CurrentLevelDefinition);
+                    levelLogicLoaded = CurrentLevelDefinition != null;
+                    CurrentLevelDefinition?.OnLoaded(this);
                 }
 
                 World.Tessellate();
@@ -2499,6 +2572,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     private void UnloadLevel()
     {
+        UnloadLevelLogic();
         ClearEntities();
 
         DisposeResource(World);
@@ -3235,10 +3309,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             throw new InvalidOperationException("Stop the active demo before loading a state.");
         using var serializer = new EngineBinarySerializer(reader);
         bool originalCombatStats = false;
+        string managerState = null;
 
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == "xsharp-state:session-v3")
+            {
+                originalCombatStats = true;
+                managerState = serializer.ReadString(false);
+                romPath = serializer.ReadString(false);
+            }
             if (romPath == CombatStateHeader)
             {
                 originalCombatStats = true;
@@ -3250,7 +3331,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             int tileLoad = serializer.ReadInt();
             int palLoad = serializer.ReadInt();
 
-            if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal))
+            if (romPath.StartsWith("xsharp-asset:", StringComparison.Ordinal))
+            {
+                LoadLevel(GameManager?.ResolveLevel(romPath[13..]) ?? throw new InvalidDataException("A registered game manager is required to restore an embedded level asset."), point);
+            }
+            else if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal))
             {
                 LoadLevelPackage(romPath[13..], point);
             }
@@ -3267,7 +3352,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
                     DisposeResource(mmx);
 
-                    mmx = new MMXCoreLoader();
+                    mmx = CreateRomRuntime();
                     mmx.LoadNewRom(romPath);
                     mmx.Init();
 
@@ -3324,8 +3409,11 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
                 mmx.RefreshMapCache(false);
                 mmx.RefreshMapCache(true);
             }
+            if (customLevel != null) SetPackageResources(new(objLoad, tileLoad, palLoad));
         }
 
+        if (managerState != null)
+            (GameManager ?? throw new InvalidDataException("A game manager is required to restore session state.")).RestoreState(managerState);
         Entities.Deserialize(serializer);
         if (!originalCombatStats)
             foreach (var entity in Entities)
@@ -3596,13 +3684,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
         if (LOAD_ROM)
         {
-            serializer.WriteString(CombatStateHeader, false);
-            serializer.WriteString(customLevel != null ? "xsharp-level:" + customLevelPath : ROMPath, false);
+            serializer.WriteString(GameManager != null ? "xsharp-state:session-v3" : CombatStateHeader, false);
+            if (GameManager != null) serializer.WriteString(GameManager.CaptureState(), false);
+            serializer.WriteString(customLevel != null ? customLevelPath != null ? "xsharp-level:" + customLevelPath : "xsharp-asset:" + CurrentLevelDefinition.Id : ROMPath, false);
             serializer.WriteUShort(currentLevel);
             serializer.WriteUShort(customLevel != null ? CurrentCheckpoint?.Point ?? customCheckpoint : mmx.Point);
-            serializer.WriteInt(customLevel != null ? 0 : mmx.ObjLoad);
-            serializer.WriteInt(customLevel != null ? 0 : mmx.TileLoad);
-            serializer.WriteInt(customLevel != null ? 0 : mmx.PalLoad);
+            serializer.WriteInt(customLevel != null ? resourceState.ObjectTile : mmx.ObjLoad);
+            serializer.WriteInt(customLevel != null ? resourceState.BackgroundTile : mmx.TileLoad);
+            serializer.WriteInt(customLevel != null ? resourceState.Palette : mmx.PalLoad);
         }
 
         Entities.Serialize(serializer);
@@ -3874,83 +3963,84 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     public Sprite AddObjectEvent(ushort id, ushort subid, Vector origin)
     {
-        if (ENABLE_ENEMIES && Content.TryCreate((Content.OriginalGame)mmx.Type, id, this, subid, origin, out var contentEntity))
+        if (ENABLE_ENEMIES && Content.TryCreate(CurrentGame, id, this, subid, origin, out var contentEntity))
             return contentEntity;
         return !ENABLE_ENEMIES && id != 0x2
             ? null
             : id switch
             {
-                0x01 when mmx.Type == 0 => AddHoganmer(subid, origin),
-                0x02 when mmx.Type == 0 => AddChillPenguin(origin),
-                0x03 when mmx.Type == 0 => AddThunderSlimer(subid, origin),
-                0x04 when mmx.Type == 0 => AddFlammingle(subid, origin),
-                0x05 when mmx.Type == 0 => AddBoomerKuwanger(origin),
-                0x06 when mmx.Type == 0 => AddPlanty(subid, origin),
-                0x07 when mmx.Type == 0 => AddLaunchOctupus(subid, origin),
-                0x09 when mmx.Type == 1 => null, // Scriver belongs to the optional X2 enemies module.
-                0x0A when mmx.Type == 0 => AddStingChameleon(subid, origin),
-                0x0B when mmx.Type == 0 => AddAxeMax(subid, origin),
-                0x0C when mmx.Type == 0 => AddFlameMammoth(origin),
-                0x0D when mmx.Type == 0 => AddRushRoader(subid, origin),
-                0x0F when mmx.Type == 0 => AddCrusher(subid, origin),
-                0x10 when mmx.Type == 0 => null, // Sine Faller belongs to the optional X1 enemies module.
-                0x11 when mmx.Type == 0 => AddRoadAttacker(subid, origin),
-                0x13 when mmx.Type == 0 => AddDodgeBlaster(subid, origin),
-                0x14 when mmx.Type == 0 => AddArmoredArmadillo(subid, origin),
-                0x15 when mmx.Type == 0 => AddSpiky(subid, origin),
-                0x16 when mmx.Type == 0 => AddHoverPlatform(subid, origin),
-                0x17 when mmx.Type == 0 => AddTurnCannon(subid, origin),
-                0x19 when mmx.Type == 0 => AddBombBeen(subid, origin),
-                0x1D when mmx.Type == 0 => AddGulpfer(subid, origin),
-                0x1E when mmx.Type == 0 => AddMadPecker(subid, origin),
-                0x20 when mmx.Type == 0 => AddAmenhopper(subid, origin),
-                0x22 when mmx.Type == 0 => AddBeeBlader(subid, origin),
-                0x27 when mmx.Type == 0 => AddBallDeVoux(subid, origin),
-                0x29 when mmx.Type == 0 => AddGunVolt(subid, origin),
-                0x2B when mmx.Type == 0 => AddMineCart(subid, origin),
-                0x2C when mmx.Type == 0 => AddMoleBorer(subid, origin),
-                0x2C when mmx.Type == 1 => AddProbe8201U(subid, origin),
-                0x2D when mmx.Type == 0 => AddBattonBoneG(subid, origin),
-                0x2E when mmx.Type == 0 => AddMetallC15(subid, origin),
+                0x01 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddHoganmer(subid, origin),
+                0x02 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddChillPenguin(origin),
+                0x03 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddThunderSlimer(subid, origin),
+                0x04 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddFlammingle(subid, origin),
+                0x05 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBoomerKuwanger(origin),
+                0x06 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddPlanty(subid, origin),
+                0x07 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddLaunchOctupus(subid, origin),
+                0x09 when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => null, // Scriver belongs to the optional X2 enemies module.
+                0x0A when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddStingChameleon(subid, origin),
+                0x0B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddAxeMax(subid, origin),
+                0x0C when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddFlameMammoth(origin),
+                0x0D when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRushRoader(subid, origin),
+                0x0F when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddCrusher(subid, origin),
+                0x10 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => null, // Sine Faller belongs to the optional X1 enemies module.
+                0x11 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRoadAttacker(subid, origin),
+                0x13 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddDodgeBlaster(subid, origin),
+                0x14 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddArmoredArmadillo(subid, origin),
+                0x15 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddSpiky(subid, origin),
+                0x16 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddHoverPlatform(subid, origin),
+                0x17 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddTurnCannon(subid, origin),
+                0x19 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBombBeen(subid, origin),
+                0x1D when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddGulpfer(subid, origin),
+                0x1E when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMadPecker(subid, origin),
+                0x20 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddAmenhopper(subid, origin),
+                0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
+                0x27 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBallDeVoux(subid, origin),
+                0x29 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddGunVolt(subid, origin),
+                0x2B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMineCart(subid, origin),
+                0x2C when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMoleBorer(subid, origin),
+                0x2C when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => AddProbe8201U(subid, origin),
+                0x2D when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBattonBoneG(subid, origin),
+                0x2E when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMetallC15(subid, origin),
                 0x2F => AddArmorSoldier(subid, origin),
-                0x30 when mmx.Type == 0 => AddDigLabour(subid, origin),
-                0x31 when mmx.Type == 0 => AddSparkMandrill(subid, origin),
-                0x36 when mmx.Type == 0 => AddJamminger(subid, origin),
-                0x37 when mmx.Type == 0 => AddHotarion(subid, origin),
-                0x39 when mmx.Type == 0 => AddCompressor(subid, origin),
-                0x3A when mmx.Type == 0 => AddTombot(subid, origin),
-                0x3B when mmx.Type == 0 => AddLadderYadder(subid, origin),
-                0x3D when mmx.Type == 0 => AddBKElevator(subid, origin),
-                0x40 when mmx.Type == 0 => AddCoil(subid, origin),
-                0x42 when mmx.Type == 0 => AddRayField(subid, origin),
-                0x44 when mmx.Type == 0 => AddRayTrap(subid, origin),
-                0x46 when mmx.Type == 0 => AddMissiles(subid, origin),
-                0x47 when mmx.Type == 0 => AddFlamePillar(subid, origin),
-                0x49 when mmx.Type == 0 => AddSkyClaw(subid, origin),
-                0x4C when mmx.Type == 0 => AddDrippingLava(subid, origin),
+                0x30 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddDigLabour(subid, origin),
+                0x31 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddSparkMandrill(subid, origin),
+                0x36 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddJamminger(subid, origin),
+                0x37 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddHotarion(subid, origin),
+                0x39 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddCompressor(subid, origin),
+                0x3A when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddTombot(subid, origin),
+                0x3B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddLadderYadder(subid, origin),
+                0x3D when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBKElevator(subid, origin),
+                0x40 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddCoil(subid, origin),
+                0x42 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRayField(subid, origin),
+                0x44 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRayTrap(subid, origin),
+                0x46 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMissiles(subid, origin),
+                0x47 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddFlamePillar(subid, origin),
+                0x49 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddSkyClaw(subid, origin),
+                0x4C when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddDrippingLava(subid, origin),
                 0x4D => AddCapsule(subid, origin),
-                0x4F when mmx.Type == 0 => AddRollingGabyoall(subid, origin),
-                0x50 when mmx.Type == 0 => AddDeathRogumerCannon(subid, origin),
-                0x50 when mmx.Type == 1 => AddBattonBoneG(subid, origin),
-                0x51 when mmx.Type == 0 => AddRayBit(subid, origin),
-                0x53 when mmx.Type == 0 => AddSnowShooter(subid, origin),
-                0x54 when mmx.Type == 0 => AddSnowball(subid, origin),
-                0x57 when mmx.Type == 0 => AddIgloo(subid, origin),
-                0x59 when mmx.Type == 0 => AddLiftCannon(subid, origin),
-                0x5B when mmx.Type == 0 => AddMegaTortoise(subid, origin),
-                0x5D when mmx.Type == 0 => AddRangdaBangda(subid, origin),
-                0x62 when mmx.Type == 0 => AddDRex(subid, origin),
-                0x63 when mmx.Type == 0 => null, // Bosspider belongs to the optional X1 bosses module.
-                0x64 when mmx.Type == 0 => AddPrisionCapsule(subid, origin),
-                0x65 when mmx.Type == 0 => AddJediSigma(origin),
-                0x66 when mmx.Type == 0 => AddVile(subid, origin),
-                0x67 when mmx.Type == 0 => AddRideArmorVile(subid, origin),
+                0x4F when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRollingGabyoall(subid, origin),
+                0x50 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddDeathRogumerCannon(subid, origin),
+                0x50 when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => AddBattonBoneG(subid, origin),
+                0x51 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRayBit(subid, origin),
+                0x53 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddSnowShooter(subid, origin),
+                0x54 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddSnowball(subid, origin),
+                0x57 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddIgloo(subid, origin),
+                0x59 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddLiftCannon(subid, origin),
+                0x5B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMegaTortoise(subid, origin),
+                0x5D when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRangdaBangda(subid, origin),
+                0x62 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddDRex(subid, origin),
+                0x63 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => null, // Bosspider belongs to the optional X1 bosses module.
+                0x64 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddPrisionCapsule(subid, origin),
+                0x65 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddJediSigma(origin),
+                0x66 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddVile(subid, origin),
+                0x67 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddRideArmorVile(subid, origin),
                 _ => null
             };
     }
 
     private void OnBossDefeated(Boss boss, Player killer)
     {
+        if (GameManager is {} manager) { manager.OnBossDefeated(this, killer); return; }
         killer.StopMoving();
         killer.Invincible = true;
         killer.InputLocked = true;
@@ -4059,7 +4149,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
-        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
+        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(false);
@@ -4078,7 +4168,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<Weapon> ShootSemiCharged(Player shooter, Vector origin)
     {
-        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
+        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(true);
@@ -4096,7 +4186,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
     {
-        if (Content.TryCreatePlayerWeapon((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
+        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(true);
@@ -4125,7 +4215,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<SpriteEffect> StartDashSparkEffect(Player player)
     {
-        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSpark, this, player, out var custom))
+        if (Content.TryCreatePlayerEffect(CurrentGame, XSharp.Engine.Content.PlayerEffectKind.DashSpark, this, player, out var custom))
         {
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
@@ -4160,7 +4250,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<SpriteEffect> StartDashSmokeEffect(Player player)
     {
-        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.DashSmoke, this, player, out var custom))
+        if (Content.TryCreatePlayerEffect(CurrentGame, XSharp.Engine.Content.PlayerEffectKind.DashSmoke, this, player, out var custom))
         {
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
@@ -4187,7 +4277,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal EntityReference<SpriteEffect> StartWallKickEffect(Player player)
     {
-        if (mmx != null && Content.TryCreatePlayerEffect((Content.OriginalGame)mmx.Type, XSharp.Engine.Content.PlayerEffectKind.WallKick, this, player, out var custom))
+        if (Content.TryCreatePlayerEffect(CurrentGame, XSharp.Engine.Content.PlayerEffectKind.WallKick, this, player, out var custom))
         {
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
@@ -5591,67 +5681,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return door;
     }
 
-    private void DoorOpening(bool secondDoor)
-    {
-        if (romLoaded && mmx.Type == 0 && mmx.Level == 8)
-        {
-            if (secondDoor)
-            {
-                Scene scene = World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 15), World.ForegroundLayout.GetMapByID(0x176));
-                scene.SetMap(new Cell(8, 15), World.ForegroundLayout.GetMapByID(0x207));
-                scene.SetMap(new Cell(9, 15), World.ForegroundLayout.GetMapByID(0x20f));
-
-                scene = World.ForegroundLayout.GetSceneFrom(1, 30);
-                scene.SetMap(new Cell(7, 0), World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 0), World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 0), World.ForegroundLayout.GetMapByID(0x20b));
-            }
-            else
-            {
-                Scene scene = World.ForegroundLayout.GetSceneFrom(1, 28);
-                scene.SetMap(new Cell(7, 15), World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 15), World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 15), World.ForegroundLayout.GetMapByID(0x20b));
-
-                scene = World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 0), World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 0), World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 0), World.ForegroundLayout.GetMapByID(0x20b));
-            }
-        }
-    }
-
-    private void DoorClosing(bool secondDoor)
-    {
-        if (romLoaded && mmx.Type == 0 && mmx.Level == 8)
-        {
-            if (secondDoor)
-            {
-                Scene scene = World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 15), World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 15), World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 15), World.ForegroundLayout.GetMapByID(0x174));
-
-                scene = World.ForegroundLayout.GetSceneFrom(1, 30);
-                scene.SetMap(new Cell(7, 0), World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 0), World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 0), World.ForegroundLayout.GetMapByID(0x174));
-            }
-            else
-            {
-                Scene scene = World.ForegroundLayout.GetSceneFrom(1, 28);
-                scene.SetMap(new Cell(7, 15), World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 15), World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 15), World.ForegroundLayout.GetMapByID(0x174));
-
-                scene = World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 0), World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 0), World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 0), World.ForegroundLayout.GetMapByID(0x174));
-            }
-        }
-    }
+    private void DoorOpening(bool secondDoor) => CurrentLevelDefinition?.OnBossDoorOpening(this, secondDoor);
+    private void DoorClosing(bool secondDoor) => CurrentLevelDefinition?.OnBossDoorClosed(this, secondDoor);
 
     public void FreezeSprites(int frames, Action onComplete, params Sprite[] exceptions)
     {
@@ -6096,7 +6127,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         => Initialize(typeof(EngineType), initializers, modules);
 
     /// <summary>Selects a render host at runtime while preserving optional content registration.</summary>
-    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules)
+    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules, Games.GameManager gameManager = null)
     {
         ArgumentNullException.ThrowIfNull(engineType);
         ArgumentNullException.ThrowIfNull(modules);
@@ -6104,6 +6135,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             throw new ArgumentException("Expected a concrete engine host type.", nameof(engineType));
         if (Engine != null) throw new InvalidOperationException("The engine is already initialized.");
         var instance = (BaseEngine)Activator.CreateInstance(engineType, true);
+        instance.GameManager = gameManager;
+        gameManager?.Context.Validate();
         foreach (var module in modules) instance.Content.RegisterModule(module);
         Engine = instance;
         instance.Initialize(initializers);
@@ -6135,7 +6168,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         {
             var metadata = new Dictionary<string, string>
             {
-                ["GameName"] = Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
+                ["GameName"] = GameManager?.Id ?? CurrentLevelDefinition?.Id ?? Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
                 ["XSharpEngine"] = GetType().FullName,
                 ["XSharpPhysics"] = PlayerPhysics.Name,
                 ["XSharpOriginalObjectSlots"] = UseOriginalObjectSlots ? "1" : "0",

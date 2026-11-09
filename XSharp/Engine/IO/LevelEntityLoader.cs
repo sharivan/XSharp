@@ -94,7 +94,34 @@ internal static class LevelEntityLoader
         {
             string name = entity.GetProperty("ClassName").GetString();
             var properties = entity.GetProperty("Properties");
-            if (Factories.TryGetValue(name, out var factory))
+            if (name == "original_object")
+            {
+                ushort id = properties.GetProperty("id").GetByte();
+                ushort subtype = properties.GetProperty("subid").GetByte();
+                var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
+                result.Add(engine => engine.AddObjectEvent(id, subtype, position));
+            }
+            else if (name == "boss_door")
+            {
+                bool second = properties.GetProperty("secondDoor").GetBoolean();
+                var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
+                result.Add(engine => engine.AddBossDoor(second ? (byte)0x80 : (byte)0, position));
+            }
+            else if (name == "trigger_change_dynamic_property")
+            {
+                var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
+                var prop = properties.GetProperty("prop").GetString() switch
+                {
+                    "objectTile" => Entities.Triggers.DynamicProperty.OBJECT_TILE,
+                    "backgroundTile" => Entities.Triggers.DynamicProperty.BACKGROUND_TILE,
+                    "palette" => Entities.Triggers.DynamicProperty.PALETTE,
+                    _ => throw new InvalidDataException("Unknown dynamic level property.")
+                };
+                var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
+                int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
+                result.Add(engine => engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation));
+            }
+            else if (Factories.TryGetValue(name, out var factory))
             {
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort)0;
