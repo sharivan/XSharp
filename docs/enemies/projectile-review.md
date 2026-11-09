@@ -138,6 +138,14 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   and has been removed. The original mass-production variant already selects
   script 07's frames 19/20 correctly. Customer launch is originally ballistic;
   the generic aimed trajectory, damage and six-tick animation remain adapters.
+- Caterkiller: `$07:A52E` allocates enemy-projectile 05 (`$04:ED8B`), inheriting
+  assembly 1F. Script 03 is the charge; at `$04:EE44` the released shot switches
+  to flight script 04 (`$3F:9093`): frames 17/19/18/17/20/18. The large charge
+  flashes 13..16 are removed from the functional traveling shot. Helper 27 from
+  `$07:A571` belongs to a different allocation pool and must not be confused
+  with enemy-projectile 27. Native two-tick timing, parent-controlled charge,
+  curved/returning motion and subtype coupling remain pending; generic spread
+  is retained as a functional adapter.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

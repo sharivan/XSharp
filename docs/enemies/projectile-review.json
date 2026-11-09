@@ -343,12 +343,14 @@
       "Name": "Caterkiller",
       "SourcePacket": "x3/0b-caterkiller",
       "Shot": [
-        13,
-        14,
-        15,
-        16
+        17,
+        19,
+        18,
+        17,
+        20,
+        18
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 05 flight script 04 selects 17/19/18/17/20/18; charge flash poses removed from flight; focused full-cycle emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

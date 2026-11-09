@@ -529,6 +529,24 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void CaterkillerFlightUsesItsReleasedEnergyInsteadOfTheChargingFlash()
+    {
+        Prepare(typeof(XSharp.Enemies.X3.Caterkiller)); var actor = Spawn(typeof(XSharp.Enemies.X3.Caterkiller));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shots = engine.Entities.OfType<EnemyShot>().ToArray(); Assert.Equal(3, shots.Length);
+        foreach (var shot in shots) { shot.NotifySpawn(); shot.PostSpawn(); }
+        int[] widths = [8, 15, 15, 8, 31, 15], heights = [8, 31, 15, 8, 15, 15];
+        for (int frame = 0; frame < 36; frame++)
+        {
+            foreach (var shot in shots)
+            {
+                Assert.Equal((FixedSingle)widths[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+                Assert.Equal((FixedSingle)heights[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            }
+        }
+    }
+    [Fact]
     public void HeadGunnerCustomerShotNeverChangesIntoItsDetachedArm()
     {
         Prepare(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
