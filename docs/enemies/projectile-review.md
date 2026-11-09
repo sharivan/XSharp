@@ -177,6 +177,12 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   Two headless cases cover the actual charge-to-flight transition, damage gating,
   4x4 hitbox, facing and one-pixel movement in both directions. Reflection/culling,
   trail helper allocation and complete native dispatcher timing remain unverified.
+- Barite Laser's actual child grows with script 04 (frames 13..15), then selects
+  exactly one script 09/0A/0B, holding frame 16/27/28 respectively (all 8x8).
+  The unused generic Shot metadata now describes those flight choices instead
+  of growth poses 14/15. This is a set of directional forms, not a runtime cycle;
+  the dedicated controller chooses its form once. Six headless cases cover all
+  three kinds in both facings after growth, checking the actual source rectangle.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

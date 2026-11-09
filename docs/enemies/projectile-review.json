@@ -149,10 +149,11 @@
       "Name": "BariteLaser",
       "SourcePacket": "x2/2d-barite-laser",
       "Shot": [
-        14,
-        15
+        16,
+        27,
+        28
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "native projectile 11 uses growth script 4 then exactly one directional script 9/10/11; flight metadata excludes charging poses; six real native-child form/facing regressions passed",
       "NativeRuntimeParity": "not verified"
     },
     {

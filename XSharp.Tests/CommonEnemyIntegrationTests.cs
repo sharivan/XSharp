@@ -529,6 +529,34 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Theory]
+    [InlineData(0, Direction.LEFT, 16)]
+    [InlineData(1, Direction.LEFT, 27)]
+    [InlineData(2, Direction.LEFT, 28)]
+    [InlineData(0, Direction.RIGHT, 16)]
+    [InlineData(1, Direction.RIGHT, 27)]
+    [InlineData(2, Direction.RIGHT, 28)]
+    public void BariteLaserNativeBeamKeepsItsSelectedFlightFormAfterGrowth(byte kind, Direction facing, int expectedFrame)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.BariteLaser));
+        var type = typeof(XSharp.Enemies.X2.BariteLaser).Assembly.GetType("XSharp.Enemies.X2.BariteLaserBeam")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var beam = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100, 100), Kind = kind, Facing = facing }).Target;
+        beam.Spawn(); beam.NotifySpawn(); beam.PostSpawn();
+        Assert.Equal(13, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)12, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        int updates = 0;
+        while (beam.ContactDamage == 0 && updates++ < 32) { beam.PreThink(); beam.DoFrame(); beam.PostThink(); }
+        Assert.Equal((FixedSingle)2, beam.ContactDamage);
+        for (int frame = 0; frame < 4; frame++)
+        {
+            Assert.Equal(expectedFrame, beam.CurrentAnimation.CurrentFrame);
+            Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            Assert.Equal(facing, beam.Direction);
+            beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        }
+    }
+    [Theory]
     [InlineData(Direction.LEFT, -1)]
     [InlineData(Direction.RIGHT, 1)]
     public void RefleczerNativeBeamChangesFromChargeToItsSmallFlightSprite(Direction facing, int sign)
