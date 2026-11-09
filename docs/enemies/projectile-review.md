@@ -146,6 +146,16 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   with enemy-projectile 27. Native two-tick timing, parent-controlled charge,
   curved/returning motion and subtype coupling remain pending; generic spread
   is retained as a functional adapter.
+- Wild Tank: the packet's automatic decoder omitted the indirect state table at
+  `$07:D0E7` because its first target is separated from the table by death code.
+  Reviewing the five explicit targets reaches `$07:D2C8`, which allocates
+  enemy-projectile 0D. `$04:F8F0..F957` selects inherited assembly 29/script 07,
+  holding frame 12 (32x32). The former cycle also mixed horizontal/vertical ray
+  states (13/14, scripts 08/09) with debris/body material (15). The functional
+  shot now holds its valid initial form. Native ballistic flight, transformation,
+  orientation, floor interaction, parent coupling and damage remain pending.
+  An initialized large projectile can be legitimate; its native role, not size,
+  determines whether a frame should be retained.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

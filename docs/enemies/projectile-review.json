@@ -612,12 +612,9 @@
       "Name": "WildTank",
       "SourcePacket": "x3/1d-wild-tank",
       "Shot": [
-        12,
-        13,
-        14,
-        15
+        12
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 0D initial script 07 holds frame 12; debris pose and unrelated beam states removed from generic cycle; focused emission regression passed; native state transitions pending",
       "NativeRuntimeParity": "not verified"
     },
     {
