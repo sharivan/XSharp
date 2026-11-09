@@ -1,7 +1,9 @@
 # Internal MegaEDX API
 
-This standalone library is the C# MegaED X reader used by XSharp's ROM world
-loading and level import/export tooling. It has no renderer/audio dependency.
+This standalone library is the C# MegaED X reader used by level import/export
+tooling and the optional `XSharp.RomCompatibility` research assembly. The engine
+and production demo/sandbox no longer reference it or open original ROMs. It has
+no renderer/audio dependency.
 Existing ROM stage/checkpoint decoding remains separate from runtime simulation.
 
 The [X1 checkpoint spawn investigation](../docs/x1-checkpoint-spawn.md) identifies
@@ -85,3 +87,19 @@ editor APIs; associate an address-backed runtime override separately. The
 [projectile/helper source register](../docs/enemies/native/projectile-source.json)
 also distinguishes cosmetic pool 01 dust from enemy-projectile 01. Neither a
 matching numeric ID nor an extracted frame alone establishes a gameplay role.
+
+
+## Standalone level export
+
+`XSharp.Exporter.LevelWriter` in `ROMExporter` turns a supported local ROM stage
+into a self-contained `.xlevel` asset. It retains game/stage/source hash, geometry,
+palettes/tiles, native event IDs/subtypes/match/flags, raw checkpoint records and
+checkpoint/trigger resource selectors. Equal graphics states share snapshots.
+See [the import/runtime format](../docs/level-assets.md). Engine/game-manager and
+authored C# level logic remain outside this import API.
+
+The raw checkpoint record lengths are 29 bytes for X1, 31 for X2 and 32 for X3.
+Unknown control fields are preserved without assigning unverified semantics;
+only the reviewed X1 telDwn counter is applied as teleport collision suppression.
+Future HunterBaseStudio consumers can reuse the export API/schema independently
+of production hosts, renderer/audio modules and the optional ROM runtime bridge.

@@ -36,6 +36,8 @@ internal static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        string callerDirectory = Environment.CurrentDirectory;
+        Environment.CurrentDirectory = AppContext.BaseDirectory;
         var form = new RenderForm("X#")
         {
             StartPosition = FormStartPosition.Manual,
@@ -53,7 +55,7 @@ internal static class Program
             throw new ArgumentException("Expected --game=X1, X2 or X3.");
         ushort stage = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--stage=", StringComparison.OrdinalIgnoreCase))?[8..] ?? "0");
         ushort checkpoint = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--checkpoint=", StringComparison.OrdinalIgnoreCase))?[13..] ?? "0");
-        string levelPath = levelArg ?? Path.Combine(AppContext.BaseDirectory, "Assets", "Levels", game, $"{stage:D2}.xlevel");
+        string levelPath = levelArg != null ? Path.GetFullPath(levelArg, callerDirectory) : Path.Combine(AppContext.BaseDirectory, "Assets", "Levels", game, $"{stage:D2}.xlevel");
         var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath);
         XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level) { InitialCheckpoint = checkpoint };
         form.Text = $"XSharp Level Sandbox - {(levelArg == null ? game + "/" + stage.ToString("D2") : Path.GetFileNameWithoutExtension(levelPath))} - checkpoint {checkpoint}";

@@ -16,14 +16,15 @@ internal static class Program
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
             Environment.CurrentDirectory = AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file));
-            GameManager manager = file == null ? new DemoGameManager("XSharp.PenguinDemo", level) : new LevelTestGameManager(level) { InitialCheckpoint = point };
+            bool campaign = args.Contains("--campaign");
+            GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
             BaseEngine.Initialize(typeof(DX9Engine), init, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
                 new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule()
+                new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(), new XSharp.Gameplay.X2.X2GameplayModule()
             }, manager);
             var engine = BaseEngine.Engine;
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
@@ -39,9 +40,10 @@ internal static class Program
                 level.OnBossDoorClosed(engine, true);
                 if (doorScene.GetMapFrom((240, 112)).ID != 0x172) throw new InvalidOperationException("Penguin door-close logic did not restore its authored map.");
             }
-            var alternate = engine.CurrentLevelPackage.AvailableResourceStates.FirstOrDefault(s => s != engine.CurrentResourceState);
-            if (alternate != default || alternate != engine.CurrentResourceState)
+            var alternatives = engine.CurrentLevelPackage.AvailableResourceStates.Where(s => s != engine.CurrentResourceState).ToArray();
+            if (alternatives.Length > 0)
             {
+                var alternate = alternatives[0];
                 var terrain = engine.World.ForegroundLayout.GetMapByID(1);
                 var originalCollision = terrain.CollisionData;
                 terrain.CollisionData = originalCollision == XSharp.Engine.Collision.CollisionData.NONE
@@ -53,6 +55,28 @@ internal static class Program
                     throw new InvalidOperationException("Changing imported resources reset live geometry or entities.");
                 terrain.CollisionData = originalCollision;
             }
+            if (manager is CampaignGameManager campaignManager)
+            {
+                var heartOrigin = engine.Player.Origin + (0, -16);
+                var initialCapacity = engine.HealthCapacity;
+                engine.AddHeartTank(heartOrigin);
+                for (int tick = 0; tick < 180; tick++) BaseEngine.RunSingleFrame();
+                if (campaignManager.Context.HeartTanks.Count != 1 || engine.HealthCapacity != initialCapacity + 2)
+                    throw new InvalidOperationException("Heart collection did not update campaign progress and player capacity.");
+                engine.AddSubTank(engine.Player.Origin + (3, -16));
+                for (int tick = 0; tick < 120; tick++) BaseEngine.RunSingleFrame();
+                if (campaignManager.Context.SubTanks.Count != 1 || campaignManager.Context.SubTankEnergy.Count != 1)
+                    throw new InvalidOperationException("Sub-tank collection did not update campaign inventory.");
+                var repeated = engine.AddHeartTank(heartOrigin);
+                for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+                if (engine.HealthCapacity != initialCapacity + 2 || campaignManager.Context.HeartTanks.Count != 1)
+                    throw new InvalidOperationException("A previously collected heart was granted twice.");
+                campaignManager.Context.Armor = ArmorParts.Legs;
+                campaignManager.CompleteStage("previous-stage");
+                int previousLives = campaignManager.Context.Lives;
+                campaignManager.OnPlayerDeath(engine, engine.Player);
+                if (campaignManager.Context.Lives != previousLives - 1) throw new InvalidOperationException("Campaign death did not consume a contextual life.");
+            }
             manager.Context.Lives = 5;
             using var saved = new MemoryStream();
             using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
@@ -61,10 +85,14 @@ internal static class Program
             using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
             if (manager.Context.Lives != 5 || engine.Player.Origin != before || resources != (engine.ObjectTile, engine.BackgroundTile, engine.Palette))
                 throw new InvalidOperationException("Level/session save-state continuation changed context, position or resources.");
+            if (manager is CampaignGameManager restoredCampaign &&
+                (restoredCampaign.Context.HeartTanks.Count != 1 || restoredCampaign.Context.SubTanks.Count != 1 ||
+                 restoredCampaign.Context.Armor != ArmorParts.Legs || !restoredCampaign.Context.CompletedStages.Contains("previous-stage")))
+                throw new InvalidOperationException("Campaign inventory/progression did not survive state restoration.");
             if (level.Loaded != 2 || level.Unloaded != 1) throw new InvalidOperationException("Authored level lifecycle was not restored consistently.");
             for (int tick = 0; tick < 5; tick++) BaseEngine.RunSingleFrame();
             string report = JsonSerializer.Serialize(new { game = engine.CurrentGame.ToString(), level = level.Id,
-                checkpoint = point, engine.FrameCounter, playerAlive = engine.Player.Alive, playerX = (double)engine.Player.Origin.X,
+                checkpoint = point, campaign, engine.FrameCounter, playerAlive = engine.Player.Alive, playerX = (double)engine.Player.Origin.X,
                 playerY = (double)engine.Player.Origin.Y, lives = manager.Context.Lives, standalone = engine.ROMPath == null, stateRoundTrip = true, resourceSwitch = true, authoredLifecycle = true, authoredDoorLogic = file == null });
             BaseEngine.DisposeEngine();
             if (level.Unloaded != 2) throw new InvalidOperationException("Authored level was not unloaded on engine disposal.");

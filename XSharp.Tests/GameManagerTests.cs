@@ -7,6 +7,22 @@ namespace XSharp.Tests;
 public class GameManagerTests
 {
     private static LevelDefinition Level(string id = "stage") => new(id, () => new MemoryStream());
+    public sealed class ScoreContext : SessionContext { public int Score { get; set; } }
+    private sealed class ScoreManager : GameManager
+    {
+        private ScoreContext context = new();
+        public override ScoreContext Context => context;
+        public ScoreManager() : base("custom-game", new[] { Level() }, "stage") { }
+        protected override void RestoreContext(SessionContext restored) => context = (ScoreContext)restored;
+    }
+    [Fact]
+    public void CustomManagerContextsKeepTheirAdditionalDataOnRestore()
+    {
+        var manager = new ScoreManager(); manager.Context.Score = 1234; manager.Context.Lives = 4;
+        string snapshot = manager.CaptureState(); manager.Context.Score = 0; manager.Context.Lives = 1;
+        manager.RestoreState(snapshot);
+        Assert.Equal(1234, manager.Context.Score); Assert.Equal(4, manager.Context.Lives);
+    }
     [Fact]
     public void CampaignRoundTripPreservesLivesCollectiblesArmorStageFlagsAndTankEnergy()
     {

@@ -116,6 +116,8 @@ snapshots. Collected hearts/sub-tanks do not respawn as fresh collectibles.
 games can derive their own manager/policy. The sandbox overrides death handling
 to keep testing; the demo keeps a local life counter. Player lives are delegated
 to the active context, so respawning does not reset campaign lives.
+Custom session-context fields are serialized using the context type owned by the
+registered manager. The state document cannot select an executable type.
 
 `CaptureState()` / `RestoreState()` also expose JSON session persistence to an
 application. Restoration checks manager identity, context kind and schema before
@@ -129,6 +131,21 @@ Existing combat-v2 states remain readable through the compatibility path; old
 ROM-backed states require the research assembly and source ROM, not the demo.
 Rectangular spatial partitions now use consistent column/row addressing while
 preserving the historical square-grid wire order.
+
+## Validation scope
+
+The checked-in asset catalog covers 41 stage slots (13 X1, 13 X2, 15 X3), with
+source SHA1, package SHA256, checkpoint/event counts and graphics-state counts.
+The separate embedded Penguin asset makes 42 packages for CPU validation.
+`Assets/Levels/catalog.json` is copied alongside the sandbox assets.
+
+The focused tests cover asset parsing/resource selection, transparent map zero,
+typed session persistence, campaign versus demo policies and rectangular spatial
+state restoration. The DX9 smoke runner checks live startup, resource changes
+without replacing entities/terrain, authored Penguin doors and session/state
+restoration. Its `--penguin 0 --campaign` mode also exercises heart and sub-tank
+pickups, duplicate suppression, lives and inventory restoration. These checks do
+not certify every native event, renderer, stage playthrough or movie parity.
 
 ## HunterBaseStudio reuse
 

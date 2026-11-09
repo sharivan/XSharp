@@ -4,9 +4,20 @@
 
 This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
+Current production entry points load **imported level assets without a ROM**.
+`XSharpDemo` remains the authored Penguin demo; `XSharp.LevelSandbox` loads stages
+from X1/X2/X3 using `--game=X2 --stage=8 --checkpoint=1` or `--level=<asset>`.
+The sandbox includes Visual Studio launch profiles for common test stages.
+See [level assets, importer commands, authored classes and game managers](docs/level-assets.md).
+
+`GameManager` owns session policy. Campaigns have persistent progression/inventory;
+the Penguin demo and level sandbox use separate transient session contexts.
+ROM extraction stays in `ROMExporter` / MegaEDXCore. The optional
+`XSharp.RomCompatibility` assembly is only for direct-ROM research and legacy states.
+
 The [partial camera-request correction](docs/physics-camera-partial-requests.md) restores complete Gap and Stag motion/camera agreement with native cadence and records remaining autonomous timing differences. The [earlier verification](docs/physics-demo-motion-verification.md) preserves the regression measurements.
 
-The [reusable X2 runtime research register](docs/x2-runtime-research.md) indexes ROM/runtime findings, revision-pinned evidence, portable investigation exports and synchronized metadata for the internal MegaEDX API and HunterBaseStudio. The active [Stag calibration](docs/physics-stag-calibration.md) records fourteen corrections, complete player-motion/camera agreement under explicitly supplied native cadence, and remaining autonomous/RNG/scene differences; the [Stag/Gator baseline](docs/physics-stag-gator-parity.md) preserves earlier measurements.
+The [reusable X2 runtime research register](docs/x2-runtime-research.md) indexes ROM/runtime findings, revision-pinned evidence, portable investigation exports and synchronized metadata for the internal MegaEDX API and HunterBaseStudio. The [Stag calibration record](docs/physics-stag-calibration.md) records fourteen corrections, complete player-motion/camera agreement under explicitly supplied native cadence, and remaining autonomous/RNG/scene differences; the [Stag/Gator baseline](docs/physics-stag-gator-parity.md) preserves earlier measurements.
 
 A video showing the version v0.2.1-alpha released on March 23, 2023 can be watched at https://www.youtube.com/watch?v=5SOOVi5R4s8
 
@@ -69,8 +80,8 @@ The [EnemyExtractor C# console and reusable API](EnemyExtractor/README.md) scan 
 Modifications currently in progress:
 
 - Level editor.
-- Own level format (instead loading from rom of original games). This step is neeeded to make the level editor.
-- More levels for testing.
+- Level editor authoring/export for the standalone imported level format.
+- Complete gameplay/event coverage in the standalone level sandbox.
 - More kind of enemies.
 - More bosses.
 - Armors.

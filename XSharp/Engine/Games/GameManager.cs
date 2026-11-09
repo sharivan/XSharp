@@ -79,7 +79,9 @@ public abstract class GameManager
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json) ?? throw new InvalidDataException("Missing session state.");
         if (snapshot.Version != 1 || snapshot.ManagerId != Id || snapshot.Campaign != (Context is CampaignContext))
             throw new InvalidDataException("Session state belongs to another game manager or format.");
-        SessionContext restored = snapshot.Campaign ? snapshot.Context.Deserialize<CampaignContext>() : snapshot.Context.Deserialize<SessionContext>();
+        // Resolve only the context type already owned by this registered manager.
+        // The state document never selects or instantiates an arbitrary type.
+        SessionContext restored = (SessionContext)snapshot.Context.Deserialize(Context.GetType());
         restored?.Validate();
         if (restored == null) throw new InvalidDataException("Missing session context.");
         RestoreContext(restored);

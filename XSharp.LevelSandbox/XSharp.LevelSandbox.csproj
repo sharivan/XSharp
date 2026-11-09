@@ -37,5 +37,6 @@
   <ItemGroup>
     <Compile Include="../XSharpDemo/Program.cs" Link="Program.cs" />
     <Content Include="Assets/Levels/**/*.xlevel" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets/Levels/catalog.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
