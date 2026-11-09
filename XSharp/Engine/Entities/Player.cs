@@ -406,6 +406,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private bool idleWallTurnPending;
     private int dashFrameCounter;
     private bool spawning;
+    private byte spawnCollisionUpdatesRemaining;
+
+    /// <summary>Collision-free descent updates at the next spawn. ROM hosts supply
+    /// the X1 checkpoint's telDwn counter; custom hosts may leave it at zero.</summary>
+    public byte SpawnCollisionDelay { get; set; }
     private int wallJumpFrameCounter;
     private int wallSlideFrameCounter;
 
@@ -1194,6 +1199,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         base.OnSpawn();
 
         spawning = true;
+        spawnCollisionUpdatesRemaining = SpawnCollisionDelay;
 
         frameCounter = 0;
         walkingResumeFrames = 0;
@@ -1566,7 +1572,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     spawnSoundPlayed = true;
                 }
 
-                if (!CheckCollisionWithWorld)
+                if (spawnCollisionUpdatesRemaining > 0)
+                {
+                    // Native X1 $81:9D66 bypasses world collision while $64 is
+                    // nonzero; $81:8A1B decrements it during teleport descent.
+                    spawnCollisionUpdatesRemaining--;
+                    CheckCollisionWithWorld = false;
+                    CheckCollisionWithSolidSprites = false;
+                }
+                else if (!CheckCollisionWithWorld)
                 {
                     CheckCollisionWithWorld = true;
                     var collider = WorldCollider;
@@ -1575,19 +1589,6 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     else
                         CheckCollisionWithWorld = false;
 
-                    /*if (Engine.CurrentCheckpoint != null)
-                    {
-                        if (Origin.Y >= Engine.CurrentCheckpoint.Hitbox.Top + SCENE_SIZE * 0.5)
-                        {
-                            CheckCollisionWithWorld = true;
-                            CheckCollisionWithSolidSprites = true;
-                        }
-                        else
-                        {
-                            CheckCollisionWithWorld = false;
-                            CheckCollisionWithSolidSprites = false;
-                        }
-                    }*/
                 }
             }
             else

@@ -2322,7 +2322,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
         Camera.LeftTop = cameraPos;
 
-        SpawnX(spawnPos);
+        // X1 checkpoints can deliberately descend through an upper platform.
+        // Do not apply X1's field interpretation to unverified X2/X3 spawn controls.
+        SpawnX(spawnPos, romLoaded && mmx.Type == 0 ? mmx.TeleportCollisionDelay : (byte)0);
         HP?.Spawn();
 
         Camera.FocusOn = Player;
@@ -3793,7 +3795,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo(trigger);
     }
 
-    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll)
+    public EntityReference<Checkpoint> AddCheckpoint(ushort index, Box boundingBox, Vector characterPos, Vector cameraPos, Vector backgroundPos, Vector forceBackground, uint scroll, byte teleportCollisionDelay = 0)
     {
         Checkpoint checkpoint = Entities.Create<Checkpoint>(new
         {
@@ -3804,7 +3806,8 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             CameraPos = cameraPos,
             BackgroundPos = backgroundPos,
             ForceBackground = forceBackground,
-            Scroll = scroll
+            Scroll = scroll,
+            TeleportCollisionDelay = teleportCollisionDelay
         });
 
         checkpoints.Add(checkpoint);
@@ -4912,9 +4915,10 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo(entity);
     }
 
-    private void SpawnX(Vector origin)
+    private void SpawnX(Vector origin, byte collisionDelay = 0)
     {
         Player.Origin = origin;
+        Player.SpawnCollisionDelay = collisionDelay;
         Player.Spawn();
         Player.Lives = lastLives;
     }

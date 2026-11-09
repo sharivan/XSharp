@@ -290,7 +290,8 @@ public class MMXCoreLoader : MMXCore
                 new Vector(ReadWord(info.camX), ReadWord(info.camY)),
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
-                ReadByte(info.scroll)
+                ReadByte(info.scroll),
+                Type == 0 ? ReadByte(info.telDwn) : (byte)0
             );
         }
 

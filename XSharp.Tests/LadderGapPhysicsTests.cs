@@ -36,6 +36,11 @@ public sealed class LadderGapPhysicsTests : IDisposable
             SetStandState();
         }
         internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void BeginTeleport(byte delay)
+        {
+            SpawnCollisionDelay = delay;
+            OnSpawn();
+        }
         internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
         internal void Slide(Direction direction) => SetState(PlayerState.WALL_SLIDE, direction, 0);
         internal void StartLadderMount() => SetState(PlayerState.PRE_LADDER_CLIMB, Direction.LEFT, 0);
@@ -112,7 +117,7 @@ public sealed class LadderGapPhysicsTests : IDisposable
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(3, 3));
         Set("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new Sheet();
-        foreach (string name in new[] { "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
+        foreach (string name in new[] { "Spawn", "SpawnEnd", "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
                 name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing" ? 8 : name == "PreWalking" ? 5 : 4,
                 name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing"));
@@ -139,6 +144,45 @@ public sealed class LadderGapPhysicsTests : IDisposable
     }
 
     private void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+
+    [Theory]
+    [InlineData(6, 32, 160, true)]
+    [InlineData(7, 64, 176, true)]
+    [InlineData(6, 32, 160, false)]
+    [InlineData(7, 64, 176, false)]
+    public void X1CheckpointTeleportDelayPassesTheUpperPlatformAndLandsOnTheIntendedFloor(int level, int upper, int lower, bool applyDelay)
+    {
+        using var data = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X1", "checkpoint-spawn.json")));
+        var stage = data.RootElement.GetProperty("stages").EnumerateArray().Single(s => s.GetProperty("level").GetInt32() == level);
+        foreach (var cell in stage.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX;
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(PlayerPhysicsProfile.MegaManX);
+        player.Origin = (128, 0);
+        player.BeginTeleport(applyDelay ? (byte)stage.GetProperty("delay").GetInt32() : (byte)0);
+        for (int frame = 0; frame < 40 && player.PlayerSpawning; frame++)
+        {
+            player.Tick(Keys.NONE);
+            if (applyDelay && frame < 8) Assert.False(player.CheckCollisionWithWorld);
+        }
+        Assert.False(player.PlayerSpawning);
+        Assert.True(player.Landed);
+        // The existing collider keeps one pixel of separation from flat world cells.
+        Assert.Equal((FixedSingle)((applyDelay ? lower : upper) - 1), player.CollisionBox.Bottom);
+        if (applyDelay) Assert.True(player.Hitbox.Top > upper);
+    }
+
+    [Fact]
+    public void ZeroTeleportDelayRetainsImmediateFloorCollision()
+    {
+        engine.World.ForegroundLayout.AddMap((128, 64), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(PlayerPhysicsProfile.Legacy); player.Origin = (128, 0); player.BeginTeleport(0);
+        for (int frame = 0; frame < 16 && player.PlayerSpawning; frame++) player.Tick(Keys.NONE);
+        Assert.False(player.PlayerSpawning);
+        Assert.Equal((FixedSingle)63, player.CollisionBox.Bottom);
+    }
 
     private JsonDocument LoadGeometry()
     {

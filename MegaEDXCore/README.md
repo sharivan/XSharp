@@ -4,6 +4,15 @@ This standalone library is the C# MegaED X reader used by XSharp's ROM world
 loading and level import/export tooling. It has no renderer/audio dependency.
 Existing ROM stage/checkpoint decoding remains separate from runtime simulation.
 
+The [X1 checkpoint spawn investigation](../docs/x1-checkpoint-spawn.md) identifies
+`telDwn` as a countdown suppressing world collision during teleport descent for
+the reviewed X1 USA ROM. `MMXCore.TeleportCollisionDelay` returns the selected
+checkpoint byte (zero before checkpoints are loaded). The runtime importer now
+passes X1's delay to the player, allowing the Mandrill/Kuwanger starting beams to
+pass upper platforms. [Original byte spans and record metadata](Research/mmx1-checkpoint-spawn.json)
+are reusable independently of the engine. Do not apply this interpretation or
+X1 player WRAM offsets to X2/X3 without validating their native controllers.
+
 The [X2 runtime research register](../docs/x2-runtime-research.md) links the
 revision-pinned investigations, original measurements, reusable fixtures and
 remaining parity work. `Research/mmx2-usa-runtime.json` is the canonical catalog
