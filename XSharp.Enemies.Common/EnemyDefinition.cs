@@ -121,8 +121,10 @@ public sealed class EnemyDefinition
         Add("Attack", definition.Art.Attack);
         // An absent projectile must never silently become the owner's idle pose.
         if (definition.Art.Shot.Length > 0) Add("Shot", definition.Art.Shot);
-        if (definition.HasNativeAnimation) Add("Original", Enumerable.Range(0, definition.Art.Frames.Length).ToArray());
-        void Add(string name, int[] indexes)
+        // Native scripts already supply frame durations and address assembly frames directly.
+        // Repeating entries here changes their indices and selects unrelated body/effect art.
+        if (definition.HasNativeAnimation) Add("Original", Enumerable.Range(0, definition.Art.Frames.Length).ToArray(), 1);
+        void Add(string name, int[] indexes, int duration = 6)
         {
             var sequence = sheet.AddFrameSquence(name);
             sequence.Hitbox = definition.Hitbox;
@@ -130,7 +132,7 @@ public sealed class EnemyDefinition
             {
                 var frame = definition.Art.Frames[index];
                 // The origin is the native assembly pivot, independent of the contact box.
-                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height, 6,
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height, duration,
                     index == indexes[0] && sequence.Count == 0);
             }
         }

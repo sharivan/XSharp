@@ -30,6 +30,16 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
 
 ## Integrated native projectile corrections
 
+The presentation bridge had a separate indexing defect: the `Original` sequence
+repeated each assembly entry six times, while `NativeSpriteAnimation.Frame` is an
+assembly index, not an engine animation tick. Native frame 12 could therefore
+display assembly frame 2. That sequence now contains exactly one entry per
+assembly frame; native scripts remain responsible for durations. Twenty headless
+theory cases check every source rectangle/pivot and sequence length in all current
+native body definitions. Functional Idle/Move/Attack/Shot sequences retain their
+six-tick timing. This catches an error that merely asserting the selected native
+index cannot detect; GPU rendering and emulator equivalence remain unverified.
+
 - Morgun: X2 projectile 0E, dispatch `$80:FA37` to `$15:FA1F`; same assembly 34,
   script 5 selects flame-only frames 28..31. The former Shot frame 32 was a body
   pose. Native damage 3, lifetime 90 and final flicker are retained.

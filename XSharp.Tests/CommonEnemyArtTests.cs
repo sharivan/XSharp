@@ -1,6 +1,9 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -8,6 +11,30 @@ namespace XSharp.Tests;
 public class CommonEnemyArtTests
 {
     public static IEnumerable<object[]> Actors => CommonEnemyIntegrationTests.Actors;
+    public static IEnumerable<object[]> NativeActors => Actors.Where(a =>
+        ((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).HasNativeAnimation);
+
+    [Theory, MemberData(nameof(NativeActors))]
+    public void NativeAnimationIndicesAddressTheirExactAssemblyFrames(Type type)
+    {
+        var definition = (EnemyDefinition)type.GetProperty("Data")!.GetValue(null)!;
+        using var sheet = new MemorySheet();
+        EnemyDefinition.AddSequences(sheet, definition);
+        var sequence = sheet.GetFrameSequence("Original");
+        Assert.Equal(definition.Art.Frames.Length, sequence.Count);
+        for (int index = 0; index < definition.Art.Frames.Length; index++)
+        {
+            var expected = definition.Art.Frames[index];
+            var actual = sequence[index].BoundingBox;
+            Assert.Equal((FixedSingle)expected.Width, actual.Width);
+            Assert.Equal((FixedSingle)expected.Height, actual.Height);
+            Assert.Equal((FixedSingle)expected.Left, actual.Left);
+            Assert.Equal((FixedSingle)expected.Top, actual.Top);
+            Assert.Equal(new Vector(expected.Left + expected.OriginX, expected.Top + expected.OriginY), actual.Origin);
+        }
+        // Functional animation timing remains independent from native assembly indexing.
+        Assert.Equal(definition.Art.Idle.Length * 6, sheet.GetFrameSequence("Idle").Count);
+    }
     [Theory, MemberData(nameof(Actors))]
     public void EverySelectedPoseHasVisiblePixelsThatMatchItsPalette(Type type)
     {
@@ -31,6 +58,16 @@ public class CommonEnemyArtTests
             Assert.True(visible>=minimum,$"{type.Name} frame {index} has only {visible} visible pixels.");
         }
     }
+    private sealed class MemorySheet : SpriteSheet
+    {
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
     private static (int Width,int Height,byte[] Pixels) ReadPng(Stream stream)
     {
         Span<byte> header=stackalloc byte[8];stream.ReadExactly(header);
