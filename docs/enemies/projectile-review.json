@@ -583,12 +583,10 @@
       "Name": "VictoroidCustomer",
       "SourcePacket": "x3/1e-victoroid",
       "Shot": [
-        16,
-        17,
-        18,
-        19
+        27,
+        28
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "original horizontal projectile script 25 frames 27/28 selected; generic control retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

@@ -51,6 +51,9 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
 - Victoroid's functional lob now uses original assembly 28, projectile script 1A
   (frame 29, 8x8), selected by `$04:FB56..FB80`, rather than walking poses 16..19.
   Native attack scheduling and melee-hitbox helpers are still pending adaptation.
+- Victoroid Customer's functional spread uses the same original assembly's
+  horizontal shot script 19, frames 27/28 (14x8 and 16x8), with its alternate
+  palette. Body poses 16..19 are no longer emitted as bullets.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
