@@ -521,12 +521,9 @@
       "Name": "SnowRider",
       "SourcePacket": "x3/23-snow-slider",
       "Shot": [
-        2,
-        3,
-        4,
-        5
+        2
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 01 subtype 0 uses script 01 frame 2 in flight; captured-player freeze frames removed from airborne cycle; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

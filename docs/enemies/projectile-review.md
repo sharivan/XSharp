@@ -156,6 +156,13 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   orientation, floor interaction, parent coupling and damage remain pending.
   An initialized large projectile can be legitimate; its native role, not size,
   determines whether a frame should be retained.
+- Snow Rider/Snow Slider: explicit review of the eight states at `$07:DF81`
+  reaches `$07:E10A..E167`. The mounted controller allocates enemy-projectile
+  01, subtype 0. `$08:BCB2..BCC8` selects script 01 in assembly 21, holding the
+  8x8 ice pellet frame 2. Script 02's growing ice graphics surround the captured
+  player after contact, not the flying pellet; frames 3..5 are removed from
+  the traveling functional shot. Original capture/freeze, timer and movement
+  integration remain pending; the generic horizontal shot is retained.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art
