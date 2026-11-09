@@ -52,9 +52,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="PaletteShader.hlsl">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="Assets\Sounds\X1\Boss Explosion.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -233,10 +230,7 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-<Content Include="Assets\ROMs\BestGame.mmx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-</ItemGroup>
+  </ItemGroup>
   
   <ItemGroup>
     <None Include="App.config" />
@@ -268,12 +262,6 @@
     <EmbeddedResource Include="Assets\Sprites\X\Weapons.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-  </ItemGroup>
-  
-  <ItemGroup>
-    <Content Include="PixelShader.hlsl">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
   
   <ItemGroup>

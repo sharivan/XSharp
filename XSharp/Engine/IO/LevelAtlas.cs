@@ -31,7 +31,9 @@ public sealed class LevelAtlas
                 throw new InvalidDataException("All tilemaps in a layout must use the same palette.");
             PaletteName = paletteName;
             var maps = tilemap.GetProperty("maps");
-            var tiles = tileset.GetProperty("tiles");
+            // JsonElement array indexing scans preceding elements. Materialize once
+            // because thousands of map cells repeatedly reference arbitrary tile IDs.
+            var tiles = tileset.GetProperty("tiles").EnumerateArray().ToArray();
             if (nextMap == 0 && maps.GetArrayLength() > 0 && !IsTransparent(tiles, maps[0].GetProperty("cells"), palettes[paletteName].GetProperty("colors")))
                 nextMap = 1;
             offsets.Add(name, nextMap);
@@ -49,7 +51,7 @@ public sealed class LevelAtlas
         MapOffsets = offsets;
     }
 
-    private static bool IsTransparent(JsonElement tiles, JsonElement cells, JsonElement colors)
+    private static bool IsTransparent(JsonElement[] tiles, JsonElement cells, JsonElement colors)
     {
         // A native empty map can use any palette bank. Check all four cells and
         // their actual alpha, preserving map IDs instead of inserting a false offset.
@@ -64,7 +66,7 @@ public sealed class LevelAtlas
         return true;
     }
 
-    private void WriteTile(JsonElement tiles, JsonElement cell, int mapId, int tileRow, int tileCol)
+    private void WriteTile(JsonElement[] tiles, JsonElement cell, int mapId, int tileRow, int tileCol)
     {
         int tileId = cell.GetProperty("tile").GetInt32();
         if (tileId < 0)

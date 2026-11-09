@@ -62,8 +62,9 @@ internal sealed class JsonLevelLoader
         tilemaps = package.Resources("tilemaps").ToDictionary(value => value.GetProperty("name").GetString());
         tilesets = package.Resources("tilesets").ToDictionary(value => value.GetProperty("name").GetString());
         palettes = package.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
-        var blocks = package.Entries["blocks/blocks.json"];
-        var scenes = package.Entries["scenes/scenes.json"];
+        // Keep native IDs as O(1) array lookups while walking the layout.
+        var blocks = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();
+        var scenes = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
         foreach (var layout in package.Entries["layouts/layouts.json"].EnumerateArray())
         {
             var usedMaps = new HashSet<string>();
@@ -153,8 +154,8 @@ internal sealed class JsonLevelLoader
                 }
             }
 
-            var blockSources = package.Entries["blocks/blocks.json"];
-            var sceneSources = package.Entries["scenes/scenes.json"];
+            var blockSources = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();
+            var sceneSources = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
             var blockCache = new Dictionary<int, Block>();
             var sceneCache = new Dictionary<int, Scene>();
             var sceneGrid = definition.GetProperty("scenes");

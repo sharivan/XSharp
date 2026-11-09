@@ -6,6 +6,9 @@ MegaEDXCore and shared data/math, not the engine or a renderer/audio host. The
 engine no longer references MegaEDXCore; the optional `XSharp.RomCompatibility`
 assembly retains direct-ROM loading for research tools and old ROM-backed states.
 Neither production host references that compatibility assembly or copies ROMs.
+DX9 shader content is supplied by its renderer project, avoiding duplicate
+publish paths in the engine. Fresh publications of both hosts are checked
+recursively for ROM files and decoder/compatibility assemblies.
 
 ## Import and validate
 
@@ -138,6 +141,10 @@ The checked-in asset catalog covers 41 stage slots (13 X1, 13 X2, 15 X3), with
 source SHA1, package SHA256, checkpoint/event counts and graphics-state counts.
 The separate embedded Penguin asset makes 42 packages for CPU validation.
 `Assets/Levels/catalog.json` is copied alongside the sandbox assets.
+All 42 packages / 1,722 logical resource combinations passed the CPU validator
+on 2026-11-09. Repeated native tile/block/scene lookups materialize JSON arrays
+once; the complete final validator run took 26.37 seconds on the development
+machine. This timing is an observation, not a portable performance target.
 
 The focused tests cover asset parsing/resource selection, transparent map zero,
 typed session persistence, campaign versus demo policies and rectangular spatial
@@ -146,6 +153,10 @@ without replacing entities/terrain, authored Penguin doors and session/state
 restoration. Its `--penguin 0 --campaign` mode also exercises heart and sub-tank
 pickups, duplicate suppression, lives and inventory restoration. These checks do
 not certify every native event, renderer, stage playthrough or movie parity.
+The focused suite passed 53 cases and the existing enemy/projectile regression
+passed 226 cases. Live DX9 checks covered Penguin, Sponge checkpoint 1, Buffalo,
+Mandrill and Kuwanger; the last two retained the expected lower starting floor
+(player origins Y=911 and Y=6047 respectively).
 
 ## HunterBaseStudio reuse
 
