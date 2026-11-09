@@ -103,3 +103,10 @@ Unknown control fields are preserved without assigning unverified semantics;
 only the reviewed X1 telDwn counter is applied as teleport collision suppression.
 Future HunterBaseStudio consumers can reuse the export API/schema independently
 of production hosts, renderer/audio modules and the optional ROM runtime bridge.
+
+Native map records list four tile words in row-major order (TL, TR, BL, BR).
+Importers writing matrix cells must pass `(row, column)`, preserving each word's
+palette/flip/mirror/priority with its tile. The original standalone exporter
+swapped TR/BL; see the [regression and full asset audit](../docs/levels/graphics-quadrant-regression.md).
+The corrected packages require no engine schema change; affected external
+imports must be regenerated rather than transposing arbitrary authored levels.

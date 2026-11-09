@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MegaEDXCore\MegaEDX.csproj" />
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
+    <InternalsVisibleTo Include="XSharp.Tests" />
   </ItemGroup>
 
 </Project>

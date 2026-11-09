@@ -14,6 +14,8 @@ internal static class Program
         {
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
+            string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
+                ? Path.GetFullPath(capture[10..]) : null;
             Environment.CurrentDirectory = AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file));
             bool campaign = args.Contains("--campaign");
@@ -32,6 +34,12 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (capturePath != null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
+                using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
+            }
             if (file == null)
             {
                 level.OnBossDoorOpening(engine, true);

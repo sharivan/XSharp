@@ -1,0 +1,9 @@
+{
+  "baseline": "ce8cdcc",
+  "packages": 42,
+  "logicalStates": 1722,
+  "distinctGraphics": 179,
+  "mapRecords": 366592,
+  "changedMaps": 332442,
+  "unchangedGeometryEventsCheckpointsTilesAndPalettes": true
+}

@@ -55,6 +55,10 @@ Changing resources replaces atlas/palette resources without rebuilding entities
 or resetting live terrain. An unavailable selector combination fails explicitly.
 Native map IDs are preserved when map 0 is transparent in a nonzero palette bank.
 This matters to authored classes that refer to original map IDs.
+Native tile descriptors are exported in row-major quadrant order. See the
+[quadrant regression and captured repair](levels/graphics-quadrant-regression.md)
+for the foreground/background transpose fixed after the initial integration.
+Packages created by that affected exporter require reimport.
 
 Raw checkpoint records retain unknown X2/X3 control bytes. Only X1 telDwn is
 currently interpreted as a teleport collision delay; that interpretation is not

@@ -125,7 +125,9 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
             upLayer = (tileData & 0x2000) != 0;
             pMap += 2;
             tile = AddTile(tileData, true, background);
-            map.SetCell(1, 0, tile, palette, flipped, mirrored, upLayer);
+            // Native map words are row-major: TL, TR, BL, BR.
+            // SetCell takes (row, column), not (x, y).
+            map.SetCell(0, 1, tile, palette, flipped, mirrored, upLayer);
 
             tileData = ReadWord(pMap);
             palette = (byte) ((tileData >> 10) & 7);
@@ -134,7 +136,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
             upLayer = (tileData & 0x2000) != 0;
             pMap += 2;
             tile = AddTile(tileData, true, background);
-            map.SetCell(0, 1, tile, palette, flipped, mirrored, upLayer);
+            map.SetCell(1, 0, tile, palette, flipped, mirrored, upLayer);
 
 
             tileData = ReadWord(pMap);
