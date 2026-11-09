@@ -170,6 +170,13 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   remain pending. Helpers `$08:BE13/BE2D` change position/velocity, not assembly;
   the sprite selection was checked through initialization rather than inferred
   from a small-looking part on the sheet.
+- Refleczer's dedicated child was rechecked after the shared native-index fix.
+  `$2F:F797..F7E8` charges with script 05 (20/21/22/21/20) and selects script 04
+  on activation; that script's flight frame set is 16..19 (8x8), not the old
+  charge/debris recipe 20..23. The live controller selects frame 16 at activation.
+  Two headless cases cover the actual charge-to-flight transition, damage gating,
+  4x4 hitbox, facing and one-pixel movement in both directions. Reflection/culling,
+  trail helper allocation and complete native dispatcher timing remain unverified.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

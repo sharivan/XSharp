@@ -241,12 +241,12 @@
       "Name": "Refleczer",
       "SourcePacket": "x2/44-refleczer",
       "Shot": [
-        20,
-        21,
-        22,
-        23
+        16,
+        17,
+        18,
+        19
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "native projectile 1D charges with script 5 and selects flight script 4; charge/debris excluded from flight metadata; two real native-child transition/facing/movement regressions passed",
       "NativeRuntimeParity": "not verified"
     },
     {

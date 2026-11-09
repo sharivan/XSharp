@@ -528,6 +528,36 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal((ulong)100,actor.LifeUpDropOdd);Assert.Equal((ulong)100,actor.TotalDropOdd);
     }
 
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RefleczerNativeBeamChangesFromChargeToItsSmallFlightSprite(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Refleczer));
+        var type = typeof(XSharp.Enemies.X2.Refleczer).Assembly.GetType("XSharp.Enemies.X2.RefleczerBeam")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var beam = (ContentEnemy)engine.Entities.Create(type, new {
+            Origin = new Vector(100, 100), Facing = facing,
+            NativeVelocityX = (short)(sign * 0x100), NativeVelocityY = (short)0
+        }).Target;
+        beam.Spawn(); beam.NotifySpawn(); beam.PostSpawn();
+        Assert.Equal(20, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)16, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        for (int frame = 0; frame < 11; frame++)
+        {
+            beam.PreThink(); beam.DoFrame(); beam.PostThink();
+            Assert.Equal((FixedSingle)0, beam.ContactDamage);
+        }
+        beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        Assert.Equal((FixedSingle)1, beam.ContactDamage);
+        Assert.Equal(16, beam.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, beam.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)4, beam.Hitbox.Width);
+        Vector before = beam.Origin;
+        beam.PreThink(); beam.DoFrame(); beam.PostThink();
+        Assert.Equal(before + (sign, 0), beam.Origin); Assert.Equal(facing, beam.Direction);
+    }
     [Fact]
     public void SnowRiderPilotFiresItsSmallBulletInsteadOfVehicleAndEquipmentDebris()
     {
