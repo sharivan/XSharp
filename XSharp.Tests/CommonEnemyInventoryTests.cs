@@ -27,7 +27,7 @@ public class CommonEnemyInventoryTests
         using var inventory = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "common-enemy-inventory.json")));
         using var progress = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies", "conversion-progress.json")));
         var expected = inventory.RootElement.GetProperty("Entries").EnumerateArray()
-            .Where(e => e.GetProperty("Status").GetString() == "functional approximation")
+            .Where(e => e.GetProperty("Status").GetString() is "functional approximation" or "excluded invalid identification")
             .Select(e => (e.GetProperty("Game").GetString(), e.GetProperty("Name").GetString())).Order().ToArray();
         var actual = progress.RootElement.GetProperty("Entries").EnumerateArray()
             .Select(e => (e.GetProperty("Game").GetString(), e.GetProperty("Name").GetString())).Order().ToArray();

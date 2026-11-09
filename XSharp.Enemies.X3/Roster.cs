@@ -16,7 +16,8 @@ public static class X3EnemyRoster
         Helit.Data,
         WallCancer.Data,
         CarryArm.Data,
-        RayTrapper.Data,
+        // Event 10 redirects to a fixed screen/palette controller ($07:B440),
+        // not the guessed RayTrapper actor. Do not spawn a Hotareeca copy for it.
         Crablaster.Data,
         MetaCapsule.Data,
         HeadGunner.Data,

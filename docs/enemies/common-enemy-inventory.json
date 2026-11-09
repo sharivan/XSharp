@@ -912,8 +912,8 @@
       "Name": "RayTrapper",
       "Actor": "XSharp.Enemies.X3.RayTrapper, XSharp.Enemies.X3",
       "EventId": 16,
-      "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Status": "excluded invalid identification",
+      "Implementation": "historical compatibility class only; no original-event registration"
     },
     {
       "Game": "X3",

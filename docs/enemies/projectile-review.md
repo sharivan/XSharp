@@ -110,8 +110,20 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   both facings, spawn resets, muzzle offsets and eight movement/animation ticks.
   The parent body/firing schedule and native slot/camera limits remain pending.
 
-Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
-missing-projectile rejection, and generic shot launch/lifetime continuation.
+- The historical RayTrapper mapping was invalid, rather than just a bad shot
+  selection. X3 event 10's `$80:FB57` thunk reaches `$07:B440`, saves DP and
+  redirects it to fixed record 0D58. The reached states initialize screen/PPU
+  globals and alter CGRAM colors (`$07:B49C..B4C4`), restoring saved colors on
+  cleanup at `$07:B5DF`. Its duplicated default sprite record is not evidence
+  for a new common enemy. The original-event roster no longer registers the
+  guessed actor or spawns a Hotareeca copy for this event. Its historical class
+  remains for source compatibility, with the invented shooting removed. The
+  conversion ledger retains the excluded entry instead of counting it as a port.
+
+Forty-one focused checks passed together: 20 complete native body frame-table
+mapping cases and 21 projectile emission, animation, facing/motion, missing-art
+and removed-attack regressions. The registry/inventory checks additionally cover
+the excluded event mapping.
 The rest of the old generic arena suite has not been certified after native AI
 adaptations; its earlier universal initial-shot assumptions remain obsolete.
 

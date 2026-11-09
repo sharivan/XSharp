@@ -16,13 +16,18 @@ service tests do not establish full native integration or gameplay parity.
 The extractor's role is to extract graphics, assembly, tables and provenance.
 Following the user's updated direction, new controls are adapted directly into
 C# from those original routines; extending the bounded transpiler is not required.
-Behavioral/regression tests and original-runtime comparisons are deferred while
-implementation is prioritized. Current milestones are checked by compilation.
+Broad behavior and original-runtime comparisons remain deferred while
+implementation is prioritized. Projectile defects now also have named focused
+headless regressions in the [presentation review](../projectile-review.md);
+their scope must not be generalized to full controller or native parity.
 
 [Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
-[direct control batches across X1/X2/X3](direct-control-batches.md). Thirteen actors
+[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty actors
 now have at least part of their control derived from original code: one generated
-earlier and twelve adapted directly. The other 91 actors remain pending. These
+earlier and nineteen adapted directly. Eighty-three retain generic control; the
+historical RayTrapper entry is excluded after event 10 was identified as a fixed
+screen/palette controller. All 104 original batch entries remain in the ledger
+so the invalid association is recorded rather than silently counted as complete. These
 counts do not certify complete ports, complete helper coverage or native parity.
 
 ## Reproducible translation

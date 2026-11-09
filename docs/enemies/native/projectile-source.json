@@ -140,6 +140,43 @@
       ],
       "Game": "X3",
       "PaletteIndex": 34
+    },
+    {
+      "FixedDirectPage": "0D58",
+      "Actor": "RayTrapper",
+      "Classification": "Historical invalid enemy identification; fixed screen/palette controller excluded from original-event factories",
+      "Game": "X3",
+      "Trampoline": "80FB57",
+      "RuntimeParity": "not verified",
+      "SourceSpans": [
+        {
+          "Sha256": "9B9DF2ADFC2C018ADA92C0B88D83A02108E724C293A0D46C6B58988D917297E5",
+          "Length": 5,
+          "Address": "80FB57",
+          "BytesBase64": "IkC0B2A="
+        },
+        {
+          "Sha256": "DA65500BBF3AA17F6CE6C95E18425BC04E559509C8FCB6FFE916890A51EE004C",
+          "Length": 31,
+          "Address": "07B440",
+          "BytesBase64": "wiALqVgNW+IgpgH8ULQra1+0H7XftR+1H7UfteIgYA=="
+        },
+        {
+          "Sha256": "9D9BC9D77C0F8E7F16EC15EBB96D183929442B039C0543636D34780144C81141",
+          "Length": 41,
+          "Address": "07B49C",
+          "BytesBase64": "wiCtAgOPQsl/rQQDj0TJf60GA49GyX+9k72NAgO9lb2NBAO9l72NBgM="
+        },
+        {
+          "Sha256": "03A16AF9F75484BC89DBF6FC3C6AF3D0CCCB88D96E9E0CCC82EBA78DDF30E202",
+          "Length": 49,
+          "Address": "07B5DF",
+          "BytesBase64": "IufaAqkXjcEA7qcIwiBkAGQCZA6vQsl/jQIDr0TJf40EA69GyX+NBgPiIKkBjaEAYA=="
+        }
+      ],
+      "Entry": "07B440",
+      "ObjectEvent": 16,
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC"
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

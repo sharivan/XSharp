@@ -1075,7 +1075,7 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/10-object-10",
       "Entry": "07B440",
-      "Status": "pending native translation",
+      "Status": "excluded invalid event identification; 07B440 redirects to fixed screen/palette record 0D58",
       "Recipe": null,
       "NativeRuntimeParity": "not verified"
     },

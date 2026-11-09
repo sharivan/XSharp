@@ -508,12 +508,8 @@
       "Game": "X3",
       "Name": "RayTrapper",
       "SourcePacket": "x3/10-object-10",
-      "Shot": [
-        20,
-        21,
-        22
-      ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Shot": [],
+      "Status": "invalid event identification; excluded from original-event factories; invented shooting removed; focused registry/inventory regressions passed",
       "NativeRuntimeParity": "not verified"
     },
     {

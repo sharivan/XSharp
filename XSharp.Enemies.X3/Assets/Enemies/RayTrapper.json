@@ -8,7 +8,9 @@
   "ContextLoadSet": -1,
   "TransparentTiles": null,
   "Fidelity": "Original geometry and palette; approximate animation",
-  "Diagnostics": [],
+  "Diagnostics": [
+    "Event 10 is a fixed-record screen/palette controller; historical actor identity invalid; no original-event factory"
+  ],
   "Palette": [
     [
       104,
@@ -421,11 +423,7 @@
     6,
     7
   ],
-  "Shot": [
-    20,
-    21,
-    22
-  ],
+  "Shot": [],
   "Hitbox": [
     -20,
     -28,

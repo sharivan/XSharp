@@ -529,6 +529,16 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void X3SystemEvent10DoesNotSpawnTheMisidentifiedRayTrapperOrHotareecaCopy()
+    {
+        engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
+        Assert.False(engine.Content.TryCreate(OriginalGame.X3, 0x10, engine, 0, (100, 100), out var actor));
+        Assert.Null(actor);
+        Assert.Empty(engine.Entities.OfType<ContentEnemy>());
+        Assert.Equal(EnemyAttack.None, XSharp.Enemies.X3.RayTrapper.Data.Profile.Attack);
+        Assert.Empty(XSharp.Enemies.X3.RayTrapper.Data.Art.Shot);
+    }
+    [Fact]
     public void AllPrimaryFactoriesAreReachableThroughTheActualGameModules()
     {
         engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());

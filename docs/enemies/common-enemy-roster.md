@@ -13,8 +13,9 @@ activation/death stages remain pending). The [next direct-adaptation batch](nati
 adds Dodge Blaster, Ray Field/Ray Trap, Planty/Iworm, Morgun/Gas Pipe, Refleczer,
 Wall Shock and Atareeter. Subsequent individual integrations add the two Batton
 variants, Rolling Gabyoall, Tubamail S, Notor Banger, Escanail and Barite Laser.
-Twenty actors have original-derived control in some form; the other 84 retain
-generic controls. Behavioral verification is deferred;
+Twenty actors have original-derived control in some form; 83 retain generic
+controls and one historical actor (RayTrapper) is excluded after its event
+identification proved invalid. Behavioral verification is deferred;
 no actor in this batch is classified as a completed native conversion.
 
 ## Architecture
@@ -158,7 +159,7 @@ entity factory; they are not additional original object-event IDs.
 | MineTortoise | `1C` | Patrol / Lob |
 | MudPourer | `3F` | Stationary / Drop |
 | NotorBanger | `08` | Hop / Lob |
-| RayTrapper | `10` | Stationary / Aimed |
+| RayTrapper (historical only) | `10` association invalid | Excluded from original-event registration; fixed screen/palette handler, not a common enemy |
 | SnowRider | `23` | Charge / Horizontal |
 | SnowRiderPilot | `23` | Hop / Horizontal |
 | Tombort | `1F` | Wave / Lob |
