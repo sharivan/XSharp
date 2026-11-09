@@ -186,12 +186,12 @@
       "Name": "Blecker",
       "SourcePacket": "x2/37-blecker",
       "Shot": [
-        12,
-        13,
         14,
-        15
+        15,
+        16,
+        17
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "original projectile 1B script 3 frames 14..17 selected; generic firing timing retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

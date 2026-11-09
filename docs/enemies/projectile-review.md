@@ -58,6 +58,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
   scripts 0B/0C in assembly 66, which select the isolated mace graphics 22/23.
   Full-body attack poses 16/17 are removed from Shot. The current returning
   trajectory is still a functional adapter; native chain/weapon states are pending.
+- Blecker: projectile 1B uses `$03:A7A8`, parent assembly 53, script 3. Frames
+  14..17 are the 16x16 shot animation; poses 12/13 included the complete turret.
+  The focused check advances every configured shot frame to catch body poses
+  appearing later in an otherwise correct initial projectile image.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
