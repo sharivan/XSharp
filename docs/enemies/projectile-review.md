@@ -95,6 +95,17 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   muzzle (+/-24,-12), and horizontal speed 4. Parent charge/firing scheduling
   remains approximate; native draw/camera culling is not certified.
 
+- Rideroid G: `$03:9BF6..9C23` allocates projectile 21 at (+/-19,-6).
+  `$03:9E33..9E80` clears tile page 18, selects assembly 08/script 4 and native
+  OBJ palette 2 (flags 34). The global list `$86:F8B3` loads graphics 0A to
+  VRAM 6800, so tile FD is resource tile 125, not a ride-armor tile. Script 4
+  alternates aliased frames 12/4 of the same 8x8 bullet. Stage initialization
+  at `$00:9F03` loads palette selector 1C with base 20 into OBJ palette 2;
+  its colors start at `$85:B220`. The child retains damage 1, CDD4 10x8 hitbox,
+  horizontal speed 3 and original animation durations. Two focused checks cover
+  both facings, spawn resets, muzzle offsets and eight movement/animation ticks.
+  The parent body/firing schedule and native slot/camera limits remain pending.
+
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
 The rest of the old generic arena suite has not been certified after native AI

@@ -1,0 +1,27 @@
+[
+  {
+    "Idle": [
+      4
+    ],
+    "Shot": [],
+    "Move": [
+      4
+    ],
+    "Attack": [
+      4
+    ],
+    "TileBias": 128,
+    "Packet": "x2/2f-rabbit-ride-armor",
+    "PaletteIndex": 28,
+    "GraphicsId": 10,
+    "Sheet": "sprites-00e6",
+    "Name": "RideroidBullet",
+    "AssemblyId": 8,
+    "Hitbox": [
+      -5,
+      -4,
+      5,
+      4
+    ]
+  }
+]

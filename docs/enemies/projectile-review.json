@@ -253,11 +253,10 @@
       "Game": "X2",
       "Name": "RideroidG",
       "SourcePacket": "x2/2f-rabbit-ride-armor",
-      "Shot": [
-        27
-      ],
-      "Status": "body pose found in Shot selection; correction pending",
-      "NativeRuntimeParity": "not verified"
+      "Shot": [],
+      "Status": "dedicated shared-graphics projectile 21 uses assembly 08 script 4, graphics 0A and palette 1C; two facing/muzzle/eight-tick regressions passed",
+      "NativeRuntimeParity": "not verified",
+      "ProjectileResource": "XSharp.Enemies.X2/Assets/Enemies/RideroidBullet.json"
     },
     {
       "Game": "X2",

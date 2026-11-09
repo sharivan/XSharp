@@ -258,6 +258,35 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(facing, shot.Direction); Assert.Equal(origin + (sign * 4, 0), shot.Origin);
         Assert.Equal(new Vector(sign * 4, 0), shot.Velocity);
     }
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void RideroidEmitsTheSharedBulletInsteadOfItsRideArmor(Direction facing, int sign)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.RideroidG));
+        var type = typeof(XSharp.Enemies.X2.RideroidG).Assembly.GetType("XSharp.Enemies.X2.RideroidBullet")!;
+        Prepare(type);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X2.RideroidG)); actor.Direction = facing;
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(type, shot.GetType()); Assert.NotEqual(actor.SpriteSheetName, shot.SpriteSheetName);
+        Assert.Equal(actor.Origin + (19 * sign, -6), shot.Origin);
+        Assert.Equal((FixedSingle)10, shot.Hitbox.Width); Assert.Equal((FixedSingle)8, shot.Hitbox.Height);
+        Vector origin = shot.Origin;
+        for (int frame = 0; frame < 8; frame++)
+        {
+            Assert.Contains(shot.CurrentAnimation.CurrentFrame, new[] { 4, 12 });
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+            Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(origin + (sign * 3 * (frame + 1), 0), shot.Origin);
+            Assert.Equal(new Vector(sign * 3, 0), shot.Velocity);
+            Assert.Equal(facing, shot.Direction);
+        }
+        Assert.Equal(1, (int)shot.ContactDamage);
+    }
     [Fact]
     public void HotareecaAimedShotDoesNotCycleThroughItsEntireBody()
     {
