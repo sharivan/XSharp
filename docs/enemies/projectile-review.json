@@ -112,7 +112,7 @@
         12,
         13
       ],
-      "Status": "native directional/impact scripts integrated; four emission direction regressions passed",
+      "Status": "native orientation/impact scripts and integer octant aim adapted; four orientation and five emitted boundary cases passed; full native runtime pending",
       "NativeRuntimeParity": "not verified"
     },
     {

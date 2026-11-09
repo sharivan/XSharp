@@ -269,11 +269,26 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   breakup debris, native culling, combat tables and full original timing remain
   pending; this shot port does not count as another converted body.
 
-The current focused group passes 221 cases together, including all selected-pose
+- Ray Trap: `$87:BB09` calls the same integer helper before clearing the low
+  direction bit, selecting a shape through `$86:D226` and scaling velocity by
+  eight. The previous `Atan2`/rounding adapter chose a different sector at some
+  native octant-ratio boundaries, e.g. target offset (3,-8). It now uses
+  `NativeAim32` with its own retained original lookup bytes. Five emitted-child
+  cases verify exact selected velocities and first motion for offsets on both
+  sides of the vertical axis. Existing charge, orientation, impact and shape
+  control are preserved; native contact/culling order and full parity remain
+  unverified. Clearing the low direction bit intentionally preserves the native
+  asymmetry around the vertical direction rather than symmetrically rounding it.
+
+The current focused group passes 226 cases together, including all selected-pose
 pixel/palette checks, 24 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control
 regression group, not original-runtime or full generic-suite certification.
+At this milestone, the source register's 20 records and 89 retained byte spans
+were also checked against all three pinned local ROMs, including SHA1, address/
+offset mapping, decoded Base64 length, SHA256 and byte equality. This verifies
+source integrity, independently from the bounded controller checks above.
 The rest of the old generic arena suite has not been certified after native AI
 adaptations; its earlier universal initial-shot assumptions remain obsolete.
 

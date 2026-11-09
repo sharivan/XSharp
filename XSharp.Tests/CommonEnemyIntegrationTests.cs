@@ -167,6 +167,28 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(2, (int)shot.ContactDamage);
         Assert.NotEqual(Vector.NULL_VECTOR, shot.LaunchVelocity);
     }
+    [Theory]
+    [InlineData(3, -8, 0, -4096)]
+    [InlineData(4, -8, 1824, -3656)]
+    [InlineData(-3, -8, -1824, -3656)]
+    [InlineData(3, 8, 1824, 3656)]
+    [InlineData(-3, 8, 0, 4096)]
+    public void RayTrapUsesNativeIntegerSectorBoundariesBeforeDiscardingTheOddDirection(int dx, int dy, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.RayTrap));
+        var type = typeof(XSharp.Enemies.X1.RayTrap).Assembly.GetType("XSharp.Enemies.X1.RayTrapLaser")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var trap = (XSharp.Enemies.X1.RayTrap)Spawn(typeof(XSharp.Enemies.X1.RayTrap));
+        Target().Origin = trap.Origin + (dx, dy); trap.Trigger();
+        for (int tick = 0; tick < 34; tick++) { trap.PreThink(); trap.DoFrame(); trap.PostThink(); }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != trap);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Vector expected = new(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(rawY));
+        Assert.Equal(expected, shot.LaunchVelocity);
+        Vector before = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(expected, shot.Velocity); Assert.Equal(before + expected, shot.Origin);
+    }
     [Fact]
     public void WalkBlasterEmitsItsSmallShotInsteadOfTheRecoilBodyAnimation()
     {

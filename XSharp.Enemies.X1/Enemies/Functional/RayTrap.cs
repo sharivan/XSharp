@@ -53,11 +53,13 @@ public sealed class RayTrap : OriginalAnimatedEnemy
     }
     private void Aim()
     {
-        Vector delta = (Engine.Player?.Origin ?? Origin) - Origin;
-        // Original aim is a 32-direction code rounded down to an even entry.
-        int angle = (int)System.Math.Round(System.Math.Atan2((double)delta.X, -(double)delta.Y) * 16 / System.Math.PI) & 31;
-        angle &= ~1;
+        Vector target = Engine.Player?.Origin ?? Origin;
         var data = Definition.Art.OriginalAnimation;
+        // $87:BB09 calls the integer helper, then discards the low direction bit.
+        // Trigonometric rounding changes sectors at native octant-ratio boundaries.
+        int angle = NativeAim32.Select(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()),
+            unchecked((ushort)target.X.Floor()), unchecked((ushort)target.Y.Floor()),
+            index => (byte)data.Read(0x86BB5A + index, true)) & ~1;
         shotKind = (byte)data.Read(0x86D226 + (angle < 16 ? angle / 2 : (32 - angle) / 2), true);
         shotFacing = angle < 16 ? Direction.RIGHT : Direction.LEFT;
         short x = (short)data.Read(0x86EE37 + angle * 4, false), y = (short)data.Read(0x86EE39 + angle * 4, false);

@@ -13,6 +13,7 @@ $checks = @(
     'MorgunFiresFlameFramesInsteadOfItsFullBodyPose',
     'TiranosEmitsTheOriginalEightPixelShotInsteadOfDinosaurPoses',
     'RayTrapKeepsTheLaserOrientationSelectedForItsTarget',
+    'RayTrapUsesNativeIntegerSectorBoundariesBeforeDiscardingTheOddDirection',
     'WalkBlasterEmitsItsSmallShotInsteadOfTheRecoilBodyAnimation',
     'VictoroidLobsTheSmallOriginalGrenadeInsteadOfWalkingBodyPoses',
     'VictoroidCustomerFiresSmallBulletsInsteadOfRecoloredBodyPoses',
