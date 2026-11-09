@@ -409,10 +409,10 @@
       "Name": "HammaHamma",
       "SourcePacket": "x3/2d-hamma-hamma",
       "Shot": [
-        16,
-        17
+        22,
+        23
       ],
-      "Status": "body pose found in Shot selection; correction pending",
+      "Status": "isolated native mace frames from projectile 15 scripts 11/12 replace full-body attack poses; generic returning logic retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {

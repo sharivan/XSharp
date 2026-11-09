@@ -54,6 +54,10 @@ silently rendering an enemy clone; it does not guess another actor's weapon.
 - Victoroid Customer's functional spread uses the same original assembly's
   horizontal shot script 19, frames 27/28 (14x8 and 16x8), with its alternate
   palette. Body poses 16..19 are no longer emitted as bullets.
+- Hamma Hamma: projectile 15 dispatches to `$08:C761`; initialization chooses
+  scripts 0B/0C in assembly 66, which select the isolated mace graphics 22/23.
+  Full-body attack poses 16/17 are removed from Shot. The current returning
+  trajectory is still a functional adapter; native chain/weapon states are pending.
 
 Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
 missing-projectile rejection, and generic shot launch/lifetime continuation.
