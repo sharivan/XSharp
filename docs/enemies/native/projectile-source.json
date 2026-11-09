@@ -50,7 +50,10 @@
         }
       ],
       "Game": "X1",
-      "PaletteIndex": 160
+      "PaletteIndex": 160,
+      "Pool": "enemy-projectile",
+      "ProjectileId": 10,
+      "Entry": "828BF3"
     },
     {
       "Frames": [
@@ -107,7 +110,10 @@
         }
       ],
       "Game": "X2",
-      "PaletteIndex": 28
+      "PaletteIndex": 28,
+      "Pool": "enemy-projectile",
+      "ProjectileId": 33,
+      "Entry": "039E33"
     },
     {
       "Frames": [
@@ -139,7 +145,10 @@
         }
       ],
       "Game": "X3",
-      "PaletteIndex": 34
+      "PaletteIndex": 34,
+      "Pool": "enemy-projectile",
+      "ProjectileId": 48,
+      "Entry": "3DFCEA"
     },
     {
       "FixedDirectPage": "0D58",
@@ -177,6 +186,453 @@
       "Entry": "07B440",
       "ObjectEvent": 16,
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC"
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 167387,
+          "Length": 16,
+          "Sha256": "87FF772B82516980692958AFED41747E8774AF622C62EC112FE53D656034C560",
+          "BytesBase64": "IhzbANAJqSAgZY6pAYU44g==",
+          "Address": "058DDB"
+        },
+        {
+          "FileOffset": 167940,
+          "Length": 85,
+          "Sha256": "FCCF900C1F011BD539BDBE42F2D888E01FDAF555C81DD4B629750C628F3EAA2B",
+          "BytesBase64": "qQKFJoUnZDBkKMIwqevVhSCmN6AABKkkACQQcAagAPyp3P+EGmQcGH0FAIUFvQgAOOkKAIUI4jBkBGQHZB9kHqlkhTqpCiKQxgipBIUSqQKFAWQCXA==",
+          "Address": "059004"
+        },
+        {
+          "FileOffset": 1569616,
+          "Length": 8,
+          "Sha256": "8AD585D4A5A8B92AAF14852E411F9BEE978FC026BB038853960D0A9BBB835656",
+          "BytesBase64": "AgAWAoAX+v8=",
+          "Address": "2FF350"
+        }
+      ],
+      "ProjectileId": 32,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 10,
+      "Game": "X2",
+      "Entry": "058FFB",
+      "Actor": "DiskBoy08",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x2/49-disk-boy-08",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 125,
+      "Frames": [
+        22,
+        23
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 238894,
+          "Length": 67,
+          "Sha256": "43B4212BD3A832327CF61EACC72F557EDEF9BDECD7B1034FAB02096BE605CB78",
+          "BytesBase64": "CCLe2ALQOsIwpQidCAClBZ0FAHudNQDiIKkFnQoAqQGdAACtAACdCwCeAQCeAgCeAwClFp0WAKURnREApRidGAAoYA==",
+          "Address": "07A52E"
+        },
+        {
+          "FileOffset": 159135,
+          "Length": 77,
+          "Sha256": "9D10E5AEA2A46692B83D8CC21EA0E826296E5B8477A91964730AF7C3F57BB6A5",
+          "BytesBase64": "qQKFEqkDhSapIIUnZDCpAYUopRGFEIlA8ATmC+YLwhCmNb0mAMkC8ALmJqkDIme5BMIgpQWFOGQcZBpkHqmL0YUg4jCpAoUBZAJkA2A=",
+          "Address": "04ED9F"
+        },
+        {
+          "FileOffset": 159287,
+          "Length": 32,
+          "Sha256": "CE6B3DF83B643E639F57657DC47F41E86238BACE952617C3CBB459D482BC1E55",
+          "BytesBase64": "IKrupQ8QGCC77iDc7qkEIme5BKkBhTCpQ4U6qQKFAmA=",
+          "Address": "04EE37"
+        },
+        {
+          "FileOffset": 2068627,
+          "Length": 20,
+          "Sha256": "DD8E4CD3A691772AF172A584157B28498B3F4E6C7B565FC7F267B7BE441FC81B",
+          "BytesBase64": "AgARAgATAgASAgARAgAUAoAS7v8=",
+          "Address": "3F9093"
+        }
+      ],
+      "ProjectileId": 5,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 4,
+      "Game": "X3",
+      "Entry": "04ED8B",
+      "Actor": "Caterkiller",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/0b-caterkiller",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 31,
+      "Frames": [
+        17,
+        19,
+        18,
+        17,
+        20,
+        18
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 247371,
+          "Length": 90,
+          "Sha256": "FE5F824BBD0B30042419DC16CC5D876E89642A78447DFD37D3D09CF6C75B13A8",
+          "BytesBase64": "whAi3tgC0E/+AACpC50KAKUYnRgApRadFgClEZ0RAKU4nTgAngsApTYKCqilEYlAwiDwBpgYaQgAqKUFGHmzwJ0FAKUIGHm1wJ0IAJ4cAOIwqRMiK4AB4jBg",
+          "Address": "07C64B"
+        },
+        {
+          "FileOffset": 161341,
+          "Length": 128,
+          "Sha256": "94A3F503C552F2130B2485CAFC2FA31220904DEEF2061C0B89564BDFD9343009",
+          "BytesBase64": "4iCpBIUSqQGFJqkBhSdkMKkChShkN6kBhS+pAoUBZAKpCoU0qQWFOWQfqTCFOqUL0DFkHmQ1ZDalOPAEqQGFNqURiUDCIPAIqXACGGU1gAapkP045TWFGqkx0oUg4iCpB4AYqVqFHsIgqQAFhRypO9KFIOIgqQKFAqkIIme5BGA=",
+          "Address": "04F63D"
+        },
+        {
+          "FileOffset": 2070054,
+          "Length": 8,
+          "Sha256": "5D70FBA2B5E355C6B72D040A1C1CB40BA2B069E783C1341B79EFBE429A88A08C",
+          "BytesBase64": "AgATAoAU+v8=",
+          "Address": "3F9626"
+        },
+        {
+          "FileOffset": 2070062,
+          "Length": 14,
+          "Sha256": "BA87A7394A4C7F35DA86F763760E972EA0B97A099820FE6075C17340C3840AA8",
+          "BytesBase64": "AgAVAgAaAgAbAoAc9P8=",
+          "Address": "3F962E"
+        }
+      ],
+      "ProjectileId": 11,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 7,
+      "Game": "X3",
+      "Entry": "04F62B",
+      "Actor": "HeadGunner",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/18-head-gunner",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 42,
+      "Frames": [
+        19,
+        20
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 247461,
+          "Length": 114,
+          "Sha256": "C9BA644423A59B9B94BF3A796237FDDA7AF19D17F119F23EA005F900A2B5ECE0",
+          "BytesBase64": "whAi3tgC0Gf+AACpC50KAKUYnRgApRadFgClEZ0RAJ44AKkBnQsAoAAApRGJQMIg8AOgBAClCBh5xcCdCAA47eAJnRoApQUYecPAnQUAOO3dCUn//woKCjAGGH0aAIAEOP0aAJ0aAOIwqUIiK4AB4jBg",
+          "Address": "07C6A5"
+        },
+        {
+          "FileOffset": 161440,
+          "Length": 29,
+          "Sha256": "67C86152C4371069E84F4D1A4B4AAD2246683F13BD04A2E0B4C3D40626A54C9D",
+          "BytesBase64": "qVqFHsIgqQAFhRypO9KFIOIgqQKFAqkIIme5BGA=",
+          "Address": "04F6A0"
+        },
+        {
+          "FileOffset": 2070062,
+          "Length": 14,
+          "Sha256": "BA87A7394A4C7F35DA86F763760E972EA0B97A099820FE6075C17340C3840AA8",
+          "BytesBase64": "AgAVAgAaAgAbAoAc9P8=",
+          "Address": "3F962E"
+        }
+      ],
+      "ProjectileId": 11,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 8,
+      "Game": "X3",
+      "Entry": "04F62B",
+      "Actor": "HeadGunnerCustomer",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/18-head-gunner",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 42,
+      "Frames": [
+        21,
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 250087,
+          "Length": 10,
+          "Sha256": "FD3B459DBB3B5877F16DEA9B3EC9210F43A369E588CD0AF6EE2A4647039E98C1",
+          "BytesBase64": "LNGb0cTR/9GL0g==",
+          "Address": "07D0E7"
+        },
+        {
+          "FileOffset": 250568,
+          "Length": 74,
+          "Sha256": "15F4B1656CD0B595C7F9AD3A1AE44C07AF25A0354441CBB590A9430C6893FF3F",
+          "BytesBase64": "whAi3tgC0D/+AACpDZ0KAKUYnRgApRadFgClNp0LAKAAAKURnREAiUDwBMjIyMjCIKUFGHkLwZ0FAKUIGHkNwZ0IAHudPgDiMGA=",
+          "Address": "07D2C8"
+        },
+        {
+          "FileOffset": 162032,
+          "Length": 104,
+          "Sha256": "6580C3C9E9DC111680E01FE96F9AB5396149E999E96D75DEC1A1EF3C23106AD5",
+          "BytesBase64": "4iDCEKY+/jwA4hCpBIUSqQeFKKkChQFkA2QwZC+lEYUQqQKFJqkEhSepQIUeZB9kNWQ5qf+FOqkBhS+lCzoKqKURiUDCINAIuY/SSf//gAO5j9KFGqkABYUcqV3ShSDiIKkHIme5BGA=",
+          "Address": "04F8F0"
+        },
+        {
+          "FileOffset": 2069878,
+          "Length": 15,
+          "Sha256": "5E0EA8431AF2DF63B8D289DB1786870CDB4AB942F0F2B4145CD538AF8353783E",
+          "BytesBase64": "PIAM/f88gA39/zyADv3/",
+          "Address": "3F9576"
+        }
+      ],
+      "ProjectileId": 13,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 7,
+      "Game": "X3",
+      "Entry": "04F8DE",
+      "Actor": "WildTank",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/1d-wild-tank",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 41,
+      "Frames": [
+        12
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 253825,
+          "Length": 16,
+          "Sha256": "586A70364E9B355DB9002FECE59E191B888C4C39A00AE68C41E7596CB2A50315",
+          "BytesBase64": "1N/13xngQ+BU4HHghOCb4A==",
+          "Address": "07DF81"
+        },
+        {
+          "FileOffset": 254218,
+          "Length": 94,
+          "Sha256": "595A1E8DBC2B41BB2C98B18508AA6F21F5967105D8E69FAFA1408F446B210AF0",
+          "BytesBase64": "xj7QFMIQIt7YAtAGngsAIDbh4jCpMIU+YMIQIt7YAtAIqQKdCwAgNuHiMGDCEKkBnQoA/gAApRidGAClFp0WAKURnREAngEAngIAwiClBZ0FAKUInQgAe508AOIwYA==",
+          "Address": "07E10A"
+        },
+        {
+          "FileOffset": 277628,
+          "Length": 107,
+          "Sha256": "C8412367EF8F1DFB22D14AB53B5DC517E8A74A904BF563D396E405041A8CE24A",
+          "BytesBase64": "pQsKCqilEYlA0AUgE76AAyAtvuIwqQSFJ6kChSipEIUnZBipAoUBZAKmC/yuvFxnuQSyvMm8wiCp/9CFIOIgIEe+ZDtkJqkChRKpAWDCIKkJ0YUgZBziIGQfZB6pBIUSqQKFJqlChTmpDGA=",
+          "Address": "08BC7C"
+        },
+        {
+          "FileOffset": 2068905,
+          "Length": 19,
+          "Sha256": "8F087AFD3BBA1D0AB8F04AA94D46E34BF56858FF8386994520E93507A7493E0D",
+          "BytesBase64": "PIAC/f8CAAMDAAQEAAUFgAb0/w==",
+          "Address": "3F91A9"
+        }
+      ],
+      "ProjectileId": 1,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 1,
+      "Game": "X3",
+      "Entry": "08BC6B",
+      "Actor": "SnowRider",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/23-snow-slider",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 33,
+      "Frames": [
+        2
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 254243,
+          "Length": 69,
+          "Sha256": "688ED221160C0C2AD0108675A2A0F95EB26E2C4BD7F7607AD3678D0BE377E651",
+          "BytesBase64": "whAi3tgC0AipAp0LACA24eIwYMIQqQGdCgD+AAClGJ0YAKUWnRYApRGdEQCeAQCeAgDCIKUFnQUApQidCAB7nTwA4jBg",
+          "Address": "07E123"
+        },
+        {
+          "FileOffset": 277705,
+          "Length": 30,
+          "Sha256": "314205BE66D33AC2E9CB9E87EA42D57E86B51A4F9E93AD53D31A668729256A16",
+          "BytesBase64": "wiCpCdGFIGQc4iBkH2QeqQSFEqkChSapQoU5qQxg",
+          "Address": "08BCC9"
+        },
+        {
+          "FileOffset": 278035,
+          "Length": 68,
+          "Sha256": "A4D34D27B75DD8C266473ABA75F0FF7201975104E380257DDCF5683841F4A59E",
+          "BytesBase64": "wiC5E9EYZQWFBbkV0RhlCIUIuSPRhRriIGDCILkX0RhlBYUFuRXRGGUIhQi5JdGFGuIgYMIgqQAEhRziIKlAhR5kH2A=",
+          "Address": "08BE13"
+        },
+        {
+          "FileOffset": 217363,
+          "Length": 28,
+          "Sha256": "3A35C9B707C01DF0FBEE579125964F1060D9BA874185B41E718E6E0F615F06A8",
+          "BytesBase64": "IAD4/+D/AADq//z/FgAAAAACAP4AAAAAAP0AAw==",
+          "Address": "06D113"
+        },
+        {
+          "FileOffset": 2068996,
+          "Length": 5,
+          "Sha256": "603DC8B4BB86D49856B7EDFA0DB25EB30133A74170BB8A8790977014A6186708",
+          "BytesBase64": "PIAO/f8=",
+          "Address": "3F9204"
+        }
+      ],
+      "ProjectileId": 1,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 12,
+      "Game": "X3",
+      "Entry": "08BC6B",
+      "Actor": "SnowRiderPilot",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/23-snow-slider",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 33,
+      "Frames": [
+        14
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 1570700,
+          "Length": 186,
+          "Sha256": "29E9BC2C5FC07A0F37ADA893BB7782DAD282BA0C71408BDA32FF0034545B761F",
+          "BytesBase64": "pgF8kfeX9+n3g/imAvyg91xZ2ACk98v3qQGFJoUnZDBkKGQSZDepAoU4hQ5kBGQHZB9kHqkFIpDGCKkChQJgInPGCKUPEBWpBCKQxgjCIKlZ1YUg4iCpAoUBZAJgpQ7wD6kBhS8gAfgiUtcIXFnYAKkEhQFrIq/ZACBG+CJezQilK/AM5jelN8kE0AWpBIUBYMIgpSuJDADwCqUcSf//GoUcgA2JAwDwCKUaSf//GoUa4iCpLiIehQBg",
+          "Address": "2FF78C"
+        },
+        {
+          "FileOffset": 1563017,
+          "Length": 14,
+          "Sha256": "1DC905B77453E6D041894226C394EE2B7A3AE1959449A7175A1DA989D5584125",
+          "BytesBase64": "AwAQAwARAwASA4AT9P8=",
+          "Address": "2FD989"
+        },
+        {
+          "FileOffset": 1563031,
+          "Length": 17,
+          "Sha256": "E82C6A9202F02C59EC70E4B584AF4E65FC07BFD7F62EF48710E608A1E9E48ADB",
+          "BytesBase64": "AwAUAwAVAwAWAwAVA4AU8f8=",
+          "Address": "2FD997"
+        }
+      ],
+      "ProjectileId": 29,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 4,
+      "Game": "X2",
+      "Entry": "2FF78C",
+      "Actor": "Refleczer",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x2/44-refleczer",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 115,
+      "Frames": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 89729,
+          "Length": 206,
+          "Sha256": "B35574BB5F4EB3732AAC9DBDB6554F8382740783E26AF386A2F856424617E58E",
+          "BytesBase64": "pgF8ht6K3tjepgLQJeYCqQKFEoUnZCipAoUmqTyFN8IgqfjfhSDiIKkohRapBCKQxgilDxAZqQKFAWQChQ6FKCD63iAx36ULGGkJXJDGCCJzxghcWdgApQ7QBFxn2wDGN/D4Iq/ZACJS1wilN8kUsANKkARcWdgAa8IgpQsKqr393yn/AImAAPADCQD/GGUIhQi9/N8p/wCJgADwAwkA/yQQUARJ//8aGGUFhQXiIGDCIKYLvQLgJBBQA70F4AoKqr0k84UavSbzhRziIGA=",
+          "Address": "02DE81"
+        },
+        {
+          "FileOffset": 1554008,
+          "Length": 14,
+          "Sha256": "5465D354741785268C25029762D6445426D109AFC0B4D2CE5B7ED41F50A54D52",
+          "BytesBase64": "AgANAwAOBAAPBIAP/f8=",
+          "Address": "2FB658"
+        },
+        {
+          "FileOffset": 1554069,
+          "Length": 15,
+          "Sha256": "B5B582641097F0516B83F90CF496288E47F858459289F42CAC83C6BFCDB10032",
+          "BytesBase64": "AYAQ/f8BgBv9/wGAHP3/",
+          "Address": "2FB695"
+        }
+      ],
+      "ProjectileId": 17,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 9,
+      "Game": "X2",
+      "Entry": "02DE81",
+      "Actor": "BariteLaser",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x2/2d-barite-laser",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 40,
+      "Frames": [
+        16,
+        27,
+        28
+      ]
+    },
+    {
+      "SourceSpans": [
+        {
+          "FileOffset": 158341,
+          "Length": 161,
+          "Sha256": "46ABB0DC9F4D0F4636E20D8B3C8E542497B7977FB33EE1E2C9F340EF3445C423",
+          "BytesBase64": "pgF8iuqW6ubqF+vQ6tzq4uriEMIgqTPRhSCkHrk90YUauT/RhRziIKlAhR5kH2QwqQKFKKkEhRKpAoUmqQGFJ6kLIme5BKkChQFrpTMwBMYw0A5cP9sCqQKFAYAEXPbdAiKK1QKwIiL41gIi98AEpSspD9AQInTLBNAKIjHLBNAEXDbWAmQCgASpBIUCqQSFAWulAtAHIuDWBOYCa1wz2QI=",
+          "Address": "04EA85"
+        },
+        {
+          "FileOffset": 212199,
+          "Length": 16,
+          "Sha256": "5D35D3904ADAE904EFB36186B8F4BD2B1E62B5B56C7073232164D496D9AE2585",
+          "BytesBase64": "8P/n/wAA4v8QAOf/AADi/w==",
+          "Address": "06BCE7"
+        },
+        {
+          "FileOffset": 217405,
+          "Length": 16,
+          "Sha256": "2723AE19BF341AA627C3352D189F6A493ADFB378D433881B1267CD223E0545F3",
+          "BytesBase64": "AP0AA2D/AAYAAwADoAAABg==",
+          "Address": "06D13D"
+        }
+      ],
+      "ProjectileId": 2,
+      "RuntimeParity": "not verified",
+      "AnimationSelector": 11,
+      "Game": "X3",
+      "Entry": "04EA85",
+      "Actor": "NotorBanger",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "SourcePacket": "x3/08-notor-banger",
+      "Interpretation": "See projectile-review.md; static source evidence and named focused checks are distinct from complete native control",
+      "AssemblyId": 4,
+      "Frames": [
+        12
+      ]
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

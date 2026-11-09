@@ -192,10 +192,11 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   do not use an approximate oblique-aim solver. Terrain/contact ordering and
   full enemy firing cadence are still outside the focused trajectory check.
 
-Forty-one focused checks passed together: 20 complete native body frame-table
-mapping cases and 21 projectile emission, animation, facing/motion, missing-art
-and removed-attack regressions. The registry/inventory checks additionally cover
-the excluded event mapping.
+The current focused group passes 174 cases together, including all selected-pose
+pixel/palette checks, 21 native frame-table mappings, actual emissions and native
+charge/flight/facing/trajectory checks, removed attacks and registry/inventory
+coverage of the invalid event mapping. This is a bounded presentation/control
+regression group, not original-runtime or full generic-suite certification.
 The rest of the old generic arena suite has not been certified after native AI
 adaptations; its earlier universal initial-shot assumptions remain obsolete.
 
@@ -203,3 +204,16 @@ Large or owner-like graphics can also be legitimate (a turtle shell, released
 enemy, mace or extended dirt column). Review their original role before removing
 or replacing them. Pending ledger entries are not certified correct just because
 they are smaller than an enemy.
+
+Run the current focused regression group, including all selected-pose pixel/
+palette checks, native frame-table mappings, registry/inventory checks and actual
+projectile/controller cases, without a ROM or render/audio devices:
+
+```powershell
+pwsh -File tools/Test-EnemyProjectiles.ps1
+```
+
+`-NoBuild` reuses an already built test assembly. The source register additionally
+retains the explicit Snow Slider/Wild Tank state-table extents and selected code/
+animation bytes. Automatic indirect-table recovery can stop before valid states;
+an omitted allocation in a recovered graph is not evidence that no attack exists.

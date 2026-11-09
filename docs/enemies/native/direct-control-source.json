@@ -1,7 +1,7 @@
 {
   "Schema": 1,
   "Method": "Direct semantic C# adaptation of extracted original assembly and metadata; no AI transpilation.",
-  "Validation": "Compilation only; behavioral, regression and native runtime verification deferred by user instruction.",
+  "Validation": "Compilation plus individually documented focused projectile/wind regressions; broad behavior and native runtime parity remain unverified. See projectile-review.md for per-actor scope.",
   "Actors": [
     {
       "Game": "X1",
