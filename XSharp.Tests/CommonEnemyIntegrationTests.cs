@@ -624,6 +624,24 @@ public class CommonEnemyIntegrationTests : IDisposable
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
         Assert.Equal(180, actor.ControllerAge);
     }
+    [Fact]
+    public void CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast()
+    {
+        var data = Prepare(typeof(XSharp.Enemies.X3.Crablaster));
+        var actor = Spawn(typeof(XSharp.Enemies.X3.Crablaster));
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn(); shot.PostSpawn();
+        int[] originalFrames = [11, 12, 33];
+        for (int tick = 0; tick < 18; tick++)
+        {
+            var expected = data.Art.Frames[originalFrames[tick / 6]];
+            var bounds = shot.CurrentAnimation.CurrentFrameBoundingBox;
+            Assert.Equal(new Vector(expected.Left + expected.OriginX, expected.Top + expected.OriginY), bounds.Origin);
+            Assert.Equal((FixedSingle)16, bounds.Width); Assert.Equal((FixedSingle)16, bounds.Height);
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        }
+    }
     private ContentEnemy FireHelitMissile(Direction facing, ushort subtype, byte heightVariant)
     {
         Prepare(typeof(XSharp.Enemies.X3.Helit));

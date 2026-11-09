@@ -761,6 +761,68 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Parent subtype/facing and byte 35 copied at allocation. Normal variant selects lateral velocity without moving; high subtype bit descends one pixel per tick until player-height threshold. Horizontal speeds 0260/0240, 120-tick decrement-before-motion lifetime. Rotor helper script 01 is separate. Parent firing/body AI, weapon damage table, explosion services and scheduling unported."
+    },
+    {
+      "Actor": "Crablaster",
+      "Game": "X3",
+      "SourcePacket": "x3/11-crablaster",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 9,
+      "Entry": "04F02E",
+      "AssemblyId": 32,
+      "AnimationSelector": 3,
+      "Frames": [
+        11,
+        12,
+        33
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07B930",
+          "FileOffset": 244016,
+          "Length": 147,
+          "Sha256": "044FEBED4BD1443F75CABF2A894F9EC0972E54881682DCA3CE841F17379EC5C3",
+          "BytesBase64": "whAi3tgC0E7+AACpCZ0KAKUYnRgApRadFgCpBp0SAKUQnREAngsAiYDwB6U4GGkCgAKlOJ04AAoKwiCopQUYec29nQUApQgYec+9nQgA4jCpOCIrgAHiEGDCECLe2ALQMf4AAKkJnQoApRidGAClFp0WAKkEnRIApRCdEQCpAZ0LAMIgpQWdBQClCJ0IAHudPgDi"
+        },
+        {
+          "Address": "04F02E",
+          "FileOffset": 159790,
+          "Length": 146,
+          "Sha256": "6C25597E4E950370528F4B532819D6DC1C693B0CA2751C3B1E26658EEE0EC76D",
+          "BytesBase64": "pgH8NPBrQPDy8OPxwPDN8NPwqQSFEqkChQGFAmQvpQsKqvxU8GBY8JTwqQOFJoUnZDBkAmQfZB5kKWQqqQGFKKlghTymOL0N0goKqsIgvY7hhRq9kOGFHKn50YUg4iCpAyJnuQRgqUAEAKkDhSapCIUnpRGFEMIgqQPShSDiIKkChShkMKkBhTiFPakOIme5BGA="
+        },
+        {
+          "Address": "3F90D9",
+          "FileOffset": 2068697,
+          "Length": 2,
+          "Sha256": "319344F14BE7A294F789CE6B2D4F50C4CF2A20FDA4733255EFBE4E6EC48728F0",
+          "BytesBase64": "RwA="
+        },
+        {
+          "Address": "3F911A",
+          "FileOffset": 2068762,
+          "Length": 11,
+          "Sha256": "26365408F6B99E041893926485AF08BAF6E71E8938AA38C52C6373B099B9D734",
+          "BytesBase64": "AgALAgAMAoAh9/8="
+        },
+        {
+          "Address": "3F916F",
+          "FileOffset": 2068847,
+          "Length": 8,
+          "Sha256": "A4E33E2458CFF5E340D49ADF43EEE0B25B87365973586C0EB9890AE74C8164C4",
+          "BytesBase64": "AgAfAoAe+v8="
+        },
+        {
+          "Address": "06D1F9",
+          "FileOffset": 217593,
+          "Length": 36,
+          "Sha256": "B367B4169284ED23592C810E0BE65B7B449D0FD6EE10084EEE81BEB1E419B85D",
+          "BytesBase64": "AAAICAAAAAgIAAAAIREAAAAhEQAcBBQMAQEICAABAQYGBAAE"
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Subtype 0 launches script 03, three 16x16 frames at two ticks each; parent byte 38 selects a velocity angle through 06D20D/06E18E. Subtype 1 is parent-linked, script 0E holds large frames 31/30 and is a separate native role. Generic aimed projectile timing/motion retained; full composite/parent control pending."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

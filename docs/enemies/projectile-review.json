@@ -360,9 +360,10 @@
       "SourcePacket": "x3/11-crablaster",
       "Shot": [
         11,
-        12
+        12,
+        33
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "native projectile 09 subtype 0 script 03 includes terminal spark frame 33; generic aimed motion and six-tick adapter retained; native parent-linked subtype 1 pending",
       "NativeRuntimeParity": "not verified"
     },
     {

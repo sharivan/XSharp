@@ -222,7 +222,19 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   The body remains generic; enabling its Original sheet is needed by the child
   and does not add a converted body to the conversion ledger.
 
-The current focused group passes 184 cases together, including all selected-pose
+- Crablaster: `$07:B930..B9C2` allocates projectile 09 in two roles. Subtype 0
+  initializes script 03 at `$04:F08D`; `$3F:911A..9124` cycles frames 11/12/33
+  at two ticks each. The first two 16x16 frames were already valid, but the old
+  recipe omitted the third spark. The functional cycle now retains all three;
+  its six-tick timing/aimed trajectory still await native control adaptation.
+  Subtype 1 selects script 0E (large frames 31/30), keeps a parent reference and
+  follows the parent's position. It is a separate role, not another frame to add
+  to the flying bullet. A full-cycle headless case checks the real frame pivots
+  and geometry. Native angle/velocity tables, timers and parent-linked control
+  remain pending. The source span keeps the REP-20 context at `$04:F07A` before
+  word loads; decoding that block as an M8 entry produces false instructions.
+
+The current focused group passes 185 cases together, including all selected-pose
 pixel/palette checks, 22 native frame-table mappings, actual emissions and native
 charge/flight/facing/trajectory checks, removed attacks and registry/inventory
 coverage of the invalid event mapping. This is a bounded presentation/control

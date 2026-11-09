@@ -37,7 +37,8 @@ $checks = @(
     'NotorBangerEmitsItsSmallNativeShotWithEachOriginalLaunchVector',
     'DrillWayingDoesNotTurnItsCosmeticDustIntoHorizontalBullets',
     'HelitMissileUsesItsNativeSpriteLateralSpeedAndLifetime',
-    'HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight'
+    'HelitHighSubtypeMissileDropsBeforeTurningAtItsNativeHeight',
+    'CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast'
 )
 $filter = ($checks | ForEach-Object { 'FullyQualifiedName~' + $_ }) -join '|'
 $testArgs = @('test', 'XSharp.Tests/XSharp.Tests.csproj', '--nologo', '--filter', $filter, '-v', 'quiet')
