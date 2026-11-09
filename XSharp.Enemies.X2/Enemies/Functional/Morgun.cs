@@ -2,6 +2,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -151,8 +152,11 @@ public sealed class Morgun : OriginalAnimatedEnemy
         int angle = (aim + (Direction == Direction.RIGHT ? -shotIndex : shotIndex)) & 31;
         int x = (short)data.Read(0x06C891 + shotIndex, false), y = (short)data.Read(0x06C895 + shotIndex, false);
         Vector muzzle = Origin + (Direction == Direction.RIGHT ? x : -x, y);
-        Emit(muzzle, (FixedSingle.FromSubpixels((short)data.Read(0x06F324 + angle * 4, false)),
-            FixedSingle.FromSubpixels(-(short)data.Read(0x06F326 + angle * 4, false))), 0);
+        MorgunFlame shot = Engine.Entities.Create<MorgunFlame>();
+        shot.Origin = muzzle; shot.Facing = Direction.Oposite();
+        shot.NativeX = (short)data.Read(0x06F324 + angle * 4, false);
+        shot.NativeY = (short)data.Read(0x06F326 + angle * 4, false);
+        shot.Spawn();
         shotIndex += 2;
     }
     public bool HasFlameContact(Box target)
@@ -167,4 +171,31 @@ public sealed class Morgun : OriginalAnimatedEnemy
         if (Direction == Direction.RIGHT) x = -x;
         return (Origin + new Box(x - width, y - height, width * 2, height * 2)).IsOverlaping(target);
     }
+}
+
+/// <summary>X2 enemy-projectile 0E, $15:FA1F..FA83. Uses Morgun script 5's
+/// flame-only frames 28..31, rather than a full-body firing pose.</summary>
+internal sealed class MorgunFlame : OriginalAnimatedEnemy
+{
+    public MorgunFlame() { }
+    public override EnemyDefinition Definition => Morgun.Data;
+    public Direction Facing { get; set; }
+    public short NativeX { get; set; }
+    public short NativeY { get; set; }
+    private byte remaining;
+    [Precache] internal static void Precache() { }
+    protected override void InitializeOriginalControl()
+    {
+        Direction = Facing; Health = ContactDamage = 3; remaining = 90;
+        Invincible = true; HitResponse = HitResponse.IGNORE;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        SetOriginalAnimation(5);
+    }
+    protected override void ThinkOriginalControl()
+    {
+        if (--remaining == 0) { Kill(); return; }
+        AdvanceOriginalAnimation(); MoveOriginal(NativeX, NativeY);
+        Visible = remaining >= 30 || (Engine.FrameCounter & 1) != 0;
+    }
+    protected override Box GetHitbox() => new(-4, -5, 8, 8); // $06:DF25 = 00,FF,04,04,00.
 }

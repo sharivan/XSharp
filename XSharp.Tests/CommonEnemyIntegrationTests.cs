@@ -104,6 +104,23 @@ public class CommonEnemyIntegrationTests : IDisposable
         player.Alive=true; player.Health=32;
         Set("player",engine.Entities.GetReferenceTo(player)); return player;
     }
+    [Fact]
+    public void MorgunFiresFlameFramesInsteadOfItsFullBodyPose()
+    {
+        var definition = Prepare(typeof(XSharp.Enemies.X2.Morgun));
+        var shotType = typeof(XSharp.Enemies.X2.Morgun).Assembly.GetType("XSharp.Enemies.X2.MorgunFlame")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shotType.AssemblyQualifiedName!] = new PrecacheAction(shotType) { Called = true };
+        var morgun = Spawn(typeof(XSharp.Enemies.X2.Morgun));
+        typeof(XSharp.Enemies.X2.Morgun).GetMethod("FireOne", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(morgun, null);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), entity => entity != morgun);
+        Assert.Equal("MorgunFlame", shot.GetType().Name);
+        shot.NotifySpawn(); shot.PostSpawn();
+        var frame = Assert.IsType<Animation>(shot.CurrentAnimation).CurrentFrame;
+        Assert.InRange(frame, 28, 31);
+        Assert.InRange(definition.Art.Frames[frame].Width, 1, 16);
+        Assert.InRange(definition.Art.Frames[frame].Height, 1, 16);
+        Assert.Equal(3, (int)shot.ContactDamage);
+    }
     public static IEnumerable<object[]> Shooters => Actors.Where(a=>((EnemyDefinition)((Type)a[0]).GetProperty("Data")!.GetValue(null)!).Profile.Attack!=EnemyAttack.None);
     [Theory, MemberData(nameof(Shooters))]
     public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
