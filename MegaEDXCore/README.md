@@ -110,3 +110,9 @@ palette/flip/mirror/priority with its tile. The original standalone exporter
 swapped TR/BL; see the [regression and full asset audit](../docs/levels/graphics-quadrant-regression.md).
 The corrected packages require no engine schema change; affected external
 imports must be regenerated rather than transposing arbitrary authored levels.
+
+Runtime room/boss transitions must not depend on a ROM decoder being active.
+XSharp's normal and Sigma entry paths now use the registered boss for either
+asset or legacy sources; [the lifecycle audit](../docs/levels/boss-room-entry.md)
+records the Penguin/Bosspider integration checks. This behavior belongs to the
+runtime/game context, not to this decoder or the neutral imported event schema.

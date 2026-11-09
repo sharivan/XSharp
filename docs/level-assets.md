@@ -139,6 +139,10 @@ ROM-backed states require the research assembly and source ROM, not the demo.
 Rectangular spatial partitions now use consistent column/row addressing while
 preserving the historical square-grid wire order.
 
+Boss room entry depends on a registered boss, independently of the level source.
+Both normal and Sigma entry schedule their introduction/spawn for asset-backed
+hosts. See the [room-entry regression and validation](levels/boss-room-entry.md).
+
 ## Validation scope
 
 The checked-in asset catalog covers 41 stage slots (13 X1, 13 X2, 15 X3), with

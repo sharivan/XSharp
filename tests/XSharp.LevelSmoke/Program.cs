@@ -19,10 +19,10 @@ internal static class Program
             Environment.CurrentDirectory = AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file));
             bool campaign = args.Contains("--campaign");
-            GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) : new LevelTestGameManager(level) { InitialCheckpoint = point };
+            GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
-            BaseEngine.Initialize(typeof(DX9Engine), init, new IGameContentModule[]
+            BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
                 new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
@@ -34,6 +34,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--boss-room")) return CheckBossRoom((ScriptedLevelEngine)engine, capturePath);
             if (capturePath != null)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
@@ -110,6 +111,56 @@ internal static class Program
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
     }
+    private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath)
+    {
+        var boss = engine.Boss as XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin
+            ?? throw new InvalidOperationException("The imported Penguin boss event was not registered.");
+        var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle);
+        bool opened = false, crossed = false, closing = false, closed = false;
+        door.OpeningEvent += _ => opened = true; door.PlayerCrossingEvent += _ => crossed = true;
+        door.ClosingEvent += _ => closing = true; door.ClosedEvent += _ => closed = true;
+        if (boss.Alive) throw new InvalidOperationException("Boss spawned before room entry.");
+        engine.Input = XSharp.Engine.Keys.RIGHT;
+        int entryFrames = 0;
+        while (!engine.BossBattle && entryFrames++ < 420) BaseEngine.RunSingleFrame();
+        engine.Input = XSharp.Engine.Keys.NONE;
+        if (!engine.BossBattle || !opened || !crossed || !closing)
+            throw new InvalidOperationException($"Room entry failed: opened={opened}, crossed={crossed}, closing={closing}, closed={closed}, battle={engine.BossBattle}, player={engine.Player.Origin}, door={door.State}.");
+        var introSound = engine.GetSoundChannelByIndex(3).Stream.Source;
+        string? introTrack = introSound?.RelativePath;
+        if (introSound?.Names.Contains("Boss Intro") != true || boss.Alive || !engine.Player.InputLocked)
+            throw new InvalidOperationException("Room close did not schedule the normal introduction before boss spawn.");
+        int introductionFrames = 0;
+        while ((engine.Player.InputLocked || !boss.Alive || boss.Health < boss.MaxHealth) && introductionFrames++ < 900)
+            BaseEngine.RunSingleFrame();
+        var battleSound = engine.GetSoundChannelByIndex(3).Stream.Source;
+        string? battleTrack = battleSound?.RelativePath;
+        if (!closed || !boss.Alive || !boss.Visible || boss.Health != boss.MaxHealth || boss.HealthFilling ||
+            engine.Player.InputLocked || battleSound?.Names.Contains("Boss Battle") != true)
+            throw new InvalidOperationException($"Boss introduction stalled: closed={closed}, alive={boss.Alive}, health={boss.Health}, state={boss.State}, locked={engine.Player.InputLocked}, music={battleTrack}.");
+        int attackFrames = 0;
+        while (!engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive) && attackFrames++ < 120)
+            BaseEngine.RunSingleFrame();
+        bool firstProjectile = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive);
+        if (!firstProjectile) throw new InvalidOperationException("Penguin never performed its first attack after the health fill.");
+        if (capturePath != null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
+            using var surface = engine.Device.GetRenderTarget(0);
+            SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new { standalone = engine.ROMPath == null, entryFrames, introductionFrames, attackFrames, firstProjectile,
+            opened, crossed, closing, closed, bossAlive = boss.Alive, bossVisible = boss.Visible,
+            bossHealth = (double)boss.Health, playerInputLocked = engine.Player.InputLocked, introTrack, battleTrack }));
+        return 0;
+    }
+
+    private sealed class ScriptedLevelEngine : DX9Engine
+    {
+        public XSharp.Engine.Keys Input { get; set; }
+        protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
+    }
+
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
         public int Loaded { get; private set; }

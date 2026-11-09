@@ -5784,7 +5784,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal void StartBossBattle()
     {
-        if (romLoaded && Boss != null)
+        // Room entry is driven by the registered boss, independently of whether
+        // the level came from an imported asset or the optional ROM adapter.
+        if (Boss != null)
         {
             BossBattle = true;
             BossIntroducing = true;
@@ -5799,7 +5801,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 
     internal void StartSigmaBossBattle()
     {
-        if (romLoaded && Boss != null)
+        if (Boss != null)
         {
             BossBattle = true;
             BossIntroducing = true;

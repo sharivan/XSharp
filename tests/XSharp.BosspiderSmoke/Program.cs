@@ -8,8 +8,8 @@ using Keys = XSharp.Engine.Keys;
 
 public sealed class ScriptedBossEngine : DX9Engine
 {
-    public static string SourceRom { get; set; } = "";
-    protected override void LoadInitialLevel() => LoadLevel(SourceRom, 9, 0);
+    public static string SourceLevel { get; set; } = "";
+    protected override void LoadInitialLevel() => LoadLevelPackage(SourceLevel);
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
 }
@@ -23,16 +23,17 @@ internal static class Program
         dynamic initializers = new ExpandoObject(); initializers.control = form;
         try
         {
-            ScriptedBossEngine.SourceRom = args.Length == 0
-                ? Path.Combine(AppContext.BaseDirectory, "Assets", "ROMs", "ShittyDash.mmx")
+            ScriptedBossEngine.SourceLevel = args.Length == 0
+                ? Path.Combine(AppContext.BaseDirectory, "Assets", "Levels", "X1", "09.xlevel")
                 : Path.GetFullPath(args[0]);
-            Require(Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(File.ReadAllBytes(ScriptedBossEngine.SourceRom))) ==
-                "449A00631208FBCC8D58209E66D0D488674B7FB1", "This probe requires the headerless X1 USA ROM.");
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
             BaseEngine.Initialize<ScriptedBossEngine>(initializers, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Bosses.X1.X1BossesModule()
             });
             var engine = (ScriptedBossEngine)BaseEngine.Engine;
+            Require(engine.ROMPath == null && engine.CurrentGame == OriginalGame.X1 && engine.CurrentStage == 9,
+                "This probe requires the imported X1 Sigma Fortress I asset, without a ROM runtime.");
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
             var boss = engine.Boss as Bosspider;
             Require(boss != null, "Sigma Fortress I did not load event 63 through the X1 boss module.");
@@ -92,7 +93,7 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
                 Require(expected[frame] == (boss.Origin, boss.Velocity, boss.State), $"Boss replay diverged at frame {frame}.");
             }
-            Console.WriteLine("PASS original room event, second-door entry, visible boss, health fill, battle music, descent/open/retreat cycle and 180-frame module save-state replay.");
+            Console.WriteLine("PASS standalone asset room event, second-door entry, visible boss, health fill, battle music, descent/open/retreat cycle and 180-frame module save-state replay without ROMs.");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }

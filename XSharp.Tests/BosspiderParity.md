@@ -25,21 +25,13 @@ The source checks compare the engine values against the original lane table at `
 
 The deterministic tests exercise the actual movement state callbacks through 3,072 generated descents and verify connection-following, arrival, the 24-frame vulnerability boundary, retreat and per-attack speed latching. They also cover selection branches, launch parameters, gravity and landing.
 
-## Native room regression
+## Imported room regression
 
 ```powershell
-dotnet build tests/XSharp.BosspiderSmoke/XSharp.BosspiderSmoke.csproj
-Push-Location tests/XSharp.BosspiderSmoke/bin/Debug/net9.0-windows7.0
-try {
-    New-Item -ItemType Directory -Force Assets/ROMs | Out-Null
-    Copy-Item -LiteralPath 'C:\path\to\Megaman X (USA).sfc' -Destination Assets/ROMs/ShittyDash.mmx
-    .\XSharp.BosspiderSmoke.exe
-} finally {
-    Pop-Location
-}
+dotnet run --project tests/XSharp.BosspiderSmoke/XSharp.BosspiderSmoke.csproj
 ```
 
-This Direct3D 9 probe loads Sigma Fortress I from the real ROM, skips the route by moving X immediately before the second door, and enters through the real trigger. It checks the registered event, boss appearance in the camera viewport, health filling, released player input, Sigma introduction/battle track selection and loop/stop byte positions, route bounds, descent/open/retreat cycle and deterministic 180-frame full-engine save-state replay with the external boss module. The player is protected during this controlled integration test. It does not establish natural traversal or original-game frame parity.
+This Direct3D 9 probe loads the imported Sigma Fortress I asset without a ROM, skips the route by moving X immediately before the second door, and enters through the real trigger. It checks the registered event, boss appearance in the camera viewport, health filling, released player input, Sigma introduction/battle track selection and loop/stop byte positions, route bounds, descent/open/retreat cycle and deterministic 180-frame full-engine save-state replay with the external boss module. The player is protected during this controlled integration test. It does not establish natural traversal or original-game frame parity.
 
 Full game parity remains open. In particular, connection artwork is currently drawn by the engine and crossings use planned coordinates instead of the original collision-marker probing. Intro movement and timing, animation frame durations, eye alignment, allocation pressure, RNG consumption and the original screen-wide defeat effect still need original-runtime frame traces. Original-versus-XSharp synchronized replay is also pending; deterministic XSharp save/load alone does not prove that equivalence. Other pending X1/X2/X3 bosses remain outside this milestone.
 
@@ -51,4 +43,4 @@ The shared D3D9 loader now retains each PNG's original dimensions and colors; se
 Petitpider's walking controller also relied solely on a center-plus-eight-pixel map probe. The production collision sweep could stop it a pixel before that probe reached the wall, clear VX, and leave it walking in place forever. The controller now also accepts the resolved side contact in its travel direction before entering its existing upward wall-climb path. Eight device-free production entity/world tests first reproduced the stuck `WALKING` state, then verified climbing, upward velocity and eight uninterrupted upward updates in both directions, both speed variants and multiple fractional starting positions. This fixes the engine corner stall without claiming complete original-game Petitpider timing or allocation parity.
 
 
-The native boss-room smoke test explicitly loads X1 USA Sigma Fortress I through its initial-level override and verifies the ROM hash. It accepts an optional ROM path argument; without one it uses `Assets/ROMs/ShittyDash.mmx`. This keeps it independent of the interactive `ROM_NAME` / `INITIAL_LEVEL` constants used for X2 physics calibration. The post-fix run passes real second-door entry, viewport appearance, health/music, the full descent/open/retreat cycle and a 180-update module save-state replay.
+The boss-room smoke test now loads the copied `Assets/Levels/X1/09.xlevel` through its initial-level override and accepts an optional imported package path. It verifies X1/stage 9 identity and absence of a ROM runtime, independently of interactive legacy constants. After the shared [asset-backed boss-entry correction](../docs/levels/boss-room-entry.md), the full second-door, viewport, health/music, combat cycle and 180-update restoration checks pass on this path as well. The revision-pinned ROM source tests above remain separate, optional research checks.

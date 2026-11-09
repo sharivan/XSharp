@@ -10,5 +10,6 @@
     <ProjectReference Include="../../XSharpDX9/XSharpDX9.csproj" />
     <ProjectReference Include="../../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
     <ProjectReference Include="../../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
+    <Content Include="../../XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel" Link="Assets/Levels/X1/09.xlevel" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

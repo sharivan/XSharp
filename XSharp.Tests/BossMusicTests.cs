@@ -59,6 +59,45 @@ public sealed class BossMusicTests : IDisposable
     private void Set(string name, object value) => typeof(BaseEngine)
         .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
 
+    public static IEnumerable<object[]> BossEntryTypes()
+    {
+        var assemblies = new[] { typeof(Boss).Assembly, typeof(Bosspider).Assembly,
+            typeof(XSharp.Bosses.X2.X2BossesModule).Assembly, typeof(XSharp.Bosses.X3.X3BossesModule).Assembly };
+        foreach (var type in assemblies.Distinct().SelectMany(a => a.GetTypes())
+            .Where(t => typeof(Boss).IsAssignableFrom(t) && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) != null))
+            foreach (bool directRom in new[] { false, true }) yield return new object[] { type, directRom };
+    }
+
+    [Theory]
+    [MemberData(nameof(BossEntryTypes))]
+    public void BossEntrySchedulesIntroductionForAssetAndLegacyRomHosts(Type bossType, bool directRom)
+    {
+        Set("romLoaded", directRom);
+        var boss = (Boss)Activator.CreateInstance(bossType)!;
+        Set("boss", new DirectBossReference(boss));
+        if (boss is JediSigma) engine.StartSigmaBossBattle(); else engine.StartBossBattle();
+        Assert.True(engine.BossBattle);
+        Assert.True(engine.BossIntroducing);
+        Assert.Equal(64, engine.DelayedActionFrames);
+        Assert.NotNull(engine.DelayedAction);
+        Assert.Same(boss, engine.DelayedAction.Target);
+        Assert.Single(played);
+        bool sigmaMusic = boss is JediSigma || boss.UsesSigmaBossMusic;
+        Assert.Equal(sigmaMusic ? @"OST\X1\05 - Sigma Intro 1.mp3" : @"OST\X1\19 - Boss Intro.mp3", played[0].Path);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EntryWithoutARegisteredBossDoesNotStartAnIncompleteBattle(bool sigma)
+    {
+        Set("romLoaded", false);
+        if (sigma) engine.StartSigmaBossBattle(); else engine.StartBossBattle();
+        Assert.False(engine.BossBattle);
+        Assert.Null(engine.DelayedAction);
+        Assert.Empty(played);
+    }
+
     [Theory]
     [InlineData(typeof(Bosspider), true)]
     [InlineData(typeof(Vile), true)]
