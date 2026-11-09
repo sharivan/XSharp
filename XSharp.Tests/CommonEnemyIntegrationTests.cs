@@ -90,13 +90,23 @@ public class CommonEnemyIntegrationTests : IDisposable
     [Fact]
     public void ProjectileKeepsItsLaunchVelocityAfterSpriteSpawnReset()
     {
-        Prepare(typeof(XSharp.Enemies.X1.Planty)); var owner=Spawn(typeof(XSharp.Enemies.X1.Planty));
+        Prepare(typeof(XSharp.Enemies.X1.LiftCannon)); var owner=Spawn(typeof(XSharp.Enemies.X1.LiftCannon));
         EnemyShot shot=engine.Entities.Create<EnemyShot>(new { Origin=new Vector(110,100),LaunchVelocity=new Vector(3,-2),Source=engine.Entities.GetReferenceTo(owner) });
         shot.Configure(owner); shot.Spawn(); shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
         Assert.Equal(new Vector(3,-2),shot.Velocity);
         Assert.False(shot.CheckCollisionWithWorld); Assert.NotNull(shot.CurrentAnimation);
         for(int i=0;i<180;i++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
         Assert.True(shot.MarkedToRemove);
+    }
+    [Fact]
+    public void MissingProjectileArtCannotFallBackToTheEnemyBody()
+    {
+        var definition = Prepare(typeof(XSharp.Enemies.X1.BattonBone));
+        var owner = Spawn(typeof(XSharp.Enemies.X1.BattonBone));
+        Assert.Empty(definition.Art.Shot);
+        EnemyShot shot = engine.Entities.Create<EnemyShot>();
+        var error = Assert.Throws<InvalidOperationException>(() => shot.Configure(owner));
+        Assert.Contains("no projectile frames", error.Message);
     }
     private Player Target()
     {

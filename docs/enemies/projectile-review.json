@@ -1,0 +1,651 @@
+{
+  "Schema": 1,
+  "Scope": "Static presentation review of explicit firing profiles in recent functional content",
+  "Validation": "Only named focused headless checks are executed; complete native and gameplay parity remain unverified",
+  "Entries": [
+    {
+      "Game": "X1",
+      "Name": "ArmorSoldierPilot",
+      "SourcePacket": "x1/2f-ride-armor",
+      "Shot": [
+        33
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "CragMan",
+      "SourcePacket": "x1/34-crag-man",
+      "Shot": [
+        2
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Crusher",
+      "SourcePacket": "x1/0f-crusher",
+      "Shot": [
+        17
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "DeathRogumerCannon",
+      "SourcePacket": "x1/50-death-rogumer-cannon",
+      "Shot": [
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "DodgeBlaster",
+      "SourcePacket": "x1/13-dodge-blaster",
+      "Shot": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "Status": "runtime uses native projectile script; unused Shot recipe still contains body pose 11",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Flamer",
+      "SourcePacket": "x1/38-object-38",
+      "Shot": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "Hotarion",
+      "SourcePacket": "x1/37-hotarion",
+      "Shot": [
+        4
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "LadderYadder",
+      "SourcePacket": "x1/3b-ladder-yadder",
+      "Shot": [
+        7
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "LiftCannon",
+      "SourcePacket": "x1/59-lift-cannon",
+      "Shot": [
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "RayTrap",
+      "SourcePacket": "x1/44-ray-trap",
+      "Shot": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "Status": "native directional/impact scripts integrated; four emission direction regressions passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "RoadAttacker",
+      "SourcePacket": "x1/11-road-attacker",
+      "Shot": [
+        30
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "ScrapRobo",
+      "SourcePacket": "x1/32-object-32",
+      "Shot": [
+        50
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X1",
+      "Name": "SlideCannon",
+      "SourcePacket": "x1/3f-object-3f",
+      "Shot": [
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "BariteLaser",
+      "SourcePacket": "x2/2d-barite-laser",
+      "Shot": [
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "BarrierAttacker",
+      "SourcePacket": "x2/3a-barrier-attacker",
+      "Shot": [
+        22
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Beetron",
+      "SourcePacket": "x2/22-beetron",
+      "Shot": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Blecker",
+      "SourcePacket": "x2/37-blecker",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "CannonDriver",
+      "SourcePacket": "x2/0c-cannon-driver",
+      "Shot": [
+        3,
+        4
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "DiskBoy08",
+      "SourcePacket": "x2/49-disk-boy-08",
+      "Shot": [
+        17,
+        18
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "GarakutaRobot",
+      "SourcePacket": "x2/16-garakuta-robot",
+      "Shot": [
+        9
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Morgun",
+      "SourcePacket": "x2/1f-morgun",
+      "Shot": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "Status": "native flame-only script integrated; focused real-emission regression passed",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Refleczer",
+      "SourcePacket": "x2/44-refleczer",
+      "Shot": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "RideroidG",
+      "SourcePacket": "x2/2f-rabbit-ride-armor",
+      "Shot": [
+        27
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Rightod",
+      "SourcePacket": "x2/27-object-27",
+      "Shot": [
+        11,
+        12,
+        13
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "RoadRider",
+      "SourcePacket": "x2/47-object-47",
+      "Shot": [
+        4,
+        5,
+        6
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Scrambler",
+      "SourcePacket": "x2/0a-scrambler",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "SeaCanthller",
+      "SourcePacket": "x2/29-sea-canthller",
+      "Shot": [
+        16,
+        17,
+        18
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "SoleSolar",
+      "SourcePacket": "x2/1a-sole-solar",
+      "Shot": [
+        18
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X2",
+      "Name": "Tiranos",
+      "SourcePacket": "x2/3f-tiranos",
+      "Shot": [
+        8,
+        9
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Blady",
+      "SourcePacket": "x3/03-blady",
+      "Shot": [
+        8,
+        9
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Caterkiller",
+      "SourcePacket": "x3/0b-caterkiller",
+      "Shot": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Crablaster",
+      "SourcePacket": "x3/11-crablaster",
+      "Shot": [
+        11,
+        12
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrillWaying",
+      "SourcePacket": "x3/2b-drill-waying",
+      "Shot": [
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "DrimoleW",
+      "SourcePacket": "x3/0c-drimole-w",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "EarthCommander",
+      "SourcePacket": "x3/06-earth-commander",
+      "Shot": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HammaHamma",
+      "SourcePacket": "x3/2d-hamma-hamma",
+      "Shot": [
+        16,
+        17
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunner",
+      "SourcePacket": "x3/18-head-gunner",
+      "Shot": [
+        19,
+        20
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "HeadGunnerCustomer",
+      "SourcePacket": "x3/18-head-gunner",
+      "Shot": [
+        21,
+        22
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Helit",
+      "SourcePacket": "x3/0d-helit",
+      "Shot": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Hotareeca",
+      "SourcePacket": "x3/42-hotareeca",
+      "Shot": [
+        20,
+        21,
+        22
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MetaCapsule",
+      "SourcePacket": "x3/16-meta-capsule",
+      "Shot": [
+        20,
+        21,
+        22
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MineTortoise",
+      "SourcePacket": "x3/1c-mine-tortoise",
+      "Shot": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "MudPourer",
+      "SourcePacket": "x3/3f-mud-pourer",
+      "Shot": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "NotorBanger",
+      "SourcePacket": "x3/08-notor-banger",
+      "Shot": [
+        12
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "RayTrapper",
+      "SourcePacket": "x3/10-object-10",
+      "Shot": [
+        20,
+        21,
+        22
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRider",
+      "SourcePacket": "x3/23-snow-slider",
+      "Shot": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "SnowRiderPilot",
+      "SourcePacket": "x3/23-snow-slider",
+      "Shot": [
+        15,
+        16,
+        17
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Tombort",
+      "SourcePacket": "x3/1f-tombort",
+      "Shot": [
+        12
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Trapper",
+      "SourcePacket": "x3/3d-trapper",
+      "Shot": [
+        6,
+        7
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "Victoroid",
+      "SourcePacket": "x3/1e-victoroid",
+      "Shot": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "VictoroidCustomer",
+      "SourcePacket": "x3/1e-victoroid",
+      "Shot": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WalkBlaster",
+      "SourcePacket": "x3/28-walk-blaster",
+      "Shot": [
+        26,
+        27,
+        28
+      ],
+      "Status": "body pose found in Shot selection; correction pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WallCancer",
+      "SourcePacket": "x3/0e-wall-cancer",
+      "Shot": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WildTank",
+      "SourcePacket": "x3/1d-wild-tank",
+      "Shot": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    },
+    {
+      "Game": "X3",
+      "Name": "WindTurbine",
+      "SourcePacket": "x3/24-wind-turbine",
+      "Shot": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "NativeRuntimeParity": "not verified"
+    }
+  ]
+}

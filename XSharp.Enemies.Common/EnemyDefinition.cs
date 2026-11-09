@@ -119,7 +119,8 @@ public sealed class EnemyDefinition
         Add("Idle", definition.Art.Idle);
         Add("Move", definition.Art.Move);
         Add("Attack", definition.Art.Attack);
-        Add("Shot", definition.Art.Shot.Length > 0 ? definition.Art.Shot : definition.Art.Idle);
+        // An absent projectile must never silently become the owner's idle pose.
+        if (definition.Art.Shot.Length > 0) Add("Shot", definition.Art.Shot);
         if (definition.HasNativeAnimation) Add("Original", Enumerable.Range(0, definition.Art.Frames.Length).ToArray());
         void Add(string name, int[] indexes)
         {

@@ -1,0 +1,48 @@
+# Enemy projectile presentation review
+
+The initial functional recipes incorrectly classified several full-body poses as
+projectile frames. Disjoint body/shot index lists did not establish their meaning.
+The [review ledger](projectile-review.json) records visual findings separately
+from original-code validation and integrated corrections. The current snapshot
+covers all actors with an explicit firing profile in the recent functional files;
+actors which deliberately spawn another enemy remain a different category.
+
+## Rules for ongoing original-code adaptations
+
+1. Identify the native allocation pool, projectile ID and dispatch target. Object
+   IDs from common actors, projectiles and cosmetic helpers are not interchangeable.
+2. Follow the child's initialization, including assembly/resource overrides,
+   palette binding, animation selector, facing and hitbox. A sprite frame table can
+   include full-body poses, weapons, debris and effects in any order.
+3. Resolve the actual script to frame indices and inspect the selected graphics.
+   Checking only dimensions, visible pixels or index overlap is insufficient.
+4. Use a dedicated child controller where direction, growth, impacts, lifetime or
+   interaction depend on native state. Preserve explicit launch/facing properties
+   through the engine's spawn reset.
+5. Add a focused emission regression for the reproduced defect and record its
+   scope. Static review and an isolated headless test do not establish native
+   gameplay, rendering or replay parity.
+
+`EnemyShot.Configure` now rejects missing shot art instead of borrowing an enemy's
+idle frame. `EnemyDefinition` no longer creates an idle-based Shot sequence when
+the projectile list is empty. This exposes incomplete content rather than
+silently rendering an enemy clone; it does not guess another actor's weapon.
+
+## Integrated native projectile corrections
+
+- Morgun: X2 projectile 0E, dispatch `$80:FA37` to `$15:FA1F`; same assembly 34,
+  script 5 selects flame-only frames 28..31. The former Shot frame 32 was a body
+  pose. Native damage 3, lifetime 90 and final flicker are retained.
+- Ray Trap: X1 projectile 1C, dispatch `$80:F793` to `$83:AC6A`. The aim lookup at
+  `$86:D226` selects scripts 2..10. Script 11 handles impact. The shot now keeps
+  its direction instead of cycling through unrelated ray orientations.
+
+Focused checks currently pass: one real Morgun emission, four Ray Trap directions,
+missing-projectile rejection, and generic shot launch/lifetime continuation.
+The rest of the old generic arena suite has not been certified after native AI
+adaptations; its earlier universal initial-shot assumptions remain obsolete.
+
+Large or owner-like graphics can also be legitimate (a turtle shell, released
+enemy, mace or extended dirt column). Review their original role before removing
+or replacing them. Pending ledger entries are not certified correct just because
+they are smaller than an enemy.

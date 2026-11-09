@@ -201,11 +201,14 @@ public sealed class EnemyShot : Enemy
 
     public void Configure(ContentEnemy source)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        var art = source.Definition.Art;
+        if (art.Shot.Length == 0)
+            throw new InvalidOperationException($"{source.Definition.Key} has no projectile frames; use an explicit child actor instead of its body sprite.");
         SpriteSheetName = source.Definition.Key;
         PaletteName = source.Definition.Key;
         SetAnimationNames("Shot"); InitialAnimationName = "Shot";
-        var art = source.Definition.Art;
-        var frame = art.Frames[art.Shot.Length > 0 ? art.Shot[0] : art.Idle[0]];
+        var frame = art.Frames[art.Shot[0]];
         int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
         hitbox = new Box(-width / 2, -height / 2, width, height);
         ContactDamage = source.Definition.Profile.Damage;
