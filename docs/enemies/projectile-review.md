@@ -126,6 +126,12 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   in favor of that control. Native placement was fixed at 1138/0390; XSharp keeps
   the authored placement for reuse. Blade helpers, player wind flag, weapon-table
   behavior and destruction map edits are documented as pending.
+- Disk Boy 08: `$05:8DDB` allocates enemy-projectile 20, initialized at
+  `$05:9004..9058` with inherited assembly 7D and animation selector 0A. That
+  script (`$2F:F350`) alternates spinning-disc frames 22/23, each 32x8; the old
+  17/18 selection mixed other shield/disc poses. The functional returning shot
+  now uses the native emitted art. Native two-tick animation, launch offsets,
+  four-pixel speed, return states and hundred-tick lifetime remain pending.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

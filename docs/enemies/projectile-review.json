@@ -207,10 +207,10 @@
       "Name": "DiskBoy08",
       "SourcePacket": "x2/49-disk-boy-08",
       "Shot": [
-        17,
-        18
+        22,
+        23
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 20 script 0A selects spinning-disc frames 22/23; generic returning trajectory retained; focused emission regression passed",
       "NativeRuntimeParity": "not verified"
     },
     {
