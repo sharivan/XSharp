@@ -183,6 +183,14 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   of growth poses 14/15. This is a set of directional forms, not a runtime cycle;
   the dedicated controller chooses its form once. Six headless cases cover all
   three kinds in both facings after growth, checking the actual source rectangle.
+- Notor Banger's existing dedicated projectile 02 was rechecked at allocation,
+  not through the generic Emit path. Four cases cover near/far and left/right:
+  muzzle offsets (-16,-25)/(0,-30)/(16,-25)/(0,-30), native 8.8 vectors
+  (-768,768)/(-160,1536)/(768,768)/(160,1536), and four gravity-before-motion
+  updates at acceleration 64/256. The actual shot retains script 0B/frame 12
+  (8x8), damage 2 and explicit collision integration. These fixed original vectors
+  do not use an approximate oblique-aim solver. Terrain/contact ordering and
+  full enemy firing cadence are still outside the focused trajectory check.
 
 Forty-one focused checks passed together: 20 complete native body frame-table
 mapping cases and 21 projectile emission, animation, facing/motion, missing-art

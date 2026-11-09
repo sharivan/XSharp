@@ -422,7 +422,7 @@
         19,
         20
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "original projectile 0B subtype 0 selects script 07 frames 19/20; existing flight art confirmed by static ROM review; generic control retained",
       "NativeRuntimeParity": "not verified"
     },
     {
@@ -506,7 +506,7 @@
       "Shot": [
         12
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "dedicated native projectile 02 uses frame 12; four real-emission cases verify original muzzle/vector, facing and four gravity-before-motion updates",
       "NativeRuntimeParity": "not verified"
     },
     {

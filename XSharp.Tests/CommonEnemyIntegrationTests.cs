@@ -529,6 +529,35 @@ public class CommonEnemyIntegrationTests : IDisposable
     }
 
     [Theory]
+    [InlineData(0, Direction.LEFT, -16, -25, -768, 768)]
+    [InlineData(1, Direction.LEFT, 0, -30, -160, 1536)]
+    [InlineData(0, Direction.RIGHT, 16, -25, 768, 768)]
+    [InlineData(1, Direction.RIGHT, 0, -30, 160, 1536)]
+    public void NotorBangerEmitsItsSmallNativeShotWithEachOriginalLaunchVector(byte distance, Direction facing, int dx, int dy, int rawX, int rawY)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.NotorBanger));
+        var type = typeof(XSharp.Enemies.X3.NotorBanger).Assembly.GetType("XSharp.Enemies.X3.NotorBangerShot")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var actor = Spawn(typeof(XSharp.Enemies.X3.NotorBanger)); actor.Direction = facing;
+        typeof(XSharp.Enemies.X3.NotorBanger).GetField("distanceKind", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(actor, distance);
+        typeof(XSharp.Enemies.X3.NotorBanger).GetMethod("FireNativeShot", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, null);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
+        shot.NotifySpawn(); shot.PostSpawn();
+        Vector muzzle = actor.Origin + (dx, dy);
+        Assert.Equal(facing, shot.Direction);
+        Assert.Equal(muzzle, shot.Origin); Assert.Equal(12, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal((FixedSingle)2, shot.ContactDamage);
+        for (int update = 1; update <= 4; update++)
+        {
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(muzzle + new Vector(FixedSingle.FromSubpixels(rawX * update),
+                FixedSingle.FromSubpixels(-rawY * update + 64 * update * (update + 1) / 2)), shot.Origin);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(rawX), FixedSingle.FromSubpixels(-rawY + 64 * update)), shot.Velocity);
+        }
+    }
+    [Theory]
     [InlineData(0, Direction.LEFT, 16)]
     [InlineData(1, Direction.LEFT, 27)]
     [InlineData(2, Direction.LEFT, 28)]

@@ -96,6 +96,7 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
         NotorBangerShot shot = Engine.Entities.Create<NotorBangerShot>();
         shot.Origin = Origin + ((short)data.Read(0x06BCE7 + index, false), (short)data.Read(0x06BCE9 + index, false));
         shot.LaunchX = (short)data.Read(0x06D13D + index, false); shot.LaunchY = (short)data.Read(0x06D13F + index, false);
+        shot.Facing = Direction;
         shot.Spawn();
     }
     protected override Box GetHitbox() => Shape(Definition, 0x06BCDD);
@@ -115,11 +116,12 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
     public override EnemyDefinition Definition => NotorBanger.Data;
     public short LaunchX { get; set; }
     public short LaunchY { get; set; }
+    public Direction Facing { get; set; }
     private short vy;
     [Precache] internal static void Precache() { }
     protected override void InitializeOriginalControl()
     {
-        Health = 1; ContactDamage = 2; vy = LaunchY;
+        Health = 1; ContactDamage = 2; vy = LaunchY; Direction = Facing;
         CheckCollisionWithWorld = true; CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(11);
     }
