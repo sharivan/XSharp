@@ -74,9 +74,9 @@ internal static class Program
                 armor.Origin = Position(initial, "vehicle_x", "vehicle_y");
                 engine.Player.Origin = Position(initial, "x", "y");
             }
-            int[] captures = [0, 95, 132, 170, 215, 258, 300, 340, 370, 393, 452, 515, 616, 658, 691, 766, 820, 912, 985, 1042, 1104, 1182, 1280, 1416, 1472, 1508, 1540, 1595, 1695];
+            int[] captures = [0, 95, 132, 170, 215, 258, 300, 340, 370, 371, 376, 393, 452, 515, 616, 658, 691, 766, 820, 912, 985, 1042, 1104, 1182, 1280, 1416, 1472, 1508, 1540, 1595, 1695];
             using var csv = new StreamWriter(Path.Combine(output, "comparison.csv"));
-            csv.WriteLine("frame,input,native_x,native_y,xsharp_x,xsharp_y,native_vehicle_x,native_vehicle_y,xsharp_vehicle_x,xsharp_vehicle_y,native_state,xsharp_state,native_vx,native_vy,xsharp_vx,xsharp_vy,native_body_frame,xsharp_body_frame,mounted,landed,blocked_left,blocked_right,blocked_up,igloo_count,native_first_igloo_hp,xsharp_first_igloo_hp");
+            csv.WriteLine("frame,input,native_x,native_y,xsharp_x,xsharp_y,native_vehicle_x,native_vehicle_y,xsharp_vehicle_x,xsharp_vehicle_y,native_state,xsharp_state,native_vx,native_vy,xsharp_vx,xsharp_vy,native_body_frame,xsharp_body_frame,mounted,landed,blocked_left,blocked_right,blocked_up,igloo_count,native_first_igloo_hp,xsharp_first_igloo_hp,native_rider_frame,xsharp_rider_frame");
             int? firstArmorStateDifference = null; int? firstMountDifference = null;
             int heldUpdates = 0, exactPlayerPositions = 0, exactVehicleMotion = 0;
             for (int f = first; f <= last; f++)
@@ -93,9 +93,10 @@ internal static class Program
                 if (native["state"] == 44 && armor != null && native["vehicle_state"] != (int)armor.Control.State) firstArmorStateDifference ??= f;
                 if (SP(engine.Player.Origin.X) == native["x"] && SP(engine.Player.Origin.Y) == native["y"]) exactPlayerPositions++;
                 if (armor != null && SP(armor.Origin.X) == native["vehicle_x"] && SP(armor.Origin.Y) == native["vehicle_y"] && armor.Control.VelocityX == native["vehicle_vx"] && armor.Control.VelocityY == native["vehicle_vy"]) exactVehicleMotion++;
+                var rider = engine.Entities.OfType<Sprite>().FirstOrDefault(e => e.Alive && !e.MarkedToRemove && e.GetType().Name == "RideArmorRider");
                 var igloo = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Igloo>().FirstOrDefault(e => e.Alive && !e.MarkedToRemove && e.Origin.X.Floor() == 4816);
                 int? nativeIglooHealth = scene[f * 8192 + 0xEE8] != 0 && scene[f * 8192 + 0xEF2] == 0x57 ? scene[f * 8192 + 0xF0F] & 127 : null;
-                csv.WriteLine(string.Join(',', new object?[] { f, f == first ? 0 : (int)movie[f - 1], native["x"], native["y"], SP(engine.Player.Origin.X), SP(engine.Player.Origin.Y), native["vehicle_x"], native["vehicle_y"], armor == null ? null : SP(armor.Origin.X), armor == null ? null : SP(armor.Origin.Y), native["vehicle_state"], armor == null ? null : (int)armor.Control.State, native["vehicle_vx"], native["vehicle_vy"], armor?.Control.VelocityX, armor?.Control.VelocityY, native["vehicle_frame"] & 127, armor?.Control.Animation.Frame, mounted, armor?.Landed, armor?.BlockedLeft, armor?.BlockedRight, armor?.BlockedUp, engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Igloo>().Count(e => e.Alive), nativeIglooHealth, igloo?.Health.Floor() }));
+                csv.WriteLine(string.Join(',', new object?[] { f, f == first ? 0 : (int)movie[f - 1], native["x"], native["y"], SP(engine.Player.Origin.X), SP(engine.Player.Origin.Y), native["vehicle_x"], native["vehicle_y"], armor == null ? null : SP(armor.Origin.X), armor == null ? null : SP(armor.Origin.Y), native["vehicle_state"], armor == null ? null : (int)armor.Control.State, native["vehicle_vx"], native["vehicle_vy"], armor?.Control.VelocityX, armor?.Control.VelocityY, native["vehicle_frame"] & 127, armor?.Control.Animation.Frame, mounted, armor?.Landed, armor?.BlockedLeft, armor?.BlockedRight, armor?.BlockedUp, engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Igloo>().Count(e => e.Alive), nativeIglooHealth, igloo?.Health.Floor(), scene[f * 8192 + 0xBBF] & 127, rider?.CurrentAnimation.CurrentFrame }));
                 if (f > first && captures.Contains(f))
                 {
                     using var surface = engine.Device.GetRenderTarget(0);

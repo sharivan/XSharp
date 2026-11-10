@@ -105,6 +105,11 @@ Static export replays the canonical forward frame descriptors: punch frames
 The rider renders behind the vehicle, allowing the cockpit/body to occlude
 elbows and punch windup parts. Flattening the body and rider in the opposite
 order exposes those parts even when each individual sheet is correct.
+The fixed vehicle dispatch at 80:D229 precedes the player at 80:D22C. Rider
+control 81:8E75 initializes a changed selector and advances the animation on
+that same update; doing this when the engine reads player input instead delays
+the visible punch by a frame. The comparison CSV retains both rider pose indices
+alongside the body poses.
 `X1DynamicTileTable` in the [art recipes](x1-art-recipes.json) selects that path;
 all output is ordinary embedded PNG/JSON with native animation sidecars.
 
@@ -195,3 +200,14 @@ completed native capture was reused. Fresh core compilation can report the
 existing unused `Sprite.MoveEvent` warning (CS0067).
 
 ![Mounted X and green Ride Armor in the standalone Penguin DX9 smoke](images/x1-ride-armor-dx9.png)
+
+The subsequent rider-render/ejection regression fix passed 56 extractor tests,
+266 focused content/source tests and 300 physics/demo/session tests (overlapping
+selections). The DX9 smoke checks occlusion order before/after save-state restore
+and holding/releasing jump after ejection. An original-ROM source test verifies
+retained punch tiles; a production-rider test verifies entry-frame advancement.
+In the movie replay, rider pose indices match the original at 368..372 without
+cadence assistance and throughout 368..392 with the explicitly declared native
+clock assistance. Whole-scene replay parity remains outside these checks.
+
+![Corrected cockpit occlusion and retained rider graphics during punch, independent DX9 replay frame 371](images/x1-ride-armor-punch-dx9.png)

@@ -70,8 +70,6 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     {
         if (Rider != player) return;
         held = input; pressed = edge;
-        // The original player slot updates before the fixed vehicle slot.
-        RideArmorRider head = riderSprite; head?.Advance(Control.RiderSelector);
     }
     public void RiderDetached(Player player)
     {
@@ -109,6 +107,10 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         }
         previousState = Control.State;
         Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight); pressed = Keys.NONE;
+        // $80:D229 updates the fixed vehicle before the player at $80:D22C.
+        // The rider consumes a selector written by THIS update's vehicle entry.
+        RideArmorRider head = riderSprite;
+        if (Rider != null && head is { Alive: true }) head.Advance(Control.RiderSelector);
         if (Control.State != previousState) struck.Clear();
         if (Control.EjectThisFrame && Rider is {} exiting)
         {
@@ -198,7 +200,7 @@ internal sealed class RideArmorRider : OriginalObjectSprite
     public RideArmor Owner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
     protected override void OnCreate() { base.OnCreate(); DefaultDirection = Direction.LEFT; CheckTouchingEntities = false; }
-    protected override void OnSpawn() { base.OnSpawn(); selector = 255; Advance(0); }
+    protected override void OnSpawn() { base.OnSpawn(); selector = 255; Advance(Owner?.Control.RiderSelector ?? 0); }
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
@@ -213,7 +215,8 @@ internal sealed class RideArmorRider : OriginalObjectSprite
     public void Advance(byte next)
     {
         if (next != selector) { selector = next; clock.Set(next, animations); }
-        else clock.Advance(animations);
+        // $81:8E75 sets the animation if needed, then ALWAYS advances it.
+        clock.Advance(animations);
         SetCurrentAnimationByName("Original", clock.Frame); Animating = false;
     }
     protected override void OnThink() { if (Owner is not { Alive: true }) Kill(); }

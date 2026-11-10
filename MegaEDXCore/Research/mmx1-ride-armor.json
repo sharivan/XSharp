@@ -107,6 +107,18 @@
       "Length": 103,
       "Sha256": "15912AA042C3F19CF93CF34305133145E57B4219AAD8A4CD3511DB8A9569FFB1",
       "Bytes": "CIviMMYT0F2pr0irwiGlFGkDAKQPEDeFFHIUgDEIi8IwjQ4ApRYp/wCNDAAKGG0MAKq/AKCvhRTiIL8CoK9Iq8IgrQ4AKf8ACqixFGUUhRTiMLIUhROgAbEUhQ/IsRSFF6mABBerKA=="
+    },
+    {
+      "Address": "818E75",
+      "Length": 17,
+      "Sha256": "8DF4B6D2FC61226F80CD3BE097AD5F6EE020BE01E7D17E6AAD0B26F0A3DF4FFF",
+      "Bytes": "pgPQCOYDpXsiB4+EIuqOhGA="
+    },
+    {
+      "Address": "80D203",
+      "Length": 45,
+      "Sha256": "C14135153ACCF38BCD85882C613DEB8E125B33287E489290D5EB5E7DAA7E1895",
+      "Bytes": "CAvCIOIQrhkf0AytrQuNygutsAuNzAviIJwNH64VH/AFIMHSgAMgs9IiLoGB"
     }
   ],
   "Vehicle": {
@@ -182,12 +194,12 @@
         "4": 3,
         "5": 3,
         "8": 7,
-        "9": 7,
-        "14": 13,
-        "15": 13
+        "9": 7
       },
       "Boundary": "Static export replays canonical forward descriptors; not arbitrary native VRAM history."
-    }
+    },
+    "RiderUpdateOrder": "Fixed vehicle before player; initialize and advance rider animation on selector entry (80D229/80D22C, 818E75).",
+    "EjectionVariableHeight": true
   },
   "Soldier": {
     "Entry": "83C5AB",
