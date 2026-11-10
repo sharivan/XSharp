@@ -88,6 +88,10 @@ requests dismount; release occurs on the next update. Airborne ejection leaves
 the body falling instead of giving the empty armor the rider's upward impulse.
 Mounted X receives only the body's integer X/Y, retaining his own subpixels and
 stored velocities (83:8747).
+Ejection resumes the player's variable-height ascent controller with an already
+launched impulse. Holding jump continues ascent; releasing cuts upward speed.
+It must not run ground-jump preparation or launch a second impulse. The neutral
+player/vehicle API preserves this behavior across the existing physics profiles.
 
 ## Graphics, replay and reusable extraction
 

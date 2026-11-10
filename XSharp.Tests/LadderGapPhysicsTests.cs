@@ -19,7 +19,7 @@ using Xunit;
 namespace XSharp.Tests;
 
 /// <summary>Runs production player input/physics and ROM collision cells with device-free animation resources.</summary>
-public sealed class LadderGapPhysicsTests : IDisposable
+public sealed partial class LadderGapPhysicsTests : IDisposable
 {
     private readonly BaseEngine engine;
 

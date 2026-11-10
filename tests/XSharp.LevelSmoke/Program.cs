@@ -170,7 +170,11 @@ internal static class Program
         engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP; Tick(2);
         Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && engine.Player.Velocity.Y < 0,
             "Up + fresh jump did not restore the visible, controllable player with an upward ejection.");
-        engine.Input = XSharp.Engine.Keys.NONE; Tick(90);
+        engine.Input = XSharp.Engine.Keys.JUMP; Tick(2);
+        Require(engine.Player.Velocity.Y < 0, "Holding jump lost the vehicle ejection impulse.");
+        engine.Input = XSharp.Engine.Keys.NONE; Tick(1);
+        Require(engine.Player.Velocity.Y >= 0, "Releasing jump did not cut the ejection's ascent.");
+        Tick(87);
         Require(armor.TryMount(engine.Player), "Explicit remount failed after ejection."); Tick(80);
         int playerHealth = engine.Player.Health.Floor();
         engine.Player.Hurt(armor, 16); Tick(1);

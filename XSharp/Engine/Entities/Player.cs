@@ -3570,6 +3570,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         if (!Dying && !teleporting)
         {
             SetState(PlayerState.JUMP, 0); Velocity = launchVelocity;
+            // The vehicle supplies an already launched impulse ($83:8670..86B5
+            // in X1). Resume variable-height ascent without preparing/relaunching
+            // a ground jump on the next player update.
+            jumping = launchVelocity.Y < 0;
+            jumpingFrames = 2;
+            immediateWalkingJump = false;
+            baseHSpeed = launchVelocity.X != 0 ? launchVelocity.X.Abs : Physics.WalkingSpeed;
             MakeInvincible(64);
         }
         ((IPlayerVehicle)vehicle).RiderDetached(this);
