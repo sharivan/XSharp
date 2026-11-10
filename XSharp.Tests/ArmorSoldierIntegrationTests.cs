@@ -91,7 +91,7 @@ public partial class CommonEnemyIntegrationTests
     }
     [Theory]
     [InlineData(false, 11)] [InlineData(true, 6)]
-    public void RideArmorNativeFistHitsTheFrontTargetOnceWithNormalOrDashDamage(bool dash, int remainingHealth)
+    public void RideArmorNativeFistRespectsTargetImmunityWithNormalOrDashDamage(bool dash, int remainingHealth)
     {
         PrepareArmorContent(); Target();
         RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = new Vector(100, 100) });
@@ -107,7 +107,6 @@ public partial class CommonEnemyIntegrationTests
         for (int tick = 0; tick < 12; tick++)
         {
             armor.Control.Step(dash ? Keys.DASH : Keys.NONE, Keys.NONE, true, false, false);
-            enemy.Invincible = false; // Expose accidental repeated hits instead of relying on enemy immunity.
             if (armor.Control.PunchActive) punch.Invoke(armor, null);
         }
         Assert.Equal(remainingHealth, enemy.Health.Floor());
@@ -124,5 +123,30 @@ public partial class CommonEnemyIntegrationTests
         armor.Spawn(); armor.NotifySpawn(); armor.PostSpawn();
         armor.PreThink(); armor.DoFrame();
         Assert.Equal(removed, armor.MarkedToRemove);
+    }
+    [Fact]
+    public void RideArmorProbesKeepTheNativeFloorOffsetAndIgnoreTheFootBandAsAWall()
+    {
+        PrepareArmorContent();
+        RideArmor armor=engine.Entities.Create<RideArmor>(new {Origin=new Vector(100,100)});
+        armor.Spawn();armor.NotifySpawn();armor.PostSpawn();
+        Assert.Equal((FixedSingle)85,armor.CollisionBox.Left); Assert.Equal((FixedSingle)115,armor.CollisionBox.Right);
+        Assert.Equal((FixedSingle)69,armor.CollisionBox.Top); Assert.Equal((FixedSingle)133,armor.CollisionBox.Bottom);
+    }
+    [Fact]
+    public void RideArmorPunchDamagesIglooOnSuccessiveFramesLikeTheSourceMovie()
+    {
+        PrepareArmorContent();
+        var actions=Get<Dictionary<string,PrecacheAction>>("precacheActions");
+        Type type=typeof(XSharp.Engine.Entities.Enemies.Igloo);
+        actions[type.AssemblyQualifiedName!]=new PrecacheAction(type){Called=true};
+        XSharp.Engine.Entities.Enemies.Igloo igloo=engine.Entities.Create<XSharp.Engine.Entities.Enemies.Igloo>(new {Origin=new Vector(100,100)});
+        igloo.Spawn();igloo.NotifySpawn();igloo.PostSpawn();
+        RideArmor armor=engine.Entities.Create<RideArmor>(new {Origin=new Vector(100,100)});
+        armor.Spawn();armor.NotifySpawn();armor.PostSpawn();
+        Assert.Equal(16,igloo.Health.Floor());
+        armor.Hurt(igloo,5); Assert.Equal(11,igloo.Health.Floor());
+        armor.Hurt(igloo,5); Assert.Equal(6,igloo.Health.Floor());
+        armor.Hurt(igloo,5); Assert.Equal(1,igloo.Health.Floor());
     }
 }

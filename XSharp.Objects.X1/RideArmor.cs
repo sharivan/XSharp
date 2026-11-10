@@ -11,7 +11,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle
+public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWeaponAttack
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -19,10 +19,13 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle
     public RideArmorControl Control { get; private set; } = new();
     public bool NativeEventPlacement { get; set; }
     public Player Rider => rider;
+    public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;
+    public byte NativeWeaponIndex => (byte)Control.PunchKind;
     private EntityReference<Player> rider;
     private EntityReference<RideArmorRider> riderSprite;
     private Keys held, pressed;
     private RideArmorState previousState;
+    // Retained for old XSharp save-state field compatibility; hits now use the victim's immunity.
     private List<EntityReference<Enemy>> struck = [];
 
     [Precache] internal static void Precache()
@@ -127,11 +130,10 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle
     private void Punch()
     {
         int index = (Control.Animation.Flags & 48) >> 4;
-        var box = NativeRideArmorData.PunchBox(index, Origin, Control.Facing);
+        var box = NativeRideArmorData.PlayerPunchBox(index, Origin, Control.Facing);
         foreach (var enemy in Engine.Entities.OfType<Enemy>().ToArray())
         {
-            if (!enemy.Alive || enemy.MarkedToRemove || !box.IsOverlaping(enemy.Hitbox) || struck.Any(r => r.Target == enemy)) continue;
-            struck.Add(Engine.Entities.GetReferenceTo(enemy));
+            if (!enemy.Alive || enemy.MarkedToRemove || !box.IsOverlaping(enemy.Hitbox)) continue;
             Hurt(enemy, Control.PunchKind == 0x1A ? NativeRideArmorData.DashPunchDamage : NativeRideArmorData.PunchDamage);
         }
         var layout = Engine.World.ForegroundLayout;
@@ -156,15 +158,24 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
     protected override void DoPhysics() { if (Control.MoveThisFrame) base.DoPhysics(); }
     protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
-    protected override Box GetHitbox() => new(0, 3, -15, -32, 30, 64); // $86:BB42.
-    protected override Box GetCollisionBox() => new(-10, -29, 20, 64);
+    protected override Box GetHitbox() => new((0, 3), (-15, -32), (15, 32)); // $86:BB42.
+    // $86:BB42 +5..+9: probe center (0,1), half extents (15,32), side inset 10.
+    protected override Box GetCollisionBox() => new((0, 1), (-15, -32), (15, 32));
+    protected override FixedSingle GetCollisionBoxHeadHeight() => 10;
+    protected override FixedSingle GetCollisionBoxLegsHeight() => 10;
     protected override void OnPostThink()
     {
         base.OnPostThink(); SynchronizeRider();
     }
     private void SynchronizeRider()
     {
-        if (Rider is {} player) { player.Origin = Origin; player.Velocity = Velocity; player.Direction = Direction; }
+        if (Rider is {} player)
+        {
+            // $838747 copies only integer coordinates. X retains his previous subpixels and stored velocities.
+            player.Origin = (Origin.X.Floor() + (player.Origin.X - player.Origin.X.Floor()),
+                Origin.Y.Floor() + (player.Origin.Y - player.Origin.Y.Floor()));
+            player.Direction = Direction;
+        }
         RideArmorRider head = riderSprite;
         if (head != null) { head.Origin = Origin; head.Direction = Direction; head.InvisibleOnNextFrame = InvisibleOnNextFrame; }
     }

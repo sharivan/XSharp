@@ -101,7 +101,10 @@ public sealed class RideArmorControl
         }
         if (tapTimer != 0) tapTimer--;
         bool entering = enter;
-        if (entering) { enter = false; Enter(landed); }
+        if (entering) { enter = false; Enter(landed); if (enter) return; }
+        // $83:830A sets contact bit 04 on landing entry before testing support.
+        // The previous collision result may still be airborne on this update.
+        if (entering && State == RideArmorState.Land) landed = true;
         bool ended = (Animation.Flags & 128) != 0;
         bool action = Mounted && !Overheating;
         if (!Mounted && State is not (RideArmorState.Empty or RideArmorState.Fall or RideArmorState.Dismount)) Change(RideArmorState.Empty);
@@ -202,7 +205,10 @@ public sealed class RideArmorControl
                 break;
         }
         if (State == RideArmorState.Empty && Mounted && !Overheating) Change(RideArmorState.Idle);
-        Animation.Advance(RideArmor.AnimationData);
+        // Empty/idle/jump/fall handlers never call $848EEA. Advancing Empty closes an unoccupied cockpit.
+        if (State is RideArmorState.Walk or RideArmorState.Punch or RideArmorState.Land or RideArmorState.AirPunch
+            or RideArmorState.Dash or RideArmorState.DashEnd or RideArmorState.DashPunch or RideArmorState.Mount or RideArmorState.Dismount)
+            Animation.Advance(RideArmor.AnimationData);
     }
     private void Enter(bool landed)
     {
@@ -216,13 +222,18 @@ public sealed class RideArmorControl
         if (State == RideArmorState.Jump) { VelocityX = 0; VelocityY = JumpSpeed; }
         if (State == RideArmorState.Fall) VelocityX = VelocityY = 0;
         if (State == RideArmorState.Dash) { airSpeed = DashSpeed; VelocityX = (short)(Facing * DashSpeed); dashTimer = 64; }
-        if (State == RideArmorState.Dismount) { VelocityX = 0; VelocityY = landed ? (short)0 : (short)0x1DC; }
+        if (State == RideArmorState.Dismount)
+        {
+            VelocityX = 0; VelocityY = landed ? (short)0 : (short)0x1DC;
+            EjectThisFrame = Mounted; Mounted = false;
+            if (!landed) { VelocityY = 0; Change(RideArmorState.Fall); }
+        }
     }
     private bool CanDash() => State is RideArmorState.Idle or RideArmorState.Walk or RideArmorState.Land;
     private bool ExitRequested(Keys held, Keys pressed)
     {
         if (!held.HasUp() || !pressed.HasJump()) return false;
-        EjectThisFrame = true; Mounted = false; Change(RideArmorState.Dismount); return true;
+        Change(RideArmorState.Dismount); return true;
     }
     public int ExitHorizontalSpeed => airSpeed == WalkSpeed ? WalkSpeed : 0x375;
     private bool Turn(Keys held)

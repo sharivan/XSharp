@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
+using XSharp.Math.Fixed.Geometry;
 
 internal static class Program
 {
@@ -159,7 +160,7 @@ internal static class Program
             using var surface = engine.Device.GetRenderTarget(0);
             SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
         }
-        engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP; Tick(1);
+        engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP; Tick(2);
         Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && engine.Player.Velocity.Y < 0,
             "Up + fresh jump did not restore the visible, controllable player with an upward ejection.");
         engine.Input = XSharp.Engine.Keys.NONE; Tick(90);
@@ -192,8 +193,30 @@ internal static class Program
         Tick(1);
         Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked,
             "Ride Armor crossing the bottom camera boundary stranded its rider.");
+        // Exercise the actual death scheduler and the imported stage's static map rewrite.
+        var iglooOrigin = new Vector(4816, 880);
+        XSharp.Engine.Entities.Enemies.Igloo igloo = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Igloo>(new { Origin = iglooOrigin });
+        igloo.Spawn(); Tick(1);
+        XSharp.Objects.X1.RideArmor fist = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new { Origin = engine.Player.Origin });
+        fist.Spawn(); Tick(1);
+        foreach (int expected in new[] { 11, 6, 1, 0 })
+        {
+            fist.Hurt(igloo, 5);
+            Require(igloo.Health == expected, "Igloo did not accept consecutive native weapon-19 hits.");
+        }
+        Require(igloo.Alive && !igloo.MarkedToRemove, "Igloo rewrote the map on the lethal hit instead of its next update.");
+        Tick(1);
+        Require(!igloo.Alive || igloo.MarkedToRemove, "Igloo death was not processed on the next update.");
+        var layout = engine.World.ForegroundLayout;
+        for (int row = 0; row < 4; row++)
+            for (int col = 0; col < 6; col++)
+            {
+                int map = row == 3 ? 0x29A + col : 0;
+                Require(layout.GetMapFrom(iglooOrigin + (-48 + 16 * col, -32 + 16 * row)) == layout.GetMapByID(map),
+                    $"Broken igloo map patch differs at row {row}, column {col}.");
+            }
         Console.WriteLine(JsonSerializer.Serialize(new { rideArmor = true, nativeMount = true, walk = true, punch = true,
-            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, abyssDetach = true, standalone = engine.ROMPath == null }));
+            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, abyssDetach = true, iglooRepeatedDamage = true, iglooMapPatch = true, standalone = engine.ROMPath == null }));
         return 0;
     }
     private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)

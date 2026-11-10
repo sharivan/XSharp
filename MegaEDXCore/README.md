@@ -124,3 +124,9 @@ keep it intact in authored level assets. The reusable source/progress record is
 [Research/mmx1-ride-armor.json](Research/mmx1-ride-armor.json), synchronized with
 [the runtime implementation notes](../docs/objects/x1-ride-armor.md). No ROM or
 optional enemy module is required by the engine to load imported levels.
+
+The Ride Armor research record also retains the revision/core/hash identity of
+the recorded Penguin movie, player-versus-NPC fist tables, igloo map patch and
+the gameplay/video clock distinction. These are reusable observations, not a
+claim that the editor or import API reproduces the native scene. Imported map
+IDs must remain stable for native stage scripts such as the broken-igloo base.

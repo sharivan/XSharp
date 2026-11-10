@@ -69,9 +69,25 @@ followed by ejection and a 30-update destruction delay. The fixed slot also
 releases its rider on removal: camera-relative horizontal limits are -128..383,
 the top margin is -128, and 83:87F3 removes the vehicle when its top passes below
 the visible floor (origin Y reaches camera top +256). This order matters; using
-30 + 29 + ... + 1 incorrectly shortens it. Punch boxes come from 86:CF45 and are
-selected by animation bits 30. Source class-3 fist damage is 5 (ordinary) or 10
-(dash); the engine still owns weapon-specific enemy/boss damage adapters.
+30 + 29 + ... + 1 incorrectly shortens it. The player's weapon 19/1A uses
+86:C02A/C02E/C032, selected by animation bits 30. The NPC's smaller fists use
+86:CF45; these tables must not be interchanged. Player fist centers/half extents
+are (-7,7)/(21,15), (-32,2)/(21,15) and (-40,4)/(21,19), mirrored horizontally.
+The weapon copies integer coordinates, excluding body subpixels. Source class-3
+fist damage is 5 (ordinary) or 10 (dash); victim immunity controls repeated hits.
+There is no artificial once-per-swing target list. The igloo's class 11 accepts
+four successive ordinary hits (16 -> 11 -> 6 -> 1 -> 0 HP), with its death/map
+rewrite deferred to the following update. It clears three six-map rows and
+replaces the base with maps 029A..029F (87:E472 / 84:C078).
+
+Terrain probes use center (0,1), half extents (15,32) and side inset 10 from
+86:BB47; body damage uses center (0,3). The controller forces floor contact on
+landing entry before testing support. Empty, idle, jump and fall do not advance
+the body's animation clock. The empty cockpit holds frame 26. Up+jump first
+requests dismount; release occurs on the next update. Airborne ejection leaves
+the body falling instead of giving the empty armor the rider's upward impulse.
+Mounted X receives only the body's integer X/Y, retaining his own subpixels and
+stored velocities (83:8747).
 
 ## Graphics, replay and reusable extraction
 
@@ -111,6 +127,46 @@ continuation, ejection, armor-only damage, overheat removal, NPC boarding, occup
 destruction without a duplicate pilot, stolen-armor gunner selection and rider
 restoration when the vehicle falls below the camera.
 `--capture=<absolute.png>` captures the mounted presentation for inspection.
+The smoke also checks four successive igloo hits, deferred death and all 24
+map cells of the broken-igloo patch in the imported level.
+
+## Recorded Penguin movie investigation
+
+The user's `Penguin Stage (ride armor).bk2` contains 1,695 inputs and starts from
+a native save state. Actual playback was captured with BizHawk 2.11 / BSNESv115+,
+using the matching **USA Rev 1** ROM, SHA1
+`C65216760BA99178100A10D98457CF11496C2097`. This differs from the USA 1.0 ROM
+used for the embedded engine assets and source record. Source bus addresses in
+the tables above refer to USA 1.0; Rev 1 code/data pointers can move. For example,
+the broken-igloo script moves from 84:C078 to 84:C082; the twelve player-fist
+box bytes at 86:C02A and the animation advance code at 84:8EEA match both ROMs.
+
+The capture contains 1,696 low-WRAM records (0000..1FFF), a CSV and selected
+screenshots; hashes and exact source events are retained in the JSON source
+record. The original movie and user's emulator configuration were preserved.
+The reusable [capture script](../../tools/parity/capture_x1_ride_armor_movie.py)
+and [comparison host](../../tools/XSharp.RideArmorParity/README.md) follow the
+same isolated configuration/Lua method used by the Sponge X2 investigation.
+
+Observed events: boarding starts at frame 213; dash starts at 301; jump is
+requested at 304; the first igloo takes damage at 368..371 and disappears at 372;
+airborne dismount is requested at 1538 and releases X at 1539. Gameplay counter
+7E:0B9C holds at video frame **373**, despite `emu.islagged()` reporting false;
+7E:0B9E and RNG continue changing. Treating every non-lag video frame as one
+actor update is therefore incorrect. This observation does not add a native
+lag/entity limit to default engine behavior.
+
+The stored controller regression covers frames 258..410, supplying previous
+native contacts and the native gameplay clock explicitly. All its states and
+body frames match. This isolates control/animation logic; it does **not** certify
+autonomous physics. In the independent DX9 replay of that interval, 110/153
+player positions matched exactly, with matching player/body positions through
+301, but terrain first differs at 303 and landing state at 344. The igloo is
+removed at 372, matching the native movie. The longer mounted-start replay
+still diverges and loses the rider at 1186 instead of 1539. Its one-time
+initial-state adapter does not translate all native actor history; checkpoint
+warmup and revision differences are declared in the report. Whole-movie parity
+remains unverified and must not be inferred from the assisted regression.
 
 This is a direct C# adaptation with integration tests, not an exhaustive native
 replay certification. Swept terrain/corner probes, activation/culling order,
@@ -120,10 +176,13 @@ The reusable source record is mirrored into MegaEDXCore/Research and
 HunterBaseStudio/docs/research; importers must preserve event subtype bytes and
 must not classify every event 2F as a hostile actor.
 
-Local validation on 2026-11-10: 255 focused content/projectile/source tests,
-308 player-physics/ladder/session/demo/registry regressions, and 56 extractor tests
-passed (the suites overlap; these are not a unique-test total). The DX9 smoke
-completed all reported lifecycle checks and its host build passed. Fresh core
-compilation can report the existing unused `Sprite.MoveEvent` warning (CS0067). The source check ran against the local X1 USA ROM; it was not skipped.
+Movie-investigation validation on 2026-11-10: 265 focused
+content/projectile/source tests passed, including the ROM source check (not
+skipped) and assisted movie regression; another 101 physics/ladder/demo/session
+regressions passed (suite counts can overlap). The extended DX9 smoke completed all
+reported lifecycle/igloo checks, and both diagnostic hosts compiled. The factored
+Python capture launcher passed syntax and command-line help checks; the already
+completed native capture was reused. Fresh core compilation can report the
+existing unused `Sprite.MoveEvent` warning (CS0067).
 
 ![Mounted X and green Ride Armor in the standalone Penguin DX9 smoke](images/x1-ride-armor-dx9.png)

@@ -235,7 +235,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
         return false; // The native death controller owns the delay and never releases another pilot.
     }
     public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(0x40);
-    protected override Box GetHitbox() => Armored ? new Box(1, -2, -8, -36, 16, 72) : new Box(-7, -20, 14, 40);
+    protected override Box GetHitbox() => Armored ? new Box((1, -2), (-8, -36), (8, 36)) : new Box(-7, -20, 14, 40);
     protected override Box GetCollisionBox() => GetHitbox();
 }
 

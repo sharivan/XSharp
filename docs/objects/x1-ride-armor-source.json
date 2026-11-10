@@ -71,6 +71,42 @@
       "Length": 1696,
       "Sha256": "A4AEE5B8A3E8CB0EB3016726A54598C8E0C65F506F57023B8E87C3C6316C756C",
       "Bytes": "BwcZGDYiRW1LSLewr4D/pgcHHxg+I31GeE/LzNfYj9YAAMDA4CBwEDAQuIj4aLj4AADAwCDgEPAQ8Ij46Hj4+AcHHRwyI3h+s5vm9czrq/MHBxwbID5JSdfXq+/X3///AADg4FDQ8BAwEBiI2KiIWAAA4OAwcBDwEPCI+Oj4+PgAAAAAAAADAwcFDwkNCwsOAAAAAAAAAwMHBw8PDw8PDwAAAAAAAAcHDwoeExoXFh0AAAAAAAAHBw8PHx8fHx8fAAABAQEBAwO/v/rdl5jX2AAAAQEBAQMBv7v/37/f/5/w8KioeHjU7ExE4uaanvb28PCo2Hi4/ER8xP7invr2jgAAAAAAAAAAAACurnl/f3gAAAAAAAAAAAAAr95/j3+PAAAAAAAAAAD4+O7ur6lJTwAAAAAAAAAA+KjuPq9/T/8AAAAAAAAX3x/cvug5if+eAAAAAAAAP/8//77/ef///gAAAAAAAMDAoCBAQMDAYCAAAAAAAADAwKDgQMDAwOAg4OBQUPDwiNjIiOTMPDTs7ODgULDwcPiI+Ij8xDz07Bz+inxaKD4QHiU/GBwMDAAA2at5Wyk/AR8lPxIeDAwAAPj48PBg4MDAAAAAAAAAAADY2NDQ4GDAwAAAAAAAAAAAn+t8Wig+EB4lPxgcDAwAAPn7eXspPwEfJT8SHgwMAACoKJBQoODAwAAAAAAAAAAA2Njw8ODgwMAAAAAAAAAAAAAAAQECAoOD/np1+2+xb7EAAAEBAgODgvr///+//7//AAAAAAAAODh8VPef1b237gAAAAAAADg4fHz///3//v0BAQcHBgIPD/7utTsvMW8xAQEHBwIHDwLu9/8//z//P+DgUFDw8KjY2IjEzDw07Ozg4FCw8HD4iPiI/MQ89OwcAAAAAAAAH98f2LzwM5P4vAAAAAAAAD//P/+8/3P///gAAAAAAACAgEBAgIBAwMBAAAAAAAAAgIBAwICAwEDAQAAAAAAAAAAAH98e0LnhJqcAAAAAAAAAAD//Pv+5/2f+AAAAAAAAAAAAAICAAACAgAAAAAAAAAAAAACAgAAAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4WPy8vL3paf2d7T35eLj4WGS8wLzBafX9nf099XS098BBYKHgIfAR8BPyE/ITomHCQOMgY6Az0DPSM9Iz0mOgAAAAAAAAAAAAAAAA4OM7GAAAAAAAAAAAAAAAAODj+xhsQNSEnK35if2F+S39XOzccEzkmOyRWS09RX2t7Xzs/sBC4iBgIHATcxPzkvKS4qBDwiHgI+AT8xPzk/GR8aHgAAAAAAAAAAAAAAAA4OP7GAAAAAAAAAAAAAAAAODjG/hgXNygqMlt7fmZ/SXlaLTwQGCA3Ii1bXH5/f39/fys7UJCI6Pg4bAx8DHwM/IzsjBBwCJgI+BT8BPwE/IT8lPwAAAAAAAAAAAMDBgUPCQ8JAAAAAAAAAAADAwcHDw8PD/7+udF3p+8pAAAAAAAAAAD+/vn/9//v+QAAAAAAAAAAFhcpLzU9bnp/cVNtflc6NhQeKTk1Nk5PX19/f3N3Mzdw8Pj42NgcBNzE/CQ8VLiYEHDo+Ng4BPzE/OT89Px4eOucFQ7r5rcSDxotHgAAAAD//x//7//3H/sP/w8AAAAAQMCgYOAgwCDAIMAgAAAAAMDA4ODg4ODg4ODg4AAAAAAPHy8/LTw+Ph8f+/EwIQIBLz8nPyQ/LjkfHv/xP+Af4OiY+PispNZSejp7Ofu529mY6Pj4pNxS7jrmOee559nnAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAEBAQETHzE/JS4aHm1pm/c94z3jMz8jPTI9Fhtpbv////////jo/PzuZt7avqbi5tXT6evo+Pz8Zt7avr7m/uLfMe8ZAAAAAAAAAAAwMG5u/vL+8AAAAAAAAAAAMDBuXv6e/p4JGi8/LTw+Ph8f+/EwIQIBLz8vPyQ/LjkfHv/xP+Af4PiY+PispNZSejp7Ofu529mI+Pj4pNxS7jrmOee559nnAAAAAAAAAAAAANvb/f39/QAAAAAAAAAAAADbt/0j/SMAAAAAAAAAAAAA4ODwEADwAAAAAAAAAAAAAODg8PDw8BIfMT8lLhoebWmb9z3jPeMzPyM9Mj0WG2lu////////OFj8/O5m3tq+puLm1dPp6/j4/Pxm3tq+vub+4t8x7xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "Address": "81A700",
+      "Length": 81,
+      "Sha256": "4696CAF868D7A8198031228A74204061D6AC39A9D4FB3AACB15A1AF4BFACDC3F",
+      "Bytes": "pgF8BacPpxqnGqcapxqnqQKFATqFDmQaZBuGMK0/Dil/0ARco4OCLCcOMPdQImQwrSkOhRHCIa0nDikwAEpKaSrAhSCtHQ6FBa0gDoUI4iBr"
+    },
+    {
+      "Address": "86C02A",
+      "Length": 12,
+      "Sha256": "6290EE82D6ED34A1F0C4608BD11CAEC8FA675EFC28411EB48C748F71A2B1F528",
+      "Bytes": "+QcVD+ACFQ/YBBUT"
+    },
+    {
+      "Address": "87E354",
+      "Length": 341,
+      "Sha256": "D2363B4C9C2E5B0AB49506A106830D376D1FCA588AF8604A86BF85D534929975",
+      "Bytes": "pgH8jeOlOtArpSfwICJDm4TwFKUnKX/QBqkIhQGAGanxJRGFEYAGpTcFEYURIrSAgkyM4yKYg4Jrl+PI4+PjRuRi5CJ9goKlESkOhTdkOqkQhSepEYUoqQiFEqnLhTvCIKk8AIUzqWXUhSDiIKkGIgePhGDCIMYz0BKpIAGFM+IgqQSFAalghTVM4uPiIGDCIMYz0BDCIKkgAYUz4iCpBoUBTEPk4iCpOoUKItChhKlXhQqpDI0AAJjNAAAQ18Y10C2pYIU14iAiIYOC0CHCIKUFnQUApQgYaSYAnQgA4iCpOp0KAP4AAKULqRKdCwDiMGDCIMYz0BOpgAGFM+IgqQSFAakRhSipYIU14iBgqRCiA6ABIhqjhCCp5CAE5cIgpQU46TAAjSwApQg46SAAjS4A4iCpAIULIhGAhKkBhToiq6SEwiClBTjpIACFBeIgIqukhGA="
+    },
+    {
+      "Address": "84C078",
+      "Length": 57,
+      "Sha256": "C641243EAFDC31E1E0721D8235A17DACC9D02F9E6E8AB3BCD9B432FD3555677D",
+      "Bytes": "AYwAAAAAHgCMAAAQAB4AjAAAIAAeAIwAADAAKgAAAAAAAAAAAAAAAAAAmgKbApwCnQKeAp8CAYgA"
+    },
+    {
+      "Address": "809107",
+      "Length": 21,
+      "Sha256": "1E62D7F62A6D93859F8782413A9FC03291B817604C95444326143AD3F5FBC715",
+      "Bytes": "7pwLINLirSQf0EgihpCEIAPSIEzc"
+    },
+    {
+      "Address": "848EEA",
+      "Length": 103,
+      "Sha256": "15912AA042C3F19CF93CF34305133145E57B4219AAD8A4CD3511DB8A9569FFB1",
+      "Bytes": "CIviMMYT0F2pr0irwiGlFGkDAKQPEDeFFHIUgDEIi8IwjQ4ApRYp/wCNDAAKGG0MAKq/AKCvhRTiIL8CoK9Iq8IgrQ4AKf8ACqixFGUUhRTiMLIUhROgAbEUhQ/IsRSFF6mABBerKA=="
     }
   ],
   "Vehicle": {
@@ -99,7 +135,44 @@
     "NormalEjectionSpeed8_8": 376,
     "DashEjectionSpeed8_8": 885,
     "PunchDamageClass3": 5,
-    "DashPunchDamageClass3": 10
+    "DashPunchDamageClass3": 10,
+    "PlayerFistEntry": "81A700",
+    "PlayerFistBoxes": "86C02A",
+    "EnemyFistBoxes": "86CF45",
+    "PlayerFistBoxesHalfExtents": [
+      [
+        -7,
+        7,
+        21,
+        15
+      ],
+      [
+        -32,
+        2,
+        21,
+        15
+      ],
+      [
+        -40,
+        4,
+        21,
+        19
+      ]
+    ],
+    "RiderPositionCopy": "Integer X/Y only; preserve player subpixels and stored velocity",
+    "CollisionProbe": {
+      "Address": "86BB47",
+      "Center": [
+        0,
+        1
+      ],
+      "HalfExtents": [
+        15,
+        32
+      ],
+      "SideInset": 10
+    },
+    "EmptyPose": 26
   },
   "Soldier": {
     "Entry": "83C5AB",
@@ -138,8 +211,60 @@
   },
   "Boundaries": [
     "Static source and integrated behavior are verified separately. No exhaustive frame-by-frame original-runtime certification.",
-    "Swept terrain collision, player update ordering, generic explosion presentation, drops and cosmetic RNG remain engine adapters.",
+    "Terrain probes, initial-state translation, update/culling order, cosmetic debris/sounds and RNG cadence still differ; a reference-clock-assisted controller test is explicitly diagnostic.",
     "Vile is excluded. X2 Rabbit and X3 armors require their own controllers/revisions.",
     "Existing level import already preserves event ID and subtype; no ROM dependency is added to runtime."
-  ]
+  ],
+  "Igloo": {
+    "Entry": "87E354",
+    "Health": 16,
+    "DamageClass": "11",
+    "FistDamage": 5,
+    "DashFistDamage": 10,
+    "FistImmunityUpdates": 0,
+    "DeathMapPatch": "84C078",
+    "PatchOffset": [
+      -48,
+      -32
+    ],
+    "PatchDimensions": [
+      6,
+      4
+    ],
+    "BrokenBaseMaps": [
+      666,
+      667,
+      668,
+      669,
+      670,
+      671
+    ],
+    "DeathDeferredOneUpdate": true
+  },
+  "MovieObservation": {
+    "Movie": "Penguin Stage (ride armor).bk2",
+    "MovieSha256": "4DE256333ED76A5386B95D4C39B8B0D09AEA49268A42756E687ABA4B7ECCE6A1",
+    "RomSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "Core": "BSNESv115+",
+    "Emulator": "BizHawk 2.11",
+    "InputFrames": 1695,
+    "CapturedStates": 1696,
+    "SceneSha256": "C11C6260C7D3199ECC252AD951B83BE4AFE2A457D4906A296C474943726BE07D",
+    "TraceSha256": "A4E277BC47FB372C7F996CDC2DEBE2B51721C263CBA359C5E5483971CFD438EC",
+    "GameplayCounter": "7E0B9C",
+    "VideoCounter": "7E0B9E",
+    "HeldLogicFrame": 373,
+    "EmulatorLagFlagOnHeldFrame": 0,
+    "IglooDamageFrames": [
+      368,
+      369,
+      370,
+      371
+    ],
+    "IglooRemovalFrame": 372,
+    "MountFrame": 213,
+    "DismountRequestFrame": 1538,
+    "DismountFrame": 1539,
+    "Boundary": "Capture is original runtime evidence; one-time-aligned XSharp replay is not whole-scene parity."
+  }
 }

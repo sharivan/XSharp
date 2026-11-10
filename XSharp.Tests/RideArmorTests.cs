@@ -6,7 +6,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public class RideArmorTests
+public partial class RideArmorTests
 {
     private static RideArmorControl Ready()
     {
@@ -16,6 +16,27 @@ public class RideArmorTests
         Assert.Equal(RideArmorState.Idle, control.State);
         control.Step(Keys.NONE, Keys.NONE, true, false, false);
         return control;
+    }
+    [Fact]
+    public void EmptyCockpitHoldsItsOriginalOpenPoseInsteadOfPlayingTheMountSequence()
+    {
+        var c = new RideArmorControl(); c.Reset(-1); int frame = c.Animation.Frame;
+        Assert.Equal(26, frame);
+        for (int i = 0; i < 600; i++) c.Step(Keys.NONE, Keys.NONE, true, false, false);
+        Assert.Equal(RideArmorState.Empty, c.State); Assert.Equal(frame, c.Animation.Frame);
+    }
+    [Fact]
+    public void AirborneExitDefersRiderReleaseAndDoesNotGiveTheEmptyArmorAnUpwardImpulse()
+    {
+        var c = Ready(); c.Step(Keys.JUMP,Keys.JUMP,true,false,false);
+        c.Step(Keys.JUMP,Keys.NONE,false,false,false);
+        c.Step(Keys.UP|Keys.JUMP,Keys.JUMP,false,false,false);
+        Assert.True(c.Mounted); Assert.False(c.EjectThisFrame);
+        c.Step(Keys.UP|Keys.JUMP,Keys.NONE,false,false,false);
+        Assert.False(c.Mounted); Assert.True(c.EjectThisFrame); Assert.False(c.MoveThisFrame);
+        Assert.Equal(RideArmorState.Fall,c.State);
+        c.Step(Keys.NONE,Keys.NONE,false,false,false);
+        Assert.Equal(-0x40,c.VelocityY);
     }
     [Fact]
     public void GroundJumpUsesNativeEightEightImpulseAndGravity()
@@ -82,11 +103,15 @@ public class RideArmorTests
     {
         var c = Ready(); c.Step(Keys.DASH, Keys.DASH, true, false, false);
         c.Step(Keys.UP | Keys.JUMP, Keys.JUMP, true, false, false);
+        Assert.False(c.EjectThisFrame); Assert.True(c.Mounted);
+        c.Step(Keys.UP | Keys.JUMP, Keys.NONE, true, false, false);
         Assert.True(c.EjectThisFrame); Assert.False(c.Mounted);
         Assert.Equal(0x375, c.ExitHorizontalSpeed);
         c = Ready(); c.Step(Keys.UP | Keys.JUMP, Keys.NONE, true, false, false);
         Assert.False(c.EjectThisFrame);
         c.Step(Keys.UP | Keys.JUMP, Keys.JUMP, true, false, false);
+        Assert.False(c.EjectThisFrame);
+        c.Step(Keys.UP | Keys.JUMP, Keys.NONE, true, false, false);
         Assert.True(c.EjectThisFrame); Assert.Equal(0x178, c.ExitHorizontalSpeed);
     }
     [Fact]
@@ -127,6 +152,24 @@ public class RideArmorTests
             var clock = new XSharp.Objects.Common.OriginalObjectAnimation(); clock.Set(selector, RideArmor.AnimationData);
             for (int i = 0; i < 300; i++) { Assert.InRange(clock.Frame, 0, 49); clock.Advance(RideArmor.AnimationData); }
         }
+    }
+    [Theory]
+    [InlineData(0, -7, 7, 21, 15)]
+    [InlineData(1, -32, 2, 21, 15)]
+    [InlineData(2, -40, 4, 21, 19)]
+    public void PlayerRideArmorFistUsesWeapon19BoxesAndIntegerPosition(int phase, int x, int y, int halfWidth, int halfHeight)
+    {
+        var origin = new XSharp.Math.Fixed.Geometry.Vector(100.75, 200.25);
+        foreach (int facing in new[] { -1, 1 })
+        {
+            var box = NativeRideArmorData.PlayerPunchBox(phase, origin, facing);
+            int centerX = 100 - facing * x;
+            Assert.Equal((XSharp.Math.Fixed.FixedSingle)(centerX - halfWidth), box.Left);
+            Assert.Equal((XSharp.Math.Fixed.FixedSingle)(centerX + halfWidth), box.Right);
+            Assert.Equal((XSharp.Math.Fixed.FixedSingle)(200 + y - halfHeight), box.Top);
+            Assert.Equal((XSharp.Math.Fixed.FixedSingle)(200 + y + halfHeight), box.Bottom);
+        }
+        Assert.NotEqual(NativeRideArmorData.PunchBox(phase, origin, -1), NativeRideArmorData.PlayerPunchBox(phase, origin, -1));
     }
     [Fact]
     public void NeutralObjectModuleHasNoEnemyOrBossDependencies()
