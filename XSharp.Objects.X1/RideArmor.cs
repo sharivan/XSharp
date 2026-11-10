@@ -199,6 +199,17 @@ internal sealed class RideArmorRider : OriginalObjectSprite
     [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
     protected override void OnCreate() { base.OnCreate(); DefaultDirection = Direction.LEFT; CheckTouchingEntities = false; }
     protected override void OnSpawn() { base.OnSpawn(); selector = 255; Advance(0); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (Owner is {} body)
+        {
+            // Native player OAM is behind the fixed vehicle's parts. Draw the
+            // complete rider first so the cockpit also masks elbows/fist windup.
+            Layer = body.Layer;
+            Priority = body.Priority;
+        }
+    }
     public void Advance(byte next)
     {
         if (next != selector) { selector = next; clock.Set(next, animations); }

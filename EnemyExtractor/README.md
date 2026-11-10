@@ -206,3 +206,6 @@ X1 player rider graphics can use `X1DynamicTileTable` in a runtime art recipe.
 `X1DynamicSpriteTiles` extracts the raw per-frame DMA uploads used by Ride Armor
 rider assembly 6A (table 85:A8A5), including zero-upload residency. This is separate
 from compressed graphics ID 00. See [the reviewed source](../docs/objects/x1-ride-armor.md).
+Static frame export replays preceding descriptors in canonical forward frame
+order: punch frames 4/5 retain frame 3's tiles, rather than reverting to idle.
+This helper is not an arbitrary animation-history/VRAM emulator.

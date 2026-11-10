@@ -2,7 +2,7 @@ namespace XSharp.Tools.Enemies;
 
 /// <summary>Reads X1's raw per-frame player tile uploads ($84:8FCA..9085).
 /// These are DMA descriptors in bank 85, not compressed graphics-directory IDs.
-/// A zero descriptor intentionally retains the initial frame's resident tiles.</summary>
+/// A zero descriptor retains preceding uploads in the canonical forward frame sequence.</summary>
 public static class X1DynamicSpriteTiles
 {
     public static byte[][] ForFrame(RomImage rom, int table, int frame, int initialFrame = 0, int vramWord = 0x6000)
@@ -29,7 +29,11 @@ public static class X1DynamicSpriteTiles
             }
             throw new InvalidDataException("Unterminated dynamic tile descriptor list.");
         }
-        Apply(initialFrame); if (frame != initialFrame) Apply(frame);
+        // $848FCA does nothing for a zero descriptor. In the rider's punch,
+        // frames 4/5 therefore retain frame 3's fist/head tiles, not frame 0's.
+        Apply(initialFrame);
+        for (int index = initialFrame + 1; index <= frame; index++) Apply(index);
+        if (frame < initialFrame) Apply(frame);
         return tiles;
     }
 }

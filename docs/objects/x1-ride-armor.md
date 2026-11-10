@@ -95,7 +95,12 @@ Armor uses assembly 4A, compressed graphics 49 and palette E6. Penguin uses gree
 palette 194. X's rider uses assembly 6A and palette 00; **compressed graphics ID 00
 is not the player's graphics**. Table 85:A8A5 describes raw per-frame transfers
 from 8C:D960..DFFF. The extractor's `X1DynamicSpriteTiles` reads those bounded DMA
-records and retains initial resident tiles when a frame requests no upload.
+records and retains preceding resident tiles when a frame requests no upload.
+Static export replays the canonical forward frame descriptors: punch frames
+4/5 and 8/9 must retain the respective attack uploads from 3 and 7, not idle.
+The rider renders behind the vehicle, allowing the cockpit/body to occlude
+elbows and punch windup parts. Flattening the body and rider in the opposite
+order exposes those parts even when each individual sheet is correct.
 `X1DynamicTileTable` in the [art recipes](x1-art-recipes.json) selects that path;
 all output is ordinary embedded PNG/JSON with native animation sidecars.
 

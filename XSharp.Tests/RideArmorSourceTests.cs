@@ -35,6 +35,15 @@ public class RideArmorSourceTests
         var decoded = GraphicsDecoder.Tiles4Bpp(rom.Read(0x8CD960, 0x1A0));
         Assert.Equal(decoded[0], tiles[0]);
         Assert.Equal(GraphicsDecoder.Tiles4Bpp(rom.Read(0x8CDB00, 0x1A0))[0], tiles[16]);
+        // Rider punch frames 4/5 have no DMA descriptor. They retain frame 3's
+        // uploaded hand/head data; rebuilding them from idle disconnects the hand.
+        var punchTiles = X1DynamicSpriteTiles.ForFrame(rom, 0x85A8A5, 3);
+        foreach (int frame in new[] { 4, 5 })
+        {
+            var retained = X1DynamicSpriteTiles.ForFrame(rom, 0x85A8A5, frame);
+            for (int tile = 0; tile < retained.Length; tile++) Assert.Equal(punchTiles[tile], retained[tile]);
+        }
+        Assert.NotEqual(tiles[0], punchTiles[0]);
     }
     private sealed class SourceRomFactAttribute : FactAttribute
     {

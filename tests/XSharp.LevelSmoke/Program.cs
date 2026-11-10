@@ -131,6 +131,12 @@ internal static class Program
             $"Automatic mount failed: X={engine.Player.Origin}, armor={armor.Origin}, state={armor.Control.State}");
         Tick(80);
         Require(armor.Control.State == XSharp.Objects.X1.RideArmorState.Idle, "Mount animation never reached idle.");
+        void CheckRiderDrawOrder()
+        {
+            var rider = engine.Entities.OfType<XSharp.Engine.Entities.Sprite>().Single(s => s.Alive && s.GetType().Name == "RideArmorRider");
+            Require(rider.Layer == armor.Layer && rider.Priority < armor.Priority, "Ride Armor no longer occludes its rider's elbows and punch windup.");
+        }
+        CheckRiderDrawOrder();
         engine.Input = XSharp.Engine.Keys.RIGHT; Tick(12);
         Require(armor.Control.VelocityX == 0x178, "Mounted walk ignored the rider's raw input.");
         engine.Input = XSharp.Engine.Keys.NONE; Tick(3);
@@ -153,6 +159,7 @@ internal static class Program
         armor = (XSharp.Objects.X1.RideArmor)engine.Player.MountedVehicle;
         Require(armor != null && armor.Origin == position && armor.Control.State == state && armor.Rider == engine.Player,
             "Mounted save-state did not restore the reciprocal rider/vehicle references.");
+        CheckRiderDrawOrder();
         Tick(3);
         if (capturePath != null)
         {

@@ -172,7 +172,22 @@
       ],
       "SideInset": 10
     },
-    "EmptyPose": 26
+    "EmptyPose": 26,
+    "RiderBehindBody": true,
+    "RiderDmaResidency": {
+      "Table": "85A8A5",
+      "Routine": "848FCA",
+      "CanonicalRetainedFrames": {
+        "2": 1,
+        "4": 3,
+        "5": 3,
+        "8": 7,
+        "9": 7,
+        "14": 13,
+        "15": 13
+      },
+      "Boundary": "Static export replays canonical forward descriptors; not arbitrary native VRAM history."
+    }
   },
   "Soldier": {
     "Entry": "83C5AB",
