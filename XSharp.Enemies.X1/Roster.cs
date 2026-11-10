@@ -41,7 +41,7 @@ public static class X1EnemyRoster
     internal static void Register(EnemyContentRegistry registry)
     {
         ContentEnemyRegistration.Register(registry, OriginalGame.X1, Definitions.Where(d => d.Art.EventId != 0x2F));
-        registry.Register(OriginalGame.X1, 0x2F, (engine, subtype, origin) => subtype == 0
+        registry.Register(OriginalGame.X1, 0x2F, (engine, subtype, origin) => subtype == 0 || (subtype & 0x80) != 0
             ? ContentEnemyRegistration.Create(engine, ArmorSoldier.Data, subtype, origin) : null);
         registry.Register(OriginalGame.X1, 0x2D, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             subtype == 0 ? BattonM501.Data : BattonBone.Data, subtype, origin));

@@ -34,6 +34,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--ride-armor")) return CheckRideArmor((ScriptedLevelEngine)engine, capturePath);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
                 return CheckBossRoom((ScriptedLevelEngine)engine, capturePath, args.Contains("--boss-victory"));
             if (capturePath != null)
@@ -111,6 +112,85 @@ internal static class Program
         }
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
+    }
+    private static int CheckRideArmor(ScriptedLevelEngine engine, string? capturePath)
+    {
+        void Tick(int count) { for (int i = 0; i < count; i++) BaseEngine.RunSingleFrame(); }
+        void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+        engine.Player.MakeInvincible();
+        XSharp.Objects.X1.RideArmor armor = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new
+        {
+            Origin = engine.Player.Origin + (0, -19)
+        });
+        armor.Spawn(); Tick(60);
+        Require(armor.Alive && armor.Landed, $"Neutral armor did not settle: {armor.Origin}, {armor.Control.State}, {armor.Velocity}");
+        engine.Player.Origin = armor.Origin + (16, -12); engine.Player.Velocity = (0, 1);
+        Tick(20);
+        Require(engine.Player.MountedVehicle == armor && armor.Rider == engine.Player && !engine.Player.Visible,
+            $"Automatic mount failed: X={engine.Player.Origin}, armor={armor.Origin}, state={armor.Control.State}");
+        Tick(80);
+        Require(armor.Control.State == XSharp.Objects.X1.RideArmorState.Idle, "Mount animation never reached idle.");
+        engine.Input = XSharp.Engine.Keys.RIGHT; Tick(12);
+        Require(armor.Control.VelocityX == 0x178, "Mounted walk ignored the rider's raw input.");
+        engine.Input = XSharp.Engine.Keys.NONE; Tick(3);
+        engine.Input = XSharp.Engine.Keys.SHOT; Tick(1);
+        engine.Input = XSharp.Engine.Keys.NONE;
+        bool punch = false;
+        for (int i = 0; i < 50; i++) { Tick(1); punch |= armor.Control.PunchActive; }
+        Require(punch, "Mounted punch never opened its native hit window.");
+        engine.Input = XSharp.Engine.Keys.RIGHT | XSharp.Engine.Keys.DASH; Tick(5);
+        Require(armor.Control.VelocityX == 0x400, "Mounted dash did not reach 4 pixels per update.");
+        var beforeJump = armor.Origin;
+        engine.Input |= XSharp.Engine.Keys.JUMP; Tick(5);
+        Require(armor.Origin.Y < beforeJump.Y && armor.Control.VelocityX == 0x400, "Dash jump lost its impulse or dash speed.");
+        engine.Input = XSharp.Engine.Keys.NONE; Tick(90);
+        using var saved = new MemoryStream();
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        var position = armor.Origin; var state = armor.Control.State;
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        armor = (XSharp.Objects.X1.RideArmor)engine.Player.MountedVehicle;
+        Require(armor != null && armor.Origin == position && armor.Control.State == state && armor.Rider == engine.Player,
+            "Mounted save-state did not restore the reciprocal rider/vehicle references.");
+        Tick(3);
+        if (capturePath != null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
+            using var surface = engine.Device.GetRenderTarget(0);
+            SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
+        }
+        engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP; Tick(1);
+        Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && engine.Player.Velocity.Y < 0,
+            "Up + fresh jump did not restore the visible, controllable player with an upward ejection.");
+        engine.Input = XSharp.Engine.Keys.NONE; Tick(90);
+        Require(armor.TryMount(engine.Player), "Explicit remount failed after ejection."); Tick(80);
+        int playerHealth = engine.Player.Health.Floor();
+        engine.Player.Hurt(armor, 16); Tick(1);
+        Require(armor.Control.Overheating && engine.Player.Health.Floor() == playerHealth, "Armor damage was not isolated from rider health.");
+        Tick(540);
+        Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && !armor.Alive,
+            "Overheat destruction left a hidden or locked rider.");
+        engine.Player.MakeInvincible();
+        XSharp.Enemies.X1.ArmorSoldier soldier = engine.Entities.Create<XSharp.Enemies.X1.ArmorSoldier>(new
+        { Origin = engine.Player.Origin + (72, -4) });
+        soldier.Spawn(); Tick(1);
+        Require(!soldier.Armored && soldier.Health == 3, "Foot soldier did not start with native health.");
+        int boardTicks = 0;
+        while (!soldier.Armored && boardTicks++ < 200) Tick(1);
+        Require(soldier.Armored && soldier.Health == 16, $"Soldier did not board: state={soldier.NativeState}, origin={soldier.Origin}, v={soldier.Velocity}, landed={soldier.Landed}");
+        engine.Player.Hurt(soldier, 16); Tick(31);
+        Require(!soldier.Alive && !engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierPilot>().Any(p => p.Alive),
+            "Destroyed occupied armor released an incorrect extra pilot.");
+        XSharp.Enemies.X1.ArmorSoldier gunner = engine.Entities.Create<XSharp.Enemies.X1.ArmorSoldier>(new
+        { Origin = engine.Player.Origin + (-64, -4) });
+        gunner.Spawn(); Tick(5);
+        var stolen = engine.Entities.OfType<XSharp.Objects.X1.RideArmor>().Single(a => a.Alive);
+        Require(stolen.TryMount(engine.Player), "X could not steal the waiting soldier's vehicle."); Tick(1);
+        Require(gunner.NativeState == 0x14 && !gunner.Armored, "Stolen vehicle did not switch soldier to native gunner control.");
+        Tick(80);
+        Console.WriteLine(JsonSerializer.Serialize(new { rideArmor = true, nativeMount = true, walk = true, punch = true,
+            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, standalone = engine.ROMPath == null }));
+        return 0;
     }
     private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)
     {

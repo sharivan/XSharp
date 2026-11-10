@@ -22,9 +22,9 @@ headless regressions in the [presentation review](../projectile-review.md);
 their scope must not be generalized to full controller or native parity.
 
 [Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
-[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-two actors
+[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-four actors
 now have at least part of their control derived from original code: one generated
-earlier and twenty-one adapted directly. Eighty-one retain generic control; the
+earlier and twenty-three adapted directly. Seventy-nine retain generic control; the
 historical RayTrapper entry is excluded after event 10 was identified as a fixed
 screen/palette controller. All 104 original batch entries remain in the ledger
 so the invalid association is recorded rather than silently counted as complete. These
@@ -120,3 +120,7 @@ Remaining work per actor is to close its actual native code/data graph, define
 and verify shared services, adapt it to the content module, and compare recorded
 original behavior. Passing functional arena tests is not a substitute for those
 steps. Preserve this distinction in editor integrations and progress reporting.
+
+[Armor Soldier and its on-foot variant](../../objects/x1-ride-armor.md) now use the
+original boarding/occupied/gunner states. Their direct adaptation does not change
+the zero count of complete native runtime parity certifications.

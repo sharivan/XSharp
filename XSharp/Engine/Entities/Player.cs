@@ -1196,6 +1196,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.
         CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
 
@@ -1241,6 +1242,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
         // TODO : Implement the remaining
 
         if (Engine.GameManager is {} manager) manager.OnPlayerDeath(Engine, this);
@@ -1453,6 +1455,17 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
+        if (MountedVehicle is {} vehicle)
+        {
+            if (!vehicle.Alive || vehicle.MarkedToRemove) DismountVehicle(Vector.NULL_VECTOR);
+            else
+            {
+                Keys pressed = Keys & ~LastKeys;
+                if (pressed.HasFlag(Keys.START)) { if (Engine.Paused) Engine.ContinueGame(); else Engine.PauseGame(); }
+                if (!Engine.Paused) ((IPlayerVehicle)vehicle).ReadRiderInput(this, Keys, pressed);
+                return;
+            }
+        }
         if (!Engine.Paused && initializeFallAfterTransition)
         {
             // X2's $08/00 falling entry clears the old slide/ladder speed on
@@ -3016,6 +3029,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StartTeleporting(bool withVictoryPose)
     {
+        if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
         CanGoOutOfCameraBounds = true;
         teleporting = true;
 
@@ -3256,6 +3270,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        if (MountedVehicle != null) return;
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
@@ -3523,5 +3538,40 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ScriptedWalkingEnd = onWalkingEnd;
 
         Direction = ScriptedWalkingLeft ? Direction.LEFT : Direction.RIGHT;
+    }
+
+    // Vehicle members are appended to preserve compiler-generated callback names in older demo states.
+    private EntityReference<Sprite> mountedVehicle;
+    public Sprite MountedVehicle => mountedVehicle;
+    private bool vehicleVisible, vehicleWorldCollision, vehicleSpriteCollision, vehicleTouching;
+
+    /// <summary>Hands control to optional vehicle content without introducing a game-specific dependency.</summary>
+    public bool MountVehicle(Sprite vehicle)
+    {
+        if (vehicle is not IPlayerVehicle || !vehicle.Alive || MountedVehicle != null || !Alive ||
+            Dying || PlayerSpawning || teleporting || InputLocked || NoClip) return false;
+        mountedVehicle = Engine.Entities.GetReferenceTo(vehicle);
+        vehicleVisible = Visible; vehicleWorldCollision = CheckCollisionWithWorld;
+        vehicleSpriteCollision = CheckCollisionWithSolidSprites; vehicleTouching = CheckTouchingEntities;
+        StopMoving(); charging = false; ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
+        InputLocked = true; MakeInvincible(); Visible = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        return true;
+    }
+
+    public void DismountVehicle(Vector launchVelocity)
+    {
+        Sprite vehicle = mountedVehicle;
+        if (vehicle == null) return;
+        mountedVehicle = null;
+        Visible = vehicleVisible; CheckCollisionWithWorld = vehicleWorldCollision;
+        CheckCollisionWithSolidSprites = vehicleSpriteCollision; CheckTouchingEntities = vehicleTouching;
+        InputLocked = false; charging = false; jumping = false; WallJumping = false;
+        if (!Dying && !teleporting)
+        {
+            SetState(PlayerState.JUMP, 0); Velocity = launchVelocity;
+            MakeInvincible(64);
+        }
+        ((IPlayerVehicle)vehicle).RiderDetached(this);
     }
 }

@@ -50,5 +50,54 @@
       0,
       1
     ]
+  },
+  {
+    "Name": "RideArmor",
+    "Packet": "x1/2f-ride-armor",
+    "Sheet": "sprites-00e6",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -14,
+      -32,
+      14,
+      32
+    ],
+    "AssemblyId": 74,
+    "GraphicsId": 73,
+    "PaletteIndex": 230
+  },
+  {
+    "Name": "RideArmorRider",
+    "Packet": "x1/2f-ride-armor",
+    "Sheet": "sprites-00e6",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -8,
+      -36,
+      8,
+      -20
+    ],
+    "AssemblyId": 106,
+    "GraphicsId": -1,
+    "PaletteIndex": 0,
+    "X1DynamicTileTable": 8759461
   }
 ]

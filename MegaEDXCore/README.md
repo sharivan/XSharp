@@ -116,3 +116,11 @@ XSharp's normal and Sigma entry paths now use the registered boss for either
 asset or legacy sources; [the lifecycle audit](../docs/levels/boss-room-entry.md)
 records the Penguin/Bosspider integration checks. This behavior belongs to the
 runtime/game context, not to this decoder or the neutral imported event schema.
+
+X1 event 2F is subtype-dependent: 01 is the neutral Ride Armor, 00 is the
+foot/boarding soldier (or occupied when the fixed slot already exists), and
+high-bit subtypes start occupied. The importer already preserves event subtype;
+keep it intact in authored level assets. The reusable source/progress record is
+[Research/mmx1-ride-armor.json](Research/mmx1-ride-armor.json), synchronized with
+[the runtime implementation notes](../docs/objects/x1-ride-armor.md). No ROM or
+optional enemy module is required by the engine to load imported levels.

@@ -6270,4 +6270,9 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             origin?.X.RawValue, origin?.Y.RawValue, velocity?.X.RawValue, velocity?.Y.RawValue,
             Player?.CurrentStateID, RNG.Value));
     }
+
+    /// <summary>Spawns the shared explosion without exposing the internal effect implementation to optional content.</summary>
+    public void SpawnExplosion(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
+        => CreateExplosionEffect(origin, effectSound);
+
 }

@@ -5,6 +5,10 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 # The old generic arena suite assumes every firing profile emits EnemyShot.
 # Native child controllers have their own lifecycle and require these focused cases.
 $checks = @(
+    'RideArmorTests',
+    'RideArmorNativeFist',
+    'ArmorSoldier',
+    'RideArmorSourceTests',
     'CommonEnemyArtTests',
     'CommonEnemyInventoryTests',
     'NativeAim32Tests',

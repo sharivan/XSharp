@@ -47,8 +47,12 @@
       "Names": [
         "Ride Armor"
       ],
-      "Status": "pending functional implementation",
-      "NativeRuntimeParity": "not verified"
+      "Status": "ROM-derived player vehicle integrated with soldier boarding/stealing; native replay certification pending",
+      "NativeRuntimeParity": "not verified",
+      "Actor": "XSharp.Objects.X1.RideArmor, XSharp.Objects.X1",
+      "ControlEntry": "838000",
+      "Research": "x1-ride-armor-source.json",
+      "Validation": "Headless controls and standalone DX9 mounted lifecycle/save-state smoke passed"
     },
     {
       "Game": "X2",

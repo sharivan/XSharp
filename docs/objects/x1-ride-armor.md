@@ -1,0 +1,125 @@
+# X1 Ride Armor and Armor Soldier
+
+The optional `XSharp.Objects.X1` module now provides the standard armor pilotable by X.
+`XSharp.Enemies.X1` supplies the independent Armor Soldier controller. Vile, X2 Rabbit
+and X3 vehicles are outside this implementation. The engine only knows `IPlayerVehicle`;
+neutral objects do not reference any enemy or boss assembly.
+
+## Original source and state ownership
+
+The [source record](x1-ride-armor-source.json) pins X1 USA SHA1
+`449A00631208FBCC8D58209E66D0D488674B7FB1`. Its bus-addressed byte spans and SHA256
+hashes can be consumed without an emulator, graphics/audio device or running engine.
+The MarkAlarm reference disassembly was compared with the local ROM; the register
+records the matched instruction-byte count and zero differences for those instructions.
+This supports source identification, not a claim that all adapted behavior is frame-identical.
+
+| Owner | Entry | Purpose |
+| --- | --- | --- |
+| Fixed vehicle slot 7E:0E18 | 83:8000..898D | X's standard Ride Armor |
+| Common event 2F | 83:C5AB..CE02 | Soldier and occupied enemy armor |
+| Enemy projectile 15 | 81:B379..B3D8 | Foot soldier's straight shot |
+| Dynamic player tile upload | 84:8FCA..9085 | Raw, per-frame rider graphics |
+
+Event `2F/01` belongs to neutral objects; `2F/00` starts with a 3-HP soldier and
+creates the neutral armor when the fixed slot is available. High-bit subtypes
+start occupied with 16 HP. If a vehicle slot already exists, the original zero
+subtype also starts occupied. Exact-subtype registration takes precedence over
+the hostile whole-event factory, regardless of module registration order.
+Placed future events are not considered active fixed slots.
+
+The foot soldier waits until X is within 96 pixels, then waits 60 updates and jumps
+into the armor with velocity 0100/0500 and animation 1A. When X steals it first,
+the soldier switches to animation 1B gun control with a 60-update recovery. The
+orb uses selector 19 of assembly 4F (8x8 frame 55), horizontal speed 0300, 42-update
+lifetime, HP 1 and damage 1. It never uses a full-body frame or an invented arc.
+
+Occupied armor has idle, walk, jump, fall, landing, punch, air-punch, dash,
+dash-punch and dash-end controls. Source distance gates are 112/53/80 pixels;
+idle delay and jump choice use the engine's native RNG algorithm. Recoil runs
+after the AI and must not freeze its timers. Foot body damage is 2, occupied
+body damage is 1 and the independently animated fist causes 3. Destruction waits
+30 updates and does **not** allocate another live pilot.
+
+## Player controls and damage
+
+Jump into the open cockpit to board. Left/right walks; jump changes height with
+button release; shot punches; dash or a double tap dashes. Up + a fresh jump ejects
+X. Holding jump through a dash produces a dash jump. The controller uses signed
+8.8 integers independently of rendering/audio:
+
+| Parameter | Native value |
+| --- | --- |
+| Walk | 0178 (1.46875 pixels/update) |
+| Dash | 0400 (4 pixels/update) |
+| Initial jump, upward positive | 0553 |
+| Gravity | 0040 |
+| Downward terminal speed | 0580 |
+| Double-tap window | 12 updates |
+| Dash countdown | 40, decremented **after** motion; BMI ends it (65 uninterrupted moves) |
+| Armor HP | 16 |
+| Damage immunity | 79 (121 updates); movement stun ends earlier |
+| Ejection speed | 0178, or 0375 after dash; vertical 0553 |
+| Ejection immunity for X | 40 (64 updates) |
+
+The body absorbs damage independently of X's health. At zero HP the armor enters
+its timed overheat phase instead of immediately dying. The countdown stores the
+old interval before decrementing it: **30 + 30 + 29 + ... + 2 = 494 updates**,
+followed by ejection and a 30-update destruction delay. This order matters; using
+30 + 29 + ... + 1 incorrectly shortens it. Punch boxes come from 86:CF45 and are
+selected by animation bits 30. Source class-3 fist damage is 5 (ordinary) or 10
+(dash); the engine still owns weapon-specific enemy/boss damage adapters.
+
+## Graphics, replay and reusable extraction
+
+Armor uses assembly 4A, compressed graphics 49 and palette E6. Penguin uses green
+palette 194. X's rider uses assembly 6A and palette 00; **compressed graphics ID 00
+is not the player's graphics**. Table 85:A8A5 describes raw per-frame transfers
+from 8C:D960..DFFF. The extractor's `X1DynamicSpriteTiles` reads those bounded DMA
+records and retains initial resident tiles when a frame requests no upload.
+`X1DynamicTileTable` in the [art recipes](x1-art-recipes.json) selects that path;
+all output is ordinary embedded PNG/JSON with native animation sidecars.
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom '<X1 USA ROM>' --ids 2F --all-palettes --output '<packets>'
+dotnet run --project EnemyExtractor -- --rom '<X1 USA ROM>' --packets '<packets>' --recipe docs/objects/x1-art-recipes.json --output '<art output>'
+dotnet run --project EnemyExtractor -- --rom '<X1 USA ROM>' --animation-assembly 4A --animation-count 11 --output RideArmor.animations.json
+dotnet run --project EnemyExtractor -- --rom '<X1 USA ROM>' --animation-assembly 4F --animation-count 28 --output ArmorSoldier.animations.json
+dotnet run --project EnemyExtractor -- --rom '<X1 USA ROM>' --animation-assembly 6A --animation-count 10 --output RideArmorRider.animations.json
+```
+
+The complete objects recipe also needs packets 2B and 3D; select the two Ride Armor
+entries when only packet 2F was extracted. Runtime loads none of these ROM files.
+Save states retain the control/animation clocks, recoil/overheat counters and both
+rider/vehicle references. New player lives clear the old vehicle reference.
+Existing demo recording uses the same save-state and input paths.
+
+## Validation and remaining parity boundaries
+
+Focused headless tests cover native movement values, release timing, both dash
+inputs, ejection, immunity, overheat/destruction timing, native script bounds,
+registration precedence/rollback, soldier setup/boarding request and actual
+emission/lifetime of its small projectile. Extractor tests cover dynamic DMA row
+placement, frame overrides, zero-upload residency and invalid descriptors.
+
+The DX9 standalone imported-Penguin smoke (`XSharp.LevelSmoke --penguin 0 --ride-armor`)
+exercises automatic mount, raw player input, punch, dash jump, mounted save-state
+continuation, ejection, armor-only damage, overheat removal, NPC boarding, occupied
+destruction without a duplicate pilot and stolen-armor gunner selection.
+`--capture=<absolute.png>` captures the mounted presentation for inspection.
+
+This is a direct C# adaptation with integration tests, not an exhaustive native
+replay certification. Swept terrain/corner probes, activation/culling order,
+weapon-specific interactions, exact cosmetic debris/sounds and their RNG call
+schedule still use engine adapters or need further native-runtime comparison.
+The reusable source record is mirrored into MegaEDXCore/Research and
+HunterBaseStudio/docs/research; importers must preserve event subtype bytes and
+must not classify every event 2F as a hostile actor.
+
+Local validation on 2026-11-10: 247 focused content/projectile/source tests,
+308 player-physics/ladder/session/demo/registry regressions, and 56 extractor tests
+passed (the suites overlap; these are not a unique-test total). The DX9 smoke
+completed all reported lifecycle checks, and its host built with zero warnings
+and errors. The source check ran against the local X1 USA ROM; it was not skipped.
+
+![Mounted X and green Ride Armor in the standalone Penguin DX9 smoke](images/x1-ride-armor-dx9.png)

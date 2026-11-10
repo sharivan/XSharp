@@ -1,0 +1,115 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Content;
+using XSharp.Enemies.Common;
+using XSharp.Enemies.X1;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X1;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    private void PrepareArmorContent()
+    {
+        Prepare(typeof(ArmorSoldier)); Prepare(typeof(ArmorSoldierPilot));
+        var d = RideArmor.Data;
+        var sheet = new MemorySheet(); var sequence = sheet.AddFrameSquence("Original"); sequence.Hitbox = d.Hitbox;
+        foreach (var f in d.Art.Frames) sequence.AddFrame(f.OriginX, f.OriginY, f.Left, f.Top, f.Width, f.Height, 1, sequence.Count == 0);
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")[d.Key] = sheets.Count; sheets.Add(sheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[d.Key] = 0;
+        foreach (var type in new[] { typeof(RideArmor), typeof(RideArmor).Assembly.GetType("XSharp.Objects.X1.RideArmorRider")!,
+            typeof(ArmorSoldier).Assembly.GetType("XSharp.Enemies.X1.ArmorSoldierShot")! })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+    }
+    private ArmorSoldier SpawnSoldier(ushort subtype = 0)
+    {
+        ArmorSoldier actor = engine.Entities.Create<ArmorSoldier>(new { Origin = new Vector(100, 100), Subtype = subtype });
+        actor.Spawn(); actor.CreateResources(); actor.NotifySpawn(); actor.PostSpawn(); return actor;
+    }
+    [Fact]
+    public void ArmorSoldierCreatesOneNeutralVehicleAndWaitsSixtyTicksBeforeBoardingJump()
+    {
+        PrepareArmorContent(); Target(); var actor = SpawnSoldier();
+        Assert.False(actor.Armored); Assert.Equal(3, (int)actor.Health); Assert.Equal(2, (int)actor.ContactDamage);
+        Assert.Null(actor.Definition.Profile.DeathChildType);
+        var vehicle = Assert.Single(engine.Entities.OfType<RideArmor>());
+        Assert.True(vehicle.NativeEventPlacement); Assert.Equal(new Vector(100, 100), vehicle.Origin);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        for (int i = 0; i < 59; i++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Equal(0, actor.NativeState);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.Equal(2, actor.NativeState);
+    }
+    [Fact]
+    public void ArmorSoldierHighSubtypeStartsOccupiedWithoutCreatingAnExtraPilotOrVehicle()
+    {
+        PrepareArmorContent(); Target(); var actor = SpawnSoldier(0x80);
+        Assert.True(actor.Armored); Assert.Equal(16, (int)actor.Health); Assert.Equal(1, (int)actor.ContactDamage);
+        Assert.Equal(new Vector(100, 84), actor.Origin);
+        Assert.Empty(engine.Entities.OfType<RideArmor>());
+        Assert.Empty(engine.Entities.OfType<ArmorSoldierPilot>());
+    }
+    [Fact]
+    public void ArmorSoldierGunnerEmitsTheNativeSmallOrbWithFixedHorizontalVelocityAndLifetime()
+    {
+        PrepareArmorContent(); Target(); var pilot = Spawn(typeof(ArmorSoldierPilot));
+        for (int i = 0; i < 60 && !engine.Entities.Any(e => e.GetType().Name == "ArmorSoldierShot"); i++)
+        { pilot.PreThink(); pilot.DoFrame(); pilot.PostThink(); }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e.GetType().Name == "ArmorSoldierShot");
+        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn(); shot.KillOnOffscreen = false;
+        Assert.Equal(55, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle)8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+        Assert.Equal(1, (int)shot.Health); Assert.Equal(1, (int)shot.ContactDamage);
+        var before = shot.Origin;
+        shot.PreThink(); shot.DoFrame(); shot.PostThink();
+        Assert.Equal(new Vector(3, 0), shot.Velocity); Assert.Equal(before + (3, 0), shot.Origin);
+        for (int i = 1; i < 41; i++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
+        Assert.False(shot.MarkedToRemove);
+        shot.PreThink(); shot.DoFrame(); shot.PostThink(); Assert.True(shot.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void ArmorSoldierAndNeutralVehicleFactoriesCoexistInBothRegistrationOrders(bool reverse)
+    {
+        PrepareArmorContent();
+        IGameContentModule[] modules = [new X1EnemiesModule(), new X1ObjectsModule()];
+        foreach (var module in reverse ? modules.Reverse() : modules) engine.Content.RegisterModule(module);
+        Assert.True(engine.Content.TryCreate(OriginalGame.X1, 0x2F, engine, 1, (120, 130), out var vehicle));
+        Assert.IsType<RideArmor>(vehicle); Assert.Equal(new Vector(120, 130), vehicle.Origin);
+        Assert.True(engine.Content.TryCreate(OriginalGame.X1, 0x2F, engine, 0, (120, 130), out var soldier));
+        Assert.IsType<ArmorSoldier>(soldier);
+        Assert.True(engine.Content.TryCreate(OriginalGame.X1, 0x2F, engine, 0x80, (120, 130), out soldier));
+        Assert.IsType<ArmorSoldier>(soldier);
+    }
+    [Theory]
+    [InlineData(false, 11)] [InlineData(true, 6)]
+    public void RideArmorNativeFistHitsTheFrontTargetOnceWithNormalOrDashDamage(bool dash, int remainingHealth)
+    {
+        PrepareArmorContent(); Target();
+        RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = new Vector(100, 100) });
+        armor.Spawn(); armor.NotifySpawn(); armor.PostSpawn();
+        var enemy = SpawnSoldier(0x80); enemy.Origin = (135, 100);
+        armor.Control.Reset(1); armor.Control.Mount();
+        for (int tick = 0; tick < 200 && armor.Control.State != RideArmorState.Idle; tick++)
+            armor.Control.Step(Keys.NONE, Keys.NONE, true, false, false);
+        armor.Control.Step(Keys.NONE, Keys.NONE, true, false, false);
+        if (dash) armor.Control.Step(Keys.RIGHT | Keys.DASH, Keys.DASH, true, false, false);
+        armor.Control.Step(Keys.SHOT | (dash ? Keys.DASH : Keys.NONE), Keys.SHOT, true, false, false);
+        var punch = typeof(RideArmor).GetMethod("Punch", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        for (int tick = 0; tick < 12; tick++)
+        {
+            armor.Control.Step(dash ? Keys.DASH : Keys.NONE, Keys.NONE, true, false, false);
+            enemy.Invincible = false; // Expose accidental repeated hits instead of relying on enemy immunity.
+            if (armor.Control.PunchActive) punch.Invoke(armor, null);
+        }
+        Assert.Equal(remainingHealth, enemy.Health.Floor());
+    }
+}

@@ -17,7 +17,7 @@ using Xunit;
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
-public class CommonEnemyIntegrationTests : IDisposable
+public partial class CommonEnemyIntegrationTests : IDisposable
 {
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
     public static IEnumerable<object[]> Actors => XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X1.X1EnemyRoster.Variants)
@@ -66,6 +66,7 @@ public class CommonEnemyIntegrationTests : IDisposable
     public void EveryActorUsesRealResourcesAndRunsItsLifecycle(Type type)
     {
         var definition = Prepare(type);
+        if (type == typeof(XSharp.Enemies.X1.ArmorSoldier)) PrepareArmorContent();
         Assert.Contains(type.Assembly.GetManifestResourceNames(), n => n.EndsWith($"Assets.Enemies.{type.Name}.png",StringComparison.Ordinal));
         var enemy = Spawn(type);
         Assert.Equal(definition.Profile.Health,(int)enemy.Health);

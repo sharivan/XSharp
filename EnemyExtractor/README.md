@@ -201,3 +201,8 @@ bytes and hashes. The C# generator itself has no engine/render/audio dependency.
 See [native conversion and Creeper evidence](../docs/enemies/native/README.md)
 for the reproducible command, all 104 tracked actors, controlled opcode tests
 and the distinction between generated control and completed runtime parity.
+
+X1 player rider graphics can use `X1DynamicTileTable` in a runtime art recipe.
+`X1DynamicSpriteTiles` extracts the raw per-frame DMA uploads used by Ride Armor
+rider assembly 6A (table 85:A8A5), including zero-upload residency. This is separate
+from compressed graphics ID 00. See [the reviewed source](../docs/objects/x1-ride-armor.md).

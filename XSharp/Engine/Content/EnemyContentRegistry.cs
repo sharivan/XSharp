@@ -27,6 +27,7 @@ public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, 
 public sealed class EnemyContentRegistry
 {
     private Dictionary<(OriginalGame Game, ushort Event), OriginalObjectFactory> factories = [];
+    private Dictionary<(OriginalGame Game, ushort Event, ushort Subtype), OriginalObjectFactory> subtypeFactories = [];
     private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
     private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
     private Dictionary<(OriginalGame Game, PlayerWeaponKind Kind), PlayerWeaponFactory> playerWeapons = [];
@@ -44,17 +45,28 @@ public sealed class EnemyContentRegistry
             throw new InvalidOperationException($"An object factory already exists for {game}/{eventId:X2}.");
     }
 
+    /// <summary>An exact subtype owned by neutral content may coexist with a hostile
+    /// event controller, without either module depending on the other assembly.</summary>
+    public void RegisterSubtype(OriginalGame game, ushort eventId, ushort subtype, OriginalObjectFactory factory)
+    {
+        if (!Enum.IsDefined(game) || eventId is 0 or > 255 || subtype > 255) throw new ArgumentOutOfRangeException(nameof(eventId));
+        ArgumentNullException.ThrowIfNull(factory);
+        if (!subtypeFactories.TryAdd((game, eventId, subtype), factory))
+            throw new InvalidOperationException($"An object subtype factory already exists for {game}/{eventId:X2}/{subtype:X2}.");
+    }
+
     /// <summary>Registers a module transactionally, preserving existing content on a duplicate or invalid entry.</summary>
     public void RegisterModule(IGameContentModule module)
     {
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers) };
+        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
         factories = staged.factories;
+        subtypeFactories = staged.subtypeFactories;
         legacyTypes = staged.legacyTypes;
         levelControllers = staged.levelControllers;
         playerWeapons = staged.playerWeapons;
@@ -68,7 +80,7 @@ public sealed class EnemyContentRegistry
     public bool TryCreate(OriginalGame game, ushort eventId, BaseEngine engine, ushort subtype, Vector origin, out Sprite entity)
     {
         entity = null;
-        if (!factories.TryGetValue((game, eventId), out var factory)) return false;
+        if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory) && !factories.TryGetValue((game, eventId), out factory)) return false;
         entity = factory(engine, subtype, origin);
         return true;
     }

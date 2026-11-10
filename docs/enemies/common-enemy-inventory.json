@@ -17,7 +17,8 @@
       "Actor": "XSharp.Enemies.X1.ArmorSoldier, XSharp.Enemies.X1",
       "EventId": 47,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "OriginalControl": "Direct X1 ROM-derived controller; see objects/x1-ride-armor.md; exhaustive native replay not verified"
     },
     {
       "Game": "X1",
@@ -25,7 +26,8 @@
       "Actor": "XSharp.Enemies.X1.ArmorSoldierPilot, XSharp.Enemies.X1",
       "EventId": 47,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "OriginalControl": "Direct X1 ROM-derived controller; see objects/x1-ride-armor.md; exhaustive native replay not verified"
     },
     {
       "Game": "X1",

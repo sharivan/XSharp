@@ -1,0 +1,236 @@
+using XSharp.Engine;
+using XSharp.Objects.Common;
+
+namespace XSharp.Objects.X1;
+
+// Values are the native $02 dispatch offsets, not animation frame indices.
+public enum RideArmorState : byte
+{
+    Empty = 0, Idle = 2, Walk = 4, Punch = 6, Jump = 8, Land = 10,
+    AirPunch = 12, Dash = 14, DashEnd = 16, DashPunch = 18, Mount = 20,
+    Dismount = 22, Fall = 24
+}
+
+/// <summary>X1 USA $83:8000..898D. Signed 8.8 motion, native animation commands,
+/// double-tap dash, variable-height jump and delayed overheat destruction.
+/// The host supplies resolved floor/wall/ceiling contact and performs collision sweeps.</summary>
+[XSharp.Serialization.Serializable]
+public sealed class RideArmorControl
+{
+    public const int WalkSpeed = 0x178, DashSpeed = 0x400, JumpSpeed = 0x553, Gravity = 0x40, FallLimit = 0x580;
+    public RideArmorState State { get; private set; }
+    public short VelocityX { get; private set; }
+    public short VelocityY { get; private set; } // Positive is upward in the original.
+    public int Facing { get; private set; } = -1;
+    public int Health { get; private set; } = 16;
+    public bool Mounted { get; private set; }
+    public bool MoveThisFrame { get; private set; }
+    public bool EjectThisFrame { get; private set; }
+    public bool Destroyed { get; private set; }
+    public bool Overheating => Health == 0;
+    public bool OverheatPulse { get; private set; }
+    public int DamageCooldown { get; private set; }
+    public byte RiderSelector { get; private set; }
+    public bool PunchActive => (State is RideArmorState.Punch or RideArmorState.AirPunch or RideArmorState.DashPunch) && (Animation.Flags & 64) != 0;
+    public int PunchKind => State == RideArmorState.DashPunch ? 0x1A : 0x19;
+    public OriginalObjectAnimation Animation { get; private set; } = new();
+    private bool enter = true, buttonDash;
+    private short airSpeed = WalkSpeed;
+    private short knockback, savedX;
+    private bool beginKnockback;
+    private byte dashTimer, tapTimer, tapDirection, overheatInterval, overheatTimer, destroyTimer;
+
+    public void Reset(int direction)
+    {
+        State = RideArmorState.Empty; Facing = direction < 0 ? -1 : 1; VelocityX = VelocityY = 0;
+        Health = 16; Mounted = MoveThisFrame = EjectThisFrame = Destroyed = OverheatPulse = false; enter = true;
+        DamageCooldown = 0; tapTimer = tapDirection = dashTimer = overheatInterval = overheatTimer = destroyTimer = 0;
+        RiderSelector = 0; buttonDash = beginKnockback = false; airSpeed = WalkSpeed; knockback = savedX = 0;
+        Animation = new(); Animation.Set(9, RideArmor.AnimationData);
+    }
+    public void Mount() { Mounted = true; Change(RideArmorState.Mount); }
+    public void Detach() { Mounted = false; }
+    public void TakeDamage(int amount, int away = 1)
+    {
+        if (!Mounted || Health == 0 || DamageCooldown != 0 || amount <= 0) return;
+        Health = System.Math.Max(0, Health - amount); DamageCooldown = 121;
+        knockback = (short)(System.Math.Min(amount, 7) * 256 * (away < 0 ? -1 : 1)); beginKnockback = true;
+        if (Health == 0)
+        {
+            DamageCooldown = 0; overheatInterval = overheatTimer = 30;
+            Change(VelocityY == 0 ? RideArmorState.Idle : RideArmorState.Fall);
+        }
+    }
+    public void Step(Keys held, Keys pressed, bool landed, bool ceiling, bool wall)
+    {
+        MoveThisFrame = EjectThisFrame = OverheatPulse = false;
+        if (Destroyed) return;
+        if (DamageCooldown > 0) DamageCooldown--;
+        if (destroyTimer != 0)
+        {
+            if (--destroyTimer == 0) Destroyed = true;
+            return;
+        }
+        if (Overheating && --overheatTimer == 0)
+        {
+            // $838830 stores the OLD interval before decrementing it: 30 + 30 + 29 + ... + 2.
+            OverheatPulse = true; overheatTimer = overheatInterval;
+            if (--overheatInterval == 0) { EjectThisFrame = Mounted; Mounted = false; destroyTimer = 30; return; }
+        }
+        if (beginKnockback)
+        {
+            beginKnockback = false; savedX = VelocityX; VelocityX = knockback; VelocityY = 0;
+            return; // $8388CF initializes the overlay; movement starts on its next update.
+        }
+        if (knockback != 0)
+        {
+            knockback = (short)(knockback > 0 ? System.Math.Max(0, knockback - 0x40) : System.Math.Min(0, knockback + 0x40));
+            VelocityX = knockback; Move(landed ? 0 : Gravity);
+            if (knockback == 0) VelocityX = savedX;
+            return;
+        }
+        if (Mounted && !Overheating && CanDash())
+        {
+            byte direction = pressed.HasLeft() ? (byte)2 : pressed.HasRight() ? (byte)1 : (byte)0;
+            bool doubleTap = direction != 0 && direction == tapDirection && tapTimer != 0;
+            if (doubleTap || pressed.HasDash())
+            {
+                buttonDash = !doubleTap; Change(RideArmorState.Dash);
+            }
+            if (direction != 0) { tapDirection = direction; tapTimer = 12; }
+        }
+        if (tapTimer != 0) tapTimer--;
+        bool entering = enter;
+        if (entering) { enter = false; Enter(landed); }
+        bool ended = (Animation.Flags & 128) != 0;
+        bool action = Mounted && !Overheating;
+        if (!Mounted && State is not (RideArmorState.Empty or RideArmorState.Fall or RideArmorState.Dismount)) Change(RideArmorState.Empty);
+        switch (State)
+        {
+            case RideArmorState.Empty:
+                if (!entering && !landed) { Change(RideArmorState.Fall); return; }
+                break;
+            case RideArmorState.Mount:
+                if (landed) VelocityY = 0;
+                if (ended) Change(RideArmorState.Empty);
+                if (!landed) Move(Gravity);
+                break;
+            case RideArmorState.Idle:
+                if (!landed) { Change(RideArmorState.Fall); return; }
+                if (action && ExitRequested(held, pressed)) return;
+                if (action && Turn(held)) { Change(RideArmorState.Walk); return; }
+                if (action && pressed.HasJump()) { Change(RideArmorState.Jump); return; }
+                if (action && pressed.HasShot()) { Change(RideArmorState.Punch); return; }
+                break;
+            case RideArmorState.Walk:
+                if (action && ExitRequested(held, pressed)) return;
+                if (!landed) { Change(RideArmorState.Fall); return; }
+                if (action && !Turn(held)) { Change(RideArmorState.Idle); return; }
+                if (action && pressed.HasJump()) { Change(RideArmorState.Jump); return; }
+                if (action && pressed.HasShot()) { Change(RideArmorState.Punch); return; }
+                if (action) { VelocityX = (short)(Facing * WalkSpeed); Move(0); }
+                break;
+            case RideArmorState.Punch:
+                if (ended) { Change(RideArmorState.Idle); return; }
+                break;
+            case RideArmorState.Jump:
+                if (action && pressed.HasShot()) { Change(RideArmorState.AirPunch); return; }
+                if (action && ExitRequested(held, pressed)) return;
+                if (action)
+                {
+                    VelocityX = 0; if (Turn(held)) VelocityX = (short)(Facing * airSpeed);
+                    if (ceiling || VelocityY < 0 || !held.HasJump()) { Change(RideArmorState.Fall); return; }
+                    Move(Gravity);
+                }
+                break;
+            case RideArmorState.Fall:
+                if (Mounted && action && ExitRequested(held, pressed)) return;
+                if (landed) { Change(Mounted ? RideArmorState.Land : RideArmorState.Dismount); return; }
+                if (action)
+                {
+                    if (pressed.HasShot()) { Change(RideArmorState.AirPunch); return; }
+                    VelocityX = 0; if (Turn(held)) VelocityX = (short)(Facing * airSpeed);
+                }
+                Move(Gravity);
+                break;
+            case RideArmorState.Land:
+                if (action && ExitRequested(held, pressed)) return;
+                if (ended) { Change(RideArmorState.Idle); return; }
+                if (action && !Overheating)
+                {
+                    if (!landed) { Change(RideArmorState.Fall); return; }
+                    if (pressed.HasShot()) { Change(RideArmorState.Punch); return; }
+                    if (Turn(held)) { VelocityX = (short)(Facing * WalkSpeed); Move(0); }
+                }
+                break;
+            case RideArmorState.AirPunch:
+                if (landed) { Change(RideArmorState.Land); return; }
+                VelocityX = 0;
+                if (held.HasLeft()) VelocityX = (short)-airSpeed;
+                else if (held.HasRight()) VelocityX = airSpeed;
+                if (ceiling || VelocityY >= 0 && !held.HasJump()) VelocityY = 0;
+                if (ended) { State = VelocityY < 0 ? RideArmorState.Fall : RideArmorState.Jump; return; }
+                Move(Gravity);
+                break;
+            case RideArmorState.Dash:
+                if (action && ExitRequested(held, pressed)) return;
+                if (action && pressed.HasJump()) { Change(RideArmorState.Jump); return; }
+                if (action && pressed.HasShot()) { Change(RideArmorState.DashPunch); return; }
+                if (!landed) { Change(RideArmorState.Fall); return; }
+                bool release = buttonDash ? !held.HasDash() || (Facing < 0 ? held.HasRight() : held.HasLeft())
+                    : !(Facing < 0 ? held.HasLeft() : held.HasRight());
+                if (wall || release) { Change(RideArmorState.DashEnd); return; }
+                Move(0); if (dashTimer-- == 0) Change(RideArmorState.DashEnd);
+                break;
+            case RideArmorState.DashPunch:
+                if (dashTimer != 0) dashTimer--;
+                if (!landed) { Change(RideArmorState.Fall); return; }
+                if ((wall || ended) && dashTimer == 0) { Change(RideArmorState.DashEnd); return; }
+                if (wall || ended) { State = RideArmorState.Dash; return; }
+                Move(0);
+                break;
+            case RideArmorState.DashEnd:
+                if (action && ExitRequested(held, pressed)) return;
+                if (ended) { Change(RideArmorState.Idle); return; }
+                if (action && pressed.HasJump()) { Change(RideArmorState.Jump); return; }
+                if (action && pressed.HasShot()) { Change(RideArmorState.Punch); return; }
+                if (action && Turn(held)) { Change(RideArmorState.Walk); return; }
+                break;
+            case RideArmorState.Dismount:
+                if (!landed) Move(Gravity); else VelocityY = 0;
+                if (ended) Change(RideArmorState.Empty);
+                break;
+        }
+        if (State == RideArmorState.Empty && Mounted && !Overheating) Change(RideArmorState.Idle);
+        Animation.Advance(RideArmor.AnimationData);
+    }
+    private void Enter(bool landed)
+    {
+        int selector = State switch { RideArmorState.Empty => 9, RideArmorState.Idle => 0, RideArmorState.Walk => 1,
+            RideArmorState.Punch => 2, RideArmorState.Jump or RideArmorState.Fall => 3, RideArmorState.Land => 4,
+            RideArmorState.AirPunch => 5, RideArmorState.Dash => 6, RideArmorState.DashEnd => 7,
+            RideArmorState.DashPunch => 8, RideArmorState.Mount => 9, _ => 10 };
+        Animation.Set(selector, RideArmor.AnimationData); RiderSelector = (byte)System.Math.Min(selector, 9);
+        if (State is RideArmorState.Idle or RideArmorState.Walk or RideArmorState.Land) airSpeed = WalkSpeed;
+        if (State is RideArmorState.Empty or RideArmorState.Idle or RideArmorState.Punch or RideArmorState.DashEnd) VelocityX = 0;
+        if (State == RideArmorState.Jump) { VelocityX = 0; VelocityY = JumpSpeed; }
+        if (State == RideArmorState.Fall) VelocityX = VelocityY = 0;
+        if (State == RideArmorState.Dash) { airSpeed = DashSpeed; VelocityX = (short)(Facing * DashSpeed); dashTimer = 64; }
+        if (State == RideArmorState.Dismount) { VelocityX = 0; VelocityY = landed ? (short)0 : (short)0x1DC; }
+    }
+    private bool CanDash() => State is RideArmorState.Idle or RideArmorState.Walk or RideArmorState.Land;
+    private bool ExitRequested(Keys held, Keys pressed)
+    {
+        if (!held.HasUp() || !pressed.HasJump()) return false;
+        EjectThisFrame = true; Mounted = false; Change(RideArmorState.Dismount); return true;
+    }
+    public int ExitHorizontalSpeed => airSpeed == WalkSpeed ? WalkSpeed : 0x375;
+    private bool Turn(Keys held)
+    {
+        if (held.HasLeft()) { Facing = -1; return true; }
+        if (held.HasRight()) { Facing = 1; return true; }
+        return false;
+    }
+    private void Move(int gravity) { MoveThisFrame = true; VelocityY = (short)System.Math.Max(-FallLimit, VelocityY - gravity); }
+    private void Change(RideArmorState state) { State = state; enter = true; }
+}

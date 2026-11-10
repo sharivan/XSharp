@@ -25,6 +25,7 @@
   <ItemGroup>
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X2/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/objects/x1-ride-armor-source.json" Link="Fixtures/X1/ride-armor-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X1/*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/Enemies/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/x1-creeper.json" Link="Fixtures/Enemies/x1-creeper.json" CopyToOutputDirectory="PreserveNewest" />

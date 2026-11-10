@@ -3,10 +3,16 @@ using XSharp.Enemies.Common;
 
 namespace XSharp.Enemies.X1;
 
-/// <summary>Functional ArmorSoldierPilot; original assembly resources, approximate control and timing.</summary>
-public sealed class ArmorSoldierPilot : ContentEnemy
+/// <summary>Explicit on-foot variant of the native Armor Soldier gunner; not a death child.</summary>
+public sealed class ArmorSoldierPilot : ArmorSoldier
 {
-    public static EnemyDefinition Data { get; } = new(typeof(ArmorSoldierPilot), new(EnemyMotion.Hop, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 1.25, Period: 100, Active: 48));
+    public new static EnemyDefinition Data { get; } = new(typeof(ArmorSoldierPilot),
+        new(EnemyMotion.Stationary, Health: 3, Damage: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    protected override bool StartsAsGunner => true;
+    [Precache] internal new static void Precache()
+    {
+        EnemyDefinition.Precache(Data); PrecacheGreen(Data);
+        Engine.CallPrecacheAction<ArmorSoldierShot>();
+    }
 }

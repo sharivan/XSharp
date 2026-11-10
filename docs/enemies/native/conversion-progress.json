@@ -21,8 +21,8 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/2f-ride-armor",
       "Entry": "83C5AB",
-      "Status": "pending native translation",
-      "Recipe": null,
+      "Status": "ROM-derived boarding, armored AI and foot gunner integrated; engine adapters remain",
+      "Recipe": "../../objects/x1-ride-armor-source.json",
       "NativeRuntimeParity": "not verified"
     },
     {
@@ -32,8 +32,8 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/2f-ride-armor",
       "Entry": "83C5AB",
-      "Status": "pending native translation",
-      "Recipe": null,
+      "Status": "ROM-derived boarding, armored AI and foot gunner integrated; engine adapters remain",
+      "Recipe": "../../objects/x1-ride-armor-source.json",
       "NativeRuntimeParity": "not verified"
     },
     {

@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry and palette; approximate animation",
+  "Fidelity": "Original assembly 4F, native animation scripts; controller adapted from X1 USA 83:C5AB..CE02",
   "Diagnostics": [],
   "Palette": [
     [
@@ -611,12 +611,12 @@
     11
   ],
   "Shot": [
-    32
+    55
   ],
   "Hitbox": [
+    -7,
     -20,
-    -28,
-    20,
-    24
+    7,
+    20
   ]
 }

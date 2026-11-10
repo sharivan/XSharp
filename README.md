@@ -166,3 +166,7 @@ The [X2 BizHawk debug controls](tools/bizhawk/README.md) provide camera unlockin
 XSharp-style no clip with a mapped Dash boost, checkpoint navigation and a live
 debug form. The script supports BizHawk 2.11 with BSNESv115+ and Snes9x using
 frame events and WRAM, with separate headless and real-core regressions.
+
+The optional [X1 Ride Armor](docs/objects/x1-ride-armor.md) supports X boarding,
+walking, dash/jump/punch, ejection and timed overheat, with separate ROM-derived
+Armor Soldier boarding and stolen-armor gunner logic.

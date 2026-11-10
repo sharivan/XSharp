@@ -8,6 +8,11 @@ public sealed class X1ObjectsModule : IGameContentModule
     public string Id => "XSharp.Objects.X1";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterSubtype(OriginalGame.X1, 0x2F, 1, (engine, subtype, origin) =>
+        {
+            RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = origin, NativeEventPlacement = true });
+            armor.Place(); return armor;
+        });
         registry.Register(OriginalGame.X1, 0x2B, (engine, subtype, origin) =>
         {
             MineCart cart = engine.Entities.Create<MineCart>(new { Origin = origin, Subtype = subtype });

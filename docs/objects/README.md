@@ -11,8 +11,7 @@ ROM events is still pending; this initial list is not an exhaustive certificatio
 enemy/boss dependency. `XSharp.Objects.X1` is an optional content module; the demo
 selects it explicitly. The existing content registry accepts general `Sprite`
 factories despite its historical `EnemyContentRegistry` name. The X2 objects
-module uses the same boundary; X3 content should follow it. Shared vehicle/enemy event IDs will need
-explicit subtype routing rather than duplicate whole-event registrations.
+module uses the same boundary; X3 content should follow it. Shared vehicle/enemy event IDs use exact subtype routing before whole-event factories.
 
 ## Boomer Kuwanger elevator, X1 object 3D
 
@@ -82,3 +81,9 @@ behavioral verification. This is usable vehicle control implemented from the
 original state flow with explicit engine adapters, not a complete native replay.
 The demo build and device-free metadata smoke passed for all three object types;
 movement/carrying and crash behavior were not executed in a gameplay test.
+
+## Standard Ride Armor, X1 event 2F/01
+
+The [Ride Armor and Armor Soldier record](x1-ride-armor.md) documents the player
+vehicle, native controller separation, pilot boarding/stealing, dynamic rider
+graphics, reusable source spans and focused headless/DX9 validation.

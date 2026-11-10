@@ -162,7 +162,14 @@ public static class SpriteExtractor
     public static (RgbaCanvas Canvas, IReadOnlyList<SheetFrame> Frames) ComposeSheet(IReadOnlyList<SpriteFrame> frames,
         byte[][] tiles, Rgba[] colors, int tileBias = 0)
     {
-        var rendered = frames.Select(frame => Compose(frame, tiles, colors, tileBias)).ToArray();
+        return ComposeSheet(frames, _ => tiles, colors, tileBias);
+    }
+
+    /// <summary>Composes streams whose native DMA uploads change between assembly frames.</summary>
+    public static (RgbaCanvas Canvas, IReadOnlyList<SheetFrame> Frames) ComposeSheet(IReadOnlyList<SpriteFrame> frames,
+        Func<int, byte[][]> tilesForFrame, Rgba[] colors, int tileBias = 0)
+    {
+        var rendered = frames.Select(frame => Compose(frame, tilesForFrame(frame.Index), colors, tileBias)).ToArray();
         int cw = rendered.Max(row => row.Width), ch = rendered.Max(row => row.Height), columns = System.Math.Min(8, rendered.Length);
         int width = columns * cw, height = ((rendered.Length + columns - 1) / columns) * ch;
         if ((long)width * height > 16_000_000) throw new InvalidDataException("Sprite sheet exceeds the supported pixel budget.");

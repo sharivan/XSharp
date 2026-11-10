@@ -58,8 +58,8 @@ entity factory; they are not additional original object-event IDs.
 | Actor | Original event | Movement / attack |
 |---|---|---|
 | Amenhopper | `20` | Hop / None |
-| ArmorSoldier | `2F` | Patrol / None |
-| ArmorSoldierPilot | `2F` | Hop / Horizontal |
+| ArmorSoldier | `2F` | Native foot/boarding/armored controller |
+| ArmorSoldierPilot | `2F` | Native foot gunner / straight orb |
 | BallDeVoux | `27` | Hop / None |
 | BattonBone | `2D` | Dive / None |
 | BattonM501 | `2D` | Dive / None |
@@ -193,7 +193,7 @@ writes health 3 at `$02:C03B` and contact damage 1 at `$02:C03F`). The capsule
 lands before creating Sabottein or Rightod. A host can set `SkyFarmer.Rainy`;
 automatic synchronization with a complete native weather controller remains
 fine-parity work. Sabottein grows into its contact box. Ganseki Carrier creates
-mines. Destroyed Armor Soldiers and Snow Riders leave pilots; Slide Cannon leaves
+mines. Destroyed Snow Riders leave pilots; occupied X1 Armor Soldiers do not. Slide Cannon leaves
 a solid stepping stone. Hanged Reploid releases after damage. Hamma Hamma and
 Mole Borer protect the front while exposing the back.
 
@@ -254,3 +254,6 @@ use its public game-scoped actor types or the original-object factory. Some olde
 `BaseEngine.Add...` helpers still reference historical core compatibility shells;
 use the content-module path documented here for the new implementations. Removing
 those old game-specific core APIs is a separate compatibility migration.
+
+X1 standard Ride Armor and Armor Soldier now use separate ROM-derived controls;
+see [source, subtype routing and validation](../objects/x1-ride-armor.md).
