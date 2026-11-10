@@ -86,6 +86,17 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle
     protected override void OnThink()
     {
         base.OnThink(); if (Engine.Paused) return;
+        if (Engine.Camera is {} camera)
+        {
+            // $838948 rejects the fixed slot outside the camera's 128-pixel margin.
+            Vector delta = Origin - camera.LeftTop;
+            // $8387F3 also removes it when its top passes below the visible floor.
+            // Detachment in OnDeath lets normal player abyss/death control resume.
+            if (delta.X < -128 || delta.X >= 384 || delta.Y < -128 || delta.Y >= 256)
+            {
+                Kill(); return;
+            }
+        }
         if (Rider == null && Landed && Control.State == RideArmorState.Empty && Engine.Player is { Alive: true } player && player.Velocity.Y >= 0)
         {
             // Empty vehicle's mount box is $86:BB4C: (16,0), half extents (8,6), mirrored with the body.

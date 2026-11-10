@@ -7,6 +7,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $checks = @(
     'RideArmorTests',
     'RideArmorNativeFist',
+    'RideArmorViewport',
     'ArmorSoldier',
     'RideArmorSourceTests',
     'CommonEnemyArtTests',

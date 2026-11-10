@@ -112,4 +112,17 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal(remainingHealth, enemy.Health.Floor());
     }
+    [Theory]
+    [InlineData(-129, 0, true)] [InlineData(-128, 0, false)]
+    [InlineData(383, 0, false)] [InlineData(384, 0, true)]
+    [InlineData(0, -129, true)] [InlineData(0, -128, false)]
+    [InlineData(0, 255, false)] [InlineData(0, 256, true)]
+    public void RideArmorViewportReleaseKeepsNativeMarginsAndBottomRemoval(int x, int y, bool removed)
+    {
+        PrepareArmorContent();
+        RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = engine.Camera.LeftTop + (x, y) });
+        armor.Spawn(); armor.NotifySpawn(); armor.PostSpawn();
+        armor.PreThink(); armor.DoFrame();
+        Assert.Equal(removed, armor.MarkedToRemove);
+    }
 }

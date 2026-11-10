@@ -188,8 +188,12 @@ internal static class Program
         Require(stolen.TryMount(engine.Player), "X could not steal the waiting soldier's vehicle."); Tick(1);
         Require(gunner.NativeState == 0x14 && !gunner.Armored, "Stolen vehicle did not switch soldier to native gunner control.");
         Tick(80);
+        stolen.Origin = (stolen.Origin.X, engine.Camera.LeftTop.Y + 264);
+        Tick(1);
+        Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked,
+            "Ride Armor crossing the bottom camera boundary stranded its rider.");
         Console.WriteLine(JsonSerializer.Serialize(new { rideArmor = true, nativeMount = true, walk = true, punch = true,
-            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, standalone = engine.ROMPath == null }));
+            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, abyssDetach = true, standalone = engine.ROMPath == null }));
         return 0;
     }
     private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)

@@ -65,7 +65,10 @@ X. Holding jump through a dash produces a dash jump. The controller uses signed
 The body absorbs damage independently of X's health. At zero HP the armor enters
 its timed overheat phase instead of immediately dying. The countdown stores the
 old interval before decrementing it: **30 + 30 + 29 + ... + 2 = 494 updates**,
-followed by ejection and a 30-update destruction delay. This order matters; using
+followed by ejection and a 30-update destruction delay. The fixed slot also
+releases its rider on removal: camera-relative horizontal limits are -128..383,
+the top margin is -128, and 83:87F3 removes the vehicle when its top passes below
+the visible floor (origin Y reaches camera top +256). This order matters; using
 30 + 29 + ... + 1 incorrectly shortens it. Punch boxes come from 86:CF45 and are
 selected by animation bits 30. Source class-3 fist damage is 5 (ordinary) or 10
 (dash); the engine still owns weapon-specific enemy/boss damage adapters.
@@ -105,7 +108,8 @@ placement, frame overrides, zero-upload residency and invalid descriptors.
 The DX9 standalone imported-Penguin smoke (`XSharp.LevelSmoke --penguin 0 --ride-armor`)
 exercises automatic mount, raw player input, punch, dash jump, mounted save-state
 continuation, ejection, armor-only damage, overheat removal, NPC boarding, occupied
-destruction without a duplicate pilot and stolen-armor gunner selection.
+destruction without a duplicate pilot, stolen-armor gunner selection and rider
+restoration when the vehicle falls below the camera.
 `--capture=<absolute.png>` captures the mounted presentation for inspection.
 
 This is a direct C# adaptation with integration tests, not an exhaustive native
@@ -116,10 +120,10 @@ The reusable source record is mirrored into MegaEDXCore/Research and
 HunterBaseStudio/docs/research; importers must preserve event subtype bytes and
 must not classify every event 2F as a hostile actor.
 
-Local validation on 2026-11-10: 247 focused content/projectile/source tests,
+Local validation on 2026-11-10: 255 focused content/projectile/source tests,
 308 player-physics/ladder/session/demo/registry regressions, and 56 extractor tests
 passed (the suites overlap; these are not a unique-test total). The DX9 smoke
-completed all reported lifecycle checks, and its host built with zero warnings
-and errors. The source check ran against the local X1 USA ROM; it was not skipped.
+completed all reported lifecycle checks and its host build passed. Fresh core
+compilation can report the existing unused `Sprite.MoveEvent` warning (CS0067). The source check ran against the local X1 USA ROM; it was not skipped.
 
 ![Mounted X and green Ride Armor in the standalone Penguin DX9 smoke](images/x1-ride-armor-dx9.png)
