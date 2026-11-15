@@ -1,10 +1,11 @@
-param([string]$Root, [string]$Report)
+param([string]$Root, [string]$Report, [ValidateSet('X1','X2','X3')][string]$OnlyGame)
 $ErrorActionPreference = 'Stop'
 if (!$Root) { $Root = Join-Path (Split-Path $PSScriptRoot -Parent) 'XSharp\Assets\Sounds\Native' }
 $Root = [IO.Path]::GetFullPath($Root)
 $checked = @{}
 $reports = @()
 foreach ($game in @('X1','X2','X3')) {
+    if ($OnlyGame -and $game -ne $OnlyGame) { continue }
     $base = Join-Path $Root $game
     $catalog = Get-Content -LiteralPath (Join-Path $base 'source-catalog.json') -Raw | ConvertFrom-Json
     if ($catalog.Game -ne $game.ToLowerInvariant()) { throw "Source catalog mismatch: $game" }

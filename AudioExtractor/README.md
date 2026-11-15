@@ -60,6 +60,12 @@ $1952 and upload programs at $3400. X3 preset 28 aliases sequence 30; X2 preset
 2B selects sequence 19 with different overlays. Those presets must remain
 independently addressable even when WAV payloads happen to match.
 
+Song contexts use their original ordered bank lists. Additional `Overlay-XX`
+contexts use the instrument banks of preset 12 with the selected stage effect
+bank, so overlays absent from the song table can also be rendered. This fallback
+is explicit in the catalog; it does not identify the original level/checkpoint
+that selected the overlay or certify every instrument combination used at runtime.
+
 ## Import the native XSharp asset collection
 
 ```cmd

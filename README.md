@@ -178,3 +178,8 @@ X1/X2/X3 ROM audio to PCM16 stereo WAV using the original SPC driver and an
 external Snes9x libretro core. Music and effects are extracted independently;
 no engine or render host is required. See its README for setup, cmd examples,
 revision support and explicit duration/loop/bank coverage limits.
+
+The imported [native audio assets](XSharp/Assets/Sounds/Native/README.md) are
+separated by original game and include music, shared effect clips and native
+bank/command manifests. Use `tools/Import-NativeAudio.ps1` to regenerate them
+and `tools/Test-NativeAudioAssets.ps1` to validate the local collection.

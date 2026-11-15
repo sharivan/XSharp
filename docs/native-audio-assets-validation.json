@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "games": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "musicCandidates": 33,
+      "musicFiles": 33,
+      "effectContexts": 22,
+      "effectReferences": 3608,
+      "uniqueEffectFiles": 1939,
+      "silentEntries": 22,
+      "durationLimitedEntries": 77,
+      "wavFiles": 1972,
+      "bytes": 919201176.0,
+      "hashesAndWaveHeadersValid": true
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "musicCandidates": 34,
+      "musicFiles": 32,
+      "effectContexts": 43,
+      "effectReferences": 4244,
+      "uniqueEffectFiles": 2345,
+      "silentEntries": 46,
+      "durationLimitedEntries": 118,
+      "wavFiles": 2377,
+      "bytes": 950068572.0,
+      "hashesAndWaveHeadersValid": true
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "musicCandidates": 34,
+      "musicFiles": 33,
+      "effectContexts": 32,
+      "effectReferences": 3541,
+      "uniqueEffectFiles": 1905,
+      "silentEntries": 101,
+      "durationLimitedEntries": 135,
+      "wavFiles": 1938,
+      "bytes": 997253528.0,
+      "hashesAndWaveHeadersValid": true
+    }
+  ],
+  "scope": "All catalog entries accounted for; every WAV header, sample count, reference and SHA256 verified. Bounded captures do not imply loop detection or hardware parity."
+}
