@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 namespace XSharp.Tools.Audio;
 
-public sealed record AudioRom(string Game, string Sha1, byte[] Image, int EnqueueOffset, int WriteIndex, int ReadIndex, int Queue)
+public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, int EnqueueOffset, int WriteIndex, int ReadIndex, int Queue)
 {
     static readonly Dictionary<string, string> Revisions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -86,24 +86,35 @@ public sealed record AudioRom(string Game, string Sha1, byte[] Image, int Enqueu
         code.ToArray().CopyTo(result, task);
         return result;
     }
-    void ValidateBank(byte bank, int upload)
+    void ValidateBank(byte bank, int upload) => ReadBank(bank, upload);
+
+    public IReadOnlyList<AudioBankBlock> ReadBank(byte bank, int? uploadOffset = null)
     {
+        int upload = uploadOffset ?? Image.AsSpan(0, 0x8000).IndexOf(Convert.FromHexString("8402C23029FF0085000A6500AA"));
+        if (upload < 0)
+            throw new InvalidDataException("SPC uploader signature absent.");
         int directory = Image[upload + 14] | Image[upload + 15] << 8 | Image[upload + 16] << 16;
         int Offset(int a) => ((a & 0x7F0000) >> 1) | (a & 0x7FFF);
         int p = Offset(directory) + bank * 3;
         if (p + 3 > Image.Length)
             throw new InvalidDataException("Bank directory out of bounds.");
-        int block = ((directory >> 16) + Image[p + 2] - 0x80) * 32768 + (BitConverter.ToUInt16(Image, p) & 32767);
+        // The uploader adds the relative bank byte to its directory bank. Both
+        // $09 and $89 are LoROM aliases; mask after the 8-bit bank addition.
+        int block = (((directory >> 16) + Image[p + 2]) & 0x7F) * 32768 + (BitConverter.ToUInt16(Image, p) & 32767);
+        var blocks = new List<AudioBankBlock>();
         for (int i = 0; i < 128; i++)
         {
             if (block < 0 || block + 4 > Image.Length)
                 break;
             int n = BitConverter.ToUInt16(Image, block), target = BitConverter.ToUInt16(Image, block + 2);
             block += 4;
+            if (n == 0 && blocks.Count > 0)
+                return blocks;
             if (n == 0)
-                return;
+                break;
             if (n + target > 65536 || block + n > Image.Length)
                 break;
+            blocks.Add(new(target, block, Image.AsSpan(block, n).ToArray()));
             block += n;
         }
         throw new InvalidDataException($"Invalid SPC bank {bank:X2}.");
@@ -116,3 +127,5 @@ public sealed record AudioRom(string Game, string Sha1, byte[] Image, int Enqueu
         core.WriteRam(WriteIndex, (byte)((index + 2) & 0x1E));
     }
 }
+
+public sealed record AudioBankBlock(int Target, int FileOffset, byte[] Data);

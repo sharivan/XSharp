@@ -35,6 +35,49 @@ public class AudioTests
         Assert.Throws<InvalidDataException>(() => rom.HarnessImage(null, new byte[] { 255 }));
     }
     [Fact] public void UnknownRomsAreRejectedBeforeAnyPatching() => Assert.Throws<InvalidDataException>(() => AudioRom.Read(new byte[32768]));
+    static AudioRom CatalogFixture(byte directoryBank)
+    {
+        byte[] image = new byte[0x50000];
+        Convert.FromHexString("8402C23029FF0085000A6500AABF008009").CopyTo(image, 0x200);
+        image[0x210] = directoryBank;
+        Convert.FromHexString("E230A8B90082A8B90083").CopyTo(image, 0x300);
+        // All songs select the same valid preset in DB=$86.
+        image[0x30300] = 0x10;
+        image[0x30301] = 255;
+        void Bank(int id, int at, int target, byte[] payload)
+        {
+            BitConverter.GetBytes((ushort)(at & 0x7FFF)).CopyTo(image, 0x48000 + id * 3);
+            image[0x48002 + id * 3] = 0;
+            BitConverter.GetBytes((ushort)payload.Length).CopyTo(image, at);
+            BitConverter.GetBytes((ushort)target).CopyTo(image, at + 2);
+            payload.CopyTo(image, at + 4);
+        }
+        Bank(0, 0x49000, 0x2C0, new byte[] { 0x6F });
+        // Limit=3, entry 0=null, entry 1=$1D00, entry 2=null.
+        Bank(1, 0x49100, 0x1C00, new byte[] { 3, 0x38, 0, 0, 0x1D, 0, 0, 0 });
+        Bank(2, 0x49200, 0x4700, new byte[] { 1 });
+        return new("x1", "fixture", image, 0, 0, 0, 0);
+    }
+    [Fact]
+    public void BankPointersAcceptBothLoRomBankAliasesAndRejectTruncatedTransfers()
+    {
+        var low = CatalogFixture(0x09);
+        var high = CatalogFixture(0x89);
+        Assert.Equal(low.ReadBank(1).Single().Data, high.ReadBank(1).Single().Data);
+        Assert.Equal(0x1C00, low.ReadBank(1).Single().Target);
+        low.Image[0x49100] = 255;
+        low.Image[0x49101] = 255;
+        Assert.Throws<InvalidDataException>(() => low.ReadBank(1));
+    }
+    [Fact]
+    public void CatalogUsesOriginalDataBankAndOmitsNullEffectPointersAndDuplicateContexts()
+    {
+        var catalog = CatalogFixture(0x09).Catalog();
+        Assert.Equal(33, catalog.Songs.Length);
+        Assert.All(catalog.Songs, song => Assert.Equal(0x10, song.Sequence));
+        Assert.Equal(3, catalog.EffectCommandLimit);
+        Assert.Equal(new int[] { 1 }, Assert.Single(catalog.EffectContexts).Ids);
+    }
     [Fact]
     public void AudibleBoundsUseStereoFramesAndHandleNegativeFullScale()
     {

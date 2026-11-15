@@ -27,7 +27,8 @@ Extract music (defaults: the game's reviewed song-ID range, up to 180 seconds):
 dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X (USA).sfc" --core "%LOCALAPPDATA%\XSharp\AudioExtractor\core\snes9x_libretro.dll" --output "D:\XSharpAudio\X1\music" --music
 ```
 
-Extract sound effects (defaults: command candidates 1..176, up to 10 seconds):
+Extract sound effects (defaults: non-null common commands from the native
+effect directory, up to 10 seconds; command limit B1 in X1 and 80 in X2/X3):
 
 ```cmd
 dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X (USA).sfc" --core "%LOCALAPPDATA%\XSharp\AudioExtractor\core\snes9x_libretro.dll" --output "D:\XSharpAudio\X1\sfx"
@@ -44,6 +45,42 @@ Output directories must be empty. `--banks 66,71` explicitly uploads additional
 SPC instrument banks before extraction, for example X1 battle overlays 42/47.
 Those banks depend on the game/stage; this is not an automatic stage-bank catalog.
 Bank block bounds/termination are checked before entering the native loader.
+
+Export the native catalog without loading a core:
+
+```cmd
+dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X2 (USA).sfc" --catalog
+```
+
+The JSON includes the native song-to-sequence presets, ordered instrument banks,
+effect command limit and each non-null effect context. The original dispatcher
+uses data bank $86. Bank transfer pointers accept both low and high LoROM aliases
+($09/$89); X2/X3 stage banks $57..$63/$61 replace effect-pointer entries at
+$1952 and upload programs at $3400. X3 preset 28 aliases sequence 30; X2 preset
+2B selects sequence 19 with different overlays. Those presets must remain
+independently addressable even when WAV payloads happen to match.
+
+## Import the native XSharp asset collection
+
+```cmd
+powershell -NoProfile -File tools\Import-NativeAudio.ps1 -X1Rom "C:\ROMs\Megaman X (USA).sfc" -X2Rom "C:\ROMs\Megaman X2 (USA).sfc" -X3Rom "C:\ROMs\Megaman X3 (USA).sfc"
+powershell -NoProfile -File tools\Test-NativeAudioAssets.ps1
+```
+
+The importer defaults to `XSharp/Assets/Sounds/Native/{X1,X2,X3}` and captures
+music for up to 180 seconds and effects for up to 15 seconds. It renders all song
+presets, all distinct preset bank contexts and every reviewed stage effect overlay.
+`-MusicSeconds`/`-EffectSeconds` change the caps. `-OnlyGame X2 -NoBuild`
+can import one game after a Release build. `-Resume` checks source/core hashes,
+capture settings, command IDs and every completed WAV before reusing a batch;
+an incomplete batch fails visibly rather than being silently overwritten.
+
+Byte-identical effect WAVs are shared in each game's `Sfx/Clips` directory.
+Per-context manifests preserve every command mapping, its original ID, selected
+banks, trim and stop reason. The asset verifier checks the complete catalog,
+WAV headers, frame counts, sample rates, SHA256 and absence of orphan WAVs.
+XSharp's content items copy the collection to build and publish outputs; gameplay
+can load these WAVs through the existing `PrecacheSound` API without a ROM/core.
 
 Publish the console executable:
 
@@ -79,9 +116,10 @@ loader. Tables/addresses are revision-specific; this is not a general SNES rippe
 
 - Song candidates: X1 10..30, X2/X3 10..31 (hex). Silent/control entries remain
   in the manifest without inventing a title or a WAV.
-- Effect IDs include aliases, reserved commands and sounds that need a stage's
-  instrument overlay. Naming every sound and mapping every stage bank is still
-  separate research. The tool does not certify complete game audio coverage.
+- Explicitly selected effect IDs may include aliases or reserved commands. The
+  catalog omits null pointers and includes the reviewed stage script overlays;
+  naming every sound and certifying every live gameplay bank combination remain
+  separate research. The collection does not prove complete runtime-context coverage.
 - `duration-limit` means a bounded recording, **not a detected loop endpoint**.
   Automatic exact loop-point detection and `smpl` loop tags are not implemented.
   Increase `--seconds` for longer recordings. Do not treat a cutoff as seamless.

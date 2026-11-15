@@ -8,7 +8,7 @@ try
 {
     if (args.Length == 0 || args.Contains("--help"))
     {
-        Console.WriteLine("AudioExtractor --rom <ROM> --core <snes9x_libretro.dll> --output <new directory> [--ids 1-176] [--seconds 180] [--boot-frames 240] [--music] [--banks 66,71]");
+        Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <snes9x_libretro.dll> --output <new directory> [--ids 1-176] [--seconds 180] [--boot-frames 240] [--music] [--banks 66,71]]");
         return 0;
     }
     string Option(string key, string? fallback = null)
@@ -16,14 +16,20 @@ try
         int p = Array.IndexOf(args, key);
         return p >= 0 && p + 1 < args.Length ? args[p + 1] : fallback ?? throw new ArgumentException($"Missing {key}");
     }
-    string romPath = Path.GetFullPath(Option("--rom")), corePath = Path.GetFullPath(Option("--core")), output = Path.GetFullPath(Option("--output"));
+    string romPath = Path.GetFullPath(Option("--rom"));
+    var rom = AudioRom.Read(File.ReadAllBytes(romPath));
+    if (args.Contains("--catalog"))
+    {
+        Console.WriteLine(JsonSerializer.Serialize(rom.Catalog(), new JsonSerializerOptions { WriteIndented = true }));
+        return 0;
+    }
+    string corePath = Path.GetFullPath(Option("--core")), output = Path.GetFullPath(Option("--output"));
     int seconds = int.Parse(Option("--seconds", args.Contains("--music") ? "180" : "10"), CultureInfo.InvariantCulture), boot = int.Parse(Option("--boot-frames", "240"));
     if (seconds is < 1 or > 1800 || boot is < 60 or > 3600)
         throw new ArgumentException("Seconds 1..1800, boot frames 60..3600 required.");
     bool music = args.Contains("--music");
-    var rom = AudioRom.Read(File.ReadAllBytes(romPath));
     var ids = new SortedSet<byte>();
-    foreach (string piece in Option("--ids", args.Contains("--music") ? (rom.Game == "x1" ? "16-48" : "16-49") : "1-176").Split(','))
+    foreach (string piece in Option("--ids", music ? (rom.Game == "x1" ? "16-48" : "16-49") : string.Join(',', rom.Catalog().EffectContexts[0].Ids)).Split(','))
     {
         var ends = piece.Split('-');
         int a = int.Parse(ends[0]), b = ends.Length == 1 ? a : int.Parse(ends[1]);
@@ -42,14 +48,14 @@ try
     byte[] banks = Option("--banks", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(byte.Parse).ToArray();
     using var core = new SnesCore(corePath, rom.HarnessImage(music ? ids.First() : null, banks));
     if (!music)
-    for (int i = 0; i < boot; i++)
-        core.Run();
+        for (int i = 0; i < boot; i++)
+            core.Run();
     // Validate a quiet, initialized baseline rather than exporting title music under every ID.
     int baselinePeak = 0;
     core.Audio = s => { foreach (short x in s) baselinePeak = Math.Max(baselinePeak, Math.Abs((int)x)); };
     if (!music)
-    for (int i = 0; i < 60; i++)
-        core.Run();
+        for (int i = 0; i < 60; i++)
+            core.Run();
     core.Audio = null;
     if (!music && baselinePeak > 8)
         throw new InvalidDataException($"Baseline is not silent (peak {baselinePeak}); refusing contaminated extraction.");
@@ -120,7 +126,7 @@ try
         coreFps = core.Fps,
         seconds,
         bootFrames = music ? 0 : boot,
-        extraBanks = banks,
+        extraBanks = banks.Select(bank => (int)bank).ToArray(),
         baselinePeak,
         enqueueFileOffset = rom.EnqueueOffset,
         writeIndex = rom.WriteIndex,
