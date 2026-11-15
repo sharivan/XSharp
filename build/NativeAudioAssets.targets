@@ -1,0 +1,26 @@
+<Project>
+  <!-- Opt in from an executable host. Custom items prevent native audio from
+       propagating through ProjectReference into every library and test output. -->
+  <PropertyGroup>
+    <XSharpNativeAudioRoot Condition="'$(XSharpNativeAudioRoot)' == ''">$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/Native/</XSharpNativeAudioRoot>
+    <_XSharpNativeAudioSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(XSharpNativeAudioRoot)'))</_XSharpNativeAudioSourceRoot>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
+    <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*" />
+  </ItemGroup>
+  <Target Name="CopyXSharpNativeAudioToOutput" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true' and '@(_XSharpNativeAudioAsset)' != ''">
+    <Copy SourceFiles="@(_XSharpNativeAudioAsset)"
+          DestinationFiles="@(_XSharpNativeAudioAsset->'$(TargetDir)Assets/Sounds/Native/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_XSharpNativeAudioAsset->'$(TargetDir)Assets/Sounds/Native/%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CopyXSharpNativeAudioToPublish" AfterTargets="Publish"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != '' and '@(_XSharpNativeAudioAsset)' != ''">
+    <Copy SourceFiles="@(_XSharpNativeAudioAsset)"
+          DestinationFiles="@(_XSharpNativeAudioAsset->'$(PublishDir)Assets/Sounds/Native/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

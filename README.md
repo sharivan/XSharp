@@ -192,3 +192,7 @@ manifests and applies decoded-PCM loop coordinates for WAV, FLAC and MP3.
 `XSharp.Audio.NAudio` is the shared Windows audio backend for the desktop
 renderers; `XSharp.Audio.Tests` validates decoding and playback independently
 of graphics and ROM extraction.
+Native assets are copied only by executable hosts that import
+`build/NativeAudioAssets.targets`, keeping the collection out of library and
+test output directories. Validate this boundary with
+`tools/Test-NativeAudioAssetCopy.ps1`.

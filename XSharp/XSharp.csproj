@@ -480,11 +480,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Assets\Sounds\Native\**\*" />
-    <Content Include="Assets\Sounds\Native\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-  
-  <ItemGroup>
 
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
     <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />

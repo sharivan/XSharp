@@ -79,7 +79,9 @@ The importer defaults to FLAC under
 `XSharp/Assets/Sounds/Native/{X1,X2,X3}`. These three generated directories,
 including per-game manifests and clip-store metadata, are **ignored by Git**.
 Only tool source, this documentation and validation summaries are versioned.
-The project copies locally present native assets to build/publish output; no
+Executable hosts import `build/NativeAudioAssets.targets` to copy locally
+present native assets to their own build/publish output. Libraries and tests
+do not receive transitive copies of the collection. No
 ROM or extraction core is required at playback. A checkout without these
 optional files can still build using the existing non-native assets.
 

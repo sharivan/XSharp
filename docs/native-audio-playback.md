@@ -10,8 +10,13 @@ cache contracts and loop/cursor logic remain in `XSharp.Engine.Sound`.
 ## Register and play an extracted track
 
 Paths are relative to `engine.SoundAssetsDirectory`, which defaults to
-`Assets/Sounds`. Keep the generated game directories in that asset tree;
-the existing project content rules copy locally present assets to output.
+`Assets/Sounds`. Keep the generated game directories in that asset tree.
+Executable hosts opt in by importing `build/NativeAudioAssets.targets`, as
+XSharpDemo and XSharp.LevelSandbox do. This copies locally present assets to
+that application's build/publish output. The engine library does not export
+native audio as transitive content: libraries and tests must not receive a
+complete copy merely because they reference the engine. An external asset
+root can be supplied with the `XSharpNativeAudioRoot` MSBuild property.
 
 ```csharp
 engine.PrecacheSoundFromManifest("Native Track", @"Native\X2\Music\manifest.json", 0x19);

@@ -30,4 +30,5 @@
   </ItemGroup>
 
   <ItemGroup><EmbeddedResource Include="Assets/Levels/Penguin.xlevel" LogicalName="XSharp.Demo.Assets.Levels.Penguin.xlevel" /></ItemGroup>
+  <Import Project="../build/NativeAudioAssets.targets" />
 </Project>

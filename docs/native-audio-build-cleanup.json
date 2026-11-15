@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-15",
+  "nativeOutputCopiesBefore": 20,
+  "nativeOutputCopiesAfter": 1,
+  "redundantNativeBytesRemoved": 6007416029,
+  "sourceAndRebuiltDemoHashesMatch": true,
+  "sourceBytes": 316179791,
+  "freeCBefore": 5508173824,
+  "freeCAfter": 11813502976,
+  "remainingOutput": {
+    "path": "XSharpDemo\\bin\\Release\\net9.0-windows7.0\\Assets\\Sounds\\Native",
+    "bytes": 316179791
+  },
+  "userConstsPreserved": true,
+  "copyTargetChecks": "Both executable hosts: nested build/publish copies match; engine transitive copy items exclude native audio",
+  "audioTests": {
+    "passed": 30,
+    "skippedOptional": 4,
+    "failed": 0
+  },
+  "demoReleaseBuildPassed": true,
+  "installerTemporaryCleanup": {
+    "deleted": false,
+    "bytesRetained": 6981761338,
+    "reason": "Automatic execution review rejected removal with blocked by policy; no more specific reason supplied"
+  }
+}
