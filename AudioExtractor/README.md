@@ -107,3 +107,9 @@ recompilation-host source is embedded in the extractor. See
 boundaries, PCM, canonical state, sequence flow/tempo and WAV sampler chunks.
 Set `XSHARP_TEST_FFMPEG` to enable the codec round-trip test. Full real-ROM
 validation is recorded in `docs/native-audio-assets-validation.json`.
+
+Engine playback is documented in `docs/native-audio-playback.md`. Register a
+manifest entry with `PrecacheSoundFromManifest`, then use `PlayOST(name)` or
+`PlaySound(channel, name)` to apply its frame-based loop automatically. Explicit
+time overrides remain supported for authored recordings. The playback backend
+has no dependency on AudioExtractor or FFmpeg.

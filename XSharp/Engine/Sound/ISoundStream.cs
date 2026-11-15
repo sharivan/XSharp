@@ -26,6 +26,8 @@ public interface ISoundStream : IWaveStream, ISerializable
 
     public bool Looping => LoopPoint >= 0;
 
+    public bool IgnoreUpdatesUntilPlayed => false;
+
     public bool Playing
     {
         get;

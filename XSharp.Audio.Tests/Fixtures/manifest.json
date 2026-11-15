@@ -1,0 +1,47 @@
+{
+  "schema": 3,
+  "entries": [
+    {
+      "id": 0,
+      "file": "tone.wav",
+      "sampleRate": 32040,
+      "audioFrames": 16020,
+      "loop": {
+        "startFrame": 2000,
+        "endFrameExclusive": 16020,
+        "precisionFrames": 512
+      },
+      "lossless": true,
+      "pcmSha256": "682191605DDB03986858BC5B54493D007156EFEC8BF0AF3D033C911F1DF8D07C",
+      "sha256": "91ACF65660C0EC337568818CB3F4D952F4B5340499B6FA3F1F515148D275653E"
+    },
+    {
+      "id": 1,
+      "file": "tone.flac",
+      "sampleRate": 32040,
+      "audioFrames": 16020,
+      "loop": {
+        "startFrame": 2000,
+        "endFrameExclusive": 16020,
+        "precisionFrames": 512
+      },
+      "lossless": true,
+      "pcmSha256": "682191605DDB03986858BC5B54493D007156EFEC8BF0AF3D033C911F1DF8D07C",
+      "sha256": "161609A9CC10EC2E21AB9D79D658E0464A234FBE4D8282BF5C73E381855011CE"
+    },
+    {
+      "id": 2,
+      "file": "tone.mp3",
+      "sampleRate": 44100,
+      "audioFrames": 22050,
+      "loop": {
+        "startFrame": 2000,
+        "endFrameExclusive": 22050,
+        "precisionFrames": 512
+      },
+      "lossless": false,
+      "pcmSha256": "682191605DDB03986858BC5B54493D007156EFEC8BF0AF3D033C911F1DF8D07C",
+      "sha256": "4223311EB50E7204B47A8ABF26041593831E2193E30CF4DC379BA25F4B45B48A"
+    }
+  ]
+}

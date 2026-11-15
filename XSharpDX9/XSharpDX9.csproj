@@ -24,9 +24,6 @@
 
   <ItemGroup>
     <PackageReference Include="DSoft.SharpDX.Desktop" Version="4.3.2406.51" />
-    <PackageReference Include="NAudio" Version="2.2.1" />
-    <PackageReference Include="NAudio.Core" Version="2.2.1" />
-    <PackageReference Include="NAudio.WinForms" Version="2.2.1" />
     <PackageReference Include="NLua" Version="1.7.3" />
     <PackageReference Include="SharpDX" Version="4.2.0" />
     <PackageReference Include="SharpDX.Direct3D9" Version="4.2.0" />
@@ -39,6 +36,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XSharp\XSharp.csproj" />
+    <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
   </ItemGroup>
 
 </Project>

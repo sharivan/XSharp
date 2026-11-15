@@ -16,9 +16,13 @@ public class NAudioWaveStream(WaveStream stream) : WaveStream, IWaveStream
 
     public override WaveFormat WaveFormat => stream.WaveFormat;
 
-    public new void Dispose()
+    public int SampleRate => WaveFormat.SampleRate;
+    public override int BlockAlign => WaveFormat.BlockAlign;
+
+    protected override void Dispose(bool disposing)
     {
-        stream?.Dispose();
+        if (disposing) stream?.Dispose();
+        base.Dispose(disposing);
     }
 
     public override int Read(byte[] buffer, int offset, int count)

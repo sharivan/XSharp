@@ -11,11 +11,10 @@
     <ProjectReference Include="../XSharp/XSharp.csproj" />
     <PackageReference Include="ppy.SDL2-CS" Version="1.0.741-alpha" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
-    <PackageReference Include="NAudio" Version="2.2.1" />
+    <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../XSharpDX9/Engine/Input/*.cs" Link="Input/%(Filename)%(Extension)" />
-    <Compile Include="../XSharpDX9/Engine/Sound/*.cs" Link="Sound/%(Filename)%(Extension)" />
     <Compile Include="../XSharpDX9/Interop/KeyExtensions.cs" Link="Input/KeyExtensions.cs" />
     <Compile Include="../XSharpDX9/Engine/ProgramConfiguratinSection.cs" Link="ProgramConfiguratinSection.cs" />
   </ItemGroup>

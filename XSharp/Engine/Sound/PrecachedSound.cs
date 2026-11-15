@@ -20,10 +20,14 @@ public class PrecachedSound : IDisposable
         internal set;
     }
 
-    public PrecachedSound(string name, string relativePath, IWaveStream stream = null)
+    public AudioAssetMetadata Metadata { get; internal set; }
+
+    public PrecachedSound(string name, string relativePath, IWaveStream stream = null, AudioAssetMetadata metadata = null)
     {
         RelativePath = relativePath;
         Stream = stream;
+        Metadata = metadata;
+        metadata?.Validate(stream);
 
         names =
         [
@@ -56,7 +60,7 @@ public class PrecachedSound : IDisposable
 
     public void Dispose()
     {
-        Stream.Dispose();
+        Stream?.Dispose();
         GC.SuppressFinalize(this);
     }
 

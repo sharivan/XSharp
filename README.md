@@ -186,3 +186,9 @@ and `tools/Test-NativeAudioAssets.ps1` to validate the local collection.
 Generated game folders are ignored by Git. Music defaults to introduction plus
 one native control-flow cycle with loop manifests; WAV, FLAC and MP3 are supported,
 and imports default to lossless FLAC. See [loop analysis and timing limits](docs/native-audio-loops.md).
+
+The [native audio playback API](docs/native-audio-playback.md) reads those
+manifests and applies decoded-PCM loop coordinates for WAV, FLAC and MP3.
+`XSharp.Audio.NAudio` is the shared Windows audio backend for the desktop
+renderers; `XSharp.Audio.Tests` validates decoding and playback independently
+of graphics and ROM extraction.

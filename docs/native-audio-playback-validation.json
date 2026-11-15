@@ -1,0 +1,27 @@
+{
+  "decoder": "XSharp.Audio.NAudio: PCM WAV / Windows FLAC / NLayer 3.0.0 MP3",
+  "scope": "Complete encoded checksums, actual decoded rates/lengths, lossless PCM hashes and PCM loop boundary reads; no audio device or acoustic comparison",
+  "games": [
+    {
+      "game": "X1",
+      "music": 33,
+      "effects": 135,
+      "loopFiles": 27,
+      "decodedFiles": 168
+    },
+    {
+      "game": "X2",
+      "music": 31,
+      "effects": 180,
+      "loopFiles": 25,
+      "decodedFiles": 211
+    },
+    {
+      "game": "X3",
+      "music": 32,
+      "effects": 144,
+      "loopFiles": 28,
+      "decodedFiles": 176
+    }
+  ]
+}

@@ -1032,27 +1032,46 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         }
     }
 
+    /// <summary>Root directory for local sound files and extraction manifests.</summary>
+    public string SoundAssetsDirectory { get; set; } = Path.Combine("Assets", "Sounds");
+
     public bool PrecacheSound(string name, string relativePath, out PrecachedSound sound, bool raiseExceptionIfNameExists = true)
     {
+        string file = Path.Combine(SoundAssetsDirectory, relativePath);
+        return CacheSound(name, relativePath, AudioAssetManifest.FindForFile(file), out sound, raiseExceptionIfNameExists);
+    }
+
+    private bool CacheSound(string name, string relativePath, AudioAssetMetadata metadata, out PrecachedSound sound,
+        bool raiseExceptionIfNameExists = true)
+    {
+        // A name must never silently alias another file when an existing file is reused.
+        if (precachedSoundsByName.TryGetValue(name, out int namedIndex) &&
+            precachedSounds[namedIndex].RelativePath != relativePath)
+        {
+            if (raiseExceptionIfNameExists) throw new DuplicatePrecachedSoundNameException(name);
+            sound = precachedSounds[namedIndex];
+            return false;
+        }
         if (precachedSoundsByFileName.TryGetValue(relativePath, out int index))
         {
             sound = precachedSounds[index];
+            if (metadata != null && sound.Metadata != null &&
+                (sound.Metadata with { Id = metadata.Id }) != metadata)
+                throw new InvalidDataException("Conflicting metadata for a cached sound.");
+            if (metadata != null && sound.Metadata == null)
+            {
+                metadata.ValidateContent(sound.Stream);
+                sound.Metadata = metadata;
+            }
             sound.AddName(name);
             precachedSoundsByName.TryAdd(name, index);
             return false;
         }
-
-        if (precachedSoundsByName.TryGetValue(name, out index))
-        {
-            if (raiseExceptionIfNameExists)
-                throw new DuplicatePrecachedSoundNameException(name);
-
-            sound = precachedSounds[index];
-            return false;
-        }
-
-        var stream = WaveStreamUtil.FromFile(@"Assets\Sounds\" + relativePath);
-        sound = new PrecachedSound(name, relativePath, stream);
+        string file = Path.Combine(SoundAssetsDirectory, relativePath);
+        var stream = WaveStreamUtil.FromFile(file);
+        try { metadata?.ValidateContent(stream); }
+        catch { stream.Dispose(); throw; }
+        sound = new PrecachedSound(name, relativePath, stream, metadata);
         index = precachedSounds.Count;
         precachedSounds.Add(sound);
         precachedSoundsByName.Add(name, index);
@@ -1063,6 +1082,17 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     public bool PrecacheSound(string name, string relativePath)
     {
         return PrecacheSound(name, relativePath, out _);
+    }
+
+    /// <summary>Loads one audible native ID and its PCM loop data, including shared SFX clips.</summary>
+    public bool PrecacheSoundFromManifest(string name, string relativeManifestPath, int id)
+    {
+        string root = Path.GetFullPath(SoundAssetsDirectory);
+        var metadata = AudioAssetManifest.Load(Path.Combine(root, relativeManifestPath)).GetEntry(id);
+        if (!metadata.FilePath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Manifest audio must remain inside the sound assets directory.");
+        string relative = Path.GetRelativePath(root, metadata.FilePath);
+        return CacheSound(name, relative, metadata, out _);
     }
 
     protected virtual void Unload()

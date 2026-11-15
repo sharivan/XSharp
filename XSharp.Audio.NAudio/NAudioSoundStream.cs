@@ -39,6 +39,8 @@ public class NAudioSoundStream : WaveStream, ISoundStream
         set => helper.LoopPoint = value;
     }
 
+    public bool IgnoreUpdatesUntilPlayed => helper.IgnoreUpdatesUntilPlayed;
+
     public bool Playing
     {
         get => helper.Playing;
@@ -125,8 +127,9 @@ public class NAudioSoundStream : WaveStream, ISoundStream
         helper.Serialize(serializer);
     }
 
-    public new void Dispose()
+    protected override void Dispose(bool disposing)
     {
-        helper?.Dispose();
+        if (disposing) helper?.Dispose();
+        base.Dispose(disposing);
     }
 }

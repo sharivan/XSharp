@@ -1,4 +1,5 @@
-﻿using XSharp.Serialization;
+﻿using System;
+using XSharp.Serialization;
 
 namespace XSharp.Engine.Sound;
 
@@ -9,6 +10,13 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 {
     protected PrecachedSound source;
     protected bool ignoreUpdatesUntilPlayed;
+    private readonly object sync = new();
+    private long position;
+    private long stopPoint;
+    private long loopPoint = -1;
+    private bool playing;
+
+    public bool IgnoreUpdatesUntilPlayed { get { lock (sync) return ignoreUpdatesUntilPlayed; } }
 
     public PrecachedSound Source
     {
@@ -17,37 +25,60 @@ public class SoundStreamHelper : ISoundStream, ISerializable
     }
 
     /// <summary>
-    /// LoopStream simply returns
+    /// Length of the decoded PCM source.
     /// </summary>
-    public long Length => source.Stream.Length;
+    public long Length => source?.Stream.Length ?? 0;
 
     /// <summary>
-    /// LoopStream simply passes on positioning to source stream
+    /// Channel-local PCM byte position; independent of other channels using the source.
     /// </summary>
     public long Position
     {
-        get => source.Stream.Position;
-        set => source.Stream.Position = value;
+        get { lock (sync) return position; }
+        set
+        {
+            lock (sync)
+            {
+                if (value < 0 || value > Length || value % (source?.Stream.BlockAlign ?? 1) != 0)
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                position = value;
+            }
+        }
     }
 
     public long StopPoint
     {
-        get;
-        set;
+        get { lock (sync) return stopPoint; }
+        set
+        {
+            lock (sync)
+            {
+                long end = value == -1 ? Length : value;
+                if (source != null) ValidateRange(source.Stream, end, loopPoint);
+                stopPoint = end;
+            }
+        }
     }
 
     public long LoopPoint
     {
-        get;
-        set;
+        get { lock (sync) return loopPoint; }
+        set
+        {
+            lock (sync)
+            {
+                if (source != null) ValidateRange(source.Stream, stopPoint, value);
+                loopPoint = value;
+            }
+        }
     }
 
     public bool Looping => LoopPoint >= 0;
 
     public bool Playing
     {
-        get;
-        set;
+        get { lock (sync) return playing; }
+        set { lock (sync) playing = value; }
     }
 
     public SoundStreamHelper()
@@ -69,64 +100,88 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public int Read(byte[] buffer, int offset, int count)
     {
-        if (!Playing)
-            return 0;
-
-        int totalBytesRead = 0;
-        while (totalBytesRead < count)
+        ArgumentNullException.ThrowIfNull(buffer);
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        if (offset > buffer.Length - count) throw new ArgumentException("Invalid audio buffer range.");
+        lock (sync)
         {
-            int bytesToRead = count - totalBytesRead;
-            if (source.Stream.Position + bytesToRead >= StopPoint)
-                bytesToRead = (int) (StopPoint - source.Stream.Position);
-
-            if (bytesToRead < 0)
-                bytesToRead = 0;
-
-            int bytesRead = source.Stream.Read(buffer, offset + totalBytesRead, bytesToRead);
-            if (bytesRead == 0)
+            if (!playing || source == null || count == 0) return 0;
+            int align = source.Stream.BlockAlign;
+            count -= count % align;
+            int total = 0;
+            bool retried = false;
+            while (total < count)
             {
-                if (source.Stream.Position == 0 || !Looping)
+                long end = System.Math.Min(stopPoint, Length);
+                if (position >= end)
                 {
-                    // something wrong with the source stream
-                    ignoreUpdatesUntilPlayed = false;
-                    break;
+                    if (loopPoint < 0) { Finish(); break; }
+                    ValidateRange(source.Stream, end, loopPoint);
+                    position = loopPoint;
                 }
-
-                // loop
-                source.Stream.Position = LoopPoint;
+                int wanted = (int)System.Math.Min(count - total, end - position);
+                int read;
+                // Each channel owns its position. Access to the shared immutable
+                // PCM cache's cursor must remain atomic across channels.
+                lock (source.Stream)
+                {
+                    source.Stream.Position = position;
+                    read = source.Stream.Read(buffer, offset + total, wanted);
+                }
+                if (read < 0 || read > wanted || read % align != 0)
+                    throw new InvalidOperationException("Invalid PCM read length.");
+                if (read == 0)
+                {
+                    // Truncated/faulting readers must not busy-loop forever.
+                    if (retried || loopPoint < 0) { Finish(); break; }
+                    position = loopPoint;
+                    retried = true;
+                    continue;
+                }
+                retried = false;
+                position += read;
+                total += read;
+                if (position == end && loopPoint < 0) { Finish(); break; }
             }
-
-            totalBytesRead += bytesRead;
+            return total;
         }
-
-        return totalBytesRead;
     }
 
-    public void Reset()
+    private void Finish()
     {
-        source.Stream.Position = 0;
-    }
-
-    public void Play()
-    {
-        Playing = true;
-    }
-
-    public void Stop()
-    {
-        Playing = false;
+        playing = false;
         ignoreUpdatesUntilPlayed = false;
     }
 
+    private static void ValidateRange(IWaveStream stream, long stop, long loop)
+    {
+        int align = stream.BlockAlign;
+        if (align <= 0 || stop < 0 || stop > stream.Length || stop % align != 0 ||
+            (loop != -1 && (loop < 0 || loop >= stop || loop % align != 0)))
+            throw new ArgumentOutOfRangeException(nameof(loop), "Invalid decoded PCM playback range.");
+    }
+
+    public void Reset() { lock (sync) position = 0; }
+
+    public void Play() { lock (sync) playing = source != null; }
+
+    public void Stop() { lock (sync) Finish(); }
+
     public void UpdateSource(PrecachedSound source, long stopPoint, long loopPoint, bool ignoreUpdatesUntilPlayed = false)
     {
-        if (this.ignoreUpdatesUntilPlayed)
-            return;
-
-        this.source = source;
-        StopPoint = stopPoint >= 0 ? stopPoint : source.Stream.Length;
-        LoopPoint = loopPoint;
-        this.ignoreUpdatesUntilPlayed = ignoreUpdatesUntilPlayed;
+        lock (sync)
+        {
+            if (this.ignoreUpdatesUntilPlayed && playing) return;
+            ArgumentNullException.ThrowIfNull(source);
+            long end = stopPoint >= 0 ? stopPoint : source.Stream.Length;
+            ValidateRange(source.Stream, end, loopPoint);
+            this.source = source;
+            this.stopPoint = end;
+            this.loopPoint = loopPoint;
+            position = 0;
+            this.ignoreUpdatesUntilPlayed = ignoreUpdatesUntilPlayed;
+        }
     }
 
     public void UpdateSource(PrecachedSound source, long loopPoint, bool ignoreUpdatesUntilPlayed = false)
@@ -151,43 +206,48 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public void Deserialize(ISerializer serializer)
     {
-        var path = serializer.ReadString();
-        if (path != null)
+        lock (sync)
         {
-            source = BaseEngine.Engine.precachedSounds[BaseEngine.Engine.precachedSoundsByFileName[path]];
-            Position = serializer.ReadLong();
+            string path = serializer.ReadString();
+            var restored = path == null ? null : BaseEngine.Engine.precachedSounds[BaseEngine.Engine.precachedSoundsByFileName[path]];
+            long restoredPosition = path == null ? 0 : serializer.ReadLong();
+            bool restoredGuard = serializer.ReadBool();
+            long restoredStop = serializer.ReadLong();
+            long restoredLoop = serializer.ReadLong();
+            bool restoredPlaying = serializer.ReadBool();
+            if (restored != null)
+            {
+                if (restoredStop == -1) restoredStop = restored.Stream.Length;
+                ValidateRange(restored.Stream, restoredStop, restoredLoop);
+                if (restoredPosition < 0 || restoredPosition > restored.Stream.Length ||
+                    restoredPosition % restored.Stream.BlockAlign != 0)
+                    throw new System.IO.InvalidDataException("Invalid saved audio position.");
+            }
+            source = restored;
+            position = restoredPosition;
+            stopPoint = restoredStop;
+            loopPoint = restoredLoop;
+            playing = restoredPlaying && restored != null;
+            ignoreUpdatesUntilPlayed = restoredGuard && playing;
         }
-        else
-        {
-            source = null;
-        }
-
-        ignoreUpdatesUntilPlayed = serializer.ReadBool();
-        StopPoint = serializer.ReadLong();
-        LoopPoint = serializer.ReadLong();
-        Playing = serializer.ReadBool();
     }
 
     public void Serialize(ISerializer serializer)
     {
-        if (source != null)
+        lock (sync)
         {
-            serializer.WriteString(source.RelativePath);
-            serializer.WriteLong(Position);
+            serializer.WriteString(source?.RelativePath);
+            if (source != null) serializer.WriteLong(position);
+            serializer.WriteBool(ignoreUpdatesUntilPlayed);
+            serializer.WriteLong(stopPoint);
+            serializer.WriteLong(loopPoint);
+            serializer.WriteBool(playing);
         }
-        else
-        {
-            serializer.WriteString(null);
-        }
-
-        serializer.WriteBool(ignoreUpdatesUntilPlayed);
-        serializer.WriteLong(StopPoint);
-        serializer.WriteLong(LoopPoint);
-        serializer.WriteBool(Playing);
     }
 
     public void Dispose()
     {
-        Source?.Dispose();
+        // The engine owns cached audio; disposing a channel must not dispose it.
+        Stop();
     }
 }

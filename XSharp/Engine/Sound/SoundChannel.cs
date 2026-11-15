@@ -69,12 +69,21 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     public void Play(PrecachedSound sound, double stopTime, double loopTime, bool ignoreUpdatesUntilPlayed = false)
     {
-        sound.Stream.Position = 0;
-        Stream.UpdateSource(sound, stopTime, loopTime, ignoreUpdatesUntilPlayed);
+        if (Stream.Playing && Stream.IgnoreUpdatesUntilPlayed)
+            return;
+
+        // Stop the device before changing the provider's source or format.
+        StopPlayer();
+        if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
+        {
+            var range = sound.Metadata.GetByteRange(sound.Stream);
+            Stream.UpdateSource(sound, range.Stop, range.Loop, ignoreUpdatesUntilPlayed);
+        }
+        else
+            Stream.UpdateSource(sound, stopTime, loopTime, ignoreUpdatesUntilPlayed);
 
         if (!Stream.Playing)
         {
-            Stream.Reset();
             Stream.Play();
         }
 

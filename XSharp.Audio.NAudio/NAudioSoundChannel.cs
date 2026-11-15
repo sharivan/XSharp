@@ -5,6 +5,8 @@ namespace XSharp.Engine.Sound;
 public class NAudioSoundChannel : SoundChannel
 {
     private WaveOutEvent player;
+    private ISoundStream outputStream;
+    private WaveFormat outputFormat;
 
     public override float Volume
     {
@@ -12,7 +14,7 @@ public class NAudioSoundChannel : SoundChannel
         set => player.Volume = value;
     }
 
-    internal NAudioSoundChannel(float volume = 1)
+    public NAudioSoundChannel(float volume = 1)
         : base(volume)
     {
         player = new WaveOutEvent()
@@ -35,11 +37,22 @@ public class NAudioSoundChannel : SoundChannel
 
     protected override void Init(ISoundStream stream)
     {
-        player.Init((NAudioSoundStream) Stream);
+        outputStream = stream;
+        outputFormat = ((NAudioSoundStream)stream).WaveFormat;
+        player.Init((NAudioSoundStream)stream);
     }
 
     protected override void Play()
     {
+        var format = ((NAudioSoundStream)outputStream).WaveFormat;
+        if (!format.Equals(outputFormat))
+        {
+            float volume = player.Volume;
+            player.Dispose();
+            player = new WaveOutEvent { Volume = volume };
+            player.Init((NAudioSoundStream)outputStream);
+            outputFormat = format;
+        }
         player.Play();
     }
 

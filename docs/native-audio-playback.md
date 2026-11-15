@@ -1,0 +1,126 @@
+# Native audio playback and manifests
+
+The engine consumes AudioExtractor schema-3 assets without loading a ROM,
+Snes9x, FFmpeg or the extractor assembly. WAV, FLAC and MP3 use one playback
+API. `XSharp.Audio.NAudio` contains the Windows decoder/output backend;
+Direct3D9 and SDL (and therefore Direct3D11/OpenGL) reference it instead of
+compiling separate audio implementations inside renderers. Portable metadata,
+cache contracts and loop/cursor logic remain in `XSharp.Engine.Sound`.
+
+## Register and play an extracted track
+
+Paths are relative to `engine.SoundAssetsDirectory`, which defaults to
+`Assets/Sounds`. Keep the generated game directories in that asset tree;
+the existing project content rules copy locally present assets to output.
+
+```csharp
+engine.PrecacheSoundFromManifest("Native Track", @"Native\X2\Music\manifest.json", 0x19);
+engine.PlayOST("Native Track");
+```
+
+The ID is the original native command/preset, not an ordinal in the manifest.
+Aliases share the cached file; reserved/silent entries cannot be played and
+produce a clear missing-audible-entry error. The same API accepts an effect
+context's manifest and follows its relative reference into the shared Clips
+directory. Engine asset references must remain inside the sound asset root.
+
+Direct file registration also reads a sibling `manifest.json` automatically:
+
+```csharp
+engine.PrecacheSound("Native Track", @"Native\X2\Music\x2-music-19.flac");
+engine.PlayOST("Native Track");
+```
+
+Use manifest registration for shared effect files, whose context manifest is
+not in their Clips directory. Format selection follows the file referenced by
+the manifest; regenerate with the extractor's desired format to switch it.
+Existing authored sound names/legacy OST registrations are not automatically
+remapped to unidentified native song IDs. The game/level registers its intended
+track explicitly, as in the examples above.
+
+Playback without time arguments uses the manifest's loop start and exclusive
+end. A finite entry plays once. Existing `PlaySound`/`PlayOST` overloads with
+explicit time arguments override the manifest, preserving authored custom
+loops. Do not reuse time offsets from an older OST recording for a newly
+extracted track. Clearing the stop point restores the decoded file endpoint.
+
+## PCM timeline, fidelity and ownership
+
+The loader verifies the encoded SHA256, actual decoded rate/frame count and,
+for WAV/FLAC, the decoded lossless PCM SHA256 before caching the sound.
+Manifest frames convert to bytes using the actual decoded block alignment:
+there is no round trip through seconds or encoded-file offsets. Loop start
+and end are enforced inside an audio callback, including callbacks that cross
+the boundary repeatedly. The intro is played once; subsequent passes start
+at the declared loop start. Explicit invalid/empty loop ranges are rejected.
+
+WAV uses its PCM/float reader; FLAC decodes sequentially through Windows Media
+Foundation. Its reported duration is not trusted: actual PCM EOF determines
+the length. Windows needs its FLAC decoder (validated on this computer).
+MP3 uses pinned NLayer 3.0.0 with gapless delay/padding handling. The backend
+also reads FFmpeg's Lavc-identified LAME-layout Xing/Info fields, which that
+NLayer version does not otherwise recognize. It removes encoder/decoder
+latency and tail padding so extractor loop coordinates retain their origin.
+MP3 is lossy and is checked for decoded timing/alignment and numeric tolerance,
+not for equality with the original lossless samples.
+The cached MP3 output remains PCM16, preserving the byte layout used for
+existing MP3 channel positions rather than changing those units to float32.
+
+Decoding happens once at precache time. Subsequent seeks address cached PCM,
+avoiding compressed-codec keyframe approximations or decoder restarts at each
+loop. Caches up to 8 MiB stay in memory; larger songs spill into temporary PCM
+files marked delete-on-close. Unloading/disposal removes those temporary files.
+This trades initial decoding and temporary storage for exact cached-PCM seeks.
+No encoder executable or persistent decoded-file library is needed at runtime.
+
+Every channel has an independent PCM position, including in save states.
+Shared-source reads are synchronized. A channel does not own or dispose the
+engine's cached audio. Finished finite clips release their playback guards;
+ignored updates preserve the active channel cursor/device. The Windows output
+device is reinitialized when switching rates or PCM sample formats, preserving
+volume and avoiding playback at the preceding track's rate.
+
+The runtime follows the manifest precisely; it does not improve the extractor's
+source-level timing estimate. Current music loops have a roughly 16 ms native
+sequencer-grid precision, not sample-exact recurrence of the complete SNES DSP
+state. See [loop analysis](native-audio-loops.md).
+
+## Reproducible checks
+
+```powershell
+dotnet test XSharp.Audio.Tests -c Release
+$env:XSHARP_TEST_NATIVE_AUDIO = (Resolve-Path XSharp/Assets/Sounds/Native).Path
+$env:XSHARP_TEST_NATIVE_AUDIO_REPORT = "$PWD/docs/native-audio-playback-validation.json"
+$env:XSHARP_TEST_AUDIO_DEVICE = '1'
+# Optional: set XSHARP_TEST_NATIVE_MP3_MANIFEST to a real extracted MP3 manifest.
+dotnet test XSharp.Audio.Tests -c Release
+```
+
+The default tests use small original synthetic fixtures, not game audio, and
+need no ROM, encoder, graphics or playback device. Optional environment settings
+enable complete real-asset decoding, a real extracted MP3 and a muted physical
+output smoke test. The real collection report covers all 555 unique files, their lossless PCM
+hashes and all 80 unique looping files (82 preset loop references through aliases).
+The output smoke switches WAV/FLAC/MP3/WAV across 32040/44100 Hz, followed by
+a synthetic 48000 Hz float32 source to exercise sample-type switching too.
+Neither test is an acoustic capture/comparison with the original console.
+
+The general engine suite also ran: 1,854 passed, 19 skipped and 32 failed in
+`CommonEnemyIntegrationTests`. The identical 32 cases reproduce with the previous
+`BaseEngine` implementation, whose original `PrecacheSound` also reaches missing
+sound-cache fields in that headless fixture. The comparison isolates the engine
+precache/manifest integration while retaining the current shared sound helpers;
+it is not a full historical-checkout validation. See
+`native-audio-playback-regression.json` for the bounded comparison. The focused
+audio suite and 49 boss music dispatch tests pass. Desktop demo Release builds
+with DX9, DX11 and OpenGL references also pass.
+
+Primary implementation references:
+
+- [NAudio 2.2.1 MediaFoundationReader](https://github.com/naudio/NAudio/blob/v2.2.1/NAudio.Wasapi/MediaFoundationReader.cs)
+- [NLayer 3.0.0 gapless MPEG reader](https://github.com/naudio/NLayer/blob/v3.0.0/NLayer/MpegFile.cs)
+- [NLayer 3.0.0 Xing/LAME field parser](https://github.com/naudio/NLayer/blob/v3.0.0/NLayer/Decoder/MpegFrame.cs)
+
+The Lavc header adapter is an independent implementation of those format fields;
+upstream source files are not copied into the engine. NuGet dependencies retain
+their own licenses. The backend has no dependency on the extraction toolset.
