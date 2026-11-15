@@ -11,6 +11,12 @@ WAV header, sample count and SHA256. Source manifests retain the exact ROM/core
 identity and capture caps. See `docs/native-audio-assets-validation.json` for the
 recorded collection inventory.
 
+Schema 3 replaces fixed-duration music exports with native sequence-loop/end
+analysis and supports WAV/FLAC/MP3. Per-game generated assets/manifests now remain
+local and ignored by Git; the previous audio-bearing local history was filtered.
+See [single-cycle music and cleanup](native-audio-loops.md). Older numeric WAV
+inventories below and in the deduplication investigation describe earlier runs.
+
 The [canonical capture correction](native-audio-deduplication.md) removes
 artificial duplicates caused by context-specific SPC/DSP timing. The collection
 was re-extracted with identical effect baselines and retains 135/180/144 effect

@@ -1,4 +1,6 @@
 {
+  "status": "historical-schema-2-only; superseded by schema-3 canonical music and FLAC exports",
+  "referenceAudioRemovedFromLocalHistory": true,
   "games": [
     {
       "game": "X1",

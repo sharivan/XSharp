@@ -31,7 +31,11 @@ ignored `XSharp/Assets/Sounds/Native/{X1,X2,X3}` directories. A stash was ruled
 out by the user because stash blobs also occupy `.git`. The old audio-bearing
 local history is filtered separately, preserving code trees, current user edits,
 branch contents and recoverable non-audio historical work. No remote push or
-fetch is involved. Git cleanup evidence is recorded after verification.
+fetch is involved. Git cleanup evidence is recorded in `audio-history-cleanup.json`.
+The regenerated collection contains 555 FLAC files (96 music and 459 effects),
+totaling 308,098,819 encoded bytes. All 98 audible music presets remain mapped;
+82 have loops and 16 end naturally. See `native-audio-assets-checks.md` for the
+full decode validation and precision limits.
 
 Primary references consulted:
 

@@ -1,50 +1,52 @@
-# Native audio asset re-extraction validation
+# Native audio validation: schema 3
 
-The 2026-11-15 canonical re-extraction replaces the initial redundant collection.
-`native-audio-assets-validation.json` records 97 physical music WAVs, 459 stored
-effect WAVs and 1,961,600,724 WAV bytes. There are still 98 audible music preset
-references: X3 presets $28/$30 share an identical file. All 11,660 selected
-catalog requests remain accounted for: 11,491 audible references and 169 silent
-entries. No context or command mapping was removed to reduce the file count.
+The 2026-11-15 single-cycle FLAC extraction supersedes the fixed-duration WAV
+collection. The machine-readable inventory is `native-audio-assets-validation.json`.
 
-| Game | Old effect WAVs | Canonical effect WAVs | Music WAVs |
-| --- | ---: | ---: | ---: |
-| X1 | 1,939 | 135 | 33 |
-| X2 | 2,345 | 180 | 32 |
-| X3 | 1,905 | 144 | 32 |
+| Game | Music files | Effect files | Total files | Encoded bytes | Loop references |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 33 | 135 | 168 | 147,874,237 | 27 |
+| X2 | 31 | 180 | 211 | 71,262,404 | 26 |
+| X3 | 32 | 144 | 176 | 88,962,178 | 29 |
+| Total | 96 | 459 | 555 | 308,098,819 | 82 |
 
-The total drops from 6,287 to 556 WAV files, saving 904,922,552 WAV bytes. Counts
-are stored byte-unique clips per game, not a guarantee of perceptually distinct
-sounds. The former counts remain documented in Git and the deduplication research.
+All 11,660 catalog requests remain accounted for: 11,491 audible references and
+169 silent entries. The 98 audible music presets comprise 82 loop references
+and 16 finite-track references. X2 presets $19/$2B and X3 $28/$30 share exact
+PCM and loop definitions. No music export reaches the 1800-second safety cap.
+Effect captures retain their 15-second cap; 44/86/102 X1/X2/X3 catalog entries
+reach that limit. Counts describe stored exact variants, not perceptually
+distinct sounds or exhaustive coverage of all runtime resource combinations.
 
-Checks performed:
+Validation performed:
 
-- `dotnet test AudioExtractor.Tests -c Release`: twelve tests passed, including
-  tagged-state parsing, static-resource bounds, baseline/source preservation and
-  native upload order.
-- `tools/Test-NativeAudioAssets.ps1`: complete staged and installed collections
-  passed WAV headers, PCM16 stereo framing, frame counts, rates, SHA256,
-  source/context mappings and orphan/duplicate payload checks. Every SFX context
-  of one game has the same pre-overlay canonical state hash.
-- `native-audio-reextraction-regression.json`: all 101 music preset entries and
-  372 common-effect commands retained their previous payload hashes (including
-  unchanged silent entries). Thus 98 audible music presets remain available.
-- X1 commands $01/$04/$11/$13 have the same exact WAV hash in all 22 contexts;
-  they also match probes with different preceding requests.
-- X2 command $70 differs between overlays $57/$58, preserving actual program
-  variants. X2's inherited preset-$2A dummy banks pass the static-resource bounds.
-- Earlier decoder checks used NAudio `MediaFoundationReader` on one music WAV
-  per game at 32040 Hz stereo; those payload hashes remain unchanged.
+- Nineteen tests passed with `XSHARP_TEST_FFMPEG` set, including actual
+  WAV/FLAC/MP3 codec round trips, native repeat/break/rhythm/tempo analysis,
+  combined voice periods, WAV `smpl` metadata, canonical state and ROM bounds.
+- The complete verifier decoded every unique FLAC and checked lossless PCM
+  SHA256, encoded SHA256, rate, frame count, all catalog references, canonical
+  state consistency, loop bounds/endpoints and orphan/duplicate files.
+- Staged, installed and normal Release build collections produced identical
+  reports: SHA256 `36086D4F2E60C45124735A3E1A75DDDF5FDE4CE112E8C35DC2996FA242EB9C38`.
+- A real X1 music export also passed MP3 decoding at 44100 Hz with rescaled
+  loop coordinates. Native FLAC decoded through NAudio MediaFoundationReader
+  at 32040 Hz stereo without opening a playback device.
+- `dotnet build XSharp/XSharp.csproj -c Release` passed, with the existing
+  unused `Sprite.MoveEvent` warning. Obsolete generated output was removed
+  before the build and the complete copied collection was verified afterward.
 
-The old generated native-audio build cache was removed before rebuilding, so
-obsolete clips are not retained alongside the new collection in the engine's
-standard Release output. `dotnet build XSharp/XSharp.csproj -c Release` passed
-with zero errors and the pre-existing unused `Sprite.MoveEvent` warning. The
-complete verifier also passed against `XSharp/bin/Release/net9.0/Assets/Sounds/Native`;
-its report was byte-identical to the staged and installed source reports.
+Loop coordinates derive from native sequence control flow on a 512-native-sample
+grid, approximately 16 ms at 32040 Hz. They are not sample-exact DSP echo/noise
+recurrences. Compound voice cycles can span multiple melody repeats. See
+`native-audio-loops.md` for the precision boundary and original-code references.
 
-Music remains capped at 180 seconds and effects at 15 seconds. No automatic exact
-loop endpoint or hardware sample-parity claim follows from these checks.
-Additional `Overlay-XX` contexts use preset $12's instrument subset plus the
-selected effect-script bank; original level/checkpoint associations remain
-separate research. Song contexts retain their native ordered bank lists.
+`native-audio-reextraction-regression.json` is historical schema-2 evidence;
+its previous payload equality checks do not apply to schema-3 music, whose
+canonical restart, duration and encoding intentionally changed. Its original
+audio-bearing reference commit was removed by the authorized local history
+cleanup. Current validation relies on the regenerated collection and report,
+not on the availability of old audio blobs in Git.
+
+Generated per-game files remain in ignored local directories. History cleanup
+retains tool source and non-audio code trees; `audio-history-cleanup.json`
+records the checks and storage reduction. No remote push or fetch was performed.

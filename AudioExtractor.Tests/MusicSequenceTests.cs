@@ -9,7 +9,8 @@ public class MusicSequenceTests
     static byte[] Image(params byte[] stream)
     {
         var ram = new byte[65536];
-        ram[0x1000] = 0x10; ram[0x1001] = 0x10;
+        ram[0x1000] = 0x10;
+        ram[0x1001] = 0x10;
         stream.CopyTo(ram, 0x1010);
         return ram;
     }
@@ -44,7 +45,8 @@ public class MusicSequenceTests
     public void IndependentVoicesUseWholeCombinedCycle()
     {
         byte[] ram = Image(5, 2, 0, 0x41, 0x16, 0x10, 0x13);
-        ram[0x1002] = 0x10; ram[0x1003] = 0x30;
+        ram[0x1002] = 0x10;
+        ram[0x1003] = 0x30;
         new byte[] { 2, 0x41, 0x16, 0x10, 0x30 }.CopyTo(ram, 0x1030);
         var song = MusicSequence.Parse(ram, 0x1000);
         Assert.Equal(18, song.PeriodTicks); // LCM of 6 and 9, not one voice's partial cycle.
@@ -73,7 +75,8 @@ public class MusicSequenceTests
     public void CompressedFormatsRoundTripAndKeepRealLoopBounds()
     {
         string? encoder = Environment.GetEnvironmentVariable("XSHARP_TEST_FFMPEG");
-        if (string.IsNullOrEmpty(encoder)) return;
+        if (string.IsNullOrEmpty(encoder))
+            return;
         string directory = Path.Combine(Path.GetTempPath(), "xsharp-codec-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
@@ -85,7 +88,8 @@ public class MusicSequenceTests
                 var decoded = AudioExport.Decode(encoder, Path.Combine(directory, item.File));
                 Assert.Equal(item.AudioFrames, decoded.Frames);
                 Assert.Equal(item.AudioFrames, item.Loop!.EndFrameExclusive);
-                if (format != "mp3") Assert.Equal(item.PcmSha256, decoded.PcmSha256);
+                if (format != "mp3")
+                    Assert.Equal(item.PcmSha256, decoded.PcmSha256);
             }
         }
         finally { foreach (string path in Directory.EnumerateFiles(directory)) File.Delete(path); Directory.Delete(directory); }

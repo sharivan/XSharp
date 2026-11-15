@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-15",
+  "scope": "local-only generated native audio removal; no push or fetch",
+  "generatedPathsRemovedFromAllRefs": [
+    "XSharp/Assets/Sounds/Native/X1/",
+    "XSharp/Assets/Sounds/Native/X2/",
+    "XSharp/Assets/Sounds/Native/X3/"
+  ],
+  "replacement": "regenerated ignored local FLAC directories; no stash",
+  "packKiBBefore": 2408115,
+  "looseKiBBefore": 11851,
+  "packKiBAfterCleanup": 178189,
+  "looseKiBAfterCleanup": 0,
+  "codeTreesVerifiedUnchanged": 111,
+  "previouslyUnreachableNonAudioCommitsRetainedInArchiveRefs": 41,
+  "unattachedNonAudioBlobsBackedUpOutsideGit": 138,
+  "originalCommitMetadataRecoveredAndHashVerified": 599,
+  "publishedOriginTrackingPreserved": "b9c977f6c64abac0f1e214da588add86383b9da7",
+  "rewrittenCommits": {
+    "c3b4fd87b5f52563f2ba8bd596d33f5d50bfbd61": "9a476872fb2c4736c654f9a57b6ec9cbd7d67163",
+    "797d1f5a4e90f3e7bfdf4888a2526691bcb6ee97": "7dfcb8962409b6d0358c0a4570b9739aa87de114",
+    "c9fe0fc422bccc02b98f151df0527d2ca45a9f71": "052a19f3a0687c864eb6ceacd4b83a8c815309cf",
+    "4866534b02d06b1b8eeeaef8f0966448a7cbb4da": "d531b3dc10e6ee6e5989e2fd41d3c259c4910ee6"
+  },
+  "currentUserConstsSha256Preserved": "85BEBC94E9FC98C9C531A6B96BDA3EBF5D4A1F770D451A03786637DF9BC2594C",
+  "fsckPassed": true,
+  "localEncodedAssets": {
+    "format": "flac",
+    "musicFiles": 96,
+    "effectFiles": 459,
+    "bytes": 308098819
+  },
+  "validationReportSha256": "36086D4F2E60C45124735A3E1A75DDDF5FDE4CE112E8C35DC2996FA242EB9C38"
+}

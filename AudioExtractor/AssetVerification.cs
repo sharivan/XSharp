@@ -10,7 +10,8 @@ public static class AssetVerification
         var summaries = new List<object>();
         foreach (string game in new[] { "X1", "X2", "X3" })
         {
-            if (onlyGame.Length > 0 && !game.Equals(onlyGame, StringComparison.OrdinalIgnoreCase)) continue;
+            if (onlyGame.Length > 0 && !game.Equals(onlyGame, StringComparison.OrdinalIgnoreCase))
+                continue;
             string gamePath = Path.Combine(root, game);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var catalog = JsonSerializer.Deserialize<NativeAudioCatalog>(File.ReadAllText(Path.Combine(gamePath, "source-catalog.json")), options)!;
@@ -18,8 +19,10 @@ public static class AssetVerification
             contexts.AddRange(catalog.EffectContexts.Select(c => (Path.Combine("Sfx", c.Name), c.Ids, c.Banks, "sfx")));
             string? baseline = null;
             var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var music = new HashSet<string>(); var effects = new HashSet<string>(); var keys = new Dictionary<string, string>();
-            int silent = 0, references = 0, loops = 0, capped = 0;
+            var music = new HashSet<string>();
+            var effects = new HashSet<string>();
+            var keys = new Dictionary<string, string>();
+            int silent = 0, references = 0, loops = 0, capped = 0, musicCapped = 0;
             foreach (var context in contexts)
             {
                 string directory = Path.Combine(gamePath, context.Path);
@@ -31,30 +34,46 @@ public static class AssetVerification
                     throw new InvalidDataException("Catalog/manifest mismatch: " + directory);
                 string state = m.GetProperty("canonicalStateSha256").GetString()!;
                 baseline ??= state;
-                if (state != baseline) throw new InvalidDataException("Canonical capture state drift.");
+                if (state != baseline)
+                    throw new InvalidDataException("Canonical capture state drift.");
                 foreach (var e in m.GetProperty("entries").EnumerateArray())
                 {
-                    if (e.GetProperty("file").ValueKind == JsonValueKind.Null) { silent++; continue; }
+                    if (e.GetProperty("file").ValueKind == JsonValueKind.Null)
+                    {
+                        silent++;
+                        continue;
+                    }
                     references++;
                     string path = Path.GetFullPath(Path.Combine(directory, e.GetProperty("file").GetString()!));
-                    if (!path.StartsWith(gamePath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Escaping asset path.");
-                    if (AudioExport.Hash(path) != e.GetProperty("sha256").GetString()) throw new InvalidDataException("Asset checksum mismatch: " + path);
+                    if (!path.StartsWith(gamePath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Escaping asset path.");
+                    if (AudioExport.Hash(path) != e.GetProperty("sha256").GetString())
+                        throw new InvalidDataException("Asset checksum mismatch: " + path);
                     string key = context.Kind + ":" + e.GetProperty("deduplicationKey").GetString();
-                    if (keys.TryGetValue(key, out var other) && path != other) throw new InvalidDataException("Duplicate stored audio payload.");
+                    if (keys.TryGetValue(key, out var other) && path != other)
+                        throw new InvalidDataException("Duplicate stored audio payload.");
                     keys[key] = path;
                     bool loop = e.GetProperty("loop").ValueKind != JsonValueKind.Null;
                     if (loop)
                     {
                         var l = e.GetProperty("loop");
                         long start = l.GetProperty("startFrame").GetInt64(), end = l.GetProperty("endFrameExclusive").GetInt64();
-                        if (start < 0 || end <= start || end > e.GetProperty("audioFrames").GetInt64()) throw new InvalidDataException("Invalid loop bounds.");
-                        if (end != e.GetProperty("audioFrames").GetInt64()) throw new InvalidDataException("Music stores repeated cycles after its loop endpoint.");
+                        if (start < 0 || end <= start || end > e.GetProperty("audioFrames").GetInt64())
+                            throw new InvalidDataException("Invalid loop bounds.");
+                        if (end != e.GetProperty("audioFrames").GetInt64())
+                            throw new InvalidDataException("Music stores repeated cycles after its loop endpoint.");
                         loops++;
                     }
-                    if (e.GetProperty("end").GetString() == "duration-limit") capped++;
+                    if (e.GetProperty("end").GetString() == "duration-limit")
+                    {
+                        capped++;
+                        if (context.Kind == "music")
+                            musicCapped++;
+                    }
                     if (files.Add(path))
                     {
-                        if (string.IsNullOrEmpty(ffmpeg)) throw new ArgumentException("--ffmpeg is required for decoded asset verification.");
+                        if (string.IsNullOrEmpty(ffmpeg))
+                            throw new ArgumentException("--ffmpeg is required for decoded asset verification.");
                         var decoded = AudioExport.Decode(ffmpeg, path);
                         if (decoded.Frames != e.GetProperty("audioFrames").GetInt64() || e.GetProperty("lossless").GetBoolean() && decoded.PcmSha256 != e.GetProperty("pcmSha256").GetString())
                             throw new InvalidDataException("Decoded PCM mismatch: " + path);
@@ -63,11 +82,29 @@ public static class AssetVerification
                 }
             }
             var media = Directory.EnumerateFiles(gamePath, "*", SearchOption.AllDirectories).Where(f => new[] { ".wav", ".flac", ".mp3" }.Contains(Path.GetExtension(f).ToLowerInvariant())).ToArray();
-            if (media.Any(p => !files.Contains(p))) throw new InvalidDataException("Unreferenced audio file.");
-            summaries.Add(new { game, musicFiles = music.Count, uniqueEffectFiles = effects.Count, audioFiles = files.Count,
-                bytes = media.Sum(p => new FileInfo(p).Length), references, silentEntries = silent, loopReferences = loops,
-                durationLimitedEntries = capped, canonicalStateSha256 = baseline, decodedPcmAndHashesValid = true });
+            if (media.Any(p => !files.Contains(p)))
+                throw new InvalidDataException("Unreferenced audio file.");
+            summaries.Add(new
+            {
+                game,
+                musicFiles = music.Count,
+                uniqueEffectFiles = effects.Count,
+                audioFiles = files.Count,
+                bytes = media.Sum(p => new FileInfo(p).Length),
+                references,
+                silentEntries = silent,
+                loopReferences = loops,
+                durationLimitedEntries = capped,
+                musicDurationLimitedEntries = musicCapped,
+                canonicalStateSha256 = baseline,
+                decodedPcmAndHashesValid = true
+            });
         }
-        return JsonSerializer.Serialize(new { schema = 3, games = summaries, loopAccuracy = "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence" }, new JsonSerializerOptions { WriteIndented = true });
+        return JsonSerializer.Serialize(new
+        {
+            schema = 3,
+            games = summaries,
+            loopAccuracy = "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence"
+        }, new JsonSerializerOptions { WriteIndented = true });
     }
 }

@@ -27,11 +27,23 @@ public static class WaveFile
             writer.Write(sample);
         if (loop != null)
         {
-            writer.Write("smpl"u8); writer.Write(60);
-            writer.Write(0); writer.Write(0); writer.Write((int)Math.Round(1e9 / sampleRate)); writer.Write(60);
-            writer.Write(0); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(0);
-            writer.Write(0); writer.Write(0); writer.Write(checked((int)loop.StartFrame));
-            writer.Write(checked((int)loop.EndFrameExclusive - 1)); writer.Write(0); writer.Write(0);
+            writer.Write("smpl"u8);
+            writer.Write(60);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write((int)Math.Round(1e9 / sampleRate));
+            writer.Write(60);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write(1);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write(0);
+            writer.Write(checked((int)loop.StartFrame));
+            writer.Write(checked((int)loop.EndFrameExclusive - 1));
+            writer.Write(0);
+            writer.Write(0);
         }
     }
     public static (int Start, int Length) AudibleRange(ReadOnlySpan<short> samples, int threshold = 4)

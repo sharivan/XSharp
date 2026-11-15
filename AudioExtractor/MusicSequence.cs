@@ -19,7 +19,8 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         {
             if (change.Tick > previous)
             {
-                if (tempo == 0) throw new InvalidDataException("Music has no initial tempo.");
+                if (tempo == 0)
+                    throw new InvalidDataException("Music has no initial tempo.");
                 frames += (change.Tick - previous) * 131072.0 * rate / (32040.0 * tempo);
             }
             tempo = change.Value;
@@ -27,7 +28,8 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         }
         if (tick > previous)
         {
-            if (tempo == 0) throw new InvalidDataException("Music has no initial tempo.");
+            if (tempo == 0)
+                throw new InvalidDataException("Music has no initial tempo.");
             frames += (tick - previous) * 131072.0 * rate / (32040.0 * tempo);
         }
         double quantum = 512.0 * rate / 32040;
@@ -46,7 +48,8 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         if (blocks[0].Target != header)
             return new(song.Sequence, true, 0, 0, 0, 0, [], [], "not-a-music-bank");
         byte[] ram = new byte[65536];
-        foreach (var block in blocks) block.Data.CopyTo(ram, block.Target);
+        foreach (var block in blocks)
+            block.Data.CopyTo(ram, block.Target);
         return Parse(ram, header, song.Sequence);
     }
 
@@ -60,7 +63,8 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         for (int voice = 0; voice < 8; voice++)
         {
             int pc = Word(header + voice * 2);
-            if (pc == 0) continue;
+            if (pc == 0)
+                continue;
             long ticks = 0;
             int attributes = 0;
             var repeats = new byte[4];
@@ -81,7 +85,8 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                     var key = (site, attributes & 0x30, counters);
                     if (visited.TryGetValue(key, out long start))
                     {
-                        if (ticks <= start) throw new InvalidDataException("Zero-time music cycle.");
+                        if (ticks <= start)
+                            throw new InvalidDataException("Zero-time music cycle.");
                         voices.Add(new(voice, start, ticks - start, ticks, firstNote, tempos));
                         finished = true;
                         break;
@@ -93,56 +98,99 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                         length = length < 128 && length % 2 == 0 ? length * 3 / 2 : 0;
                         attributes &= ~0x10;
                     }
-                    else if ((attributes & 0x20) != 0) length = length * 2 / 3;
-                    if (length == 0) throw new InvalidDataException("Invalid note duration.");
-                    if ((op & 31) != 0) firstNote ??= ticks;
+                    else if ((attributes & 0x20) != 0)
+                        length = length * 2 / 3;
+                    if (length == 0)
+                        throw new InvalidDataException("Invalid note duration.");
+                    if ((op & 31) != 0)
+                        firstNote ??= ticks;
                     ticks = checked(ticks + length);
                 }
-                else switch (op)
-                {
-                    case 0: attributes ^= 0x20; break;
-                    case 1: attributes ^= 0x40; break;
-                    case 2: attributes |= 0x10; break;
-                    case 3: attributes ^= 8; break;
-                    case 4: attributes = (attributes & ~0x68) | Next(); break;
-                    case 5:
-                        int tempo = Word(pc); pc += 2;
-                        if (tempo == 0) throw new InvalidDataException("Zero music tempo.");
-                        tempos.Add(new(ticks, tempo, voice));
-                        break;
-                    case 9: attributes = (attributes & ~7) | (Next() & 7); break;
-                    case >= 0xE and <= 0x11:
+                else
+                    switch (op)
                     {
-                        int slot = op - 0xE, count = Next(), destination = Word(pc); pc += 2;
-                        if (repeats[slot] == 0) { repeats[slot] = (byte)count; pc = destination; }
-                        else if (--repeats[slot] != 0) pc = destination;
-                        break;
+                        case 0:
+                            attributes ^= 0x20;
+                            break;
+                        case 1:
+                            attributes ^= 0x40;
+                            break;
+                        case 2:
+                            attributes |= 0x10;
+                            break;
+                        case 3:
+                            attributes ^= 8;
+                            break;
+                        case 4:
+                            attributes = (attributes & ~0x68) | Next();
+                            break;
+                        case 5:
+                            int tempo = Word(pc);
+                            pc += 2;
+                            if (tempo == 0)
+                                throw new InvalidDataException("Zero music tempo.");
+                            tempos.Add(new(ticks, tempo, voice));
+                            break;
+                        case 9:
+                            attributes = (attributes & ~7) | (Next() & 7);
+                            break;
+                        case >= 0xE and <= 0x11:
+                            {
+                                int slot = op - 0xE, count = Next(), destination = Word(pc);
+                                pc += 2;
+                                if (repeats[slot] == 0)
+                                {
+                                    repeats[slot] = (byte)count;
+                                    pc = destination;
+                                }
+                                else if (--repeats[slot] != 0)
+                                    pc = destination;
+                                break;
+                            }
+                        case >= 0x12 and <= 0x15:
+                            {
+                                int slot = op - 0x12, flags = Next(), destination = Word(pc);
+                                pc += 2;
+                                if (repeats[slot] == 1)
+                                {
+                                    repeats[slot] = 0;
+                                    attributes = (attributes & ~0x68) | flags;
+                                    pc = destination;
+                                }
+                                break;
+                            }
+                        case 0x16:
+                            pc = Word(pc);
+                            break;
+                        case 0x17:
+                            voices.Add(new(voice, ticks, 0, ticks, firstNote, tempos));
+                            finished = true;
+                            break;
+                        case 0x1A:
+                        case 0x1B:
+                            Next();
+                            Next();
+                            break;
+                        case 0x1E:
+                        case 0x1F:
+                            break;
+                        default:
+                            Next();
+                            break; // Fixed one-byte controller operands $06..$1D.
                     }
-                    case >= 0x12 and <= 0x15:
-                    {
-                        int slot = op - 0x12, flags = Next(), destination = Word(pc); pc += 2;
-                        if (repeats[slot] == 1) { repeats[slot] = 0; attributes = (attributes & ~0x68) | flags; pc = destination; }
-                        break;
-                    }
-                    case 0x16: pc = Word(pc); break;
-                    case 0x17:
-                        voices.Add(new(voice, ticks, 0, ticks, firstNote, tempos));
-                        finished = true;
-                        break;
-                    case 0x1A: case 0x1B: Next(); Next(); break;
-                    case 0x1E: case 0x1F: break;
-                    default: Next(); break; // Fixed one-byte controller operands $06..$1D.
-                }
-                if (finished) break;
+                if (finished)
+                    break;
             }
-            if (!finished) throw new InvalidDataException("Music event budget exceeded.");
+            if (!finished)
+                throw new InvalidDataException("Music event budget exceeded.");
         }
         bool silent = voices.All(v => v.FirstNoteTick == null);
         long intro = voices.Count == 0 ? 0 : voices.Max(v => v.IntroTicks);
         long period = 0;
         foreach (var voice in voices.Where(v => v.PeriodTicks > 0 && v.FirstNoteTick != null))
             period = period == 0 ? voice.PeriodTicks : checked(period / Gcd(period, voice.PeriodTicks) * voice.PeriodTicks);
-        if (period > 10000000) throw new InvalidDataException("Compound music cycle exceeds analysis limit.");
+        if (period > 10000000)
+            throw new InvalidDataException("Compound music cycle exceeds analysis limit.");
         long end = period > 0 ? checked(intro + period) : intro;
         var changes = new List<MusicTempo>();
         foreach (var voice in voices)
@@ -151,7 +199,10 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                 changes.Add(change);
                 if (voice.PeriodTicks > 0 && change.Tick >= voice.IntroTicks && change.Tick < voice.EndTicks)
                     for (long tick = change.Tick + voice.PeriodTicks; tick < end; tick += voice.PeriodTicks)
-                        changes.Add(change with { Tick = tick });
+                        changes.Add(change with
+                        {
+                            Tick = tick
+                        });
             }
         var ordered = changes.OrderBy(t => t.Tick).ThenByDescending(t => t.Voice)
             .GroupBy(t => t.Tick).Select(g => g.Last()).ToArray();
@@ -159,5 +210,10 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
             .Select(v => v.FirstNoteTick!.Value).DefaultIfEmpty(0).Min(), voices, ordered,
             silent ? "silent" : period > 0 ? "looping" : "finite");
     }
-    static long Gcd(long a, long b) { while (b != 0) (a, b) = (b, a % b); return a; }
+    static long Gcd(long a, long b)
+    {
+        while (b != 0)
+            (a, b) = (b, a % b);
+        return a;
+    }
 }

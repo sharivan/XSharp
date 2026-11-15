@@ -183,3 +183,6 @@ The imported [native audio assets](XSharp/Assets/Sounds/Native/README.md) are
 separated by original game and include music, shared effect clips and native
 bank/command manifests. Use `tools/Import-NativeAudio.ps1` to regenerate them
 and `tools/Test-NativeAudioAssets.ps1` to validate the local collection.
+Generated game folders are ignored by Git. Music defaults to introduction plus
+one native control-flow cycle with loop manifests; WAV, FLAC and MP3 are supported,
+and imports default to lossless FLAC. See [loop analysis and timing limits](docs/native-audio-loops.md).
