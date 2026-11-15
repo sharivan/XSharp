@@ -170,3 +170,11 @@ frame events and WRAM, with separate headless and real-core regressions.
 The optional [X1 Ride Armor](docs/objects/x1-ride-armor.md) supports X boarding,
 walking, dash/jump/punch, ejection and timed overheat, with separate ROM-derived
 Armor Soldier boarding and stolen-armor gunner logic.
+
+## Original SNES audio extraction
+
+The standalone [AudioExtractor](AudioExtractor/README.md) console/API renders
+X1/X2/X3 ROM audio to PCM16 stereo WAV using the original SPC driver and an
+external Snes9x libretro core. Music and effects are extracted independently;
+no engine or render host is required. See its README for setup, cmd examples,
+revision support and explicit duration/loop/bank coverage limits.

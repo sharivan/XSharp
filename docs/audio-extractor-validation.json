@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-15",
+  "unitTests": 6,
+  "scope": "Local real-ROM headless Snes9x extraction. Music windows are bounded previews, not complete track or native hardware parity certification.",
+  "batches": [
+    {
+      "game": "x1",
+      "kind": "music",
+      "candidates": 33,
+      "wavFiles": 33,
+      "seconds": 8,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    },
+    {
+      "game": "x1",
+      "kind": "sfx",
+      "candidates": 176,
+      "wavFiles": 164,
+      "seconds": 5,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    },
+    {
+      "game": "x2",
+      "kind": "music",
+      "candidates": 34,
+      "wavFiles": 32,
+      "seconds": 8,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    },
+    {
+      "game": "x2",
+      "kind": "sfx",
+      "candidates": 176,
+      "wavFiles": 142,
+      "seconds": 5,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    },
+    {
+      "game": "x3",
+      "kind": "music",
+      "candidates": 34,
+      "wavFiles": 33,
+      "seconds": 8,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    },
+    {
+      "game": "x3",
+      "kind": "sfx",
+      "candidates": 176,
+      "wavFiles": 154,
+      "seconds": 5,
+      "waveHeadersAndPayloadHashesValid": true,
+      "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2"
+    }
+  ],
+  "repeatDeterminism": [
+    {
+      "id": 4,
+      "equal": true
+    },
+    {
+      "id": 17,
+      "equal": true
+    },
+    {
+      "id": 19,
+      "equal": true
+    }
+  ]
+}
