@@ -14,13 +14,23 @@ foreach ($game in @('X1','X2','X3')) {
         [pscustomobject]@{Path=('Sfx\'+$_.Name); Ids=@($_.Ids); Banks=@($_.Banks); Kind='sfx'}
     })
     $musicCount = 0; $effectReferences = 0; $silent = 0; $limited = 0; $references = @{}
+    $canonicalState = $null
+    $musicFiles = @{}
+    $effectHashes = @{}
     foreach ($context in $contexts) {
         $directory = Join-Path $base $context.Path
         $manifest = Get-Content -LiteralPath (Join-Path $directory 'manifest.json') -Raw | ConvertFrom-Json
-        if ($manifest.romSha1 -ne $catalog.RomSha1 -or $manifest.kind -ne $context.Kind -or
+        $profile = if ($context.Kind -eq 'music') { 'native-music-bootstrap-v1' } else { 'canonical-apu-v1' }
+        if ($manifest.schema -ne 2 -or $manifest.captureProfile -ne $profile -or
+            $manifest.romSha1 -ne $catalog.RomSha1 -or $manifest.kind -ne $context.Kind -or
             ($manifest.extraBanks -join ',') -ne ($context.Banks -join ',') -or
             (($manifest.entries | ForEach-Object {$_.id}) -join ',') -ne ($context.Ids -join ',')) {
             throw "Manifest/source mismatch: $directory"
+        }
+        if ($context.Kind -eq 'sfx') {
+            if ($manifest.canonicalStateSha256 -notmatch '^[A-Fa-f0-9]{64}$') { throw "Missing canonical state: $directory" }
+            if (!$canonicalState) { $canonicalState = $manifest.canonicalStateSha256 }
+            if ($canonicalState -ne $manifest.canonicalStateSha256) { throw "Effect capture baseline drift: $directory" }
         }
         foreach ($entry in $manifest.entries) {
             if (!$entry.file) {
@@ -49,17 +59,27 @@ foreach ($game in @('X1','X2','X3')) {
             $info = $checked[$file]
             if ($info.Hash -ne $entry.sha256 -or $info.Frames -ne $entry.audioFrames -or $info.Rate -ne $manifest.coreSampleRate) { throw "WAV/manifest mismatch: $file" }
             $references[$file] = $true
-            if ($context.Kind -eq 'music') { $musicCount++ } else { $effectReferences++ }
+            if ($context.Kind -eq 'music') {
+                $musicCount++
+                $musicFiles[$file] = $true
+            } else {
+                $effectReferences++
+                if ($effectHashes.ContainsKey($entry.sha256) -and $effectHashes[$entry.sha256] -ne $file) {
+                    throw "Identical effect payload stored twice: $file"
+                }
+                $effectHashes[$entry.sha256] = $file
+            }
             if ($entry.end -eq 'duration-limit') { $limited++ }
         }
     }
     $files = @(Get-ChildItem -LiteralPath $base -Recurse -Filter '*.wav')
     foreach ($file in $files) { if (!$references.ContainsKey($file.FullName)) { throw "Unreferenced audio: $($file.FullName)" } }
     $reports += [pscustomobject]@{
-        game=$game; romSha1=$catalog.RomSha1; musicCandidates=$catalog.Songs.Count; musicFiles=$musicCount
-        effectContexts=$catalog.EffectContexts.Count; effectReferences=$effectReferences; uniqueEffectFiles=($files.Count-$musicCount)
+        game=$game; romSha1=$catalog.RomSha1; musicCandidates=$catalog.Songs.Count; musicFiles=$musicFiles.Count; musicReferences=$musicCount
+        effectContexts=$catalog.EffectContexts.Count; effectReferences=$effectReferences; uniqueEffectFiles=($files.Count-$musicFiles.Count)
         silentEntries=$silent; durationLimitedEntries=$limited; wavFiles=$files.Count
         bytes=($files | Measure-Object Length -Sum).Sum; hashesAndWaveHeadersValid=$true
+        captureProfile='canonical-apu-v1'; canonicalStateSha256=$canonicalState; canonicalBaselinesVerified=$true
     }
 }
 $result = [pscustomobject]@{schema=1; games=$reports; scope='All catalog entries accounted for; every WAV header, sample count, reference and SHA256 verified. Bounded captures do not imply loop detection or hardware parity.'}

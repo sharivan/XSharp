@@ -45,7 +45,9 @@ function Capture($rom, $catalog, $path, $seconds, $ids, $banks, $music) {
     if (Test-Path -LiteralPath $manifestPath) {
         if (!$Resume) { throw "Batch already exists: $path" }
         $manifest = Read-Manifest $manifestPath
-        if ($manifest.romSha1 -ne $catalog.RomSha1 -or $manifest.coreSha256 -ne $coreHash -or $manifest.seconds -ne $seconds -or
+        $profile = if ($music) { 'native-music-bootstrap-v1' } else { 'canonical-apu-v1' }
+        if ($manifest.schema -ne 2 -or $manifest.captureProfile -ne $profile -or
+            $manifest.romSha1 -ne $catalog.RomSha1 -or $manifest.coreSha256 -ne $coreHash -or $manifest.seconds -ne $seconds -or
             ($manifest.extraBanks -join ',') -ne ($banks -join ',') -or
             (($manifest.entries | ForEach-Object { $_.id }) -join ',') -ne ($ids -join ',')) {
             throw "Resume settings differ: $path"
@@ -82,6 +84,20 @@ foreach ($game in $games) {
     Write-Json (Join-Path $gamePath 'source-catalog.json') $catalog
     $musicPath = Join-Path $gamePath 'Music'
     Capture $rom $catalog $musicPath $MusicSeconds @($catalog.Songs | ForEach-Object { $_.Id }) @() $true
+    $musicManifestPath = Join-Path $musicPath 'manifest.json'
+    $musicManifest = Read-Manifest $musicManifestPath
+    $musicFiles = @{}
+    foreach ($entry in $musicManifest.entries) {
+        if (!$entry.file) { continue }
+        if ($musicFiles.ContainsKey($entry.sha256)) {
+            $canonical = $musicFiles[$entry.sha256]
+            if ($entry.file -ne $canonical) {
+                Remove-Item -LiteralPath (Join-Path $musicPath $entry.file)
+                $entry.file = $canonical
+            }
+        } else { $musicFiles[$entry.sha256] = $entry.file }
+    }
+    Write-Json $musicManifestPath $musicManifest
     $clips = Join-Path $gamePath 'Sfx\Clips'
     [IO.Directory]::CreateDirectory($clips) | Out-Null
     foreach ($context in $catalog.EffectContexts) {

@@ -82,6 +82,7 @@ capture settings, command IDs and every completed WAV before reusing a batch;
 an incomplete batch fails visibly rather than being silently overwritten.
 
 Byte-identical effect WAVs are shared in each game's `Sfx/Clips` directory.
+Music presets with identical WAV payloads also share one named music file.
 Per-context manifests preserve every command mapping, its original ID, selected
 banks, trim and stop reason. The asset verifier checks the complete catalog,
 WAV headers, frame counts, sample rates, SHA256 and absence of orphan WAVs.
@@ -105,13 +106,24 @@ runs for the requested cap to preserve internal pauses. Leading/trailing digital
 silence is trimmed with a four-unit PCM threshold. The source timing removed
 from the beginning remains recorded in sample frames.
 
-This is synthesized audio, not just BRR instrument samples or MIDI. Music and
-SFX have separate paths: an in-memory replacement of the initial game task runs
-the ROM's original driver upload, common banks 0/1/2, optional overlay banks and
-music dispatcher, then yields frames without executing gameplay. SFX requests
-use the original WRAM ring and CPU/APU handshake. Each effect restores a clean
-baseline; each song reloads a private ROM image. This prevents logo/intro sounds
-and later gameplay events contaminating the output. No GPU/window is created.
+This is synthesized audio, not just BRR instrument samples or MIDI. An in-memory
+replacement of the initial game task runs the ROM's original driver upload and
+common banks 0/1/2, then yields frames without executing gameplay. Music reloads
+a private ROM image and invokes the native overlay/song dispatcher. Effects use
+the original WRAM ring and CPU/APU handshake, restoring one canonical quiet
+baseline. Static overlay data is applied to serialized SPC RAM before restoration,
+without advancing CPU/SPC/DSP time. Upload duration therefore cannot manufacture
+phase/noise variants of effects that do not use the changed resources. Genuine
+sample/program differences remain audible and are not merged by approximation.
+No GPU/window or audio playback device is created.
+
+Schema-2 manifests identify `canonical-apu-v1` and record the pre-overlay
+`canonicalStateSha256`, equal across every effect context of one game. The
+tagged Snes9x snapshot parser validates ROM resources before overlaying static
+data and preserves all other CPU/SPC/DSP state. Unknown layouts, malformed
+blocks and writes below the static resource region fail visibly. Old captures
+without this profile are refused by `-Resume`; they must be extracted again.
+See [deduplication research](../docs/native-audio-deduplication.md).
 
 The signature matcher verifies the queue routine's register-save/restore and
 ring-index operations, plus the reviewed ROM hash. Native bootstrap signatures
@@ -131,8 +143,8 @@ loader. Tables/addresses are revision-specific; this is not a general SNES rippe
   Increase `--seconds` for longer recordings. Do not treat a cutoff as seamless.
 - Native rendering uses the supplied core. This is not a sample-by-sample
   certification against an actual SNES or BizHawk.
-- Extraction stays local. ROMs, extracted WAVs and the external core are not
-  distributed with this repository. HunterBaseStudio can reuse the neutral API;
+- Extraction stays local. ROMs and the external core are not included in this
+  repository. Imported WAVs live in the native asset collection. HunterBaseStudio can reuse the neutral API;
   no editor integration is claimed here.
 
 ## Research and validation
@@ -152,5 +164,6 @@ Pinned references:
 
 `dotnet test AudioExtractor.Tests` checks native signature rejection, bootstrap
 instruction generation/source preservation, PCM framing, signed sample encoding
-and silence bounds. Local ROM/core integration results are recorded separately
+and silence bounds, plus canonical state isolation, ordered resource overlays
+and rejection of unsupported snapshot layouts. Local ROM/core integration results are recorded separately
 in `docs/audio-extractor-validation.json`.

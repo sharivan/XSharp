@@ -46,7 +46,10 @@ try
     if (music && ids.Any(id => id < 16 || id > (rom.Game == "x1" ? 48 : 49)))
         throw new ArgumentException("Music ID outside the reviewed game song directory.");
     byte[] banks = Option("--banks", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(byte.Parse).ToArray();
-    using var core = new SnesCore(corePath, rom.HarnessImage(music ? ids.First() : null, banks));
+    // Every effect starts from the SAME native initialization. Loading overlays
+    // through the CPU bootstrap would shift SPC/DSP phase and manufacture WAV
+    // differences even when an effect never uses the changed instruments.
+    using var core = new SnesCore(corePath, rom.HarnessImage(music ? ids.First() : null, music ? banks : null));
     if (!music)
         for (int i = 0; i < boot; i++)
             core.Run();
@@ -60,6 +63,16 @@ try
     if (!music && baselinePeak > 8)
         throw new InvalidDataException($"Baseline is not silent (peak {baselinePeak}); refusing contaminated extraction.");
     byte[] state = core.Save();
+    string? canonicalStateSha256 = null;
+    if (!music)
+    {
+        canonicalStateSha256 = Convert.ToHexString(SHA256.HashData(state));
+        var common = rom.ReadBank(1).Concat(rom.ReadBank(2));
+        // The static resource region also contains inactive music sequences.
+        // X2's inherited preset $2A references dummy banks in that region.
+        int resourceStart = rom.ReadBank((byte)(rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
+        state = SnesAudioState.WithResources(state, common, banks.SelectMany(bank => rom.ReadBank(bank)), resourceStart);
+    }
     var entries = new List<object>();
     foreach (byte id in ids)
     {
@@ -116,7 +129,7 @@ try
     }
     File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(new
     {
-        schema = 1,
+        schema = 2,
         game = rom.Game,
         romSha1 = rom.Sha1,
         coreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(corePath))),
@@ -126,8 +139,11 @@ try
         coreFps = core.Fps,
         seconds,
         bootFrames = music ? 0 : boot,
+        quietValidationFrames = music ? 0 : 60,
         extraBanks = banks.Select(bank => (int)bank).ToArray(),
         baselinePeak,
+        captureProfile = music ? "native-music-bootstrap-v1" : SnesAudioState.CaptureProfile,
+        canonicalStateSha256,
         enqueueFileOffset = rom.EnqueueOffset,
         writeIndex = rom.WriteIndex,
         readIndex = rom.ReadIndex,
@@ -135,7 +151,9 @@ try
         format = "PCM16 stereo WAV",
         kind = music ? "music" : "sfx",
         loopPointsDetected = false,
-        scope = "Command candidates rendered through native driver; control IDs and silence are not named tracks. Duration-limited recordings may truncate looping music. In-memory initial game task replaced by native driver/bank/song bootstrap and frame-yield loop to suppress game requests; source ROM untouched.",
+        scope = music
+            ? "Music presets rendered through native driver/bank/song bootstrap. Duration-limited recordings are not detected loops; source ROM untouched."
+            : "Effects rendered from a shared canonical native baseline with static ROM resource overlays. CPU/SPC/DSP timing and noise state are preserved across contexts; exact PCM deduplication retains real resource variants. Source ROM untouched.",
         entries
     }, new JsonSerializerOptions { WriteIndented = true }));
     return 0;
