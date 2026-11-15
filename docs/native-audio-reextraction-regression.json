@@ -1,0 +1,28 @@
+{
+  "games": [
+    {
+      "game": "X1",
+      "musicPresetsCompared": 33,
+      "musicPayloadChanges": 0,
+      "commonCommandsCompared": 165,
+      "commonPayloadChanges": 0
+    },
+    {
+      "game": "X2",
+      "musicPresetsCompared": 34,
+      "musicPayloadChanges": 0,
+      "commonCommandsCompared": 96,
+      "commonPayloadChanges": 0
+    },
+    {
+      "game": "X3",
+      "musicPresetsCompared": 34,
+      "musicPayloadChanges": 0,
+      "commonCommandsCompared": 111,
+      "commonPayloadChanges": 0
+    }
+  ],
+  "realX2OverlayVariantPreserved": true,
+  "x1FourCommonCommandsEqualAcross22Contexts": true,
+  "referenceCommit": "c3b4fd87b5f52563f2ba8bd596d33f5d50bfbd61"
+}

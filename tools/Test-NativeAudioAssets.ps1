@@ -16,6 +16,7 @@ foreach ($game in @('X1','X2','X3')) {
     $musicCount = 0; $effectReferences = 0; $silent = 0; $limited = 0; $references = @{}
     $canonicalState = $null
     $musicFiles = @{}
+    $musicHashes = @{}
     $effectHashes = @{}
     foreach ($context in $contexts) {
         $directory = Join-Path $base $context.Path
@@ -61,6 +62,10 @@ foreach ($game in @('X1','X2','X3')) {
             $references[$file] = $true
             if ($context.Kind -eq 'music') {
                 $musicCount++
+                if ($musicHashes.ContainsKey($entry.sha256) -and $musicHashes[$entry.sha256] -ne $file) {
+                    throw "Identical music payload stored twice: $file"
+                }
+                $musicHashes[$entry.sha256] = $file
                 $musicFiles[$file] = $true
             } else {
                 $effectReferences++

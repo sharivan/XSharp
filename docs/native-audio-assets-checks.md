@@ -1,33 +1,50 @@
-# Native audio asset import validation
+# Native audio asset re-extraction validation
 
-The 2026-11-15 local import uses the source ROM/core hashes recorded in each
-manifest. `native-audio-assets-validation.json` contains the complete source
-inventory: 98 music WAVs, 6,189 stored effect WAVs and 2,866,523,276 WAV bytes.
-These are context-dependent byte variants, not distinct-sound counts. Every
-one of the 11,660 selected catalog requests is accounted for: 11,491 audible
-references and 169 silent entries.
+The 2026-11-15 canonical re-extraction replaces the initial redundant collection.
+`native-audio-assets-validation.json` records 97 physical music WAVs, 459 stored
+effect WAVs and 1,961,600,724 WAV bytes. There are still 98 audible music preset
+references: X3 presets $28/$30 share an identical file. All 11,660 selected
+catalog requests remain accounted for: 11,491 audible references and 169 silent
+entries. No context or command mapping was removed to reduce the file count.
+
+| Game | Old effect WAVs | Canonical effect WAVs | Music WAVs |
+| --- | ---: | ---: | ---: |
+| X1 | 1,939 | 135 | 33 |
+| X2 | 2,345 | 180 | 32 |
+| X3 | 1,905 | 144 | 32 |
+
+The total drops from 6,287 to 556 WAV files, saving 904,922,552 WAV bytes. Counts
+are stored byte-unique clips per game, not a guarantee of perceptually distinct
+sounds. The former counts remain documented in Git and the deduplication research.
 
 Checks performed:
 
-- `dotnet test AudioExtractor.Tests -c Release`: eight tests passed.
-- `tools/Test-NativeAudioAssets.ps1`: every WAV header, stereo PCM16 framing,
-  sample count, sample rate, SHA256, catalog/context mapping and reference passed;
-  no orphan source WAVs were found.
-- Verifier negative fixtures rejected both an altered PCM payload and a damaged
-  RIFF signature; valid fixtures with shared effect references passed.
-- Actual stage-bank extraction with the current tool succeeded for X2 overlay
-  $63 and X3 overlay $61, including command $70 and numeric bank manifest arrays.
-- Source ROM SHA1 remained equal to the pinned supported hashes after import.
-- `dotnet build XSharp/XSharp.csproj -c Release -p:OutDir=D:\XSharpNativeAudioValidation\`
-  passed with zero errors and the existing unused `Sprite.MoveEvent` warning.
-  The complete asset verifier also passed against that fresh build output,
-  producing the same per-game inventory and hashes as the source collection.
-- NAudio `MediaFoundationReader`, the decoder used by the D3D9 sound factory,
-  opened `x1-music-10.wav`, `x2-music-11.wav` and `x3-music-11.wav`; each yielded
-  4096 decoded bytes at 32040 Hz stereo without an audio playback device.
+- `dotnet test AudioExtractor.Tests -c Release`: twelve tests passed, including
+  tagged-state parsing, static-resource bounds, baseline/source preservation and
+  native upload order.
+- `tools/Test-NativeAudioAssets.ps1`: complete staged and installed collections
+  passed WAV headers, PCM16 stereo framing, frame counts, rates, SHA256,
+  source/context mappings and orphan/duplicate payload checks. Every SFX context
+  of one game has the same pre-overlay canonical state hash.
+- `native-audio-reextraction-regression.json`: all 101 music preset entries and
+  372 common-effect commands retained their previous payload hashes (including
+  unchanged silent entries). Thus 98 audible music presets remain available.
+- X1 commands $01/$04/$11/$13 have the same exact WAV hash in all 22 contexts;
+  they also match probes with different preceding requests.
+- X2 command $70 differs between overlays $57/$58, preserving actual program
+  variants. X2's inherited preset-$2A dummy banks pass the static-resource bounds.
+- Earlier decoder checks used NAudio `MediaFoundationReader` on one music WAV
+  per game at 32040 Hz stereo; those payload hashes remain unchanged.
 
-Music recordings are capped at 180 seconds; effects at 15 seconds. No exact loop
-endpoint or hardware sample-parity claim follows from these checks. Additional
-`Overlay-XX` contexts explicitly use preset $12's instrument subset with the
+The old generated native-audio build cache was removed before rebuilding, so
+obsolete clips are not retained alongside the new collection in the engine's
+standard Release output. `dotnet build XSharp/XSharp.csproj -c Release` passed
+with zero errors and the pre-existing unused `Sprite.MoveEvent` warning. The
+complete verifier also passed against `XSharp/bin/Release/net9.0/Assets/Sounds/Native`;
+its report was byte-identical to the staged and installed source reports.
+
+Music remains capped at 180 seconds and effects at 15 seconds. No automatic exact
+loop endpoint or hardware sample-parity claim follows from these checks.
+Additional `Overlay-XX` contexts use preset $12's instrument subset plus the
 selected effect-script bank; original level/checkpoint associations remain
 separate research. Song contexts retain their native ordered bank lists.

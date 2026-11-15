@@ -11,6 +11,12 @@ WAV header, sample count and SHA256. Source manifests retain the exact ROM/core
 identity and capture caps. See `docs/native-audio-assets-validation.json` for the
 recorded collection inventory.
 
+The [canonical capture correction](native-audio-deduplication.md) removes
+artificial duplicates caused by context-specific SPC/DSP timing. The collection
+was re-extracted with identical effect baselines and retains 135/180/144 effect
+WAVs for X1/X2/X3, with every original command/context mapping preserved. The
+verifier rejects old capture profiles and divergent canonical baseline hashes.
+
 Research for this import identified the original dispatcher's DB=$86 song
 presets and the X2/X3 stage effect overlays ($57..$63 / $57..$61). The low
 LoROM bank alias $09 must resolve like $89 when parsing upload pointers. X1's

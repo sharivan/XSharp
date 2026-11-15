@@ -21,6 +21,12 @@ clip only within the same original game. Source catalogs retain native sequence
 aliases, ordered banks and non-null effect pointers. Silent commands remain in
 the manifests with `end: no-audio` and no invented sound file.
 
+Effects use the `canonical-apu-v1` capture profile: every context starts from the
+same quiet CPU/SPC/DSP state, with only static ROM resources overlaid. Equal
+effects therefore share an exact WAV instead of accumulating differences caused
+by bank-upload timing. Genuine waveform changes remain separate. Music presets
+with equal WAV payloads also share one file; use each preset's manifest mapping.
+
 Song contexts preserve their native bank lists. Additional `Overlay-XX`
 contexts combine the instrument banks of preset 12 with each stage effect bank;
 their original level/checkpoint associations are not inferred by this import.
