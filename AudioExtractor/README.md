@@ -1,169 +1,109 @@
 # Original SNES audio extraction
 
-`AudioExtractor` is an independent .NET 9 console project and reusable
-`XSharp.Tools.Audio` API. It has no dependency on the engine, graphics, audio
-playback devices, BizHawk, MegaEDX or the other extraction tools. It accepts a
-locally supplied supported ROM and a Snes9x libretro core, then renders the
-original SPC700/DSP driver into ordinary **PCM16 stereo WAV** files. The output
-sample rate is the core's reported rate (32040 Hz in the validated core).
+`AudioExtractor` / `XSharp.Tools.Audio` is an independent .NET 9 console/API.
+It renders the original X1/X2/X3 SPC700/DSP driver with an external Snes9x
+libretro core. It needs no XSharp engine, window, GPU or playback device.
+Supported headerless SHA1 identities: X1 USA 1.0 / Rev 1, X2 USA and X3 USA.
+Source ROM files are never modified.
 
-## Run from cmd
-
-Install the external core once (Windows x64):
+## Setup and cmd examples
 
 ```cmd
 powershell -NoProfile -File tools\Get-AudioExtractorCore.ps1
+powershell -NoProfile -File tools\Get-AudioEncoder.ps1
 ```
 
-The helper downloads from the official Libretro buildbot into
-`%LOCALAPPDATA%\XSharp\AudioExtractor\core`, refuses to overwrite an existing
-core, and saves its source URL and SHA256. That native binary is not bundled or
-relicensed by XSharp; Snes9x's own license applies. Alternatively provide a
-compatible core built from its official sources.
-
-Extract music (defaults: the game's reviewed song-ID range, up to 180 seconds):
+The encoder helper downloads an external FFmpeg build from gyan.dev, linked by
+the official FFmpeg download page. Both native tools stay in
+`%LOCALAPPDATA%\XSharp\AudioExtractor`, with their own licenses, outside Git.
+Supply `--core` and `--ffmpeg` explicitly to use other compatible installations.
 
 ```cmd
-dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X (USA).sfc" --core "%LOCALAPPDATA%\XSharp\AudioExtractor\core\snes9x_libretro.dll" --output "D:\XSharpAudio\X1\music" --music
+dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X (USA).sfc" --core "%LOCALAPPDATA%\XSharp\AudioExtractor\core\snes9x_libretro.dll" --output "D:\XSharpAudio\X1\Music" --music --format flac --ffmpeg "C:\Tools\ffmpeg.exe"
 ```
 
-Extract sound effects (defaults: non-null common commands from the native
-effect directory, up to 10 seconds; command limit B1 in X1 and 80 in X2/X3):
+Formats: `wav` (default; PCM16 stereo), `flac` (lossless compressed PCM16) and
+`mp3` (LAME VBR, `--mp3-quality 0..9`, default 2). MP3 exports at 44100 Hz and
+rescales loop coordinates; WAV/FLAC retain the core's rate (32040 Hz in the
+validated core). MP3 decoder delay/padding handling depends on the player;
+FLAC is preferred for the native lossless asset collection.
 
-```cmd
-dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X (USA).sfc" --core "%LOCALAPPDATA%\XSharp\AudioExtractor\core\snes9x_libretro.dll" --output "D:\XSharpAudio\X1\sfx"
-```
+Omit `--music` for effects. `--ids 4,17,19` selects decimal command IDs, while
+filenames/manifests also retain hexadecimal IDs. `--banks 66,71` selects static
+resource overlays. `--catalog` prints native song presets, sequence aliases and
+ordered effect contexts without starting emulation.
 
-Use the X2 or X3 ROM instead for those games; the game/revision is identified
-from headerless SHA1. Both headered and unheadered inputs are supported. Known
-revisions: X1 USA 1.0 / Rev 1, X2 USA, X3 USA. Unsupported hashes are rejected
-before emulation; source ROM files are never modified.
+The music default is the introduction plus **one combined native sequence
+cycle**, or a finite track through its natural ending/release. `--seconds` is a
+safety cap (music default 1800, SFX default 10); reaching it is explicitly marked
+`duration-limit`. `--no-loop-trim --seconds 30` requests a duration recording.
+The importer uses a 15-second SFX cap.
 
-`--ids 4,17,19` selects decimal IDs; filenames use hexadecimal (04, 11, 13).
-`--music --ids 30 --seconds 240` renders song 1E for up to four minutes.
-Output directories must be empty. `--banks 66,71` explicitly uploads additional
-SPC instrument banks before extraction, for example X1 battle overlays 42/47.
-Those banks depend on the game/stage; this is not an automatic stage-bank catalog.
-Bank block bounds/termination are checked before entering the native loader.
+## Native loops and aliases
 
-Export the native catalog without loading a core:
+`MusicSequence` reads the ROM's eight big-endian voice pointers, note lengths,
+dotted/triplet flags, four repeat counters, conditional repeat exits, jumps,
+ends and tempo changes. A repeated control-flow/rhythm state establishes a
+voice cycle. Independent voice periods are combined by LCM: a longer compound
+cycle can legitimately contain several melodic repeats while other voices
+have not yet returned. Finite tracks are not treated as loops just because
+they contain a refrain.
 
-```cmd
-dotnet run --project AudioExtractor -- --rom "C:\ROMs\Megaman X2 (USA).sfc" --catalog
-```
+Schema-3 manifests include `sequence` (native tick/tempo/voice analysis) and
+`loop` (start frame and **exclusive** end frame in decoded output PCM). Audio
+coordinates use the original sequencer's 512-native-sample update grid, aligned
+to the first audible onset. This is approximately 16 ms at 32040 Hz, **not a
+sample-exact recurrence of DSP echo, noise or envelopes**. The `precisionFrames`
+and `method` fields make that limit explicit; source tick positions are retained
+for future refinement. A duration-truncated track is not given an out-of-file
+loop. Looping files end at the exported loop endpoint and contain no subsequent
+cycles. WAV additionally writes `smpl` loop data (inclusive end in that format);
+FLAC/MP3 receive `LOOPSTART` / `LOOPEND` tags.
 
-The JSON includes the native song-to-sequence presets, ordered instrument banks,
-effect command limit and each non-null effect context. The original dispatcher
-uses data bank $86. Bank transfer pointers accept both low and high LoROM aliases
-($09/$89); X2/X3 stage banks $57..$63/$61 replace effect-pointer entries at
-$1952 and upload programs at $3400. X3 preset 28 aliases sequence 30; X2 preset
-2B selects sequence 19 with different overlays. Those presets must remain
-independently addressable even when WAV payloads happen to match.
+Both effects and music start from a shared quiet CPU/SPC/DSP state. Static ROM
+banks are overlaid into validated serialized SPC resource RAM. Music uses the
+original $FB restart command after loading its sequence; native bank-upload
+duration therefore cannot create fake phase variants. The same canonical PCM
+and loop definition share a file even when requested by different presets.
+Genuine resource/program changes remain separate. No perceptual merging,
+amplitude normalization or approximate synthesis is used.
 
-Song contexts use their original ordered bank lists. Additional `Overlay-XX`
-contexts use the instrument banks of preset 12 with the selected stage effect
-bank, so overlays absent from the song table can also be rendered. This fallback
-is explicit in the catalog; it does not identify the original level/checkpoint
-that selected the overlay or certify every instrument combination used at runtime.
-
-## Import the native XSharp asset collection
+## Regenerable local assets
 
 ```cmd
 powershell -NoProfile -File tools\Import-NativeAudio.ps1 -X1Rom "C:\ROMs\Megaman X (USA).sfc" -X2Rom "C:\ROMs\Megaman X2 (USA).sfc" -X3Rom "C:\ROMs\Megaman X3 (USA).sfc"
 powershell -NoProfile -File tools\Test-NativeAudioAssets.ps1
 ```
 
-The importer defaults to `XSharp/Assets/Sounds/Native/{X1,X2,X3}` and captures
-music for up to 180 seconds and effects for up to 15 seconds. It renders all song
-presets, all distinct preset bank contexts and every reviewed stage effect overlay.
-`-MusicSeconds`/`-EffectSeconds` change the caps. `-OnlyGame X2 -NoBuild`
-can import one game after a Release build. `-Resume` checks source/core hashes,
-capture settings, command IDs and every completed WAV before reusing a batch;
-an incomplete batch fails visibly rather than being silently overwritten.
+The importer defaults to FLAC under
+`XSharp/Assets/Sounds/Native/{X1,X2,X3}`. These three generated directories,
+including per-game manifests and clip-store metadata, are **ignored by Git**.
+Only tool source, this documentation and validation summaries are versioned.
+The project copies locally present native assets to build/publish output; no
+ROM or extraction core is required at playback. A checkout without these
+optional files can still build using the existing non-native assets.
 
-Byte-identical effect WAVs are shared in each game's `Sfx/Clips` directory.
-Music presets with identical WAV payloads also share one named music file.
-Per-context manifests preserve every command mapping, its original ID, selected
-banks, trim and stop reason. The asset verifier checks the complete catalog,
-WAV headers, frame counts, sample rates, SHA256 and absence of orphan WAVs.
-XSharp's content items copy the collection to build and publish outputs; gameplay
-can load these WAVs through the existing `PrecacheSound` API without a ROM/core.
+`-Format wav|flac|mp3`, `-Ffmpeg`, `-MusicSeconds`, `-EffectSeconds`, `-OnlyGame`
+and `-Resume` configure imports. Resume checks schema/profile, ROM/core hashes,
+format, caps, banks, IDs and completed files. Incompatible older captures must
+be regenerated. `--clip-store` shares encoded SFX directly across contexts,
+avoiding thousands of redundant encoder invocations. Its `.clip.json` records
+retain PCM identity, encoder-specific key, file hash, sample count and format.
 
-Publish the console executable:
+The verifier decodes each unique file with FFmpeg, checks frame counts and
+lossless PCM hashes, validates every catalog mapping, canonical state hash,
+loop bounds, duplicate and orphan file. MP3 is checked as lossy decoded PCM.
 
-```cmd
-dotnet publish AudioExtractor -c Release -r win-x64 --self-contained false -o "%LOCALAPPDATA%\XSharp\AudioExtractor\app"
-```
+## Research and tests
 
-## What is extracted
+The original recompile-host and canonical-state investigations are recorded in
+`docs/native-audio-deduplication.md`. Format/control-flow research was checked
+against original ROM driver code and VGMTrans CapcomSnes at revision
+`00aa7fff8c0307a4d6d3f5611b25e6d6656091e4` (zlib license). No MIDI synthesis or
+recompilation-host source is embedded in the extractor. See
+`docs/native-audio-loops.md` for timing limits, references and Git cleanup.
 
-Each non-silent item produces `x1-music-1E.wav` or `x1-sfx-11.wav` (equivalent
-prefixes for X2/X3). `manifest.json` records ROM/core hashes, core version,
-original queue location, capture duration, sample count, trimmed initial
-silence and WAV SHA256. Effects stop after one second of silence, or at their
-requested cap; silent effect candidates stop after three seconds. Music always
-runs for the requested cap to preserve internal pauses. Leading/trailing digital
-silence is trimmed with a four-unit PCM threshold. The source timing removed
-from the beginning remains recorded in sample frames.
-
-This is synthesized audio, not just BRR instrument samples or MIDI. An in-memory
-replacement of the initial game task runs the ROM's original driver upload and
-common banks 0/1/2, then yields frames without executing gameplay. Music reloads
-a private ROM image and invokes the native overlay/song dispatcher. Effects use
-the original WRAM ring and CPU/APU handshake, restoring one canonical quiet
-baseline. Static overlay data is applied to serialized SPC RAM before restoration,
-without advancing CPU/SPC/DSP time. Upload duration therefore cannot manufacture
-phase/noise variants of effects that do not use the changed resources. Genuine
-sample/program differences remain audible and are not merged by approximation.
-No GPU/window or audio playback device is created.
-
-Schema-2 manifests identify `canonical-apu-v1` and record the pre-overlay
-`canonicalStateSha256`, equal across every effect context of one game. The
-tagged Snes9x snapshot parser validates ROM resources before overlaying static
-data and preserves all other CPU/SPC/DSP state. Unknown layouts, malformed
-blocks and writes below the static resource region fail visibly. Old captures
-without this profile are refused by `-Resume`; they must be extracted again.
-See [deduplication research](../docs/native-audio-deduplication.md).
-
-The signature matcher verifies the queue routine's register-save/restore and
-ring-index operations, plus the reviewed ROM hash. Native bootstrap signatures
-locate the original task entry, frame-yield routine, SPC uploader and music
-loader. Tables/addresses are revision-specific; this is not a general SNES ripper.
-
-## Explicit boundaries
-
-- Song candidates: X1 10..30, X2/X3 10..31 (hex). Silent/control entries remain
-  in the manifest without inventing a title or a WAV.
-- Explicitly selected effect IDs may include aliases or reserved commands. The
-  catalog omits null pointers and includes the reviewed stage script overlays;
-  naming every sound and certifying every live gameplay bank combination remain
-  separate research. The collection does not prove complete runtime-context coverage.
-- `duration-limit` means a bounded recording, **not a detected loop endpoint**.
-  Automatic exact loop-point detection and `smpl` loop tags are not implemented.
-  Increase `--seconds` for longer recordings. Do not treat a cutoff as seamless.
-- Native rendering uses the supplied core. This is not a sample-by-sample
-  certification against an actual SNES or BizHawk.
-- Extraction stays local. ROMs and the external core are not included in this
-  repository. Imported WAVs live in the native asset collection. HunterBaseStudio can reuse the neutral API;
-  no editor integration is claimed here.
-
-## Research and validation
-
-The review of the three recompilation hosts found minimal SPC upload adapters,
-not an HLE replacement of the Capcom sequencer: their current comments route
-real execution through the framework's SPC core. Only the architecture was
-consulted; no noncommercial host code was copied into this tool.
-
-Pinned references:
-
-- [X1 adapter, 16cf34f](https://github.com/mstan/MegaManXSNESRecomp/blob/16cf34fc17e75225bc38bf20933530e7089aec5f/src/mmx_spc_player.c)
-- [X2 adapter, 622aa88](https://github.com/mstan/MegaManX2Recomp/blob/622aa882881a07c8238ce17a14381c7d75a979d7/src/x2_spc_player.c)
-- [X3 adapter, 11fd733](https://github.com/mstan/MegaManX3Recomp/blob/11fd7339d8005657130e35e33a7aec5a9ab9f1bb/src/x3_spc_player.c)
-- [X1 effect cache and instrument overlays](https://github.com/mstan/MegaManXSNESRecomp/blob/16cf34fc17e75225bc38bf20933530e7089aec5f/src/mmx_boss_rush_audio.c)
-- [Official Snes9x libretro implementation](https://github.com/snes9xgit/snes9x/blob/master/libretro/libretro.cpp)
-
-`dotnet test AudioExtractor.Tests` checks native signature rejection, bootstrap
-instruction generation/source preservation, PCM framing, signed sample encoding
-and silence bounds, plus canonical state isolation, ordered resource overlays
-and rejection of unsupported snapshot layouts. Local ROM/core integration results are recorded separately
-in `docs/audio-extractor-validation.json`.
+`dotnet test AudioExtractor.Tests -c Release` covers native boot/queue/resource
+boundaries, PCM, canonical state, sequence flow/tempo and WAV sampler chunks.
+Set `XSHARP_TEST_FFMPEG` to enable the codec round-trip test. Full real-ROM
+validation is recorded in `docs/native-audio-assets-validation.json`.

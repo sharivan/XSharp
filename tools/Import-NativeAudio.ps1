@@ -4,11 +4,15 @@ param(
     [Parameter(Mandatory=$true)][string]$X3Rom,
     [string]$Core = "$env:LOCALAPPDATA\XSharp\AudioExtractor\core\snes9x_libretro.dll",
     [string]$Output,
-    [ValidateRange(1,1800)][int]$MusicSeconds = 180,
+    [ValidateRange(1,1800)][int]$MusicSeconds = 1800,
     [ValidateRange(1,1800)][int]$EffectSeconds = 15,
     [switch]$Resume,
     [ValidateSet('X1','X2','X3')][string]$OnlyGame,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [ValidateSet('wav','flac','mp3')][string]$Format = 'flac',
+    [string]$Ffmpeg,
+    [ValidateRange(0,9)][int]$Mp3Quality = 2,
+    [string]$ExtractorAssembly
 )
 # Reproducible local asset import. The emulator runs only in AudioExtractor;
 # this script arranges its output and shares byte-identical clips across contexts.
@@ -17,6 +21,10 @@ $repo = Split-Path $PSScriptRoot -Parent
 if (!$Output) { $Output = Join-Path $repo 'XSharp\Assets\Sounds\Native' }
 $Output = [IO.Path]::GetFullPath($Output)
 $Core = [IO.Path]::GetFullPath($Core)
+if (!$Ffmpeg -and $Format -ne 'wav') {
+    $Ffmpeg = (Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'XSharp\AudioExtractor\ffmpeg') -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+}
+if ($Format -ne 'wav' -and !(Test-Path -LiteralPath $Ffmpeg -PathType Leaf)) { throw 'Provide -Ffmpeg or run tools/Get-AudioEncoder.ps1.' }
 if (!(Test-Path -LiteralPath $Core -PathType Leaf)) { throw "Core absent: $Core" }
 if ((Test-Path -LiteralPath $Output) -and (Get-ChildItem -LiteralPath $Output -Force | Select-Object -First 1) -and !$Resume) {
     throw 'Output must be empty; use -Resume to validate and retain completed batches.'
@@ -25,7 +33,7 @@ if (!$NoBuild) {
     & dotnet build (Join-Path $repo 'AudioExtractor') -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw 'AudioExtractor build failed.' }
 }
-$extractor = Join-Path $repo 'AudioExtractor\bin\Release\net9.0\XSharp.Tools.Audio.dll'
+$extractor = if ($ExtractorAssembly) { [IO.Path]::GetFullPath($ExtractorAssembly) } else { Join-Path $repo 'AudioExtractor\bin\Release\net9.0\XSharp.Tools.Audio.dll' }
 $coreHash = (Get-FileHash -LiteralPath $Core -Algorithm SHA256).Hash
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Write-Json($path, $value) {
@@ -45,8 +53,8 @@ function Capture($rom, $catalog, $path, $seconds, $ids, $banks, $music) {
     if (Test-Path -LiteralPath $manifestPath) {
         if (!$Resume) { throw "Batch already exists: $path" }
         $manifest = Read-Manifest $manifestPath
-        $profile = if ($music) { 'native-music-bootstrap-v1' } else { 'canonical-apu-v1' }
-        if ($manifest.schema -ne 2 -or $manifest.captureProfile -ne $profile -or
+        $profile = if ($music) { 'canonical-music-v1' } else { 'canonical-apu-v1' }
+        if ($manifest.schema -ne 3 -or $manifest.captureProfile -ne $profile -or $manifest.format -ne $Format -or
             $manifest.romSha1 -ne $catalog.RomSha1 -or $manifest.coreSha256 -ne $coreHash -or $manifest.seconds -ne $seconds -or
             ($manifest.extraBanks -join ',') -ne ($banks -join ',') -or
             (($manifest.entries | ForEach-Object { $_.id }) -join ',') -ne ($ids -join ',')) {
@@ -63,7 +71,9 @@ function Capture($rom, $catalog, $path, $seconds, $ids, $banks, $music) {
         Write-Json $manifestPath $manifest
         return
     }
-    $arguments = @($extractor, '--rom', $rom, '--core', $Core, '--output', $path, '--seconds', "$seconds", '--ids', ($ids -join ','))
+    $arguments = @($extractor, '--rom', $rom, '--core', $Core, '--output', $path, '--seconds', "$seconds", '--ids', ($ids -join ','), '--format', $Format, '--mp3-quality', "$Mp3Quality")
+    if ($Ffmpeg) { $arguments += @('--ffmpeg', $Ffmpeg) }
+    if (!$music) { $arguments += @('--clip-store', (Join-Path (Split-Path $path -Parent) 'Clips')) }
     if ($music) { $arguments += '--music' }
     if ($banks.Count) { $arguments += @('--banks', ($banks -join ',')) }
     & dotnet @arguments

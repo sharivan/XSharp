@@ -6,156 +6,129 @@ using XSharp.Tools.Audio;
 
 try
 {
-    if (args.Length == 0 || args.Contains("--help"))
-    {
-        Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <snes9x_libretro.dll> --output <new directory> [--ids 1-176] [--seconds 180] [--boot-frames 240] [--music] [--banks 66,71]]");
-        return 0;
-    }
     string Option(string key, string? fallback = null)
     {
         int p = Array.IndexOf(args, key);
         return p >= 0 && p + 1 < args.Length ? args[p + 1] : fallback ?? throw new ArgumentException($"Missing {key}");
     }
-    string romPath = Path.GetFullPath(Option("--rom"));
-    var rom = AudioRom.Read(File.ReadAllBytes(romPath));
-    if (args.Contains("--catalog"))
+    var json = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true };
+    if (args.Length == 0 || args.Contains("--help"))
     {
-        Console.WriteLine(JsonSerializer.Serialize(rom.Catalog(), new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]");
         return 0;
     }
+    string? encoder = Option("--ffmpeg", Environment.GetEnvironmentVariable("XSHARP_FFMPEG") ?? "");
+    if (args.Contains("--verify-assets"))
+    {
+        string report = AssetVerification.Verify(Option("--verify-assets"), encoder, Option("--game", ""));
+        Console.WriteLine(report);
+        string path = Option("--report", "");
+        if (path.Length > 0) File.WriteAllText(path, report);
+        return 0;
+    }
+    var rom = AudioRom.Read(File.ReadAllBytes(Option("--rom")));
+    var catalog = rom.Catalog();
+    if (args.Contains("--catalog")) { Console.WriteLine(JsonSerializer.Serialize(catalog, json)); return 0; }
     string corePath = Path.GetFullPath(Option("--core")), output = Path.GetFullPath(Option("--output"));
-    int seconds = int.Parse(Option("--seconds", args.Contains("--music") ? "180" : "10"), CultureInfo.InvariantCulture), boot = int.Parse(Option("--boot-frames", "240"));
-    if (seconds is < 1 or > 1800 || boot is < 60 or > 3600)
-        throw new ArgumentException("Seconds 1..1800, boot frames 60..3600 required.");
-    bool music = args.Contains("--music");
-    var ids = new SortedSet<byte>();
-    foreach (string piece in Option("--ids", music ? (rom.Game == "x1" ? "16-48" : "16-49") : string.Join(',', rom.Catalog().EffectContexts[0].Ids)).Split(','))
-    {
-        var ends = piece.Split('-');
-        int a = int.Parse(ends[0]), b = ends.Length == 1 ? a : int.Parse(ends[1]);
-        if (ends.Length > 2 || a < 0 || b > 255 || a > b)
-            throw new ArgumentException("Invalid sound ID range.");
-        for (int i = a; i <= b; i++)
-            ids.Add((byte)i);
-    }
-    if (ids.Count == 0)
-        throw new ArgumentException("No commands selected.");
-    if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any())
-        throw new IOException("Use an empty output directory.");
+    bool music = args.Contains("--music"), trimLoop = !args.Contains("--no-loop-trim");
+    int seconds = int.Parse(Option("--seconds", music ? "1800" : "10"), CultureInfo.InvariantCulture);
+    int boot = int.Parse(Option("--boot-frames", "240")), quality = int.Parse(Option("--mp3-quality", "2"));
+    string format = Option("--format", "wav").ToLowerInvariant();
+    if (seconds is < 1 or > 1800 || boot is < 60 or > 3600 || quality is < 0 or > 9 || format is not ("wav" or "flac" or "mp3"))
+        throw new ArgumentException("Invalid duration, initialization, quality or format.");
+    if (format != "wav" && (encoder == null || !File.Exists(encoder))) throw new ArgumentException("Compressed output needs --ffmpeg.");
+    if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any()) throw new IOException("Use an empty output directory.");
     Directory.CreateDirectory(output);
-    if (music && ids.Any(id => id < 16 || id > (rom.Game == "x1" ? 48 : 49)))
-        throw new ArgumentException("Music ID outside the reviewed game song directory.");
-    byte[] banks = Option("--banks", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(byte.Parse).ToArray();
-    // Every effect starts from the SAME native initialization. Loading overlays
-    // through the CPU bootstrap would shift SPC/DSP phase and manufacture WAV
-    // differences even when an effect never uses the changed instruments.
-    using var core = new SnesCore(corePath, rom.HarnessImage(music ? ids.First() : null, music ? banks : null));
-    if (!music)
-        for (int i = 0; i < boot; i++)
-            core.Run();
-    // Validate a quiet, initialized baseline rather than exporting title music under every ID.
-    int baselinePeak = 0;
-    core.Audio = s => { foreach (short x in s) baselinePeak = Math.Max(baselinePeak, Math.Abs((int)x)); };
-    if (!music)
-        for (int i = 0; i < 60; i++)
-            core.Run();
-    core.Audio = null;
-    if (!music && baselinePeak > 8)
-        throw new InvalidDataException($"Baseline is not silent (peak {baselinePeak}); refusing contaminated extraction.");
-    byte[] state = core.Save();
-    string? canonicalStateSha256 = null;
-    if (!music)
+    var ids = new SortedSet<byte>();
+    foreach (string piece in Option("--ids", music ? (rom.Game == "x1" ? "16-48" : "16-49") : string.Join(',', catalog.EffectContexts[0].Ids)).Split(','))
     {
-        canonicalStateSha256 = Convert.ToHexString(SHA256.HashData(state));
-        var common = rom.ReadBank(1).Concat(rom.ReadBank(2));
-        // The static resource region also contains inactive music sequences.
-        // X2's inherited preset $2A references dummy banks in that region.
-        int resourceStart = rom.ReadBank((byte)(rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
-        state = SnesAudioState.WithResources(state, common, banks.SelectMany(bank => rom.ReadBank(bank)), resourceStart);
+        var ends = piece.Split('-'); int a = int.Parse(ends[0]), b = ends.Length == 1 ? a : int.Parse(ends[1]);
+        if (ends.Length > 2 || a < 0 || b > 255 || a > b) throw new ArgumentException("Invalid ID range.");
+        for (int i = a; i <= b; i++) ids.Add((byte)i);
     }
+    if (ids.Count == 0 || music && ids.Any(id => id < 16 || id > (rom.Game == "x1" ? 48 : 49))) throw new ArgumentException("Invalid selected music IDs.");
+    byte[] banks = Option("--banks", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(byte.Parse).ToArray();
+    string pool = Option("--clip-store", "");
+    if (music && pool.Length > 0) throw new ArgumentException("--clip-store is for SFX only.");
+    using var core = new SnesCore(corePath, rom.HarnessImage(null));
+    for (int i = 0; i < boot; i++) core.Run();
+    int peak = 0;
+    core.Audio = s => { foreach (short x in s) peak = Math.Max(peak, Math.Abs((int)x)); };
+    for (int i = 0; i < 60; i++) core.Run();
+    core.Audio = null;
+    if (peak > 8) throw new InvalidDataException("Initialization is not quiet.");
+    byte[] baseline = core.Save();
+    string baselineHash = Convert.ToHexString(SHA256.HashData(baseline));
+    int resourceStart = rom.ReadBank((byte)(rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
+    var common = rom.ReadBank(1).Concat(rom.ReadBank(2)).ToArray();
     var entries = new List<object>();
+    var exportedMusic = new Dictionary<string, ExportedAudio>();
     foreach (byte id in ids)
     {
-        if (music)
-            core.Reload(rom.HarnessImage(id, banks));
-        else
-            core.Restore(state);
-        var audio = new List<short>();
-        int silent = 0;
-        bool heard = false;
+        MusicSequence? sequence = music ? MusicSequence.Read(rom, id) : null;
+        var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte)b).Concat(banks).ToArray() : banks;
+        var resources = selected.SelectMany(bank => rom.ReadBank(bank));
+        if (music && !sequence!.Silent) resources = resources.Concat(rom.ReadBank((byte)sequence.Sequence));
+        byte[] state = SnesAudioState.WithResources(baseline, common, resources, resourceStart);
+        core.Restore(state);
+        var audio = new List<short>(); int silent = 0; bool heard = false;
         core.Audio = s => { audio.AddRange(s); for (int i = 0; i < s.Length; i += 2) { if (Math.Abs((int)s[i]) > 4 || Math.Abs((int)s[i + 1]) > 4) { heard = true; silent = 0; } else silent++; } };
-        if (!music)
-            rom.Enqueue(core, id);
-        int updates = 0;
+        long plannedEnd = sequence == null || sequence.Silent ? 0 : sequence.FrameAt(sequence.EndTicks, core.SampleRate);
+        double budget = music && trimLoop ? sequence!.Silent ? 0 : Math.Min(seconds, plannedEnd / (double)core.SampleRate + (sequence.PeriodTicks > 0 ? 2 : 10)) : seconds;
+        if (!(music && sequence!.Silent)) rom.Enqueue(core, music ? (byte)0xFB : id);
         string end = "duration-limit";
-        for (; updates < (int)Math.Ceiling(seconds * core.Fps); updates++)
+        for (int updates = 0; updates < (int)Math.Ceiling(budget * core.Fps); updates++)
         {
             core.Run();
-            if (!music && heard && silent >= core.SampleRate)
-            {
-                end = "silence";
-                break;
-            }
-            if (!music && !heard && updates > core.Fps * 3)
-            {
-                end = "no-audio";
-                break;
-            }
+            bool allowSilence = !music || sequence!.PeriodTicks == 0 && audio.Count / 2 > plannedEnd + core.SampleRate;
+            if (allowSilence && heard && silent >= core.SampleRate) { end = "silence"; break; }
+            if (!music && !heard && updates > core.Fps * 3) { end = "no-audio"; break; }
         }
         core.Audio = null;
-        var pcm = CollectionsMarshal.AsSpan(audio);
-        var range = WaveFile.AudibleRange(pcm);
-        string? file = null;
-        string? sha = null;
-        if (range.Length > 0)
+        var range = WaveFile.AudibleRange(CollectionsMarshal.AsSpan(audio));
+        int first = range.Start, length = range.Length;
+        AudioLoop? loop = null;
+        if (music && range.Length > 0 && trimLoop)
         {
-            file = $"{rom.Game}-{(music ? "music" : "sfx")}-{id:X2}.wav";
-            WaveFile.Write(Path.Combine(output, file), core.SampleRate, pcm.Slice(range.Start * 2, range.Length * 2));
-            sha = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(output, file))));
+            int origin = (int)Math.Max(0, first - sequence!.FrameAt(sequence.FirstNoteTick, core.SampleRate));
+            if (sequence.PeriodTicks > 0 && origin + plannedEnd <= audio.Count / 2)
+            {
+                first = origin; length = checked((int)plannedEnd);
+                loop = new(sequence.FrameAt(sequence.IntroTicks, core.SampleRate), plannedEnd,
+                    sequence.IntroTicks, sequence.PeriodTicks, (int)Math.Ceiling(512.0 * core.SampleRate / 32040));
+                end = "native-sequence-loop";
+            }
+            else if (sequence.PeriodTicks == 0 && audio.Count / 2 >= origin + plannedEnd)
+                end = "native-sequence-end";
         }
-        if (range.Length == 0)
-            end = "no-audio";
-        entries.Add(new
+        ExportedAudio? exported = null;
+        if (length > 0)
         {
-            id = (int)id,
-            hex = id.ToString("X2"),
-            file,
-            sha256 = sha,
-            end,
-            leadingTrimFrames = range.Start,
-            audioFrames = range.Length
-        });
-        Console.WriteLine($"{rom.Game} {id:X2}: {file ?? end}");
+            short[] pcm = CollectionsMarshal.AsSpan(audio).Slice(first * 2, length * 2).ToArray();
+            // Reuse equal music after canonical start/timing, regardless of preset ID.
+            string musicKey = Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pcm.AsSpan()))) + $"|{loop?.StartFrame}|{loop?.EndFrameExclusive}";
+            if (music && exportedMusic.TryGetValue(musicKey, out var previous)) exported = previous;
+            else
+            {
+                exported = AudioExport.Write(output, $"{rom.Game}-{(music ? "music" : "sfx")}-{id:X2}", pcm, core.SampleRate,
+                    format, encoder, quality, loop, pool.Length == 0 ? null : pool);
+                if (music) exportedMusic[musicKey] = exported;
+            }
+        }
+        else end = "no-audio";
+        entries.Add(new { id = (int)id, hex = id.ToString("X2"), file = exported?.File, sha256 = exported?.Sha256,
+            pcmSha256 = exported?.PcmSha256, audioFrames = exported?.AudioFrames ?? 0, sampleRate = exported?.SampleRate ?? core.SampleRate,
+            loop = exported?.Loop, deduplicationKey = exported?.DeduplicationKey, lossless = exported?.Lossless ?? format != "mp3",
+            end, leadingTrimFrames = first, sourceAudioFrames = length, sequence });
+        Console.WriteLine($"{rom.Game} {id:X2}: {exported?.File ?? end}");
     }
-    File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(new
-    {
-        schema = 2,
-        game = rom.Game,
-        romSha1 = rom.Sha1,
-        coreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(corePath))),
-        coreName = core.Name,
-        coreVersion = core.Version,
-        coreSampleRate = core.SampleRate,
-        coreFps = core.Fps,
-        seconds,
-        bootFrames = music ? 0 : boot,
-        quietValidationFrames = music ? 0 : 60,
-        extraBanks = banks.Select(bank => (int)bank).ToArray(),
-        baselinePeak,
-        captureProfile = music ? "native-music-bootstrap-v1" : SnesAudioState.CaptureProfile,
-        canonicalStateSha256,
-        enqueueFileOffset = rom.EnqueueOffset,
-        writeIndex = rom.WriteIndex,
-        readIndex = rom.ReadIndex,
-        queue = rom.Queue,
-        format = "PCM16 stereo WAV",
-        kind = music ? "music" : "sfx",
-        loopPointsDetected = false,
-        scope = music
-            ? "Music presets rendered through native driver/bank/song bootstrap. Duration-limited recordings are not detected loops; source ROM untouched."
-            : "Effects rendered from a shared canonical native baseline with static ROM resource overlays. CPU/SPC/DSP timing and noise state are preserved across contexts; exact PCM deduplication retains real resource variants. Source ROM untouched.",
-        entries
-    }, new JsonSerializerOptions { WriteIndented = true }));
+    File.WriteAllText(Path.Combine(output, "manifest.json"), JsonSerializer.Serialize(new { schema = 3, game = rom.Game,
+        romSha1 = rom.Sha1, coreSha256 = AudioExport.Hash(corePath), coreName = core.Name, coreVersion = core.Version,
+        coreSampleRate = core.SampleRate, coreFps = core.Fps, seconds, bootFrames = boot, extraBanks = banks.Select(b => (int)b).ToArray(),
+        baselinePeak = peak, captureProfile = music ? "canonical-music-v1" : SnesAudioState.CaptureProfile,
+        canonicalStateSha256 = baselineHash, format, mp3Quality = quality, encoderSha256 = format == "wav" ? null : AudioExport.EncoderHash(encoder!),
+        loopPolicy = trimLoop ? "intro-and-one-native-control-flow-cycle" : "duration", loopPrecision = "native sequencer update grid; first audible onset; not sample-exact DSP-state recurrence",
+        entries }, json));
     return 0;
 }
 catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }

@@ -3,14 +3,16 @@ namespace XSharp.Tools.Audio;
 public static class WaveFile
 {
     /// <summary>Portable signed PCM16 stereo RIFF/WAVE. No playback device or compression backend required.</summary>
-    public static void Write(string path, int sampleRate, ReadOnlySpan<short> samples)
+    public static void Write(string path, int sampleRate, ReadOnlySpan<short> samples, AudioLoop? loop = null)
     {
         if (sampleRate is < 8000 or > 192000 || samples.Length % 2 != 0)
             throw new ArgumentException("Expected valid-rate interleaved stereo.");
         int bytes = checked(samples.Length * 2);
+        if (loop != null && (loop.StartFrame < 0 || loop.EndFrameExclusive <= loop.StartFrame || loop.EndFrameExclusive > samples.Length / 2))
+            throw new ArgumentException("Invalid exclusive loop bounds.");
         using var writer = new BinaryWriter(File.Create(path));
         writer.Write("RIFF"u8);
-        writer.Write(checked(36 + bytes));
+        writer.Write(checked(36 + bytes + (loop == null ? 0 : 68)));
         writer.Write("WAVEfmt "u8);
         writer.Write(16);
         writer.Write((short)1);
@@ -23,6 +25,14 @@ public static class WaveFile
         writer.Write(bytes);
         foreach (short sample in samples)
             writer.Write(sample);
+        if (loop != null)
+        {
+            writer.Write("smpl"u8); writer.Write(60);
+            writer.Write(0); writer.Write(0); writer.Write((int)Math.Round(1e9 / sampleRate)); writer.Write(60);
+            writer.Write(0); writer.Write(0); writer.Write(0); writer.Write(1); writer.Write(0);
+            writer.Write(0); writer.Write(0); writer.Write(checked((int)loop.StartFrame));
+            writer.Write(checked((int)loop.EndFrameExclusive - 1)); writer.Write(0); writer.Write(0);
+        }
     }
     public static (int Start, int Length) AudibleRange(ReadOnlySpan<short> samples, int threshold = 4)
     {

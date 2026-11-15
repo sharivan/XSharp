@@ -281,3 +281,8 @@ SpriteBatchTest2/
 # Local demo recordings and their generated comparison traces
 *.bk2
 *.bk2.csv
+
+# Regenerable native ROM audio, manifests and encoder clip caches stay local.
+/XSharp/Assets/Sounds/Native/X1/
+/XSharp/Assets/Sounds/Native/X2/
+/XSharp/Assets/Sounds/Native/X3/
