@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -253,7 +253,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     {
         ShootMissile(Origin + ((missileShotCounter % 2 == 0 ? MISSILE1_SPAWN_OFFSET_X : MISSILE2_SPAWN_OFFSET_X) * Direction.GetHorizontalSignal(), MISSILE_SPAWN_OFFSET_Y));
 
-        Engine.PlaySound(4, "Torpedo");
+        if (!PlayNativeSound(0x1E, "Gun Volt missile launch")) Engine.PlaySound(4, "Torpedo"); // $82DABD.
     }
 
     private void ShootSparks()
@@ -261,7 +261,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         ShootSpark(Origin + (SPARK1_SPAWN_OFFSET_X * Direction.GetHorizontalSignal(), SPARK_SPAWN_OFFSET_Y));
         ShootSpark(Origin + (SPARK2_SPAWN_OFFSET_X * Direction.GetHorizontalSignal(), SPARK_SPAWN_OFFSET_Y));
 
-        Engine.PlaySound(4, "Electric Bolt");
+        if (!PlayNativeSound(0x44, "Gun Volt electric discharge")) Engine.PlaySound(4, "Electric Bolt"); // $82DAEC.
     }
 
     private void ShootSpark(Vector origin)
