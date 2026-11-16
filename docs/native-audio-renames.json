@@ -156,6 +156,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-3D-compressor-ground-impact.flac",
+      "originalManifest": "X1/Sfx/Clips/fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-3D-compressor-ground-impact.flac.clip.json",
+      "sha256": "0FBE3FCE5C1A71CCBEF2BB9A698F503AB835362CE92C071EFEF1E35F5AB4201A",
+      "pcmSha256": "2CED77F7A9E51A204355A1C14C3A1D80CF7347FD5EA57B73F6C7A397F3E67943",
+      "deduplicationKey": "fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac",
       "renamedFile": "X1/Sfx/Clips/x1-43-batton-m-501-wingbeat.flac",
       "originalManifest": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac.clip.json",
@@ -257,9 +267,9 @@
     {
       "game": "X2",
       "originalFile": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac",
-      "renamedFile": "X2/Sfx/Clips/x2-09-disk-boy-landing.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-09-enemy-landing.flac",
       "originalManifest": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac.clip.json",
-      "renamedManifest": "X2/Sfx/Clips/x2-09-disk-boy-landing.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-09-enemy-landing.flac.clip.json",
       "sha256": "C12EAB93636008E16E0D9AA78CA6AB4C3F81251CAEE0A6AAC177B5E9F4DA5C50",
       "pcmSha256": "F959F9C4594BDB21A7D28BC31159C72CFFDF92DE5E524C9AA4021F57E4E473F0",
       "deduplicationKey": "d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76"

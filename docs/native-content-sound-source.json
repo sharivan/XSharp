@@ -421,6 +421,13 @@
           "spanStart": "29B2F3",
           "bytes": "AD00009D1A00AD02009D1C00E220A913221E8500E210A908",
           "sha256": "CC927F5473C64448BA718345EA4FE887D08BE218F969C30A32D576C317B6B862"
+        },
+        {
+          "address": "03CA43",
+          "target": "00851E",
+          "spanStart": "03CA33",
+          "bytes": "A5086902009D08007B9D3700E220A913221E85002297DA00",
+          "sha256": "352282FAD99DE859EA9A36101D470A04084D021D536BCB47913DF4EC866E234D"
         }
       ]
     },
@@ -978,7 +985,7 @@
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
       "command": 9,
-      "name": "Disk Boy Landing",
+      "name": "Enemy Landing",
       "calls": [
         {
           "address": "058E35",
@@ -986,6 +993,13 @@
           "spanStart": "058E25",
           "bytes": "228DD900225ECD08A52B8904F010A909221E8500A9022290",
           "sha256": "815BDE02318B746859D0202FE729117FF070E273211AA200769E95B5E4FE5053"
+        },
+        {
+          "address": "01C02D",
+          "target": "00851E",
+          "spanStart": "01C01D",
+          "bytes": "2B8904D009890BF004641A641B60A909221E8500A9052290",
+          "sha256": "800702796C968CBFDB991E1094464992AEFB89C24580844B2B9B87B126A61DC6"
         }
       ]
     },
@@ -1018,6 +1032,22 @@
           "spanStart": "03A75A",
           "bytes": "35A9028503602273C608C635D037A97C221E8500221CDB00",
           "sha256": "9CF023C9E573B16CF49B5A1BBD7E54D05D5F1859052E6B5B25EFBF0BE0E60688"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 61,
+      "name": "Compressor Ground Impact",
+      "calls": [
+        {
+          "address": "83E369",
+          "target": "8088A2",
+          "spanStart": "83E359",
+          "bytes": "9184A52EC900F03AA9102233A384A93D22A28880A9088501",
+          "sha256": "8A14BD0E7686E9FD37C0E0B3047C6C80A3AAB045443AB3FC37DC8E109B316C44"
         }
       ]
     }

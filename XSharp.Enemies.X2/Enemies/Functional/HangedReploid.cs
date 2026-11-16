@@ -18,6 +18,11 @@ public sealed class HangedReploid : ContentEnemy
         ? Data.Profile with { Motion = EnemyMotion.Patrol, Attack = EnemyAttack.Spread, Speed = 0.5 }
         : Data.Profile;
     protected override void OnSpawn() { released = false; base.OnSpawn(); }
+    protected override void OnLanded()
+    {
+        base.OnLanded();
+        if (released) PlayNativeSound(0x09, "Hanged Reploid landing"); // $01:C02D, bottom-contact branch.
+    }
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);

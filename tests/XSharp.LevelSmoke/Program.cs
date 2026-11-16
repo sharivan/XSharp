@@ -191,6 +191,7 @@ internal static class Program
         engine.SpawnExplosion(engine.Player.Origin + (24, 0));
         engine.PlayNativeSound(engine.CurrentGame, 0x23, "precache smoke", "LevelSmoke");
         for (int tick = 0; tick < 60; tick++) BaseEngine.RunSingleFrame();
+        CheckWeaponImpactAudio(engine);
         CheckEnemyDropPrecache(engine);
         if (sounds.Count != soundCount)
             throw new InvalidOperationException("Gameplay added an audio asset after level precache.");
@@ -210,8 +211,41 @@ internal static class Program
         if (sounds.Count != soundCount || actions.Count != actionCount)
             throw new InvalidOperationException("Enemy drops after state restoration grew the asset cache.");
         Console.WriteLine(JsonSerializer.Serialize(new { assetPrecache = true, soundCount, actionCount, firstShot = true, firstShotMs = firstShotTime.Elapsed.TotalMilliseconds,
-            chargeRelease = true, explosion = true, enemyDropTypes = 5, enemyDropsAfterState = true, stateRoundTrip = true, engine.FrameCounter }));
+            chargeRelease = true, explosion = true, weaponImpactVariants = 3, enemyDropTypes = 5, enemyDropsAfterState = true, stateRoundTrip = true, engine.FrameCounter }));
         return 0;
+    }
+
+    private static void CheckWeaponImpactAudio(ScriptedLevelEngine engine)
+    {
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        try
+        {
+            foreach (var type in new[] { typeof(XSharp.Engine.Entities.Weapons.BusterLemon),
+                typeof(XSharp.Engine.Entities.Weapons.BusterSemiCharged), typeof(XSharp.Engine.Entities.Weapons.BusterCharged) })
+            {
+                XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter enemy = engine.Entities.Create<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>(new { Origin = engine.Player.Origin + (64, -32) });
+                var weapon = (XSharp.Engine.Entities.Weapons.Weapon)engine.Entities.Create(type, new {
+                    Shooter = engine.Player, Origin = engine.Player.Origin + (-64, -64), CheckTouchingEntities = false
+                }).Target;
+                enemy.Spawn(); weapon.Spawn(); BaseEngine.RunSingleFrame();
+                enemy.Health = 10; enemy.Invincible = false;
+                int previous = requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage");
+                var damage = weapon.Damage; weapon.Hit(enemy);
+                if (enemy.Health != 10 - damage ||
+                    requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage") != previous + 1)
+                    throw new InvalidOperationException($"{type.Name} did not produce one native impact for one accepted hit.");
+                bool transitioned = weapon switch {
+                    XSharp.Engine.Entities.Weapons.BusterLemon lemon => lemon.State == XSharp.Engine.Entities.Weapons.LemonState.EXPLODING,
+                    XSharp.Engine.Entities.Weapons.BusterSemiCharged semi => semi.Hitting,
+                    XSharp.Engine.Entities.Weapons.BusterCharged charged => charged.Hitting,
+                    _ => false
+                };
+                if (!transitioned) throw new InvalidOperationException($"{type.Name} lost its impact animation.");
+                weapon.Kill(); enemy.Kill(); BaseEngine.RunSingleFrame();
+            }
+        }
+        finally { engine.NativeSoundRequested -= requests.Add; }
     }
 
     private static void CheckEnemyDropPrecache(ScriptedLevelEngine engine)

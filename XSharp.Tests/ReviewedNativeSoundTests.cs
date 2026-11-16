@@ -12,6 +12,23 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(typeof(XSharp.Enemies.X1.RoadAttacker), "XSharp.Enemies.X1.RoadAttackerShot")]
+    [InlineData(typeof(XSharp.Enemies.X2.RideroidG), "XSharp.Enemies.X2.RideroidBullet")]
+    public void ReviewedExplicitProjectilesDoNotBorrowTheirOwnersCrashOrDamageCues(Type type, string childName)
+    {
+        Prepare(type);
+        Type childType = type.Assembly.GetType(childName)!; Prepare(childType);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[childType.AssemblyQualifiedName!] = new PrecacheAction(childType) { Called = true };
+        var owner = Spawn(type);
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), enemy => enemy.GetType() == childType);
+        shot.NotifySpawn(); shot.PostSpawn();
+        for (int tick = 0; tick < 6; tick++) { shot.PreThink(); shot.DoFrame(); shot.PostThink(); }
+        Assert.Empty(requests);
+    }
+
+    [Theory]
     [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x3B, "Common", false)]
     [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x3B, "Common", true)]
     [InlineData(typeof(XSharp.Enemies.X2.Blecker), (byte)0x7C, "Overlay-5B", false)]
@@ -36,6 +53,7 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x09)]
     [InlineData(typeof(XSharp.Enemies.X2.Blecker), (byte)0x33)]
+    [InlineData(typeof(XSharp.Enemies.X1.Compressor), (byte)0x3D)]
     public void ReviewedLandingCuesWaitForRealTerrainContactAndDoNotRepeatWhileGrounded(Type type, byte command)
     {
         Prepare(type); Floor(); Target(); var actor = Spawn(type); actor.KillOnOffscreen = false;
@@ -46,6 +64,43 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(requests, request => request.Command == command);
         for (int tick = 0; tick < 5; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
         Assert.Single(requests, request => request.Command == command);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void TiranosRequestsOnePrimaryLaunchCuePerSpreadAndNoneOnRejectedAllocation(bool exhausted)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Tiranos)); var actor = Spawn(typeof(XSharp.Enemies.X2.Tiranos));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted) count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            for (int volley = 0; volley < 2; volley++)
+                typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+            Assert.Equal(exhausted ? 0 : 6, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.Equal(exhausted ? 0 : 2, requests.Count);
+            Assert.All(requests, request => { Assert.Equal(0x13, request.Command); Assert.Equal("Tiranos projectile launch", request.Action); });
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
+    [Fact]
+    public void HangedReploidLandingIsSilentBeforeReleaseAndSoundsOnceAfterFalling()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.HangedReploid)); Floor(); Target();
+        var actor = (XSharp.Enemies.X2.HangedReploid)Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        for (int tick = 0; tick < 10; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Empty(requests); Assert.False(actor.Released);
+        actor.Hurt(actor, 1);
+        Assert.True(actor.Released); requests.Clear();
+        for (int tick = 0; tick < 50 && !actor.Landed; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.Landed);
+        Assert.Single(requests, request => request.Action == "Hanged Reploid landing" && request.Command == 0x09);
+        for (int tick = 0; tick < 5; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Single(requests, request => request.Action == "Hanged Reploid landing");
     }
 
     [Fact]

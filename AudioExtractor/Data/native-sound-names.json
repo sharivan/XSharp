@@ -151,7 +151,7 @@
     "Context": "Common",
     "Command": 19,
     "Name": "Enemy Projectile Launch",
-    "Evidence": "29B303"
+    "Evidence": "29B303;03CA43"
   },
   {
     "Game": "X2",
@@ -373,8 +373,8 @@
     "Game": "X2",
     "Context": "Common",
     "Command": 9,
-    "Name": "Disk Boy Landing",
-    "Evidence": "058E35"
+    "Name": "Enemy Landing",
+    "Evidence": "058E35;01C02D"
   },
   {
     "Game": "X2",
@@ -389,5 +389,12 @@
     "Command": 124,
     "Name": "Blecker Projectile Shot",
     "Evidence": "03A76A"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 61,
+    "Name": "Compressor Ground Impact",
+    "Evidence": "83E369"
   }
 ]

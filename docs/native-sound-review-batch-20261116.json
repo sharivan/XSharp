@@ -219,5 +219,58 @@
       "mixedGameDX9FullStateRoundTrip": "passed after reproducing both failures on old code"
     },
     "limits": "Disk Boy and Blecker still use functional body scheduling. This verifies sound identity, bank and engine action gates, not native AI timing or a complete acoustic comparison."
+  },
+  "impactAndContactFollowUp": {
+    "catalog": {
+      "identities": 56,
+      "namedAudibleFilesAndManifests": 55,
+      "uniqueQueueSites": 69,
+      "commandCallReferences": 75
+    },
+    "bindings": [
+      {
+        "game": "X2",
+        "actor": "Tiranos",
+        "command": "13",
+        "source": "03CA43",
+        "gate": "After successful primary allocation, one cue per functional spread/volley, none on rejection."
+      },
+      {
+        "game": "X2",
+        "actor": "HangedReploid",
+        "command": "09",
+        "source": "01C02D",
+        "gate": "Terrain landing after release."
+      },
+      {
+        "game": "X1",
+        "actor": "Compressor",
+        "command": "3D",
+        "source": "83E369",
+        "gate": "Descent ground impact."
+      }
+    ],
+    "negativeActionChecks": "RoadAttackerShot and RideroidBullet do not borrow owner destruction/damage cues; no whole-actor silence claim.",
+    "weaponLifecycle": {
+      "before": "Accepted hits notified the projectile through both Enemy.OnTakeDamage and Weapon.OnHurt. Three game-specific regressions reproduced two notifications/impact cues.",
+      "after": "Enemy retains its single pre-damage notification, including invulnerable contact. Accepted damage still raises its ordinary callback once.",
+      "stateLayoutChanged": false
+    },
+    "validation": {
+      "newFocusedActorAndHitCasesPassed": 12,
+      "weaponArmorAndAudioRegressionSubsetPassed": 73,
+      "fullNativeAssetDecodeFiles": 555,
+      "audibleManifestReferences": 11491,
+      "hashesAndPcmValid": true,
+      "realDX9PrecacheAndStateSmoke": {
+        "passed": true,
+        "weaponImpactVariants": 3,
+        "soundCacheEntries": 175,
+        "entityActions": 78,
+        "commonDropTypes": 5,
+        "cacheGrowthDuringGameplay": false
+      }
+    },
+    "limits": "Functional actor timing and native allocation/cosmetic parity remain separate. No complete roster or live acoustic/SPC priority certification."
   }
 }

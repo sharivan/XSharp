@@ -27,6 +27,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `094cf821611520e2d8e50ccbf2251f601129c63b8f48cc96d996d496f99f1986.flac` | `x1-3A-ride-armor-step.flac` |
 | X1 | `19c036373ddf9261c59b561608dcdd29b0d7221656d955aceaabbc6f680e057b.flac` | `x1-3B-ride-armor-dash-and-heavy-step.flac` |
 | X1 | `727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21.flac` | `x1-3C-ride-armor-punch-impact.flac` |
+| X1 | `fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf.flac` | `x1-3D-compressor-ground-impact.flac` |
 | X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-batton-m-501-wingbeat.flac` |
 | X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
@@ -37,7 +38,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
 | X1 | `c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac` | `x1-95-destruction-burst-3.flac` |
 | X1 | `86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d.flac` | `x1-96-destruction-burst-4.flac` |
-| X2 | `d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac` | `x2-09-disk-boy-landing.flac` |
+| X2 | `d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac` | `x2-09-enemy-landing.flac` |
 | X2 | `225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac` | `x2-0B-lift-platform-rider-movement.flac` |
 | X2 | `573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac` | `x2-13-enemy-projectile-launch.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
@@ -67,4 +68,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 54 renamed audio files and 54 renamed individual manifests.
+Current inventory: 55 renamed audio files and 55 renamed individual manifests.

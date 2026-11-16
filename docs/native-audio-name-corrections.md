@@ -31,3 +31,9 @@ The filenames now describe the shared role instead of implying an exclusive owne
 
 The paired `.flac.clip.json` files follow the same renaming. The generated map
 continues to retain the original hash-keyed names and unchanged PCM/encoded hashes.
+
+X2 Common 09 is also queued by Hanged Reploid on landing ($01:C02D), so
+`x2-09-disk-boy-landing.flac` is now `x2-09-enemy-landing.flac`, with the paired
+individual manifest renamed too. This broadens the documented role without changing
+encoded bytes, PCM, command IDs or hashes. The original hash-keyed filename remains
+in the generated rename map; filename-only save-state alias restoration still applies.

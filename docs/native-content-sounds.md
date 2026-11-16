@@ -86,10 +86,25 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   Generic entity proxy references also deserialize through their factory identity without calling the
   intentionally read-only public index setter. The serialized layout is unchanged.
 
+- Tiranos queues 13 after primary projectile 1C allocation and before its additional allocation
+  ($03:CA14..CA47). The functional spread requests one cue per accepted volley, not one per
+  visual projectile; allocator rejection is silent. Original firing cadence/spread remains pending.
+- Hanged Reploid queues 09 on bottom contact after release ($01:C018..C031); Compressor queues
+  3D on descent impact/shake ($83:E357..E36F). Generic body timing remains approximate. X2 09 is
+  named Enemy Landing because Disk Boy and Hanged Reploid share it.
+- Explicit Road Attacker and Rideroid projectiles do not inherit neighboring destruction/damage
+  commands. The reviewed Rideroid 21 allocation at $03:9BFA..9C25 has no shot cue; 0D/34 at
+  $03:9899 belongs to damage feedback. These action checks do not prove the entire actor silent.
+- Accepted weapon hits notify the projectile once **before** health changes, through Enemy.OnTakeDamage.
+  The old second notification from Weapon.OnHurt restarted sounds/impact states. The generic
+  accepted-damage event still fires once; invulnerable contact still notifies the projectile without
+  requesting a damage cue. Real DX9 lemon/semi-charged/charged hit paths and headless X1/X2/X3
+  regressions cover this distinction.
+
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 55 command/context
-identities, 66 unique verified call sites and 72 command/call references; 54 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 56 command/context
+identities, 69 unique verified call sites and 75 command/call references; 55 identities have named audible clips.
 
 ## Remaining audit
 
@@ -113,7 +128,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 54 physical clips and their individual manifests for 55 identities.
+The expanded catalog now names 55 physical clips and their individual manifests for 56 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

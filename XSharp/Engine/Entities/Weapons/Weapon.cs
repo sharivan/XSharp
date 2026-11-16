@@ -232,16 +232,10 @@ public abstract class Weapon : Sprite
         Damage = GetBaseDamage();
     }
 
-    protected override void OnHurt(Sprite victim, FixedSingle damage)
-    {
-        base.OnHurt(victim, damage);
-
-        if (victim is Enemy enemy)
-            OnHit(enemy, damage);
-    }
-
     internal void NotifyHit(Enemy enemy, FixedSingle damage)
     {
+        // Enemy.OnTakeDamage owns this notification before health is reduced, including
+        // invulnerable contact. Repeating it from OnHurt restarts impact sounds/animations.
         OnHit(enemy, damage);
     }
 
