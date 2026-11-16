@@ -78,7 +78,7 @@
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
       "command": 33,
-      "name": "Armor Soldier Gunshot",
+      "name": "Mechanical Breakup",
       "calls": [
         {
           "address": "83CC56",
@@ -86,6 +86,13 @@
           "spanStart": "83CC46",
           "bytes": "C210A9128D0000A001008010C210A92122A28880A9088D00",
           "sha256": "67599371AAEB4CCDA31887CD83240D7FB472A0B87D250566B92B3DEC6C947CBA"
+        },
+        {
+          "address": "83BFBC",
+          "target": "8088A2",
+          "spanStart": "83BFAC",
+          "bytes": "27297FD013E63EA5011869048501A92122A28880A9B48533",
+          "sha256": "232E95670F27562EE0676A9922FB64AE7A6660AC8F1CC3F79C27E2DD75C2462D"
         }
       ]
     },
@@ -691,6 +698,70 @@
           "spanStart": "02CC6D",
           "bytes": "2FA9028501640260A50F297FF008A938221E8500640F60A6",
           "sha256": "A593DC49EF7B6CD1B549845054C302815A90977479F4E31A2CE8786B91F86FAE"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 147,
+      "name": "Destruction Burst 1",
+      "calls": [
+        {
+          "address": "84A4DA",
+          "target": "8088A2",
+          "spanStart": "84A4CA",
+          "bytes": "9C0B2D0800D04722869084290318699322A28880C2202286",
+          "sha256": "1A144C79A108C8814B8A12CE08589560C8CEF0146F4DD1415E5488EB6827BCDA"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 148,
+      "name": "Destruction Burst 2",
+      "calls": [
+        {
+          "address": "84A4DA",
+          "target": "8088A2",
+          "spanStart": "84A4CA",
+          "bytes": "9C0B2D0800D04722869084290318699322A28880C2202286",
+          "sha256": "1A144C79A108C8814B8A12CE08589560C8CEF0146F4DD1415E5488EB6827BCDA"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 149,
+      "name": "Destruction Burst 3",
+      "calls": [
+        {
+          "address": "84A4DA",
+          "target": "8088A2",
+          "spanStart": "84A4CA",
+          "bytes": "9C0B2D0800D04722869084290318699322A28880C2202286",
+          "sha256": "1A144C79A108C8814B8A12CE08589560C8CEF0146F4DD1415E5488EB6827BCDA"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 150,
+      "name": "Destruction Burst 4",
+      "calls": [
+        {
+          "address": "84A4DA",
+          "target": "8088A2",
+          "spanStart": "84A4CA",
+          "bytes": "9C0B2D0800D04722869084290318699322A28880C2202286",
+          "sha256": "1A144C79A108C8814B8A12CE08589560C8CEF0146F4DD1415E5488EB6827BCDA"
         }
       ]
     }

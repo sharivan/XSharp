@@ -21,13 +21,19 @@ public class RideArmorSourceTests
             Assert.Equal(span.GetProperty("Bytes").GetBytesFromBase64(), data);
             Assert.Equal(span.GetProperty("Sha256").GetString(), Convert.ToHexString(SHA256.HashData(data)));
         }
+        foreach (var span in doc.RootElement.GetProperty("CombatAndDestructionReview").GetProperty("Spans").EnumerateArray())
+        {
+            byte[] data = rom.Read(Convert.ToInt32(span.GetProperty("Address").GetString(), 16), span.GetProperty("Length").GetInt32());
+            Assert.Equal(span.GetProperty("BytesBase64").GetBytesFromBase64(), data);
+            Assert.Equal(span.GetProperty("Sha256").GetString(), Convert.ToHexString(SHA256.HashData(data)));
+        }
         foreach (Type type in new[] { typeof(RideArmor), typeof(RideArmor).Assembly.GetType("XSharp.Objects.X1.RideArmorRider")! })
         {
             var metadata = OriginalObjectAnimationData.Load(type);
             Assert.Equal(rom.Sha1, metadata.RomSha1);
             foreach (var segment in metadata.Segments) Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
         }
-        foreach (var definition in new[] { XSharp.Enemies.X1.ArmorSoldier.Data, XSharp.Enemies.X1.ArmorSoldierPilot.Data })
+        foreach (var definition in new[] { XSharp.Enemies.X1.ArmorSoldier.Data, XSharp.Enemies.X1.ArmorSoldierPilot.Data, XSharp.Enemies.X1.ArmorSoldierExplosion.Data })
             foreach (var segment in definition.Art.OriginalAnimation.Segments)
                 Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
         // The head's raw streaming data must not regress to compressed graphics ID 00.

@@ -16,7 +16,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac` | `x1-10-weapon-ricochet.flac` |
 | X1 | `d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac` | `x1-11-enemy-damage.flac` |
 | X1 | `a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac` | `x1-1E-enemy-missile-launch.flac` |
-| X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-armor-soldier-gunshot.flac` |
+| X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-mechanical-breakup.flac` |
 | X1 | `330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac` | `x1-23-enemy-explosion.flac` |
 | X1 | `b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac` | `x1-2F-planty-emergence.flac` |
 | X1 | `f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac` | `x1-33-enemy-laser-shot.flac` |
@@ -30,6 +30,10 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-batton-m-501-wingbeat.flac` |
 | X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
+| X1 | `b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac` | `x1-93-destruction-burst-1.flac` |
+| X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
+| X1 | `c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac` | `x1-95-destruction-burst-3.flac` |
+| X1 | `86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d.flac` | `x1-96-destruction-burst-4.flac` |
 | X2 | `225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac` | `x2-0B-lift-platform-rider-movement.flac` |
 | X2 | `573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac` | `x2-13-enemy-projectile-launch.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
@@ -50,4 +54,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 37 renamed audio files and 37 renamed individual manifests.
+Current inventory: 41 renamed audio files and 41 renamed individual manifests.

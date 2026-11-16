@@ -17,7 +17,7 @@ public partial class CommonEnemyIntegrationTests
 {
     private void PrepareArmorContent()
     {
-        Prepare(typeof(ArmorSoldier)); Prepare(typeof(ArmorSoldierPilot));
+        Prepare(typeof(ArmorSoldier)); Prepare(typeof(ArmorSoldierPilot)); Prepare(typeof(ArmorSoldierExplosion));
         var riderType = typeof(RideArmor).Assembly.GetType("XSharp.Objects.X1.RideArmorRider")!;
         foreach (var d in new[] { RideArmor.Data, (OriginalObjectDefinition)riderType.GetProperty("Data")!.GetValue(null)! })
         {
@@ -28,7 +28,7 @@ public partial class CommonEnemyIntegrationTests
             Get<Dictionary<string, int>>("precachedPalettesByName")[d.Key] = 0;
         }
         foreach (var type in new[] { typeof(RideArmor), typeof(RideArmor).Assembly.GetType("XSharp.Objects.X1.RideArmorRider")!,
-            typeof(ArmorSoldier).Assembly.GetType("XSharp.Enemies.X1.ArmorSoldierShot")! })
+            typeof(ArmorSoldier).Assembly.GetType("XSharp.Enemies.X1.ArmorSoldierShot")!, typeof(ArmorSoldierDebris), typeof(ArmorSoldierExplosion) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
     }
     [Fact]

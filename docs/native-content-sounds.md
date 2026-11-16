@@ -28,7 +28,7 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   Lethal and rejected/invulnerable hits do not request a nonlethal cue. Default explosions use 23;
   weapon ricochets use X1 10, X2/X3 2A.
 - X1 Ride Armor and Armor Soldier: jump 38, landing 39, animation footsteps 39/3A/3B,
-  dash 3B, armored damage 09, successful punch 3C, foot-gunner shot 21, ejection request 17.
+  dash 3B, armored damage 09, successful punch 3C, mechanical breakup 21 (corrected from the earlier gunner-shot identification), ejection request 17.
   Command 17 has no audible Common payload in the current capture and remains a silent manifest entry.
 - Planty: 2F on emergence, rather than on every Iworm spawn. Ray Trap: 55 after successful laser allocation.
 - Aclanda: ballistic head shot 13 only after successful allocation; its short straight head shot has no
@@ -56,8 +56,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 38 command/context
-identities and 50 verified call sites; 37 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 42 command/context
+identities, 50 unique verified call sites and 55 command/call references; 41 identities have named audible clips.
 
 ## Remaining audit
 
@@ -73,7 +73,9 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 37 physical clips and their individual manifests for 38 identities.
+The expanded catalog now names 41 physical clips and their individual manifests for 42 identities.
+See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
+Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
 Pure controller tests cover Ride Armor jump cues and both Aclanda expansion branches;
 headless actor tests cover original-game damage routing across the functional roster.

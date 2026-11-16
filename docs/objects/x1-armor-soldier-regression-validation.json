@@ -1,0 +1,33 @@
+{
+  "scope": "Armor Soldier mounted fist routing, ROM-derived destruction and independent native effect mix",
+  "pinnedRomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "validation": {
+    "actorAndRideArmorTestsPassed": 47,
+    "actorTestsSkipped": 0,
+    "originalRomSourceSpansAndAnimationsVerified": true,
+    "unmountedFistDamage": 3,
+    "mountedArmorHealthBefore": 16,
+    "mountedArmorHealthAfter": 13,
+    "mountedPilotHealthBefore": 32,
+    "mountedPilotHealthAfter": 32,
+    "destructionFragments": 20,
+    "bodyFragmentScripts": [
+      28,
+      29
+    ],
+    "destructionBurstGlobalUpdates": [
+      8,
+      16,
+      24
+    ],
+    "finalExplosionAfterInitializationUpdates": 30,
+    "randomDrawsInTestedDestruction": 49,
+    "visibleExplosionAnimationUpdates": 22,
+    "nativeEffectGain": 2.75,
+    "physicalSoftwareMixValidated": true
+  },
+  "notCertified": [
+    "Live gameplay/movie visual comparison of the entire encounter",
+    "Exact exhausted SNES small-object pool and slot-based flicker"
+  ]
+}

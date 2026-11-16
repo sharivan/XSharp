@@ -47,9 +47,9 @@
     {
       "game": "X1",
       "originalFile": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac",
-      "renamedFile": "X1/Sfx/Clips/x1-21-armor-soldier-gunshot.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-21-mechanical-breakup.flac",
       "originalManifest": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac.clip.json",
-      "renamedManifest": "X1/Sfx/Clips/x1-21-armor-soldier-gunshot.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-21-mechanical-breakup.flac.clip.json",
       "sha256": "ABD7E5DDB3C853949C186EE00247BA51EC1F92F1AFF6D4FA721A08DE410B48ED",
       "pcmSha256": "936A1D7A9E740A04AFE935D6FCEDB6EDE24C394E748A0BD69BBF7125D8F69129",
       "deduplicationKey": "2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0"
@@ -183,6 +183,46 @@
       "sha256": "E651CF2D603C40863DF4F260D5302F95E68117F4BCBE0399A7E46EB5B3F2DDFD",
       "pcmSha256": "21403D7213D51600508DB2AE4B3438B68DE01BE25557F0F3A24E0A5F7413055F",
       "deduplicationKey": "8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-93-destruction-burst-1.flac",
+      "originalManifest": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-93-destruction-burst-1.flac.clip.json",
+      "sha256": "2A9D8430474E4CF4E084D12873995FD6392470383E3FF8D7169340A7FD00602C",
+      "pcmSha256": "C50102002FC0D0907C223CAC508946C0A31DC0996E1C27092AC3894AF7D52081",
+      "deduplicationKey": "b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-94-destruction-burst-2.flac",
+      "originalManifest": "X1/Sfx/Clips/083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-94-destruction-burst-2.flac.clip.json",
+      "sha256": "5D78672EBEA78B27E600292156A2209054674CB66DCC6918B53D4512B187517C",
+      "pcmSha256": "2C5CEA553B8497FF3409416FD9185C1C12D7265F149E56855EEB2877C5537CC5",
+      "deduplicationKey": "083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-95-destruction-burst-3.flac",
+      "originalManifest": "X1/Sfx/Clips/c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-95-destruction-burst-3.flac.clip.json",
+      "sha256": "6B6FD6C977157B625474FF3A8C3C280161BA9ACB5CEA8AA46062821487A8D4F0",
+      "pcmSha256": "478931EEF27266E955C9B30C22B8E283DF7A6E7CECB68C701B80C310D3E889A1",
+      "deduplicationKey": "c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-96-destruction-burst-4.flac",
+      "originalManifest": "X1/Sfx/Clips/86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-96-destruction-burst-4.flac.clip.json",
+      "sha256": "F59B797CBBA60765859BAFE9C7E0D8E5E207C899DEE55626F54C929A11C5E84F",
+      "pcmSha256": "5D41922C09D44692C32033CC6D40DF0834E890074B224346DF1E2CB66DBCD113",
+      "deduplicationKey": "86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d"
     },
     {
       "game": "X2",

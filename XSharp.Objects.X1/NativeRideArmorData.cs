@@ -11,6 +11,9 @@ public static class NativeRideArmorData
     public static int PunchDamage => data.PunchDamage;
     public static int DashPunchDamage => data.DashPunchDamage;
     public static int[][] GreenPalette => data.GreenPalette;
+    public static (short X, short Y) DebrisVelocity(bool chips, ushort randomX, ushort randomY)
+        => ((short)(chips ? data.ChipX : data.DebrisX)[(randomX & 6) >> 1],
+            (short)(chips ? data.ChipY : data.DebrisY)[(randomY & 6) >> 1]);
     public static Box PunchBox(int phase, Vector origin, int direction)
     {
         var b = data.PunchHitboxes[System.Math.Clamp(phase, 0, 2)];
@@ -29,7 +32,7 @@ public static class NativeRideArmorData
         using var stream = typeof(RideArmor).Assembly.GetManifestResourceStream("XSharp.Objects.X1.Assets.Objects.RideArmor.control.json")
             ?? throw new InvalidDataException("Missing Ride Armor source data.");
         var result = JsonSerializer.Deserialize<Tables>(stream) ?? throw new InvalidDataException("Empty Ride Armor data.");
-        if (result.RomSha1 != RideArmor.Data.Art.RomSha1 || result.GreenPalette.Length != 16 || result.PunchHitboxes.Length != 3 || result.PlayerPunchHitboxes.Length != 3)
+        if (result.RomSha1 != RideArmor.Data.Art.RomSha1 || result.GreenPalette.Length != 16 || result.PunchHitboxes.Length != 3 || result.PlayerPunchHitboxes.Length != 3 || result.DebrisX.Length != 4 || result.DebrisY.Length != 4 || result.ChipX.Length != 4 || result.ChipY.Length != 4)
             throw new InvalidDataException("Invalid Ride Armor source revision/tables.");
         return result;
     }
@@ -37,6 +40,10 @@ public static class NativeRideArmorData
     {
         public Tables() { }
         public string RomSha1 { get; set; }
+        public int[] DebrisX { get; set; } = [];
+        public int[] DebrisY { get; set; } = [];
+        public int[] ChipX { get; set; } = [];
+        public int[] ChipY { get; set; } = [];
         public int PunchDamage { get; set; }
         public int DashPunchDamage { get; set; }
         public int[][] GreenPalette { get; set; } = [];

@@ -31,8 +31,8 @@
     "Game": "X1",
     "Context": "Common",
     "Command": 33,
-    "Name": "Armor Soldier Gunshot",
-    "Evidence": "83CC56"
+    "Name": "Mechanical Breakup",
+    "Evidence": "83CC56;83BFBC"
   },
   {
     "Game": "X1",
@@ -264,5 +264,33 @@
     "Command": 56,
     "Name": "Gas Pipe Flame Pulse",
     "Evidence": "02CC7D"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 147,
+    "Name": "Destruction Burst 1",
+    "Evidence": "84A4DA"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 148,
+    "Name": "Destruction Burst 2",
+    "Evidence": "84A4DA"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 149,
+    "Name": "Destruction Burst 3",
+    "Evidence": "84A4DA"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 150,
+    "Name": "Destruction Burst 4",
+    "Evidence": "84A4DA"
   }
 ]

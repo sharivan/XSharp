@@ -42,4 +42,5 @@ for definition in json.loads(args.catalog.read_text(encoding="utf-8-sig")):
     records.append(dict(game=game, romSha1=PROFILES[game][1], context=definition["Context"],
                         command=definition["Command"], name=definition["Name"], calls=calls))
 args.output.write_text(json.dumps(dict(schema=1, method="tools/Export-NativeSoundEvidence.py; revision and queue-target validation", mappings=records), indent=2) + "\n", encoding="utf-8")
-print(f"Verified {len(records)} sound identities and {sum(len(r['calls']) for r in records)} native queue call sites.")
+unique = {(r["game"], c["address"]) for r in records for c in r["calls"]}
+print(f"Verified {len(records)} sound identities, {len(unique)} unique native queue call sites and {sum(len(r['calls']) for r in records)} command/call references.")

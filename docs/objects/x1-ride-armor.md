@@ -211,3 +211,42 @@ cadence assistance and throughout 368..392 with the explicitly declared native
 clock assistance. Whole-scene replay parity remains outside these checks.
 
 ![Corrected cockpit occlusion and retained rider graphics during punch, independent DX9 replay frame 371](images/x1-ride-armor-punch-dx9.png)
+
+## Mounted fist target and destruction correction
+
+Armor Soldier fists now target `Player.MountedVehicle` when occupied. The pilot is
+intentionally invulnerable inside the cockpit; targeting only the pilot discarded
+the entire attack. The same native three-phase fist box causes 3 damage to a
+standing player or to the occupied vehicle, subject to the recipient's immunity.
+The protected pilot retains its health. These checks share the ground, air and
+dash-punch collision helper ($83:CB6C..CBA4).
+
+Death control $83:CAAB..CAF4 initializes before decrementing its 30-update armored
+countdown. It allocates ten fragments (small-object 2B subtypes 8..17), two body
+halves (18/19) and eight chips (14..17 repeating). Table $86:E025 maps them to
+assembly 4F scripts 0E..17 and 1C/1D; the extracted script metadata now includes
+the formerly missing 1C/1D entries. They reuse the original existing sprite frames,
+use separate $86:CF51/CF59 and CF61/CF69 launch tables and gravity $30 before motion.
+They are visual debris with no attack damage. The adapted presentation alternates
+entity groups and has a finite offscreen lifetime; exact SNES slot-derived flicker
+and exhausted small-slot allocation remain outside this correction's certification.
+
+During the countdown, $84:A4C6 requests $93..96 and places a small explosion inside
+(-16..15,-32..31) every eighth global update. The final central explosion still
+uses $23. Bursts now use the original assembly 08 frame geometry, common graphics
+0A at tile bias 128, palette 1C and script 05, instead of recentering the old
+38x48 atlas cells. The first native 16x16 frame pivots at (8,16), and the
+visible sequence lasts 22 updates. The standalone
+[x1-armor-soldier-explosion-art-recipe.json](x1-armor-soldier-explosion-art-recipe.json)
+reproduces the ROM-derived presentation. No live pilot is released. The former implementation simply hid the
+actor for 30 updates and created one generic explosion.
+
+The $21 call at $83:CC56 belongs to mechanical breakup, not foot-gunner shooting.
+Its semantic filename and usage were corrected; see
+[the naming correction](../native-audio-name-corrections.md). The source packet
+includes the newly reviewed spans, hashes and supported ROM revision.
+
+Headless regressions cover both fist facings, damage to an occupied vehicle with a
+protected pilot, 20 harmless original fragments, their initial ballistic update,
+the three scattered bursts before final destruction, and absence of breakup audio
+from normal gunner shots. This does not replace a new emulator/movie visual replay.

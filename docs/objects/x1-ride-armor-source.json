@@ -293,5 +293,116 @@
     "DismountRequestFrame": 1538,
     "DismountFrame": 1539,
     "Boundary": "Capture is original runtime evidence; one-time-aligned XSharp replay is not whole-scene parity."
+  },
+  "CombatAndDestructionReview": {
+    "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "Spans": [
+      {
+        "Address": "83CB6C",
+        "Length": 57,
+        "Purpose": "Enemy fist attack and damage dispatch",
+        "BytesBase64": "JA9QNMIhpQ8pMABKSmlFz4Ug4iCpA6YK4GfQAqkGhSYiA5uE8AapPCKiiICpO4Ugqc+FIakBhSZg",
+        "Sha256": "949DBD2EE23CC61133919434E769A8AE26AC59DF202706F5F0AFB30F4B63881F"
+      },
+      {
+        "Address": "83CAAB",
+        "Length": 77,
+        "Purpose": "Death initialization, 30-update delay and scattered explosion parameters",
+        "BytesBase64": "pgLQGOYCqQGFNCQQUA2pHoU0IFLMIEbMIL3Ma8Y00Agiq6SEXIeDgsIgqfD/jQAAqeD/jQIAqR8AjQQAqT8AjQYA4iCpB40IAFzGpIQ=",
+        "Sha256": "9D0733FD356DC751B56E44F703D041AD991330D705C72958EC7ACA1E5AB15D36"
+      },
+      {
+        "Address": "83CC46",
+        "Length": 210,
+        "Purpose": "Ten fragments, two body halves and eight chips",
+        "BytesBase64": "whCpEo0AAKABAIAQwhCpISKiiICpCI0AAKAJACLTgoLQUv4AAKkrnQoArQAAnQsA7gAApTMJMJ0RAJ4fAKkwnR4AwiCeDAClBZ0FAKUInQgAWiKGkIQpBgCouVHPnRoAIoaQhCkGAKi5Wc+dHAB64iCIEKjiEGDCEKAHACLTgoLQTf4AAKkrnQoAmCkDGGkOnQsApRGdEQCeHwCpMJ0eAMIgpQWdBQClCJ0IAFoihpCEKQYAqLlhz50aACKGkIQpBgCouWnPnRwAeuIgiBCt4hBg",
+        "Sha256": "BB3F1F0D3D3DB79EC9A3367741E997CE4A06CB274B09784DB7DE57953778C227"
+      },
+      {
+        "Address": "83F945",
+        "Length": 176,
+        "Purpose": "Small-object 2B initialization and debris motion",
+        "BytesBase64": "pQHQbOYBwjClCyl/AAoKqOIgqQDruSXgqr8Agn+FGKURKXCFEb8Ag38pDwQRuSjghRK5JuCFFmQQwiAkChAfqTAAhR4ihpCEKQ4Aqr3V4YUaIoaQhCkOAKq95eGFHHs46SgZ4iApIIULuSfgXAePhMIgpQzwEcUIsA2FCGQMpRxJ//8aSoUc4iDmECJugIKQBFyYg4IidIGCIuqOhKUQSqYL8ASwCIACkARctICCa6U=",
+        "Sha256": "6EED4A4207A30BF27364571041BEF8850EB9A33FD5A759A73B138184E52AAD47"
+      },
+      {
+        "Address": "86CF51",
+        "Length": 32,
+        "Purpose": "Fragment/chip initial velocity tables",
+        "BytesBase64": "wAAAAaD/4P8AAsABgAHAAsACAAKg/uD9AAPABIADwAM=",
+        "Sha256": "68B337613166239A85B76931C36984D9A7BEF5DB45F6C4858499CFFD87EA929D"
+      },
+      {
+        "Address": "86E045",
+        "Length": 48,
+        "Purpose": "Small-object subtype 8..19 presentation rows",
+        "BytesBase64": "SU8OAklPDwJJTxACSU8RAklPEgJJTxMCSU8UAklPFQJJTxYCSU8XAklPHAJJTx0C",
+        "Sha256": "80AD714F28026380D6A0E01BC7175E4047A2916B6B3EFD43E3EF333F9E75C8DA"
+      },
+      {
+        "Address": "84A4C6",
+        "Length": 89,
+        "Purpose": "Scattered destruction sound and explosion placement",
+        "BytesBase64": "COIwrZwLLQgA0EcihpCEKQMYaZMiooiAwiAihpCELQQAjQQApQUYbQAAGG0EAI0AACKGkIQtBgCNBgClCBhtAgAYbQYAjQIAqQgFjQQAImKkhChrCOIgwhA=",
+        "Sha256": "768590A57108C925B78FCABFC8DB70385F7B97C674527A1870A04A9D48FA1170"
+      }
+    ],
+    "MountedTarget": "Route fist damage to Player.MountedVehicle when occupied; the pilot is invulnerable.",
+    "DebrisSelectors": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      28,
+      29
+    ],
+    "MechanicalBreakupCommand": 33,
+    "ScatteredBurstCommands": [
+      147,
+      148,
+      149,
+      150
+    ],
+    "Boundaries": "Core collision/PCM/render adapters remain in use; optional SNES slot exhaustion, slot-derived flicker and complete frame parity are not certified.",
+    "ExplosionPresentation": {
+      "AssemblyId": 8,
+      "GraphicsId": 10,
+      "TileBias": 128,
+      "PaletteIndex": 28,
+      "AnimationSelector": 5,
+      "VisibleFrames": [
+        5,
+        6,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ],
+      "VisibleDurations": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "FirstFramePivot": [
+        8,
+        16
+      ],
+      "Recipe": "x1-armor-soldier-explosion-art-recipe.json"
+    }
   }
 }

@@ -20,7 +20,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     public bool Armored { get; private set; }
     public byte NativeState => state;
     private byte state, timer, waitPhase, hurtTimer, deathTimer;
-    private bool entering, forcedJump, dying;
+    private bool entering, forcedJump, dying, deathInitialized;
     private short vx, vy, recoil;
     private EntityReference<RideArmor> vehicle;
     protected virtual bool StartsAsGunner => false;
@@ -31,13 +31,15 @@ public class ArmorSoldier : OriginalAnimatedEnemy
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<RideArmor>();
         Engine.CallPrecacheAction<ArmorSoldierShot>();
+        Engine.CallPrecacheAction<ArmorSoldierDebris>();
+        Engine.CallPrecacheAction<ArmorSoldierExplosion>();
         PrecacheGreen(Data);
     }
     internal static void PrecacheGreen(EnemyDefinition data) => Engine.PrecachePalette(data.Key + ".Green",
         NativeRideArmorData.GreenPalette.Select(c => new XSharp.Graphics.Color(c[0], c[1], c[2], c[3])).ToArray());
     protected override void InitializeOriginalControl()
     {
-        entering = true; dying = forcedJump = false; timer = waitPhase = hurtTimer = deathTimer = 0;
+        entering = true; dying = forcedJump = deathInitialized = false; timer = waitPhase = hurtTimer = deathTimer = 0;
         vx = vy = recoil = 0; vehicle = null; Armored = (Subtype & 0x80) != 0;
         state = Armored ? (byte)6 : StartsAsGunner ? (byte)0x14 : (byte)0;
         Health = Armored ? 16 : 3; ContactDamage = Armored ? 1 : 2;
@@ -77,7 +79,21 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     {
         if (dying)
         {
-            if (--deathTimer == 0) { base.OnBroke(); Kill(); }
+            if (!deathInitialized)
+            {
+                deathInitialized = true;
+                if (Armored) SpawnDestructionDebris();
+                return; // $83CAC6: initialization never decrements the delay.
+            }
+            if (--deathTimer == 0) { base.OnBroke(); Kill(); return; }
+            if (Armored && (Engine.FrameCounter & 7) == 0)
+            {
+                byte command = (byte)(0x93 + (Engine.RNG.NextValue() & 3));
+                int x = -16 + (Engine.RNG.NextValue() & 31);
+                int y = -32 + (Engine.RNG.NextValue() & 63);
+                PlayNativeSound(command, "Armor Soldier destruction burst");
+                CreateDestructionBurst(new Vector(Origin.X.Floor() + x, Origin.Y.Floor() + y));
+            }
             return;
         }
         if (hurtTimer != 0) { hurtTimer--; Invincible = hurtTimer != 0; }
@@ -210,16 +226,17 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     {
         if ((OriginalAnimation.Flags & 64) == 0 || Engine.Player is not {} player) return;
         var box = NativeRideArmorData.PunchBox((OriginalAnimation.Flags & 48) >> 4, Origin, Direction.GetHorizontalSignal());
-        if (box.IsOverlaping(player.Hitbox))
+        // Mounted pilots are invulnerable; native enemy collision targets their vehicle.
+        Sprite victim = player.MountedVehicle ?? player;
+        if (box.IsOverlaping(victim.Hitbox))
         {
-            var health = player.Health;
-            Hurt(player, 3);
-            if (player.Health < health) PlayNativeSound(0x3C, "Armored punch impact"); // $83CB94.
+            var health = victim.Health;
+            Hurt(victim, 3);
+            if (victim.Health < health) PlayNativeSound(0x3C, "Armored punch impact"); // $83CB94.
         }
     }
     private void FireNativeShot()
     {
-        PlayNativeSound(0x21, "Foot gunner shot"); // $83CC56, before projectile allocation.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
         ArmorSoldierShot shot = Engine.Entities.Create<ArmorSoldierShot>(new
         {
@@ -227,6 +244,39 @@ public class ArmorSoldier : OriginalAnimatedEnemy
         });
         shot.Spawn();
     }
+    /// <summary>Presentation hook for the original scattered death bursts.</summary>
+    protected virtual void CreateDestructionBurst(Vector origin) => CreateNativeExplosion(origin, false);
+    protected override void OnExplode() => CreateNativeExplosion(Origin, true);
+    private void CreateNativeExplosion(Vector origin, bool sound)
+    {
+        ArmorSoldierExplosion effect = Engine.Entities.Create<ArmorSoldierExplosion>(new
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), PlayExplosionSound = sound
+        });
+        effect.Spawn();
+    }
+
+    private void SpawnDestructionDebris()
+    {
+        PlayNativeSound(0x21, "Armor Soldier mechanical breakup"); // $83CC52, not the gunner's shot.
+        EmitGroup(8, 10, false); // $CC52: ten fragments, selectors 0E..17.
+        EmitGroup(18, 2, false); // $CC46: body halves, selectors 1C/1D.
+        EmitGroup(14, 8, true); // $CCBD: eight chips, repeating selectors 14..17.
+        void EmitGroup(int start, int count, bool chips)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) break;
+                var velocity = NativeRideArmorData.DebrisVelocity(chips, Engine.RNG.NextValue(), Engine.RNG.NextValue());
+                ArmorSoldierDebris piece = Engine.Entities.Create<ArmorSoldierDebris>();
+                piece.Origin = (Origin.X.Floor(), Origin.Y.Floor()); piece.Facing = Direction;
+                piece.Selector = chips ? 0x14 + ((count - 1 - i) & 3) : start + i >= 18 ? start + i + 10 : start + i + 6;
+                piece.NativeVelocityX = velocity.X; piece.NativeVelocityY = velocity.Y;
+                piece.SourcePalette = PaletteName; piece.Spawn();
+            }
+        }
+    }
+
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         if (!Armored || Health <= 0) return;

@@ -1,0 +1,35 @@
+[
+  {
+    "Name": "ArmorSoldierExplosion",
+    "Packet": "x1/2f-ride-armor",
+    "Sheet": "sprites-00e6",
+    "Idle": [
+      5
+    ],
+    "Move": [
+      5
+    ],
+    "Attack": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -1,
+      -1,
+      1,
+      1
+    ],
+    "AssemblyId": 8,
+    "GraphicsId": 10,
+    "TileBias": 128,
+    "PaletteIndex": 28
+  }
+]
