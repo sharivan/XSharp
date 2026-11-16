@@ -209,7 +209,7 @@ public class SoundStreamHelper : ISoundStream, ISerializable
         lock (sync)
         {
             string path = serializer.ReadString();
-            var restored = path == null ? null : BaseEngine.Engine.precachedSounds[BaseEngine.Engine.precachedSoundsByFileName[path]];
+            var restored = path == null ? null : BaseEngine.Engine.GetSoundForStatePath(path);
             long restoredPosition = path == null ? 0 : serializer.ReadLong();
             bool restoredGuard = serializer.ReadBool();
             long restoredStop = serializer.ReadLong();

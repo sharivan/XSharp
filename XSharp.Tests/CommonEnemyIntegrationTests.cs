@@ -537,12 +537,15 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     {
         PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed),[]);Floor();
         var seed=(XSharp.Enemies.X2.WeatherSeed)Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));seed.Rainy=rainy;
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         for(int i=0;i<80 && !seed.MarkedToRemove;i++){seed.PreThink();seed.DoFrame();seed.PostThink();CompleteSpawns();}
         Assert.True(seed.MarkedToRemove);
         var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=seed);
         Assert.Equal(childType,child.GetType());// The regular collider reports adjacent floor contact within one pixel.
         Assert.Equal(seed.Hitbox.Bottom,child.Hitbox.Bottom);
         Assert.InRange((double)child.Hitbox.Bottom,191,192);
+        var impact = Assert.Single(requests);
+        Assert.Equal(0x2C, impact.Command); Assert.Equal("Weather capsule impact", impact.Action);
     }
     [Fact]
     public void BattonM501PreservesItsGuaranteedExtraLifeReward()

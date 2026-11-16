@@ -20,7 +20,8 @@ internal static class Program
             // Share a host's existing asset tree instead of copying regenerated audio into tests.
             Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
-            var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file));
+            var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file))
+                { PrepareMixedAudio = args.Contains("--mixed-content-audio") };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
@@ -37,6 +38,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--asset-precache")) return CheckAssetPrecache((ScriptedLevelEngine)engine);
             if (args.Contains("--ride-armor")) return CheckRideArmor((ScriptedLevelEngine)engine, capturePath);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
@@ -117,6 +119,40 @@ internal static class Program
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
     }
+    private static int CheckMixedContentAudio(ScriptedLevelEngine engine)
+    {
+        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3))
+            throw new InvalidOperationException("Declared cross-game content lost its native audio bank during final level precache.");
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        engine.Player.MakeInvincible();
+        foreach (bool rainy in new[] { false, true })
+        {
+            int impacts = requests.Count(request => request.Action == "Weather capsule impact");
+            XSharp.Enemies.X2.WeatherSeed seed = engine.Entities.Create<XSharp.Enemies.X2.WeatherSeed>(new {
+                Origin = engine.Player.Origin + (32, -80), Rainy = rainy
+            });
+            seed.Spawn();
+            for (int tick = 0; tick < 180 && requests.Count(request => request.Action == "Weather capsule impact") == impacts; tick++)
+                BaseEngine.RunSingleFrame();
+            if (requests.Count(request => request.Action == "Weather capsule impact") != impacts + 1)
+                throw new InvalidOperationException($"Mixed-content capsule never reached its impact/hatch path: alive={seed.Alive}, spawning={seed.Spawning}, origin={seed.Origin}, velocity={seed.Velocity}, landed={seed.Landed}.");
+            var childType = rainy ? typeof(XSharp.Enemies.X2.Rightod) : typeof(XSharp.Enemies.X2.Sabottein);
+            if (!engine.Entities.Any(entity => entity.GetType() == childType))
+                throw new InvalidOperationException("Mixed-content weather branch did not create its declared child type.");
+        }
+        XSharp.Enemies.X3.WallCancer crab = engine.Entities.Create<XSharp.Enemies.X3.WallCancer>(new { Origin = engine.Player.Origin + (80, -8) });
+        crab.Spawn(); for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        typeof(XSharp.Enemies.Common.ContentEnemy).GetMethod("Fire", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(crab, new object[] { engine.Player.Origin });
+        for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        if (requests.Count(request => request.Action == "Weather capsule impact") != 2 ||
+            !requests.Any(request => request.Game == OriginalGame.X3 && request.Command == 0x47))
+            throw new InvalidOperationException("Mixed-game content failed to request its original impact/volley cues.");
+        Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
+            weatherBranches = 2, wallCancerVolley = true, engine.LevelAssetsPrecached }));
+        return 0;
+    }
+
     private static int CheckAssetPrecache(ScriptedLevelEngine engine)
     {
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
@@ -403,9 +439,18 @@ internal static class Program
 
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
+        public bool PrepareMixedAudio { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
-        public override void OnLoaded(BaseEngine engine) { Loaded++; inner.OnLoaded(engine); }
+        public override void OnLoaded(BaseEngine engine)
+        {
+            Loaded++; inner.OnLoaded(engine);
+            if (PrepareMixedAudio)
+            {
+                engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();
+                engine.PrecacheEntityAssets<XSharp.Enemies.X3.WallCancer>();
+            }
+        }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }
         public override void OnReady(BaseEngine engine) => inner.OnReady(engine);
         public override void OnPlayerSpawned(BaseEngine engine) => inner.OnPlayerSpawned(engine);

@@ -44,6 +44,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac` | `x2-24-heavy-blast-a.flac` |
 | X2 | `d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac` | `x2-26-heavy-blast-b.flac` |
 | X2 | `069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac` | `x2-2A-weapon-ricochet.flac` |
+| X2 | `56cabeb49588a3c315c48940489588ac92e1ef0a4af6227417fdebc1a1419a43.flac` | `x2-2C-transformation-burst.flac` |
 | X2 | `d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac` | `x2-2E-projectile-release-and-reflection.flac` |
 | X2 | `af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac` | `x2-2F-refleczer-beam-shot.flac` |
 | X2 | `5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac` | `x2-30-tubamail-generator-preparation.flac` |
@@ -59,6 +60,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac` | `x3-38-crablaster-spark-shot.flac` |
 | X3 | `ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac` | `x3-42-head-gunner-custom-ballistic-shot.flac` |
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
+| X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 48 renamed audio files and 48 renamed individual manifests.
+Current inventory: 50 renamed audio files and 50 renamed individual manifests.

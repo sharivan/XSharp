@@ -2619,6 +2619,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void UnloadLevel()
     {
         LevelAssetsPrecached = false;
+        preparedEntityAssets.Clear();
         UnloadLevelLogic();
         // Battle flags belong to this level instance, not to the game/session.
         BossBattle = false;
@@ -3359,6 +3360,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             throw new InvalidOperationException("Stop the active demo before loading a state.");
         using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
+        using var soundRestoreScope = BeginSoundStateRestore();
         bool originalCombatStats = false;
         string managerState = null;
 
@@ -3496,7 +3498,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 names[j] = name;
             }
 
-            string path = serializer.ReadString(false);
+            string path = ResolveSavedSoundPath(serializer.ReadString(false), names);
 
             var entry = new PrecachedSound(path, names);
             entries.Add(entry);

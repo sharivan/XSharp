@@ -84,6 +84,23 @@ No encoder executable or persistent decoded-file library is needed at runtime.
 
 ## Level precache and first-use stalls
 
+Explicit `OnLoaded` declarations remain roots of the final precache pass even if
+their actors are not yet placed. Optional enemy definitions prepare their source
+game's Common bank directly, independently of the host assembly name. This covers
+mixed-game content and data-selected children such as the two weather-capsule
+creatures. `XSharp.LevelSmoke --penguin 0 --mixed-content-audio --content-root=...`
+exercises X2 capsules/children and an X3 volley inside the imported X1 stage.
+
+Older native SFX states can contain filenames from before semantic renaming.
+While restoring, the engine resolves their stable `Native/<game>/<context>/<ID>`
+cache aliases against the current manifests and temporarily redirects saved file
+references. PCM positions and explicit loop/stop coordinates retain their existing
+serialization; no duplicate media or state-format change is required. The redirect
+scope ends before gameplay. Ambiguous aliases mapping to different current clips
+are rejected, and legacy/different-game paths are not guessed. This supports
+filename-only changes with a compatible decoded asset collection; it does not
+certify playback equivalence after replacing the underlying audio content.
+
 The level remains in loading until its placed actors, their statically created
 projectiles/effects/drops, the Ready HUD and relevant native Common SFX banks are
 prepared. Managed metadata inspection follows entity creation calls, typed factory

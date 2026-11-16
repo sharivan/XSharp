@@ -103,6 +103,9 @@ public sealed class EnemyDefinition
     public static void Precache(EnemyDefinition definition)
     {
         var engine = BaseEngine.Engine;
+        // Original-game identity belongs to the definition, not the host assembly's name.
+        // This also prepares deferred actors imported into a stage from another game.
+        engine.PrecacheNativeSoundContext(Enum.Parse<XSharp.Engine.Content.OriginalGame>(definition.Art.Game, true));
         var colors = definition.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
         colors[0] = Color.Transparent;
         var palette = engine.PrecachePalette(definition.Key, colors);

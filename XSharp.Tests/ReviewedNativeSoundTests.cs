@@ -12,6 +12,43 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
+    public void WeatherCapsuleImpactCuePrecedesARejectedChildAllocation()
+    {
+        PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed), []); Floor();
+        var seed = Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            for (int tick = 0; tick < 80 && !seed.MarkedToRemove; tick++) { seed.PreThink(); seed.DoFrame(); seed.PostThink(); }
+            Assert.True(seed.MarkedToRemove);
+            Assert.Equal(0x2C, Assert.Single(requests).Command);
+            Assert.DoesNotContain(engine.Entities, entity => entity is ContentEnemy && entity != seed);
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void WallCancerQueuesOneVolleyCueEvenWhenItsProjectileAllocationFails(bool exhausted)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WallCancer)); var owner = Spawn(typeof(XSharp.Enemies.X3.WallCancer));
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        try
+        {
+            if (exhausted) count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
+            Assert.Equal(0x47, Assert.Single(requests).Command);
+            Assert.Equal(exhausted ? 0 : 1, engine.Entities.OfType<EnemyShot>().Count());
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
+    [Fact]
     public void TubamailGeneratorDeathQueuesCentralThenBothSideBurstsWithoutDoublingTheVisualCue()
     {
         Prepare(typeof(XSharp.Enemies.X2.TubamailS));

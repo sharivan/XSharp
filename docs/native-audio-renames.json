@@ -326,6 +326,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/56cabeb49588a3c315c48940489588ac92e1ef0a4af6227417fdebc1a1419a43.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2C-transformation-burst.flac",
+      "originalManifest": "X2/Sfx/Clips/56cabeb49588a3c315c48940489588ac92e1ef0a4af6227417fdebc1a1419a43.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2C-transformation-burst.flac.clip.json",
+      "sha256": "E4B8046885A288506D1D1A2EE3867DB0CC74ADD212EB6F8B98FCC28D4165F1CC",
+      "pcmSha256": "5D426C920C6CEEB45BFF1A58B1274CCAF21A78E98D2E13041F857B469F3C9AFE",
+      "deduplicationKey": "56cabeb49588a3c315c48940489588ac92e1ef0a4af6227417fdebc1a1419a43"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac",
       "renamedFile": "X2/Sfx/Clips/x2-2E-projectile-release-and-reflection.flac",
       "originalManifest": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac.clip.json",
@@ -473,6 +483,16 @@
       "sha256": "736FA3AE0882B6C612C3C6ACC2FE003D7D3F0023C95068F55D908D47CAD65DBF",
       "pcmSha256": "976BF89F42B75CCBDCC6B24F507AF621D50CD0468A1EA52FD72F456E46D115EF",
       "deduplicationKey": "da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-47-wall-cancer-volley.flac",
+      "originalManifest": "X3/Sfx/Clips/1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-47-wall-cancer-volley.flac.clip.json",
+      "sha256": "1E7668C0A87A719BC16A469B23C449588198BC69E3704027BB45FE93C3EAFCDE",
+      "pcmSha256": "5AE17DBCB748A205DBFE6F191635343BD43D88B8B1732953C1262FF938C5CC0B",
+      "deduplicationKey": "1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac"
     },
     {
       "game": "X3",

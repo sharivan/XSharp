@@ -56,8 +56,10 @@ public abstract partial class BaseEngine
     private void CompleteLevelPrecache()
     {
         // Snapshot: precache callbacks may register further dependencies, but must not spawn actors.
+        // Keep OnLoaded/data-factory declarations even when their actors are not placed yet.
+        var roots = Entities.Select(entity => entity.GetType()).Concat(preparedEntityAssets)
+            .Append(typeof(ReadyHUD)).Distinct().ToArray();
         preparedEntityAssets.Clear();
-        var roots = Entities.Select(entity => entity.GetType()).Append(typeof(ReadyHUD)).Distinct().ToArray();
         foreach (var type in roots) PrecacheEntityAssets(type);
         PrecacheNativeSoundContext(CurrentGame);
         foreach (var type in preparedEntityAssets)

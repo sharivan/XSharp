@@ -73,11 +73,14 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 - X3 Crablaster successful spark allocation queues 38 ($07:B982); Head Gunner queues 13 ($07:C69E), whereas
   Head Gunner Custom's ballistic variant queues 42 ($07:C710). These cues attach to successful generic-shot
   creation; they are not repeated when the shot later initializes. Existing functional body timing remains approximate.
+- Weather capsule terrain impact queues X2 2C before child/debris allocation ($02:C0B8), for both weather
+  branches. The two possible creature types are explicitly precached. Wall Cancer queues X3 47 once after
+  each volley attempt ($07:AE2D/AE84), including rejection by the allocator; it is not one cue per bullet.
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 49 command/context
-identities, 59 unique verified call sites and 65 command/call references; 48 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 51 command/context
+identities, 62 unique verified call sites and 68 command/call references; 50 identities have named audible clips.
 
 ## Remaining audit
 
@@ -101,7 +104,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 48 physical clips and their individual manifests for 49 identities.
+The expanded catalog now names 50 physical clips and their individual manifests for 51 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

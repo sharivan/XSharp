@@ -37,6 +37,14 @@
     "inspectorLimits": "Bounded recovered queue references and adjacent constants are research hints, not semantic ownership, data-flow proof or silence certification. Raw reports stay in the local XSharp research directory and can be regenerated with EnemyExtractor --sound-calls.",
     "hostAssetCleanup": "Removed seven verified old hash-named media copies and their cache sidecars from existing host outputs; native source media hashes unchanged. Existing Debug assets synchronized again."
   },
+  "mixedContentAndStateFollowUp": {
+    "catalog": { "identities": 51, "namedAudibleFilesAndManifests": 50, "uniqueQueueSites": 62, "commandCallReferences": 68 },
+    "weatherCapsule": { "command": "2C", "source": "02C0B8", "gate": "Terrain impact before child allocation, both weather branches; explicit precache of both potential creatures." },
+    "wallCancer": { "command": "47", "sources": ["07AE2D", "07AE84"], "gate": "One cue per volley attempt, including allocator rejection, rather than per bullet." },
+    "crossGamePrecache": { "beforeFix": "Real DX9 test reproduced missing source-game banks for actors declared only in OnLoaded.", "afterFix": "Declared roots retained through final precache; definition source-game Common bank prepared directly. X2 capsule branches/creatures and an X3 volley ran inside the X1 Penguin stage." },
+    "renamedStateCompatibility": { "scope": "Older native SFX cache aliases with filename-only renaming and compatible decoded content; unchanged state format.", "exactPcmContinuation": true, "loopAndCursorPreserved": true, "ambiguousAliasesRejected": true, "legacyAndDifferentGamePathsNotGuessed": true },
+    "validation": { "actorSoundSubsetPassed": 126, "audioBackendPassed": 68, "audioBackendSkipped": 1, "newFocusedCapsuleAndVolleyCases": 5, "mixedGameDX9Smoke": "passed", "penguinBusterDropsAndStateDX9Smoke": "passed", "fullAssetDecodeFiles": 555, "audibleReferences": 11491 }
+  },
   "limits": [
     "Functional Crablaster/HeadGunner body scheduling remains approximate; sound identity and successful emission gates do not certify original AI timing.",
     "Tubamail retains the existing engine falling/collision and final visual/drop adapter; native cosmetic slot allocation is not certified.",

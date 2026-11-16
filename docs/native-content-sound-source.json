@@ -917,6 +917,45 @@
           "purpose": "Tubamail generator death invokes F874 with X=1: offset +16, command 26."
         }
       ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 44,
+      "name": "Transformation Burst",
+      "calls": [
+        {
+          "address": "02C0B8",
+          "target": "00851E",
+          "spanStart": "02C0A8",
+          "bytes": "228DD900225ECD08A52B8904F055A92C221E8500A50B1869",
+          "sha256": "4B3713ECFCE8A75AB87EA3A4F326ACDDF7905EAFACD02F6B1A8FDD5009020260"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 71,
+      "name": "Wall Cancer Volley",
+      "calls": [
+        {
+          "address": "07AE2D",
+          "target": "01802B",
+          "spanStart": "07AE1D",
+          "bytes": "AE640260A0002078AFA0012078AFA947222B8001A9038002",
+          "sha256": "114697C9CE1451D5CCE3FF8CC58137EB1077F4C8EDBE37F5F4C40FA3FBBF6D27"
+        },
+        {
+          "address": "07AE84",
+          "target": "01802B",
+          "spanStart": "07AE74",
+          "bytes": "201EAFA902A004201EAFA9308534A947222B8001A9038016",
+          "sha256": "515E0CF2DA06B4F66EEFD6E157BF86695C7B39E5CBDD2B79B8D9259B23EFC5B4"
+        }
+      ]
     }
   ]
 }

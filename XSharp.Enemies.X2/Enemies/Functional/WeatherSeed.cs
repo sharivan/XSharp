@@ -11,7 +11,13 @@ public sealed class WeatherSeed : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public bool Rainy { get; set; }
     private bool hatched;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache] internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+        // The weather branch selects Type values at runtime rather than Create<T> calls.
+        Engine.PrecacheEntityAssets<Rightod>();
+        Engine.PrecacheEntityAssets<Sabottein>();
+    }
     protected override void OnSpawn() { base.OnSpawn(); hatched = false; }
     protected override void OnThink()
     {
@@ -19,6 +25,8 @@ public sealed class WeatherSeed : ContentEnemy
         if (!hatched && Landed)
         {
             hatched = true;
+            // X2 USA $02:C0B6..C0BC queues the impact before debris/child allocation.
+            PlayNativeSound(0x2C, "Weather capsule impact");
             var child = Rainy ? Rightod.Data : Sabottein.Data;
             SpawnChild(child.ActorType, Origin + (0, Definition.Hitbox.Bottom - child.Hitbox.Bottom));
             Kill();

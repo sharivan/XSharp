@@ -20,6 +20,12 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
     internal bool HasContext(OriginalGame game, string context)
         => contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
 
+    internal bool TryGetCommandName(OriginalGame game, string context, int command, out string name)
+    {
+        name = null;
+        return contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null && commands.TryGetValue(command, out name);
+    }
+
     internal bool Precache(OriginalGame game, string context)
     {
         if (string.IsNullOrWhiteSpace(context) || context is "." or ".." || context.IndexOfAny(new[] { '/', '\\', ':' }) >= 0)
