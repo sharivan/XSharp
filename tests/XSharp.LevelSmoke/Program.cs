@@ -211,6 +211,31 @@ internal static class Program
         for (int i = 0; i < 35; i++) BaseEngine.RunSingleFrame();
         if (requests.Count(r => r.Action == "Chill Penguin slide" && r.Command == 0x49) != 1)
             throw new InvalidOperationException("Penguin slide did not emit its own cue once at launch.");
+        var mistProperty = boss.GetType().GetProperty("Mist", flags)!;
+        object mist = mistProperty.GetValue(boss)!;
+        var playMist = mist.GetType().GetMethod("Play")!;
+        var stopMist = mist.GetType().GetMethod("Stop")!;
+        playMist.Invoke(mist, null); playMist.Invoke(mist, null);
+        var storm = requests.Single(r => r.Action == "Chill Penguin snowstorm");
+        var stormChannel = engine.GetSoundChannelByIndex(5);
+        if (storm.Command != 0x73 || storm.ChannelIndex != 5 || !stormChannel.Playing || stormChannel.Stream.LoopPoint >= 0)
+            throw new InvalidOperationException("Penguin snowstorm must request one finite clip per activation.");
+        using (var stormState = new MemoryStream())
+        {
+            using (var writer = new BinaryWriter(stormState, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+            stormState.Position = 0;
+            using (var reader = new BinaryReader(stormState, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        }
+        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
+        mist = mistProperty.GetValue(boss)!;
+        if (!stormChannel.Playing || !stormChannel.Stream.Source.Names.Contains("Native/X1/Common/73"))
+            throw new InvalidOperationException("Restoring an active snowstorm lost its native source.");
+        stopMist.Invoke(mist, null); stopMist.Invoke(mist, null);
+        if (!stormChannel.Playing || stormChannel.Stream.LoopPoint >= 0)
+            throw new InvalidOperationException("Ending the snowstorm must let the finite native tail drain.");
+        playMist.Invoke(mist, null); stopMist.Invoke(mist, null);
+        if (requests.Count(r => r.Action == "Chill Penguin snowstorm") != 2)
+            throw new InvalidOperationException("Reactivating snowstorm must queue one new cue.");
         boss.Velocity = Vector.NULL_VECTOR;
         boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.BLOWING;
         for (int i = 0; i <= XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin.PENGUIN_SHOT_START_FRAME; i++) BaseEngine.RunSingleFrame();
@@ -229,7 +254,8 @@ internal static class Program
         if (channel.Playing || sounds.Count != soundCount)
             throw new InvalidOperationException("Boss death failed to stop its restored breath or gameplay grew the audio cache.");
         Console.WriteLine(JsonSerializer.Serialize(new { penguinNativeAudio = true, destructionTypes = 3, slide = true,
-            finiteBreath = true, sustainedChannel = 5, activeBreathStateRoundTrip = true, stoppedOnDeath = true, soundCount }));
+            finiteSnowstorm = true, snowstormStateRoundTrip = true, finiteBreath = true, sustainedChannel = 5,
+            activeBreathStateRoundTrip = true, stoppedOnDeath = true, soundCount }));
         return 0;
     }
 

@@ -496,5 +496,28 @@
       "x2AudibleManifestReferences": 4276
     },
     "limits": "Functional body scheduling/spread/trajectory/damage adapters remain. Identified secondary cues are named/documented without being attached to the wrong primary action."
+  },
+  "penguinSnowstormFollowUp": {
+    "source": "docs/penguin-snowstorm-source.json",
+    "command": "X1/Common/73",
+    "nativeRequestsPerStorm": 1,
+    "originalStormUpdates": 120,
+    "finiteClip": true,
+    "legacyFallbackOnly": true,
+    "validation": {
+      "realDX9": true,
+      "repeatedPlayStop": true,
+      "secondActivation": true,
+      "activeStormStateRoundTrip": true,
+      "finiteTailAfterVisualStop": true,
+      "priorPenguinCases": true,
+      "soundCount": 175
+    },
+    "catalog": {
+      "identities": 64,
+      "namedAudiblePairs": 63,
+      "uniqueQueueSites": 87,
+      "commandCallReferences": 93
+    }
   }
 }

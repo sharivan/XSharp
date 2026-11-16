@@ -445,5 +445,12 @@
     "Command": 94,
     "Name": "Sole Solar Primary Beam",
     "Evidence": "07B0B6"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 115,
+    "Name": "Chill Penguin Snowstorm",
+    "Evidence": "87F029"
   }
 ]

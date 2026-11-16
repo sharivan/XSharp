@@ -38,6 +38,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac` | `x1-5E-kuwanger-elevator-boarding.flac` |
 | X1 | `7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac` | `x1-5F-kuwanger-elevator-motor-pulse.flac` |
 | X1 | `9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a.flac` | `x1-72-chill-penguin-freezing-breath.flac` |
+| X1 | `e58fd8561462a34d4629f1d654804956eb8d4bc3934b3945164a8ac55b997128.flac` | `x1-73-chill-penguin-snowstorm.flac` |
 | X1 | `10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac` | `x1-78-ice-projectile-break.flac` |
 | X1 | `b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac` | `x1-93-destruction-burst-1.flac` |
 | X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
@@ -75,4 +76,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 62 renamed audio files and 62 renamed individual manifests.
+Current inventory: 63 renamed audio files and 63 renamed individual manifests.

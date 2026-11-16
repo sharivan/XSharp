@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "actor": "Chill Penguin snowstorm stage effect",
+  "sourceSpans": [
+    {
+      "address": "81B82F",
+      "length": 18,
+      "sha256": "EA74BD34308D491EBF3108883B932ED46DAF84BE589A47CF3CB12BFF5D5657D0",
+      "purpose": "Boss writes 1 to parent/controller field 1B after hanging animation ends"
+    },
+    {
+      "address": "87EF91",
+      "length": 20,
+      "sha256": "7D909AB343E98488AFDB80BB24A0443FF8DE8389A42708E26F5D9E4EDC9DFA62",
+      "purpose": "Stage-effect dispatch includes waiting EFF6 and active F030"
+    },
+    {
+      "address": "87EFF6",
+      "length": 113,
+      "sha256": "F2C3D87CB9A51D1BB2B857A7E229FAF2580300DD4EF0699A56D539917A56E1CA",
+      "purpose": "Consume parent signal, initialize timer 78, queue centered 73 once, update storm and finish"
+    },
+    {
+      "address": "87F0F5",
+      "length": 27,
+      "sha256": "BF85ED2C05C6DE65CC240B5C1FA37CA73F6874DC1EE036BC2AABE15EEBD8FB34",
+      "purpose": "Parent health/death check changes visual phase without an audio stop"
+    }
+  ],
+  "command": "73",
+  "queueSite": "87F029",
+  "queueTarget": "8088CD",
+  "stormUpdates": 120,
+  "requestsPerActivation": 1,
+  "clipFrames": 56888,
+  "clipSampleRate": 32040,
+  "clipEnd": "silence",
+  "engineChannel": 5,
+  "loopAdded": false,
+  "limits": "Existing engine visual/parent timing adapter. No complete SPC arbitration or emulator/acoustic parity claim. Spectral similarity of the old WAV was a search hint; ROM parent signal and controller flow establish the binding. The 81C319 command 2F belongs to Planty, not this effect."
+}

@@ -1232,6 +1232,22 @@
           "sha256": "6C4985F339FD9CE9EA0196668D82ADD48B492EB6BE90AA19B7E876D742480079"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 115,
+      "name": "Chill Penguin Snowstorm",
+      "calls": [
+        {
+          "address": "87F029",
+          "target": "8088CD",
+          "spanStart": "87F019",
+          "bytes": "A011B10C294004118D401F2083F0A97322CD88804CF5F0CE",
+          "sha256": "F9C0775C4C75324948F51759DFDA20F2D778A1176A9EFAEE126CF20AF0F46D37"
+        }
+      ]
     }
   ]
 }

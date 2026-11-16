@@ -120,12 +120,12 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 - Penguin ice projectile destruction uses 78 ($81:BB90); sculpture destruction and escape from
   the player's frozen block use 4C ($81:BDAC/BDE9 and BEBA/BEEC). Each existing Explode guard
   queues once, without appending generic explosion 23. Their bodies/collision/mash timing retain
-  their current engine adapters. Snowstorm ambience is still awaiting its separate source review.
+  their current engine adapters. Snowstorm is covered separately below.
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 63 command/context
-identities, 86 unique verified call sites and 92 command/call references; 62 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 64 command/context
+identities, 87 unique verified call sites and 93 command/call references; 63 identities have named audible clips.
 
 ## Remaining audit
 
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 62 physical clips and their individual manifests for 63 identities.
+The expanded catalog now names 63 physical clips and their individual manifests for 64 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -197,3 +197,20 @@ bank 04. Existing body/trajectory/damage scheduling remains an adapter.
 Four allocation/art-role regressions passed, including exhausted allocation and two
 successive volleys. The real DX9 mixed-game smoke also exercised both primaries inside
 Sponge and restored its state. This does not certify complete native multiweapon AI.
+
+
+Penguin snowstorm now queues finite Common 73 once when the visual effect starts,
+matching the parent signal at $81:B833..B841 and the separate stage-effect controller
+$87:EFF6..F066. The source writes a 120-update timer, queues centered 73 at $87:F029,
+and never requests another sound during that storm. The existing 120-update visual
+adapter remains. No artificial PCM loop or stop command is added to the native clip;
+its finite tail drains naturally, including when the boss ends the visual effect.
+The old WAV loop remains only as the missing-native-assets fallback. StartPlaying
+also requests its prepared sound on spawn. Native source-game metadata is fixed to X1.
+
+The DX9 Penguin regression additionally covers repeated Play/Stop calls, a second
+storm activation, active-storm state restoration and a finite tail after visual Stop.
+The existing destruction, slide, breath and death-stop cases still pass with 175
+prepared sounds and no runtime cache growth. The source research is retained in
+[penguin snowstorm source](penguin-snowstorm-source.json); this is not complete boss
+AI, global SPC voice arbitration or live emulator acoustic certification.

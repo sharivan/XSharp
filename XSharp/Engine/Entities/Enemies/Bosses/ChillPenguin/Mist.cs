@@ -1,16 +1,20 @@
 ﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Content;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 
+[NativeSoundGame(OriginalGame.X1)]
 internal class Mist : HUD.HUD
 {
     #region Precache
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheNativeSoundContext(OriginalGame.X1);
         Engine.PrecacheSound("Enemy Sound (05)", @"X1\68 - MMX - Enemy Sound (05).wav");
 
         var spriteSheet = Engine.CreateSpriteSheet("Mist", true, true);
@@ -63,23 +67,30 @@ internal class Mist : HUD.HUD
         Offset = (MistDirection == Direction.RIGHT ? -SCENE_SIZE : 0, -SCENE_SIZE);
     }
 
-    private void PlaySnowSoundLoop()
+    private bool nativeSnowSound;
+
+    private void PlaySnowSound()
     {
-        Engine.PlaySound(5, "Enemy Sound (05)", 1.2, 0.128);
+        // $87:EFF6..F02D: one centered request at the start of the 120-update storm.
+        // The native $73 program is finite; do not repeat its captured PCM.
+        nativeSnowSound = Engine.PlayNativeSound(OriginalGame.X1, 0x73,
+            "Chill Penguin snowstorm", GetType().FullName, channelIndex: 5);
+        if (!nativeSnowSound) Engine.PlaySound(5, "Enemy Sound (05)", 1.2, 0.128);
     }
 
     private void FinishSnowSoundLoop()
     {
-        Engine.ClearSoundLoopPoint(5, "Enemy Sound (05)", true);
+        // The original controller does not issue a sound-stop command on expiry.
+        if (!nativeSnowSound) Engine.ClearSoundLoopPoint(5, "Enemy Sound (05)", true);
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
 
-        Visible = StartPlaying;
-
+        Visible = false;
         ResetOffset();
+        if (StartPlaying) Play();
     }
 
     protected override void OnPostThink()
@@ -117,7 +128,7 @@ internal class Mist : HUD.HUD
         if (!Visible)
         {
             Visible = true;
-            PlaySnowSoundLoop();
+            PlaySnowSound();
             ResetOffset();
         }
     }

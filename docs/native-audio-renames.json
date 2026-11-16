@@ -266,6 +266,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e58fd8561462a34d4629f1d654804956eb8d4bc3934b3945164a8ac55b997128.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-73-chill-penguin-snowstorm.flac",
+      "originalManifest": "X1/Sfx/Clips/e58fd8561462a34d4629f1d654804956eb8d4bc3934b3945164a8ac55b997128.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-73-chill-penguin-snowstorm.flac.clip.json",
+      "sha256": "9A55B7C566D287899CDA563457F1E5AE7C586E80392D5BA14A30FA3964F4CE5D",
+      "pcmSha256": "9A81CD63EF4BC4D82B8E29F8612635E6CBBC07692AE707541EBC6B588782AAFB",
+      "deduplicationKey": "e58fd8561462a34d4629f1d654804956eb8d4bc3934b3945164a8ac55b997128"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac",
       "renamedFile": "X1/Sfx/Clips/x1-78-ice-projectile-break.flac",
       "originalManifest": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac.clip.json",
