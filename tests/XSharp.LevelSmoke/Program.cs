@@ -140,7 +140,8 @@ internal static class Program
             (typeof(XSharp.Enemies.X2.CannonDriver), 0x24, 16, 16, 3),
             (typeof(XSharp.Enemies.X2.SoleSolar), 0x5E, 24, 8, 1),
             (typeof(XSharp.Enemies.X3.WalkBlaster), 0x29, 16, 8, 1),
-            (typeof(XSharp.Enemies.X3.DrimoleW), 0x13, 24, 16, 1) })
+            (typeof(XSharp.Enemies.X3.DrimoleW), 0x13, 24, 16, 1),
+            (typeof(XSharp.Enemies.X1.SlideCannon), 0x33, 16, 8, 1) })
         {
             var actor = (XSharp.Enemies.Common.ContentEnemy)engine.Entities.Create(type, new { Origin = engine.Player.Origin + (80, -16) }).Target;
             actor.Spawn(); BaseEngine.RunSingleFrame();
@@ -185,7 +186,7 @@ internal static class Program
             !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
-            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 4, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
+            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 5, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -598,6 +599,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.SoleSolar>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.WalkBlaster>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.DrimoleW>();
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.SlideCannon>();
             }
         }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }

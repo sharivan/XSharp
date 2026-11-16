@@ -130,7 +130,7 @@ identities, 90 unique verified call sites and 96 command/call references; 64 ide
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 44 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 45 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -241,3 +241,13 @@ Four X3 allocation/art checks cover Walk Blaster and Drimole-W (including reject
 allocation and no repeated child cue); DX9 mixed-stage coverage now contains four
 reviewed primary attacks. Common 42 is shared with Head Gunner Custom and is named
 Heavy Projectile Launch with its paired individual manifest renamed as well.
+
+
+Slide Cannon now binds the already identified X1 Common 33 call at $87:B43C
+to accepted projectile creation. Its helper $87:B3D7 uses enemy-projectile 13,
+subtype 3, inherited assembly 69/palette and horizontal speed 0200. Shared child
+$83:A652 selects animation by subtype; selector 3 holds frame 6 for eight native
+updates. The existing fixed 16x8 flight image is correct. Functional aimed movement,
+speed, body scheduling and lifetime are retained adapters. Allocation rejection is
+silent, and child updates do not repeat the cue. Six primary allocation/art cases
+cover this actor, Cannon Driver and Sole Solar; mixed-stage DX9 covers five primaries.

@@ -1289,6 +1289,41 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Primary subtype 0 helper 07A7EC queues Common 13 at 07A839 only after successful allocation; selector 01 uses frames 11/12/13 for four updates each, then timer 10 expires and selector 02 uses frames 14/15/16 for two updates each with horizontal velocity 0200. These are two flight phases, not impact frames. Secondary subtype 2 helper 07A840 queues 42 at 07A8A9 and selects 03/frame17. Existing generic primary art samples frames 12/13/14/15 from both valid native flight phases and is unchanged; body, phase timing, motion, hitboxes and six-tick playback remain adapters. Secondary native controller unported."
+    },
+    {
+      "Actor": "SlideCannon",
+      "Game": "X1",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 19,
+      "Entry": "83A652",
+      "AssemblyId": 105,
+      "AnimationSelector": 3,
+      "Frames": [
+        6
+      ],
+      "SourceSpans": [
+        {
+          "Address": "87B3D7",
+          "Length": 108,
+          "Sha256": "F54BE329A64C4745BEF313E41878E03D77F0E984DDBD8356A259CF91792D9A73",
+          "BytesBase64": "IliDgtBj/gAAqROdCgClGJ0YAKU7BRGdEQClFp0WAKkDnQsAqQCdKAClESlA8BHCIKkAAp0aAKkXAI0AAEwltMIgqQD+nRoAqen/jQAApQUYbQAAnQUApQidCACpxtGdIACpMwAiooiA4jBg"
+        },
+        {
+          "Address": "83A652",
+          "Length": 98,
+          "Sha256": "ECFB5A65E5B61FA5445C1C8959B6D3373C135BF3C240BC1EF88D091C0B18BDB8",
+          "BytesBase64": "pgH8WKZrXKZ9pqkChQGFJ6kBhSipAoUmqQKFEiK0gIKpYIU5pQsiB4+EYMY50ANMpaalKNAEIkObhCIDm4TQEyI+goIi6o6EIrSAgqUO0BFMr6alFsko0AQiq6SEIqODgmA="
+        },
+        {
+          "Address": "AFD13F",
+          "Length": 5,
+          "Sha256": "90BDD29D37D672516F1967BD0658BA7BC505874279722727333B93C6405A387F",
+          "BytesBase64": "CIAG/f8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "87B3D7 allocates projectile13 through 828358, sets subtype3, inherits owner assembly/palette, horizontal0200, and queues 33 at 87B43C only on success. Shared projectile dispatcher 83A652 uses subtype as animation selector; assembly69 selector3 holds frame6 for eight native updates. Existing functional Aimed body/aim/speed/lifetime remain adapters; the fixed flight art is correct."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

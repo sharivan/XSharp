@@ -590,5 +590,22 @@
       "x3DecodedHashVerifiedFiles": 176,
       "x3AudibleReferences": 3574
     }
+  },
+  "slideCannonFollowUp": {
+    "command": "X1/Common/33",
+    "queueSite": "87B43C",
+    "successfulAllocationOnly": true,
+    "projectile": "13",
+    "subtype": 3,
+    "assembly": "69",
+    "selector": 3,
+    "frame": 6,
+    "validation": {
+      "primaryAllocationArtCasesPassed": 6,
+      "mixedDX9ReviewedPrimaries": 5,
+      "mixedDX9Passed": true
+    },
+    "catalogUnchanged": true,
+    "limits": "Functional aimed trajectory/speed/body timing/lifetime retained. No native AI or acoustic parity claim."
   }
 }

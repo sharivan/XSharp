@@ -685,8 +685,39 @@
     {
       "game": "X1",
       "actor": "SlideCannon",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "87B3D7",
+          "length": 108,
+          "sha256": "F54BE329A64C4745BEF313E41878E03D77F0E984DDBD8356A259CF91792D9A73",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "83A652",
+          "length": 98,
+          "sha256": "ECFB5A65E5B61FA5445C1C8959B6D3373C135BF3C240BC1EF88D091C0B18BDB8",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "AFD13F",
+          "length": 5,
+          "sha256": "90BDD29D37D672516F1967BD0658BA7BC505874279722727333B93C6405A387F",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87B43C",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 51,
+              "context": "Common",
+              "name": "Enemy Laser Shot"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 63,
       "art": "XSharp.Enemies.X1/Assets/Enemies/SlideCannon.json"
@@ -2312,7 +2343,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 44,
-    "queueCandidateReferences": 30
+    "entriesWithSourceSpans": 45,
+    "queueCandidateReferences": 31
   }
 }
