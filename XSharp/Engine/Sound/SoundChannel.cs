@@ -7,6 +7,7 @@ namespace XSharp.Engine.Sound;
 public abstract class SoundChannel : IDisposable, ISerializable
 {
     internal string name;
+    protected readonly object playbackControl = new();
 
     public int Index
     {
@@ -69,31 +70,34 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     public void Play(PrecachedSound sound, double stopTime, double loopTime, bool ignoreUpdatesUntilPlayed = false)
     {
-        if (Stream.Playing && Stream.IgnoreUpdatesUntilPlayed)
-            return;
-
-        // Stop the device before changing the provider's source or format.
-        StopPlayer();
-        if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
+        lock (playbackControl)
         {
-            var range = sound.Metadata.GetByteRange(sound.Stream);
-            Stream.UpdateSource(sound, range.Stop, range.Loop, ignoreUpdatesUntilPlayed);
-        }
-        else
-            Stream.UpdateSource(sound, stopTime, loopTime, ignoreUpdatesUntilPlayed);
+            if (Stream.Playing && Stream.IgnoreUpdatesUntilPlayed)
+                return;
 
-        if (!Stream.Playing)
-        {
-            Stream.Play();
-        }
+            // Stop the device before changing the provider's source or format.
+            StopPlayer();
+            if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
+            {
+                var range = sound.Metadata.GetByteRange(sound.Stream);
+                Stream.UpdateSource(sound, range.Stop, range.Loop, ignoreUpdatesUntilPlayed);
+            }
+            else
+                Stream.UpdateSource(sound, stopTime, loopTime, ignoreUpdatesUntilPlayed);
 
-        if (!Initialized)
-        {
-            Init(Stream);
-            Initialized = true;
-        }
+            if (!Stream.Playing)
+            {
+                Stream.Play();
+            }
 
-        Play();
+            if (!Initialized)
+            {
+                Init(Stream);
+                Initialized = true;
+            }
+
+            Play();
+        }
     }
 
     public void Play(PrecachedSound sound, double loopTime, bool ignoreUpdatesUntilFinished = false)
@@ -120,15 +124,21 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     public void StopStream()
     {
-        Stream.Stop();
+        lock (playbackControl)
+        {
+            Stream.Stop();
+        }
     }
 
     public abstract void StopPlayer();
 
     public void Stop()
     {
-        StopStream();
-        StopPlayer();
+        lock (playbackControl)
+        {
+            StopStream();
+            StopPlayer();
+        }
     }
 
     public bool IsPlaying(PrecachedSound sound)
@@ -138,27 +148,34 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     public void Deserialize(ISerializer serializer)
     {
-        Stream.Deserialize(serializer);
-        Volume = serializer.ReadFloat();
-        SavedVolume = serializer.ReadFloat();
-
-        if (Stream.Playing)
+        lock (playbackControl)
         {
-            if (!Initialized)
-            {
-                Init(Stream);
-                Initialized = true;
-            }
+            StopPlayer();
+            Stream.Deserialize(serializer);
+            Volume = serializer.ReadFloat();
+            SavedVolume = serializer.ReadFloat();
 
-            Play();
+            if (Stream.Playing)
+            {
+                if (!Initialized)
+                {
+                    Init(Stream);
+                    Initialized = true;
+                }
+
+                Play();
+            }
         }
     }
 
     public void Serialize(ISerializer serializer)
     {
-        Stream.Serialize(serializer);
-        serializer.WriteFloat(Volume);
-        serializer.WriteFloat(SavedVolume);
+        lock (playbackControl)
+        {
+            Stream.Serialize(serializer);
+            serializer.WriteFloat(Volume);
+            serializer.WriteFloat(SavedVolume);
+        }
     }
 
     public void SaveVolume()

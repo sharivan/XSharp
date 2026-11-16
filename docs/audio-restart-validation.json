@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-15",
+  "previousChannelCommit": "3dcdd5b",
+  "beforeFix": {
+    "scope": "Previous restart algorithm with only an injectable IWavePlayer seam; not a full historical checkout",
+    "focusedFailedCases": 3,
+    "cases": ["restart-during-stop", "restart-after-Stopped-before-worker-exit", "UI-context-captured-by-output-factory"]
+  },
+  "afterFix": {
+    "audioSuitePassed": 41,
+    "audioSuiteFailed": 0,
+    "audioSuiteSkipped": 0,
+    "finalFocusedLifecycleAndDevicePassed": 8,
+    "bossMusicDispatchPassed": 49,
+    "nativeFilesDecodedAndValidated": 555,
+    "rapidReplacementDeviceRunsPerTest": 12,
+    "actualVictoryToTeleportDeviceRunsPerTest": 6,
+    "teleportFrames": 72923,
+    "teleportSampleRate": 44100,
+    "physicalOutputReachedFullTargetLength": true,
+    "asynchronousOutputErrors": 0,
+    "demoReleaseBuildPassed": true,
+    "nonemptyNativeAssetBuildOutputs": 1
+  },
+  "limits": "Muted device completion and output-position checks; no loopback acoustic capture or manual full Penguin boss-encounter replay"
+}

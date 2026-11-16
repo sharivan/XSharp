@@ -1,38 +1,80 @@
-﻿using NAudio.Wave;
+using NAudio.Wave;
 
 namespace XSharp.Engine.Sound;
 
 public class NAudioSoundChannel : SoundChannel
 {
-    private WaveOutEvent player;
+    private IWavePlayer player;
+    private readonly Func<IWavePlayer> createOutput;
     private ISoundStream outputStream;
     private WaveFormat outputFormat;
+    private TaskCompletionSource<bool> playbackStopped;
+    private Exception lastPlaybackException;
+    private bool disposed;
+
+    /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
+    public Exception LastPlaybackException => Volatile.Read(ref lastPlaybackException);
+
+    /// <summary>Completion of the latest device run, after queued buffers drain or an explicit stop.</summary>
+    public Task PlaybackCompletion
+    {
+        get { lock (playbackControl) return playbackStopped?.Task ?? Task.CompletedTask; }
+    }
 
     public override float Volume
     {
-        get => player.Volume;
-        set => player.Volume = value;
+        get { lock (playbackControl) return player.Volume; }
+        set { lock (playbackControl) player.Volume = value; }
     }
 
-    public NAudioSoundChannel(float volume = 1)
-        : base(volume)
+    public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
+
+    /// <summary>The factory must create a fresh output instance. It runs without a UI synchronization context.</summary>
+    public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume = 1) : base(volume)
     {
-        player = new WaveOutEvent()
+        this.createOutput = createOutput ?? throw new ArgumentNullException(nameof(createOutput));
+        player = CreateOutput(volume);
+    }
+
+    private IWavePlayer CreateOutput(float volume)
+    {
+        // WaveOutEvent posts PlaybackStopped to the context captured in its
+        // constructor. StopPlayer must be able to join from the game/UI thread
+        // without waiting for that same thread to pump a posted notification.
+        var context = SynchronizationContext.Current;
+        IWavePlayer output;
+        try
         {
-            Volume = volume
-        };
+            SynchronizationContext.SetSynchronizationContext(null);
+            output = createOutput();
+        }
+        finally { SynchronizationContext.SetSynchronizationContext(context); }
+        output.Volume = volume;
+        output.PlaybackStopped += OnOutputStopped;
+        return output;
     }
 
-    protected override ISoundStream CreateSoundStream()
+    private void OnOutputStopped(object sender, StoppedEventArgs args)
     {
-        return new NAudioSoundStream();
+        Volatile.Write(ref lastPlaybackException, args.Exception);
+        // No playbackControl lock here: the controlling thread can be joining
+        // this worker while holding it. Completion is the callback's last action.
+        Volatile.Read(ref playbackStopped)?.TrySetResult(true);
     }
+
+    protected override ISoundStream CreateSoundStream() => new NAudioSoundStream();
 
     public override void Dispose()
     {
-        player.Dispose();
-
-        base.Dispose();
+        lock (playbackControl)
+        {
+            if (disposed) return;
+            StopPlayer();
+            player.PlaybackStopped -= OnOutputStopped;
+            player.Dispose();
+            base.Dispose();
+            disposed = true;
+        }
     }
 
     protected override void Init(ISoundStream stream)
@@ -44,20 +86,45 @@ public class NAudioSoundChannel : SoundChannel
 
     protected override void Play()
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
         var format = ((NAudioSoundStream)outputStream).WaveFormat;
         if (!format.Equals(outputFormat))
         {
+            WaitForStoppedWorker();
             float volume = player.Volume;
+            player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
-            player = new WaveOutEvent { Volume = volume };
+            player = CreateOutput(volume);
             player.Init((NAudioSoundStream)outputStream);
             outputFormat = format;
         }
-        player.Play();
+        if (player.PlaybackState == PlaybackState.Stopped)
+        {
+            // State becomes Stopped before WaveOutEvent's worker finally block
+            // finishes. Reusing the device earlier lets that old worker stop a
+            // newer playback or consume its PCM buffers.
+            WaitForStoppedWorker();
+            playbackStopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Volatile.Write(ref lastPlaybackException, null);
+            try { player.Play(); }
+            catch { playbackStopped.TrySetResult(true); throw; }
+        }
+        else player.Play();
+    }
+
+    private void WaitForStoppedWorker()
+    {
+        if (playbackStopped != null && !playbackStopped.Task.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("The audio output worker did not finish stopping; refusing an unsafe restart.");
     }
 
     public override void StopPlayer()
     {
-        player.Stop();
+        lock (playbackControl)
+        {
+            if (disposed) return;
+            player.Stop();
+            WaitForStoppedWorker();
+        }
     }
 }

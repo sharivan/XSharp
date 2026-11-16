@@ -85,6 +85,18 @@ ignored updates preserve the active channel cursor/device. The Windows output
 device is reinitialized when switching rates or PCM sample formats, preserving
 volume and avoiding playback at the preceding track's rate.
 
+Device stops are asynchronous in NAudio 2.2.1. The backend joins the previous
+output worker before changing the source, restarting, restoring a save state,
+replacing a device or disposing it. Merely observing `PlaybackState.Stopped`
+is insufficient: the old worker can still be executing its final state write.
+Outputs are created without a UI synchronization context so joining from the
+game/UI thread does not depend on a notification posted back to that thread.
+Control operations on a channel are serialized; callbacks signal completion
+without acquiring the channel control lock. `PlaybackCompletion` describes the
+latest device run, including draining queued audio; the PCM reader's `Playing`
+flag alone does not describe that drain. `LastPlaybackException` exposes an
+asynchronous output failure. See [restart regression](audio-restart-regression.md).
+
 The runtime follows the manifest precisely; it does not improve the extractor's
 source-level timing estimate. Current music loops have a roughly 16 ms native
 sequencer-grid precision, not sample-exact recurrence of the complete SNES DSP

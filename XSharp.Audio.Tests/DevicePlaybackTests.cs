@@ -6,12 +6,67 @@ namespace XSharp.Audio.Tests;
 
 public sealed class DevicePlaybackTests
 {
+    [LocalDevice]
+    public async Task RapidReplacementPlaysEveryFiniteTargetThroughThePhysicalOutputQueue()
+    {
+        var factory = new NAudioWaveStreamFactory();
+        string fixture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "tone.wav");
+        using var sound = new PrecachedSound("finite", fixture, factory.FromFile(fixture));
+        WaveOutEvent? output = null;
+        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0);
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            channel.Play(sound);
+            // Let some runs stop during startup, and others while feeding buffers.
+            if (attempt % 3 != 0) await Task.Delay(attempt % 3);
+            channel.Play(sound);
+            await channel.PlaybackCompletion.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Null(channel.LastPlaybackException);
+            Assert.Equal(sound.Stream.Length, channel.Stream.Position);
+            Assert.True(output!.GetPosition() >= sound.Stream.Length,
+                $"Attempt {attempt}: output stopped before the entire finite PCM payload played.");
+        }
+    }
+
+    [LocalDeviceWithGameAssets]
+    public async Task VictoryToTeleportClipPlaysToCompletionOnRepeatedDeviceRuns()
+    {
+        string native = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO")!;
+        string sounds = Path.GetFullPath(Path.Combine(native, "..", "X1"));
+        var factory = new NAudioWaveStreamFactory();
+        using var victory = new PrecachedSound("victory", "victory", factory.FromFile(Path.Combine(sounds, "16 - MMX - X Upgrade Complete.wav")));
+        using var teleport = new PrecachedSound("teleport", "teleport", factory.FromFile(Path.Combine(sounds, "18 - MMX - X Fade Out.wav")));
+        WaveOutEvent? output = null;
+        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0);
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            channel.Play(victory);
+            if (attempt > 0) await Task.Delay(attempt * 7);
+            channel.Play(teleport);
+            await channel.PlaybackCompletion.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Null(channel.LastPlaybackException);
+            Assert.Equal(teleport.Stream.Length, channel.Stream.Position);
+            Assert.True(output!.GetPosition() >= teleport.Stream.Length,
+                $"Teleport attempt {attempt} did not reach its final output samples.");
+        }
+    }
+
     public sealed class LocalDeviceAttribute : FactAttribute
     {
         public LocalDeviceAttribute()
         {
             if (Environment.GetEnvironmentVariable("XSHARP_TEST_AUDIO_DEVICE") != "1")
                 Skip = "Set XSHARP_TEST_AUDIO_DEVICE=1 for a muted real WaveOut playback/format-switch smoke test.";
+        }
+    }
+
+    public sealed class LocalDeviceWithGameAssetsAttribute : FactAttribute
+    {
+        public LocalDeviceWithGameAssetsAttribute()
+        {
+            if (Environment.GetEnvironmentVariable("XSHARP_TEST_AUDIO_DEVICE") != "1" ||
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO")))
+                Skip = "Set XSHARP_TEST_AUDIO_DEVICE=1 and XSHARP_TEST_NATIVE_AUDIO to exercise the actual victory/teleport files.";
         }
     }
 
