@@ -46,6 +46,8 @@ public sealed class MineCart : OriginalObjectSprite
         }
         if (mode == 1)
         {
+            if ((Engine.FrameCounter & 3) == 0)
+                Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x37, "Mine Cart rolling", GetType().FullName); // $8898D7.
             int tile = TerrainAt(Origin + (0, 12)) & 127;
             int category = tile is 1 or 2 ? 0 : tile is 3 or 4 ? 1 : tile is >= 5 and <= 8 ? 2 : tile is >= 9 and <= 12 ? 3 : 4;
             if (vx >= 0 && category < 4) category = Control.SlopeReverse[category];
