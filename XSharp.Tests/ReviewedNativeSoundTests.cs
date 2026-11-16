@@ -12,6 +12,41 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, false)]
+    [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, true)]
+    [InlineData(typeof(XSharp.Enemies.X2.SoleSolar), (byte)0x5E, 1, 24, 8, false)]
+    [InlineData(typeof(XSharp.Enemies.X2.SoleSolar), (byte)0x5E, 1, 24, 8, true)]
+    public void ReviewedPrimaryAttackCuesMatchTheirProjectileRoleAndRequireAllocation(Type type, byte command, int count, int width, int height, bool exhausted)
+    {
+        Prepare(type); var actor = Spawn(type);
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted) slots.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            for (int volley = 0; volley < 2; volley++)
+                typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+            Assert.Equal(exhausted ? 0 : 2, requests.Count);
+            Assert.Equal(exhausted ? 0 : count * 2, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.All(requests, request => { Assert.Equal(command, request.Command); Assert.Equal("Common", request.Context); });
+            foreach (var shot in engine.Entities.OfType<EnemyShot>())
+            {
+                shot.NotifySpawn(); shot.PostSpawn();
+                for (int tick = 0; tick < 18; tick++)
+                {
+                    Assert.Equal(width, (int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+                    Assert.Equal(height, (int)shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                    shot.PreThink(); shot.DoFrame(); shot.PostThink();
+                }
+            }
+            // The child update must not repeat the body's allocation cue.
+            Assert.Equal(exhausted ? 0 : 2, requests.Count);
+        }
+        finally { slots.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
     [InlineData(typeof(XSharp.Enemies.X1.RoadAttacker), "XSharp.Enemies.X1.RoadAttackerShot")]
     [InlineData(typeof(XSharp.Enemies.X2.RideroidG), "XSharp.Enemies.X2.RideroidBullet")]
     public void ReviewedExplicitProjectilesDoNotBorrowTheirOwnersCrashOrDamageCues(Type type, string childName)

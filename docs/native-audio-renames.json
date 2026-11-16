@@ -316,6 +316,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-01-light-projectile-launch.flac",
+      "originalManifest": "X2/Sfx/Clips/a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-01-light-projectile-launch.flac.clip.json",
+      "sha256": "B8CF7E10E32471DA978B1D5B1AEF8F4377F0B0CAC69D2A5B655C3C1E46B235C1",
+      "pcmSha256": "592C0FA200D453F3C08D3F395ADDF7BF44CF98D285F9C30275606B0D5AEDEA6C",
+      "deduplicationKey": "a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac",
       "renamedFile": "X2/Sfx/Clips/x2-09-enemy-landing.flac",
       "originalManifest": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac.clip.json",
@@ -483,6 +493,16 @@
       "sha256": "DB4FE7FA251DEA0ECE4AC5085275E6415130A2118EA905B006AE2F937EDE9265",
       "pcmSha256": "9291545E29515E63F3CA7C33D56940947F314FA6D78846A927C380CCAD421231",
       "deduplicationKey": "4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-5E-sole-solar-primary-beam.flac",
+      "originalManifest": "X2/Sfx/Clips/e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-5E-sole-solar-primary-beam.flac.clip.json",
+      "sha256": "2D2A41670F1AFCA04D9484B230956020322380EB47E7EAA55FBA7AD1CDEAAEE2",
+      "pcmSha256": "C1F66A8C54CEE1563BB37E6DFDCC92BB3E608CCB5CBABA5C40718BEB10B5BF57",
+      "deduplicationKey": "e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0"
     },
     {
       "game": "X2",

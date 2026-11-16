@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 61 command/context
-identities, 81 unique verified call sites and 87 command/call references; 60 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 63 command/context
+identities, 86 unique verified call sites and 92 command/call references; 62 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 40 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 42 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 60 physical clips and their individual manifests for 61 identities.
+The expanded catalog now names 62 physical clips and their individual manifests for 63 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -178,3 +178,22 @@ instance/owner-dependent SoundGame overrides, declare the bank in the source
 [Precache] callback or owning definition; the dependency pass never constructs
 actors or runs their instance getters to guess a game. Optional EnemyDefinition
 content keeps its existing data-owned precache path.
+
+
+The Cannon Driver functional spread now uses the reviewed heavy projectile's flight image,
+assembly 0B/script 05/frame 17 (16x16), rather than provisional flash/impact frames 3/4.
+All 35 existing atlas geometries and the 456x355 PNG extent were checked against native
+sprite parts; PNG bytes are unchanged. It requests Common 24 once after a successful
+primary allocation ($03:8EC1/8F6C), not once per generic spread bullet. The separate light
+projectile 02 queues 01 at $03:8FB9; that sound is named, but the native light controller
+is not wired into this functional primary adapter.
+
+Sole Solar's current 24x8 frame 18 corresponds to primary projectile 07, assembly 15,
+selector 08. Its native allocation queues 5E at $07:B0B6. The separate secondary projectile
+08 queues 13 at $07:B17F and uses selectors 0F/17. The table at $06:DE82 contains the three
+primary damage/script pairs 5/09, 3/08, 2/07; its data bank is 06, not the handler's program
+bank 04. Existing body/trajectory/damage scheduling remains an adapter.
+
+Four allocation/art-role regressions passed, including exhausted allocation and two
+successive volleys. The real DX9 mixed-game smoke also exercised both primaries inside
+Sponge and restored its state. This does not certify complete native multiweapon AI.

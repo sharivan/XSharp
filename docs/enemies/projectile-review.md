@@ -44,7 +44,8 @@ native body definitions. Functional Idle/Move/Attack/Shot sequences retain their
 six-tick timing. This catches an error that merely asserting the selected native
 index cannot detect; GPU rendering and emulator equivalence remain unverified.
 
-- Morgun: X2 projectile 0E, dispatch `$80:FA37` to `$15:FA1F`; same assembly 34,
+- Morgun: X2 projectile 0E, table `$80:FA37`, word entry `$80:FA53`,
+  trampoline `$80:FADE` to `$15:FA1F`; same assembly 34,
   script 5 selects flame-only frames 28..31. The former Shot frame 32 was a body
   pose. Native damage 3, lifetime 90 and final flicker are retained.
 - Ray Trap: X1 projectile 1C, dispatch `$80:F793` to `$83:AC6A`. The aim lookup at
@@ -309,3 +310,24 @@ pwsh -File tools/Test-EnemyProjectiles.ps1
 retains the explicit Snow Slider/Wild Tank state-table extents and selected code/
 animation bytes. Automatic indirect-table recovery can stop before valid states;
 an omitted allocation in a recovered graph is not evidence that no attack exists.
+
+
+### Cannon Driver and Sole Solar primary-role review
+
+The X2 enemy-projectile pointer table at `$80:FA37` is indexed by `id * 2`.
+It is not an array of five-byte trampoline records. Cannon Driver 01 uses word
+entry `$80:FA39` -> `$80:FA9D` -> `$02:D638`; 02 uses `$80:FA3B` -> `$80:FAA2`
+-> `$04:CC36`. Both initialize assembly 0B/selector 05, whose native loop holds
+frame 17. The existing atlas already contains it: 16x16 at (57,142), pivot (8,8).
+Its 35 frame geometries and unchanged PNG extent were validated directly; only
+Shot selection changes from provisional flash/impact 3/4 to flight 17.
+The functional primary retains its existing spread/trajectory and contact damage 4.
+Common 24 follows heavy allocation; the separate light role has damage 2, different
+motion and command 01. Naming that cue does not implement its controller.
+
+Sole Solar primary 07 uses `$80:FA45` -> `$80:FABB` -> `$04:CE11`, selecting from
+**data bank 06** table DE82: damage/script pairs 5/09, 3/08, 2/07. Current frame 18
+is selector 08's held 24x8 beam and now requests primary allocation cue 5E.
+Secondary 08 uses `$80:FA47` -> `$80:FAC0` -> `$02:D81B`, selectors 0F/17 and
+command 13; it is not the next frame of the primary. Generic body, trajectory and
+damage adapters remain. Revision-pinned spans are in projectile-source.json.

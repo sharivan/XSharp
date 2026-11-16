@@ -430,5 +430,71 @@
       "namedAudiblePairs": 60
     },
     "limits": "Fixed source metadata is not a runtime guess for owner-dependent identities or a complete semantic/acoustic audit."
+  },
+  "primaryProjectileRolesFollowUp": {
+    "catalog": {
+      "identities": 63,
+      "namedAudibleFilesAndManifests": 62,
+      "uniqueQueueSites": 86,
+      "commandCallReferences": 92
+    },
+    "cannonDriver": {
+      "projectile": "01",
+      "assembly": "0B",
+      "script": "05",
+      "frame": 17,
+      "size": [
+        16,
+        16
+      ],
+      "primaryCue": "24",
+      "sources": [
+        "038EC1",
+        "038F6C"
+      ],
+      "pngBytesUnchanged": true,
+      "existingFrameGeometriesValidated": 35,
+      "lightVariant": {
+        "projectile": "02",
+        "cue": "01",
+        "source": "038FB9",
+        "nativeControllerIntegrated": false
+      }
+    },
+    "soleSolar": {
+      "primaryProjectile": "07",
+      "currentArtScript": "08",
+      "currentArtFrame": 18,
+      "cue": "5E",
+      "source": "07B0B6",
+      "secondaryProjectile": "08",
+      "secondaryCue": "13",
+      "secondarySource": "07B17F",
+      "dataBank": "06",
+      "variantTable": "06DE82",
+      "variantDamageScriptPairs": [
+        "5/09",
+        "3/08",
+        "2/07"
+      ]
+    },
+    "validation": {
+      "newAllocationAndFlightImageCasesPassed": 4,
+      "pythonChecksPassed": 6,
+      "sourceSpanInventory": {
+        "entries": 116,
+        "entriesWithRevisionPinnedSpans": 42,
+        "queueCandidates": 27
+      },
+      "mixedDX9Stage": "X2 Sponge",
+      "primaryAttacksExercised": 2,
+      "legacyFutureSpawns": 2,
+      "weatherBranches": 2,
+      "wallCancerVolley": true,
+      "overlayStateRoundTrip": true,
+      "x2DecodedAndHashVerifiedFiles": 211,
+      "x2AudibleManifestReferences": 4276
+    },
+    "limits": "Functional body scheduling/spread/trajectory/damage adapters remain. Identified secondary cues are named/documented without being attached to the wrong primary action."
   }
 }

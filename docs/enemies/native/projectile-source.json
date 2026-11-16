@@ -1038,6 +1038,157 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "87BB09 calls the integer 84A07C helper, clears the odd direction, maps orientation through 86D226 and multiplies native velocity words by 8. Replaces trigonometric rounding at octant-ratio boundaries. Existing charge, directional/impact scripts retained; full contact/culling/native timing parity pending."
+    },
+    {
+      "Game": "X2",
+      "Actor": "CannonDriver",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ProjectileId": 1,
+      "AssemblyId": 11,
+      "AnimationSelector": 5,
+      "Frames": [
+        17
+      ],
+      "SourceSpans": [
+        {
+          "Address": "80FA39",
+          "Length": 2,
+          "Sha256": "33F0D01C9C51456BA3CD45159B21F2A4B1014FB8472B261001B1996CD5651D96",
+          "BytesBase64": "nfo="
+        },
+        {
+          "Address": "80FA9D",
+          "Length": 5,
+          "Sha256": "B279F3E75EB58E39709D7821EAAFA851F8E6B2AA1A6316B84CCF2E2C022C4541",
+          "BytesBase64": "IjjWAmA="
+        },
+        {
+          "Address": "02D643",
+          "Length": 46,
+          "Sha256": "DA44093601EE8019C4596B6DF3760899FFD1487425C5FB96420E5BF689C86D4E",
+          "BytesBase64": "wjCp7N2FIOIgZB9kHqkEhSapAYUnZDCpBIUSqQuFFqkFIpDGCKkChQFkAmQDaw=="
+        },
+        {
+          "Address": "038E75",
+          "Length": 81,
+          "Sha256": "7812785DFD68B2ADBB84A7BA438820BD42FA7C8F54CE77C00B5F951623D72769",
+          "BytesBase64": "IJ6QpTvJAfALxjzQB6kBIGiQ8AulDxAGqQEikMYIYOY7qS2FPMIwrgAApQU46SAAnQUAqYD9nRoApQg46Q8AnQgA4jCpAiKQxgipJCIehQBg"
+        },
+        {
+          "Address": "038EFE",
+          "Length": 114,
+          "Sha256": "DC5BF27495C7206F30BE2F7C8F88D3AA9D6B49BEB3CA40981037B7CE2F612BA9",
+          "BytesBase64": "JA9wAWClO8kGsAepASBokPALqQAikMYIqQKFPWDCEK4AAOY7pQ+JAcIg0AulCDjpFQCdCACACaUIOOkJAJ0IAKUeKf8A0BGlBTjpHgCdBQCpgP2dGgCAEq4AAKUFGGkeAJ0FAKmAAp0aAOIwqSQiHoUA"
+        },
+        {
+          "Address": "039068",
+          "Length": 54,
+          "Sha256": "52B441022D9E2CAEDF2DE5C0FD323A6796150629DCE97AB5FC9B02F6FEFC3BD5",
+          "BytesBase64": "COIgwhBIIhzbAPAFaCjCAmDiIKkBnQAAaJ0KAKURnREApRidGACeAQDCIHudNwCOAAAo4gJg"
+        },
+        {
+          "Address": "2FA021",
+          "Length": 3,
+          "Sha256": "7041951F53AAF8A7A5BE424224A2C1C5EEE190204A768D0FD9F6B36078FA32EA",
+          "BytesBase64": "d6ov"
+        },
+        {
+          "Address": "2FAA81",
+          "Length": 2,
+          "Sha256": "187355B101E4D1F66C7948F93D109B63E1E0E5EC14EBA8043E6428AFF3A3E4CA",
+          "BytesBase64": "bQA="
+        },
+        {
+          "Address": "2FAAE4",
+          "Length": 5,
+          "Sha256": "110EAB92B7125461540EFC6A673E215C111832C8CDE1B308B0A7DF1E140B021B",
+          "BytesBase64": "A4AR/f8="
+        },
+        {
+          "Address": "0DD27F",
+          "Length": 17,
+          "Sha256": "D1473A1343E04238F31EEA093A8AA07CC4AB73E69661644EC81A92E2317F862A",
+          "BytesBase64": "BID4AFlAAPhZAPj4WcAAAFk="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Primary heavy projectile 01, post-allocation command 24. Existing functional spread/trajectory remains an adapter; light projectile 02 and command 01 are distinct unported roles. Validated all 35 existing atlas geometries against the ROM and unchanged PNG dimensions; selects native flight frame 17 instead of provisional flash/impact frames 3/4.",
+      "PngSha256": "9C8F71228BD8C9814D03AEA7472553119907A4C5C9D6846C96FE3A6A569A4C73"
+    },
+    {
+      "Game": "X2",
+      "Actor": "SoleSolar",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ProjectileId": 7,
+      "AssemblyId": 21,
+      "AnimationSelector": 8,
+      "Frames": [
+        18
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07B050",
+          "Length": 113,
+          "Sha256": "49DA05DB19F3EF7AB168033BE5382BC27D04D3A75166ADA6968005609B21826D",
+          "BytesBase64": "pQ8pf9ABYMIQIhzbANBbqQGdAACpB50KAKUfCp0LAKURnREApRidGADCIKURiUAA0AilBTjpCACABqUFGGkIAJ0FAKUIOOkFAJ0IAJ4cAKkA/J0aAKURiUAA8AapAASdGgDiMKleIh6FAOIQqQSFA2A="
+        },
+        {
+          "Address": "07B117",
+          "Length": 115,
+          "Sha256": "C68FCB46F0B7037671A1590F22E89887DD03A696E778070725C1C14BC2D9BB91",
+          "BytesBase64": "pT7JBbBtpQ8pf9ABYMIQIhzbANBeqQGdAACpCJ0KAJ0LAKURiUDwBan/nQsAwiB7nTcAnhwAqQD8nRoApQU46QwAnQUApQg46QUAnQgApRGJQADwD6UFGGkMAJ0FAKkABJ0aAOIwqRMiHoUA5j6pBoUDYA=="
+        },
+        {
+          "Address": "80FA45",
+          "Length": 4,
+          "Sha256": "32E029ECAF0924CC521442C05F37A5DC5E3EFC7C63D6F9163A07C899495747D6",
+          "BytesBase64": "u/rA+g=="
+        },
+        {
+          "Address": "80FABB",
+          "Length": 10,
+          "Sha256": "B11124AD76A5ABDFA2632E53C73713B0B41962D6CBCBB08DC1D9CC41ED372959",
+          "BytesBase64": "IhHOBGAiG9gCYA=="
+        },
+        {
+          "Address": "04CE1A",
+          "Length": 50,
+          "Sha256": "2080188E9B26C6DE6E01FA6D41BFE13C9699A30D765446186E3EC6072AC7E5F3",
+          "BytesBase64": "4jCpBoUSqRWFFqYLvYLehSap/4UnvYPeIpDGCMIgpgu9iN6FIOIgZCipYIU3qQKFAWs="
+        },
+        {
+          "Address": "02D831",
+          "Length": 69,
+          "Sha256": "6A851BE6B3112D426E3442276DC2D722DB6969F5A24D6ACE5CC97EFE30CE8F4A",
+          "BytesBase64": "pQsQBKkIgAKpGIU6hT5kOakChRKpAoUmqQKFJ2QwrxWCf4UYrxWDfwkwhRGFP2QfZB6pFYUWpTpKKQ8YaQsikMYIqciF"
+        },
+        {
+          "Address": "06DE82",
+          "Length": 6,
+          "Sha256": "0B8545645D065E9C6C28F50EC38F72353E5814A819B05136D4B7B7D79B5E64B2",
+          "BytesBase64": "BQkDCAIH"
+        },
+        {
+          "Address": "2FA03F",
+          "Length": 3,
+          "Sha256": "FBCD31EB46A2F3E7C1B3FBF5066CBFAEEE170DF8ED769C248C7D61DEB80964FB",
+          "BytesBase64": "HLAv"
+        },
+        {
+          "Address": "2FB02C",
+          "Length": 2,
+          "Sha256": "08DC6A1A955FF0FCA0A047E27264C5C090BD2F3B98D64DCC4DEB43CB770B4C0D",
+          "BytesBase64": "3gA="
+        },
+        {
+          "Address": "2FB0FA",
+          "Length": 5,
+          "Sha256": "28CB4F8918A92D341E88DACE7CB3D1AEA513AA19EDED3F457946A7D6FC8E0281",
+          "BytesBase64": "CIAS/f8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Primary projectile 07 queues 5E after successful allocation. Native data bank is 06: DE82 pairs are damage/script 5/09, 3/08, 2/07; current 24x8 art is middle selector 08/frame 18. Secondary projectile 08 queues 13 and selects scripts 0F/17; it is not the subsequent image of the primary beam. Existing functional body, trajectory and damage adapters remain."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

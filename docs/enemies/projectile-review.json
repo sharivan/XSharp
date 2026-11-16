@@ -197,10 +197,9 @@
       "Name": "CannonDriver",
       "SourcePacket": "x2/0c-cannon-driver",
       "Shot": [
-        3,
-        4
+        17
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "Native primary projectile 01 uses assembly 0B script 05 frame 17 (16x16). Existing atlas geometry validated against ROM; PNG unchanged; functional spread/trajectory and light attack remain pending native control review.",
       "NativeRuntimeParity": "not verified"
     },
     {
@@ -315,7 +314,7 @@
       "Shot": [
         18
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "Current frame 18 matches native primary projectile 07, assembly 15/script 08. Successful primary allocations queue 5E; secondary projectile 08/command 13 remains separate. Generic body/trajectory/damage adapters are retained.",
       "NativeRuntimeParity": "not verified"
     },
     {

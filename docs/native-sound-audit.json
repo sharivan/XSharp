@@ -773,8 +773,92 @@
     {
       "game": "X2",
       "actor": "CannonDriver",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "80FA39",
+          "length": 2,
+          "sha256": "33F0D01C9C51456BA3CD45159B21F2A4B1014FB8472B261001B1996CD5651D96",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "80FA9D",
+          "length": 5,
+          "sha256": "B279F3E75EB58E39709D7821EAAFA851F8E6B2AA1A6316B84CCF2E2C022C4541",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "02D643",
+          "length": 46,
+          "sha256": "DA44093601EE8019C4596B6DF3760899FFD1487425C5FB96420E5BF689C86D4E",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "038E75",
+          "length": 81,
+          "sha256": "7812785DFD68B2ADBB84A7BA438820BD42FA7C8F54CE77C00B5F951623D72769",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "038EFE",
+          "length": 114,
+          "sha256": "DC5BF27495C7206F30BE2F7C8F88D3AA9D6B49BEB3CA40981037B7CE2F612BA9",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "039068",
+          "length": 54,
+          "sha256": "52B441022D9E2CAEDF2DE5C0FD323A6796150629DCE97AB5FC9B02F6FEFC3BD5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FA021",
+          "length": 3,
+          "sha256": "7041951F53AAF8A7A5BE424224A2C1C5EEE190204A768D0FD9F6B36078FA32EA",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FAA81",
+          "length": 2,
+          "sha256": "187355B101E4D1F66C7948F93D109B63E1E0E5EC14EBA8043E6428AFF3A3E4CA",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FAAE4",
+          "length": 5,
+          "sha256": "110EAB92B7125461540EFC6A673E215C111832C8CDE1B308B0A7DF1E140B021B",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "0DD27F",
+          "length": 17,
+          "sha256": "D1473A1343E04238F31EEA093A8AA07CC4AB73E69661644EC81A92E2317F862A",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "038EC1",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 36,
+              "context": "Common",
+              "name": "Heavy Blast A"
+            }
+          ]
+        },
+        {
+          "address": "038F6C",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 36,
+              "context": "Common",
+              "name": "Heavy Blast A"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 12,
       "art": "XSharp.Enemies.X2/Assets/Enemies/CannonDriver.json"
@@ -1192,8 +1276,92 @@
     {
       "game": "X2",
       "actor": "SoleSolar",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "07B050",
+          "length": 113,
+          "sha256": "49DA05DB19F3EF7AB168033BE5382BC27D04D3A75166ADA6968005609B21826D",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07B117",
+          "length": 115,
+          "sha256": "C68FCB46F0B7037671A1590F22E89887DD03A696E778070725C1C14BC2D9BB91",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "80FA45",
+          "length": 4,
+          "sha256": "32E029ECAF0924CC521442C05F37A5DC5E3EFC7C63D6F9163A07C899495747D6",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "80FABB",
+          "length": 10,
+          "sha256": "B11124AD76A5ABDFA2632E53C73713B0B41962D6CBCBB08DC1D9CC41ED372959",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04CE1A",
+          "length": 50,
+          "sha256": "2080188E9B26C6DE6E01FA6D41BFE13C9699A30D765446186E3EC6072AC7E5F3",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "02D831",
+          "length": 69,
+          "sha256": "6A851BE6B3112D426E3442276DC2D722DB6969F5A24D6ACE5CC97EFE30CE8F4A",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06DE82",
+          "length": 6,
+          "sha256": "0B8545645D065E9C6C28F50EC38F72353E5814A819B05136D4B7B7D79B5E64B2",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FA03F",
+          "length": 3,
+          "sha256": "FBCD31EB46A2F3E7C1B3FBF5066CBFAEEE170DF8ED769C248C7D61DEB80964FB",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FB02C",
+          "length": 2,
+          "sha256": "08DC6A1A955FF0FCA0A047E27264C5C090BD2F3B98D64DCC4DEB43CB770B4C0D",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FB0FA",
+          "length": 5,
+          "sha256": "28CB4F8918A92D341E88DACE7CB3D1AEA513AA19EDED3F457946A7D6FC8E0281",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07B0B6",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 94,
+              "context": "Common",
+              "name": "Sole Solar Primary Beam"
+            }
+          ]
+        },
+        {
+          "address": "07B17F",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 19,
+              "context": "Common",
+              "name": "Enemy Projectile Launch"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 26,
       "art": "XSharp.Enemies.X2/Assets/Enemies/SoleSolar.json"
@@ -2047,7 +2215,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 40,
-    "queueCandidateReferences": 23
+    "entriesWithSourceSpans": 42,
+    "queueCandidateReferences": 27
   }
 }

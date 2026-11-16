@@ -428,6 +428,13 @@
           "spanStart": "03CA33",
           "bytes": "A5086902009D08007B9D3700E220A913221E85002297DA00",
           "sha256": "352282FAD99DE859EA9A36101D470A04084D021D536BCB47913DF4EC866E234D"
+        },
+        {
+          "address": "07B17F",
+          "target": "00851E",
+          "spanStart": "07B16F",
+          "bytes": "690C009D0500A900049D1A00E230A913221E8500E63EA906",
+          "sha256": "CA20F91ABC413A16DF758D32E799F2EDCA439422888514C676E9E6B3DDD99B2D"
         }
       ]
     },
@@ -900,6 +907,20 @@
           "spanStart": "08F867",
           "bytes": "00E2306064026403605C4BDB00BD13D9221E85008A0AAAC2",
           "sha256": "41C4E551E4DDA3D656506910E1164F4B94EA172AA6CA39B4B88636853C08CAB3"
+        },
+        {
+          "address": "038EC1",
+          "target": "00851E",
+          "spanStart": "038EB1",
+          "bytes": "E90F009D0800E230A9022290C608A924221E85006008E230",
+          "sha256": "DA7730FD7512E0D3726FADFC5F6A6420DFE38939CAEF79E3E61C0EBF27E50227"
+        },
+        {
+          "address": "038F6C",
+          "target": "00851E",
+          "spanStart": "038F5C",
+          "bytes": "691E009D0500A980029D1A00E230A924221E850060A92885",
+          "sha256": "73D36AC5B11428C547D7ABD272AF705AE2BB099187BF87BB52FEA4D26946E576"
         }
       ],
       "dataEvidence": [
@@ -1177,6 +1198,38 @@
           "spanStart": "81BEDC",
           "bytes": "1AE220D016AD320CD00422FE9F84A94C22A28880208FBF5C",
           "sha256": "2CBF2895F0BF51870364189E0BD8F5FA090E2A6EFC3B05717CADBE9555BB32C3"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 1,
+      "name": "Light Projectile Launch",
+      "calls": [
+        {
+          "address": "038FB9",
+          "target": "00851E",
+          "spanStart": "038FA9",
+          "bytes": "9D0500A50838E928009D0800E230A901221E850060606060",
+          "sha256": "2107DD8E5C01CEA2FAAA6DDA51417806AB88EFABDAB5EA73E4359021BC5CCB63"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 94,
+      "name": "Sole Solar Primary Beam",
+      "calls": [
+        {
+          "address": "07B0B6",
+          "target": "00851E",
+          "spanStart": "07B0A6",
+          "bytes": "11894000F006A900049D1A00E230A95E221E8500E210A904",
+          "sha256": "6C4985F339FD9CE9EA0196668D82ADD48B492EB6BE90AA19B7E876D742480079"
         }
       ]
     }
