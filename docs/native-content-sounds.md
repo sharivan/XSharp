@@ -38,6 +38,26 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 - Blady blade deployment 44; Notor Banger shot 58; Helit missile shot 13.
   Helit's body controller remains functional/approximate: matching the sound does not establish original timing.
 
+## Additional reviewed cues
+
+- Gun Volt: missile 1E and electric discharge 44; Mega Tortoise bomb: 1E.
+- Ray Bit projectile 22: laser release 33 after the preparation animation ($87:8928).
+  Snow Shooter projectile 23: launch 34 during initialization ($87:899D).
+  The X1 enemy-projectile dispatcher table is $80:F793 (16-bit trampoline pointers,
+  then JSL entry points); it is distinct from the common enemy event table $80:F8F3.
+  A body packet without a sound call can still spawn a projectile which emits one.
+- Mine Cart: rolling 37 every fourth global update in the ground-rolling controller.
+  Lift Platform: rider movement 0B every fourth update when a rider is supported.
+- Batton M-501: wingbeat 43 in flight/return animation flag 1. The native subtype
+  bit test excludes Batton Bone; the two variants must not inherit the same cue.
+- Gas Pipe: flame pulse 38 consumes low animation event flags during the burn state,
+  in addition to the previously reviewed ignition command 5F.
+
+`python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
+supported local ROM revisions and verifies every recorded address is a call to the
+correct game's native sound queue. The catalog currently has 38 command/context
+identities and 50 verified call sites; 37 identities have named audible clips.
+
 ## Remaining audit
 
 Own-body calls, child/projectile calls, shared damage/explosion helpers, alternate death effects,
@@ -52,6 +72,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
+The expanded catalog now names 37 physical clips and their individual manifests for 38 identities.
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
 Pure controller tests cover Ride Armor jump cues and both Aclanda expansion branches;
 headless actor tests cover original-game damage routing across the functional roster.

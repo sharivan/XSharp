@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "method": "tools/Export-NativeSoundEvidence.py; revision and queue-target validation",
   "mappings": [
     {
       "game": "X1",
@@ -10,12 +11,14 @@
       "calls": [
         {
           "address": "8380A7",
+          "target": "8088CD",
           "spanStart": "838097",
           "bytes": "04D002A2188A20F186A90D2018CDA90922CD8880A902040A",
           "sha256": "F13BEFFE18B6194B1BA67155ABF5DF4FB8E461FF01A7435A51A369B01AA7122D"
         },
         {
           "address": "83C6AA",
+          "target": "8088A2",
           "spanStart": "83C69A",
           "bytes": "1D1FC919F004C91AD004A93C8002A90922A28880A9068535",
           "sha256": "94F3A2D93D28A3C4B5A5C6BA562067F36765E6AB1D51DFE6513952A3CFD50003"
@@ -31,6 +34,7 @@
       "calls": [
         {
           "address": "849F06",
+          "target": "8088A2",
           "spanStart": "849EF6",
           "bytes": "00C91DF003FE30009C0400EE0500A91022A2888060AE0000",
           "sha256": "318F8508A9E296BB77ECCD468FEE3E34319FC7363E868A55DAF4AB94516B0B5A"
@@ -46,6 +50,7 @@
       "calls": [
         {
           "address": "849E79",
+          "target": "8088A2",
           "spanStart": "849E69",
           "bytes": "A527297F38F937EF3021F01F8527A91122A28880A9089D01",
           "sha256": "0F2BB662910609B3DE177816BC41003C29674639DF125320C817BCAAA1F24B22"
@@ -61,6 +66,7 @@
       "calls": [
         {
           "address": "838629",
+          "target": "8088CD",
           "spanStart": "838619",
           "bytes": "9C030C9C130C9CD30BA9018DB60BA91722CD8880A26AAD99",
           "sha256": "88CAAAB2C0A8595EF41419487E68DF65B6A038706D2B37EF18E18647EF4B8A34"
@@ -76,6 +82,7 @@
       "calls": [
         {
           "address": "83CC56",
+          "target": "8088A2",
           "spanStart": "83CC46",
           "bytes": "C210A9128D0000A001008010C210A92122A28880A9088D00",
           "sha256": "67599371AAEB4CCDA31887CD83240D7FB472A0B87D250566B92B3DEC6C947CBA"
@@ -91,12 +98,14 @@
       "calls": [
         {
           "address": "83828E",
+          "target": "8088CD",
           "spanStart": "83827E",
           "bytes": "A94000851EE220A90C2018CDE62FA93822CD8880A90320EA",
           "sha256": "C71865D7FFD10B3DA0041CB978FCAD3D527D38BBC3CBAF2AE43714EF2F323538"
         },
         {
           "address": "83C8BE",
+          "target": "8088A2",
           "spanStart": "83C8AE",
           "bytes": "E220A9801410A953851CA905851DA93822A28880A908852F",
           "sha256": "103F648E499C109375A2E5F3B26C3970CB6427C2A04456168E975C708583D4CF"
@@ -112,18 +121,21 @@
       "calls": [
         {
           "address": "8382FB",
+          "target": "8088CD",
           "spanStart": "8382EB",
           "bytes": "A001A90A223CA3842041CD206CCDA93922CD8880A90420EA",
           "sha256": "2574BD30C3C6C5FA601AC2184496BBB0F5818AA152C056932BB8F59F5CF4390B"
         },
         {
           "address": "838242",
+          "target": "8088CD",
           "spanStart": "838232",
           "bytes": "223E828222EA8E84A50F2903F006093822CD888060A603D0",
           "sha256": "31D5E6CB4FD68BD6B2C934F863A4B53F2734602BB86F39DF91D7DF69C5A5FCBF"
         },
         {
           "address": "83CA8B",
+          "target": "8088A2",
           "spanStart": "83CA7B",
           "bytes": "D020E603A202A001A90A223CA384A93922A28880642F2041",
           "sha256": "08B8CCF03DAB9C096BC806063F96276DC415A8C04A1E942FEAA4010FA9EC2984"
@@ -139,12 +151,14 @@
       "calls": [
         {
           "address": "838242",
+          "target": "8088CD",
           "spanStart": "838232",
           "bytes": "223E828222EA8E84A50F2903F006093822CD888060A603D0",
           "sha256": "31D5E6CB4FD68BD6B2C934F863A4B53F2734602BB86F39DF91D7DF69C5A5FCBF"
         },
         {
           "address": "83C88D",
+          "target": "8088A2",
           "spanStart": "83C87D",
           "bytes": "084CF18622EA8E84A50F2903F006093822A2888060A603D0",
           "sha256": "41DFC053EE9A78A5342E123909CF68ED1AA3D415811C68268476809BDE1736EF"
@@ -160,18 +174,21 @@
       "calls": [
         {
           "address": "8383DB",
+          "target": "8088CD",
           "spanStart": "8383CB",
           "bytes": "03A900FC851AE2206431A940852CA93B22CD8880A90620EA",
           "sha256": "7DD7F0A38AFC28994E7516CBC1745BB08B167DB127195C1E4A66B4D430E1D6DE"
         },
         {
           "address": "83C94A",
+          "target": "8088A2",
           "spanStart": "83C93A",
           "bytes": "0424327003A900FC851AE2206431A93B22A28880A9408534",
           "sha256": "017BFEFF9EF83B60958FA014A7935555F5B14619E284535CBCA56A92E018AE5D"
         },
         {
           "address": "838242",
+          "target": "8088CD",
           "spanStart": "838232",
           "bytes": "223E828222EA8E84A50F2903F006093822CD888060A603D0",
           "sha256": "31D5E6CB4FD68BD6B2C934F863A4B53F2734602BB86F39DF91D7DF69C5A5FCBF"
@@ -187,12 +204,14 @@
       "calls": [
         {
           "address": "83CB94",
+          "target": "8088A2",
           "spanStart": "83CB84",
           "bytes": "E067D002A906852622039B84F006A93C22A28880A93B8520",
           "sha256": "844C35F9CF1915E190DC751E4D22E518E45F7D694B745658F9BAEFFA8CFBDCA4"
         },
         {
           "address": "849E65",
+          "target": "8088A2",
           "spanStart": "849E55",
           "bytes": "9C0400AD1D1FC919F004C91AD006A93C22A28880A527297F",
           "sha256": "5E81D7B2044BB899DF9D50B526A51A220583D496C26F794979FB4313B564B4A6"
@@ -208,6 +227,7 @@
       "calls": [
         {
           "address": "84A4AE",
+          "target": "8088A2",
           "spanStart": "84A49E",
           "bytes": "00009D0500AD02009D0800286B08A92322A28880C220A505",
           "sha256": "64B808DBEC754BB972ADFAA622F478745FA09EE69DA6058E2C5D633B8E063BF4"
@@ -223,6 +243,7 @@
       "calls": [
         {
           "address": "08E0F3",
+          "target": "00851E",
           "spanStart": "08E0E3",
           "bytes": "00009D0500AD02009D0800286B08A923221E8500C220A505",
           "sha256": "D6E00B352D5B5E01CA77EC6689F15E20CD90E072D914CC690E5B638AE79205D6"
@@ -238,6 +259,7 @@
       "calls": [
         {
           "address": "08DB0D",
+          "target": "00851E",
           "spanStart": "08DAFD",
           "bytes": "A527297F38F9A4F33021F01F8527A920221E8500A9089D01",
           "sha256": "FC3E72E14294B68BB8422EB4B48FE84284CEA578C146A6CF0B092A058CFEE93B"
@@ -253,6 +275,7 @@
       "calls": [
         {
           "address": "08DB9E",
+          "target": "00851E",
           "spanStart": "08DB8E",
           "bytes": "07C90FF003FE30009C0400EE0500A92A221E850060AE0000",
           "sha256": "488E189CA72422269900645C7E8156E5684B1BE9D77BB7D5DDBD9D9ABF3FBF69"
@@ -268,6 +291,7 @@
       "calls": [
         {
           "address": "08DAF9",
+          "target": "00851E",
           "spanStart": "08DAE9",
           "bytes": "9C0400AD2F1FC919F004C91AD006A934221E8500A527297F",
           "sha256": "8ED407762816F201B659C64C6E0748CF6B37ACCE06B4D9B0A5B32E0BA9698FD8"
@@ -283,6 +307,7 @@
       "calls": [
         {
           "address": "04D6E3",
+          "target": "018000",
           "spanStart": "04D6D3",
           "bytes": "00009D0500AD02009D0800286B08A92322008001C220A505",
           "sha256": "19774FD76E6623084438AD5105986E34B282A461A541EF5C476DC1F810E8DD1E"
@@ -298,6 +323,7 @@
       "calls": [
         {
           "address": "04CF48",
+          "target": "018000",
           "spanStart": "04CF38",
           "bytes": "A527297F38F9A5E4301AF0188527A92022008001A9089D01",
           "sha256": "29D08C844EAE0E531FD515FED5DCE4529768500A2C344B811AFB134DE7506A9C"
@@ -313,6 +339,7 @@
       "calls": [
         {
           "address": "04D003",
+          "target": "018000",
           "spanStart": "04CFF3",
           "bytes": "009E0200BD0A00C912F009FE3000A92A220080019C0400EE",
           "sha256": "70E219F6076D6C7FF64F26981974EE17A16F5186392B65C8A0FDCF6F4DF763A7"
@@ -328,6 +355,7 @@
       "calls": [
         {
           "address": "04CF34",
+          "target": "018000",
           "spanStart": "04CF24",
           "bytes": "9C0400AD2F1FC919F004C91AD006A93422008001A527297F",
           "sha256": "AE654FD964E4D7AAF8D833FBF88DAB0F6F4686A516DD3C748E12C7245906A7C3"
@@ -343,6 +371,7 @@
       "calls": [
         {
           "address": "81C319",
+          "target": "8088A2",
           "spanStart": "81C309",
           "bytes": "608902F01AC220A9E3C58520E220A92F22A28880A9088D00",
           "sha256": "4C8F15A69CAD8D043E86556AC2A19EFFCAD55DE8BC10267BF63015D270A6F7F4"
@@ -358,6 +387,7 @@
       "calls": [
         {
           "address": "87BBB3",
+          "target": "8088A2",
           "spanStart": "87BBA3",
           "bytes": "9D1A00A51C9D1C00A900FE851CA9550022A28880E230A902",
           "sha256": "772DE09D5791B7A6642B9A4DC80B0B8B1636F07BE2C67425923D332A244040DA"
@@ -373,6 +403,7 @@
       "calls": [
         {
           "address": "29B303",
+          "target": "00851E",
           "spanStart": "29B2F3",
           "bytes": "AD00009D1A00AD02009D1C00E220A913221E8500E210A908",
           "sha256": "CC927F5473C64448BA718345EA4FE887D08BE218F969C30A32D576C317B6B862"
@@ -388,12 +419,14 @@
       "calls": [
         {
           "address": "29CB0E",
+          "target": "00851E",
           "spanStart": "29CAFE",
           "bytes": "240F1020A9068501A9042290C608A92E221E850022AFD900",
           "sha256": "6C89D427984BC84237AAA9ED7D98EE7442A341D0FED222FF97F1731546391836"
         },
         {
           "address": "29CBF7",
+          "target": "00851E",
           "spanStart": "29CBE7",
           "bytes": "240F101CA9068501A9092290C608A92E221E850022AFD900",
           "sha256": "4082E505BE3B6105E8CCC2F4BF270E833BF24E4D80712EE0C7E68588A659FF05"
@@ -409,6 +442,7 @@
       "calls": [
         {
           "address": "02BB83",
+          "target": "00851E",
           "spanStart": "02BB73",
           "bytes": "042290C608A9048503608901F057A939221E8500221CDB00",
           "sha256": "3FFB31F450CC7EC8C0E8DDBE2C88A54F8C2CD881BFAF4DD1804151020A43B478"
@@ -424,6 +458,7 @@
       "calls": [
         {
           "address": "2FF6FF",
+          "target": "00851E",
           "spanStart": "2FF6EF",
           "bytes": "8502602273C608A50F101A2019F7A92F221E8500A93C8534",
           "sha256": "DAF9373F8094592A3C0F8C35A4CEA83578AC1F1BF5F0487F613DBCFAE72A7304"
@@ -439,6 +474,7 @@
       "calls": [
         {
           "address": "02CB9D",
+          "target": "00851E",
           "spanStart": "02CB8D",
           "bytes": "D018C210AE0000BD3B00E210F00CA95F221E8500A9028533",
           "sha256": "1EA235EE0059C97922C4C4A195C905D1AA08DF6F437E32511C9EE6E82D67F240"
@@ -454,6 +490,7 @@
       "calls": [
         {
           "address": "08F829",
+          "target": "00851E",
           "spanStart": "08F819",
           "bytes": "C634D01CAD611FC9039003640360A930221E8500A9012290",
           "sha256": "2FDBAF1CFAA913F41DDF3C6FC86979FD69056038944487D8A9CE975668DBC4F2"
@@ -469,12 +506,14 @@
       "calls": [
         {
           "address": "07AA0F",
+          "target": "018000",
           "spanStart": "07A9FF",
           "bytes": "C537F018A902853B20ECAB2074ACA91322008001A5028503",
           "sha256": "16D380335CAE0AEAE9C7DB8869A53669B3F42AD75458A3A690090532D9B5A3BD"
         },
         {
           "address": "07AA78",
+          "target": "018000",
           "spanStart": "07AA68",
           "bytes": "E635E636A902853B20ECAB2074ACA91322008001A5028503",
           "sha256": "3D2BA4AE4784E2F78F933CC7966D6E9F2E97AE350D33D1480DB21549D89DB0CA"
@@ -490,6 +529,7 @@
       "calls": [
         {
           "address": "078693",
+          "target": "01802B",
           "spanStart": "078683",
           "bytes": "D018A9018535A52FD010A9028502A944222B8001A9022267",
           "sha256": "E8F6CD544D524293F5CB91DB6FC188B9687BFD47EE4148FA62F420AA95BED3B3"
@@ -505,9 +545,152 @@
       "calls": [
         {
           "address": "0788A1",
+          "target": "01802B",
           "spanStart": "078891",
           "bytes": "A50F30168940F02FA538D02BE638A958222B8001203D8A4C",
           "sha256": "796F2502C381D11DCB0F6F3087AAF15F46B13CE570FBA14789E0E50B090F7486"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 30,
+      "name": "Enemy Missile Launch",
+      "calls": [
+        {
+          "address": "82DABD",
+          "target": "8088A2",
+          "spanStart": "82DAAD",
+          "bytes": "29297F8517A50F297FF0092019DBA91E22A28880A50F1012",
+          "sha256": "BAD48AA9EC10888E8BB56758CB227034B143A04377953116B5A428812A14F70E"
+        },
+        {
+          "address": "87ED6A",
+          "target": "8088A2",
+          "spanStart": "87ED5A",
+          "bytes": "C220A5369D0500A5389D0800E230A91E22A28880E23060C2",
+          "sha256": "774527EEE9BC0C2675B1C95EDD949E122E510C20E65166494FDB02A61FC924AB"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 68,
+      "name": "Gun Volt Electric Discharge",
+      "calls": [
+        {
+          "address": "82DAEC",
+          "target": "8088A2",
+          "spanStart": "82DADC",
+          "bytes": "A5171038297F8517A50F297FF01CA94422A28880A9FF8D01",
+          "sha256": "A98DAD7E82C19C482978E3FD755144A3AE0C38DD083E412CB82131B83C377202"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 51,
+      "name": "Enemy Laser Shot",
+      "calls": [
+        {
+          "address": "878928",
+          "target": "8088A2",
+          "spanStart": "878918",
+          "bytes": "A50838ED02008508E220A9048501A93322A2888022B48082",
+          "sha256": "DA6802CE36E92E0CF88F557E1A7BAB024F3A0FBC6C6CB6FD653C94AC804D7C47"
+        },
+        {
+          "address": "87B43C",
+          "target": "8088A2",
+          "spanStart": "87B42C",
+          "bytes": "0500A5089D0800A9C6D19D2000A9330022A28880E23060A6",
+          "sha256": "8D707C4AD94995C22687C2E9922016CAF25E7763C18C397A952BD9FBF0CAF155"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 52,
+      "name": "Snow Shooter Projectile Launch",
+      "calls": [
+        {
+          "address": "87899D",
+          "target": "8088A2",
+          "spanStart": "87898D",
+          "bytes": "22B48082A50B22078F84A9408538A93422A2888060C638F0",
+          "sha256": "5D7F71FF4E98754CF4A5D408093BD3D8C4F90E56B46F09744A9E4A9B236801EE"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 55,
+      "name": "Mine Cart Rolling",
+      "calls": [
+        {
+          "address": "8898D7",
+          "target": "8088A2",
+          "spanStart": "8898C7",
+          "bytes": "A535853620679AAD9C0B2903D006A93722A28880A534F038",
+          "sha256": "E29D303DB43721CB7109DD62C0DF357AA5B57485CA82E53B81539FDED3D9674C"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 67,
+      "name": "Batton M-501 Wingbeat",
+      "calls": [
+        {
+          "address": "87A45A",
+          "target": "8088A2",
+          "spanStart": "87A44A",
+          "bytes": "02851CE220A90160A50FC901D006A94322A2888060A601FC",
+          "sha256": "3378BF62D8D65ECB375AE327F434B134E61EACE8221504BA3A62E549B29302E4"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 11,
+      "name": "Lift Platform Rider Movement",
+      "calls": [
+        {
+          "address": "29B8DA",
+          "target": "00851E",
+          "spanStart": "29B8CA",
+          "bytes": "7FF011222ECD08ADCC092903D006A90B221E85002273C608",
+          "sha256": "4E72A24806DE26743E065FDE6559F285550F8E21195DF6812C31F9B6B80D035A"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 56,
+      "name": "Gas Pipe Flame Pulse",
+      "calls": [
+        {
+          "address": "02CC7D",
+          "target": "00851E",
+          "spanStart": "02CC6D",
+          "bytes": "2FA9028501640260A50F297FF008A938221E8500640F60A6",
+          "sha256": "A593DC49EF7B6CD1B549845054C302815A90977479F4E31A2CE8786B91F86FAE"
         }
       ]
     }

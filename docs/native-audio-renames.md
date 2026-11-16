@@ -15,15 +15,22 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac` | `x1-09-damage-impact.flac` |
 | X1 | `d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac` | `x1-10-weapon-ricochet.flac` |
 | X1 | `d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac` | `x1-11-enemy-damage.flac` |
+| X1 | `a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac` | `x1-1E-enemy-missile-launch.flac` |
 | X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-armor-soldier-gunshot.flac` |
 | X1 | `330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac` | `x1-23-enemy-explosion.flac` |
 | X1 | `b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac` | `x1-2F-planty-emergence.flac` |
+| X1 | `f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac` | `x1-33-enemy-laser-shot.flac` |
+| X1 | `638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40.flac` | `x1-34-snow-shooter-projectile-launch.flac` |
+| X1 | `8f69ca46ef0f4f78a8055020292ae99d6fce0216fcb26dbca1ef655dad078d78.flac` | `x1-37-mine-cart-rolling.flac` |
 | X1 | `ba331eead7d76438280a7f2501e093a3e250529d337c47b4786815e11e8a7b81.flac` | `x1-38-ride-armor-jump.flac` |
 | X1 | `a3170ac6b91e8a16e79927b4af89cc10c65d41cc4d57bdd442570890043a871a.flac` | `x1-39-ride-armor-landing-and-step.flac` |
 | X1 | `094cf821611520e2d8e50ccbf2251f601129c63b8f48cc96d996d496f99f1986.flac` | `x1-3A-ride-armor-step.flac` |
 | X1 | `19c036373ddf9261c59b561608dcdd29b0d7221656d955aceaabbc6f680e057b.flac` | `x1-3B-ride-armor-dash-and-heavy-step.flac` |
 | X1 | `727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21.flac` | `x1-3C-ride-armor-punch-impact.flac` |
+| X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-batton-m-501-wingbeat.flac` |
+| X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
+| X2 | `225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac` | `x2-0B-lift-platform-rider-movement.flac` |
 | X2 | `573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac` | `x2-13-enemy-projectile-launch.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
@@ -32,6 +39,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac` | `x2-2F-refleczer-beam-shot.flac` |
 | X2 | `5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac` | `x2-30-tubamail-generator-preparation.flac` |
 | X2 | `dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac` | `x2-34-ride-armor-punch-impact.flac` |
+| X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-gas-pipe-flame-pulse.flac` |
 | X2 | `c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac` | `x2-39-morgun-flame-shot.flac` |
 | X2 | `25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac` | `x2-5F-gas-pipe-ignition.flac` |
 | X3 | `1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac` | `x3-13-helit-missile-shot.flac` |
@@ -42,4 +50,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 29 renamed audio files and 29 renamed individual manifests.
+Current inventory: 37 renamed audio files and 37 renamed individual manifests.

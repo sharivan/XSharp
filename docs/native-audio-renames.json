@@ -36,6 +36,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-1E-enemy-missile-launch.flac",
+      "originalManifest": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-1E-enemy-missile-launch.flac.clip.json",
+      "sha256": "6EF94E4C7136C295CAE765A760A6115D8FF9A1A7737E89DFEE37374AFBB10A8A",
+      "pcmSha256": "FC1D75E48B0CDD0DD2505D620E0D791F12014893CA9D77698A6DA647E700A331",
+      "deduplicationKey": "a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac",
       "renamedFile": "X1/Sfx/Clips/x1-21-armor-soldier-gunshot.flac",
       "originalManifest": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac.clip.json",
@@ -63,6 +73,36 @@
       "sha256": "98E9C49A0B273CEF7116FB227D7241974A7DC7062A510187375C83A2A6674849",
       "pcmSha256": "13860E18651C6207C51F7FB90F5609AB468FABB2075A8CA09D215CE741E815D2",
       "deduplicationKey": "b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-33-enemy-laser-shot.flac",
+      "originalManifest": "X1/Sfx/Clips/f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-33-enemy-laser-shot.flac.clip.json",
+      "sha256": "39E14EE0A4C3DE9FA4BC33B3ED2168F544A24D02AEAC1F033C404A5206E7307B",
+      "pcmSha256": "C7779C9DAE47371DC710992A0D473F3680972157086EFA53EDF1A5A86E0027C6",
+      "deduplicationKey": "f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-34-snow-shooter-projectile-launch.flac",
+      "originalManifest": "X1/Sfx/Clips/638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-34-snow-shooter-projectile-launch.flac.clip.json",
+      "sha256": "D8C5975A097F22380A1FD304AD027335196E5CF4CBEA0CD8D36300779806231B",
+      "pcmSha256": "5BCE6E5C426A8F6530B0530D1EF4E9F3D0EE5D541B93A0F1AFCA6CB7913C313D",
+      "deduplicationKey": "638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/8f69ca46ef0f4f78a8055020292ae99d6fce0216fcb26dbca1ef655dad078d78.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-37-mine-cart-rolling.flac",
+      "originalManifest": "X1/Sfx/Clips/8f69ca46ef0f4f78a8055020292ae99d6fce0216fcb26dbca1ef655dad078d78.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-37-mine-cart-rolling.flac.clip.json",
+      "sha256": "9098CF27FBEE5B0DDBBDE60D330EA50FE63ADA671A547C8B6C451737E43D40EF",
+      "pcmSha256": "24618FA9591BEB20C6BD556A3C268DC92E2116CEEBB4D3C80E5413F9CBFD4EDE",
+      "deduplicationKey": "8f69ca46ef0f4f78a8055020292ae99d6fce0216fcb26dbca1ef655dad078d78"
     },
     {
       "game": "X1",
@@ -116,6 +156,26 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-43-batton-m-501-wingbeat.flac",
+      "originalManifest": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-43-batton-m-501-wingbeat.flac.clip.json",
+      "sha256": "D6AA8E1CE47E4C7684156392D481E8F7CF64A370F03589BD865DC7340FC8EF89",
+      "pcmSha256": "FBC7C05F999F0A9ECBA8B9839A22E472C2C41BACA5B5536FF91C9AD2E8D5E8AB",
+      "deduplicationKey": "ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-44-gun-volt-electric-discharge.flac",
+      "originalManifest": "X1/Sfx/Clips/c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-44-gun-volt-electric-discharge.flac.clip.json",
+      "sha256": "DA9680F059AEC1EE6A57FACDE420CEE3D89EB82683F93CF4A8110DE541FFFCF4",
+      "pcmSha256": "329A2FE6DE7F16E2A147FFCB8A5A6979EDB6B2AD824B63BC11108B80BD4C1721",
+      "deduplicationKey": "c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac",
       "renamedFile": "X1/Sfx/Clips/x1-55-ray-trap-laser-shot.flac",
       "originalManifest": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac.clip.json",
@@ -123,6 +183,16 @@
       "sha256": "E651CF2D603C40863DF4F260D5302F95E68117F4BCBE0399A7E46EB5B3F2DDFD",
       "pcmSha256": "21403D7213D51600508DB2AE4B3438B68DE01BE25557F0F3A24E0A5F7413055F",
       "deduplicationKey": "8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-0B-lift-platform-rider-movement.flac",
+      "originalManifest": "X2/Sfx/Clips/225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-0B-lift-platform-rider-movement.flac.clip.json",
+      "sha256": "76B5A75C4B7B32F9A5AEBA20AA9E4F03E30645F32D2C28377C2F29BFD230D5BE",
+      "pcmSha256": "8D77B3503E2AA92B69282FBC2396B02EC56B216B3AF8D51166301EBE19A01044",
+      "deduplicationKey": "225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708"
     },
     {
       "game": "X2",
@@ -203,6 +273,16 @@
       "sha256": "211110CC58746F9B015340FC2C30574C3DCA458483D15936494FEB8F0B6BF099",
       "pcmSha256": "25572B0D98BB5A5DC88DA7C98278DD3F4B10D2BCB9564F97ABB4E6DD68CF0121",
       "deduplicationKey": "dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-38-gas-pipe-flame-pulse.flac",
+      "originalManifest": "X2/Sfx/Clips/6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-38-gas-pipe-flame-pulse.flac.clip.json",
+      "sha256": "B11D2F5E57EE0843DE8E68CD29613589BAFE837599AE1A630D634025D9B6F923",
+      "pcmSha256": "6EB0DBDF0D9B360EB95881CFB977BA6393015A5EFB3B2ADD5064ED34DAC70F4C",
+      "deduplicationKey": "6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3"
     },
     {
       "game": "X2",

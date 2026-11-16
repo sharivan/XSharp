@@ -44,5 +44,18 @@
       "decodedPcmAndHashesValid": true
     }
   ],
-  "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence"
+  "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
+  "semanticNaming": {
+    "commandContextDefinitions": 38,
+    "verifiedNativeCallSites": 50,
+    "renamedAudioFiles": 37,
+    "renamedIndividualManifests": 37,
+    "manifestReferencesChecked": 11491,
+    "encodedFilesHashChecked": 555,
+    "obsoleteNamesAbsent": true,
+    "encodedBytesUnchanged": true,
+    "sourceEvidenceCommand": "python tools/Export-NativeSoundEvidence.py",
+    "renameCommand": "AudioExtractor --name-assets XSharp/Assets/Sounds/Native --name-map docs/native-audio-renames.json",
+    "scope": "Naming and source-call identity validation; not complete live gameplay or original SPC voice/panning parity"
+  }
 }

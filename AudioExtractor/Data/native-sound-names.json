@@ -208,5 +208,61 @@
     "Command": 88,
     "Name": "Notor Banger Shot",
     "Evidence": "0788A1"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 30,
+    "Name": "Enemy Missile Launch",
+    "Evidence": "82DABD;87ED6A"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 68,
+    "Name": "Gun Volt Electric Discharge",
+    "Evidence": "82DAEC"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 51,
+    "Name": "Enemy Laser Shot",
+    "Evidence": "878928;87B43C"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 52,
+    "Name": "Snow Shooter Projectile Launch",
+    "Evidence": "87899D"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 55,
+    "Name": "Mine Cart Rolling",
+    "Evidence": "8898D7"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 67,
+    "Name": "Batton M-501 Wingbeat",
+    "Evidence": "87A45A"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 11,
+    "Name": "Lift Platform Rider Movement",
+    "Evidence": "29B8DA"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 56,
+    "Name": "Gas Pipe Flame Pulse",
+    "Evidence": "02CC7D"
   }
 ]
