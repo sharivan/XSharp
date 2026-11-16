@@ -1189,6 +1189,48 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Primary projectile 07 queues 5E after successful allocation. Native data bank is 06: DE82 pairs are damage/script 5/09, 3/08, 2/07; current 24x8 art is middle selector 08/frame 18. Secondary projectile 08 queues 13 and selects scripts 0F/17; it is not the subsequent image of the primary beam. Existing functional body, trajectory and damage adapters remain."
+    },
+    {
+      "Actor": "WalkBlaster",
+      "Game": "X3",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 18,
+      "Entry": "3AF980",
+      "AssemblyId": 89,
+      "AnimationSelector": 6,
+      "Frames": [
+        29,
+        30
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07E932",
+          "Length": 94,
+          "Sha256": "42C0A550172B6FB74444F5EB1E45CF490D73C01414361244079C3E46E96A3028",
+          "BytesBase64": "whAi3tgC0FP+AACpEp0KAKUYnRgApRadFgCpBp0SAKURnREAoAAApTfJAfADoAgApRGJQPAEyMjIyMIgmCn/AKilBRh508KdBQClCBh51cKdCADiMKkpIiuAAeIwYA=="
+        },
+        {
+          "Address": "3AF980",
+          "Length": 120,
+          "Sha256": "1E355D7B7C69BA0C53A89E47A9094FBD09CFC8405EC40683727C59DFF3EE1FB4",
+          "BytesBase64": "pgH8hvlrkvns+Rb61Pnh+ef54iCpBIUSqQGFJqkBhSeFMKkChQFkAmQfZB5kL6lAhTSlEYlAwiDwBakAA4ADqQD9hRpkHKnR0oUg4iCpBiJnuQRgpTMwBMYw0BAiP9sCYKkChQGABSL23QJgIo7XAiI21gKlDvAN"
+        },
+        {
+          "Address": "86E351",
+          "Length": 5,
+          "Sha256": "F0881368A5DFEAAC95F7BAAAEE33ACB60DD61802DD9A7387216B1F0581AF44FE",
+          "BytesBase64": "WVADDwI="
+        },
+        {
+          "Address": "3F9E28",
+          "Length": 8,
+          "Sha256": "038B13074C0E9B5DDDE162224117368EBA04BE54EC3C00237F52294AA806E1D6",
+          "BytesBase64": "AgAdAoAe+v8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Body helper 07E932 uses enemy-projectile allocator 02D8DE and queues centered Common 29 at 07E989 only on success. Child inherits owner assembly 59/palette; selector 06 alternates frames 29/30 at two ticks. Existing generic body, burst, trajectory and six-tick render sequence remain adapters. 02D859 allocates a distinct common-effect pool, not this projectile pool."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

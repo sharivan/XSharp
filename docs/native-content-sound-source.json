@@ -1248,6 +1248,22 @@
           "sha256": "F9C0775C4C75324948F51759DFDA20F2D778A1176A9EFAEE126CF20AF0F46D37"
         }
       ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 41,
+      "name": "Walk Blaster Projectile Launch",
+      "calls": [
+        {
+          "address": "07E989",
+          "target": "01802B",
+          "spanStart": "07E979",
+          "bytes": "9D0500A5081879D5C29D0800E230A929222B8001E23060C2",
+          "sha256": "B5145827DBF02BA0970341D424B13DE712DC3FD8D87574E917667826E7E034F7"
+        }
+      ]
     }
   ]
 }

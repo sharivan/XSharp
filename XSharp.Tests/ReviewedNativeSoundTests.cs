@@ -12,6 +12,43 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void WalkBlasterQueuesItsLaunchOnlyForAcceptedProjectiles(bool exhausted)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.WalkBlaster)); var actor = Spawn(typeof(XSharp.Enemies.X3.WalkBlaster));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted) slots.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            for (int shot = 0; shot < 3; shot++)
+                typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+            Assert.Equal(exhausted ? 0 : 3, requests.Count);
+            Assert.Equal(exhausted ? 0 : 3, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.All(requests, request =>
+            {
+                Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
+                Assert.Equal(0x29, request.Command); Assert.Equal("Common", request.Context);
+                Assert.Equal("Walk Blaster projectile launch", request.Action);
+            });
+            foreach (var child in engine.Entities.OfType<EnemyShot>())
+            {
+                child.NotifySpawn(); child.PostSpawn();
+                for (int tick = 0; tick < 18; tick++)
+                {
+                    // Reviewed native selector 06 alternates flight frames 29/30; never a body pose.
+                    Assert.Contains((int)child.CurrentAnimation.CurrentFrameBoundingBox.Width, new[] { 16, 14 });
+                    Assert.Equal(8, (int)child.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                    child.PreThink(); child.DoFrame(); child.PostThink();
+                }
+            }
+            Assert.Equal(exhausted ? 0 : 3, requests.Count);
+        }
+        finally { slots.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
     [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, false)]
     [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, true)]
     [InlineData(typeof(XSharp.Enemies.X2.SoleSolar), (byte)0x5E, 1, 24, 8, false)]

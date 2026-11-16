@@ -2131,8 +2131,45 @@
     {
       "game": "X3",
       "actor": "WalkBlaster",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "07E932",
+          "length": 94,
+          "sha256": "42C0A550172B6FB74444F5EB1E45CF490D73C01414361244079C3E46E96A3028",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3AF980",
+          "length": 120,
+          "sha256": "1E355D7B7C69BA0C53A89E47A9094FBD09CFC8405EC40683727C59DFF3EE1FB4",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86E351",
+          "length": 5,
+          "sha256": "F0881368A5DFEAAC95F7BAAAEE33ACB60DD61802DD9A7387216B1F0581AF44FE",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F9E28",
+          "length": 8,
+          "sha256": "038B13074C0E9B5DDDE162224117368EBA04BE54EC3C00237F52294AA806E1D6",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07E989",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 41,
+              "context": "Common",
+              "name": "Walk Blaster Projectile Launch"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 40,
       "art": "XSharp.Enemies.X3/Assets/Enemies/WalkBlaster.json"
@@ -2215,7 +2252,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 42,
-    "queueCandidateReferences": 27
+    "entriesWithSourceSpans": 43,
+    "queueCandidateReferences": 28
   }
 }

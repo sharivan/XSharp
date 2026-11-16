@@ -519,5 +519,34 @@
       "uniqueQueueSites": 87,
       "commandCallReferences": 93
     }
+  },
+  "walkBlasterFollowUp": {
+    "command": "X3/Common/29",
+    "source": "07E989",
+    "poolAllocator": "02D8DE",
+    "projectileEntry": "3AF980",
+    "assembly": "59",
+    "selector": "06",
+    "frames": [
+      29,
+      30
+    ],
+    "nativeFrameUpdates": 2,
+    "currentGenericFrameUpdates": 6,
+    "validation": {
+      "allocationCasesPassed": 2,
+      "firstSpawnArt": true,
+      "noChildCueDuplication": true,
+      "mixedDX9Passed": true,
+      "reviewedPrimaryAttacks": 3,
+      "overlayStateRoundTrip": true
+    },
+    "catalog": {
+      "identities": 65,
+      "namedAudiblePairs": 64,
+      "uniqueQueueSites": 88,
+      "commandCallReferences": 94
+    },
+    "limits": "Generic body/burst/trajectory timing retained. Adjacent common-effect allocator 02D859 is distinct; no full AI/acoustic parity claim."
   }
 }

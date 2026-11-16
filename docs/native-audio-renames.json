@@ -566,6 +566,16 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-29-walk-blaster-projectile-launch.flac",
+      "originalManifest": "X3/Sfx/Clips/adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-29-walk-blaster-projectile-launch.flac.clip.json",
+      "sha256": "268C23894A7D01C196A854360CC681BBBC25E89CD1E10285FE6F29ED76957AC4",
+      "pcmSha256": "32C52C1A666115D16B5B6AD1DCBC9376EEAB018133F449D198F80D557788350D",
+      "deduplicationKey": "adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac",
       "renamedFile": "X3/Sfx/Clips/x3-2A-weapon-ricochet.flac",
       "originalManifest": "X3/Sfx/Clips/eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac.clip.json",

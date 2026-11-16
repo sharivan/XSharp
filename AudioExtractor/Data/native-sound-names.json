@@ -452,5 +452,12 @@
     "Command": 115,
     "Name": "Chill Penguin Snowstorm",
     "Evidence": "87F029"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 41,
+    "Name": "Walk Blaster Projectile Launch",
+    "Evidence": "07E989"
   }
 ]

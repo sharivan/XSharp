@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 64 command/context
-identities, 87 unique verified call sites and 93 command/call references; 63 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 65 command/context
+identities, 88 unique verified call sites and 94 command/call references; 64 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 42 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 43 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 63 physical clips and their individual manifests for 64 identities.
+The expanded catalog now names 64 physical clips and their individual manifests for 65 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -214,3 +214,15 @@ The existing destruction, slide, breath and death-stop cases still pass with 175
 prepared sounds and no runtime cache growth. The source research is retained in
 [penguin snowstorm source](penguin-snowstorm-source.json); this is not complete boss
 AI, global SPC voice arbitration or live emulator acoustic certification.
+
+
+Walk Blaster's successful enemy-projectile 12 allocation queues centered X3 Common
+29 in its body helper ($07:E932..E98F, call at E989). The allocator is $02:D8DE;
+$02:D859 belongs to a separate common-effect pool. The dispatched projectile at
+$3A:F980 inherits owner assembly 59 and uses selector 06: frames 29/30, two native
+updates each. Existing 16x8/14x8 flight art is appropriate and unchanged; its generic
+six-update animation sequence, burst scheduling and trajectory remain adapters.
+The cue is emitted once per accepted projectile and not on rejected allocation or
+child updates. Two focused allocation/art tests pass; mixed-stage DX9 exercises
+this third primary attack alongside Cannon Driver and Sole Solar in Sponge and
+restores the non-Common context afterward. See projectile-source.json for spans.
