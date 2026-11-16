@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -82,7 +82,7 @@ public class RayBitShot : Enemy
         {
             ContactDamage = CONTACT_DAMAGE;
             Velocity = Direction == Direction.LEFT ? -SPEED : SPEED;
-            Engine.PlaySound(4, "Armadillo Laser");
+            if (!PlayNativeSound(0x33, "Ray Bit laser release")) Engine.PlaySound(4, "Armadillo Laser"); // $878928.
         }
     }
 
