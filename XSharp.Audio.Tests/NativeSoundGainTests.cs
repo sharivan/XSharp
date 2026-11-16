@@ -25,11 +25,11 @@ public sealed partial class OutputRestartTests
             using var native = Sound(path); using var legacy = Sound("X1/legacy.wav");
             channel.Play(native);
             Assert.Equal(0.25f, channel.Volume); Assert.Equal(gain, channel.PlaybackGain);
-            Assert.Equal(0.25f * gain, output.Volume);
+            Assert.Equal(0.25f * gain, ((ChannelVolumeProvider)output.Provider).Volume);
             channel.Play(legacy);
-            Assert.Equal(1, channel.PlaybackGain); Assert.Equal(0.25f, output.Volume);
+            Assert.Equal(1, channel.PlaybackGain); Assert.Equal(0.25f, ((ChannelVolumeProvider)output.Provider).Volume);
             engine.NativeSoundGain = 1; channel.Play(native);
-            Assert.Equal(0.25f, output.Volume);
+            Assert.Equal(0.25f, ((ChannelVolumeProvider)output.Provider).Volume);
         }
         finally { typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previous); }
     }
@@ -49,10 +49,10 @@ public sealed partial class OutputRestartTests
             using var b = new PrecachedSound("second", "Native/X2/Sfx/b.flac", new NAudioWaveStream(
                 new RawSourceWaveStream(new MemoryStream(new byte[32040 * 4]), new WaveFormat(32040, 16, 2))));
             channel.Play(a); channel.Play(b);
-            Assert.Equal(0.6875f, second.Volume); Assert.Equal(0.25f, channel.Volume);
+            Assert.Equal(0.6875f, ((ChannelVolumeProvider)second.Provider).Volume); Assert.Equal(0.25f, channel.Volume);
             channel.SaveVolume(); channel.Volume = 0.1f; channel.RestoreVolume();
-            Assert.Equal(0.6875f, second.Volume);
-            channel.Volume = 0.8f; Assert.Equal(1, second.Volume); // Output headroom is bounded.
+            Assert.Equal(0.6875f, ((ChannelVolumeProvider)second.Provider).Volume);
+            channel.Volume = 0.8f; Assert.Equal(1, ((ChannelVolumeProvider)second.Provider).Volume); // Output headroom is bounded.
         }
         finally { typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previous); }
     }

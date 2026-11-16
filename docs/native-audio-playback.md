@@ -153,9 +153,13 @@ of 8.68 dB (measurement threshold abs(sample)>0.001, not integrated loudness).
 `Native/<game>/Sfx/`. Set it to 1 for unmodified capture-level playback, or 0 to mute
 that category. Legacy sounds and `Native/<game>/Music/` keep unity gain.
 
-NAudio applies this multiplier to the device volume separately from the logical
+NAudio applies this multiplier in each stream, separately from the logical
 channel volume: the normal 0.25 effect channel produces 0.6875 output volume.
-Device volume is bounded to [0,1]. The adjustment is set before playback, resets
+The effective software level is bounded to [0,1]; WaveOut hardware volume stays at unity.
+A real-device regression showed that this driver shares hardware volume between
+WaveOut handles, so device-level amplification would also change the music.
+Software PCM attenuation keeps channels independent and supports PCM8/16/24/32
+and float32/64 output without editing the shared decoded cache. The adjustment is set before playback, resets
 when a channel is reused for legacy audio and survives format/device replacement
 without multiplying twice. Save-state channel volume retains its original layout;
 source gain is derived again on restore using the current mix setting.

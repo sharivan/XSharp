@@ -51,6 +51,33 @@ public sealed class DevicePlaybackTests
         }
     }
 
+    [LocalDevice]
+    public void NativeEffectGainUsesIndependentPhysicalOutputsWithSilentPcm()
+    {
+        var previous = XSharp.Engine.BaseEngine.Engine;
+        var engine = new Moq.Mock<XSharp.Engine.BaseEngine>().Object;
+        typeof(XSharp.Engine.BaseEngine).GetProperty("Engine")!.SetValue(null, engine);
+        try
+        {
+            using var musicOutput = new WaveOutEvent(); using var effectOutput = new WaveOutEvent();
+            using var music = new NAudioSoundChannel(() => musicOutput, 0.5f);
+            using var effect = new NAudioSoundChannel(() => effectOutput, 0.25f);
+            using var musicSource = new PrecachedSound("music", "Native/X1/Music/silent.wav", new NAudioWaveStream(
+                new RawSourceWaveStream(new MemoryStream(new byte[44100 * 4]), new WaveFormat(44100, 16, 2))));
+            using var effectSource = new PrecachedSound("effect", "Native/X1/Sfx/silent.wav", new NAudioWaveStream(
+                new RawSourceWaveStream(new MemoryStream(new byte[44100 * 4]), new WaveFormat(44100, 16, 2))));
+            music.Play(musicSource); effect.Play(effectSource);
+            Assert.InRange(effectOutput.Volume, 0.9999f, 1f);
+            Assert.Equal(0.6875f, effect.OutputVolume);
+            Assert.InRange(musicOutput.Volume, 0.9999f, 1f);
+            Assert.Equal(0.5f, music.OutputVolume);
+            Assert.Equal(0.25f, effect.Volume); Assert.Equal(0.5f, music.Volume);
+            effect.Stop(); music.Stop();
+            Assert.Null(effect.LastPlaybackException); Assert.Null(music.LastPlaybackException);
+        }
+        finally { typeof(XSharp.Engine.BaseEngine).GetProperty("Engine")!.SetValue(null, previous); }
+    }
+
     public sealed class LocalDeviceAttribute : FactAttribute
     {
         public LocalDeviceAttribute()

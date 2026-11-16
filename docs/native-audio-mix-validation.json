@@ -98,5 +98,20 @@
   "chosenGainDb": 8.786653876605254,
   "channelVolume": 0.25,
   "effectiveNativeOutputVolume": 0.6875,
-  "assetsModified": false
+  "assetsModified": false,
+  "physicalDriverReview": {
+    "sharedHardwareVolumeObserved": true,
+    "musicVolumeBeforeNativeDeviceGain": 0.5,
+    "musicVolumeAfterNativeDeviceGain": 0.687495232,
+    "correction": "Per-stream software attenuation; all WaveOut device handles use unity volume. Logical channel volumes, source caches and loop frames remain independent."
+  },
+  "validation": {
+    "audioTestsPassed": 59,
+    "audioTestsSkipped": 1,
+    "physicalWaveOutTestsPassed": true,
+    "completeNativeCollectionDecoded": true,
+    "nativeFilesDecoded": 555,
+    "sourceAudioRegenerated": false,
+    "sourcePcmModified": false
+  }
 }

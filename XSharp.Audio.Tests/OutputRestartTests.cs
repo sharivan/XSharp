@@ -125,8 +125,9 @@ public sealed partial class OutputRestartTests
         public PlaybackState PlaybackState { get; private set; }
         public WaveFormat OutputWaveFormat { get; private set; } = null!;
         public float Volume { get; set; }
+        public IWaveProvider Provider { get; private set; } = null!;
         public event EventHandler<StoppedEventArgs>? PlaybackStopped;
-        public void Init(IWaveProvider provider) => OutputWaveFormat = provider.WaveFormat;
+        public void Init(IWaveProvider provider) { Provider = provider; OutputWaveFormat = provider.WaveFormat; }
         public void Play() { Starts++; workerActive = true; PlaybackState = PlaybackState.Playing; }
         public void Pause() => PlaybackState = PlaybackState.Paused;
         public void Stop()

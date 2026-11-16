@@ -13,6 +13,8 @@ public class NAudioSoundChannel : SoundChannel
     private bool disposed;
     private float volume;
     private float playbackGain = 1;
+    private ChannelVolumeProvider volumeProvider;
+    public float OutputVolume { get { lock (playbackControl) return EffectiveVolume(volume); } }
 
     /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
     public Exception LastPlaybackException => Volatile.Read(ref lastPlaybackException);
@@ -31,7 +33,7 @@ public class NAudioSoundChannel : SoundChannel
         set
         {
             if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
-            lock (playbackControl) { volume = value; player.Volume = EffectiveVolume(value); }
+            lock (playbackControl) { volume = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(value); }
         }
     }
 
@@ -44,7 +46,7 @@ public class NAudioSoundChannel : SoundChannel
             {
                 if (playbackGain == value) return;
                 playbackGain = value;
-                if (player != null) player.Volume = EffectiveVolume(volume);
+                if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume);
             }
         }
     }
@@ -75,7 +77,7 @@ public class NAudioSoundChannel : SoundChannel
             output = createOutput();
         }
         finally { SynchronizationContext.SetSynchronizationContext(context); }
-        output.Volume = EffectiveVolume(volume);
+        output.Volume = 1; // Some WaveOut drivers share device volume across handles.
         output.PlaybackStopped += OnOutputStopped;
         return output;
     }
@@ -107,7 +109,8 @@ public class NAudioSoundChannel : SoundChannel
     {
         outputStream = stream;
         outputFormat = ((NAudioSoundStream)stream).WaveFormat;
-        player.Init((NAudioSoundStream)stream);
+        volumeProvider = new ChannelVolumeProvider((NAudioSoundStream)stream) { Volume = EffectiveVolume(volume) };
+        player.Init(volumeProvider);
     }
 
     protected override void Play()
@@ -121,7 +124,8 @@ public class NAudioSoundChannel : SoundChannel
             player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
             player = CreateOutput(volume);
-            player.Init((NAudioSoundStream)outputStream);
+            volumeProvider = new ChannelVolumeProvider((NAudioSoundStream)outputStream) { Volume = EffectiveVolume(volume) };
+            player.Init(volumeProvider);
             outputFormat = format;
         }
         if (player.PlaybackState == PlaybackState.Stopped)
