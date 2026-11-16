@@ -559,6 +559,13 @@
           "spanStart": "07C68E",
           "bytes": "A5081879B5C09D08009E1C00E230A913222B8001E23060C2",
           "sha256": "43586700EF063CF732F7504CD8D476C70BB1CD594DCEFA026A2868DC9AB7F8F2"
+        },
+        {
+          "address": "07A839",
+          "target": "01802B",
+          "spanStart": "07A829",
+          "bytes": "9D0500A508187931BD9D0800E230A913222B8001E21060C2",
+          "sha256": "2ADB3DA11110B30178BD8D727644DB4719AC701CD39DC40F8D11A6CA2AF1224B"
         }
       ]
     },
@@ -883,7 +890,7 @@
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "context": "Common",
       "command": 66,
-      "name": "Head Gunner Custom Ballistic Shot",
+      "name": "Heavy Projectile Launch",
       "calls": [
         {
           "address": "07C710",
@@ -891,6 +898,13 @@
           "spanStart": "07C700",
           "bytes": "7D1A00800438FD1A009D1A00E230A942222B8001E23060C2",
           "sha256": "F2D2F1DF0D4758565E5CCC6EB797AAC453F4E0A37FBC2E84217C6F839D9BB56C"
+        },
+        {
+          "address": "07A8A9",
+          "target": "01802B",
+          "spanStart": "07A899",
+          "bytes": "9D1A00A508187941BD9D0800E230A942222B80016008C210",
+          "sha256": "952D6D8FC3C21DF9CC64570FD95A7D39743774C81987734A86E6275AD9AC911B"
         }
       ]
     },

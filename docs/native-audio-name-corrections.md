@@ -43,3 +43,11 @@ X1 Common 43 also drives Bosspider's travel pulses ($82:DDBE/DE04). The former
 `x1-43-flutter-and-mechanical-movement.flac`, including the individual sidecar.
 The Batton animation event and Bosspider travel counter keep separate scheduling;
 a shared PCM identity does not imply a shared actor controller.
+
+
+X3 Common 42 also queues Drimole-W's separate subtype-2 projectile at $07:A8A9,
+in addition to Head Gunner Custom's ballistic shot at $07:C710. Its former
+`x3-42-head-gunner-custom-ballistic-shot.flac` now uses
+`x3-42-heavy-projectile-launch.flac`, together with the `.flac.clip.json` sidecar.
+The Drimole-W functional primary instead queues 13; sharing 42 does not merge
+those two native attack roles. The generated map retains the original hash name.

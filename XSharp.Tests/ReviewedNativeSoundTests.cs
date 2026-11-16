@@ -12,10 +12,13 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public void WalkBlasterQueuesItsLaunchOnlyForAcceptedProjectiles(bool exhausted)
+    [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte)0x29, new int[] { 16, 14 }, 8, false)]
+    [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte)0x29, new int[] { 16, 14 }, 8, true)]
+    [InlineData(typeof(XSharp.Enemies.X3.DrimoleW), (byte)0x13, new int[] { 24, 31, 39 }, 16, false)]
+    [InlineData(typeof(XSharp.Enemies.X3.DrimoleW), (byte)0x13, new int[] { 24, 31, 39 }, 16, true)]
+    public void ReviewedX3LaunchCuesRequireAcceptedProjectiles(Type type, byte command, int[] flightWidths, int height, bool exhausted)
     {
-        Prepare(typeof(XSharp.Enemies.X3.WalkBlaster)); var actor = Spawn(typeof(XSharp.Enemies.X3.WalkBlaster));
+        Prepare(type); var actor = Spawn(type);
         var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
         int previous = engine.Entities.Count;
@@ -29,17 +32,17 @@ public partial class CommonEnemyIntegrationTests
             Assert.All(requests, request =>
             {
                 Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
-                Assert.Equal(0x29, request.Command); Assert.Equal("Common", request.Context);
-                Assert.Equal("Walk Blaster projectile launch", request.Action);
+                Assert.Equal(command, request.Command); Assert.Equal("Common", request.Context);
+                Assert.Equal(type.FullName, request.Source);
             });
             foreach (var child in engine.Entities.OfType<EnemyShot>())
             {
                 child.NotifySpawn(); child.PostSpawn();
                 for (int tick = 0; tick < 18; tick++)
                 {
-                    // Reviewed native selector 06 alternates flight frames 29/30; never a body pose.
-                    Assert.Contains((int)child.CurrentAnimation.CurrentFrameBoundingBox.Width, new[] { 16, 14 });
-                    Assert.Equal(8, (int)child.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                    // The source review bounds the art to flight phases, never body/impact poses.
+                    Assert.Contains((int)child.CurrentAnimation.CurrentFrameBoundingBox.Width, flightWidths);
+                    Assert.Equal(height, (int)child.CurrentAnimation.CurrentFrameBoundingBox.Height);
                     child.PreThink(); child.DoFrame(); child.PostThink();
                 }
             }

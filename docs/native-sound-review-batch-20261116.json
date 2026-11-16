@@ -548,5 +548,47 @@
       "commandCallReferences": 94
     },
     "limits": "Generic body/burst/trajectory timing retained. Adjacent common-effect allocator 02D859 is distinct; no full AI/acoustic parity claim."
+  },
+  "drimoleFollowUp": {
+    "primaryCommand": "X3/Common/13",
+    "primarySource": "07A839",
+    "secondaryCommand": "X3/Common/42",
+    "secondarySource": "07A8A9",
+    "projectile": "07",
+    "primarySubtype": 0,
+    "secondarySubtype": 2,
+    "primarySelectors": [
+      "01",
+      "02"
+    ],
+    "nativeFlightFrames": [
+      [
+        11,
+        12,
+        13
+      ],
+      [
+        14,
+        15,
+        16
+      ]
+    ],
+    "genericArtUnchanged": true,
+    "secondaryBoundToPrimary": false,
+    "catalog": {
+      "identities": 65,
+      "namedAudiblePairs": 64,
+      "uniqueQueueSites": 90,
+      "commandCallReferences": 96
+    },
+    "limits": "Existing generic body, native phase/motion/hitbox timing and secondary controller remain adapters/unported. Primary frames 14/15/16 represent extended flight, not impact.",
+    "validation": {
+      "x3AllocationArtCasesPassed": 4,
+      "realMixedDX9Passed": true,
+      "reviewedPrimaryAttacks": 4,
+      "overlayStateRoundTrip": true,
+      "x3DecodedHashVerifiedFiles": 176,
+      "x3AudibleReferences": 3574
+    }
   }
 }

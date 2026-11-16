@@ -1665,8 +1665,68 @@
     {
       "game": "X3",
       "actor": "DrimoleW",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "07A7EC",
+          "length": 194,
+          "sha256": "EAF78AABB69457F6601C23B3E1718F369A176A3D668CBC800A04984F114F7870",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08BE75",
+          "length": 147,
+          "sha256": "982D8D54001E8A6EF68ECB858CE97B3ABD7BA644A24F6BDF476D3C7AF26353D7",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8EBD",
+          "length": 11,
+          "sha256": "FF7B343826BE03139E0B3DCBCC4749CEBB469961DB5D4E9244949523B9B9D8BB",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8EC8",
+          "length": 11,
+          "sha256": "75B5C244FFF2DACFDCF67FF737160BD53058C478B0C2B61EB9AD7C491A9B5E33",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8ED3",
+          "length": 5,
+          "sha256": "52A647A81ED3435666E2171B8FEA594A924C6FCD9892BE688C2F1162B69CB306",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08BF40",
+          "length": 86,
+          "sha256": "E82F84B78B9705CF373671FF256B6CA4784364772B31DC01921A7E926DDA52F1",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07A839",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 19,
+              "context": "Common",
+              "name": "Enemy Projectile Launch"
+            }
+          ]
+        },
+        {
+          "address": "07A8A9",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 66,
+              "context": "Common",
+              "name": "Heavy Projectile Launch"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 12,
       "art": "XSharp.Enemies.X3/Assets/Enemies/DrimoleW.json"
@@ -1809,7 +1869,7 @@
             {
               "command": 66,
               "context": "Common",
-              "name": "Head Gunner Custom Ballistic Shot"
+              "name": "Heavy Projectile Launch"
             }
           ]
         }
@@ -2252,7 +2312,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 43,
-    "queueCandidateReferences": 28
+    "entriesWithSourceSpans": 44,
+    "queueCandidateReferences": 30
   }
 }

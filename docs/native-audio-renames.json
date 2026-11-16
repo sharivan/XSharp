@@ -607,9 +607,9 @@
     {
       "game": "X3",
       "originalFile": "X3/Sfx/Clips/ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac",
-      "renamedFile": "X3/Sfx/Clips/x3-42-head-gunner-custom-ballistic-shot.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-42-heavy-projectile-launch.flac",
       "originalManifest": "X3/Sfx/Clips/ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac.clip.json",
-      "renamedManifest": "X3/Sfx/Clips/x3-42-head-gunner-custom-ballistic-shot.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-42-heavy-projectile-launch.flac.clip.json",
       "sha256": "5B70C000748185848D828B45E33C75521507420EBECAFDECA5855778AC23C928",
       "pcmSha256": "DDBB084BD11EB22B50CCCD8548E99DFF2263174F6DA2BDB71744C0A9F739FBAD",
       "deduplicationKey": "ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e"

@@ -125,12 +125,12 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
 correct game's native sound queue. The catalog currently has 65 command/context
-identities, 88 unique verified call sites and 94 command/call references; 64 identities have named audible clips.
+identities, 90 unique verified call sites and 96 command/call references; 64 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 43 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 44 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -226,3 +226,18 @@ The cue is emitted once per accepted projectile and not on rejected allocation o
 child updates. Two focused allocation/art tests pass; mixed-stage DX9 exercises
 this third primary attack alongside Cannon Driver and Sole Solar in Sponge and
 restores the non-Common context afterward. See projectile-source.json for spans.
+
+
+Drimole-W's primary projectile 07/subtype 0 queues X3 Common 13 at $07:A839
+only after allocation succeeds. Its separate subtype 2 queues 42 at $07:A8A9;
+that identified secondary is not attached to the functional primary attack.
+The primary native selector 01 uses frames 11/12/13 for four updates each; after
+its 16-update launch phase, selector 02 uses frames 14/15/16 for two updates each.
+The existing generic art samples valid frames 12/13/14/15 across these two flight
+phases and is unchanged. These are not impact frames. Native body, phase/motion,
+hitbox and six-update animation timing remain outside this audio binding.
+
+Four X3 allocation/art checks cover Walk Blaster and Drimole-W (including rejected
+allocation and no repeated child cue); DX9 mixed-stage coverage now contains four
+reviewed primary attacks. Common 42 is shared with Head Gunner Custom and is named
+Heavy Projectile Launch with its paired individual manifest renamed as well.

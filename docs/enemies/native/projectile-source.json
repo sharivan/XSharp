@@ -1231,6 +1231,64 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "Body helper 07E932 uses enemy-projectile allocator 02D8DE and queues centered Common 29 at 07E989 only on success. Child inherits owner assembly 59/palette; selector 06 alternates frames 29/30 at two ticks. Existing generic body, burst, trajectory and six-tick render sequence remain adapters. 02D859 allocates a distinct common-effect pool, not this projectile pool."
+    },
+    {
+      "Actor": "DrimoleW",
+      "Game": "X3",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 7,
+      "Entry": "08BE75",
+      "AssemblyId": 21,
+      "AnimationSelector": 1,
+      "Frames": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "SourceSpans": [
+        {
+          "Address": "07A7EC",
+          "Length": 194,
+          "Sha256": "EAF78AABB69457F6601C23B3E1718F369A176A3D668CBC800A04984F114F7870",
+          "BytesBase64": "whAi3tgC0En+AACpB50KAKUYnRgApRadFgClEJ0RAJ4LAKU3CqilEYlAwiDwCZgYaQgAKf8AqKUFGHkvvZ0FAKUIGHkxvZ0IAOIwqRMiK4AB4hBgwhAi3tgC0PX+AACpB50KAKUYnRgApRadFgClEJ0RAKkCnQsAoAAApRGJQMIg8AOgBAClBRh5P72dBQA47d0JMArJQACQDalAAIAIybD/sAOpsP9J//8KCgqdGgClCBh5Qb2dCADiMKlCIiuAAWA="
+        },
+        {
+          "Address": "08BE75",
+          "Length": 147,
+          "Sha256": "982D8D54001E8A6EF68ECB858CE97B3ABD7BA644A24F6BDF476D3C7AF26353D7",
+          "BytesBase64": "pgH8e75rh74Xv9K/BL8KvxC/qQaFEqkChQFkO6YL/Je+YJu+076pAoUmqQiFJ2QwqQ2FKKURiUDCINAFqbD/gAOpUACFGmQcqcvRhSDiIGQeqRCFNWQvqQEiZ7kEYKkBhSaFJ6kBhTCpDYUoqQaFAsIgqQAFhRyp1dGFIOIgqUCFHmQfqQGFL6kDIme5BGCpAoUB"
+        },
+        {
+          "Address": "3F8EBD",
+          "Length": 11,
+          "Sha256": "FF7B343826BE03139E0B3DCBCC4749CEBB469961DB5D4E9244949523B9B9D8BB",
+          "BytesBase64": "BAALBAAMBIAN9/8="
+        },
+        {
+          "Address": "3F8EC8",
+          "Length": 11,
+          "Sha256": "75B5C244FFF2DACFDCF67FF737160BD53058C478B0C2B61EB9AD7C491A9B5E33",
+          "BytesBase64": "AgAOAgAPAoAQ9/8="
+        },
+        {
+          "Address": "3F8ED3",
+          "Length": 5,
+          "Sha256": "52A647A81ED3435666E2171B8FEA594A924C6FCD9892BE688C2F1162B69CB306",
+          "BytesBase64": "PIAR/f8="
+        },
+        {
+          "Address": "08BF40",
+          "Length": 86,
+          "Sha256": "E82F84B78B9705CF373671FF256B6CA4784364772B31DC01921A7E926DDA52F1",
+          "BytesBase64": "IjHLBMY10B6pAiJnuQSpAoUCpRGJQMIg0AWpAP6AA6kAAoUa4iBgIjHLBCL3wASlK4kD0AFgICbAqTCFNaURiUDCINAFqbD/gAOpUACFGuIgqQSFAmA="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Primary subtype 0 helper 07A7EC queues Common 13 at 07A839 only after successful allocation; selector 01 uses frames 11/12/13 for four updates each, then timer 10 expires and selector 02 uses frames 14/15/16 for two updates each with horizontal velocity 0200. These are two flight phases, not impact frames. Secondary subtype 2 helper 07A840 queues 42 at 07A8A9 and selects 03/frame17. Existing generic primary art samples frames 12/13/14/15 from both valid native flight phases and is unchanged; body, phase timing, motion, hitboxes and six-tick playback remain adapters. Secondary native controller unported."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

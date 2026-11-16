@@ -193,7 +193,7 @@
     "Context": "Common",
     "Command": 19,
     "Name": "Enemy Projectile Launch",
-    "Evidence": "07AA0F;07AA78;07C69E"
+    "Evidence": "07AA0F;07AA78;07C69E;07A839"
   },
   {
     "Game": "X3",
@@ -325,8 +325,8 @@
     "Game": "X3",
     "Context": "Common",
     "Command": 66,
-    "Name": "Head Gunner Custom Ballistic Shot",
-    "Evidence": "07C710"
+    "Name": "Heavy Projectile Launch",
+    "Evidence": "07C710;07A8A9"
   },
   {
     "Game": "X2",
