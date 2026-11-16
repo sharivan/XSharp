@@ -46,6 +46,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 if (Bone && !unfolding) { unfolding = true; SetOriginalAnimation(1); return; }
                 phase = 2; Invincible = false; timer = 600; vx = vy = 0; SetOriginalAnimation(2); return;
             case 4:
+                PlayWingbeat();
                 if ((Origin.X - home.X).Abs >= 296 || (Subtype & 128) != 0 && (Origin.Y - home.Y).Abs >= 192)
                 { BeginReturn(true); return; }
                 if (--timer == 0) { BeginReturn(false); return; }
@@ -65,6 +66,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 }
                 MoveOriginal(vx, vy); AdvanceOriginalAnimation(); return;
             case 6 when phase == 0:
+                PlayWingbeat();
                 CheckCollisionWithWorld = clearOfTerrain && !outsideHome;
                 MoveOriginal(0, 0x280);
                 if (!outsideHome)
@@ -102,6 +104,11 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player); BeginReturn(false);
+    }
+    private void PlayWingbeat()
+    {
+        // $87A207/$87A2CA gate $87A452 on native subtype bit 0 clear: M-501, not Bone.
+        if (!Bone && OriginalAnimation.Flags == 1) PlayNativeSound(0x43, "Batton M-501 wingbeat");
     }
     protected override Box GetHitbox()
     {
