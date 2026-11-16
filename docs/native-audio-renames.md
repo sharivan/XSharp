@@ -31,10 +31,14 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf.flac` | `x1-3D-compressor-ground-impact.flac` |
 | X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-flutter-and-mechanical-movement.flac` |
 | X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
+| X1 | `5f4c8e6fdd4423782c4b349efa82ecb8ac7f988c2088e44aba0ef8734634175c.flac` | `x1-49-chill-penguin-slide.flac` |
+| X1 | `e6b9f8a42dbb3a22fdc296963964536322d17a5f4adf48c18d3fe32cda7305c0.flac` | `x1-4C-large-ice-break.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
 | X1 | `c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac` | `x1-5D-kuwanger-elevator-arrival.flac` |
 | X1 | `fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac` | `x1-5E-kuwanger-elevator-boarding.flac` |
 | X1 | `7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac` | `x1-5F-kuwanger-elevator-motor-pulse.flac` |
+| X1 | `9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a.flac` | `x1-72-chill-penguin-freezing-breath.flac` |
+| X1 | `10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac` | `x1-78-ice-projectile-break.flac` |
 | X1 | `b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac` | `x1-93-destruction-burst-1.flac` |
 | X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
 | X1 | `c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac` | `x1-95-destruction-burst-3.flac` |
@@ -69,4 +73,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 56 renamed audio files and 56 renamed individual manifests.
+Current inventory: 60 renamed audio files and 60 renamed individual manifests.

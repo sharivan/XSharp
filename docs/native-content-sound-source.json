@@ -1094,6 +1094,91 @@
           "sha256": "7EE4AD25E9CEA3A7330E13B8D612D1A193987C3F85409A9A6B3A5E4D0F57F608"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 73,
+      "name": "Chill Penguin Slide",
+      "calls": [
+        {
+          "address": "81B8D2",
+          "target": "8088A2",
+          "spanStart": "81B8C2",
+          "bytes": "22EA8E84A50F297FF00AA9048503A94922A288806022EA8E",
+          "sha256": "32C8E30A55169553A088FCF9FB6835D17D299A986E13EE8F202112277CAB5BC6"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 114,
+      "name": "Chill Penguin Freezing Breath",
+      "calls": [
+        {
+          "address": "81BA5C",
+          "target": "8088A2",
+          "spanStart": "81BA4C",
+          "bytes": "A9048503A90E22078F84A93C8534A97222A288806022EA8E",
+          "sha256": "C8B6C871446091875F7F74966C4C414069B21A86F709E478589C2FFD9236D795"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 120,
+      "name": "Ice Projectile Break",
+      "calls": [
+        {
+          "address": "81BB90",
+          "target": "8088A2",
+          "spanStart": "81BB80",
+          "bytes": "A38382A601FCDCBBA52B2903F00DA97822A28880208FBF5C",
+          "sha256": "5B7831C6C259D94AA35DB9AC4291E3D484C032F00E8C2A72B5BD2243AA9F3044"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 76,
+      "name": "Large Ice Break",
+      "calls": [
+        {
+          "address": "81BDAC",
+          "target": "8088A2",
+          "spanStart": "81BD9C",
+          "bytes": "E601A902851D641CA52B2903F00DA94C22A28880208FBF5C",
+          "sha256": "C1DA9D3A65FB76284DE917FE93D9565311C02218E8BA05BB77F5CF2682791579"
+        },
+        {
+          "address": "81BDE9",
+          "target": "8088A2",
+          "spanStart": "81BDD9",
+          "bytes": "918422039B8422439B84F00F100DA94C22A28880208FBF5C",
+          "sha256": "72EC850B31CF5FB9A0FD017349202FB7FEA9E8BCE24E87E7D181FD634341FB14"
+        },
+        {
+          "address": "81BEBA",
+          "target": "8088A2",
+          "spanStart": "81BEAA",
+          "bytes": "0411AD160CF007ADCF0B297FD00DA94C22A28880208FBF5C",
+          "sha256": "E63686C180A0970B3D8F1D2A0D361A5C103DA622A1AF660783CA0BD8D56B9C44"
+        },
+        {
+          "address": "81BEEC",
+          "target": "8088A2",
+          "spanStart": "81BEDC",
+          "bytes": "1AE220D016AD320CD00422FE9F84A94C22A28880208FBF5C",
+          "sha256": "2CBF2895F0BF51870364189E0BD8F5FA090E2A6EFC3B05717CADBE9555BB32C3"
+        }
+      ]
     }
   ]
 }

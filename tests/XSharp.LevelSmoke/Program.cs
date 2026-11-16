@@ -39,6 +39,7 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
+            if (args.Contains("--penguin-native-audio")) return CheckPenguinNativeAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--asset-precache")) return CheckAssetPrecache((ScriptedLevelEngine)engine);
             if (args.Contains("--ride-armor")) return CheckRideArmor((ScriptedLevelEngine)engine, capturePath);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
@@ -158,6 +159,52 @@ internal static class Program
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
             weatherBranches = 2, wallCancerVolley = true, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
+        return 0;
+    }
+
+    private static int CheckPenguinNativeAudio(ScriptedLevelEngine engine)
+    {
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        int soundCount = sounds.Count;
+        engine.Player.MakeInvincible();
+        var boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
+        boss.Origin = engine.Player.Origin + (96, -32); boss.Spawn();
+        for (int i = 0; i < 2; i++) BaseEngine.RunSingleFrame();
+        boss.Health = 32; boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.IDLE;
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce ice = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>(new { Shooter = boss });
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture sculpture = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture>(new { Shooter = boss, Origin = boss.Origin + (32, 0) });
+        ice.Spawn(); sculpture.Spawn(); BaseEngine.RunSingleFrame();
+        ice.Explode(); ice.Explode(); sculpture.Explode(); sculpture.Explode();
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock block = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock>(new { Attacker = boss });
+        block.Spawn(); BaseEngine.RunSingleFrame(); block.Explode(); block.Explode();
+        foreach (var (action, command) in new[] { ("Penguin ice projectile break", 0x78), ("Penguin ice sculpture break", 0x4C), ("Penguin frozen block break", 0x4C) })
+            if (requests.Count(r => r.Action == action && r.Command == command) != 1)
+                throw new InvalidOperationException($"{action} did not queue exactly once.");
+        boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.SLIDING;
+        for (int i = 0; i < 35; i++) BaseEngine.RunSingleFrame();
+        if (requests.Count(r => r.Action == "Chill Penguin slide" && r.Command == 0x49) != 1)
+            throw new InvalidOperationException("Penguin slide did not emit its own cue once at launch.");
+        boss.Velocity = Vector.NULL_VECTOR;
+        boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.BLOWING;
+        for (int i = 0; i <= XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin.PENGUIN_SHOT_START_FRAME; i++) BaseEngine.RunSingleFrame();
+        var breath = requests.Single(r => r.Action == "Chill Penguin freezing breath");
+        var channel = engine.GetSoundChannelByIndex(5);
+        if (breath.Command != 0x72 || breath.ChannelIndex != 5 || !channel.Playing || channel.Stream.LoopPoint >= 0)
+            throw new InvalidOperationException("Native Penguin breath must use a finite prepared clip on its sustained channel.");
+        using var saved = new MemoryStream();
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
+        if (!channel.Playing || !channel.Stream.Source.Names.Contains("Native/X1/Common/72"))
+            throw new InvalidOperationException("Save-state restoration lost the native breath.");
+        boss.Die();
+        if (channel.Playing || sounds.Count != soundCount)
+            throw new InvalidOperationException("Boss death failed to stop its restored breath or gameplay grew the audio cache.");
+        Console.WriteLine(JsonSerializer.Serialize(new { penguinNativeAudio = true, destructionTypes = 3, slide = true,
+            finiteBreath = true, sustainedChannel = 5, activeBreathStateRoundTrip = true, stoppedOnDeath = true, soundCount }));
         return 0;
     }
 

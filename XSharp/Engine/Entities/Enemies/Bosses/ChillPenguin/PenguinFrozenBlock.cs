@@ -63,7 +63,8 @@ public class PenguinFrozenBlock : Sprite
         DetatchFromPlayer();
 
         Exploding = true;
-        Engine.PlaySound(4, "Ice Freeze");
+        if (!Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x4C, "Penguin frozen block break", GetType().FullName))
+            Engine.PlaySound(4, "Ice Freeze"); // $81:BEBA/BEEC.
 
         PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
         {

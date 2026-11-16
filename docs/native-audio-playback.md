@@ -245,3 +245,13 @@ Declared non-Common native banks are rebuilt during save-state loading alongside
 Unavailable optional contexts retain their declaration too; restoration must not turn a silent
 optional asset into an undeclared first-use load. The mixed-game DX9 smoke covers X2 Overlay-5B
 through a real full-state round trip inside X1 Penguin, including live generic projectile owners.
+
+
+Native sustained effects may request a host-owned channel with the optional
+`PlayNativeSound(..., channelIndex: 5)` argument. Short actor effects continue to
+use only 4/6/7. Optional same-frame deduplication distinguishes explicit channels
+from the shared pool. `StopNativeSound(channel, game, command, context)` uses the
+prepared stable alias, checks the current source and stops its provider/device tail
+without loading assets or stopping a different replacement source. The channel
+count and serialized audio layout are unchanged. Penguin's native 72 breath is a
+finite clip on channel 5; it does not inherit the old WAV's manually authored loop.

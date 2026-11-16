@@ -56,7 +56,7 @@ public class PenguinSculpture : Enemy
             return;
 
         Exploding = true;
-        Engine.PlaySound(4, "Ice Freeze");
+        if (!PlayNativeSound(0x4C, "Penguin ice sculpture break")) Engine.PlaySound(4, "Ice Freeze"); // $81:BDAC/BDE9.
 
         PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
         {

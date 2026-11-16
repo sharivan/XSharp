@@ -196,6 +196,26 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/5f4c8e6fdd4423782c4b349efa82ecb8ac7f988c2088e44aba0ef8734634175c.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-49-chill-penguin-slide.flac",
+      "originalManifest": "X1/Sfx/Clips/5f4c8e6fdd4423782c4b349efa82ecb8ac7f988c2088e44aba0ef8734634175c.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-49-chill-penguin-slide.flac.clip.json",
+      "sha256": "7A9E5B9F91EE8DB4885E0355AF5134DAB653CDF289ACBADF2FD851FD5469CBCE",
+      "pcmSha256": "D06E758B0C1565F60AE057C6388C718E27E36D42475BEF86E7D5904B77EF3D2B",
+      "deduplicationKey": "5f4c8e6fdd4423782c4b349efa82ecb8ac7f988c2088e44aba0ef8734634175c"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e6b9f8a42dbb3a22fdc296963964536322d17a5f4adf48c18d3fe32cda7305c0.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-4C-large-ice-break.flac",
+      "originalManifest": "X1/Sfx/Clips/e6b9f8a42dbb3a22fdc296963964536322d17a5f4adf48c18d3fe32cda7305c0.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-4C-large-ice-break.flac.clip.json",
+      "sha256": "607124F81C257F2B8756E12430C8945BFE121C62F7E4C6462C56D8027FE9128C",
+      "pcmSha256": "033B79F154A24D1FA8FA1F098465FCC7930BBB8A376DE2459F8029FDF2A8323D",
+      "deduplicationKey": "e6b9f8a42dbb3a22fdc296963964536322d17a5f4adf48c18d3fe32cda7305c0"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac",
       "renamedFile": "X1/Sfx/Clips/x1-55-ray-trap-laser-shot.flac",
       "originalManifest": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac.clip.json",
@@ -233,6 +253,26 @@
       "sha256": "93E0E1B3642CD52FACC5ECA176042DB1343234BCC8EBC05C78F743A8A94D73DE",
       "pcmSha256": "69C68786408E405F2965EE6612F01A7EC8322F29A3DF2C40E35E8BEA94DDFA72",
       "deduplicationKey": "7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-72-chill-penguin-freezing-breath.flac",
+      "originalManifest": "X1/Sfx/Clips/9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-72-chill-penguin-freezing-breath.flac.clip.json",
+      "sha256": "4EFE2FAA76B10C8357A129158A8CC2ABCCC41551E212CBDE16A80E86A8CA3862",
+      "pcmSha256": "5A92E68ECF72230CFFF96ED438E7FD798B5833DCA5D26FB86EB66F32CE8A0290",
+      "deduplicationKey": "9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-78-ice-projectile-break.flac",
+      "originalManifest": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-78-ice-projectile-break.flac.clip.json",
+      "sha256": "8ED68087D8649AE53BA0EDB4A874C82C597E1B7D9BC1945707807C2374A2E144",
+      "pcmSha256": "B29C2D550C2CD554B589C2BF48A75261546CFD0C4F142D14F76FD80EA1EB059D",
+      "deduplicationKey": "10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9"
     },
     {
       "game": "X1",

@@ -403,5 +403,33 @@
     "Command": 19,
     "Name": "Boss Damage",
     "Evidence": "81B696;82DC8D;82DCBD"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 73,
+    "Name": "Chill Penguin Slide",
+    "Evidence": "81B8D2"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 114,
+    "Name": "Chill Penguin Freezing Breath",
+    "Evidence": "81BA5C"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 120,
+    "Name": "Ice Projectile Break",
+    "Evidence": "81BB90"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 76,
+    "Name": "Large Ice Break",
+    "Evidence": "81BDAC;81BDE9;81BEBA;81BEEC"
   }
 ]

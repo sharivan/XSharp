@@ -314,5 +314,87 @@
       }
     },
     "limits": "Existing boss routing/animation/death adapters and music remain separate review items. No live acoustic comparison or native SPC voice arbitration certification."
+  },
+  "penguinEffectsFollowUp": {
+    "catalog": {
+      "identities": 61,
+      "namedAudibleFilesAndManifests": 60,
+      "uniqueQueueSites": 81,
+      "commandCallReferences": 87
+    },
+    "bindings": [
+      {
+        "command": "49",
+        "action": "Slide launch",
+        "source": "81B8D2",
+        "engineGate": "End of existing preparation animation; replaces deceleration-frame cue."
+      },
+      {
+        "command": "72",
+        "action": "Freezing breath",
+        "source": "81BA5C",
+        "channel": 5,
+        "finiteClip": true,
+        "manualPcmRepeat": false
+      },
+      {
+        "command": "78",
+        "action": "Ice projectile destruction",
+        "source": "81BB90"
+      },
+      {
+        "command": "4C",
+        "action": "Sculpture destruction and frozen-player-block escape",
+        "sources": [
+          "81BDAC",
+          "81BDE9",
+          "81BEBA",
+          "81BEEC"
+        ]
+      }
+    ],
+    "sourceRoles": {
+      "iceProjectile": {
+        "kind": "enemy projectile",
+        "id": "06",
+        "trampoline": "80F812",
+        "entry": "81BB77"
+      },
+      "snowAndSculpture": {
+        "kind": "enemy projectile",
+        "id": "1A",
+        "trampoline": "80F876",
+        "entry": "81BC7B",
+        "subtypes": "0 snow, 1 sculpture"
+      },
+      "playerFrozenBlock": {
+        "entry": "81BE11",
+        "producer": "81BD2C..BD41",
+        "allocationHelper": "8282D3",
+        "effectId": "08",
+        "note": "Separate common-effect allocator; not enemy-projectile table index 08."
+      }
+    },
+    "validation": {
+      "audioBackendPassed": 70,
+      "audioBackendSkipped": 1,
+      "nativeAssetsAndPhysicalDeviceEnabled": true,
+      "x1DecodedAndHashVerifiedFiles": 168,
+      "x1AudibleManifestReferences": 3641,
+      "pythonChecksPassed": 6,
+      "realDX9Smoke": {
+        "passed": true,
+        "destructionTypes": 3,
+        "eachExplodeGuardRequestedOnce": true,
+        "slideCueAtLaunch": true,
+        "finiteBreath": true,
+        "sustainedChannel": 5,
+        "activeBreathStateRoundTrip": true,
+        "stoppedOnDeath": true,
+        "soundCacheEntries": 175,
+        "runtimeAudioCacheGrowth": false
+      }
+    },
+    "limits": "Existing Penguin movement/animation/mash adapters remain; snowstorm ambience, weakness reactions and boss death/music need their own review. No full boss or SPC acoustic parity claim."
   }
 }

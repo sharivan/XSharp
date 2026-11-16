@@ -38,6 +38,21 @@ public sealed partial class ManifestIntegrationTests
             Assert.True(channels.Sum(c => c.Stops) > stops);
             Assert.False(engine.PlayNativeSound(OriginalGame.X1, 0, "missing game", "test"));
             Assert.False(engine.PlayNativeSound(OriginalGame.X2, 99, "missing command", "test"));
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "sustained", "test", channelIndex: 5));
+            Assert.Equal(5, requests.Last().ChannelIndex); Assert.True(channels[5].Playing);
+            Assert.Throws<ArgumentOutOfRangeException>(() => engine.PlayNativeSound(OriginalGame.X2, 0, "invalid", "test", channelIndex: 8));
+            int sustainedStops = channels[5].Stops;
+            Assert.True(engine.StopNativeSound(5, OriginalGame.X2, 0)); Assert.False(channels[5].Playing);
+            Assert.Equal(sustainedStops + 1, channels[5].Stops);
+            engine.PlaySound(5, "Native/X2/Common/01");
+            sustainedStops = channels[5].Stops;
+            Assert.False(engine.StopNativeSound(5, OriginalGame.X2, 0)); Assert.True(channels[5].Playing);
+            Assert.Equal(sustainedStops, channels[5].Stops);
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "dedicated same frame", "test", deduplicate: true, channelIndex: 5));
+            Assert.Contains("Native/X2/Common/02", channels[5].Stream.Source.Names);
+            var sustained = channels[5].Stream.Source;
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "short effect during sustained", "test"));
+            Assert.Same(sustained, channels[5].Stream.Source); Assert.True(channels[5].Playing);
         }
         finally
         {
@@ -75,6 +90,8 @@ public sealed partial class ManifestIntegrationTests
             }
             Assert.False(engine.PlayNativeSound(OriginalGame.X1, 0, "optional absent", "test"));
             Assert.False(engine.PlayNativeSound(OriginalGame.X2, 99, "silent ID", "test"));
+            Assert.True(engine.StopNativeSound(4, OriginalGame.X2, 0));
+            Assert.False(engine.StopNativeSound(4, OriginalGame.X1, 0));
             Assert.Throws<InvalidOperationException>(() => engine.PlayNativeSound(OriginalGame.X3, 0, "undeclared bank", "test"));
             Assert.Throws<InvalidOperationException>(() => engine.PrecacheSound("late", "never-opened.wav"));
             // A cached legacy alias must also work without reloading its sibling manifest.

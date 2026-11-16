@@ -823,19 +823,25 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
     }
 
-    private void PlayBlowingSoundLoop()
+    private void StartBlowingSound()
     {
-        Engine.PlaySound(5, "Chill Penguin Breath", 2.3305, 0.03018);
+        // The native 72 program is finite; its release is already in the extracted clip.
+        // Keep the actor's sustained channel separate from short shared enemy effects.
+        nativeBlowingSound = Engine.PlayNativeSound(SoundGame, 0x72, "Chill Penguin freezing breath", GetType().FullName, channelIndex: 5);
+        if (!nativeBlowingSound) Engine.PlaySound(5, "Chill Penguin Breath", 2.3305, 0.03018);
     }
 
-    private void FinishBlowingSoundLoop()
+    private bool nativeBlowingSound;
+    private void FinishBlowingSound()
     {
-        Engine.ClearSoundLoopPoint(5, "Chill Penguin Breath", true);
+        if (!nativeBlowingSound) Engine.ClearSoundLoopPoint(5, "Chill Penguin Breath", true);
     }
 
     private void StopBlowingSound()
     {
-        Engine.StopSound(5, "Chill Penguin Breath");
+        if (nativeBlowingSound) Engine.StopNativeSound(5, SoundGame, 0x72);
+        else Engine.StopSound(5, "Chill Penguin Breath");
+        nativeBlowingSound = false;
     }
 
     private void OnBlowing(EntityState state, long frameCounter)
@@ -843,7 +849,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         switch (frameCounter)
         {
             case PENGUIN_SHOT_START_FRAME:
-                PlayBlowingSoundLoop();
+                StartBlowingSound();
                 break;
 
             case PENGUIN_BLOW_FRAMES_TO_SPAWN_SCULPTURES:
@@ -862,7 +868,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 break;
 
             case PENGUIN_BLOW_FRAMES:
-                FinishBlowingSoundLoop();
+                FinishBlowingSound();
                 State = ChillPenguinState.IDLE;
                 break;
         }
@@ -903,9 +909,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         if (frameCounter >= 30)
         {
-            if (frameCounter == 30)
-                Engine.PlaySound(4, "Misc. dash, jump, move (3)");
-
             Vector v = Velocity;
             Vector a = PENGUIN_SLIDE_DECELARATION * (Direction == DefaultDirection ? Vector.LEFT_VECTOR : Vector.RIGHT_VECTOR);
             v -= a;
@@ -1037,6 +1040,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         switch (animation.Name)
         {
             case "PreSliding":
+                if (!PlayNativeSound(0x49, "Chill Penguin slide")) Engine.PlaySound(4, "Misc. dash, jump, move (3)"); // $81:B8D2.
                 SetCurrentAnimationByName("Sliding");
 
                 if (Direction == DefaultDirection)

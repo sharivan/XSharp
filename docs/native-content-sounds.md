@@ -111,10 +111,21 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   This shares Batton M-501's command: the asset name now covers flutter and mechanical movement.
   Route/body behavior is still the existing engine adapter; this is not a complete boss parity claim.
 
+- Penguin slide queues 49 at launch ($81:B8D2), replacing the legacy cue delayed until engine
+  deceleration update 30. The engine still uses its existing preparation animation as the event gate.
+- Penguin freezing breath queues finite Common 72 ($81:BA5C), without an artificial PCM repeat.
+  Its existing sustained channel 5 stays outside the default short-effect pool. On death, a matching
+  native source and its queued output tail are interrupted; another source which reused the channel
+  is left alone. Active-breath state restoration retains the playback identity and actor stop policy.
+- Penguin ice projectile destruction uses 78 ($81:BB90); sculpture destruction and escape from
+  the player's frozen block use 4C ($81:BDAC/BDE9 and BEBA/BEEC). Each existing Explode guard
+  queues once, without appending generic explosion 23. Their bodies/collision/mash timing retain
+  their current engine adapters. Snowstorm ambience is still awaiting its separate source review.
+
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 57 command/context
-identities, 74 unique verified call sites and 80 command/call references; 56 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 61 command/context
+identities, 81 unique verified call sites and 87 command/call references; 60 identities have named audible clips.
 
 ## Remaining audit
 
@@ -138,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 56 physical clips and their individual manifests for 57 identities.
+The expanded catalog now names 60 physical clips and their individual manifests for 61 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -146,3 +157,14 @@ Pure controller tests cover Ride Armor jump cues and both Aclanda expansion bran
 headless actor tests cover original-game damage routing across the functional roster.
 Audio tests verify missing assets, request observation and channel isolation. Live emulator/acoustic
 comparison of the complete roster is still pending.
+
+
+The dedicated Penguin regression runs against the standalone imported level and real DX9/audio backend:
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 --penguin-native-audio --content-root=<existing-demo-output>
+```
+
+It checks the three destruction kinds and duplicate Explode calls, slide launch, finite sustained
+breath, active-breath full-state restoration and death interruption, with the level precache guard
+sealed and the same 175 sound cache entries. It does not validate all boss AI/animation timings.

@@ -56,7 +56,7 @@ public class PenguinIce : Enemy
             return;
 
         Exploding = true;
-        Engine.PlaySound(4, "Ice");
+        if (!PlayNativeSound(0x78, "Penguin ice projectile break")) Engine.PlaySound(4, "Ice"); // $81:BB90.
 
         PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
         {

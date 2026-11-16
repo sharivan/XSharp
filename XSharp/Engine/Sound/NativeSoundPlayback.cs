@@ -7,7 +7,11 @@ namespace XSharp.Engine.Sound;
 
 /// <summary>A native command and its semantic call site. IDs are scoped to game and SPC bank context.</summary>
 public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string Action,
-    string Context, string Source, long Frame, bool Deduplicate = false);
+    string Context, string Source, long Frame, bool Deduplicate = false)
+{
+    /// <summary>Optional host-owned channel for a sustained effect; null uses the shared enemy pool.</summary>
+    public int? ChannelIndex { get; init; }
+}
 
 /// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>
 internal sealed class NativeSoundPlayback(BaseEngine engine)
@@ -68,19 +72,22 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
             return false;
         }
         if (commands == null || !commands.TryGetValue(request.Command, out string name)) return false;
-        string key = $"{request.Game}:{request.Context}:{request.Command}";
+        string key = $"{request.Game}:{request.Context}:{request.Command}:{request.ChannelIndex?.ToString() ?? "shared"}";
         if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame) return true;
         // Existing enemy/spare channels preserve the save-state channel count.
         // Reuse drained outputs first, protecting queued finite tails.
-        int chosen = -1;
-        foreach (int index in new[] { 4, 6, 7 })
+        int chosen = request.ChannelIndex ?? -1;
+        if (request.ChannelIndex == null)
         {
-            var channel = engine.GetSoundChannelByIndex(index);
-            if (channel == null) continue;
-            if (!channel.OutputPending) { chosen = index; break; }
-            if (chosen < 0 || channelAges.GetValueOrDefault(index) < channelAges.GetValueOrDefault(chosen)) chosen = index;
+            foreach (int index in new[] { 4, 6, 7 })
+            {
+                var channel = engine.GetSoundChannelByIndex(index);
+                if (channel == null) continue;
+                if (!channel.OutputPending) { chosen = index; break; }
+                if (chosen < 0 || channelAges.GetValueOrDefault(index) < channelAges.GetValueOrDefault(chosen)) chosen = index;
+            }
         }
-        if (chosen < 0) return false;
+        if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null) return false;
         engine.PlaySound(chosen, name);
         channelAges[chosen] = ++age;
         lastCommands[key] = request.Frame;

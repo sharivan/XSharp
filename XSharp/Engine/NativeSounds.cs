@@ -43,12 +43,29 @@ public abstract partial class BaseEngine
         return nativeSoundPlayback.Precache(game, context);
     }
 
+    /// <summary>Requests cached native audio. A null channel uses the shared enemy pool;
+    /// a host-owned channel can keep a sustained effect separate and address it by its stable cache alias.</summary>
     public bool PlayNativeSound(OriginalGame game, byte command, string action, string source,
-        string context = "Common", bool deduplicate = false)
+        string context = "Common", bool deduplicate = false, int? channelIndex = null)
     {
-        var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate);
+        if (channelIndex < 0 || (channelIndex.HasValue && soundChannels != null && channelIndex >= soundChannels.Count))
+            throw new ArgumentOutOfRangeException(nameof(channelIndex));
+        var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate) { ChannelIndex = channelIndex };
         NativeSoundRequested?.Invoke(request);
         if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count < 8) return false;
         return nativeSoundPlayback?.Play(request) == true;
+    }
+
+    /// <summary>Interrupts the matching native source and its queued device tail on a host-owned
+    /// channel. Does not load assets or stop a different sound which has since reused the channel.</summary>
+    public bool StopNativeSound(int channelIndex, OriginalGame game, byte command, string context = "Common")
+    {
+        if (soundChannels == null || nativeSoundPlayback?.TryGetCommandName(game, context, command, out string name) != true)
+            return false;
+        var channel = GetSoundChannelByIndex(channelIndex);
+        if (channel == null || !precachedSoundsByName.TryGetValue(name, out int index) || channel.Stream.Source != precachedSounds[index])
+            return false;
+        channel.Stop();
+        return true;
     }
 }
