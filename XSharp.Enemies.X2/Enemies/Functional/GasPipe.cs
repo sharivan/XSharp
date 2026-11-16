@@ -43,6 +43,8 @@ public sealed class GasPipe : OriginalAnimatedEnemy
                 timer = 90; mode = 6; ContactDamage = 2; Visible = true; SetOriginalAnimation(1); break;
             case 6:
                 AdvanceOriginalAnimation();
+                if (OriginalAnimation.ConsumeEventFlags() != 0)
+                    PlayNativeSound(0x38, "Gas Pipe flame pulse"); // $02CBE9 -> $02CC7D clears $0F after use.
                 if (--timer == 0) { SetOriginalAnimation(2); mode = 8; }
                 break;
             case 8:

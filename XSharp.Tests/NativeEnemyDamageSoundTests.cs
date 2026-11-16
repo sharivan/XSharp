@@ -24,6 +24,23 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void GasPipeEmitsIgnitionAndFiniteBurnPulsesInHeadlessSimulation()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.GasPipe));
+        var gas = (XSharp.Enemies.X2.GasPipe)Spawn(typeof(XSharp.Enemies.X2.GasPipe));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        for (int i = 0; i < 31; i++) { gas.PreThink(); gas.DoFrame(); gas.PostThink(); }
+        gas.Ignite(); gas.Ignite(); // Only the first valid state transition may ignite.
+        Assert.Single(requests, r => r.Command == 0x5F);
+        for (int i = 0; i < 100; i++) { gas.PreThink(); gas.DoFrame(); gas.PostThink(); }
+        Assert.Contains(requests, r => r.Command == 0x38);
+        int pulses = requests.Count(r => r.Command == 0x38);
+        for (int i = 0; i < 20; i++) { gas.PreThink(); gas.DoFrame(); gas.PostThink(); }
+        Assert.Equal(pulses, requests.Count(r => r.Command == 0x38));
+        Assert.All(requests, r => Assert.Equal(OriginalGame.X2, r.Game));
+    }
+
+    [Fact]
     public void LethalAndInvulnerableHitsDoNotRequestTheNonlethalDamageCue()
     {
         var enemy = new XSharp.Enemies.X2.Morgun { Health = 1 };

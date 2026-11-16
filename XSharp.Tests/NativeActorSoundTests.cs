@@ -22,6 +22,20 @@ public partial class RideArmorTests
 
 public sealed class NativeActorSoundTests
 {
+    [Fact]
+    public void ConsumingSoundEventFlagsRetainsTheNativeAnimationEndMarker()
+    {
+        var animation = new XSharp.Enemies.Common.Native.NativeSpriteAnimation();
+        // Relative script table -> duration 4, end marker + event 1, frame 3.
+        byte[] bytes = [2, 0, 4, 0x81, 3];
+        animation.Set(0xAF8000, 0, (address, single) => single ? bytes[address - 0xAF8000]
+            : bytes[address - 0xAF8000] | bytes[address - 0xAF8000 + 1] << 8);
+        Assert.Equal(1, animation.ConsumeEventFlags());
+        Assert.Equal(0x80, animation.Flags);
+        Assert.Equal(0, animation.ConsumeEventFlags());
+        Assert.Equal(3, animation.Frame); Assert.Equal(4, animation.Remaining);
+    }
+
     [Theory]
     [InlineData((byte)0)] [InlineData((byte)2)]
     public void AclandaBodyProjectileSoundsAtExpansionCompletionOnly(byte subtype)

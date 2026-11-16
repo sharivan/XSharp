@@ -10,6 +10,14 @@ public sealed class NativeSpriteAnimation
     public byte Flags { get; private set; }
     public byte Frame { get; private set; }
 
+    /// <summary>Consume controller-owned event bits without clearing the script loop/end marker.</summary>
+    public byte ConsumeEventFlags(byte mask = 0x7F)
+    {
+        byte consumed = (byte)(Flags & mask & 0x7F);
+        Flags = (byte)(Flags & ~consumed);
+        return consumed;
+    }
+
     public void Set(int tableAddress, int selector, Func<int, bool, int> read)
     {
         ushort pointer = (ushort)(tableAddress + read(tableAddress + selector * 2, false));
