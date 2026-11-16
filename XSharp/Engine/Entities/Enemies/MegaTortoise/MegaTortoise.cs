@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -201,7 +201,7 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
         bomb.Spawn();
         bomb.SendToBack();
 
-        Engine.PlaySound(4, "Torpedo");
+        if (!PlayNativeSound(0x1E, "Mega Tortoise bomb launch")) Engine.PlaySound(4, "Torpedo"); // $87ED6A.
 
         return bomb;
     }
