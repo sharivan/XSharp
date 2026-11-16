@@ -331,3 +331,12 @@ is selector 08's held 24x8 beam and now requests primary allocation cue 5E.
 Secondary 08 uses `$80:FA47` -> `$80:FAC0` -> `$02:D81B`, selectors 0F/17 and
 command 13; it is not the next frame of the primary. Generic body, trajectory and
 damage adapters remain. Revision-pinned spans are in projectile-source.json.
+
+
+Earth Commander audio review: successful or rejected paired attempts through
+$07:9CF1/9D04 return before Common13 is queued at $07:9BD5/9C71. Projectile04
+at $04:EC0A inherits assembly09 and selects script03, frames13/14/15/16. The
+current one-projectile functional volley and six-update timing are retained,
+but its provisional 4/5/6/7 art is replaced by that native flight selection.
+The two allocation/order/art cases and mixed-stage DX9 smoke pass; complete body,
+native pairing/motion/damage/hitbox and emulator parity are not established.

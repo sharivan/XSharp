@@ -607,5 +607,47 @@
     },
     "catalogUnchanged": true,
     "limits": "Functional aimed trajectory/speed/body timing/lifetime retained. No native AI or acoustic parity claim."
+  },
+  "earthCommanderFollowUp": {
+    "command": "X3/Common/13",
+    "sources": [
+      "079BD5",
+      "079C71"
+    ],
+    "queuePolicy": "once after volley attempt, including rejection",
+    "nativePairSubtypes": [
+      "0/1",
+      "80/81"
+    ],
+    "projectile": "04",
+    "entry": "04EC0A",
+    "assembly": "09",
+    "selector": "03",
+    "frames": [
+      13,
+      14,
+      15,
+      16
+    ],
+    "previousGenericFrames": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "pngBytesUnchanged": true,
+    "validation": {
+      "allocationOrderArtCasesPassed": 2,
+      "mixedDX9Passed": true,
+      "reviewedPrimaryAttacks": 6,
+      "overlayStateRoundTrip": true
+    },
+    "catalog": {
+      "identities": 65,
+      "namedAudiblePairs": 64,
+      "uniqueQueueSites": 92,
+      "commandCallReferences": 98
+    },
+    "limits": "Functional one-projectile Fire, body/pairing/trajectory/damage/hitbox/six-update timing retained; native phase and acoustic parity unverified."
   }
 }

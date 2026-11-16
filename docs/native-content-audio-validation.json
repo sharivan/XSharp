@@ -47,8 +47,8 @@
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
     "commandContextDefinitions": 65,
-    "verifiedNativeCallSites": 90,
-    "commandCallReferences": 96,
+    "verifiedNativeCallSites": 92,
+    "commandCallReferences": 98,
     "renamedAudioFiles": 64,
     "renamedIndividualManifests": 64,
     "manifestReferencesChecked": 11491,

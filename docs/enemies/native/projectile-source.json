@@ -1324,6 +1324,56 @@
       ],
       "RuntimeParity": "not verified",
       "Interpretation": "87B3D7 allocates projectile13 through 828358, sets subtype3, inherits owner assembly/palette, horizontal0200, and queues 33 at 87B43C only on success. Shared projectile dispatcher 83A652 uses subtype as animation selector; assembly69 selector3 holds frame6 for eight native updates. Existing functional Aimed body/aim/speed/lifetime remain adapters; the fixed flight art is correct."
+    },
+    {
+      "Actor": "EarthCommander",
+      "Game": "X3",
+      "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "Pool": "enemy-projectile",
+      "ProjectileId": 4,
+      "Entry": "04EC0A",
+      "AssemblyId": 9,
+      "AnimationSelector": 3,
+      "Frames": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "SourceSpans": [
+        {
+          "Address": "079BC9",
+          "Length": 29,
+          "Sha256": "D30FE61D4C33083FD60C5BD9828D14F22F7EDC09B2E0FC2AFA34DB2BD9FBD895",
+          "BytesBase64": "COIgpTnQDyDxnKkTIgCAAakXhTmAAsY5KGAIwjA="
+        },
+        {
+          "Address": "079C68",
+          "Length": 13,
+          "Sha256": "2E3CADFD62F2F2B369CAA2A0DCFDB5A600D3BBB1D7E66E1374B0442887995AA0",
+          "BytesBase64": "IASdqVCFOKkTIgCAAQ=="
+        },
+        {
+          "Address": "079CF1",
+          "Length": 117,
+          "Sha256": "756A40B8BEFB283705043C3EFDA00F96FAACA8BEBAFEE3AC0884FA14B5F8DD7F",
+          "BytesBase64": "COIgnAAAIBmdqQGNAAAgGZ0oYAjiIKmAjQAAIBmdqYGNAAAgGZ0oYCLe2ALQRsIwpQidCAClBZ0FAHudPgDiIKkEnQoA/gAArQAAnQsAngEAngIAngMApRadFgClGJ0YAKURnREArQAAiQHQB6URSUCdEQBg"
+        },
+        {
+          "Address": "04EC0A",
+          "Length": 87,
+          "Sha256": "67ABF7010DD8BB7D5ACD4B54A201CFB2BF49FC4AF3F936AEE147EA3D0D975B8F",
+          "BytesBase64": "4jCmAfwS7Gse7Hns1exh7G7sdOypBoUSqQOFJqkBhSeFMKkChTqpAyJnuQRkHGQdZBpkG2QeZB+pAoUBZAJkA6ULMA+pB4U5wiCpfdGFIOIggAMg2uxg"
+        },
+        {
+          "Address": "3F8605",
+          "Length": 14,
+          "Sha256": "9E302DAD575DAE43BE081AD68B94AFD528A1B132517288CA0865E0A3D454B40B",
+          "BytesBase64": "AgANAgAOAgAPAoAQ9P8="
+        }
+      ],
+      "RuntimeParity": "not verified",
+      "Interpretation": "Paired launch helpers 079CF1/9D04 call allocator helper 9D19 twice with subtypes0/1 or80/81, then body queues Common13 at079BD5/9C71 regardless of rejection. Child inherits assembly09 and uses selector03 frames13/14/15/16 for two native updates each. Recipe4/5/6/7 was not this selected flight script; corrected. Existing generic one-projectile volley, body/timing/trajectory/damage/hitbox and six-tick playback remain adapters."
     }
   ],
   "Notes": "Addresses are SNES LoROM bus addresses. Object, enemy-projectile and cosmetic pool IDs have separate dispatch tables. See projectile-review.md for semantics and limits."

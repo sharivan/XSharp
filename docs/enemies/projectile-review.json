@@ -388,12 +388,12 @@
       "Name": "EarthCommander",
       "SourcePacket": "x3/06-earth-commander",
       "Shot": [
-        4,
-        5,
-        6,
-        7
+        13,
+        14,
+        15,
+        16
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "Native projectile04 inherits assembly09 and uses selector03 flight frames13/14/15/16. Corrected recipe and post-attempt Common13 cue. Body/pairing/trajectory/timing/damage/hitbox remain functional adapters.",
       "NativeRuntimeParity": "not verified"
     },
     {

@@ -1765,8 +1765,62 @@
     {
       "game": "X3",
       "actor": "EarthCommander",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "079BC9",
+          "length": 29,
+          "sha256": "D30FE61D4C33083FD60C5BD9828D14F22F7EDC09B2E0FC2AFA34DB2BD9FBD895",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "079C68",
+          "length": 13,
+          "sha256": "2E3CADFD62F2F2B369CAA2A0DCFDB5A600D3BBB1D7E66E1374B0442887995AA0",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "079CF1",
+          "length": 117,
+          "sha256": "756A40B8BEFB283705043C3EFDA00F96FAACA8BEBAFEE3AC0884FA14B5F8DD7F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04EC0A",
+          "length": 87,
+          "sha256": "67ABF7010DD8BB7D5ACD4B54A201CFB2BF49FC4AF3F936AEE147EA3D0D975B8F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8605",
+          "length": 14,
+          "sha256": "9E302DAD575DAE43BE081AD68B94AFD528A1B132517288CA0865E0A3D454B40B",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "079BD5",
+          "target": "018000",
+          "catalogMappings": [
+            {
+              "command": 19,
+              "context": "Common",
+              "name": "Enemy Projectile Launch"
+            }
+          ]
+        },
+        {
+          "address": "079C71",
+          "target": "018000",
+          "catalogMappings": [
+            {
+              "command": 19,
+              "context": "Common",
+              "name": "Enemy Projectile Launch"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 6,
       "art": "XSharp.Enemies.X3/Assets/Enemies/EarthCommander.json"
@@ -2343,7 +2397,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 45,
-    "queueCandidateReferences": 31
+    "entriesWithSourceSpans": 46,
+    "queueCandidateReferences": 33
   }
 }

@@ -566,6 +566,20 @@
           "spanStart": "07A829",
           "bytes": "9D0500A508187931BD9D0800E230A913222B8001E21060C2",
           "sha256": "2ADB3DA11110B30178BD8D727644DB4719AC701CD39DC40F8D11A6CA2AF1224B"
+        },
+        {
+          "address": "079BD5",
+          "target": "018000",
+          "spanStart": "079BC5",
+          "bytes": "D602286008E220A539D00F20F19CA91322008001A9178539",
+          "sha256": "DAB992DCD77A510233749AA4AE50054E1E8AC9228637EBC42E5CDD9B9809ABBA"
+        },
+        {
+          "address": "079C71",
+          "target": "018000",
+          "spanStart": "079C61",
+          "bytes": "10641A6435643620049DA9508538A91322008001A9022267",
+          "sha256": "12F1E924723BB98DAF9838631B80B44B66BD16A9409DD3BD9C4042EC8D94CFA4"
         }
       ]
     },

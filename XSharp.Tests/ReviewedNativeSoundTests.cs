@@ -12,6 +12,45 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void EarthCommanderQueuesOnceAfterEachVolleyAttemptIncludingRejectedAllocation(bool exhausted)
+    {
+        Prepare(typeof(XSharp.Enemies.X3.EarthCommander)); var actor = Spawn(typeof(XSharp.Enemies.X3.EarthCommander));
+        var requests = new List<NativeSoundRequest>();
+        var countsAtRequest = new List<int>();
+        engine.NativeSoundRequested += request => { requests.Add(request); countsAtRequest.Add(engine.Entities.OfType<EnemyShot>().Count()); };
+        var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted) slots.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            for (int volley = 0; volley < 3; volley++)
+                typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+            Assert.Equal(exhausted ? new[] { 0, 0, 0 } : new[] { 1, 2, 3 }, countsAtRequest);
+            Assert.Equal(3, requests.Count);
+            Assert.All(requests, request =>
+            {
+                Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
+                Assert.Equal(0x13, request.Command); Assert.Equal("Common", request.Context);
+                Assert.Equal("Earth Commander volley launch", request.Action);
+            });
+            Assert.Equal(new[] { 13, 14, 15, 16 }, actor.Definition.Art.Shot);
+            foreach (var shot in engine.Entities.OfType<EnemyShot>())
+            {
+                shot.NotifySpawn(); shot.PostSpawn();
+                for (int tick = 0; tick < 24; tick++)
+                {
+                    Assert.Contains((int)shot.CurrentAnimation.CurrentFrameBoundingBox.Width, new[] { 32, 31, 47 });
+                    Assert.Equal(8, (int)shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                    shot.PreThink(); shot.DoFrame(); shot.PostThink();
+                }
+            }
+            Assert.Equal(3, requests.Count);
+        }
+        finally { slots.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
     [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte)0x29, new int[] { 16, 14 }, 8, false)]
     [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte)0x29, new int[] { 16, 14 }, 8, true)]
     [InlineData(typeof(XSharp.Enemies.X3.DrimoleW), (byte)0x13, new int[] { 24, 31, 39 }, 16, false)]

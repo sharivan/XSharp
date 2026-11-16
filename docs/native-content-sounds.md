@@ -125,12 +125,12 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
 correct game's native sound queue. The catalog currently has 65 command/context
-identities, 90 unique verified call sites and 96 command/call references; 64 identities have named audible clips.
+identities, 92 unique verified call sites and 98 command/call references; 64 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 45 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 46 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -251,3 +251,20 @@ updates. The existing fixed 16x8 flight image is correct. Functional aimed movem
 speed, body scheduling and lifetime are retained adapters. Allocation rejection is
 silent, and child updates do not repeat the cue. Six primary allocation/art cases
 cover this actor, Cannon Driver and Sole Solar; mixed-stage DX9 covers five primaries.
+
+
+Earth Commander queues centered X3 Common 13 once after its paired allocation helper
+returns ($07:9BD5 and 9C71), including rejection of both allocations. Helpers 9CF1/9D04
+attempt projectile 04 twice (subtypes 0/1 or 80/81) via 9D19. The functional engine
+volley remains one projectile per Fire call, with one cue after that attempt rather
+than a per-child success cue. Child $04:EC0A inherits assembly 09 and selects script
+03: flight frames 13/14/15/16 at two native updates each. The provisional 4/5/6/7
+recipe was not that script and is corrected in both the asset and regeneration recipe;
+PNG bytes are unchanged. Generic body, pairing, trajectories, six-update animation
+and damage/hitbox scheduling remain adapters.
+
+Two dedicated cases verify post-attempt ordering, rejected allocation, three
+successive attempts, no child cue duplication and flight art across 24 updates.
+Real DX9 mixed-stage coverage passes with six reviewed primaries and full state
+restoration. The audio catalog is still 65 identities /64 named audible pairs;
+only the verified source references increased, to 92 sites /98 command references.
