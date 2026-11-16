@@ -54,6 +54,8 @@ public sealed class LiftPlatform : OriginalObjectSprite
                 Move(); if (--timer == 0) mode = 0;
                 break;
         }
+        if (rider && (Engine.FrameCounter & 3) == 0)
+            Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x0B, "Lift Platform rider movement", GetType().FullName); // $29B8DA.
         SelectFrame(rider); hadRider = rider; initializedContact = true;
     }
     private void Move()
