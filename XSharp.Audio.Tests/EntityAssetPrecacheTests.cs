@@ -1,5 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -16,15 +18,26 @@ public sealed partial class ManifestIntegrationTests
         Set("precacheActions", new Dictionary<string, PrecacheAction>());
         prepared.Clear();
         engine.PrecacheEntityAssets<PrecacheRoot>();
-        Assert.Equal(new[] { "root", "shot", "effect", "lambda", "inherited" }.Order(), prepared.Order());
-        Assert.Equal(5, prepared.Count);
+        Assert.Equal(new[] { "root", "shot", "effect", "lambda", "inherited", "drop" }.Order(), prepared.Order());
+        Assert.Equal(6, prepared.Count);
         engine.PrecacheEntityAssets<PrecacheRoot>();
-        Assert.Equal(5, prepared.Count);
+        Assert.Equal(6, prepared.Count);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
         // Repeated runtime Create<T> calls take the cached action without running precache again.
         engine.CallPrecacheAction<PrecacheShot>();
-        Assert.Equal(5, prepared.Count);
+        engine.CallPrecacheAction<PrecacheDrop>();
+        Assert.Equal(6, prepared.Count);
         Assert.Throws<InvalidOperationException>(() => engine.CallPrecacheAction<UndeclaredActor>());
+    }
+
+    [Fact]
+    public void EnemyDependencyDiscoveryIncludesEveryCommonDropHelperReturnType()
+    {
+        var discovery = typeof(BaseEngine).Assembly.GetType("XSharp.Engine.Entities.EntityAssetDependencies")!
+            .GetMethod("For", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+        var dependencies = (Type[])discovery.Invoke(null, new object[] { typeof(Enemy) })!;
+        foreach (var type in new[] { typeof(SmallAmmoRecover), typeof(BigAmmoRecover), typeof(SmallHealthRecover), typeof(BigHealthRecover), typeof(LifeUp) })
+            Assert.Contains(type, dependencies);
     }
 
     [Fact]
@@ -53,6 +66,11 @@ public sealed partial class ManifestIntegrationTests
         private static EntityReference<PrecacheEffect> Helper() => throw new InvalidOperationException("Do not execute helper.");
         public Action Deferred() => () => Engine.Entities.Create<LambdaActor>();
         public void Inherited() => Engine.Entities.Create<InheritedActor>();
+        public void ReleaseLoot() => _ = Release();
+        public void ObserveExistingActor() => _ = Existing;
+        private static UndeclaredActor Existing => throw new InvalidOperationException("Do not evaluate property.");
+        // A concrete return type must work regardless of the factory/helper's name.
+        private static PrecacheDrop Release() => throw new InvalidOperationException("Do not execute drop helper.");
     }
 
     private sealed class PrecacheShot : PrecacheActor
@@ -67,6 +85,10 @@ public sealed partial class ManifestIntegrationTests
     private sealed class LambdaActor : PrecacheActor
     {
         [Precache] private static void Precache() => prepared.Add("lambda");
+    }
+    private sealed class PrecacheDrop : PrecacheActor
+    {
+        [Precache] private static void Precache() => prepared.Add("drop");
     }
     private abstract class PrecacheParent : PrecacheActor
     {

@@ -147,6 +147,7 @@ internal static class Program
         engine.SpawnExplosion(engine.Player.Origin + (24, 0));
         engine.PlayNativeSound(engine.CurrentGame, 0x23, "precache smoke", "LevelSmoke");
         for (int tick = 0; tick < 60; tick++) BaseEngine.RunSingleFrame();
+        CheckEnemyDropPrecache(engine);
         if (sounds.Count != soundCount)
             throw new InvalidOperationException("Gameplay added an audio asset after level precache.");
         if (actions.Count != actionCount)
@@ -161,9 +162,45 @@ internal static class Program
         for (int tick = 0; tick < 5; tick++) BaseEngine.RunSingleFrame();
         if (!engine.LevelAssetsPrecached || !engine.PlayNativeSound(engine.CurrentGame, 0x23, "restored smoke", "LevelSmoke"))
             throw new InvalidOperationException("Restoring a state did not rebuild prepared native bank aliases.");
+        CheckEnemyDropPrecache(engine);
+        if (sounds.Count != soundCount || actions.Count != actionCount)
+            throw new InvalidOperationException("Enemy drops after state restoration grew the asset cache.");
         Console.WriteLine(JsonSerializer.Serialize(new { assetPrecache = true, soundCount, actionCount, firstShot = true, firstShotMs = firstShotTime.Elapsed.TotalMilliseconds,
-            chargeRelease = true, explosion = true, stateRoundTrip = true, engine.FrameCounter }));
+            chargeRelease = true, explosion = true, enemyDropTypes = 5, enemyDropsAfterState = true, stateRoundTrip = true, engine.FrameCounter }));
         return 0;
+    }
+
+    private static void CheckEnemyDropPrecache(ScriptedLevelEngine engine)
+    {
+        // Force each branch through production Enemy.OnBroke, keeping the runtime loading guard active.
+        // Starting with SmallAmmoRecover reproduces the reported crash without depending on random play.
+        var types = new[] { typeof(XSharp.Engine.Entities.Items.SmallAmmoRecover), typeof(XSharp.Engine.Entities.Items.BigAmmoRecover),
+            typeof(XSharp.Engine.Entities.Items.SmallHealthRecover), typeof(XSharp.Engine.Entities.Items.BigHealthRecover), typeof(XSharp.Engine.Entities.Items.LifeUp) };
+        foreach (var type in types)
+        {
+            XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter enemy = engine.Entities.Create<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>(new
+            {
+                Origin = engine.Player.Origin + (64, -32)
+            });
+            enemy.Spawn();
+            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+            if (!enemy.Alive) throw new InvalidOperationException("Drop test enemy did not spawn.");
+            enemy.SmallAmmoDropOdd = type == typeof(XSharp.Engine.Entities.Items.SmallAmmoRecover) ? 1UL : 0UL;
+            enemy.BigAmmoDropOdd = type == typeof(XSharp.Engine.Entities.Items.BigAmmoRecover) ? 1UL : 0UL;
+            enemy.SmallHealthDropOdd = type == typeof(XSharp.Engine.Entities.Items.SmallHealthRecover) ? 1UL : 0UL;
+            enemy.BigHealthDropOdd = type == typeof(XSharp.Engine.Entities.Items.BigHealthRecover) ? 1UL : 0UL;
+            enemy.LifeUpDropOdd = type == typeof(XSharp.Engine.Entities.Items.LifeUp) ? 1UL : 0UL;
+            enemy.NothingDropOdd = 0;
+            var previous = engine.Entities.ToHashSet();
+            engine.RNG.UpdateSeed(1);
+            enemy.Break();
+            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+            var drop = engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>()
+                .SingleOrDefault(item => item.GetType() == type && !previous.Contains(item) && item.Alive);
+            if (drop?.CurrentAnimation == null) throw new InvalidOperationException($"Enemy did not produce an initialized {type.Name} drop.");
+            drop.Kill();
+            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        }
     }
 
     private static int CheckRideArmor(ScriptedLevelEngine engine, string? capturePath)

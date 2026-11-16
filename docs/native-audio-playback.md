@@ -113,7 +113,16 @@ older states that omitted those clips. This does not change source PCM or loop p
 The regression tests remove all WAV/FLAC/MP3 source files after precache and then
 play each for the first time. The DX9 Penguin smoke fires normal/charged busters,
 spawns an explosion, plays a native command and round-trips a state while checking
-that gameplay did not grow the audio cache or discover additional entity actions:
+that gameplay did not grow the audio cache or discover additional entity actions.
+It also forces all five ordinary enemy drops through `Enemy.OnBroke` before and
+after restoring the state: small/large ammo, small/large health and a life-up.
+Concrete entity return types are recognized regardless of the helper method's
+name, including `DropSmallAmmoRecover`; property getters/conversions that merely
+return an existing actor do not by themselves declare a child. The original smoke
+did not kill enemies and missed this drop dependency regression; the expanded
+smoke reproduces the reported exception before the fix.
+
+Run it with:
 
 ```powershell
 dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 --asset-precache --content-root='C:/path/to/XSharpDemo/bin/Release/net9.0-windows7.0'

@@ -37,10 +37,10 @@ internal static class EntityAssetDependencies
                 case Type type: Add(type); break;
                 case FieldInfo field: Add(field.FieldType); break;
                 case MethodInfo method:
-                    // Creation helpers can return a concrete actor or EntityReference<T>. Merely
-                    // touching/casting another actor (e.g. the player) does not make it a child.
-                    if (method.ReturnType.IsGenericType || method.Name.StartsWith("Create", StringComparison.Ordinal)
-                        || method.Name.StartsWith("Add", StringComparison.Ordinal) || method.Name.StartsWith("Spawn", StringComparison.Ordinal))
+                    // Factory helpers can return a concrete actor or EntityReference<T>, regardless
+                    // of their name (e.g. DropSmallAmmoRecover). A property getter or conversion
+                    // returning an existing actor alone does not declare a child dependency.
+                    if (!method.IsSpecialName || method.ReturnType.IsGenericType)
                         Add(method.ReturnType);
                     if (method.DeclaringType == typeof(EntityFactory) || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
                         foreach (var argument in method.GetGenericArguments()) Add(argument);

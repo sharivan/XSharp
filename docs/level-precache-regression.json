@@ -9,6 +9,7 @@
     "stateAndDevice": "Explicit loading scopes; native bank aliases rebuilt before resuming a restored state."
   },
   "validation": {
+    "scope": "Initial validation before the enemy-drop follow-up below; the initial smoke did not destroy enemies.",
     "audioTests": { "passed": 65, "skipped": 1, "failed": 0, "nativeAssetsEnabled": true, "realOutputEnabled": true },
     "deletedSources": "First playback of WAV, FLAC and MP3 succeeds after removing all source files following precache.",
     "entityDependencies": "Factory generic arguments, typed helpers, lambdas, inherited precache and cycles; no actor constructors/gameplay run during metadata discovery.",
@@ -34,6 +35,30 @@
       { "game": "X3", "stage": "01", "passed": true }
     ],
     "builds": ["XSharpDemo Release", "tests/XSharp.LevelSmoke Release", "XSharpSDL Release"]
+  },
+  "enemyDropFollowUp": {
+    "date": "2026-11-16",
+    "reportedFailure": "Enemy.OnBroke -> DropSmallAmmoRecover -> uncalled SmallAmmoRecover precache action during gameplay.",
+    "rootCause": "Concrete entity helper returns were filtered by Create/Add/Spawn name prefixes, so Drop helpers were missed.",
+    "fix": "Recognize concrete entity returns on ordinary methods independently of their names; retain the property/conversion exclusion and strict runtime asset guard.",
+    "audioTests": { "passed": 66, "skipped": 1, "failed": 0, "nativeAssetsEnabled": true, "realOutputEnabled": true },
+    "beforeFix": { "dependencyUnitTestsFailed": 2, "penguinDX9ReproducedExactSmallAmmoRecoverException": true },
+    "afterFixImportedLevelStartupStateAndResources": [
+      { "game": "X2", "stage": "02", "passed": true },
+      { "game": "X3", "stage": "01", "passed": true }
+    ],
+    "afterFixPenguinDX9": {
+      "passed": true,
+      "decodedFilesAtGameplayStart": 175,
+      "entityPrecacheActions": 78,
+      "forcedDropTypes": ["SmallAmmoRecover", "BigAmmoRecover", "SmallHealthRecover", "BigHealthRecover", "LifeUp"],
+      "dropAnimationsInitialized": true,
+      "repeatedAfterStateRestore": true,
+      "audioCacheGrowthDuringGameplay": 0,
+      "newEntityActionsDuringGameplay": 0,
+      "normalAndChargedBusters": true,
+      "explosionAndNativeCommand": true
+    }
   },
   "limits": [
     "No exhaustive playthrough of every level or custom script.",
