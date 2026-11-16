@@ -60,13 +60,31 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 - Gas Pipe: flame pulse 38 consumes low animation event flags during the burn state,
   in addition to the previously reviewed ignition command 5F.
 - Legacy Batton Bone G retains explicit X2 damage/explosion identity even though its class still lives in the core assembly.
+- Refleczer beam contacts queue 2E after reflecting; the fourth contact removes the beam before the cue ($2F:F841).
+  The same Common command is used by Aclanda projectile expansion: it is not an Aclanda-only sound.
+- Tubamail's falling destruction queues 23 on global frames divisible by four ($08:FAAF), including a qualifying
+  terminal update. Its final visual/drop adapter must not append another unconditional generic explosion cue.
+- Kuwanger elevator: boarding 5E ($87:AE31), motor 5F ($87:AE8A), arrival 5D ($87:AEB4).
+  The first motor pulse is after 64 movement updates, subsequent pulses after 16. The boarding wait is 60 updates;
+  arrival queues once on the following arrival-state update.
+- X3 Crablaster successful spark allocation queues 38 ($07:B982); Head Gunner queues 13 ($07:C69E), whereas
+  Head Gunner Custom's ballistic variant queues 42 ($07:C710). These cues attach to successful generic-shot
+  creation; they are not repeated when the shot later initializes. Existing functional body timing remains approximate.
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 42 command/context
-identities, 50 unique verified call sites and 55 command/call references; 41 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 47 command/context
+identities, 58 unique verified call sites and 63 command/call references; 46 identities have named audible clips.
 
 ## Remaining audit
+
+`python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 40 of them.
+Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
+Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
+The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
+all three surviving Refleczer contacts versus its silent fourth, all four global phases of Tubamail death
+and the three distinct X3 generic-shot cues. Nine focused cases pass; body-AI timing still has the limits above.
 
 Own-body calls, child/projectile calls, shared damage/explosion helpers, alternate death effects,
 context-dependent overlays and stage-object controllers must be reviewed separately.
@@ -80,7 +98,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 41 physical clips and their individual manifests for 42 identities.
+The expanded catalog now names 46 physical clips and their individual manifests for 47 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

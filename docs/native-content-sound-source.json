@@ -254,6 +254,13 @@
           "spanStart": "08E0E3",
           "bytes": "00009D0500AD02009D0800286B08A923221E8500C220A505",
           "sha256": "D6E00B352D5B5E01CA77EC6689F15E20CD90E072D914CC690E5B638AE79205D6"
+        },
+        {
+          "address": "08FAAF",
+          "target": "00851E",
+          "spanStart": "08FA9F",
+          "bytes": "641F60E2201860ADCC092903D006A923221E85002297DA00",
+          "sha256": "423EC7C01717F247DDEB0C2AA0A22DA329C79125AEDC86BA8AC041BC059CB130"
         }
       ]
     },
@@ -422,7 +429,7 @@
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
       "command": 46,
-      "name": "Aclanda Projectile Release",
+      "name": "Projectile Release And Reflection",
       "calls": [
         {
           "address": "29CB0E",
@@ -437,6 +444,13 @@
           "spanStart": "29CBE7",
           "bytes": "240F101CA9068501A9092290C608A92E221E850022AFD900",
           "sha256": "4082E505BE3B6105E8CCC2F4BF270E833BF24E4D80712EE0C7E68588A659FF05"
+        },
+        {
+          "address": "2FF841",
+          "target": "00851E",
+          "spanStart": "2FF831",
+          "bytes": "0300F008A51A49FFFF1A851AE220A92E221E850060C638D0",
+          "sha256": "947D2B2E1DE94C48DBB2A3EE9498FA0522908084D06BE749799E18DB040968BD"
         }
       ]
     },
@@ -509,7 +523,7 @@
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "context": "Common",
       "command": 19,
-      "name": "Helit Missile Shot",
+      "name": "Enemy Projectile Launch",
       "calls": [
         {
           "address": "07AA0F",
@@ -524,6 +538,13 @@
           "spanStart": "07AA68",
           "bytes": "E635E636A902853B20ECAB2074ACA91322008001A5028503",
           "sha256": "3D2BA4AE4784E2F78F933CC7966D6E9F2E97AE350D33D1480DB21549D89DB0CA"
+        },
+        {
+          "address": "07C69E",
+          "target": "01802B",
+          "spanStart": "07C68E",
+          "bytes": "A5081879B5C09D08009E1C00E230A913222B8001E23060C2",
+          "sha256": "43586700EF063CF732F7504CD8D476C70BB1CD594DCEFA026A2868DC9AB7F8F2"
         }
       ]
     },
@@ -762,6 +783,86 @@
           "spanStart": "84A4CA",
           "bytes": "9C0B2D0800D04722869084290318699322A28880C2202286",
           "sha256": "1A144C79A108C8814B8A12CE08589560C8CEF0146F4DD1415E5488EB6827BCDA"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 93,
+      "name": "Kuwanger Elevator Arrival",
+      "calls": [
+        {
+          "address": "87AEB4",
+          "target": "8088A2",
+          "spanStart": "87AEA4",
+          "bytes": "D033E603A910A201A004223CA384A95D22A28880C220A9CF",
+          "sha256": "125F56378896218C6E50D07E83FA1ED4EDCFBA9FD4EF988C1A6C4AAD22217FBC"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 94,
+      "name": "Kuwanger Elevator Boarding",
+      "calls": [
+        {
+          "address": "87AE31",
+          "target": "8088A2",
+          "spanStart": "87AE21",
+          "bytes": "A52CF03CA9028502A90022008084A95E22A28880A93C8533",
+          "sha256": "DF247F0744D1CB4CF75331A6864663AF5969735B92D43287770BB34ADC5AF340"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 95,
+      "name": "Kuwanger Elevator Motor Pulse",
+      "calls": [
+        {
+          "address": "87AE8A",
+          "target": "8088A2",
+          "spanStart": "87AE7A",
+          "bytes": "A9102233A384C634D00AA5358534A95F22A2888020DAAEA5",
+          "sha256": "99715D0009A4E64677540B7204CF3B4709E83E0FE2E0B62CEE1B659DDEEC927C"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 56,
+      "name": "Crablaster Spark Shot",
+      "calls": [
+        {
+          "address": "07B982",
+          "target": "01802B",
+          "spanStart": "07B972",
+          "bytes": "9D0500A5081879CFBD9D0800E230A938222B8001E21060C2",
+          "sha256": "1B727616D9CB43B2F26B7880C74C110C48F73B78B24E76D66A614812CA0FABBF"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 66,
+      "name": "Head Gunner Custom Ballistic Shot",
+      "calls": [
+        {
+          "address": "07C710",
+          "target": "01802B",
+          "spanStart": "07C700",
+          "bytes": "7D1A00800438FD1A009D1A00E230A942222B8001E23060C2",
+          "sha256": "F2D2F1DF0D4758565E5CCC6EB797AAC453F4E0A37FBC2E84217C6F839D9BB56C"
         }
       ]
     }

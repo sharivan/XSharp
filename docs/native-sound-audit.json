@@ -1,0 +1,2042 @@
+{
+  "schema": 1,
+  "method": "Inventory implemented content and queue-call candidates in revision-pinned research spans.\n\nThis is an audit worklist, not a proof of silence or complete control-flow recovery.\nByte-pattern candidates must be reviewed in disassembly and in their runtime context.\nNo ROM, generated sound or full disassembly is copied to the output.",
+  "scope": "Optional common-enemy art inventory plus existing reviewed control/projectile/object source records; core legacy/boss and indirect helper coverage is not exhaustive.",
+  "actors": [
+    {
+      "game": "X1",
+      "actor": "Amenhopper",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 32,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json"
+    },
+    {
+      "game": "X1",
+      "actor": "ArmorSoldier",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 47,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/ArmorSoldier.json"
+    },
+    {
+      "game": "X1",
+      "actor": "ArmorSoldierExplosion",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 47,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/ArmorSoldierExplosion.json"
+    },
+    {
+      "game": "X1",
+      "actor": "ArmorSoldierPilot",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 47,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/ArmorSoldierPilot.json"
+    },
+    {
+      "game": "X1",
+      "actor": "BallDeVoux",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 39,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/BallDeVoux.json"
+    },
+    {
+      "game": "X1",
+      "actor": "BattonBone",
+      "sourceSpans": [
+        {
+          "address": "87A07F",
+          "length": 1248,
+          "sha256": "1B64EB2748020611E543C6ECCB5DDDF0281A3C9C92E031B5DEA424BFE0F6CBA9",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87A45A",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 67,
+              "context": "Common",
+              "name": "Batton M-501 Wingbeat"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 45,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/BattonBone.json"
+    },
+    {
+      "game": "X1",
+      "actor": "BattonM501",
+      "sourceSpans": [
+        {
+          "address": "87A07F",
+          "length": 1248,
+          "sha256": "1B64EB2748020611E543C6ECCB5DDDF0281A3C9C92E031B5DEA424BFE0F6CBA9",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87A45A",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 67,
+              "context": "Common",
+              "name": "Batton M-501 Wingbeat"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 45,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/BattonM501.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Boomer Kuwanger Elevator",
+      "sourceSpans": [
+        {
+          "address": "87ADD8",
+          "length": 389,
+          "sha256": "25A0A47780BDEA5F84678CD5C2CC98B45CD5B36581CF217A939F8067F0397FCA",
+          "source": "docs/objects/implementation-progress.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87AE31",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 94,
+              "context": "Common",
+              "name": "Kuwanger Elevator Boarding"
+            }
+          ]
+        },
+        {
+          "address": "87AE8A",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 95,
+              "context": "Common",
+              "name": "Kuwanger Elevator Motor Pulse"
+            }
+          ]
+        },
+        {
+          "address": "87AEB4",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 93,
+              "context": "Common",
+              "name": "Kuwanger Elevator Arrival"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
+      "actor": "Compressor",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 57,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Compressor.json"
+    },
+    {
+      "game": "X1",
+      "actor": "CragMan",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 52,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/CragMan.json"
+    },
+    {
+      "game": "X1",
+      "actor": "CragManRock",
+      "sourceSpans": [
+        {
+          "address": "83DA2E",
+          "length": 101,
+          "sha256": "6377DEAB03C533A0E4FCC75EF89DD9D7C756F2037B00E7A1177121B8793032F4",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "83A73E",
+          "length": 286,
+          "sha256": "99F8ECEB0D760D7C28139A4C5C1F19388613483BC7161120562809BAF0BAABB6",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "84A07C",
+          "length": 140,
+          "sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86BB5A",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86EE37",
+          "length": 128,
+          "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86C2D5",
+          "length": 5,
+          "sha256": "DA0839E1C02A957892B8C669E8289A74394A2940167D40997FEEB4C5F6CAABBF",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "AFA944",
+          "length": 2,
+          "sha256": "FF7DA8928F0464B97BF9DF4EDD359F7D5C62B255F1CB2E0DD0AC78598A7AFC49",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "AFA9CA",
+          "length": 5,
+          "sha256": "B89265059ACB154C51F5F7EC8C3FBD40887B2068A2C44B481703B1DFCA3B3EC4",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
+      "actor": "Creeper",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 31,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Creeper.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Crusher",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 15,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Crusher.json"
+    },
+    {
+      "game": "X1",
+      "actor": "DeathRogumerCannon",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 80,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/DeathRogumerCannon.json"
+    },
+    {
+      "game": "X1",
+      "actor": "DodgeBlaster",
+      "sourceSpans": [
+        {
+          "address": "8299D8",
+          "length": 419,
+          "sha256": "98F82CE9B1969746C5BCDE0727FD0334C11CB8918C0013499B360841632A6857",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 19,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/DodgeBlaster.json"
+    },
+    {
+      "game": "X1",
+      "actor": "FlamePillar",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 71,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/FlamePillar.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Flamer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 56,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Flamer.json"
+    },
+    {
+      "game": "X1",
+      "actor": "GroundSineFaller",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 16,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/GroundSineFaller.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Gulpfer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 29,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Gulpfer.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Hotarion",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 55,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Hotarion.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Iworm",
+      "sourceSpans": [
+        {
+          "address": "81ABFC",
+          "length": 546,
+          "sha256": "3B5F593C01E46900FB896DD1F16875BB89AE7253022837BDE527C49E492DFBD4",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 6,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Iworm.json"
+    },
+    {
+      "game": "X1",
+      "actor": "LadderYadder",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 59,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/LadderYadder.json"
+    },
+    {
+      "game": "X1",
+      "actor": "LiftCannon",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 89,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/LiftCannon.json"
+    },
+    {
+      "game": "X1",
+      "actor": "MadPecker",
+      "sourceSpans": [
+        {
+          "address": "82A808",
+          "length": 385,
+          "sha256": "9147298961AFF5E53A881A10E454574BAE4A8CB52A869C70C7298DC17E7DA671",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        },
+        {
+          "address": "86CB46",
+          "length": 20,
+          "sha256": "3F254FFDCD0CEA3F67BBC0D5FB53C2C59D378F63DFC48E16C11B0FCC27EB16EE",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        },
+        {
+          "address": "AFB90F",
+          "length": 125,
+          "sha256": "F49662FC269102E557C67A4B5F94CC172FB90C54500D0E4B5474E304EBB2D406",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 30,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/MadPecker.json"
+    },
+    {
+      "game": "X1",
+      "actor": "MadPeckerHatchling",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 30,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/MadPeckerHatchling.json"
+    },
+    {
+      "game": "X1",
+      "actor": "MetalWing",
+      "sourceSpans": [
+        {
+          "address": "83DBA3",
+          "length": 304,
+          "sha256": "49C6BE780B5CC1A7290E7F5E960D242BEFE6610705950A9252EDE2F563CE4231",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        },
+        {
+          "address": "86D0BE",
+          "length": 5,
+          "sha256": "B80CD2E94EC97F2D1A1A4414F739809920F77BFC61C922C0C34749A8D3550454",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        },
+        {
+          "address": "AFC9D3",
+          "length": 128,
+          "sha256": "4290C24890962992304B8D362223F05DF9E908E2A50E4ED555B45BD54D58A81C",
+          "source": "docs/enemies/native/x1-direct-ai-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 53,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/MetalWing.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Mine Cart",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceDiagnostic": "Control entry is recorded, but the source record has no bounded span/hash."
+    },
+    {
+      "game": "X1",
+      "actor": "Missile",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 70,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Missile.json"
+    },
+    {
+      "game": "X1",
+      "actor": "MoleBorer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 44,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/MoleBorer.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Planty",
+      "sourceSpans": [
+        {
+          "address": "81C255",
+          "length": 462,
+          "sha256": "DB49C9F45EF55D34FDD87A686698E4793880A327AC128CE6DA9B2F03C920A22F",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "81C319",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 47,
+              "context": "Common",
+              "name": "Planty Emergence"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 6,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Planty.json"
+    },
+    {
+      "game": "X1",
+      "actor": "RayField",
+      "sourceSpans": [
+        {
+          "address": "87B824",
+          "length": 590,
+          "sha256": "80E3B19CAAD345A2AA2D09EBF46FD21A95B7FED251F08A1F981294614014B16C",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 66,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/RayField.json"
+    },
+    {
+      "game": "X1",
+      "actor": "RayTrap",
+      "sourceSpans": [
+        {
+          "address": "87BAAC",
+          "length": 268,
+          "sha256": "CAFF097764A153A873D7CEB2BFDD624FAFF6ED18C87C82178191E1C6C3745CEA",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87BBB3",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 85,
+              "context": "Common",
+              "name": "Ray Trap Laser Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 68,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/RayTrap.json"
+    },
+    {
+      "game": "X1",
+      "actor": "RayTrapLaser",
+      "sourceSpans": [
+        {
+          "address": "87BAE8",
+          "length": 214,
+          "sha256": "488A7AC3AC51793F221F4F555D5E4875A9981476799EBCAFCAD5A80DA9C47A71",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "83AC6A",
+          "length": 225,
+          "sha256": "05734085079D79A8B21356C28EF40F3BE0C4D5AC46F3C2782B0C0E6874E2A647",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "84A07C",
+          "length": 140,
+          "sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86BB5A",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86EE37",
+          "length": 128,
+          "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86D226",
+          "length": 10,
+          "sha256": "E823825014270FC58631CFEDB01C51EA53071E196C1B98CC8CBD17BD4AE4E61A",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87BBB3",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 85,
+              "context": "Common",
+              "name": "Ray Trap Laser Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
+      "actor": "Ride Armor",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceDiagnostic": "Control entry is recorded, but the source record has no bounded span/hash."
+    },
+    {
+      "game": "X1",
+      "actor": "RoadAttacker",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 17,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/RoadAttacker.json"
+    },
+    {
+      "game": "X1",
+      "actor": "RoadAttackerShot",
+      "sourceSpans": [
+        {
+          "address": "81DC6E",
+          "length": 118,
+          "sha256": "11657FEDF805CD92253BC74606269AB21FFE3880DE6CB2F67F070CA06AB34D13",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "828BF3",
+          "length": 89,
+          "sha256": "21B1DB600FD1FD4DBB2EFF838E55737FB4361BC785A8941821613DA17C2B4276",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86F5E7",
+          "length": 10,
+          "sha256": "11B9A8EF13711B14DC51DDD8D90265218F77A4D2FC576EED4912250BB631B390",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86833D",
+          "length": 5,
+          "sha256": "2FECDACBDB077F3FEC24FCE5A736CD4D193B23F47B22264B685E9C7A0597EB00",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "85B7E0",
+          "length": 32,
+          "sha256": "E2E3AD93522D4E864717E80D652C473404E84589FFBB4D92BA20F79B06C72BF8",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86C10D",
+          "length": 5,
+          "sha256": "1F1C852503B1E8CA9A66C629468F214062EC23A71E070D670A44AEFDFDFD0A3F",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 17,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/RoadAttackerShot.json"
+    },
+    {
+      "game": "X1",
+      "actor": "RollingGabyoall",
+      "sourceSpans": [
+        {
+          "address": "87D119",
+          "length": 660,
+          "sha256": "8392833DFC858BF6621966BBF0D1144351566FA0348C2BD936CEB1170C563772",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 79,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/RollingGabyoall.json"
+    },
+    {
+      "game": "X1",
+      "actor": "Scrap",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 50,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Scrap.json"
+    },
+    {
+      "game": "X1",
+      "actor": "ScrapRobo",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 50,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/ScrapRobo.json"
+    },
+    {
+      "game": "X1",
+      "actor": "SeaAttacker",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 28,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/SeaAttacker.json"
+    },
+    {
+      "game": "X1",
+      "actor": "SkyClaw",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 73,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/SkyClaw.json"
+    },
+    {
+      "game": "X1",
+      "actor": "SlideCannon",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 63,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/SlideCannon.json"
+    },
+    {
+      "game": "X1",
+      "actor": "SlideCannonBase",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 63,
+      "art": "XSharp.Enemies.X1/Assets/Enemies/SlideCannonBase.json"
+    },
+    {
+      "game": "X2",
+      "actor": "BarWaying",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 27,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/BarWaying.json"
+    },
+    {
+      "game": "X2",
+      "actor": "BariteLaser",
+      "sourceSpans": [
+        {
+          "address": "07DEC1",
+          "length": 480,
+          "sha256": "C7536F99EDAC7B16E399FC32A16C0AF1B42B615371A4420AE9B30E3DB2A1DEDD",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "02DE81",
+          "length": 206,
+          "sha256": "B35574BB5F4EB3732AAC9DBDB6554F8382740783E26AF386A2F856424617E58E",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FB658",
+          "length": 14,
+          "sha256": "5465D354741785268C25029762D6445426D109AFC0B4D2CE5B7ED41F50A54D52",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FB695",
+          "length": 15,
+          "sha256": "B5B582641097F0516B83F90CF496288E47F858459289F42CAC83C6BFCDB10032",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 45,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/BariteLaser.json"
+    },
+    {
+      "game": "X2",
+      "actor": "BarrierAttacker",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 58,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/BarrierAttacker.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Beetron",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 34,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Beetron.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Blecker",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 55,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Blecker.json"
+    },
+    {
+      "game": "X2",
+      "actor": "CannonDriver",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 12,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/CannonDriver.json"
+    },
+    {
+      "game": "X2",
+      "actor": "ChopRegister",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 8,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/ChopRegister.json"
+    },
+    {
+      "game": "X2",
+      "actor": "CrashRoader",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 101,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/CrashRoader.json"
+    },
+    {
+      "game": "X2",
+      "actor": "CroakerHopper",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 23,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/CroakerHopper.json"
+    },
+    {
+      "game": "X2",
+      "actor": "DiskBoy08",
+      "sourceSpans": [
+        {
+          "address": "058DDB",
+          "length": 16,
+          "sha256": "87FF772B82516980692958AFED41747E8774AF622C62EC112FE53D656034C560",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "059004",
+          "length": 85,
+          "sha256": "FCCF900C1F011BD539BDBE42F2D888E01FDAF555C81DD4B629750C628F3EAA2B",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FF350",
+          "length": 8,
+          "sha256": "8AD585D4A5A8B92AAF14852E411F9BEE978FC026BB038853960D0A9BBB835656",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 73,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/DiskBoy08.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Fishern",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 25,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Fishern.json"
+    },
+    {
+      "game": "X2",
+      "actor": "GarakutaRobot",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 22,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/GarakutaRobot.json"
+    },
+    {
+      "game": "X2",
+      "actor": "GasPipe",
+      "sourceSpans": [
+        {
+          "address": "02CB3A",
+          "length": 330,
+          "sha256": "696031CF5F7C69FDD0DCABEB5AF04AE9F6C9C88F9DA33BD97FAEEF68589EC2B7",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "02CB9D",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 95,
+              "context": "Common",
+              "name": "Gas Pipe Ignition"
+            }
+          ]
+        },
+        {
+          "address": "02CC7D",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 56,
+              "context": "Common",
+              "name": "Gas Pipe Flame Pulse"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 48,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/GasPipe.json"
+    },
+    {
+      "game": "X2",
+      "actor": "HangedReploid",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 17,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/HangedReploid.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Installer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 57,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Installer.json"
+    },
+    {
+      "game": "X2",
+      "actor": "JellySeeker",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 50,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/JellySeeker.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Lift Platform",
+      "sourceSpans": [
+        {
+          "address": "29B7F6",
+          "length": 573,
+          "sha256": "86BE93D82C941B068826BA14B2D1EA8664A00A7F4E3F9735C4F2E1E57FEBB65D",
+          "source": "docs/objects/implementation-progress.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "29B8DA",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 11,
+              "context": "Common",
+              "name": "Lift Platform Rider Movement"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X2",
+      "actor": "MechaArm",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 5,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/MechaArm.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Morgun",
+      "sourceSpans": [
+        {
+          "address": "02B952",
+          "length": 875,
+          "sha256": "F99E8EA83CCD88EE2EDEFC2F8F9049D2DA44E665CB87015A15F62F7DA78F3E01",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "02BB83",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 57,
+              "context": "Common",
+              "name": "Morgun Flame Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 31,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Morgun.json"
+    },
+    {
+      "game": "X2",
+      "actor": "PararoidR5",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 11,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/PararoidR5.json"
+    },
+    {
+      "game": "X2",
+      "actor": "PararoidS38",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 18,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/PararoidS38.json"
+    },
+    {
+      "game": "X2",
+      "actor": "PararoidV1",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 16,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/PararoidV1.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Refleczer",
+      "sourceSpans": [
+        {
+          "address": "2FF653",
+          "length": 560,
+          "sha256": "FBB0A459067B3A7EB819E3B3FE2CE1B3A0DB33DB6A299F05203799101BFB20D6",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "2FF78C",
+          "length": 186,
+          "sha256": "29E9BC2C5FC07A0F37ADA893BB7782DAD282BA0C71408BDA32FF0034545B761F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FD989",
+          "length": 14,
+          "sha256": "1DC905B77453E6D041894226C394EE2B7A3AE1959449A7175A1DA989D5584125",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "2FD997",
+          "length": 17,
+          "sha256": "E82C6A9202F02C59EC70E4B584AF4E65FC07BFD7F62EF48710E608A1E9E48ADB",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "2FF6FF",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 47,
+              "context": "Common",
+              "name": "Refleczer Beam Shot"
+            }
+          ]
+        },
+        {
+          "address": "2FF841",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 46,
+              "context": "Common",
+              "name": "Projectile Release And Reflection"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 68,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Refleczer.json"
+    },
+    {
+      "game": "X2",
+      "actor": "RideroidBullet",
+      "sourceSpans": [
+        {
+          "address": "039BF6",
+          "length": 45,
+          "sha256": "34A6505B5F7ACAD5F0B6FB74D54F8A89FD84082350DE066EF81FC95E1026CC65",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "039E33",
+          "length": 81,
+          "sha256": "246F69F03EF9F5EE6475721A33D8C6F6897989AA1E992B8AA6DD7B098D68DEE9",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86F8B3",
+          "length": 6,
+          "sha256": "6A40B727D82F96183E5B1F56D1118137A37F94DD266ADA2CF7A6151733ABF640",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "009F03",
+          "length": 13,
+          "sha256": "BB9335649E907CB3DB8D3C7E1E229EFF013C4868BF8DAF2F7408197747D36F58",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "86837F",
+          "length": 5,
+          "sha256": "92612D5BE218E9B93D781C6B75A41EE1A4B852920F4EEA12EA7CFB96F970EDB6",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "85B220",
+          "length": 32,
+          "sha256": "3E59A9CAE341453C388F6748F87427764C956B09CBDCFC3489D3106B7A6486B5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06CDD4",
+          "length": 5,
+          "sha256": "00DB4FFB113BD84085251AD08EE1F331ED8025E97BE0F749996DAE746DD71A30",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 47,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/RideroidBullet.json"
+    },
+    {
+      "game": "X2",
+      "actor": "RideroidG",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 47,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/RideroidG.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Rightod",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 39,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Rightod.json"
+    },
+    {
+      "game": "X2",
+      "actor": "RoadRider",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 71,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/RoadRider.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Sabottein",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 40,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Sabottein.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Scrambler",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 10,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Scrambler.json"
+    },
+    {
+      "game": "X2",
+      "actor": "SeaCanthller",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 41,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/SeaCanthller.json"
+    },
+    {
+      "game": "X2",
+      "actor": "SkyFarmer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 33,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/SkyFarmer.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Slidame",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 4,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Slidame.json"
+    },
+    {
+      "game": "X2",
+      "actor": "SoleSolar",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 26,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/SoleSolar.json"
+    },
+    {
+      "game": "X2",
+      "actor": "Tiranos",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 63,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Tiranos.json"
+    },
+    {
+      "game": "X2",
+      "actor": "TubamailS",
+      "sourceSpans": [
+        {
+          "address": "08F793",
+          "length": 880,
+          "sha256": "B824E81F34E8CAA6EDC3264DF145448F2E53087F78F671D5B1014D17A44ABBC9",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "08F829",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 48,
+              "context": "Common",
+              "name": "Tubamail Generator Preparation"
+            }
+          ]
+        },
+        {
+          "address": "08F877",
+          "target": "00851E",
+          "catalogMappings": []
+        },
+        {
+          "address": "08FAAF",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 87,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/TubamailS.json"
+    },
+    {
+      "game": "X2",
+      "actor": "WeatherSeed",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 36,
+      "art": "XSharp.Enemies.X2/Assets/Enemies/WeatherSeed.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Atareeter",
+      "sourceSpans": [
+        {
+          "address": "07DC00",
+          "length": 536,
+          "sha256": "B572A3A9C6D851D5AC771B8064FB4DA93DD02520E87EE78C9DDF29E0F8863B26",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 34,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Atareeter.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Blady",
+      "sourceSpans": [
+        {
+          "address": "078580",
+          "length": 543,
+          "sha256": "87F89FA1DF7A7DA4C205C4C490C51B9A1F9E800AE8E12C55DC27374D615AC619",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "078693",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 68,
+              "context": "Common",
+              "name": "Blady Blade Deployment"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 3,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Blady.json"
+    },
+    {
+      "game": "X3",
+      "actor": "BladyDustHelper",
+      "sourceSpans": [
+        {
+          "address": "078580",
+          "length": 543,
+          "sha256": "87F89FA1DF7A7DA4C205C4C490C51B9A1F9E800AE8E12C55DC27374D615AC619",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "01F2BB",
+          "length": 94,
+          "sha256": "53CDE9DBC7171BBB67C8CA5BC56F8BD28ABF92897EE9C4A584C2BD185A4EC0B8",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "80DB04",
+          "length": 29,
+          "sha256": "9B7102BA25CC83E2441A83E925A54939B4D130B64E32E40F7F9050BB0C8845FC",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "80F529",
+          "length": 2,
+          "sha256": "68820774CC5553DBB9AB18BB2AF096D0270022B5C6B3FE780BE3B3281A1D13E0",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06BC9E",
+          "length": 28,
+          "sha256": "DA3627A5F70B0CDB836FC7B090F9C8E0E9C3A893AF98E07F7CA4948323317617",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8FCA",
+          "length": 8,
+          "sha256": "084744AE5EF2ED7AE89A01D33CF2B402153300FF2DADFC4220AD88D3C2FC468D",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "078693",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 68,
+              "context": "Common",
+              "name": "Blady Blade Deployment"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X3",
+      "actor": "CarryArm",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 15,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/CarryArm.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Caterkiller",
+      "sourceSpans": [
+        {
+          "address": "07A52E",
+          "length": 67,
+          "sha256": "43B4212BD3A832327CF61EACC72F557EDEF9BDECD7B1034FAB02096BE605CB78",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04ED9F",
+          "length": 77,
+          "sha256": "9D10E5AEA2A46692B83D8CC21EA0E826296E5B8477A91964730AF7C3F57BB6A5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04EE37",
+          "length": 32,
+          "sha256": "CE6B3DF83B643E639F57657DC47F41E86238BACE952617C3CBB459D482BC1E55",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F9093",
+          "length": 20,
+          "sha256": "DD8E4CD3A691772AF172A584157B28498B3F4E6C7B565FC7F267B7BE441FC81B",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 11,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Caterkiller.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Crablaster",
+      "sourceSpans": [
+        {
+          "address": "07B930",
+          "length": 147,
+          "sha256": "044FEBED4BD1443F75CABF2A894F9EC0972E54881682DCA3CE841F17379EC5C3",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04F02E",
+          "length": 146,
+          "sha256": "6C25597E4E950370528F4B532819D6DC1C693B0CA2751C3B1E26658EEE0EC76D",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F90D9",
+          "length": 2,
+          "sha256": "319344F14BE7A294F789CE6B2D4F50C4CF2A20FDA4733255EFBE4E6EC48728F0",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F911A",
+          "length": 11,
+          "sha256": "26365408F6B99E041893926485AF08BAF6E71E8938AA38C52C6373B099B9D734",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F916F",
+          "length": 8,
+          "sha256": "A4E33E2458CFF5E340D49ADF43EEE0B25B87365973586C0EB9890AE74C8164C4",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06D1F9",
+          "length": 36,
+          "sha256": "B367B4169284ED23592C810E0BE65B7B449D0FD6EE10084EEE81BEB1E419B85D",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07B982",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 56,
+              "context": "Common",
+              "name": "Crablaster Spark Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 17,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Crablaster.json"
+    },
+    {
+      "game": "X3",
+      "actor": "DrillWaying",
+      "sourceSpans": [
+        {
+          "address": "07F05A",
+          "length": 339,
+          "sha256": "D3EBA92F8460DF602DF75832C91E0BF0541D91D029866DC96C7CF0D7E2F25ABE",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08C26F",
+          "length": 100,
+          "sha256": "27CCBFB3223A56A9D1A04571E5C46CD2A770A1AB988549A1C496F15CC1E134D2",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 43,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/DrillWaying.json"
+    },
+    {
+      "game": "X3",
+      "actor": "DrimoleW",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 12,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/DrimoleW.json"
+    },
+    {
+      "game": "X3",
+      "actor": "EarthCommander",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 6,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/EarthCommander.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Escanail",
+      "sourceSpans": [
+        {
+          "address": "05B7AC",
+          "length": 540,
+          "sha256": "81B31CD9A84188879AFDCE6A78C1E7A135C9D39F766E393A7C742BB1EB024546",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 9,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Escanail.json"
+    },
+    {
+      "game": "X3",
+      "actor": "GansekiCarrier",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 53,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/GansekiCarrier.json"
+    },
+    {
+      "game": "X3",
+      "actor": "GansekiMine",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 27,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/GansekiMine.json"
+    },
+    {
+      "game": "X3",
+      "actor": "HammaHamma",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 45,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/HammaHamma.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Hangerter",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 76,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Hangerter.json"
+    },
+    {
+      "game": "X3",
+      "actor": "HeadGunner",
+      "sourceSpans": [
+        {
+          "address": "07C64B",
+          "length": 90,
+          "sha256": "FE5F824BBD0B30042419DC16CC5D876E89642A78447DFD37D3D09CF6C75B13A8",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04F63D",
+          "length": 128,
+          "sha256": "94A3F503C552F2130B2485CAFC2FA31220904DEEF2061C0B89564BDFD9343009",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F9626",
+          "length": 8,
+          "sha256": "5D70FBA2B5E355C6B72D040A1C1CB40BA2B069E783C1341B79EFBE429A88A08C",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F962E",
+          "length": 14,
+          "sha256": "BA87A7394A4C7F35DA86F763760E972EA0B97A099820FE6075C17340C3840AA8",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07C69E",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 19,
+              "context": "Common",
+              "name": "Enemy Projectile Launch"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 24,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/HeadGunner.json"
+    },
+    {
+      "game": "X3",
+      "actor": "HeadGunnerCustomer",
+      "sourceSpans": [
+        {
+          "address": "07C6A5",
+          "length": 114,
+          "sha256": "C9BA644423A59B9B94BF3A796237FDDA7AF19D17F119F23EA005F900A2B5ECE0",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04F6A0",
+          "length": 29,
+          "sha256": "67C86152C4371069E84F4D1A4B4AAD2246683F13BD04A2E0B4C3D40626A54C9D",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F962E",
+          "length": 14,
+          "sha256": "BA87A7394A4C7F35DA86F763760E972EA0B97A099820FE6075C17340C3840AA8",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07C710",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 66,
+              "context": "Common",
+              "name": "Head Gunner Custom Ballistic Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 24,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/HeadGunnerCustomer.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Helit",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 13,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Helit.json"
+    },
+    {
+      "game": "X3",
+      "actor": "HelitMissile",
+      "sourceSpans": [
+        {
+          "address": "07ABEC",
+          "length": 72,
+          "sha256": "E70D2F06CB1B49787D3BFE1D15951D923ABB816D03A53A114B606E82EAB8EF8F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04EEF5",
+          "length": 313,
+          "sha256": "B1C3E71561DD2D655716FAAA1462EF40040BF6E91ADA3B09038DE00654D22891",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06D1EF",
+          "length": 5,
+          "sha256": "D4972D88B865B836E9E659CE85F5D0EE2957A76DD4597B434961DF40CB404BA5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8F33",
+          "length": 2,
+          "sha256": "ADE0274F84B828B0980112609BB51775D0A4E39BF4728F21DCDD04A627ABB92A",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F8F5E",
+          "length": 5,
+          "sha256": "34B406ACDA8B44BA00023DA8BE03722145554207FB8C36013DA366CCEC40B3D4",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X3",
+      "actor": "Hotareeca",
+      "sourceSpans": [
+        {
+          "address": "3DFC75",
+          "length": 59,
+          "sha256": "0F212134099829206CBCA40EE9CF78F711BA35318A32FBE58FE70BD5B2CD1F19",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3DFD14",
+          "length": 163,
+          "sha256": "7177BB8BFB6CD8C68B2B38588276FA1F0B56F0BAC6BEFF59915F0AB6DB1EC2E6",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3FAF8B",
+          "length": 182,
+          "sha256": "4AFD391850C5BC1F700CDB8351BFBEE198DB9D9753B89767074AA3AD08B1B2CD",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 66,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Hotareeca.json"
+    },
+    {
+      "game": "X3",
+      "actor": "IceDeVoux",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 41,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/IceDeVoux.json"
+    },
+    {
+      "game": "X3",
+      "actor": "IwanDeVoux",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 41,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/IwanDeVoux.json"
+    },
+    {
+      "game": "X3",
+      "actor": "MetaCapsule",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 22,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/MetaCapsule.json"
+    },
+    {
+      "game": "X3",
+      "actor": "MineTortoise",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 28,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/MineTortoise.json"
+    },
+    {
+      "game": "X3",
+      "actor": "MudPourer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 63,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/MudPourer.json"
+    },
+    {
+      "game": "X3",
+      "actor": "NotorBanger",
+      "sourceSpans": [
+        {
+          "address": "07879F",
+          "length": 772,
+          "sha256": "B40672C633D224CC62785C81BF2DEDEAAE02C23856E52F938F2EDE0375C3BB83",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "04EA85",
+          "length": 161,
+          "sha256": "46ABB0DC9F4D0F4636E20D8B3C8E542497B7977FB33EE1E2C9F340EF3445C423",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06BCE7",
+          "length": 16,
+          "sha256": "5D35D3904ADAE904EFB36186B8F4BD2B1E62B5B56C7073232164D496D9AE2585",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06D13D",
+          "length": 16,
+          "sha256": "2723AE19BF341AA627C3352D189F6A493ADFB378D433881B1267CD223E0545F3",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "0788A1",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 88,
+              "context": "Common",
+              "name": "Notor Banger Shot"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 8,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/NotorBanger.json"
+    },
+    {
+      "game": "X3",
+      "actor": "RayTrapper",
+      "sourceSpans": [
+        {
+          "address": "80FB57",
+          "length": 5,
+          "sha256": "9B9DF2ADFC2C018ADA92C0B88D83A02108E724C293A0D46C6B58988D917297E5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07B440",
+          "length": 31,
+          "sha256": "DA65500BBF3AA17F6CE6C95E18425BC04E559509C8FCB6FFE916890A51EE004C",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07B49C",
+          "length": 41,
+          "sha256": "9D9BC9D77C0F8E7F16EC15EBB96D183929442B039C0543636D34780144C81141",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07B5DF",
+          "length": 49,
+          "sha256": "03A16AF9F75484BC89DBF6FC3C6AF3D0CCCB88D96E9E0CCC82EBA78DDF30E202",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 16,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/RayTrapper.json"
+    },
+    {
+      "game": "X3",
+      "actor": "SnowRider",
+      "sourceSpans": [
+        {
+          "address": "07DF81",
+          "length": 16,
+          "sha256": "586A70364E9B355DB9002FECE59E191B888C4C39A00AE68C41E7596CB2A50315",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07E10A",
+          "length": 94,
+          "sha256": "595A1E8DBC2B41BB2C98B18508AA6F21F5967105D8E69FAFA1408F446B210AF0",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08BC7C",
+          "length": 107,
+          "sha256": "C8412367EF8F1DFB22D14AB53B5DC517E8A74A904BF563D396E405041A8CE24A",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F91A9",
+          "length": 19,
+          "sha256": "8F087AFD3BBA1D0AB8F04AA94D46E34BF56858FF8386994520E93507A7493E0D",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 35,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/SnowRider.json"
+    },
+    {
+      "game": "X3",
+      "actor": "SnowRiderPilot",
+      "sourceSpans": [
+        {
+          "address": "07E123",
+          "length": 69,
+          "sha256": "688ED221160C0C2AD0108675A2A0F95EB26E2C4BD7F7607AD3678D0BE377E651",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08BCC9",
+          "length": 30,
+          "sha256": "314205BE66D33AC2E9CB9E87EA42D57E86B51A4F9E93AD53D31A668729256A16",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "08BE13",
+          "length": 68,
+          "sha256": "A4D34D27B75DD8C266473ABA75F0FF7201975104E380257DDCF5683841F4A59E",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "06D113",
+          "length": 28,
+          "sha256": "3A35C9B707C01DF0FBEE579125964F1060D9BA874185B41E718E6E0F615F06A8",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F9204",
+          "length": 5,
+          "sha256": "603DC8B4BB86D49856B7EDFA0DB25EB30133A74170BB8A8790977014A6186708",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 35,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/SnowRiderPilot.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Tombort",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 31,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Tombort.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Trapper",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 61,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Trapper.json"
+    },
+    {
+      "game": "X3",
+      "actor": "Victoroid",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 30,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Victoroid.json"
+    },
+    {
+      "game": "X3",
+      "actor": "VictoroidCustomer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 30,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/VictoroidCustomer.json"
+    },
+    {
+      "game": "X3",
+      "actor": "WalkBlaster",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 40,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/WalkBlaster.json"
+    },
+    {
+      "game": "X3",
+      "actor": "WallCancer",
+      "sourceSpans": [],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 14,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/WallCancer.json"
+    },
+    {
+      "game": "X3",
+      "actor": "WallShock",
+      "sourceSpans": [
+        {
+          "address": "05BB14",
+          "length": 210,
+          "sha256": "FA78958247737A7FA47E7F89B04ACD31D295013DC2EBCF4270F7B12BB165F7F2",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 50,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/WallShock.json"
+    },
+    {
+      "game": "X3",
+      "actor": "WildTank",
+      "sourceSpans": [
+        {
+          "address": "07D0E7",
+          "length": 10,
+          "sha256": "FD3B459DBB3B5877F16DEA9B3EC9210F43A369E588CD0AF6EE2A4647039E98C1",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "07D2C8",
+          "length": 74,
+          "sha256": "15F4B1656CD0B595C7F9AD3A1AE44C07AF25A0354441CBB590A9430C6893FF3F",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "04F8F0",
+          "length": 104,
+          "sha256": "6580C3C9E9DC111680E01FE96F9AB5396149E999E96D75DEC1A1EF3C23106AD5",
+          "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "3F9576",
+          "length": 15,
+          "sha256": "5E0EA8431AF2DF63B8D289DB1786870CDB4AB942F0F2B4145CD538AF8353783E",
+          "source": "docs/enemies/native/projectile-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 29,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/WildTank.json"
+    },
+    {
+      "game": "X3",
+      "actor": "WindTurbine",
+      "sourceSpans": [
+        {
+          "address": "07E1A9",
+          "length": 377,
+          "sha256": "2265F3BCF72A17319A66905723AA577EDB0D526F3EC9964E93E548C788631A52",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [],
+      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "eventId": 36,
+      "art": "XSharp.Enemies.X3/Assets/Enemies/WindTurbine.json"
+    }
+  ],
+  "summary": {
+    "entries": 116,
+    "entriesWithSourceSpans": 40,
+    "queueCandidateReferences": 23
+  }
+}

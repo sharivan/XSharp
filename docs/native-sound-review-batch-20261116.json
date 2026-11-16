@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-16",
+  "scope": "First follow-up prioritizing already reviewed actors, projectile adapters and stage objects; the full content audit remains active.",
+  "changes": [
+    { "game": "X2", "actor": "RefleczerBeam", "command": "2E", "source": "2FF841", "gate": "First three reflecting terrain contacts; the fourth removal branch is silent." },
+    { "game": "X2", "actor": "Tubamail", "command": "23", "source": "08FAAF", "gate": "Falling destruction, global frame modulo four equals zero. Final visual/drop adapter emits no additional unconditional cue." },
+    { "game": "X1", "actor": "BoomerKuwangerElevator", "commands": ["5E", "5F", "5D"], "sources": ["87AE31", "87AE8A", "87AEB4"], "gate": "Boarding, first motor pulse at movement update 64 then every 16 updates, one arrival-state cue." },
+    { "game": "X3", "actor": "Crablaster", "command": "38", "source": "07B982", "gate": "Successful spark allocation." },
+    { "game": "X3", "actor": "HeadGunner", "command": "13", "source": "07C69E", "gate": "Successful standard shot allocation." },
+    { "game": "X3", "actor": "HeadGunnerCustomer", "command": "42", "source": "07C710", "gate": "Successful ballistic variant allocation; differs from standard HeadGunner." }
+  ],
+  "catalog": { "identities": 47, "namedAudibleFilesAndPairedManifests": 46, "uniqueVerifiedQueueSites": 58, "commandCallReferences": 63 },
+  "validation": {
+    "actorSoundTestsIncludingNewGates": { "passed": 117, "failed": 0, "newFocusedCasesIncluded": 9 },
+    "audioBackendTests": { "passed": 66, "skipped": 1, "failed": 0, "nativeAssetsAndPhysicalDeviceEnabled": true },
+    "auditScriptUnitTests": { "passed": 3, "failed": 0 },
+    "sourceSpanInventory": { "entries": 116, "entriesWithRevisionPinnedSpans": 40, "queueCandidateReferences": 23, "semanticCompletenessClaimed": false },
+    "fullAssetDecode": { "files": 555, "audibleManifestReferences": 11491, "encodedAndLosslessPcmHashesValid": true },
+    "demoReleaseBuild": "passed",
+    "hostAssetCopies": "Replaced two earlier semantic filenames and their manifests in existing Debug/Release asset outputs after checking encoded/cache identities. Debug and Release native assets recopied from source."
+  },
+  "limits": [
+    "Functional Crablaster/HeadGunner body scheduling remains approximate; sound identity and successful emission gates do not certify original AI timing.",
+    "Tubamail retains the existing engine falling/collision and final visual/drop adapter; native cosmetic slot allocation is not certified.",
+    "No new emulator/acoustic comparison of this batch, complete-roster audit or SPC voice-priority certification."
+  ]
+}

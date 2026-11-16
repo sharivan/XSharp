@@ -1,0 +1,123 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+using XSharp.Enemies.Common;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X3.Crablaster), (byte)0x38)]
+    [InlineData(typeof(XSharp.Enemies.X3.HeadGunner), (byte)0x13)]
+    [InlineData(typeof(XSharp.Enemies.X3.HeadGunnerCustomer), (byte)0x42)]
+    public void ReviewedX3GenericProjectilesQueueTheirOwnVariantCueOncePerAllocation(Type type, byte command)
+    {
+        Prepare(type); var owner = Spawn(type);
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var fire = typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        fire.Invoke(owner, [new Vector(200, 100)]);
+        Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var request = Assert.Single(requests);
+        Assert.Equal(command, request.Command); Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
+        Assert.Equal(type.FullName, request.Source);
+        // Projectile initialization must not emit the body cue a second time.
+        var shot = engine.Entities.OfType<EnemyShot>().Single(); shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Single(requests);
+    }
+
+    [Fact]
+    public void KuwangerElevatorSoundsAtBoardingThen64And16MovementUpdatesAndArrivalOnlyOnce()
+    {
+        var type = typeof(XSharp.Objects.X1.BoomerKuwangerElevator);
+        var definition = XSharp.Objects.X1.BoomerKuwangerElevator.Data;
+        var sheet = new MemorySheet();
+        sheet.AddFrameSquence("Original").AddFrame(new Box(0, 0, 160, 38), definition.Hitbox);
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")[definition.Key] = sheets.Count; sheets.Add(sheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[definition.Key] = 0;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        XSharp.Objects.X1.BoomerKuwangerElevator elevator = engine.Entities.Create<XSharp.Objects.X1.BoomerKuwangerElevator>(new {
+            RouteOrigin = new Vector(100, 500), DestinationY = (XSharp.Math.Fixed.FixedSingle)300
+        });
+        elevator.Spawn(); elevator.NotifySpawn(); elevator.PostSpawn();
+        var player = Target();
+        player.Origin = (100, 500 - 19 - (player.Hitbox.Bottom - player.Origin.Y)); player.Velocity = Vector.NULL_VECTOR;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        void Tick() { elevator.PreThink(); elevator.DoFrame(); elevator.PostThink(); }
+        Tick();
+        Assert.Equal(0x5E, Assert.Single(requests).Command);
+        for (int tick = 0; tick < 60; tick++) Tick();
+        Assert.Single(requests);
+        for (int tick = 1; tick <= 80; tick++)
+        {
+            Tick();
+            Assert.Equal(tick < 64 ? 1 : tick < 80 ? 2 : 3, requests.Count);
+        }
+        elevator.Origin = (100, 299); Tick();
+        Assert.True(elevator.Arrived); Assert.Equal(3, requests.Count);
+        for (int tick = 0; tick < 5; tick++) Tick();
+        Assert.Equal(new byte[] { 0x5E, 0x5F, 0x5F, 0x5D }, requests.Select(request => request.Command));
+    }
+
+    [Fact]
+    public void RefleczerSoundsOnThreeReflectionsButNotOnItsFourthTerminalContact()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.Refleczer)); Floor();
+        var type = typeof(XSharp.Enemies.X2.Refleczer).Assembly.GetType("XSharp.Enemies.X2.RefleczerBeam")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var beam = (ContentEnemy)engine.Entities.Create(type, new {
+            Origin = new Vector(100, 100), Facing = Direction.LEFT,
+            NativeVelocityX = (short)0, NativeVelocityY = (short)-0x100
+        }).Target;
+        beam.Spawn(); beam.NotifySpawn(); beam.PostSpawn();
+        for (int frame = 0; frame < 12; frame++) { beam.PreThink(); beam.DoFrame(); beam.PostThink(); }
+        Assert.Empty(requests);
+        for (int contact = 1; contact <= 4; contact++)
+        {
+            beam.Origin = (100, 189);
+            type.GetProperty("NativeVelocityY")!.SetValue(beam, (short)-0x100);
+            for (int frame = 0; frame < 6 && !beam.MarkedToRemove; frame++)
+            {
+                beam.PreThink(); beam.DoFrame(); beam.PostThink();
+                if ((short)type.GetProperty("NativeVelocityY")!.GetValue(beam)! > 0) break;
+            }
+            Assert.Equal(System.Math.Min(contact, 3), requests.Count);
+            Assert.Equal(contact == 4, beam.MarkedToRemove);
+        }
+        Assert.All(requests, request => { Assert.Equal(0x2E, request.Command); Assert.Equal("Refleczer beam reflection", request.Action); });
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)]
+    public void TubamailFallingDeathPulsesFollowGlobalFramePhaseWithoutAnExtraTerminalCue(int phase)
+    {
+        Prepare(typeof(XSharp.Enemies.X2.TubamailS));
+        var explosion = new MemorySheet();
+        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count; sheets.Add(explosion);
+        var type = typeof(XSharp.Enemies.X2.TubamailS).Assembly.GetType("XSharp.Enemies.X2.Tubamail")!;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var child = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100, 100) }).Target;
+        child.Spawn(); child.NotifySpawn(); child.PostSpawn();
+        child.SmallHealthDropOdd = child.SmallAmmoDropOdd = 0; child.NothingDropOdd = 1;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        child.Break();
+        Assert.Empty(requests);
+        for (int tick = 1; tick <= 20; tick++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)(phase + tick));
+            child.PreThink(); child.DoFrame(); child.PostThink();
+        }
+        Assert.True(child.MarkedToRemove);
+        Assert.Equal(Enumerable.Range(1, 20).Select(tick => (long)(phase + tick)).Where(frame => (frame & 3) == 0), requests.Select(request => request.Frame));
+        Assert.Equal(5, requests.Count);
+        Assert.All(requests, request => { Assert.Equal(0x23, request.Command); Assert.Equal("Tubamail falling destruction pulse", request.Action); });
+    }
+}

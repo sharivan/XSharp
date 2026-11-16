@@ -83,6 +83,8 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
         if (++contacts == 4) { Kill(); return; }
         if (vertical) NativeVelocityY = (short)-y;
         else NativeVelocityX = (short)-x;
+        // X2 USA $2F:F83F..F845: the fourth contact removes the beam before this cue.
+        PlayNativeSound(0x2E, "Refleczer beam reflection");
         // The original's short-lived trail objects are presentation helpers, tracked separately from beam control.
     }
     protected override Box GetHitbox() => new(-2, -2, 4, 4);

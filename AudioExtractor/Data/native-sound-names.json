@@ -81,7 +81,7 @@
     "Context": "Common",
     "Command": 35,
     "Name": "Enemy Explosion",
-    "Evidence": "08E0F3"
+    "Evidence": "08E0F3;08FAAF"
   },
   {
     "Game": "X2",
@@ -157,8 +157,8 @@
     "Game": "X2",
     "Context": "Common",
     "Command": 46,
-    "Name": "Aclanda Projectile Release",
-    "Evidence": "29CB0E;29CBF7"
+    "Name": "Projectile Release And Reflection",
+    "Evidence": "29CB0E;29CBF7;2FF841"
   },
   {
     "Game": "X2",
@@ -192,8 +192,8 @@
     "Game": "X3",
     "Context": "Common",
     "Command": 19,
-    "Name": "Helit Missile Shot",
-    "Evidence": "07AA0F;07AA78"
+    "Name": "Enemy Projectile Launch",
+    "Evidence": "07AA0F;07AA78;07C69E"
   },
   {
     "Game": "X3",
@@ -292,5 +292,40 @@
     "Command": 150,
     "Name": "Destruction Burst 4",
     "Evidence": "84A4DA"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 93,
+    "Name": "Kuwanger Elevator Arrival",
+    "Evidence": "87AEB4"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 94,
+    "Name": "Kuwanger Elevator Boarding",
+    "Evidence": "87AE31"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 95,
+    "Name": "Kuwanger Elevator Motor Pulse",
+    "Evidence": "87AE8A"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 56,
+    "Name": "Crablaster Spark Shot",
+    "Evidence": "07B982"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 66,
+    "Name": "Head Gunner Custom Ballistic Shot",
+    "Evidence": "07C710"
   }
 ]

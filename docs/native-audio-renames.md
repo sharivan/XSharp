@@ -30,6 +30,9 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-batton-m-501-wingbeat.flac` |
 | X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
+| X1 | `c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac` | `x1-5D-kuwanger-elevator-arrival.flac` |
+| X1 | `fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac` | `x1-5E-kuwanger-elevator-boarding.flac` |
+| X1 | `7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac` | `x1-5F-kuwanger-elevator-motor-pulse.flac` |
 | X1 | `b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac` | `x1-93-destruction-burst-1.flac` |
 | X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
 | X1 | `c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac` | `x1-95-destruction-burst-3.flac` |
@@ -39,19 +42,21 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
 | X2 | `069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac` | `x2-2A-weapon-ricochet.flac` |
-| X2 | `d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac` | `x2-2E-aclanda-projectile-release.flac` |
+| X2 | `d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac` | `x2-2E-projectile-release-and-reflection.flac` |
 | X2 | `af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac` | `x2-2F-refleczer-beam-shot.flac` |
 | X2 | `5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac` | `x2-30-tubamail-generator-preparation.flac` |
 | X2 | `dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac` | `x2-34-ride-armor-punch-impact.flac` |
 | X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-gas-pipe-flame-pulse.flac` |
 | X2 | `c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac` | `x2-39-morgun-flame-shot.flac` |
 | X2 | `25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac` | `x2-5F-gas-pipe-ignition.flac` |
-| X3 | `1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac` | `x3-13-helit-missile-shot.flac` |
+| X3 | `1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac` | `x3-13-enemy-projectile-launch.flac` |
 | X3 | `fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac` | `x3-20-enemy-damage.flac` |
 | X3 | `967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac` | `x3-23-enemy-explosion.flac` |
 | X3 | `eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac` | `x3-2A-weapon-ricochet.flac` |
 | X3 | `d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac` | `x3-34-ride-armor-punch-impact.flac` |
+| X3 | `ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac` | `x3-38-crablaster-spark-shot.flac` |
+| X3 | `ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac` | `x3-42-head-gunner-custom-ballistic-shot.flac` |
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 41 renamed audio files and 41 renamed individual manifests.
+Current inventory: 46 renamed audio files and 46 renamed individual manifests.

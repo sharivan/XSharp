@@ -2,6 +2,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -73,6 +74,9 @@ internal sealed class Tubamail : OriginalAnimatedEnemy
         {
             vx = (short)System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
             vy -= 8; MoveOriginal(vx, vy);
+            // $08:FA04..FA0D reaches FAA6 after the falling-death controller;
+            // $08:FAA6..FAB3 gates command 23 by the global update counter, not local age.
+            if ((Engine.FrameCounter & 3) == 0) PlayNativeSound(0x23, "Tubamail falling destruction pulse");
             if (--timer == 0 || Landed || BlockedLeft || BlockedRight) { base.OnBroke(); Kill(); }
             return;
         }
@@ -107,6 +111,9 @@ internal sealed class Tubamail : OriginalAnimatedEnemy
         if (vx == 0) { vx = (short)(Direction.GetHorizontalSignal() * 0x1C0); vy = 0; }
         CheckCollisionWithWorld = true; return false;
     }
+    // The native periodic helper owns the death audio. Keep the existing final visual/drop
+    // adapter without adding the generic unconditional explosion cue on the terminal update.
+    protected override void OnExplode() => Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
     protected override Box GetHitbox() => TubamailS.NativeShape(Definition, 0x06D905);
     protected override Box GetCollisionBox() => GetHitbox();
 }

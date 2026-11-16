@@ -186,6 +186,36 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-5D-kuwanger-elevator-arrival.flac",
+      "originalManifest": "X1/Sfx/Clips/c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-5D-kuwanger-elevator-arrival.flac.clip.json",
+      "sha256": "DA783C171948F15C4232115C711E940058CE8F634D97C1AC86F07D746D68BE6F",
+      "pcmSha256": "8E42F54A7AD020213700A3B93C79F74B5FC1694664EA2A677F5D497F4636E3D8",
+      "deduplicationKey": "c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-5E-kuwanger-elevator-boarding.flac",
+      "originalManifest": "X1/Sfx/Clips/fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-5E-kuwanger-elevator-boarding.flac.clip.json",
+      "sha256": "FE83BD22B41B52E189693FB59F4C5E404C26B87EB0BA4BE27ACC82C02C57252A",
+      "pcmSha256": "2ED9F2076FCC0281638E199A0A2F4AB3F51E0C42C930B16B01879B4DE1FAB8A5",
+      "deduplicationKey": "fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-5F-kuwanger-elevator-motor-pulse.flac",
+      "originalManifest": "X1/Sfx/Clips/7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-5F-kuwanger-elevator-motor-pulse.flac.clip.json",
+      "sha256": "93E0E1B3642CD52FACC5ECA176042DB1343234BCC8EBC05C78F743A8A94D73DE",
+      "pcmSha256": "69C68786408E405F2965EE6612F01A7EC8322F29A3DF2C40E35E8BEA94DDFA72",
+      "deduplicationKey": "7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac",
       "renamedFile": "X1/Sfx/Clips/x1-93-destruction-burst-1.flac",
       "originalManifest": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac.clip.json",
@@ -277,9 +307,9 @@
     {
       "game": "X2",
       "originalFile": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac",
-      "renamedFile": "X2/Sfx/Clips/x2-2E-aclanda-projectile-release.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2E-projectile-release-and-reflection.flac",
       "originalManifest": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac.clip.json",
-      "renamedManifest": "X2/Sfx/Clips/x2-2E-aclanda-projectile-release.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2E-projectile-release-and-reflection.flac.clip.json",
       "sha256": "0641A449C53D64D5742CAA8CA5869951718EFF91069D47729101810ED7FC28FB",
       "pcmSha256": "CE884F9026BB7C447E89F1D5FD3993DD905B9E491FE854B747F66E1F598DBD84",
       "deduplicationKey": "d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7"
@@ -347,9 +377,9 @@
     {
       "game": "X3",
       "originalFile": "X3/Sfx/Clips/1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac",
-      "renamedFile": "X3/Sfx/Clips/x3-13-helit-missile-shot.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-13-enemy-projectile-launch.flac",
       "originalManifest": "X3/Sfx/Clips/1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac.clip.json",
-      "renamedManifest": "X3/Sfx/Clips/x3-13-helit-missile-shot.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-13-enemy-projectile-launch.flac.clip.json",
       "sha256": "6740348681E096773745622A182C6C25A0C134541B55D8C9244EF5C0F8206C21",
       "pcmSha256": "6BBFE0BF1925FBB7B054468FDFCCD137F278E32B649FC69E3215E949938AF8BA",
       "deduplicationKey": "1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525"
@@ -393,6 +423,26 @@
       "sha256": "FDD5DE2D4900B9C067081825CF7D4CB38314325E01D41FD307552BB17BC61B6C",
       "pcmSha256": "2F6C8D5E54B9AA3D31D31A8C26CF1FCB3D8FC25C40337A110AC39BF59C5C83D9",
       "deduplicationKey": "d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-38-crablaster-spark-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-38-crablaster-spark-shot.flac.clip.json",
+      "sha256": "76B5EFA246993578ED44D2AFC858A51FD89E74C3E043DBC4A08F8EFD96E98E08",
+      "pcmSha256": "3E8C696E967EBAFC44B4AFBC111D3A83EF624A7ABD71CBFD14F93FDD1EDA6D3E",
+      "deduplicationKey": "ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-42-head-gunner-custom-ballistic-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-42-head-gunner-custom-ballistic-shot.flac.clip.json",
+      "sha256": "5B70C000748185848D828B45E33C75521507420EBECAFDECA5855778AC23C928",
+      "pcmSha256": "DDBB084BD11EB22B50CCCD8548E99DFF2263174F6DA2BDB71744C0A9F739FBAD",
+      "deduplicationKey": "ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e"
     },
     {
       "game": "X3",

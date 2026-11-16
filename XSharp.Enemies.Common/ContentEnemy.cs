@@ -151,7 +151,12 @@ public abstract class ContentEnemy : Enemy
         });
         shot.Configure(this);
         shot.Spawn();
+        OnProjectileCreated(shot);
     }
+
+    /// <summary>Per-actor cues for successfully created generic projectiles. Body/child controllers
+    /// that queue a cue before allocation retain their own explicit call sites.</summary>
+    protected virtual void OnProjectileCreated(EnemyShot projectile) { }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {

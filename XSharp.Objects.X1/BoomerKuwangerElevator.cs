@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -16,11 +17,14 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
     public Vector RouteOrigin { get; set; } = (0x580, 0x1180);
     public FixedSingle DestinationY { get; set; } = 0xACF;
     private byte phase, delay;
+    private byte motorDelay, motorInterval;
+    private bool arrivalCuePlayed;
     public bool Arrived => phase == 4;
     [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
     protected override void OnSpawn()
     {
         base.OnSpawn(); phase = delay = 0; Origin = RouteOrigin;
+        motorDelay = motorInterval = 64; arrivalCuePlayed = false;
         CollisionData = CollisionData.SOLID; KillOnOffscreen = false;
         MirrorAnimationFromDirection = false; Velocity = Vector.NULL_VECTOR;
     }
@@ -34,17 +38,36 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
         switch (phase)
         {
             case 0:
-                if (HasRider()) { phase = 2; delay = 60; }
+                if (HasRider())
+                {
+                    phase = 2; delay = 60; motorDelay = motorInterval = 64;
+                    Engine.PlayNativeSound(OriginalGame.X1, 0x5E, "Kuwanger elevator boarding", GetType().FullName); // $87:AE31
+                }
                 break;
             case 2:
                 if (--delay == 0) phase = 3;
                 break;
             case 3:
+                // $87:AE80 decrements 34 before reloading it from 35. The first pulse
+                // takes 64 movement updates; AEDA then sets every subsequent interval to 16.
+                if (--motorDelay == 0)
+                {
+                    motorDelay = motorInterval;
+                    Engine.PlayNativeSound(OriginalGame.X1, 0x5F, "Kuwanger elevator motor pulse", GetType().FullName); // $87:AE8A
+                }
                 // $86:D1A2: 0100,0180,0200,0100,0000 (native upward-positive 8.8).
                 int y = Origin.Y.Floor();
                 int raw = y >= 0x1040 ? 0x100 : y >= 0xF80 ? 0x180 : y >= 0xC80 ? 0x200 : Origin.Y >= DestinationY ? 0x100 : 0;
+                motorInterval = 16;
                 if (raw == 0) { phase = 4; Origin = (Origin.X, DestinationY); Velocity = Vector.NULL_VECTOR; }
                 else Velocity = (0, FixedSingle.FromSubpixels(-raw));
+                break;
+            case 4:
+                if (!arrivalCuePlayed)
+                {
+                    arrivalCuePlayed = true;
+                    Engine.PlayNativeSound(OriginalGame.X1, 0x5D, "Kuwanger elevator arrival", GetType().FullName); // $87:AEB4
+                }
                 break;
         }
     }

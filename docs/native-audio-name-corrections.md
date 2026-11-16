@@ -16,3 +16,18 @@ Naming also updates all bank aliases and the extraction cache index.
 The scattered destruction helper $84:A4C6 emits commands $93..96 and spawns
 assembly $08, selector $05 explosions. Their four sound identities retain that
 shared dynamic call-site evidence rather than claiming four independent calls.
+
+## Shared projectile cues
+
+Refleczer queues Common X2 $2E at $2F:F841 on its first three terrain reflections;
+Aclanda uses the same command for projectile expansion. Head Gunner queues Common
+X3 $13 at $07:C69E, sharing the identity already identified on Helit's missiles.
+The filenames now describe the shared role instead of implying an exclusive owner:
+
+| Previous semantic filename | Current filename |
+| --- | --- |
+| `x2-2E-aclanda-projectile-release.flac` | `x2-2E-projectile-release-and-reflection.flac` |
+| `x3-13-helit-missile-shot.flac` | `x3-13-enemy-projectile-launch.flac` |
+
+The paired `.flac.clip.json` files follow the same renaming. The generated map
+continues to retain the original hash-keyed names and unchanged PCM/encoded hashes.
