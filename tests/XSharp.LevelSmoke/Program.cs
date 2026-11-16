@@ -122,11 +122,20 @@ internal static class Program
     }
     private static int CheckMixedContentAudio(ScriptedLevelEngine engine)
     {
-        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3)
+        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X1) || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3)
             || !engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B"))
             throw new InvalidOperationException("Declared cross-game content lost its native audio bank during final level precache.");
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         engine.Player.MakeInvincible();
+        // These legacy actors are declared in OnLoaded, not placed by the stage loader.
+        foreach (var type in new[] { typeof(XSharp.Engine.Entities.Enemies.GunVolt.GunVolt), typeof(XSharp.Engine.Entities.Enemies.BattonBoneG) })
+        {
+            var legacy = (XSharp.Engine.Entities.Enemies.Enemy)engine.Entities.Create(type, new { Origin = engine.Player.Origin + (80, -24) }).Target;
+            legacy.Spawn(); BaseEngine.RunSingleFrame();
+            if (!legacy.Alive || legacy.CurrentAnimation == null || !engine.HasNativeSoundAssets(legacy.SoundGame))
+                throw new InvalidOperationException("A declared legacy actor reached its first spawn without prepared source-game assets.");
+            legacy.Kill(); BaseEngine.RunSingleFrame();
+        }
         foreach (bool rainy in new[] { false, true })
         {
             int impacts = requests.Count(request => request.Action == "Weather capsule impact");
@@ -158,7 +167,7 @@ internal static class Program
             !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
-            weatherBranches = 2, wallCancerVolley = true, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
+            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -539,6 +548,8 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.WallCancer>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.Blecker>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.GunVolt.GunVolt>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.BattonBoneG>();
             }
         }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }

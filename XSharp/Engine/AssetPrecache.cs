@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Sound;
 
 namespace XSharp.Engine;
 
@@ -64,6 +66,12 @@ public abstract partial class BaseEngine
         PrecacheNativeSoundContext(CurrentGame);
         foreach (var type in preparedEntityAssets)
         {
+            // Declared future spawns have no instance in Entities yet. Fixed metadata/default
+            // identities are safe to resolve here; owner/data-driven overrides declare their own bank.
+            if (type.GetCustomAttribute<NativeSoundGameAttribute>() is { } identity)
+                PrecacheNativeSoundContext(identity.Game);
+            else if (typeof(Enemy).IsAssignableFrom(type) && type.GetProperty(nameof(Enemy.SoundGame))?.DeclaringType == typeof(Enemy))
+                PrecacheNativeSoundContext(Enemy.GetDefaultSoundGame(type));
             string assembly = type.Assembly.GetName().Name;
             foreach (var game in Enum.GetValues<OriginalGame>())
                 if (assembly.EndsWith("." + game, StringComparison.Ordinal)) PrecacheNativeSoundContext(game);

@@ -396,5 +396,39 @@
       }
     },
     "limits": "Existing Penguin movement/animation/mash adapters remain; snowstorm ambience, weakness reactions and boss death/music need their own review. No full boss or SPC acoustic parity claim."
+  },
+  "declaredLegacyBankFollowUp": {
+    "problem": "OnLoaded-declared legacy core enemies could lose their source-game bank until they actually spawned in a different game. Gun Volt/X1 and Batton Bone G/X2 both reproduced it.",
+    "resolution": "Final dependency precache resolves fixed/default identities without constructing entities. NativeSoundGameAttribute supplies assembly-independent fixed identities; the default runtime Enemy.SoundGame resolver uses the same metadata. Data/owner-driven overrides retain explicit source-owned declaration.",
+    "validation": {
+      "sourceIdentityAndDamageRoutingCasesPassed": 109,
+      "newDeclaredCases": 3,
+      "constructorThrowingActorIncluded": true,
+      "preparedEmptyBanksRemainDeclaredAfterSourceDeletion": true,
+      "noDecoderCallsInMetadataTest": true,
+      "realDX9MixedGame": {
+        "passed": true,
+        "stageGame": "X2",
+        "stageAsset": "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+        "declaredLegacyActors": 2,
+        "weatherBranches": 2,
+        "wallCancerVolley": true,
+        "overlayStateRoundTrip": true
+      },
+      "ordinaryPenguinDX9": {
+        "passed": true,
+        "soundCacheEntries": 175,
+        "entityPrecacheActions": 78,
+        "weaponImpactVariants": 3,
+        "commonDropTypes": 5,
+        "stateRoundTrip": true,
+        "runtimeCacheGrowth": false
+      }
+    },
+    "catalogUnchanged": {
+      "identities": 61,
+      "namedAudiblePairs": 60
+    },
+    "limits": "Fixed source metadata is not a runtime guess for owner-dependent identities or a complete semantic/acoustic audit."
   }
 }

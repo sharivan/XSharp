@@ -255,3 +255,11 @@ prepared stable alias, checks the current source and stops its provider/device t
 without loading assets or stopping a different replacement source. The channel
 count and serialized audio layout are unchanged. Penguin's native 72 breath is a
 finite clip on channel 5; it does not inherit the old WAV's manually authored loop.
+
+
+A fixed-source actor can declare `[NativeSoundGame(OriginalGame.X2)]` independently
+of its assembly name. The default Enemy.SoundGame getter and final entity precache
+share that identity; preparing a declared actor for a later spawn does not require
+constructing it. Fixed metadata may also declare an object's bank. Owner/data-driven
+overrides continue to declare their context through [Precache]/EnemyDefinition;
+the engine does not instantiate an entity to evaluate such a property during loading.

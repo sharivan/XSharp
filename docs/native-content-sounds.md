@@ -168,3 +168,13 @@ dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 --penguin
 It checks the three destruction kinds and duplicate Explode calls, slide launch, finite sustained
 breath, active-breath full-state restoration and death interruption, with the level precache guard
 sealed and the same 175 sound cache entries. It does not validate all boss AI/animation timings.
+
+
+Declared legacy enemies must prepare their source-game bank even before their first
+spawn. Final precache now uses the same fixed/default identity as Enemy.SoundGame;
+Batton Bone G declares X2 with NativeSoundGameAttribute despite living in the core
+assembly. Inherited fixed metadata is available to custom content as well. For
+instance/owner-dependent SoundGame overrides, declare the bank in the source
+[Precache] callback or owning definition; the dependency pass never constructs
+actors or runs their instance getters to guess a game. Optional EnemyDefinition
+content keeps its existing data-owned precache path.

@@ -1,6 +1,10 @@
 using System;
+using System.Collections.Concurrent;
+using System.Reflection;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using static XSharp.Engine.Consts;
@@ -16,9 +20,16 @@ public enum HitResponse
 
 public abstract class Enemy : Sprite
 {
-    public virtual XSharp.Engine.Content.OriginalGame SoundGame => GetType().Assembly.GetName().Name.EndsWith(".X2")
-        ? XSharp.Engine.Content.OriginalGame.X2 : GetType().Assembly.GetName().Name.EndsWith(".X3")
-        ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X1;
+    private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
+    public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());
+
+    internal static OriginalGame GetDefaultSoundGame(Type type) => defaultSoundGames.GetOrAdd(type, static contentType =>
+    {
+        if (contentType.GetCustomAttribute<NativeSoundGameAttribute>() is { } identity) return identity.Game;
+        string assembly = contentType.Assembly.GetName().Name;
+        return assembly.EndsWith(".X2", StringComparison.Ordinal) ? OriginalGame.X2
+            : assembly.EndsWith(".X3", StringComparison.Ordinal) ? OriginalGame.X3 : OriginalGame.X1;
+    });
 
     protected bool PlayNativeSound(byte command, string action, string context = "Common", bool deduplicate = false)
         => Engine.PlayNativeSound(SoundGame, command, action, GetType().FullName, context, deduplicate);
