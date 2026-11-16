@@ -11,6 +11,8 @@ public class NAudioSoundChannel : SoundChannel
     private TaskCompletionSource<bool> playbackStopped;
     private Exception lastPlaybackException;
     private bool disposed;
+    private float volume;
+    private float playbackGain = 1;
 
     /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
     public Exception LastPlaybackException => Volatile.Read(ref lastPlaybackException);
@@ -25,15 +27,37 @@ public class NAudioSoundChannel : SoundChannel
 
     public override float Volume
     {
-        get { lock (playbackControl) return player.Volume; }
-        set { lock (playbackControl) player.Volume = value; }
+        get { lock (playbackControl) return volume; }
+        set
+        {
+            if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl) { volume = value; player.Volume = EffectiveVolume(value); }
+        }
     }
+
+    public override float PlaybackGain
+    {
+        get { lock (playbackControl) return playbackGain; }
+        protected set
+        {
+            lock (playbackControl)
+            {
+                if (playbackGain == value) return;
+                playbackGain = value;
+                if (player != null) player.Volume = EffectiveVolume(volume);
+            }
+        }
+    }
+
+    private float EffectiveVolume(float baseVolume) => System.Math.Clamp(baseVolume * playbackGain, 0, 1);
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
 
     /// <summary>The factory must create a fresh output instance. It runs without a UI synchronization context.</summary>
     public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume = 1) : base(volume)
     {
+        if (!float.IsFinite(volume) || volume < 0 || volume > 1) throw new ArgumentOutOfRangeException(nameof(volume));
+        this.volume = volume;
         this.createOutput = createOutput ?? throw new ArgumentNullException(nameof(createOutput));
         player = CreateOutput(volume);
     }
@@ -51,7 +75,7 @@ public class NAudioSoundChannel : SoundChannel
             output = createOutput();
         }
         finally { SynchronizationContext.SetSynchronizationContext(context); }
-        output.Volume = volume;
+        output.Volume = EffectiveVolume(volume);
         output.PlaybackStopped += OnOutputStopped;
         return output;
     }
@@ -93,7 +117,7 @@ public class NAudioSoundChannel : SoundChannel
         if (!format.Equals(outputFormat))
         {
             WaitForStoppedWorker();
-            float volume = player.Volume;
+            float volume = this.volume;
             player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
             player = CreateOutput(volume);

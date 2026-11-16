@@ -4,7 +4,7 @@ using Xunit;
 
 namespace XSharp.Audio.Tests;
 
-public sealed class OutputRestartTests
+public sealed partial class OutputRestartTests
 {
     [Theory]
     [InlineData(false)]

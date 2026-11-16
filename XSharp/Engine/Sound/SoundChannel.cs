@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using XSharp.Serialization;
 
@@ -37,6 +37,9 @@ public abstract class SoundChannel : IDisposable, ISerializable
         get;
         set;
     }
+
+    /// <summary>Source-category gain, separate from the channel/user volume. Backends apply it to output only.</summary>
+    public virtual float PlaybackGain { get; protected set; } = 1;
 
     public float SavedVolume
     {
@@ -79,6 +82,7 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
             // Stop the device before changing the provider's source or format.
             StopPlayer();
+            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(sound.RelativePath) ?? 1;
             if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
             {
                 var range = sound.Metadata.GetByteRange(sound.Stream);
@@ -154,6 +158,7 @@ public abstract class SoundChannel : IDisposable, ISerializable
         {
             StopPlayer();
             Stream.Deserialize(serializer);
+            PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(Stream.Source?.RelativePath) ?? 1;
             Volume = serializer.ReadFloat();
             SavedVolume = serializer.ReadFloat();
 

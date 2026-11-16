@@ -143,3 +143,25 @@ upstream source files are not copied into the engine. NuGet dependencies retain
 their own licenses. The backend has no dependency on the extraction toolset.
 
 Actor/object command routing and semantic asset naming are documented in [native content sounds](native-content-sounds.md).
+
+## Native effect mix compatibility
+
+Extracted effects retain the unnormalized native PCM level, whereas legacy effects
+were already louder. Six X1 reference pairs showed a median active-sample RMS gap
+of 8.68 dB (measurement threshold abs(sample)>0.001, not integrated loudness).
+`BaseEngine.NativeSoundGain` defaults to 2.75 (+8.79 dB) for paths under
+`Native/<game>/Sfx/`. Set it to 1 for unmodified capture-level playback, or 0 to mute
+that category. Legacy sounds and `Native/<game>/Music/` keep unity gain.
+
+NAudio applies this multiplier to the device volume separately from the logical
+channel volume: the normal 0.25 effect channel produces 0.6875 output volume.
+Device volume is bounded to [0,1]. The adjustment is set before playback, resets
+when a channel is reused for legacy audio and survives format/device replacement
+without multiplying twice. Save-state channel volume retains its original layout;
+source gain is derived again on restore using the current mix setting.
+PCM caches, encoded files, manifest hashes, frame counts and loop positions remain
+unchanged. This balances the existing mixed asset collection; it is not an SPC mixer
+or a per-effect loudness normalization pass.
+
+[Measurements](native-audio-mix-validation.json) are reproducible with
+`python tools/Measure-NativeEffectLevels.py --ffmpeg <ffmpeg.exe>`.

@@ -7,6 +7,27 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private NativeSoundPlayback nativeSoundPlayback;
+    private float nativeSoundGain = 2.75f;
+
+    /// <summary>Playback-only gain for extracted native effects. Set to 1 for the original capture level.
+    /// Legacy effects and native music retain their existing mix levels.</summary>
+    public float NativeSoundGain
+    {
+        get => nativeSoundGain;
+        set
+        {
+            if (!float.IsFinite(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            nativeSoundGain = value;
+        }
+    }
+
+    internal float GetSoundPlaybackGain(string relativePath)
+    {
+        var parts = relativePath?.Replace('\\', '/').Split('/');
+        return parts is { Length: >= 4 } && parts[0].Equals("Native", StringComparison.OrdinalIgnoreCase)
+            && parts[2].Equals("Sfx", StringComparison.OrdinalIgnoreCase) ? NativeSoundGain : 1;
+    }
+
     /// <summary>Simulation-side audit hook, including device-free hosts and absent optional assets.</summary>
     public event Action<NativeSoundRequest> NativeSoundRequested;
 

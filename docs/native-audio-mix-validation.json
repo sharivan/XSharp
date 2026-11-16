@@ -1,0 +1,102 @@
+{
+  "method": "FFmpeg float PCM; active samples abs(x)>0.001; category mix comparison, not integrated loudness or waveform parity",
+  "pairs": [
+    {
+      "action": "damage",
+      "command": 17,
+      "legacyFile": "X1/30 - MMX - Small Hit.wav",
+      "nativeFile": "../Clips/x1-11-enemy-damage.flac",
+      "legacy": {
+        "peakDb": -2.1472535629305276,
+        "activeRmsDb": -18.107781888802286
+      },
+      "native": {
+        "peakDb": -14.10838297107757,
+        "activeRmsDb": -25.413731154311215
+      },
+      "activeRmsDifferenceDb": 7.305949265508929
+    },
+    {
+      "action": "explosion",
+      "command": 35,
+      "legacyFile": "X1/56 - MMX - Enemy Die (1).wav",
+      "nativeFile": "../Clips/x1-23-enemy-explosion.flac",
+      "legacy": {
+        "peakDb": -1.0745273138065032,
+        "activeRmsDb": -14.588138882571185
+      },
+      "native": {
+        "peakDb": -11.826515635477861,
+        "activeRmsDb": -22.35533950304843
+      },
+      "activeRmsDifferenceDb": 7.7672006204772455
+    },
+    {
+      "action": "missile",
+      "command": 30,
+      "legacyFile": "X1/25 - MMX - X Homing Torpedo.wav",
+      "nativeFile": "../Clips/x1-1E-enemy-missile-launch.flac",
+      "legacy": {
+        "peakDb": -2.4885313117923666,
+        "activeRmsDb": -17.412721354503354
+      },
+      "native": {
+        "peakDb": -12.79041900073582,
+        "activeRmsDb": -27.005639111434586
+      },
+      "activeRmsDifferenceDb": 9.592917756931232
+    },
+    {
+      "action": "electric",
+      "command": 68,
+      "legacyFile": "X1/55 - MMX - Electric Bolt.wav",
+      "nativeFile": "../Clips/x1-44-gun-volt-electric-discharge.flac",
+      "legacy": {
+        "peakDb": -0.00026507636037961915,
+        "activeRmsDb": -14.35448718109399
+      },
+      "native": {
+        "peakDb": -7.397612743334577,
+        "activeRmsDb": -21.630038276381995
+      },
+      "activeRmsDifferenceDb": 7.275551095288005
+    },
+    {
+      "action": "laser",
+      "command": 51,
+      "legacyFile": "X1/40 - MMX - Armadillo Laser.wav",
+      "nativeFile": "../Clips/x1-33-enemy-laser-shot.flac",
+      "legacy": {
+        "peakDb": -3.0187292253641718,
+        "activeRmsDb": -17.034522250212113
+      },
+      "native": {
+        "peakDb": -24.262380125506372,
+        "activeRmsDb": -27.38749280638734
+      },
+      "activeRmsDifferenceDb": 10.352970556175226
+    },
+    {
+      "action": "snow projectile",
+      "command": 52,
+      "legacyFile": "X1/42 - MMX - Beam Pulse.wav",
+      "nativeFile": "../Clips/x1-34-snow-shooter-projectile-launch.flac",
+      "legacy": {
+        "peakDb": -3.254931518243396,
+        "activeRmsDb": -18.275728109997097
+      },
+      "native": {
+        "peakDb": -19.83406936296307,
+        "activeRmsDb": -28.2025628642568
+      },
+      "activeRmsDifferenceDb": 9.926834754259705
+    }
+  ],
+  "medianActiveRmsDifferenceDb": 8.680059188704238,
+  "medianGain": 2.716457779673894,
+  "chosenNativeEffectGain": 2.75,
+  "chosenGainDb": 8.786653876605254,
+  "channelVolume": 0.25,
+  "effectiveNativeOutputVolume": 0.6875,
+  "assetsModified": false
+}
