@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -15,6 +15,8 @@ public enum BattonBoneGState
 
 public class BattonBoneG : Enemy, IFSMEntity<BattonBoneGState>
 {
+    // This retained legacy actor lives in the core assembly but belongs to X2.
+    public override XSharp.Engine.Content.OriginalGame SoundGame => XSharp.Engine.Content.OriginalGame.X2;
     #region StaticFields
     public static readonly FixedSingle BATTON_BONE_G_ATTACK_SPEED = 256 / 256.0;
     public static readonly FixedSingle BATTON_BONE_G_ESCAPE_SPEED = 512 / 256.0;

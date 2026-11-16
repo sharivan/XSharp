@@ -24,6 +24,16 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void LegacyCoreBattonBoneGUsesX2DamageAudio()
+    {
+        var enemy = new BattonBoneG { Health = 10, Invincible = false };
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        enemy.PlayNativeDamageSound(new BusterLemon(), 1);
+        var request = Assert.Single(requests);
+        Assert.Equal(OriginalGame.X2, request.Game); Assert.Equal(0x20, request.Command);
+    }
+
+    [Fact]
     public void GasPipeEmitsIgnitionAndFiniteBurnPulsesInHeadlessSimulation()
     {
         Prepare(typeof(XSharp.Enemies.X2.GasPipe));

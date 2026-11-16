@@ -52,6 +52,7 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   bit test excludes Batton Bone; the two variants must not inherit the same cue.
 - Gas Pipe: flame pulse 38 consumes low animation event flags during the burn state,
   in addition to the previously reviewed ignition command 5F.
+- Legacy Batton Bone G retains explicit X2 damage/explosion identity even though its class still lives in the core assembly.
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
