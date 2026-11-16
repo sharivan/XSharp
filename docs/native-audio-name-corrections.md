@@ -37,3 +37,9 @@ X2 Common 09 is also queued by Hanged Reploid on landing ($01:C02D), so
 individual manifest renamed too. This broadens the documented role without changing
 encoded bytes, PCM, command IDs or hashes. The original hash-keyed filename remains
 in the generated rename map; filename-only save-state alias restoration still applies.
+
+X1 Common 43 also drives Bosspider's travel pulses ($82:DDBE/DE04). The former
+`x1-43-batton-m-501-wingbeat.flac` now uses
+`x1-43-flutter-and-mechanical-movement.flac`, including the individual sidecar.
+The Batton animation event and Bosspider travel counter keep separate scheduling;
+a shared PCM identity does not imply a shared actor controller.

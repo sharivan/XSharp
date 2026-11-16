@@ -65,4 +65,15 @@ public class BosspiderRomTests
         Assert.Equal(open, Bosspider.OPEN_HITBOX);
         Assert.Equal(child, Petitpider.HITBOX);
     }
+
+    [X1RomFact]
+    public void MovementSoundCounterAndBothCenteredQueueBranchesMatchTheUsaRom()
+    {
+        byte[] rom = OriginalRom();
+        int Offset(int address) => ((address >> 16) & 0x7F) * 0x8000 + (address & 0x7FFF);
+        Assert.Equal(Convert.FromHexString("A904852F"), rom.AsSpan(Offset(0x82DBDF), 4).ToArray());
+        byte[] loop = Convert.FromHexString("A52FD00AA94322CD8880A904852FC62F");
+        foreach (int address in new[] { 0x82DDB8, 0x82DDFE })
+            Assert.Equal(loop, rom.AsSpan(Offset(address), loop.Length).ToArray());
+    }
 }

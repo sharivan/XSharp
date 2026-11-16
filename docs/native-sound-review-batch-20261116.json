@@ -272,5 +272,47 @@
       }
     },
     "limits": "Functional actor timing and native allocation/cosmetic parity remain separate. No complete roster or live acoustic/SPC priority certification."
+  },
+  "reviewedBossSoundFollowUp": {
+    "catalog": {
+      "identities": 57,
+      "namedAudibleFilesAndManifests": 56,
+      "uniqueQueueSites": 74,
+      "commandCallReferences": 80
+    },
+    "x1BossDamage": {
+      "command": "13",
+      "sources": [
+        "81B696",
+        "82DC8D",
+        "82DCBD"
+      ],
+      "noLegacyBigHitOverlayWithNativeAssets": true
+    },
+    "bosspiderMovement": {
+      "command": "43",
+      "sources": [
+        "82DDBE",
+        "82DE04"
+      ],
+      "initialCounterSource": "82DBDF",
+      "initialCounter": 4,
+      "periodInTravelUpdates": 4,
+      "firstTravelUpdate": 5,
+      "phaseSurvivesPausesTurnsAndFactoryStates": true
+    },
+    "validation": {
+      "bossIntegrationMusicAndLocalRomCasesPassed": 70,
+      "newNativeBackendFeedbackCasePassed": 1,
+      "x1DecodedAndHashVerifiedFiles": 168,
+      "x1AudibleManifestReferences": 3641,
+      "penguinDX9Victory": {
+        "passed": true,
+        "victoryFrames": 1454,
+        "teleport": true,
+        "demoReturnedCheckpoint": 0
+      }
+    },
+    "limits": "Existing boss routing/animation/death adapters and music remain separate review items. No live acoustic comparison or native SPC voice arbitration certification."
   }
 }

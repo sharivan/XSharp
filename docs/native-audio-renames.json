@@ -36,6 +36,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e71331309b862da9afb03c0f38affff2d6b2b4004328c73b2be0ca7076537255.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-13-boss-damage.flac",
+      "originalManifest": "X1/Sfx/Clips/e71331309b862da9afb03c0f38affff2d6b2b4004328c73b2be0ca7076537255.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-13-boss-damage.flac.clip.json",
+      "sha256": "BF3AC2FF642CBE408CD4C5C900CC1322F83D6394E114EC9D4FDA133754EF0591",
+      "pcmSha256": "C475BE46227D36C73BEA8A8840A94F1EF1BEC6F6B681D77387D201261DAD824A",
+      "deduplicationKey": "e71331309b862da9afb03c0f38affff2d6b2b4004328c73b2be0ca7076537255"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac",
       "renamedFile": "X1/Sfx/Clips/x1-1E-enemy-missile-launch.flac",
       "originalManifest": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac.clip.json",
@@ -167,9 +177,9 @@
     {
       "game": "X1",
       "originalFile": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac",
-      "renamedFile": "X1/Sfx/Clips/x1-43-batton-m-501-wingbeat.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-43-flutter-and-mechanical-movement.flac",
       "originalManifest": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac.clip.json",
-      "renamedManifest": "X1/Sfx/Clips/x1-43-batton-m-501-wingbeat.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-43-flutter-and-mechanical-movement.flac.clip.json",
       "sha256": "D6AA8E1CE47E4C7684156392D481E8F7CF64A370F03589BD865DC7340FC8EF89",
       "pcmSha256": "FBC7C05F999F0A9ECBA8B9839A22E472C2C41BACA5B5536FF91C9AD2E8D5E8AB",
       "deduplicationKey": "ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a"

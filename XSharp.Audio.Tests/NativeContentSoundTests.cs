@@ -112,6 +112,48 @@ public sealed partial class ManifestIntegrationTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public void NativeBossImpactDoesNotAlsoRequireOrPlayTheLegacyBigHit()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "xsharp-boss-feedback-" + Guid.NewGuid().ToString("N"));
+        var channels = Enumerable.Range(0, 8).Select(_ => new SilentChannel()).ToArray();
+        try
+        {
+            string context = Path.Combine(root, "Native", "X1", "Sfx", "Common");
+            Directory.CreateDirectory(context);
+            foreach (string file in new[] { "manifest.json", "tone.wav", "tone.flac", "tone.mp3" })
+                File.Copy(Path.Combine(fixtures, file), Path.Combine(context, file));
+            string path = Path.Combine(context, "manifest.json");
+            var manifest = JsonNode.Parse(File.ReadAllText(path))!;
+            manifest["entries"]![0]!["id"] = 0x13;
+            File.WriteAllText(path, manifest.ToJsonString());
+            engine.SoundAssetsDirectory = root;
+            Set("soundChannels", channels.Cast<SoundChannel>().ToList());
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X1));
+            var boss = new DamageFeedbackBoss { Health = 10 };
+            var attacker = new XSharp.Engine.Entities.Weapons.BusterLemon();
+            var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+            Assert.True(boss.PlayNativeDamageSound(attacker, 1));
+            boss.Health = 9;
+            int stops = channels.Sum(c => c.Stops);
+            // No legacy sounds are cached: an extra Big Hit would fail as well as duplicate feedback.
+            boss.Damaged(attacker);
+            Assert.True(boss.Invincible);
+            Assert.Equal(0x13, Assert.Single(requests).Command);
+            Assert.Equal(stops, channels.Sum(c => c.Stops)); Assert.True(channels[4].Playing);
+        }
+        finally
+        {
+            foreach (var c in channels) c.Dispose();
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    private sealed class DamageFeedbackBoss : XSharp.Engine.Entities.Enemies.Bosses.Boss
+    {
+        public void Damaged(XSharp.Engine.Entities.Sprite attacker) => OnDamaged(attacker, 1);
+    }
+
     [Theory]
     [InlineData("../Other")]
     [InlineData("..")]

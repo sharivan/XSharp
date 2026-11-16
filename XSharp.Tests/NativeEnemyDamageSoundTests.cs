@@ -9,6 +9,17 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(typeof(XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin))]
+    [InlineData(typeof(XSharp.Engine.Entities.Enemies.Bosses.Bosspider.Bosspider))]
+    public void ReviewedX1BossesUseBossDamageInsteadOfCommonEnemyDamage(Type type)
+    {
+        var boss = (Enemy)Activator.CreateInstance(type)!; boss.Health = 10;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        boss.PlayNativeDamageSound(new BusterLemon(), 1);
+        Assert.Equal((byte)0x13, Assert.Single(requests).Command);
+    }
+
     [Theory, MemberData(nameof(Actors))]
     public void EveryContentEnemyRoutesNonlethalDamageToItsSourceGame(Type type)
     {

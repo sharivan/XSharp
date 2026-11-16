@@ -12,6 +12,8 @@ public delegate void BossDefeatedEvent(Boss boss, Player killer);
 
 public abstract class Boss : Enemy
 {
+    protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
+        ? (byte)0x13 : base.NativeDamageCommand;
     #region StaticFields
     // The interval between each position is five frames.
     private static readonly Vector[] EXPLOSION_ORIGIN_OFFSETS =
@@ -206,7 +208,10 @@ public abstract class Boss : Enemy
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        Engine.PlaySound(2, "Big Hit", true);
+        if (!Engine.HasNativeSoundAssets(SoundGame))
+            Engine.PlaySound(2, "Big Hit", true);
+        else if (attacker is not Weapon && attacker is not INativeWeaponAttack && Health > 0)
+            PlayNativeSound(NativeDamageCommand, "Nonlethal weapon damage");
         MakeInvincible(InvincibilityFrames);
 
         if (!Exploding)

@@ -105,6 +105,7 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
     private bool previewing;
     private bool skipSpawn;
     private FixedSingle travelSpeed;
+    private byte movementSoundDelay;
     private Animation eye;
     private BosspiderState resumeAfterSpawning;
 
@@ -193,6 +194,7 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
         HitResponse = HitResponse.REFLECT;
         previewing = false;
         skipSpawn = false;
+        movementSoundDelay = 4; // $82:DBDF..DBE1; only descent/traversal decrement this counter.
         State = BosspiderState.INTRODUCING;
     }
 
@@ -246,6 +248,7 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
 
     private void OnDescending(EntityState state, long frame)
     {
+        UpdateMovementSound();
         var speed = travelSpeed;
         FixedSingle relativeY = Origin.Y - arenaOffset.Y;
         if (TrySpawnDuringTravel(BosspiderState.DESCENDING))
@@ -280,6 +283,7 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
 
     private void OnTraversing(EntityState state, long frame)
     {
+        UpdateMovementSound();
         if (TrySpawnDuringTravel(BosspiderState.TRAVERSING))
             return;
         if (Velocity.X > 0 ? Origin.X >= targetX : Origin.X <= targetX)
@@ -298,6 +302,17 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
             Velocity = (0, -3);
             State = BosspiderState.RETREATING;
         }
+    }
+
+    private void UpdateMovementSound()
+    {
+        // $82:DDB8..DDC6 and DE00..DE0C share $2F, including across route direction changes.
+        if (movementSoundDelay == 0)
+        {
+            PlayNativeSound(0x43, "Bosspider movement");
+            movementSoundDelay = 4;
+        }
+        movementSoundDelay--;
     }
 
     private void OnRetreating(EntityState state, long frame)

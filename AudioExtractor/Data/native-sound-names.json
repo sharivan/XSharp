@@ -248,8 +248,8 @@
     "Game": "X1",
     "Context": "Common",
     "Command": 67,
-    "Name": "Batton M-501 Wingbeat",
-    "Evidence": "87A45A"
+    "Name": "Flutter And Mechanical Movement",
+    "Evidence": "87A45A;82DDBE;82DE04"
   },
   {
     "Game": "X2",
@@ -396,5 +396,12 @@
     "Command": 61,
     "Name": "Compressor Ground Impact",
     "Evidence": "83E369"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 19,
+    "Name": "Boss Damage",
+    "Evidence": "81B696;82DC8D;82DCBD"
   }
 ]

@@ -101,10 +101,20 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   requesting a damage cue. Real DX9 lemon/semi-charged/charged hit paths and headless X1/X2/X3
   regressions cover this distinction.
 
+- X1 bosses use damage command 13, verified in Penguin ($81:B696) and Bosspider ($82:DC8D/DCBD).
+  Native feedback no longer overlays legacy Big Hit. Missing native collections retain the legacy
+  boss fallback. X2/X3 retain their separate existing damage selection pending boss-specific review.
+- Bosspider descent/traversal queues centered 43 through a shared four-update counter
+  ($82:DDB8..DDC6 and DDFE..DE0C), initialized to four at $82:DBDF. The first cue is on travel
+  update five, then every four travel updates. Waiting/spawning/vulnerability/retreat do not advance
+  it; turns do not reset it. Factory-state restoration preserves the next cue's phase and positions.
+  This shares Batton M-501's command: the asset name now covers flutter and mechanical movement.
+  Route/body behavior is still the existing engine adapter; this is not a complete boss parity claim.
+
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 56 command/context
-identities, 69 unique verified call sites and 75 command/call references; 55 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 57 command/context
+identities, 74 unique verified call sites and 80 command/call references; 56 identities have named audible clips.
 
 ## Remaining audit
 
@@ -128,7 +138,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 55 physical clips and their individual manifests for 56 identities.
+The expanded catalog now names 56 physical clips and their individual manifests for 57 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

@@ -134,6 +134,59 @@ public sealed class BosspiderIntegrationTests : IDisposable
     }
 
     [Fact]
+    public void MovementSoundCountsOnlyTravelUpdatesAndKeepsItsPhaseAcrossPausesAndTurns()
+    {
+        var boss = Spawn(); boss.Health = 32; boss.Origin = (80, 260);
+        typeof(Bosspider).GetField("nextRow", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, 8);
+        typeof(Bosspider).GetField("travelSpeed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle)4);
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        boss.State = BosspiderState.DESCENDING;
+        for (int i = 0; i < 4; i++) Tick(boss);
+        Assert.Empty(requests);
+        Tick(boss); Assert.Single(requests);
+        Tick(boss);
+        boss.Velocity = Vector.NULL_VECTOR; boss.State = BosspiderState.VULNERABLE;
+        for (int i = 0; i < 10; i++) Tick(boss);
+        Assert.Single(requests);
+        typeof(Bosspider).GetField("targetX", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle)400);
+        boss.Velocity = (4, 0); boss.State = BosspiderState.TRAVERSING;
+        for (int i = 0; i < 2; i++) Tick(boss);
+        Assert.Single(requests);
+        Tick(boss); Assert.Equal(2, requests.Count);
+        for (int i = 0; i < 4; i++) Tick(boss);
+        Assert.Equal(3, requests.Count);
+        Assert.All(requests, request => { Assert.Equal(0x43, request.Command); Assert.Equal("Bosspider movement", request.Action); });
+    }
+
+    [Fact]
+    public void EntityFactoryStateRestoresTheNextMovementCueOnTheSameUpdate()
+    {
+        // Keep the factory snapshot independent of the dynamic Moq host's defeat callback.
+        Bosspider boss = engine.Entities.Create<Bosspider>(new { Origin = new Vector(128, 224) });
+        boss.Spawn(); boss.NotifySpawn(); boss.PostSpawn(); boss.Health = 32; boss.Origin = (80, 260);
+        typeof(Bosspider).GetField("nextRow", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, 8);
+        typeof(Bosspider).GetField("travelSpeed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(boss, (FixedSingle)4);
+        boss.State = BosspiderState.DESCENDING;
+        for (int i = 0; i < 6; i++) Tick(boss);
+        int index = boss.Index;
+        using var saved = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(saved)) engine.Entities.Serialize(writer);
+        var expectedOrigins = new List<Vector>();
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        for (int i = 0; i < 3; i++) { Tick(boss); expectedOrigins.Add(boss.Origin); }
+        Assert.Single(requests);
+        using (var restoredBytes = new MemoryStream(saved.ToArray()))
+        using (var reader = new EngineBinarySerializer(restoredBytes)) { engine.Entities.Deserialize(reader); reader.Resolve(); }
+        var restored = Assert.IsType<Bosspider>(engine.Entities[index]); requests.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            Tick(restored); Assert.Equal(expectedOrigins[i], restored.Origin);
+            Assert.Equal(i == 2 ? 1 : 0, requests.Count);
+        }
+        Assert.Equal(0x43, Assert.Single(requests).Command);
+    }
+
+    [Fact]
     public void SpawnPauseCreatesFourChildrenWithFactoryParametersAndParentLifetime()
     {
         var boss = Spawn();

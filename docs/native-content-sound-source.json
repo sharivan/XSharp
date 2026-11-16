@@ -686,7 +686,7 @@
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
       "command": 67,
-      "name": "Batton M-501 Wingbeat",
+      "name": "Flutter And Mechanical Movement",
       "calls": [
         {
           "address": "87A45A",
@@ -694,6 +694,20 @@
           "spanStart": "87A44A",
           "bytes": "02851CE220A90160A50FC901D006A94322A2888060A601FC",
           "sha256": "3378BF62D8D65ECB375AE327F434B134E61EACE8221504BA3A62E549B29302E4"
+        },
+        {
+          "address": "82DDBE",
+          "target": "8088CD",
+          "spanStart": "82DDAE",
+          "bytes": "C6354CB7DDA904850260A52FD00AA94322CD8880A904852F",
+          "sha256": "240F4DBB6211BFB0B8005C1254CBEB6CE5DA14D24C12C4DDF6F02AD5F0ABB4B3"
+        },
+        {
+          "address": "82DE04",
+          "target": "8088CD",
+          "spanStart": "82DDF4",
+          "bytes": "DDE22020EFE020B2E060A52FD00AA94322CD8880A904852F",
+          "sha256": "36813F73A764B4370762EAF1B02BEBE8929E399FB7B73BBA2F0E4870738692C0"
         }
       ]
     },
@@ -1048,6 +1062,36 @@
           "spanStart": "83E359",
           "bytes": "9184A52EC900F03AA9102233A384A93D22A28880A9088501",
           "sha256": "8A14BD0E7686E9FD37C0E0B3047C6C80A3AAB045443AB3FC37DC8E109B316C44"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 19,
+      "name": "Boss Damage",
+      "calls": [
+        {
+          "address": "81B696",
+          "target": "8088A2",
+          "spanStart": "81B686",
+          "bytes": "8502A9028503A94A22A288808006A91322A28880A527297F",
+          "sha256": "2339362D41167C926AB1D12836B7E68D3B8028C22504181AB4298E82BDC7E541"
+        },
+        {
+          "address": "82DC8D",
+          "target": "8088A2",
+          "spanStart": "82DC7D",
+          "bytes": "4EA527297FD033ADCF0B297FF030A91322A28880A9068501",
+          "sha256": "F70E4C8F0C11C30EF0A33987A80AD0FD4BF437BF5DA54C89D49C7C2D1218A38E"
+        },
+        {
+          "address": "82DCBD",
+          "target": "8088A2",
+          "spanStart": "82DCAD",
+          "bytes": "8D171F22859F844CD4DCA90E1411A91322A28880A918853F",
+          "sha256": "7EE4AD25E9CEA3A7330E13B8D612D1A193987C3F85409A9A6B3A5E4D0F57F608"
         }
       ]
     }
