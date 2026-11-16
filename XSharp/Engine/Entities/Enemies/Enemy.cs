@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
@@ -16,6 +16,24 @@ public enum HitResponse
 
 public abstract class Enemy : Sprite
 {
+    public virtual XSharp.Engine.Content.OriginalGame SoundGame => GetType().Assembly.GetName().Name.EndsWith(".X2")
+        ? XSharp.Engine.Content.OriginalGame.X2 : GetType().Assembly.GetName().Name.EndsWith(".X3")
+        ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X1;
+
+    protected bool PlayNativeSound(byte command, string action, string context = "Common", bool deduplicate = false)
+        => Engine.PlayNativeSound(SoundGame, command, action, GetType().FullName, context, deduplicate);
+
+    protected virtual byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x11 : (byte)0x20;
+
+    public bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage)
+    {
+        if (damage <= 0 || Invincible) return Engine.HasNativeSoundAssets(SoundGame);
+        bool punch = attacker is INativeWeaponAttack attack && attack.NativeWeaponIndex is 0x19 or 0x1A;
+        if (!punch && Health <= damage) return Engine.HasNativeSoundAssets(SoundGame);
+        return PlayNativeSound(punch ? SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x3C : (byte)0x34
+            : NativeDamageCommand, punch ? "Ride Armor punch impact" : "Nonlethal weapon damage");
+    }
+
     public static readonly Color[] FLASHING_PALETTE =
     [
         Color.Transparent, // 0
@@ -183,7 +201,10 @@ public abstract class Enemy : Sprite
         if (ReflectShots)
         {
             if (attacker is Weapon weapon)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
                 weapon.Reflect();
+            }
 
             damage = 0;
             return false;
@@ -220,13 +241,16 @@ public abstract class Enemy : Sprite
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
+        // Physical native weapons do not pass through Weapon.NotifyHit.
+        if (attacker is INativeWeaponAttack && attacker is not Weapon && damage > 0)
+            PlayNativeDamageSound(attacker, damage);
         OnDamaged(attacker, damage);
         base.OnTakeDamagePost(attacker, damage);
     }
 
     protected virtual void OnExplode()
     {
-        Engine.CreateExplosionEffect(Origin);
+        Engine.CreateExplosionEffect(Origin, nativeGame: SoundGame);
     }
 
     protected override void OnBroke()

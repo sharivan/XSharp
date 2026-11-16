@@ -73,7 +73,7 @@ using MMXWorld = XSharp.Engine.World.World;
 
 namespace XSharp.Engine;
 
-public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
+public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
 {
     public static BaseEngine Engine
     {
@@ -1087,8 +1087,13 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
     /// <summary>Loads one audible native ID and its PCM loop data, including shared SFX clips.</summary>
     public bool PrecacheSoundFromManifest(string name, string relativeManifestPath, int id)
     {
+        var metadata = AudioAssetManifest.Load(Path.Combine(SoundAssetsDirectory, relativeManifestPath)).GetEntry(id);
+        return CacheManifestSound(name, metadata);
+    }
+
+    internal bool CacheManifestSound(string name, AudioAssetMetadata metadata)
+    {
         string root = Path.GetFullPath(SoundAssetsDirectory);
-        var metadata = AudioAssetManifest.Load(Path.Combine(root, relativeManifestPath)).GetEntry(id);
         if (!metadata.FilePath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Manifest audio must remain inside the sound assets directory.");
         string relative = Path.GetRelativePath(root, metadata.FilePath);
@@ -1109,6 +1114,7 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
             DisposeResource(sound);
 
         precachedSounds.Clear();
+        nativeSoundPlayback = null;
         precachedSoundsByName.Clear();
         precachedSoundsByFileName.Clear();
 
@@ -4324,12 +4330,14 @@ public abstract class BaseEngine : IRenderable, IRenderTarget, IDemoStateHost
         return Entities.GetReferenceTo<SpriteEffect>(effect);
     }
 
-    internal EntityReference<ExplosionEffect> CreateExplosionEffect(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
+    internal EntityReference<ExplosionEffect> CreateExplosionEffect(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1,
+        XSharp.Engine.Content.OriginalGame? nativeGame = null)
     {
         ExplosionEffect effect = Entities.Create<ExplosionEffect>(new
         {
             Origin = origin,
-            EffectSound = effectSound
+            EffectSound = effectSound,
+            NativeSoundGame = nativeGame ?? CurrentGame
         });
 
         effect.Spawn();

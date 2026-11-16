@@ -247,7 +247,15 @@ public abstract class Weapon : Sprite
 
     protected virtual void OnHit(Enemy enemy, FixedSingle damage)
     {
-        Engine.PlaySound(2, "Small Hit");
+        if (!enemy.PlayNativeDamageSound(this, damage)) Engine.PlaySound(2, "Small Hit");
+    }
+
+    public XSharp.Engine.Content.OriginalGame? ReflectionSoundGame { get; set; }
+    protected void PlayReflectionSound()
+    {
+        var game = ReflectionSoundGame ?? Engine.CurrentGame;
+        if (!Engine.PlayNativeSound(game, game == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x10 : (byte)0x2A,
+            "Weapon ricochet", GetType().FullName)) Engine.PlaySound(1, "Enemy Helmet Hit");
     }
 
     /// <summary>Geometry and eligibility for an actor's explicit weapon-collision pass.</summary>

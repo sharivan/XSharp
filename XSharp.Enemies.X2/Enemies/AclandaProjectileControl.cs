@@ -4,7 +4,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Entities.Enemies;
 
-internal readonly record struct AclandaProjectileStep(bool Alive, bool CheckPlayerContact, bool Visible);
+internal readonly record struct AclandaProjectileStep(bool Alive, bool CheckPlayerContact, bool Visible, byte? SoundCommand = null);
 
 /// <summary>Projectile 29, subtypes 0/2/4, X2 USA $29:CA69..CCD5.</summary>
 [Serializable]
@@ -55,14 +55,16 @@ internal sealed class AclandaProjectileControl
         }
         if (Routine == 4)
         {
+            byte? sound = null;
             if (Animation.EndMarker)
             {
+                sound = 0x2E; // $29CB0E / $29CBF7, only when expansion finishes.
                 Routine = 6; Animation.Set(Subtype == 0 ? (byte)4 : (byte)9);
                 Move(); Move();
                 if (Subtype == 2) Move();
                 else { Timer = 42; FlashRemaining = 16; }
             }
-            Animation.Advance(); return new(true, false, true);
+            Animation.Advance(); return new(true, false, true, sound);
         }
         if (Routine == 6 && Subtype == 2)
         {

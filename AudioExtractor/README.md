@@ -115,3 +115,16 @@ manifest entry with `PrecacheSoundFromManifest`, then use `PlayOST(name)` or
 `PlaySound(channel, name)` to apply its frame-based loop automatically. Explicit
 time overrides remain supported for authored recordings. The playback backend
 has no dependency on AudioExtractor or FFmpeg.
+
+## Identified effect names
+
+`dotnet run --project AudioExtractor -c Release -- --name-assets XSharp/Assets/Sounds/Native`
+renames confirmed effects using the embedded `Data/native-sound-names.json` catalog.
+Each mapping is scoped to a game, SPC context and native command and retains its ROM call-site evidence.
+The manifest gains `displayName` and `nameEvidence`; IDs, waveform bytes, hashes and loop coordinates do not change.
+All aliases to a shared clip are updated together. Individual `.clip.json` manifests follow the audio filenames; a small `.clip-index.json`
+preserves lookup by the original encoding key, so resumed extraction reuses both files. Unknown commands keep their existing filenames.
+`tools/Import-NativeAudio.ps1` applies naming after import. Run `--verify-assets` after manual naming,
+and clean/rebuild an already-built executable host to remove obsolete copied filenames.
+
+Use `--name-map <JSON>` with `--name-assets` to write original/new filename documentation in JSON and Markdown (audio and individual manifests). By default it is written to `<native-root>/sound-renames.json`. The tracked [filename map](../docs/native-audio-renames.md) documents the installed collection.

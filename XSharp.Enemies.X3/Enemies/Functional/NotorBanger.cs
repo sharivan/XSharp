@@ -90,6 +90,7 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
     private void ResetIdle(byte delay) { mode = 0; timer = delay; SetOriginalAnimation(0); }
     private void FireNativeShot()
     {
+        PlayNativeSound(0x58, "Notor Banger shot", deduplicate: false); // $0788A1.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
         var data = Definition.Art.OriginalAnimation;
         int index = ((Direction == Direction.RIGHT ? 2 : 0) + distanceKind) * 4;

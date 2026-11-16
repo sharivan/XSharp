@@ -129,11 +129,15 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         {
             var owner = BodyOwner;
             if (owner == null || !owner.Alive || owner.MarkedToRemove) { Kill(); return; }
+            bool ballistic = head.Substate == 6;
             var shot = head.Step(owner.body, Origin.X.Floor(), Origin.Y.Floor(), player?.Origin.X.Floor() ?? 0,
                 player?.Origin.Y.Floor() ?? 0, Direction == Direction.RIGHT);
             if (shot is { } request)
-                Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, 4,
+            {
+                bool allocated = Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, 4,
                     Origin + new Vector(request.OffsetX, request.OffsetY), request.Velocity);
+                if (allocated && ballistic) PlayNativeSound(0x13, "Aclanda ballistic head shot"); // $29B303; short shot is silent.
+            }
             if (owner.Health <= 0) pendingDeath = true;
         }
         else

@@ -44,6 +44,7 @@ public sealed class Refleczer : OriginalAnimatedEnemy
             beam.Facing = Direction; beam.Flipped = UpsideDown;
             beam.Spawn();
         }
+        PlayNativeSound(0x2F, "Refleczer beam shot"); // $2FF6FF, even if allocation fails.
         timer = 60; preparing = false; SetOriginalAnimation((Subtype >> 2) + 10);
     }
 }

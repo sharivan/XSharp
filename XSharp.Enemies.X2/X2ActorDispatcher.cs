@@ -58,9 +58,9 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
 
-    internal void SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
+    internal bool SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
     {
-        if (!projectileSlots.HasFree) return;
+        if (!projectileSlots.HasFree) return false;
         AclandaProjectile shot = Engine.Entities.Create<AclandaProjectile>(new
         {
             Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Owner = owner, Subtype = subtype,
@@ -69,7 +69,9 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         if (projectileSlots.TryAllocate(shot.Index, out var slot))
         {
             shot.AssignNativeSlot(slot); shot.Spawn();
+            return true;
         }
+        return false;
     }
 
     internal void QueueScriverFragments(Vector origin, Direction direction)

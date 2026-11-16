@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -137,7 +137,7 @@ public class BusterLemon : Weapon, IFSMEntity<LemonState>
             Damage = 0;
             reflected = true;
             Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
-            Engine.PlaySound(1, "Enemy Helmet Hit");
+            PlayReflectionSound();
         }
     }
 

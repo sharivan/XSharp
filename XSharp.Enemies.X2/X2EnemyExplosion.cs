@@ -42,7 +42,8 @@ public sealed class X2EnemyExplosion : SpriteEffect
     {
         base.OnSpawn(); KillOnOffscreen=false; Direction=Direction.LEFT;
         control.Reset(); SyncVisual();
-        Engine.PlaySound(2,"Enemy Die (1)");
+        if (!Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x23, "Enemy explosion", GetType().FullName))
+            Engine.PlaySound(2,"Enemy Die (1)");
     }
     protected override void OnPostSpawn()
     {

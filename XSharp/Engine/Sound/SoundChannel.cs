@@ -46,6 +46,8 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     public bool Playing => Stream.Playing;
 
+    public virtual bool OutputPending => Playing;
+
     protected SoundChannel(float volume = 1)
     {
         Stream = CreateSoundStream();

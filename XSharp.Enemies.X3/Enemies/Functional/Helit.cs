@@ -21,6 +21,7 @@ public sealed class Helit : ContentEnemy
     }
     protected override void Fire(Vector target)
     {
+        PlayNativeSound(0x13, "Helit missile shot"); // $07AA0F/$07AA78; body timing is still approximate.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
         HelitMissile shot = Engine.Entities.Create<HelitMissile>();
         // $07:ABEC..AC33 copies the subtype/facing and positions the missile ten pixels below its owner.

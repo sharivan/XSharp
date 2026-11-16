@@ -12,6 +12,7 @@ param(
     [ValidateSet('wav','flac','mp3')][string]$Format = 'flac',
     [string]$Ffmpeg,
     [ValidateRange(0,9)][int]$Mp3Quality = 2,
+    [string]$NameMap,
     [string]$ExtractorAssembly
 )
 # Reproducible local asset import. The emulator runs only in AudioExtractor;
@@ -132,3 +133,13 @@ foreach ($game in $games) {
     }
     Write-Host "$name complete."
 }
+
+# Naming is a post-processing operation: content hashes and native IDs remain stable.
+if (!$NameMap) {
+    $nativeSource = [IO.Path]::GetFullPath((Join-Path $repo 'XSharp\Assets\Sounds\Native'))
+    $NameMap = if ($Output.TrimEnd('\') -eq $nativeSource.TrimEnd('\')) {
+        Join-Path $repo 'docs\native-audio-renames.json'
+    } else { Join-Path $Output 'sound-renames.json' }
+}
+& dotnet $extractor --name-assets $Output --name-map $NameMap
+if ($LASTEXITCODE -ne 0) { throw "Native audio semantic naming failed." }

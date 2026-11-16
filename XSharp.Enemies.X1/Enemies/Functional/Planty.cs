@@ -31,7 +31,8 @@ public sealed class Planty : OriginalAnimatedEnemy
             case 2:
                 if (!entered) { entered = true; SetOriginalAnimation(0); return; }
                 if ((OriginalAnimation.Flags & 128) != 0) { Change(4); return; }
-                if ((OriginalAnimation.Flags & 2) != 0) ContactDamage = 3;
+                if ((OriginalAnimation.Flags & 2) != 0)
+                { PlayNativeSound(0x2F, "Planty emergence"); ContactDamage = 3; }
                 AdvanceOriginalAnimation(); return;
             case 4:
                 if (!entered) { entered = true; SetOriginalAnimation(1); return; }

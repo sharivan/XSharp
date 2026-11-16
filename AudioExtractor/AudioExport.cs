@@ -39,8 +39,30 @@ public static class AudioExport
         Directory.CreateDirectory(directory);
         string file = Path.Combine(directory, (clipStore == null ? name : key) + "." + format);
         string sidecar = file + ".clip.json";
-        if (clipStore != null && File.Exists(file) && File.Exists(sidecar))
+        if (clipStore != null && !File.Exists(sidecar))
         {
+            string index = Path.Combine(directory, ".clip-index.json");
+            if (File.Exists(index))
+            {
+                using var names = JsonDocument.Parse(File.ReadAllText(index));
+                if (names.RootElement.TryGetProperty(Path.GetFileName(file), out var entry))
+                {
+                    string indexed = entry.GetString()!;
+                    if (indexed != Path.GetFileName(indexed)) throw new InvalidDataException("Invalid cache manifest filename.");
+                    sidecar = Path.Combine(directory, indexed);
+                    if (!File.Exists(sidecar)) throw new InvalidDataException("Missing named cache manifest.");
+                }
+            }
+        }
+        if (clipStore != null && File.Exists(sidecar))
+        {
+            using var stored = JsonDocument.Parse(File.ReadAllText(sidecar));
+            if (stored.RootElement.TryGetProperty("StoredFileName", out var named))
+            {
+                string filename = named.GetString()!;
+                if (filename != Path.GetFileName(filename)) throw new InvalidDataException("Invalid cached sound filename.");
+                file = Path.Combine(directory, filename);
+            }
             var cached = JsonSerializer.Deserialize<ExportedAudio>(File.ReadAllText(sidecar))!;
             if (cached.DeduplicationKey != key || cached.PcmSha256 != pcmHash || cached.Sha256 != Hash(file))
                 throw new InvalidDataException("Corrupted shared audio clip.");

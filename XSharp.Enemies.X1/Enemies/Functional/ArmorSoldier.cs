@@ -16,6 +16,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     public static EnemyDefinition Data { get; } = new(typeof(ArmorSoldier), new(EnemyMotion.Stationary,
         Health: 3, Damage: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    protected override byte NativeDamageCommand => Armored ? (byte)9 : base.NativeDamageCommand;
     public bool Armored { get; private set; }
     public byte NativeState => state;
     private byte state, timer, waitPhase, hurtTimer, deathTimer;
@@ -139,12 +140,14 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                     Change(0x0C); return;
                 }
                 if (distance < 53) { Change(8); return; }
-                AdvanceOriginalAnimation(); break;
+                AdvanceOriginalAnimation();
+                if ((OriginalAnimation.Flags & 3) != 0) PlayNativeSound((byte)(0x38 | (OriginalAnimation.Flags & 3)), "Armored footstep");
+                break;
             case 0x0C:
                 if (first)
                 {
                     if (!forcedJump && (Engine.RNG.NextValue() & 1) == 0) vx = (short)-vx;
-                    forcedJump = false; vy = 0x553; SetOriginalAnimation(3);
+                    forcedJump = false; vy = 0x553; PlayNativeSound(0x38, "Armored jump"); SetOriginalAnimation(3);
                 }
                 if (vy < 0 || BlockedUp) { Change(0x16); return; }
                 if (distance < 53) { Change(0x0E); return; }
@@ -156,7 +159,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                 if (!first && ended) { state = vy < 0 ? (byte)0x0C : (byte)0x16; return; }
                 PunchPlayer(); AirMove(); AdvanceOriginalAnimation(); break;
             case 0x10:
-                if (first) { vx = (short)(Direction.GetHorizontalSignal() * 0x400); timer = 64; SetOriginalAnimation(6); }
+                if (first) { vx = (short)(Direction.GetHorizontalSignal() * 0x400); timer = 64; PlayNativeSound(0x3B, "Armored dash"); SetOriginalAnimation(6); }
                 if (--timer == 0) { Change(0x1A); return; }
                 if (!Landed) { vy = 0; Change(0x16); return; }
                 if (BlockedLeft || BlockedRight) { forcedJump = true; Change(0x0C); return; }
@@ -185,7 +188,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                 if (Landed) { Change(0x18); return; }
                 AirMove(); break;
             case 0x18:
-                if (first) { vx = vy = 0; SetOriginalAnimation(4); }
+                if (first) { vx = vy = 0; PlayNativeSound(0x39, "Armored landing"); SetOriginalAnimation(4); }
                 if (!first && ended) { Change(0x0A); return; }
                 AdvanceOriginalAnimation(); break;
             case 0x1A:
@@ -207,10 +210,16 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     {
         if ((OriginalAnimation.Flags & 64) == 0 || Engine.Player is not {} player) return;
         var box = NativeRideArmorData.PunchBox((OriginalAnimation.Flags & 48) >> 4, Origin, Direction.GetHorizontalSignal());
-        if (box.IsOverlaping(player.Hitbox)) Hurt(player, 3);
+        if (box.IsOverlaping(player.Hitbox))
+        {
+            var health = player.Health;
+            Hurt(player, 3);
+            if (player.Health < health) PlayNativeSound(0x3C, "Armored punch impact"); // $83CB94.
+        }
     }
     private void FireNativeShot()
     {
+        PlayNativeSound(0x21, "Foot gunner shot"); // $83CC56, before projectile allocation.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
         ArmorSoldierShot shot = Engine.Entities.Create<ArmorSoldierShot>(new
         {

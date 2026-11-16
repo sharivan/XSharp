@@ -1,0 +1,58 @@
+using System.Text.Json.Nodes;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Sound;
+using Xunit;
+
+namespace XSharp.Audio.Tests;
+
+public sealed partial class ManifestIntegrationTests
+{
+    [Fact]
+    public void NativeCommandsUseFreeEnemyChannelsAndNeverReplacePlayerOrMusic()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "xsharp-native-playback-" + Guid.NewGuid().ToString("N"));
+        var channels = Enumerable.Range(0, 8).Select(_ => new SilentChannel()).ToArray();
+        try
+        {
+            string context = Path.Combine(root, "Native", "X2", "Sfx", "Common");
+            Directory.CreateDirectory(context);
+            foreach (string file in new[] { "manifest.json", "tone.wav", "tone.flac", "tone.mp3" })
+                File.Copy(Path.Combine(fixtures, file), Path.Combine(context, file));
+            engine.SoundAssetsDirectory = root;
+            Set("soundChannels", channels.Cast<SoundChannel>().ToList());
+            var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "first", "test"));
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 1, "second", "test"));
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "third", "test"));
+            foreach (int index in new[] { 4, 6, 7 }) Assert.True(channels[index].Playing);
+            foreach (int index in new[] { 0, 1, 2, 3, 5 }) Assert.False(channels[index].Playing);
+            Assert.Equal(3, requests.Count);
+            // Deduplication is an optional host policy, not a property of the ROM's spatial helper.
+            int stops = channels.Sum(c => c.Stops);
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "same frame", "test", deduplicate: true));
+            Assert.Equal(stops, channels.Sum(c => c.Stops));
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "new command", "test"));
+            Assert.True(channels.Sum(c => c.Stops) > stops);
+            Assert.False(engine.PlayNativeSound(OriginalGame.X1, 0, "missing game", "test"));
+            Assert.False(engine.PlayNativeSound(OriginalGame.X2, 99, "missing command", "test"));
+        }
+        finally
+        {
+            foreach (var c in channels) c.Dispose();
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void HeadlessSoundRequestsRemainObservableWithoutLoadingAssets()
+    {
+        typeof(BaseEngine).GetProperty("WaveStreamUtil")!.SetValue(engine, null);
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        Assert.False(engine.PlayNativeSound(OriginalGame.X3, 0x44, "Blade deployment", "Blady"));
+        var request = Assert.Single(requests);
+        Assert.Equal(OriginalGame.X3, request.Game); Assert.Equal(0x44, request.Command);
+        Assert.Equal("Blade deployment", request.Action); Assert.Equal("Common", request.Context);
+        Assert.Equal("Blady", request.Source);
+    }
+}

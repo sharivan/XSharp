@@ -14,10 +14,19 @@ try
     var json = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true };
     if (args.Length == 0 || args.Contains("--help"))
     {
-        Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]");
+        Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]\nAudioExtractor --name-assets <root> [--name-map <JSON>] (rename identified SFX and update manifest/cache references)");
         return 0;
     }
     string? encoder = Option("--ffmpeg", Environment.GetEnvironmentVariable("XSHARP_FFMPEG") ?? "");
+    if (args.Contains("--name-assets"))
+    {
+        string nativeRoot = Option("--name-assets");
+        int renamed = NativeSoundNames.Apply(nativeRoot);
+        string map = Option("--name-map", Path.Combine(nativeRoot, "sound-renames.json"));
+        int documented = NativeSoundNames.WriteRenameMap(nativeRoot, map);
+        Console.WriteLine($"Renamed {renamed} identified native clips; documented {documented} original/new filenames in {map}. Manifests and cache references updated.");
+        return 0;
+    }
     if (args.Contains("--verify-assets"))
     {
         string report = AssetVerification.Verify(Option("--verify-assets"), encoder, Option("--game", ""));

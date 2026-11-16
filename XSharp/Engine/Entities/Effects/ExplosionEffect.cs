@@ -14,6 +14,7 @@ public enum ExplosionEffectSound
 
 internal class ExplosionEffect : SpriteEffect
 {
+    public XSharp.Engine.Content.OriginalGame? NativeSoundGame { get; set; }
     #region Precache
     [Precache]
     new internal static void Precache()
@@ -65,6 +66,9 @@ internal class ExplosionEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+
+        if (EffectSound == ExplosionEffectSound.ENEMY_DIE_1 && NativeSoundGame is {} game &&
+            Engine.PlayNativeSound(game, 0x23, "Enemy explosion", GetType().FullName)) return;
 
         switch (EffectSound)
         {

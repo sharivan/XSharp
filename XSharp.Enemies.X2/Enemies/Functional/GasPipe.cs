@@ -22,6 +22,7 @@ public sealed class GasPipe : OriginalAnimatedEnemy
     public void Ignite()
     {
         if (mode != 2) return;
+        PlayNativeSound(0x5F, "Gas Pipe ignition"); // $02CB9D.
         mode = 4; // Initialization runs on the following tick, just like changing $33 inside the emitting branch.
     }
     protected override void ThinkOriginalControl()

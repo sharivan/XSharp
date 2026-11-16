@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "scope": "Identified native effects; paths relative to the native audio root. Original filenames are the pre-naming extraction cache identities.",
+  "regenerate": "AudioExtractor --name-assets \u003Cnative-root\u003E --name-map \u003Cthis-file\u003E",
+  "rules": "AudioExtractor/Data/native-sound-names.json",
+  "entries": [
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-09-damage-impact.flac",
+      "originalManifest": "X1/Sfx/Clips/e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-09-damage-impact.flac.clip.json",
+      "sha256": "6CE57CEBB6D2608A1BB9B2C83CB48C2F2C607867BA545FDB2153F6A257390947",
+      "pcmSha256": "82247994C1D73B83EB7E45A5CAE208FC02B69EDD4BE7CF637CE705A243D06059",
+      "deduplicationKey": "e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-10-weapon-ricochet.flac",
+      "originalManifest": "X1/Sfx/Clips/d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-10-weapon-ricochet.flac.clip.json",
+      "sha256": "033B2A5C596A6A973EF7C5260B3AE3972D4D95D418A36F62E529DFEC927F6CDC",
+      "pcmSha256": "A431DE5364194AD4BA8F9FB3411389162229C5D5173D6CA22E7A4C1E22439467",
+      "deduplicationKey": "d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-11-enemy-damage.flac",
+      "originalManifest": "X1/Sfx/Clips/d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-11-enemy-damage.flac.clip.json",
+      "sha256": "1B45FDE06AE17545ECF964DF3142E4518BF1E55C27391282BB063108BD64AFF8",
+      "pcmSha256": "B4F3649418978C55D1E72C191CEC25CC18E9E344DA2E5E0C7855AF0AA5B3C617",
+      "deduplicationKey": "d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-21-armor-soldier-gunshot.flac",
+      "originalManifest": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-21-armor-soldier-gunshot.flac.clip.json",
+      "sha256": "ABD7E5DDB3C853949C186EE00247BA51EC1F92F1AFF6D4FA721A08DE410B48ED",
+      "pcmSha256": "936A1D7A9E740A04AFE935D6FCEDB6EDE24C394E748A0BD69BBF7125D8F69129",
+      "deduplicationKey": "2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-23-enemy-explosion.flac",
+      "originalManifest": "X1/Sfx/Clips/330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-23-enemy-explosion.flac.clip.json",
+      "sha256": "17CA0F7E860D40404D4D390FC67BE87494D4CC092F9E718E195A392BE98D5BFB",
+      "pcmSha256": "187C42F38B5E354CA3870B87B41EEA7EFC328C75E6FA5F75E0000E550F4FE23D",
+      "deduplicationKey": "330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-2F-planty-emergence.flac",
+      "originalManifest": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-2F-planty-emergence.flac.clip.json",
+      "sha256": "98E9C49A0B273CEF7116FB227D7241974A7DC7062A510187375C83A2A6674849",
+      "pcmSha256": "13860E18651C6207C51F7FB90F5609AB468FABB2075A8CA09D215CE741E815D2",
+      "deduplicationKey": "b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/ba331eead7d76438280a7f2501e093a3e250529d337c47b4786815e11e8a7b81.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-38-ride-armor-jump.flac",
+      "originalManifest": "X1/Sfx/Clips/ba331eead7d76438280a7f2501e093a3e250529d337c47b4786815e11e8a7b81.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-38-ride-armor-jump.flac.clip.json",
+      "sha256": "C765A026127539E06B40FC1F9831CC6E992FE00F8CA507923F7EC6B0B61C13C5",
+      "pcmSha256": "3867998FA13FB8950C99B0781100CEF9D58944CBA93664B8A6FF97BFF8CF28BF",
+      "deduplicationKey": "ba331eead7d76438280a7f2501e093a3e250529d337c47b4786815e11e8a7b81"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/a3170ac6b91e8a16e79927b4af89cc10c65d41cc4d57bdd442570890043a871a.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-39-ride-armor-landing-and-step.flac",
+      "originalManifest": "X1/Sfx/Clips/a3170ac6b91e8a16e79927b4af89cc10c65d41cc4d57bdd442570890043a871a.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-39-ride-armor-landing-and-step.flac.clip.json",
+      "sha256": "07C45DA9A5CBC826EBA6E0CFB51DF522959B909F587D05218A2CB616854C49A8",
+      "pcmSha256": "0FAF684B4AC7FEBDBFA934F34F79801071AFF583D6E42598DCF985D2C5B37581",
+      "deduplicationKey": "a3170ac6b91e8a16e79927b4af89cc10c65d41cc4d57bdd442570890043a871a"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/094cf821611520e2d8e50ccbf2251f601129c63b8f48cc96d996d496f99f1986.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-3A-ride-armor-step.flac",
+      "originalManifest": "X1/Sfx/Clips/094cf821611520e2d8e50ccbf2251f601129c63b8f48cc96d996d496f99f1986.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-3A-ride-armor-step.flac.clip.json",
+      "sha256": "9988543A7E396789306CC638C11794567B5289FF128174B89FF944C9E0E6265A",
+      "pcmSha256": "E045E26DCA86D11E12545A62E01A3BA4F5D2B28EFF2334C6A9C4046028727A64",
+      "deduplicationKey": "094cf821611520e2d8e50ccbf2251f601129c63b8f48cc96d996d496f99f1986"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/19c036373ddf9261c59b561608dcdd29b0d7221656d955aceaabbc6f680e057b.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-3B-ride-armor-dash-and-heavy-step.flac",
+      "originalManifest": "X1/Sfx/Clips/19c036373ddf9261c59b561608dcdd29b0d7221656d955aceaabbc6f680e057b.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-3B-ride-armor-dash-and-heavy-step.flac.clip.json",
+      "sha256": "866717514EE21421D9D1697A5757B6134F5638B258753A8069E16139DCA0CDBC",
+      "pcmSha256": "4977267A8603BD8EB4370DC17D0BBFC0C7F5A1DFB2D123F75626A19A5D37B892",
+      "deduplicationKey": "19c036373ddf9261c59b561608dcdd29b0d7221656d955aceaabbc6f680e057b"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-3C-ride-armor-punch-impact.flac",
+      "originalManifest": "X1/Sfx/Clips/727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-3C-ride-armor-punch-impact.flac.clip.json",
+      "sha256": "F898DCE45CEE865278F6A7EA621ADEECD1A86D3C9614A64CF37A7B3B0A9BB85E",
+      "pcmSha256": "86683214FB31BA8B2F2FD83FDC7945421ACDA9FFEE6FCE0F08462AC89ADACCE9",
+      "deduplicationKey": "727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-55-ray-trap-laser-shot.flac",
+      "originalManifest": "X1/Sfx/Clips/8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-55-ray-trap-laser-shot.flac.clip.json",
+      "sha256": "E651CF2D603C40863DF4F260D5302F95E68117F4BCBE0399A7E46EB5B3F2DDFD",
+      "pcmSha256": "21403D7213D51600508DB2AE4B3438B68DE01BE25557F0F3A24E0A5F7413055F",
+      "deduplicationKey": "8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-13-enemy-projectile-launch.flac",
+      "originalManifest": "X2/Sfx/Clips/573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-13-enemy-projectile-launch.flac.clip.json",
+      "sha256": "E038A68C5A4ED68519F0DBFFC76473F49D9A9DAE9A8278FF406438DA5C6F7FEE",
+      "pcmSha256": "2F40C0F799254507C6EA7E281ACD1765D672C1AB602934C77ECC83C475DBDB06",
+      "deduplicationKey": "573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-20-enemy-damage.flac",
+      "originalManifest": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-20-enemy-damage.flac.clip.json",
+      "sha256": "8FA166F8B3E14F973FEB3C8830382AD89A036F8E26E3880E543BC2BBE7A511F8",
+      "pcmSha256": "CEBB750D66FB9C122E34B150536796C3C050711BCFDD901EBE8CCEB5AA93B8CD",
+      "deduplicationKey": "d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-23-enemy-explosion.flac",
+      "originalManifest": "X2/Sfx/Clips/fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-23-enemy-explosion.flac.clip.json",
+      "sha256": "A327D60A887172BD2A40F6238815C528AE84C86BC1570BE39425F0A4CC8B4E81",
+      "pcmSha256": "8FDBB5075709089D55F7F4BBBD5E03BBE95F55F0CE5868FDB4BA8CC5E0F2D5BB",
+      "deduplicationKey": "fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2A-weapon-ricochet.flac",
+      "originalManifest": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2A-weapon-ricochet.flac.clip.json",
+      "sha256": "AC9AF1B31EC0A57CF745DBD702F35B57DE7507E22C07D91C2EE86B2D8E1C8283",
+      "pcmSha256": "87D881E9A2B5B04FA2F6E971E0719125A9497EBEE09C7A88B87D40F9257DB9B9",
+      "deduplicationKey": "069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2E-aclanda-projectile-release.flac",
+      "originalManifest": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2E-aclanda-projectile-release.flac.clip.json",
+      "sha256": "0641A449C53D64D5742CAA8CA5869951718EFF91069D47729101810ED7FC28FB",
+      "pcmSha256": "CE884F9026BB7C447E89F1D5FD3993DD905B9E491FE854B747F66E1F598DBD84",
+      "deduplicationKey": "d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2F-refleczer-beam-shot.flac",
+      "originalManifest": "X2/Sfx/Clips/af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2F-refleczer-beam-shot.flac.clip.json",
+      "sha256": "D4E67841AE207E826FE69677382893C5DB6D7FEC9BB6C0A3DB9BD236676E650A",
+      "pcmSha256": "6575475B82A6856E9ACF71C6D3731A86E99891422A17209BE477E8AAC2CF12AB",
+      "deduplicationKey": "af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-30-tubamail-generator-preparation.flac",
+      "originalManifest": "X2/Sfx/Clips/5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-30-tubamail-generator-preparation.flac.clip.json",
+      "sha256": "89B63DA017A85BC38CEC871025BE6B19615980C8D113FDE816CEE57EF74C08D7",
+      "pcmSha256": "AD3DEFAF5D58C89C4436DAC38B335A024518846C93DCE69FF0E0BD6E18054865",
+      "deduplicationKey": "5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-34-ride-armor-punch-impact.flac",
+      "originalManifest": "X2/Sfx/Clips/dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-34-ride-armor-punch-impact.flac.clip.json",
+      "sha256": "211110CC58746F9B015340FC2C30574C3DCA458483D15936494FEB8F0B6BF099",
+      "pcmSha256": "25572B0D98BB5A5DC88DA7C98278DD3F4B10D2BCB9564F97ABB4E6DD68CF0121",
+      "deduplicationKey": "dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-39-morgun-flame-shot.flac",
+      "originalManifest": "X2/Sfx/Clips/c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-39-morgun-flame-shot.flac.clip.json",
+      "sha256": "8C1DEA2FAB20435DF93FC4DC5B839347D7CF54239391CBBC150262E4A8674AE7",
+      "pcmSha256": "3067292212B27DE9482E09FC5E9E7D6DF48DCA08C12D7ADC1ACE2C92EC2D4D40",
+      "deduplicationKey": "c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-5F-gas-pipe-ignition.flac",
+      "originalManifest": "X2/Sfx/Clips/25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-5F-gas-pipe-ignition.flac.clip.json",
+      "sha256": "16A7E054BD104B52F3BE7EE1E08804DD0C0BE2C2BEBBBFBBCFE21A84FD0AFA65",
+      "pcmSha256": "DD10CF8F755A817B84DB614E402DE3D93333231239F30B25327D37177DD2E1D6",
+      "deduplicationKey": "25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-13-helit-missile-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-13-helit-missile-shot.flac.clip.json",
+      "sha256": "6740348681E096773745622A182C6C25A0C134541B55D8C9244EF5C0F8206C21",
+      "pcmSha256": "6BBFE0BF1925FBB7B054468FDFCCD137F278E32B649FC69E3215E949938AF8BA",
+      "deduplicationKey": "1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-20-enemy-damage.flac",
+      "originalManifest": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-20-enemy-damage.flac.clip.json",
+      "sha256": "00F0B8CE9B0E93E9B2230993F628AC661A3BCBDEAB87DB246C235C6BA786A0CD",
+      "pcmSha256": "7986970A3D662FAAD5FBE1541E9762A079348D66A46B3E00165ED423BB85CB04",
+      "deduplicationKey": "fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-23-enemy-explosion.flac",
+      "originalManifest": "X3/Sfx/Clips/967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-23-enemy-explosion.flac.clip.json",
+      "sha256": "878D7ADA30ED6EC545C02619DF87AB47B04D79D0ADD4A00F7C644179915D054F",
+      "pcmSha256": "9232DC20C5F42AA3F82DD57C3E14AAB299BD14BADA20CFFA72E7CFBDAE8F694E",
+      "deduplicationKey": "967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-2A-weapon-ricochet.flac",
+      "originalManifest": "X3/Sfx/Clips/eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-2A-weapon-ricochet.flac.clip.json",
+      "sha256": "9AEE665727545A7AA9870EF7908D374E72DA983FF278121F3AE071C8846E6A84",
+      "pcmSha256": "364A326ADEE0B765E4DA8329B299D0855D868A98B7A75D3767BB99DB00C1DFC2",
+      "deduplicationKey": "eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-34-ride-armor-punch-impact.flac",
+      "originalManifest": "X3/Sfx/Clips/d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-34-ride-armor-punch-impact.flac.clip.json",
+      "sha256": "FDD5DE2D4900B9C067081825CF7D4CB38314325E01D41FD307552BB17BC61B6C",
+      "pcmSha256": "2F6C8D5E54B9AA3D31D31A8C26CF1FCB3D8FC25C40337A110AC39BF59C5C83D9",
+      "deduplicationKey": "d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-44-blady-blade-deployment.flac",
+      "originalManifest": "X3/Sfx/Clips/da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-44-blady-blade-deployment.flac.clip.json",
+      "sha256": "736FA3AE0882B6C612C3C6ACC2FE003D7D3F0023C95068F55D908D47CAD65DBF",
+      "pcmSha256": "976BF89F42B75CCBDCC6B24F507AF621D50CD0468A1EA52FD72F456E46D115EF",
+      "deduplicationKey": "da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-58-notor-banger-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-58-notor-banger-shot.flac.clip.json",
+      "sha256": "A93A03A1A05532784833105325B429CD8DC164466388740B75AFF95227E64865",
+      "pcmSha256": "B71FC1E7D015E0FDA2794EF2336822CF311898B1845BC0C79EA1E8D0601B81AA",
+      "deduplicationKey": "89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b"
+    }
+  ]
+}

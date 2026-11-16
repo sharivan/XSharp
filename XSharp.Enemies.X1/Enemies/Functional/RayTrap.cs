@@ -47,6 +47,7 @@ public sealed class RayTrap : OriginalAnimatedEnemy
                     RayTrapLaser shot = Engine.Entities.Create<RayTrapLaser>();
                     shot.Origin = Origin; shot.LaunchVelocity = shotVelocity;
                     shot.Kind = shotKind; shot.Facing = shotFacing; shot.Spawn(); armed = false;
+                    PlayNativeSound(0x55, "Ray Trap laser shot"); // $87BBB3, after allocation.
                 }
                 mode = 2; break;
         }

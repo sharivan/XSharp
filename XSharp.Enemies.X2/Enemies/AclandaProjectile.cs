@@ -48,6 +48,7 @@ public sealed class AclandaProjectile : Enemy
         var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().Single();
         var action = control.Step(Owner != null && Owner.Alive && Owner.Health > 0,
             Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter);
+        if (action.SoundCommand is { } command) PlayNativeSound(command, "Aclanda body projectile release");
         SyncMotion(action.Visible);
         if (action.CheckPlayerContact && Engine.Player is { Alive: true } player &&
             Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))

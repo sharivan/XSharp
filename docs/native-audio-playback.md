@@ -141,3 +141,5 @@ Primary implementation references:
 The Lavc header adapter is an independent implementation of those format fields;
 upstream source files are not copied into the engine. NuGet dependencies retain
 their own licenses. The backend has no dependency on the extraction toolset.
+
+Actor/object command routing and semantic asset naming are documented in [native content sounds](native-content-sounds.md).

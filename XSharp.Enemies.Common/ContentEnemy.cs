@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Serialization;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
@@ -14,6 +15,7 @@ namespace XSharp.Enemies.Common;
 public abstract class ContentEnemy : Enemy
 {
     public abstract EnemyDefinition Definition { get; }
+    public override XSharp.Engine.Content.OriginalGame SoundGame => Enum.Parse<XSharp.Engine.Content.OriginalGame>(Definition.Art.Game, true);
     public ushort Subtype { get; set; }
     private EnemyBrain brain = new();
     private EntityReference<Player> captured;
@@ -191,6 +193,8 @@ public abstract class ContentEnemy : Enemy
 /// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
 public sealed class EnemyShot : Enemy
 {
+    public OriginalGame ProjectileSoundGame { get; set; }
+    public override OriginalGame SoundGame => ProjectileSoundGame;
     public EntityReference<ContentEnemy> Source { get; set; }
     public FixedSingle Acceleration { get; set; }
     public bool Returning { get; set; }
@@ -202,6 +206,7 @@ public sealed class EnemyShot : Enemy
     public void Configure(ContentEnemy source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        ProjectileSoundGame = source.SoundGame;
         var art = source.Definition.Art;
         if (art.Shot.Length == 0)
             throw new InvalidOperationException($"{source.Definition.Key} has no projectile frames; use an explicit child actor instead of its body sprite.");

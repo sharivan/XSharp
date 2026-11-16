@@ -21,6 +21,8 @@ public class NAudioSoundChannel : SoundChannel
         get { lock (playbackControl) return playbackStopped?.Task ?? Task.CompletedTask; }
     }
 
+    public override bool OutputPending => !PlaybackCompletion.IsCompleted;
+
     public override float Volume
     {
         get { lock (playbackControl) return player.Volume; }

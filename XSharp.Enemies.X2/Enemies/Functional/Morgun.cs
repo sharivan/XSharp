@@ -147,6 +147,7 @@ public sealed class Morgun : OriginalAnimatedEnemy
     }
     private void FireOne()
     {
+        PlayNativeSound(0x39, "Morgun flame shot"); // $02BB83, before projectile allocation.
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) { shotIndex += 2; return; }
         var data = Definition.Art.OriginalAnimation;
         int angle = (aim + (Direction == Direction.RIGHT ? -shotIndex : shotIndex)) & 31;

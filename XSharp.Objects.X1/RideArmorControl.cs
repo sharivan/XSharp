@@ -34,6 +34,8 @@ public sealed class RideArmorControl
     public bool PunchActive => (State is RideArmorState.Punch or RideArmorState.AirPunch or RideArmorState.DashPunch) && (Animation.Flags & 64) != 0;
     public int PunchKind => State == RideArmorState.DashPunch ? 0x1A : 0x19;
     public OriginalObjectAnimation Animation { get; private set; } = new();
+    [XSharp.Serialization.NotSerializable]
+    public List<byte> SoundCommands { get; } = [];
     private bool enter = true, buttonDash;
     private short airSpeed = WalkSpeed;
     private short knockback, savedX;
@@ -63,6 +65,7 @@ public sealed class RideArmorControl
     }
     public void Step(Keys held, Keys pressed, bool landed, bool ceiling, bool wall)
     {
+        SoundCommands.Clear();
         MoveThisFrame = EjectThisFrame = OverheatPulse = false;
         if (Destroyed) return;
         if (DamageCooldown > 0) DamageCooldown--;
@@ -209,9 +212,15 @@ public sealed class RideArmorControl
         if (State is RideArmorState.Walk or RideArmorState.Punch or RideArmorState.Land or RideArmorState.AirPunch
             or RideArmorState.Dash or RideArmorState.DashEnd or RideArmorState.DashPunch or RideArmorState.Mount or RideArmorState.Dismount)
             Animation.Advance(RideArmor.AnimationData);
+        if (State == RideArmorState.Walk && (Animation.Flags & 3) != 0)
+            SoundCommands.Add((byte)(0x38 | (Animation.Flags & 3))); // $838242.
     }
     private void Enter(bool landed)
     {
+        if (State == RideArmorState.Jump) SoundCommands.Add(0x38); // $83828E.
+        if (State == RideArmorState.Land) SoundCommands.Add(0x39); // $8382FB.
+        if (State == RideArmorState.Dash) SoundCommands.Add(0x3B); // $8383DB.
+        if (State == RideArmorState.Dismount) SoundCommands.Add(0x17); // $838629.
         int selector = State switch { RideArmorState.Empty => 9, RideArmorState.Idle => 0, RideArmorState.Walk => 1,
             RideArmorState.Punch => 2, RideArmorState.Jump or RideArmorState.Fall => 3, RideArmorState.Land => 4,
             RideArmorState.AirPunch => 5, RideArmorState.Dash => 6, RideArmorState.DashEnd => 7,

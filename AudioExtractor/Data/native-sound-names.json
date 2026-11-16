@@ -1,0 +1,212 @@
+[
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 9,
+    "Name": "Damage Impact",
+    "Evidence": "8380A7;83C6AA"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 16,
+    "Name": "Weapon Ricochet",
+    "Evidence": "849F06"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 17,
+    "Name": "Enemy Damage",
+    "Evidence": "849E79"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 23,
+    "Name": "Ride Armor Ejection",
+    "Evidence": "838629"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 33,
+    "Name": "Armor Soldier Gunshot",
+    "Evidence": "83CC56"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 56,
+    "Name": "Ride Armor Jump",
+    "Evidence": "83828E;83C8BE"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 57,
+    "Name": "Ride Armor Landing And Step",
+    "Evidence": "8382FB;838242;83CA8B"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 58,
+    "Name": "Ride Armor Step",
+    "Evidence": "838242;83C88D"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 59,
+    "Name": "Ride Armor Dash And Heavy Step",
+    "Evidence": "8383DB;83C94A;838242"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 60,
+    "Name": "Ride Armor Punch Impact",
+    "Evidence": "83CB94;849E65"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 35,
+    "Name": "Enemy Explosion",
+    "Evidence": "84A4AE"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 35,
+    "Name": "Enemy Explosion",
+    "Evidence": "08E0F3"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 32,
+    "Name": "Enemy Damage",
+    "Evidence": "08DB0D"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 42,
+    "Name": "Weapon Ricochet",
+    "Evidence": "08DB9E"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 52,
+    "Name": "Ride Armor Punch Impact",
+    "Evidence": "08DAF9"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 35,
+    "Name": "Enemy Explosion",
+    "Evidence": "04D6E3"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 32,
+    "Name": "Enemy Damage",
+    "Evidence": "04CF48"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 42,
+    "Name": "Weapon Ricochet",
+    "Evidence": "04D003"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 52,
+    "Name": "Ride Armor Punch Impact",
+    "Evidence": "04CF34"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 47,
+    "Name": "Planty Emergence",
+    "Evidence": "81C319"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 85,
+    "Name": "Ray Trap Laser Shot",
+    "Evidence": "87BBB3"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 19,
+    "Name": "Enemy Projectile Launch",
+    "Evidence": "29B303"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 46,
+    "Name": "Aclanda Projectile Release",
+    "Evidence": "29CB0E;29CBF7"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 57,
+    "Name": "Morgun Flame Shot",
+    "Evidence": "02BB83"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 47,
+    "Name": "Refleczer Beam Shot",
+    "Evidence": "2FF6FF"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 95,
+    "Name": "Gas Pipe Ignition",
+    "Evidence": "02CB9D"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 48,
+    "Name": "Tubamail Generator Preparation",
+    "Evidence": "08F829"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 19,
+    "Name": "Helit Missile Shot",
+    "Evidence": "07AA0F;07AA78"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 68,
+    "Name": "Blady Blade Deployment",
+    "Evidence": "078693"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 88,
+    "Name": "Notor Banger Shot",
+    "Evidence": "0788A1"
+  }
+]

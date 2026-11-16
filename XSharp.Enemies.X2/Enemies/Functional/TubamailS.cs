@@ -30,6 +30,7 @@ public sealed class TubamailS : OriginalAnimatedEnemy
             if (--timer != 0) return;
             if (Engine.Entities.OfType<Tubamail>().Count(e => e.Alive && !e.MarkedToRemove) >= 3)
             { entered = false; return; }
+            PlayNativeSound(0x30, "Tubamail generator preparation"); // $08F829, before opening.
             mode = 2; entered = false; SetOriginalAnimation(1); return;
         }
         AdvanceOriginalAnimation();

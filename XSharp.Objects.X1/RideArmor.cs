@@ -107,6 +107,9 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         }
         previousState = Control.State;
         Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight); pressed = Keys.NONE;
+        foreach (byte command in Control.SoundCommands)
+            Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, command, "Ride Armor " + Control.State,
+                GetType().FullName, deduplicate: false);
         // $80:D229 updates the fixed vehicle before the player at $80:D22C.
         // The rider consumes a selector written by THIS update's vehicle entry.
         RideArmorRider head = riderSprite;
@@ -153,6 +156,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         => Rider != null && Control.DamageCooldown == 0 && !Control.Overheating && base.OnTakeDamage(attacker, ref damage);
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
+        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 9, "Ride Armor damage", GetType().FullName, deduplicate: false);
         Control.TakeDamage(damage.Ceil(), attacker.Origin.X < Origin.X ? 1 : -1); base.OnTakeDamagePost(attacker, damage);
     }
     protected override bool OnBreak() => false; // Zero HP starts the native overheat timer; it is not immediate death.

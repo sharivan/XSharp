@@ -58,7 +58,7 @@ public sealed class Blady : OriginalAnimatedEnemy
             else gravity = 0x40;
             // $07:8675..869D defers the weapon-triggered transformation until grounded.
             if (!deployed && deploymentRequested && Landed)
-            { deploying = true; SetOriginalAnimation(2); }
+            { deploying = true; PlayNativeSound(0x44, "Blady blade deployment", deduplicate: false); SetOriginalAnimation(2); }
         }
         AdvanceOriginalAnimation();
     }

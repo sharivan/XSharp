@@ -10,7 +10,7 @@ using Xunit;
 
 namespace XSharp.Audio.Tests;
 
-public sealed class ManifestIntegrationTests : IDisposable
+public sealed partial class ManifestIntegrationTests : IDisposable
 {
     private readonly BaseEngine previous = BaseEngine.Engine;
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;

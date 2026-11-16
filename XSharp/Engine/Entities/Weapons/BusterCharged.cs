@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -120,7 +120,7 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
 
     public override void Reflect()
     {
-        Engine.PlaySound(1, "Enemy Helmet Hit");
+        PlayReflectionSound();
         SetState(ChargedState.EXPLODING);
     }
 
