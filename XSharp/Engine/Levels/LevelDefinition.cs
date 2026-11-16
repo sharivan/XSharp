@@ -24,6 +24,8 @@ public class LevelDefinition
         => new(id, () => assembly.GetManifestResourceStream(resourceName)
             ?? throw new FileNotFoundException($"Missing embedded level asset '{resourceName}'."));
     public Stream OpenPackage() => open();
+    /// <summary>Declare level audio and data-driven entity dependencies here. This runs inside
+    /// loading, before the final entity/native-bank precache and before OnReady/gameplay.</summary>
     public virtual void OnLoaded(BaseEngine engine) { }
     public virtual void OnUnloaded(BaseEngine engine) { }
     public virtual void OnReady(BaseEngine engine) { }

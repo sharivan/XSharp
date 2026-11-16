@@ -8,12 +8,19 @@ neighboring bytes and span SHA256s for future reverse engineering and HunterBase
 
 ## Runtime bridge
 
-`BaseEngine.PlayNativeSound` loads schema-3 manifests from `Assets/Sounds/Native/<game>/Sfx/<context>`.
-It uses decoded WAV/FLAC/MP3 metadata through the existing audio backend, and never opens a ROM.
+Level loading calls `BaseEngine.PrecacheNativeSoundContext` for the stage's Common bank and
+the original games of its actors/dependencies. It reads schema-3 manifests from
+`Assets/Sounds/Native/<game>/Sfx/<context>`, decodes WAV/FLAC/MP3 and validates hashes and PCM
+before gameplay. `PlayNativeSound` uses the prepared command/name map and cached PCM only;
+it performs no manifest/file probes, decoding or hashing, and never opens a ROM.
 `NativeSoundRequested` exposes action, actor, command, context and simulation frame to headless tools.
 Enemy content determines its original game independently of the loaded stage. Generic projectiles
-retain their owner's game even after the owner is removed. Missing optional assets return false;
+retain their owner's game even after the owner is removed. Banks found absent during precache return false;
 legacy common-hit/explosion sounds remain a fallback where they were already available.
+Custom SPC contexts must be declared during `[Precache]` or `LevelDefinition.OnLoaded` using
+`PrecacheNativeSoundContext(game, context)`. An undeclared bank after the level is ready produces
+an explicit precache error, rather than silently loading it in the middle of a frame.
+The request audit hook remains available without an audio device or assets.
 
 The fixed enemy/spare channels 4, 6 and 7 are allocated by pending physical output, then age.
 Player, weapon, music and ambient channels remain separate. This does not emulate SPC voice priorities.

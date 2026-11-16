@@ -9,25 +9,49 @@ namespace XSharp.Engine.Sound;
 public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string Action,
     string Context, string Source, long Frame, bool Deduplicate = false);
 
-/// <summary>Reads extracted manifests without a ROM. Missing optional assets remain silent.</summary>
+/// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>
 internal sealed class NativeSoundPlayback(BaseEngine engine)
 {
-    private readonly Dictionary<string, AudioAssetManifest> manifests = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, long> lastCommands = new();
+    private readonly Dictionary<string, Dictionary<int, string>> contexts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, long> lastCommands = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, long> channelAges = new();
     private long age;
 
+    internal bool HasContext(OriginalGame game, string context)
+        => contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
+
+    internal bool Precache(OriginalGame game, string context)
+    {
+        if (string.IsNullOrWhiteSpace(context) || context is "." or ".." || context.IndexOfAny(new[] { '/', '\\', ':' }) >= 0)
+            throw new ArgumentException("A native sound context must be one directory name.", nameof(context));
+        string key = $"{game}/{context}";
+        if (contexts.TryGetValue(key, out var cached)) return cached != null;
+        engine.RequireAssetPrecache($"Native/{game}/Sfx/{context}");
+        string relative = Path.Combine("Native", game.ToString(), "Sfx", context, "manifest.json");
+        string path = Path.GetFullPath(Path.Combine(engine.SoundAssetsDirectory, relative));
+        if (!File.Exists(path)) { contexts.Add(key, null); return false; }
+        var manifest = AudioAssetManifest.Load(path);
+        var commands = new Dictionary<int, string>();
+        foreach (var (id, metadata) in manifest.Entries)
+        {
+            string name = $"Native/{game}/{context}/{id:X2}";
+            engine.CacheManifestSound(name, metadata);
+            commands.Add(id, name);
+        }
+        contexts.Add(key, commands);
+        return true;
+    }
+
     internal bool Play(NativeSoundRequest request)
     {
-        string relative = Path.Combine("Native", request.Game.ToString(), "Sfx", request.Context, "manifest.json");
-        string path = Path.GetFullPath(Path.Combine(engine.SoundAssetsDirectory, relative));
-        if (!File.Exists(path)) return false;
-        if (!manifests.TryGetValue(path, out var manifest)) manifests[path] = manifest = AudioAssetManifest.Load(path);
-        if (!manifest.Entries.ContainsKey(request.Command)) return false;
-        string key = $"{path}:{request.Command}";
+        if (!contexts.TryGetValue($"{request.Game}/{request.Context}", out var commands))
+        {
+            engine.RequireAssetPrecache($"Native/{request.Game}/Sfx/{request.Context}");
+            return false;
+        }
+        if (commands == null || !commands.TryGetValue(request.Command, out string name)) return false;
+        string key = $"{request.Game}:{request.Context}:{request.Command}";
         if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame) return true;
-        string name = $"Native/{request.Game}/{request.Context}/{request.Command:X2}";
-        engine.CacheManifestSound(name, manifest.GetEntry(request.Command));
         // Existing enemy/spare channels preserve the save-state channel count.
         // Reuse drained outputs first, protecting queued finite tails.
         int chosen = -1;

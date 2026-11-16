@@ -17,7 +17,9 @@ internal static class Program
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
                 ? Path.GetFullPath(capture[10..]) : null;
-            Environment.CurrentDirectory = AppContext.BaseDirectory;
+            // Share a host's existing asset tree instead of copying regenerated audio into tests.
+            Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
+                ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file));
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
@@ -35,6 +37,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--asset-precache")) return CheckAssetPrecache((ScriptedLevelEngine)engine);
             if (args.Contains("--ride-armor")) return CheckRideArmor((ScriptedLevelEngine)engine, capturePath);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
                 return CheckBossRoom((ScriptedLevelEngine)engine, capturePath, args.Contains("--boss-victory"));
@@ -114,6 +117,55 @@ internal static class Program
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
     }
+    private static int CheckAssetPrecache(ScriptedLevelEngine engine)
+    {
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        var actions = (Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        int soundCount = sounds.Count;
+        int actionCount = actions.Count;
+        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(engine.CurrentGame))
+            throw new InvalidOperationException("The level became playable before preparing native audio.");
+        // Test the very first shot, then charge/release and the shared explosion/native command.
+        engine.Player.MakeInvincible();
+        engine.Input = XSharp.Engine.Keys.SHOT;
+        var firstShotTime = System.Diagnostics.Stopwatch.StartNew();
+        for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        firstShotTime.Stop();
+        if (!engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterLemon>().Any(shot => shot.Alive))
+            throw new InvalidOperationException($"First buster input did not create a projectile: locked={engine.Player.InputLocked}, state={engine.Player.CurrentStateID}.");
+        for (int tick = 2; tick < 180; tick++) BaseEngine.RunSingleFrame();
+        engine.Input = XSharp.Engine.Keys.NONE;
+        bool chargedShot = false;
+        for (int tick = 0; tick < 8; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            chargedShot |= engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterSemiCharged>().Any(shot => shot.Alive)
+                || engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterCharged>().Any(shot => shot.Alive);
+        }
+        if (!chargedShot) throw new InvalidOperationException("Charged shot was not exercised.");
+        engine.SpawnExplosion(engine.Player.Origin + (24, 0));
+        engine.PlayNativeSound(engine.CurrentGame, 0x23, "precache smoke", "LevelSmoke");
+        for (int tick = 0; tick < 60; tick++) BaseEngine.RunSingleFrame();
+        if (sounds.Count != soundCount)
+            throw new InvalidOperationException("Gameplay added an audio asset after level precache.");
+        if (actions.Count != actionCount)
+            throw new InvalidOperationException("Gameplay discovered an entity dependency after level precache.");
+        using var saved = new MemoryStream();
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        engine.Input = XSharp.Engine.Keys.SHOT;
+        BaseEngine.RunSingleFrame();
+        engine.Input = XSharp.Engine.Keys.NONE;
+        for (int tick = 0; tick < 5; tick++) BaseEngine.RunSingleFrame();
+        if (!engine.LevelAssetsPrecached || !engine.PlayNativeSound(engine.CurrentGame, 0x23, "restored smoke", "LevelSmoke"))
+            throw new InvalidOperationException("Restoring a state did not rebuild prepared native bank aliases.");
+        Console.WriteLine(JsonSerializer.Serialize(new { assetPrecache = true, soundCount, actionCount, firstShot = true, firstShotMs = firstShotTime.Elapsed.TotalMilliseconds,
+            chargeRelease = true, explosion = true, stateRoundTrip = true, engine.FrameCounter }));
+        return 0;
+    }
+
     private static int CheckRideArmor(ScriptedLevelEngine engine, string? capturePath)
     {
         void Tick(int count) { for (int i = 0; i < count; i++) BaseEngine.RunSingleFrame(); }

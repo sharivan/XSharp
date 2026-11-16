@@ -287,6 +287,7 @@ public class DX9Engine : BaseEngine
 
     public DX9Texture CreateImageTextureFromFile(string filePath, Usage usage, Pool pool)
     {
+        RequireAssetPrecache(filePath);
         using var stream = File.OpenRead(filePath);
         return CreateImageTextureFromStream(stream, usage, pool);
     }
@@ -298,6 +299,7 @@ public class DX9Engine : BaseEngine
 
     public DX9Texture CreateImageTextureFromEmbeddedResource(Assembly assembly, string path, Usage usage = Usage.None, Pool pool = Pool.SystemMemory)
     {
+        RequireAssetPrecache(path);
         string assemblyName = assembly.GetName().Name;
         using var stream = assembly.GetManifestResourceStream($"{assemblyName}.Assets.{path}");
         var texture = CreateImageTextureFromStream(stream, usage, pool);
@@ -311,6 +313,7 @@ public class DX9Engine : BaseEngine
 
     public DX9Texture CreateImageTextureFromStream(Stream stream, Usage usage, Pool pool)
     {
+        RequireAssetPrecache("image stream");
         // D3DX's default overload rounds dimensions up to powers of two and
         // filters the image. Both the changed coordinates and interpolated colors
         // corrupt sprite crops whose pixels must match an indexed palette exactly.

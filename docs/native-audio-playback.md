@@ -9,6 +9,10 @@ cache contracts and loop/cursor logic remain in `XSharp.Engine.Sound`.
 
 ## Register and play an extracted track
 
+Register sounds in an entity's `[Precache]` method or `LevelDefinition.OnLoaded`,
+inside level loading. Call `PlaySound`/`PlayOST` later during gameplay. Registration
+that would open/decode an asset after `LevelAssetsPrecached` is rejected.
+
 Paths are relative to `engine.SoundAssetsDirectory`, which defaults to
 `Assets/Sounds`. Keep the generated game directories in that asset tree.
 Executable hosts opt in by importing `build/NativeAudioAssets.targets`, as
@@ -77,6 +81,47 @@ loop. Caches up to 8 MiB stay in memory; larger songs spill into temporary PCM
 files marked delete-on-close. Unloading/disposal removes those temporary files.
 This trades initial decoding and temporary storage for exact cached-PCM seeks.
 No encoder executable or persistent decoded-file library is needed at runtime.
+
+## Level precache and first-use stalls
+
+The level remains in loading until its placed actors, their statically created
+projectiles/effects/drops, the Ready HUD and relevant native Common SFX banks are
+prepared. Managed metadata inspection follows entity creation calls, typed factory
+helpers and compiler-generated callbacks without instantiating actors or executing
+their AI/RNG. It does not scan and load every installed content module. Explicit
+`PrecacheEntityAssets<T>()` / `PrecacheEntityAssets(Type)` declarations cover factory
+types selected from data or opaque external callbacks; the common enemy profile's
+`ChildType` and `DeathChildType` use that path. A custom level declares those dependencies
+in `OnLoaded`; a content module can declare them from its actor's `[Precache]` method.
+
+`PrecacheNativeSoundContext(game, context = "Common")` prepares every audible ID
+in the selected bank and deduplicates shared files through the existing decoded
+cache. Missing optional banks are remembered. `HasNativeSoundAssets` and
+`PlayNativeSound` subsequently consult dictionaries only. Non-Common contexts and
+extra music tracks need explicit declarations during loading. Music is not decoded
+wholesale just because a game's SFX bank is used.
+
+The native bridge previously loaded/hashed/decoded its first requested clip from
+inside `PlayNativeSound`; player projectiles could also first run `Weapon.Precache`
+when firing. Both operations now finish during level precache. Cached legacy file
+registration also skips sibling-manifest probing. The engine rejects a new sound,
+image asset or uncalled `[Precache]` action during gameplay with a dependency error.
+Device recreation and save-state restoration have explicit loading scopes; after
+restoration native aliases are rebuilt before simulation resumes, including for
+older states that omitted those clips. This does not change source PCM or loop points.
+
+The regression tests remove all WAV/FLAC/MP3 source files after precache and then
+play each for the first time. The DX9 Penguin smoke fires normal/charged busters,
+spawns an explosion, plays a native command and round-trips a state while checking
+that gameplay did not grow the audio cache or discover additional entity actions:
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 --asset-precache --content-root='C:/path/to/XSharpDemo/bin/Release/net9.0-windows7.0'
+```
+
+The content-root option shares an existing host asset directory, avoiding another
+copy of regenerable native audio in test output. This smoke checks those paths;
+new scripted content must still declare dependencies selected dynamically.
 
 Every channel has an independent PCM position, including in save states.
 Shared-source reads are synchronized. A channel does not own or dispose the

@@ -55,11 +55,13 @@ public abstract class SdlEngine : BaseEngine
 
     public override ITexture CreateImageTextureFromFile(string path, bool systemMemory = true)
     {
+        RequireAssetPrecache(path);
         using var stream = File.OpenRead(path);
         return CreateImageTextureFromStream(stream, systemMemory);
     }
     public override ITexture CreateImageTextureFromStream(Stream stream, bool systemMemory = true)
     {
+        RequireAssetPrecache("image stream");
         using var bitmap = new Bitmap(stream);
         return TextureFromBitmap(bitmap);
     }

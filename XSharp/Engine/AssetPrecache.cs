@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.HUD;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private int assetPrecacheScopes;
+    private readonly HashSet<Type> preparedEntityAssets = new();
+
+    /// <summary>True after the level's assets are ready. Gameplay must only use cached assets.</summary>
+    public bool LevelAssetsPrecached { get; private set; }
+
+    protected internal void RequireAssetPrecache(string asset)
+    {
+        if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
+            throw new InvalidOperationException($"Asset '{asset}' was not precached. Declare it in the entity's [Precache] method or the level's OnLoaded callback.");
+    }
+
+    // Device recreation and state restoration are loading operations too.
+    private IDisposable BeginAssetPrecache()
+    {
+        assetPrecacheScopes++;
+        return new AssetPrecacheScope(this);
+    }
+
+    private sealed class AssetPrecacheScope(BaseEngine engine) : IDisposable
+    {
+        public void Dispose() => engine.assetPrecacheScopes--;
+    }
+
+    /// <summary>Prepares an entity and statically referenced projectiles, effects and drops without
+    /// creating entities or running their simulation. Declare data-driven factory types here explicitly.</summary>
+    public void PrecacheEntityAssets<T>() where T : Entity => PrecacheEntityAssets(typeof(T));
+
+    public void PrecacheEntityAssets(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (!typeof(Entity).IsAssignableFrom(type) || type.ContainsGenericParameters)
+            throw new ArgumentException("A closed entity type is required.", nameof(type));
+        if (!preparedEntityAssets.Add(type)) return;
+        try
+        {
+            CallPrecacheAction(type);
+            foreach (var dependency in EntityAssetDependencies.For(type))
+                PrecacheEntityAssets(dependency);
+        }
+        catch { preparedEntityAssets.Remove(type); throw; }
+    }
+
+    private void CompleteLevelPrecache()
+    {
+        // Snapshot: precache callbacks may register further dependencies, but must not spawn actors.
+        preparedEntityAssets.Clear();
+        var roots = Entities.Select(entity => entity.GetType()).Append(typeof(ReadyHUD)).Distinct().ToArray();
+        foreach (var type in roots) PrecacheEntityAssets(type);
+        PrecacheNativeSoundContext(CurrentGame);
+        foreach (var type in preparedEntityAssets)
+        {
+            string assembly = type.Assembly.GetName().Name;
+            foreach (var game in Enum.GetValues<OriginalGame>())
+                if (assembly.EndsWith("." + game, StringComparison.Ordinal)) PrecacheNativeSoundContext(game);
+        }
+        foreach (var game in Entities.OfType<Enemy>().Select(enemy => enemy.SoundGame).Distinct())
+            PrecacheNativeSoundContext(game);
+        LevelAssetsPrecached = true;
+    }
+}

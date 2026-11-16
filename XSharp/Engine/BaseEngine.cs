@@ -1037,6 +1037,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public bool PrecacheSound(string name, string relativePath, out PrecachedSound sound, bool raiseExceptionIfNameExists = true)
     {
+        // Reusing a decoded asset must not even probe for a sibling manifest during gameplay.
+        if (precachedSoundsByFileName.ContainsKey(relativePath))
+            return CacheSound(name, relativePath, null, out sound, raiseExceptionIfNameExists);
+        RequireAssetPrecache(relativePath);
         string file = Path.Combine(SoundAssetsDirectory, relativePath);
         return CacheSound(name, relativePath, AudioAssetManifest.FindForFile(file), out sound, raiseExceptionIfNameExists);
     }
@@ -1060,6 +1064,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 throw new InvalidDataException("Conflicting metadata for a cached sound.");
             if (metadata != null && sound.Metadata == null)
             {
+                RequireAssetPrecache(relativePath);
                 metadata.ValidateContent(sound.Stream);
                 sound.Metadata = metadata;
             }
@@ -1067,6 +1072,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             precachedSoundsByName.TryAdd(name, index);
             return false;
         }
+        RequireAssetPrecache(relativePath);
         string file = Path.Combine(SoundAssetsDirectory, relativePath);
         var stream = WaveStreamUtil.FromFile(file);
         try { metadata?.ValidateContent(stream); }
@@ -1087,6 +1093,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     /// <summary>Loads one audible native ID and its PCM loop data, including shared SFX clips.</summary>
     public bool PrecacheSoundFromManifest(string name, string relativeManifestPath, int id)
     {
+        RequireAssetPrecache(relativeManifestPath);
         var metadata = AudioAssetManifest.Load(Path.Combine(SoundAssetsDirectory, relativeManifestPath)).GetEntry(id);
         return CacheManifestSound(name, metadata);
     }
@@ -1177,6 +1184,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected virtual void ResetDevice()
     {
+        using var assetScope = BeginAssetPrecache();
         DisposeDevice();
         InitGraphicDevice();
 
@@ -1349,6 +1357,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public ITexture CreateImageTextureFromEmbeddedResource(Assembly assembly, string path, bool systemMemory = true)
     {
+        RequireAssetPrecache(path);
         string assemblyName = assembly.GetName().Name;
         using var stream = assembly.GetManifestResourceStream($"{assemblyName}.Assets.{path}");
         var texture = CreateImageTextureFromStream(stream, systemMemory);
@@ -2580,6 +2589,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     CurrentLevelDefinition?.OnLoaded(this);
                 }
 
+                CompleteLevelPrecache();
                 World.Tessellate();
 
                 loadingLevel = false;
@@ -2608,6 +2618,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
+        LevelAssetsPrecached = false;
         UnloadLevelLogic();
         // Battle flags belong to this level instance, not to the game/session.
         BossBattle = false;
@@ -3346,6 +3357,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (Demo.Active && !Demo.RestoringState)
             throw new InvalidOperationException("Stop the active demo before loading a state.");
+        using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
         bool originalCombatStats = false;
         string managerState = null;
@@ -3715,6 +3727,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = serializer.ReadBool();
 
         serializer.Resolve();
+        // A state may remove cached clips, so rebuild bank aliases before resuming playback.
+        nativeSoundPlayback = null;
+        CompleteLevelPrecache();
     }
 
     public void Serialize(BinaryWriter writer)
@@ -5977,12 +5992,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         PrecacheAction first = null;
         PrecacheAction previous = null;
-        bool shouldCall = false;
 
         for (var type = baseType; type != null; type = type.BaseType)
         {
             if (precacheActions.TryGetValue(type.AssemblyQualifiedName, out var action))
             {
+                first ??= action;
                 previous?.Parent = action;
                 break;
             }
@@ -6003,7 +6018,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     if (method.ReturnType != typeof(void))
                         throw new Exception("Precache action should have void as return type.");
 
-                    shouldCall = true;
                     action.Method = method;
 
                     break;
@@ -6014,8 +6028,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             previous = action;
         }
 
-        if (shouldCall)
-            first.Call();
+        first?.Call();
     }
 
     public void CallPrecacheAction<EntityType>() where EntityType : Entity

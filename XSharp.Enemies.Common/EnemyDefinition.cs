@@ -112,6 +112,10 @@ public sealed class EnemyDefinition
             $"Enemies.{definition.ActorType.Name}.png");
         AddSequences(sheet, definition);
         sheet.ReleaseCurrentTexture();
+        // Prepare the owner's art first: child precache methods can reuse its sheet.
+        // These factories select their types from data rather than a generic Create<T> call.
+        if (definition.Profile.ChildType != null) engine.PrecacheEntityAssets(definition.Profile.ChildType);
+        if (definition.Profile.DeathChildType != null) engine.PrecacheEntityAssets(definition.Profile.DeathChildType);
     }
 
     public static void AddSequences(SpriteSheet sheet, EnemyDefinition definition)

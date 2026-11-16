@@ -22,6 +22,8 @@ public sealed partial class ManifestIntegrationTests
             engine.SoundAssetsDirectory = root;
             Set("soundChannels", channels.Cast<SoundChannel>().ToList());
             var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2));
+            Assert.False(engine.PrecacheNativeSoundContext(OriginalGame.X1));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "first", "test"));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 1, "second", "test"));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "third", "test"));
@@ -43,6 +45,54 @@ public sealed partial class ManifestIntegrationTests
             Directory.Delete(root, true);
         }
     }
+
+    [Fact]
+    public void FirstNativePlaybackUsesPreparedPcmAfterAllSourceFilesAreRemoved()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "xsharp-precache-" + Guid.NewGuid().ToString("N"));
+        var channels = Enumerable.Range(0, 8).Select(_ => new SilentChannel()).ToArray();
+        try
+        {
+            string context = Path.Combine(root, "Native", "X2", "Sfx", "Common");
+            Directory.CreateDirectory(context);
+            foreach (string file in new[] { "manifest.json", "tone.wav", "tone.flac", "tone.mp3" })
+                File.Copy(Path.Combine(fixtures, file), Path.Combine(context, file));
+            engine.SoundAssetsDirectory = root;
+            Set("soundChannels", channels.Cast<SoundChannel>().ToList());
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2));
+            Assert.False(engine.PrecacheNativeSoundContext(OriginalGame.X1));
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
+            Directory.Delete(root, true);
+            Assert.True(engine.HasNativeSoundAssets(OriginalGame.X2));
+            Assert.True(engine.HasNativeSoundAssets(OriginalGame.X2, "common"));
+            Assert.False(engine.HasNativeSoundAssets(OriginalGame.X1));
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2, "common"));
+            for (int id = 0; id < 3; id++)
+            {
+                Assert.True(engine.PlayNativeSound(OriginalGame.X2, (byte)id, "first play", "test"));
+                var pcm = channels[new[] { 4, 6, 7 }[id]].Stream;
+                Assert.Equal(64, pcm.Read(new byte[64], 0, 64));
+            }
+            Assert.False(engine.PlayNativeSound(OriginalGame.X1, 0, "optional absent", "test"));
+            Assert.False(engine.PlayNativeSound(OriginalGame.X2, 99, "silent ID", "test"));
+            Assert.Throws<InvalidOperationException>(() => engine.PlayNativeSound(OriginalGame.X3, 0, "undeclared bank", "test"));
+            Assert.Throws<InvalidOperationException>(() => engine.PrecacheSound("late", "never-opened.wav"));
+            // A cached legacy alias must also work without reloading its sibling manifest.
+            Assert.False(engine.PrecacheSound("cached alias", Path.Combine("Native", "X2", "Sfx", "Common", "tone.flac")));
+        }
+        finally
+        {
+            foreach (var c in channels) c.Dispose();
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("../Other")]
+    [InlineData("..")]
+    [InlineData("C:\\Other")]
+    public void NativeContextCannotEscapeItsBank(string context)
+        => Assert.Throws<ArgumentException>(() => engine.PrecacheNativeSoundContext(OriginalGame.X1, context));
 
     [Fact]
     public void HeadlessSoundRequestsRemainObservableWithoutLoadingAssets()

@@ -110,6 +110,13 @@ dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- --pengu
 dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel 0
 ```
 
+`LevelDefinition.OnLoaded` runs inside loading. Register extra music, native SPC
+contexts and data-selected actor types there with `PrecacheSoundFromManifest`,
+`PrecacheNativeSoundContext` and `PrecacheEntityAssets<T>`/`PrecacheEntityAssets(Type)`.
+Placed actors and their statically created child dependencies are prepared before
+`OnReady` and `LevelAssetsPrecached`. Runtime first-use asset loading is rejected;
+see [the precache contract and regression smoke](native-audio-playback.md#level-precache-and-first-use-stalls).
+
 ## Game manager ownership
 
 `GameManager` owns session policy, level resolution, player-death and boss-clear

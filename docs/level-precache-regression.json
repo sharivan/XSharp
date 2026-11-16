@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-16",
+  "problem": "Native effects opened manifests, decoded compressed files and validated hashes on first playback; weapon entities could first run their sprite/audio precache on firing.",
+  "contract": {
+    "nativePlayback": "Prepared command dictionaries and cached PCM only; no manifest probes, decoding or hashing.",
+    "levelCompletion": "Prepare placed actors, statically referenced child entities, Ready HUD and relevant native Common banks before gameplay.",
+    "dynamicDependencies": "Declare opaque/data-driven child factories with PrecacheEntityAssets and extra SPC contexts with PrecacheNativeSoundContext while loading.",
+    "missingDeclaration": "Reject a new asset/precache action during gameplay instead of loading it synchronously.",
+    "stateAndDevice": "Explicit loading scopes; native bank aliases rebuilt before resuming a restored state."
+  },
+  "validation": {
+    "audioTests": { "passed": 65, "skipped": 1, "failed": 0, "nativeAssetsEnabled": true, "realOutputEnabled": true },
+    "deletedSources": "First playback of WAV, FLAC and MP3 succeeds after removing all source files following precache.",
+    "entityDependencies": "Factory generic arguments, typed helpers, lambdas, inherited precache and cycles; no actor constructors/gameplay run during metadata discovery.",
+    "penguinDX9Precache": {
+      "passed": true,
+      "decodedFilesAtGameplayStart": 175,
+      "entityPrecacheActions": 74,
+      "audioCacheGrowthDuringGameplay": 0,
+      "newEntityActionsDuringGameplay": 0,
+      "normalBuster": true,
+      "chargedBuster": true,
+      "explosion": true,
+      "nativeCommand": true,
+      "stateRoundTrip": true,
+      "firstShotTwoFrameElapsedMs": 47.2699,
+      "timingScope": "Two complete DX9 frames including frame pacing and projectile deferred spawn; not a per-frame latency or frame-parity claim."
+    },
+    "penguinDX9Victory": { "passed": true, "victoryFrames": 1454, "victoryMusic": true, "teleported": true, "restartCheckpoint": 0 },
+    "penguinDX9RideArmor": { "passed": true, "mount": true, "punch": true, "dashJump": true, "stateRoundTrip": true, "ejection": true, "npcDestruction": true },
+    "importedLevelDX9StartupStateAndResources": [
+      { "game": "X1", "stage": "Penguin", "passed": true },
+      { "game": "X2", "stage": "02", "passed": true },
+      { "game": "X3", "stage": "01", "passed": true }
+    ],
+    "builds": ["XSharpDemo Release", "tests/XSharp.LevelSmoke Release", "XSharpSDL Release"]
+  },
+  "limits": [
+    "No exhaustive playthrough of every level or custom script.",
+    "Opaque factory types and non-Common sound contexts still require explicit loading-time declarations.",
+    "This validates asset preparation and tested gameplay paths, not original-game frame parity or exact SPC voice arbitration."
+  ]
+}
