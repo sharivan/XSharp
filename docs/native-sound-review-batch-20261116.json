@@ -2,26 +2,116 @@
   "date": "2026-11-16",
   "scope": "First follow-up prioritizing already reviewed actors, projectile adapters and stage objects; the full content audit remains active.",
   "changes": [
-    { "game": "X2", "actor": "RefleczerBeam", "command": "2E", "source": "2FF841", "gate": "First three reflecting terrain contacts; the fourth removal branch is silent." },
-    { "game": "X2", "actor": "Tubamail", "command": "23", "source": "08FAAF", "gate": "Falling destruction, global frame modulo four equals zero. Final visual/drop adapter emits no additional unconditional cue." },
-    { "game": "X1", "actor": "BoomerKuwangerElevator", "commands": ["5E", "5F", "5D"], "sources": ["87AE31", "87AE8A", "87AEB4"], "gate": "Boarding, first motor pulse at movement update 64 then every 16 updates, one arrival-state cue." },
-    { "game": "X3", "actor": "Crablaster", "command": "38", "source": "07B982", "gate": "Successful spark allocation." },
-    { "game": "X3", "actor": "HeadGunner", "command": "13", "source": "07C69E", "gate": "Successful standard shot allocation." },
-    { "game": "X3", "actor": "HeadGunnerCustomer", "command": "42", "source": "07C710", "gate": "Successful ballistic variant allocation; differs from standard HeadGunner." }
+    {
+      "game": "X2",
+      "actor": "RefleczerBeam",
+      "command": "2E",
+      "source": "2FF841",
+      "gate": "First three reflecting terrain contacts; the fourth removal branch is silent."
+    },
+    {
+      "game": "X2",
+      "actor": "Tubamail",
+      "command": "23",
+      "source": "08FAAF",
+      "gate": "Falling destruction, global frame modulo four equals zero. Final visual/drop adapter emits no additional unconditional cue."
+    },
+    {
+      "game": "X1",
+      "actor": "BoomerKuwangerElevator",
+      "commands": [
+        "5E",
+        "5F",
+        "5D"
+      ],
+      "sources": [
+        "87AE31",
+        "87AE8A",
+        "87AEB4"
+      ],
+      "gate": "Boarding, first motor pulse at movement update 64 then every 16 updates, one arrival-state cue."
+    },
+    {
+      "game": "X3",
+      "actor": "Crablaster",
+      "command": "38",
+      "source": "07B982",
+      "gate": "Successful spark allocation."
+    },
+    {
+      "game": "X3",
+      "actor": "HeadGunner",
+      "command": "13",
+      "source": "07C69E",
+      "gate": "Successful standard shot allocation."
+    },
+    {
+      "game": "X3",
+      "actor": "HeadGunnerCustomer",
+      "command": "42",
+      "source": "07C710",
+      "gate": "Successful ballistic variant allocation; differs from standard HeadGunner."
+    }
   ],
-  "catalog": { "identities": 47, "namedAudibleFilesAndPairedManifests": 46, "uniqueVerifiedQueueSites": 58, "commandCallReferences": 63 },
+  "catalog": {
+    "identities": 47,
+    "namedAudibleFilesAndPairedManifests": 46,
+    "uniqueVerifiedQueueSites": 58,
+    "commandCallReferences": 63
+  },
   "validation": {
-    "actorSoundTestsIncludingNewGates": { "passed": 117, "failed": 0, "newFocusedCasesIncluded": 9 },
-    "audioBackendTests": { "passed": 66, "skipped": 1, "failed": 0, "nativeAssetsAndPhysicalDeviceEnabled": true },
-    "auditScriptUnitTests": { "passed": 3, "failed": 0 },
-    "sourceSpanInventory": { "entries": 116, "entriesWithRevisionPinnedSpans": 40, "queueCandidateReferences": 23, "semanticCompletenessClaimed": false },
-    "fullAssetDecode": { "files": 555, "audibleManifestReferences": 11491, "encodedAndLosslessPcmHashesValid": true },
+    "actorSoundTestsIncludingNewGates": {
+      "passed": 117,
+      "failed": 0,
+      "newFocusedCasesIncluded": 9
+    },
+    "audioBackendTests": {
+      "passed": 66,
+      "skipped": 1,
+      "failed": 0,
+      "nativeAssetsAndPhysicalDeviceEnabled": true
+    },
+    "auditScriptUnitTests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "sourceSpanInventory": {
+      "entries": 116,
+      "entriesWithRevisionPinnedSpans": 40,
+      "queueCandidateReferences": 23,
+      "semanticCompletenessClaimed": false
+    },
+    "fullAssetDecode": {
+      "files": 555,
+      "audibleManifestReferences": 11491,
+      "encodedAndLosslessPcmHashesValid": true
+    },
     "demoReleaseBuild": "passed",
     "hostAssetCopies": "Replaced two earlier semantic filenames and their manifests in existing Debug/Release asset outputs after checking encoded/cache identities. Debug and Release native assets recopied from source."
   },
   "generatorAndInspectorFollowUp": {
-    "catalog": { "identities": 49, "namedAudibleFilesAndManifests": 48, "uniqueQueueSites": 59, "commandCallReferences": 65 },
-    "generatorDestruction": { "commands": ["23", "24", "26"], "caller": "08F7EB..08F7F6", "dynamicQueue": "08F877", "table": "06D90F", "tableBytes": "F0FF10002426", "commandOffsets": [4, 5], "notAChildReleaseCue": true },
+    "catalog": {
+      "identities": 49,
+      "namedAudibleFilesAndManifests": 48,
+      "uniqueQueueSites": 59,
+      "commandCallReferences": 65
+    },
+    "generatorDestruction": {
+      "commands": [
+        "23",
+        "24",
+        "26"
+      ],
+      "caller": "08F7EB..08F7F6",
+      "dynamicQueue": "08F877",
+      "table": "06D90F",
+      "tableBytes": "F0FF10002426",
+      "commandOffsets": [
+        4,
+        5
+      ],
+      "notAChildReleaseCue": true
+    },
     "validation": {
       "actorSoundSubsetPassed": 121,
       "enemyExtractorTestsPassed": 63,
@@ -30,24 +120,104 @@
       "pythonAuditAndTableEvidenceTestsPassed": 6,
       "newAllocationFailureCases": 3,
       "nativeObjectDispatchEntriesInspected": 318,
-      "rawQueueReferencesByGame": { "X1": 155, "X2": 226, "X3": 118 },
-      "x2RenamedAssetReverification": { "files": 211, "audibleReferences": 4276, "encodedAndPcmHashesValid": true },
+      "rawQueueReferencesByGame": {
+        "X1": 155,
+        "X2": 226,
+        "X3": 118
+      },
+      "x2RenamedAssetReverification": {
+        "files": 211,
+        "audibleReferences": 4276,
+        "encodedAndPcmHashesValid": true
+      },
       "demoReleaseBuild": "passed"
     },
     "inspectorLimits": "Bounded recovered queue references and adjacent constants are research hints, not semantic ownership, data-flow proof or silence certification. Raw reports stay in the local XSharp research directory and can be regenerated with EnemyExtractor --sound-calls.",
     "hostAssetCleanup": "Removed seven verified old hash-named media copies and their cache sidecars from existing host outputs; native source media hashes unchanged. Existing Debug assets synchronized again."
   },
   "mixedContentAndStateFollowUp": {
-    "catalog": { "identities": 51, "namedAudibleFilesAndManifests": 50, "uniqueQueueSites": 62, "commandCallReferences": 68 },
-    "weatherCapsule": { "command": "2C", "source": "02C0B8", "gate": "Terrain impact before child allocation, both weather branches; explicit precache of both potential creatures." },
-    "wallCancer": { "command": "47", "sources": ["07AE2D", "07AE84"], "gate": "One cue per volley attempt, including allocator rejection, rather than per bullet." },
-    "crossGamePrecache": { "beforeFix": "Real DX9 test reproduced missing source-game banks for actors declared only in OnLoaded.", "afterFix": "Declared roots retained through final precache; definition source-game Common bank prepared directly. X2 capsule branches/creatures and an X3 volley ran inside the X1 Penguin stage." },
-    "renamedStateCompatibility": { "scope": "Older native SFX cache aliases with filename-only renaming and compatible decoded content; unchanged state format.", "exactPcmContinuation": true, "loopAndCursorPreserved": true, "ambiguousAliasesRejected": true, "legacyAndDifferentGamePathsNotGuessed": true },
-    "validation": { "actorSoundSubsetPassed": 126, "audioBackendPassed": 68, "audioBackendSkipped": 1, "newFocusedCapsuleAndVolleyCases": 5, "mixedGameDX9Smoke": "passed", "penguinBusterDropsAndStateDX9Smoke": "passed", "fullAssetDecodeFiles": 555, "audibleReferences": 11491 }
+    "catalog": {
+      "identities": 51,
+      "namedAudibleFilesAndManifests": 50,
+      "uniqueQueueSites": 62,
+      "commandCallReferences": 68
+    },
+    "weatherCapsule": {
+      "command": "2C",
+      "source": "02C0B8",
+      "gate": "Terrain impact before child allocation, both weather branches; explicit precache of both potential creatures."
+    },
+    "wallCancer": {
+      "command": "47",
+      "sources": [
+        "07AE2D",
+        "07AE84"
+      ],
+      "gate": "One cue per volley attempt, including allocator rejection, rather than per bullet."
+    },
+    "crossGamePrecache": {
+      "beforeFix": "Real DX9 test reproduced missing source-game banks for actors declared only in OnLoaded.",
+      "afterFix": "Declared roots retained through final precache; definition source-game Common bank prepared directly. X2 capsule branches/creatures and an X3 volley ran inside the X1 Penguin stage."
+    },
+    "renamedStateCompatibility": {
+      "scope": "Older native SFX cache aliases with filename-only renaming and compatible decoded content; unchanged state format.",
+      "exactPcmContinuation": true,
+      "loopAndCursorPreserved": true,
+      "ambiguousAliasesRejected": true,
+      "legacyAndDifferentGamePathsNotGuessed": true
+    },
+    "validation": {
+      "actorSoundSubsetPassed": 126,
+      "audioBackendPassed": 68,
+      "audioBackendSkipped": 1,
+      "newFocusedCapsuleAndVolleyCases": 5,
+      "mixedGameDX9Smoke": "passed",
+      "penguinBusterDropsAndStateDX9Smoke": "passed",
+      "fullAssetDecodeFiles": 555,
+      "audibleReferences": 11491
+    }
   },
   "limits": [
     "Functional Crablaster/HeadGunner body scheduling remains approximate; sound identity and successful emission gates do not certify original AI timing.",
     "Tubamail retains the existing engine falling/collision and final visual/drop adapter; native cosmetic slot allocation is not certified.",
     "No new emulator/acoustic comparison of this batch, complete-roster audit or SPC voice-priority certification."
-  ]
+  ],
+  "overlayAndProxyStateFollowUp": {
+    "catalog": {
+      "identities": 55,
+      "namedAudibleFilesAndManifests": 54,
+      "uniqueQueueSites": 66,
+      "commandCallReferences": 72
+    },
+    "diskBoy": {
+      "throwCommand": "3B",
+      "throwSource": "058DD7",
+      "landingCommand": "09",
+      "landingSource": "058E35",
+      "gate": "Throw before allocation, including rejection; landing only on real terrain contact."
+    },
+    "blecker": {
+      "shotCommand": "7C",
+      "shotSource": "03A76A",
+      "shotContext": "Overlay-5B",
+      "landingCommand": "33",
+      "landingSource": "03A717",
+      "gate": "Shot before allocation, including rejection; Common landing cue only on terrain contact."
+    },
+    "stateFixes": [
+      "Generic entity proxy object deserialization rebinds the factory reference without using its read-only index setter.",
+      "Cache reconstruction preserves declared native contexts, including absent optional banks."
+    ],
+    "validation": {
+      "actorSoundAndProxySubsetPassed": 134,
+      "newActorGateCases": 6,
+      "newProxyRoundTripCases": 2,
+      "audioBackendPassed": 69,
+      "audioBackendSkipped": 1,
+      "newContextSnapshotCase": 1,
+      "pythonChecksPassed": 6,
+      "mixedGameDX9FullStateRoundTrip": "passed after reproducing both failures on old code"
+    },
+    "limits": "Disk Boy and Blecker still use functional body scheduling. This verifies sound identity, bank and engine action gates, not native AI timing or a complete acoustic comparison."
+  }
 }

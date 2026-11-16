@@ -239,6 +239,15 @@ internal class EntityProxyReference<EntityType>(IEntityReference proxy) : Entity
 
     public override string TargetName => proxy?.TargetName;
 
+    public override void Deserialize(ISerializer reader)
+    {
+        // Generic object serialization constructs this proxy without its constructor.
+        // Rebind to the factory reference rather than using the deliberately readonly setter.
+        int index = reader.ReadInt();
+        base.Unset();
+        proxy = index < 0 ? null : BaseEngine.Engine.Entities.GetOrCreateReferenceTo(index, typeof(EntityType));
+    }
+
     public override void Unset()
     {
         base.Unset();

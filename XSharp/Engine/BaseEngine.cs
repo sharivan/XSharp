@@ -3730,7 +3730,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         serializer.Resolve();
         // A state may remove cached clips, so rebuild bank aliases before resuming playback.
+        var nativeContexts = nativeSoundPlayback?.GetKnownContexts();
         nativeSoundPlayback = null;
+        if (nativeContexts != null)
+            foreach (var (game, context) in nativeContexts) PrecacheNativeSoundContext(game, context);
         CompleteLevelPrecache();
     }
 

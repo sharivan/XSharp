@@ -240,3 +240,8 @@ or a per-effect loudness normalization pass.
 
 [Measurements](native-audio-mix-validation.json) are reproducible with
 `python tools/Measure-NativeEffectLevels.py --ffmpeg <ffmpeg.exe>`.
+
+Declared non-Common native banks are rebuilt during save-state loading alongside Common banks.
+Unavailable optional contexts retain their declaration too; restoration must not turn a silent
+optional asset into an undeclared first-use load. The mixed-game DX9 smoke covers X2 Overlay-5B
+through a real full-state round trip inside X1 Penguin, including live generic projectile owners.

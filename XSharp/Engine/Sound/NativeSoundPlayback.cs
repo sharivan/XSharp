@@ -17,6 +17,18 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
     private readonly Dictionary<int, long> channelAges = new();
     private long age;
 
+    internal (OriginalGame Game, string Context)[] GetKnownContexts()
+    {
+        var result = new List<(OriginalGame, string)>();
+        foreach (string key in contexts.Keys)
+        {
+            int separator = key.IndexOf('/');
+            result.Add((Enum.Parse<OriginalGame>(key[..separator]), key[(separator + 1)..]));
+        }
+        // Missing optional banks are declarations too: preserve their silent behavior on restore.
+        return result.ToArray();
+    }
+
     internal bool HasContext(OriginalGame game, string context)
         => contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
 

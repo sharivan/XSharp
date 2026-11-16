@@ -77,10 +77,19 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   branches. The two possible creature types are explicitly precached. Wall Cancer queues X3 47 once after
   each volley attempt ($07:AE2D/AE84), including rejection by the allocator; it is not one cue per bullet.
 
+- Disk Boy queues 3B before disk allocation ($05:8DD7) and 09 on terrain landing ($05:8E35).
+  Blecker queues 7C before projectile allocation ($03:A76A), using **Overlay-5B**, and Common 33
+  on landing ($03:A717). Rejected shots still request both preallocation cues. Functional body/animation
+  scheduling is still approximate; these bindings do not certify native AI timing.
+- Declared native contexts, including unavailable optional banks, survive save-state cache reconstruction.
+  A missing optional context remains silently unavailable rather than becoming undeclared during gameplay.
+  Generic entity proxy references also deserialize through their factory identity without calling the
+  intentionally read-only public index setter. The serialized layout is unchanged.
+
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 51 command/context
-identities, 62 unique verified call sites and 68 command/call references; 50 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 55 command/context
+identities, 66 unique verified call sites and 72 command/call references; 54 identities have named audible clips.
 
 ## Remaining audit
 
@@ -104,7 +113,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 50 physical clips and their individual manifests for 51 identities.
+The expanded catalog now names 54 physical clips and their individual manifests for 55 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

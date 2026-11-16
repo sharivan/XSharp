@@ -256,6 +256,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-09-disk-boy-landing.flac",
+      "originalManifest": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-09-disk-boy-landing.flac.clip.json",
+      "sha256": "C12EAB93636008E16E0D9AA78CA6AB4C3F81251CAEE0A6AAC177B5E9F4DA5C50",
+      "pcmSha256": "F959F9C4594BDB21A7D28BC31159C72CFFDF92DE5E524C9AA4021F57E4E473F0",
+      "deduplicationKey": "d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac",
       "renamedFile": "X2/Sfx/Clips/x2-0B-lift-platform-rider-movement.flac",
       "originalManifest": "X2/Sfx/Clips/225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac.clip.json",
@@ -366,6 +376,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-33-blecker-landing-impact.flac",
+      "originalManifest": "X2/Sfx/Clips/8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-33-blecker-landing-impact.flac.clip.json",
+      "sha256": "6CF9FA10116510201EEF2E80151DE44926511C7D0E691E92770D5B68D3BFA9C1",
+      "pcmSha256": "B6326943C93B1AAC11D3DA108F363A88329A116A48EC1572AF6A1E21C668BBD2",
+      "deduplicationKey": "8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac",
       "renamedFile": "X2/Sfx/Clips/x2-34-ride-armor-punch-impact.flac",
       "originalManifest": "X2/Sfx/Clips/dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac.clip.json",
@@ -396,6 +416,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-3B-disk-boy-disk-throw.flac",
+      "originalManifest": "X2/Sfx/Clips/4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-3B-disk-boy-disk-throw.flac.clip.json",
+      "sha256": "DB4FE7FA251DEA0ECE4AC5085275E6415130A2118EA905B006AE2F937EDE9265",
+      "pcmSha256": "9291545E29515E63F3CA7C33D56940947F314FA6D78846A927C380CCAD421231",
+      "deduplicationKey": "4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac",
       "renamedFile": "X2/Sfx/Clips/x2-5F-gas-pipe-ignition.flac",
       "originalManifest": "X2/Sfx/Clips/25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac.clip.json",
@@ -403,6 +433,16 @@
       "sha256": "16A7E054BD104B52F3BE7EE1E08804DD0C0BE2C2BEBBBFBBCFE21A84FD0AFA65",
       "pcmSha256": "DD10CF8F755A817B84DB614E402DE3D93333231239F30B25327D37177DD2E1D6",
       "deduplicationKey": "25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-7C-blecker-projectile-shot.flac",
+      "originalManifest": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-7C-blecker-projectile-shot.flac.clip.json",
+      "sha256": "E1F612903A21D540A4EB4A8FC9696CC0E3D739D7404F5B5CF55E59C7028D7893",
+      "pcmSha256": "0FE6ED04FCAB860970AE5DC99B668F4AF286A9A930F397F735F76A2F5EB608F1",
+      "deduplicationKey": "c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4"
     },
     {
       "game": "X3",

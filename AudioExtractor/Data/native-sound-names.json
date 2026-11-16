@@ -361,5 +361,33 @@
     "Command": 71,
     "Name": "Wall Cancer Volley",
     "Evidence": "07AE2D;07AE84"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 59,
+    "Name": "Disk Boy Disk Throw",
+    "Evidence": "058DD7"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 9,
+    "Name": "Disk Boy Landing",
+    "Evidence": "058E35"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 51,
+    "Name": "Blecker Landing Impact",
+    "Evidence": "03A717"
+  },
+  {
+    "Game": "X2",
+    "Context": "Overlay-5B",
+    "Command": 124,
+    "Name": "Blecker Projectile Shot",
+    "Evidence": "03A76A"
   }
 ]

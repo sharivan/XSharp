@@ -11,6 +11,43 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x3B, "Common", false)]
+    [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x3B, "Common", true)]
+    [InlineData(typeof(XSharp.Enemies.X2.Blecker), (byte)0x7C, "Overlay-5B", false)]
+    [InlineData(typeof(XSharp.Enemies.X2.Blecker), (byte)0x7C, "Overlay-5B", true)]
+    public void ReviewedPreallocationShotCuesKeepTheirBankAndSurviveRejectedAllocation(Type type, byte command, string context, bool exhausted)
+    {
+        Prepare(type); var owner = Spawn(type);
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted) count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
+            var request = Assert.Single(requests);
+            Assert.Equal(command, request.Command); Assert.Equal(context, request.Context);
+            Assert.Equal(exhausted ? 0 : 1, engine.Entities.OfType<EnemyShot>().Count());
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X2.DiskBoy08), (byte)0x09)]
+    [InlineData(typeof(XSharp.Enemies.X2.Blecker), (byte)0x33)]
+    public void ReviewedLandingCuesWaitForRealTerrainContactAndDoNotRepeatWhileGrounded(Type type, byte command)
+    {
+        Prepare(type); Floor(); Target(); var actor = Spawn(type); actor.KillOnOffscreen = false;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        Assert.False(actor.Landed);
+        for (int tick = 0; tick < 55 && !actor.Landed; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.Landed);
+        Assert.Single(requests, request => request.Command == command);
+        for (int tick = 0; tick < 5; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Single(requests, request => request.Command == command);
+    }
+
     [Fact]
     public void WeatherCapsuleImpactCuePrecedesARejectedChildAllocation()
     {

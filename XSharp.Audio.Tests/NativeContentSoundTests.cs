@@ -87,6 +87,31 @@ public sealed partial class ManifestIntegrationTests
         }
     }
 
+    [Fact]
+    public void NativeContextSnapshotIncludesAudibleOverlaysAndAbsentOptionalBanksWithoutCaseDuplicates()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "xsharp-bank-snapshot-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string context = Path.Combine(root, "Native", "X2", "Sfx", "Overlay-5B");
+            Directory.CreateDirectory(context);
+            foreach (string file in new[] { "manifest.json", "tone.wav", "tone.flac", "tone.mp3" })
+                File.Copy(Path.Combine(fixtures, file), Path.Combine(context, file));
+            engine.SoundAssetsDirectory = root;
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2, "Overlay-5B"));
+            Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2, "overlay-5b"));
+            Assert.False(engine.PrecacheNativeSoundContext(OriginalGame.X3, "Optional"));
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            object playback = typeof(BaseEngine).GetField("nativeSoundPlayback", flags)!.GetValue(engine)!;
+            var contexts = ((OriginalGame Game, string Context)[])playback.GetType()
+                .GetMethod("GetKnownContexts", flags)!.Invoke(playback, null)!;
+            Assert.Equal(2, contexts.Length);
+            Assert.Contains((OriginalGame.X2, "Overlay-5B"), contexts);
+            Assert.Contains((OriginalGame.X3, "Optional"), contexts);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     [Theory]
     [InlineData("../Other")]
     [InlineData("..")]

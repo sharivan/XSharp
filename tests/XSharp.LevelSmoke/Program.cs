@@ -121,7 +121,8 @@ internal static class Program
     }
     private static int CheckMixedContentAudio(ScriptedLevelEngine engine)
     {
-        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3))
+        if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3)
+            || !engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B"))
             throw new InvalidOperationException("Declared cross-game content lost its native audio bank during final level precache.");
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         engine.Player.MakeInvincible();
@@ -148,8 +149,15 @@ internal static class Program
         if (requests.Count(request => request.Action == "Weather capsule impact") != 2 ||
             !requests.Any(request => request.Game == OriginalGame.X3 && request.Command == 0x47))
             throw new InvalidOperationException("Mixed-game content failed to request its original impact/volley cues.");
+        using var saved = new MemoryStream();
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        if (!engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B") ||
+            !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
+            throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
-            weatherBranches = 2, wallCancerVolley = true, engine.LevelAssetsPrecached }));
+            weatherBranches = 2, wallCancerVolley = true, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -449,6 +457,7 @@ internal static class Program
             {
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.WallCancer>();
+                engine.PrecacheEntityAssets<XSharp.Enemies.X2.Blecker>();
             }
         }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }
