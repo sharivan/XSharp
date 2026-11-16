@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -173,7 +173,7 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
             Velocity = (vx, vy)
         });
 
-        Engine.PlaySound(5, "Beam Pulse");
+        if (!PlayNativeSound(0x34, "Snow Shooter projectile launch")) Engine.PlaySound(5, "Beam Pulse"); // $87899D.
 
         shot.Spawn();
         return shot;
