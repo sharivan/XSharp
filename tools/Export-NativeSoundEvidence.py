@@ -39,8 +39,27 @@ for definition in json.loads(args.catalog.read_text(encoding="utf-8-sig")):
         span = data[offset - 16:offset + 8]
         calls.append(dict(address=text, target=f"{target:06X}", spanStart=f"{address - 16:06X}",
                           bytes=span.hex().upper(), sha256=hashlib.sha256(span).hexdigest().upper()))
-    records.append(dict(game=game, romSha1=PROFILES[game][1], context=definition["Context"],
-                        command=definition["Command"], name=definition["Name"], calls=calls))
+    record = dict(game=game, romSha1=PROFILES[game][1], context=definition["Context"],
+                  command=definition["Command"], name=definition["Name"], calls=calls)
+    if definition.get("DataEvidence"):
+        tables = []
+        for reference in definition["DataEvidence"]:
+            address = int(reference["Address"], 16)
+            length = reference["Length"]
+            if address & 65535 < 32768 or not 1 <= length <= 256 or (address & 65535) + length > 65536:
+                raise ValueError("Invalid bounded sound data table")
+            offset = ((address >> 16) & 127) * 32768 + (address & 32767)
+            span = data[offset:offset + length]
+            digest = hashlib.sha256(span).hexdigest().upper()
+            if len(span) != length or digest != reference["Sha256"]:
+                raise ValueError("Sound data evidence differs from ROM: " + game + " " + reference["Address"])
+            command_offset = reference["CommandOffset"]
+            if not 0 <= command_offset < length or span[command_offset] != definition["Command"]:
+                raise ValueError("Sound command differs from its reviewed ROM table")
+            tables.append(dict(address=reference["Address"], length=length, bytes=span.hex().upper(),
+                               sha256=digest, commandOffset=command_offset, purpose=reference["Purpose"]))
+        record["dataEvidence"] = tables
+    records.append(record)
 args.output.write_text(json.dumps(dict(schema=1, method="tools/Export-NativeSoundEvidence.py; revision and queue-target validation", mappings=records), indent=2) + "\n", encoding="utf-8")
 unique = {(r["game"], c["address"]) for r in records for c in r["calls"]}
 print(f"Verified {len(records)} sound identities, {len(unique)} unique native queue call sites and {sum(len(r['calls']) for r in records)} command/call references.")

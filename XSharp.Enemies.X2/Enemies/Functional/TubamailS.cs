@@ -42,6 +42,15 @@ public sealed class TubamailS : OriginalAnimatedEnemy
         child.Origin = Origin + (0, -4); child.Spawn();
     }
     protected override Box GetHitbox() => NativeShape(Definition, 0x06D900);
+    protected override void OnExplode()
+    {
+        // $08:F7EB..F7F6: common explosion followed by F874 with X=0, then X=1.
+        // $06:D913 contains 24,26; these are destruction bursts, not child-release cues.
+        PlayNativeSound(0x23, "Tubamail generator explosion");
+        Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
+        PlayNativeSound(0x24, "Tubamail generator left destruction burst");
+        PlayNativeSound(0x26, "Tubamail generator right destruction burst");
+    }
     internal static Box NativeShape(EnemyDefinition definition, int pointer)
     {
         var data = definition.Art.OriginalAnimation;

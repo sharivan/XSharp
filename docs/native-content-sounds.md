@@ -64,6 +64,9 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
   The same Common command is used by Aclanda projectile expansion: it is not an Aclanda-only sound.
 - Tubamail's falling destruction queues 23 on global frames divisible by four ($08:FAAF), including a qualifying
   terminal update. Its final visual/drop adapter must not append another unconditional generic explosion cue.
+- Tubamail **generator** death instead queues the central 23, then 24 and 26 through $08:F874 with X=0 and X=1
+  ($08:F7EB..F7F6). The table at $06:D90F contains -16/+16 offsets and the two command bytes. It is destruction,
+  not the generator's normal child-release animation. Table hashes and command offsets are verified by the source exporter.
 - Kuwanger elevator: boarding 5E ($87:AE31), motor 5F ($87:AE8A), arrival 5D ($87:AEB4).
   The first motor pulse is after 64 movement updates, subsequent pulses after 16. The boarding wait is 60 updates;
   arrival queues once on the following arrival-state update.
@@ -73,8 +76,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 47 command/context
-identities, 58 unique verified call sites and 63 command/call references; 46 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 49 command/context
+identities, 59 unique verified call sites and 65 command/call references; 48 identities have named audible clips.
 
 ## Remaining audit
 
@@ -98,7 +101,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 46 physical clips and their individual manifests for 47 identities.
+The expanded catalog now names 48 physical clips and their individual manifests for 49 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

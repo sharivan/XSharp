@@ -1233,7 +1233,18 @@
         {
           "address": "08F877",
           "target": "00851E",
-          "catalogMappings": []
+          "catalogMappings": [
+            {
+              "command": 36,
+              "context": "Common",
+              "name": "Heavy Blast A"
+            },
+            {
+              "command": 38,
+              "context": "Common",
+              "name": "Heavy Blast B"
+            }
+          ]
         },
         {
           "address": "08FAAF",

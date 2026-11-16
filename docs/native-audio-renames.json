@@ -296,6 +296,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-24-heavy-blast-a.flac",
+      "originalManifest": "X2/Sfx/Clips/bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-24-heavy-blast-a.flac.clip.json",
+      "sha256": "0C2C21BD6C72EC7BEC7C36A30185F725E879D2C82EBE976C01565546657CABB4",
+      "pcmSha256": "EC32C845EBE56AF2F7142AF8DC4E14EBCA6984E8FADF60F1DD42DE96D4C714F7",
+      "deduplicationKey": "bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-26-heavy-blast-b.flac",
+      "originalManifest": "X2/Sfx/Clips/d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-26-heavy-blast-b.flac.clip.json",
+      "sha256": "01BD6557EB03C4429D81257ADF8F558025CEB3EEB31F266EAFFF33B9AEF1EBA8",
+      "pcmSha256": "F1AFAD164B9067BCB9E4134D36E5E253148B19180FBCB11FEABC3EC739C5A87D",
+      "deduplicationKey": "d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac",
       "renamedFile": "X2/Sfx/Clips/x2-2A-weapon-ricochet.flac",
       "originalManifest": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac.clip.json",

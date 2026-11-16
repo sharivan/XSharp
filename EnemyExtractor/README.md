@@ -62,6 +62,23 @@ var result = new EnemyExtractorService().Extract(
 
 ## Future HunterBaseStudio reuse
 
+Native audio-call research can run without extracting any graphics:
+
+```powershell
+dotnet run --project EnemyExtractor -c Release -- --rom '<original USA ROM>' --sound-calls --ids 2F,57 --call-depth 1 --instruction-limit 8192 --output calls.json
+```
+
+Omit `--ids` to inspect 01..6A. This mode defaults to call depth zero; increase it
+explicitly when following shared helpers. `NativeSoundInspector.InspectEntry` and
+`InspectObject` expose the same portable API. Output retains queue addresses,
+nearby decoded instructions/widths, adjacent constant hints, ROM SHA1, recovery
+coverage and diagnostics. A constant immediately before a call is not data-flow
+proof; a recovered graph can overapproximate dispatch tables, and absence of a
+call is not proof of silence. Child/projectile pools, indirect helpers and resource
+overlays still need separate semantic review. This tool does not translate AI or
+automatically wire sounds. Source ROMs remain read-only.
+
+
 The extraction API and packet schema are intended to be reusable by HunterBaseStudio. Palette/tile decoding, sprite composition, revision-pinned pointers, contextual object names and code listings can support asset browsing and original-game analysis in that editor. Keep these data-processing stages independent of XSharp's game loop, content modules, rendering and audio. HunterBaseStudio can consume the service or exported packets; any future shared library should preserve the same validation and provenance boundaries. The integration itself remains to be implemented and tested. Code-recovery diagnostics must remain visible to consumers, since extracted listings do not certify complete behavior.
 
 ## Output

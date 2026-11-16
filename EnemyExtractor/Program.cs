@@ -8,6 +8,7 @@ int[]? ids = null;
 string? packets = null, recipe = null, transpile = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
+bool soundCalls = false;
 int? animationAssembly = null;
 int animationCount = 0;
 try
@@ -17,6 +18,7 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--sound-calls": soundCalls = true; break;
             case "--packets": packets = Next(); break;
             case "--recipe": recipe = Next(); break;
             case "--transpile": transpile = Next(); break;
@@ -32,6 +34,23 @@ try
             case "--help" or "-h": Help(); return 0;
             default: throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (soundCalls)
+    {
+        if (roms.Count != 1 || output == null || animationAssembly.HasValue || packets != null || recipe != null || transpile != null)
+            throw new ArgumentException("Sound-call inspection needs one --rom, --sound-calls and --output <json>.");
+        if (limit is < 16 or > 100000 || depth is < 0 or > 4)
+            throw new ArgumentOutOfRangeException(nameof(limit), "Instruction limit must be 16..100000 and call depth 0..4.");
+        if (Path.GetFullPath(output).Equals(Path.GetFullPath(roms[0]), StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Sound-call output must not replace the source ROM.");
+        var rom = RomImage.Load(roms[0]);
+        int auditDepth = args.Contains("--call-depth") ? depth : 0;
+        var entries = (ids ?? Enumerable.Range(1, 0x6A).ToArray()).Select(id => NativeSoundInspector.InspectObject(rom, id, limit, auditDepth)).ToArray();
+        File.WriteAllText(output, JsonSerializer.Serialize(new { schema = 1, game = rom.Profile.Game, romSha1 = rom.Sha1,
+            method = "Bounded native code/queue inspection; adjacent constants are hints, not dataflow/context/timing or silence proofs.", entries },
+            new JsonSerializerOptions { WriteIndented = true }), new System.Text.UTF8Encoding(false));
+        Console.WriteLine($"Inspected {entries.Length} object entries; recovered {entries.Sum(entry => entry.Code?.Calls.Count ?? 0)} queue-call references.");
+        return 0;
     }
     if (animationAssembly.HasValue)
     {
@@ -87,5 +106,7 @@ static void Help() => Console.WriteLine("""
       Translates bounded procedures; rejects unsupported instructions and unreviewed calls.
     EnemyExtractor --rom <local.sfc> --animation-assembly <hex> --animation-count N --output <scripts.json>
       Extracts selected original animation scripts, loop words and source metadata without translating AI.
+    EnemyExtractor --rom <local.sfc> --sound-calls --ids 01,06 --output <calls.json>
+      Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

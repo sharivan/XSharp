@@ -41,6 +41,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac` | `x2-13-enemy-projectile-launch.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
+| X2 | `bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac` | `x2-24-heavy-blast-a.flac` |
+| X2 | `d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac` | `x2-26-heavy-blast-b.flac` |
 | X2 | `069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac` | `x2-2A-weapon-ricochet.flac` |
 | X2 | `d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac` | `x2-2E-projectile-release-and-reflection.flac` |
 | X2 | `af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac` | `x2-2F-refleczer-beam-shot.flac` |
@@ -59,4 +61,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 46 renamed audio files and 46 renamed individual manifests.
+Current inventory: 48 renamed audio files and 48 renamed individual manifests.

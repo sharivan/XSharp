@@ -11,6 +11,43 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void TubamailGeneratorDeathQueuesCentralThenBothSideBurstsWithoutDoublingTheVisualCue()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.TubamailS));
+        var sheet = new MemorySheet();
+        sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count; sheets.Add(sheet);
+        var generator = Spawn(typeof(XSharp.Enemies.X2.TubamailS));
+        generator.SmallHealthDropOdd = generator.SmallAmmoDropOdd = 0; generator.NothingDropOdd = 1;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        generator.Break();
+        Assert.Equal(new byte[] { 0x23, 0x24, 0x26 }, requests.Select(request => request.Command));
+        var visual = Assert.Single(engine.Entities.OfType<XSharp.Engine.Entities.Effects.ExplosionEffect>());
+        visual.NotifySpawn(); visual.PostSpawn();
+        Assert.Equal(3, requests.Count);
+    }
+
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X3.Crablaster))]
+    [InlineData(typeof(XSharp.Enemies.X3.HeadGunner))]
+    [InlineData(typeof(XSharp.Enemies.X3.HeadGunnerCustomer))]
+    public void ReviewedX3ShotsStaySilentIfAllocationIsRejected(Type type)
+    {
+        Prepare(type); var owner = Spawn(type);
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        try
+        {
+            count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
+            typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
+            Assert.Empty(requests); Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
     [Theory]
     [InlineData(typeof(XSharp.Enemies.X3.Crablaster), (byte)0x38)]
     [InlineData(typeof(XSharp.Enemies.X3.HeadGunner), (byte)0x13)]
