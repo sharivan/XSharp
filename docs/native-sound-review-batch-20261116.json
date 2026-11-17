@@ -724,5 +724,22 @@
       "commandCallReferences": 101
     },
     "limits": "Generic patrol velocity, player proximity, health/defense/contact, single-component death and visual remain adapters. Native multipart health, staged debris and complete AI/SPC/acoustic parity are not certified."
+  },
+  "x1DoorFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/objects/x1-boss-door-sound-source.json",
+    "commands": [
+      "X1/Common/40",
+      "X1/Common/41"
+    ],
+    "nativeCaptureFrames": 300,
+    "validatedJslCandidates": 3,
+    "originalDoorFrames": [
+      119,
+      247
+    ],
+    "dx9PenguinRoomPassed": true,
+    "audioTestsPassed": 80,
+    "audioTestsSkipped": 1
   }
 }

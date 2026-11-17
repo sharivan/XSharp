@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 68,
-    "verifiedNativeCallSites": 95,
-    "commandCallReferences": 101,
-    "renamedAudioFiles": 67,
-    "renamedIndividualManifests": 67,
+    "commandContextDefinitions": 70,
+    "verifiedNativeCallSites": 98,
+    "commandCallReferences": 104,
+    "renamedAudioFiles": 69,
+    "renamedIndividualManifests": 69,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -84,5 +84,16 @@
     "audibleReferences": 11491,
     "encodedBytes": 308098819,
     "scope": "Exact ordered bank-set aliases; no native sound semantics or SPC voice arbitration inference."
+  },
+  "bossDoorCheckpoint": {
+    "nativeCaptureTestsPassed": 3,
+    "audioTestsPassed": 80,
+    "audioTestsSkipped": 1,
+    "originalMovieObservedFrames": [
+      119,
+      247
+    ],
+    "dx9PenguinRoomPassed": true,
+    "source": "docs/objects/x1-boss-door-sound-source.json"
   }
 }

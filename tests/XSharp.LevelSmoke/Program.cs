@@ -581,6 +581,11 @@ internal static class Program
         var boss = engine.Boss as XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin
             ?? throw new InvalidOperationException("The imported Penguin boss event was not registered.");
         var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle);
+        var doorSounds = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += request =>
+        {
+            if (request.Source == typeof(XSharp.Engine.Entities.Objects.BossDoor).FullName) doorSounds.Add(request);
+        };
         bool opened = false, crossed = false, closing = false, closed = false;
         door.OpeningEvent += _ => opened = true; door.PlayerCrossingEvent += _ => crossed = true;
         door.ClosingEvent += _ => closing = true; door.ClosedEvent += _ => closed = true;
@@ -591,6 +596,9 @@ internal static class Program
         engine.Input = XSharp.Engine.Keys.NONE;
         if (!engine.BossBattle || !opened || !crossed || !closing)
             throw new InvalidOperationException($"Room entry failed: opened={opened}, crossed={crossed}, closing={closing}, closed={closed}, battle={engine.BossBattle}, player={engine.Player.Origin}, door={door.State}.");
+        if (!doorSounds.TakeLast(2).Select(r => r.Command).SequenceEqual(new byte[] { 0x40, 0x41 }) ||
+            doorSounds.Any(r => r.Game != XSharp.Engine.Content.OriginalGame.X1))
+            throw new InvalidOperationException("The imported Penguin door did not use its native opening/closing commands.");
         var introSound = engine.GetSoundChannelByIndex(3).Stream.Source;
         string? introTrack = introSound?.RelativePath;
         if (introSound?.Names.Contains("Boss Intro") != true || boss.Alive || !engine.Player.InputLocked)

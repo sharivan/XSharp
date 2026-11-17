@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "BossDoor",
+  "sourceSpans": [
+    {
+      "revision": "USA 1.0",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "address": "81E767",
+      "length": 141,
+      "sha256": "3C51849035241695982E8A732021D6DAA02AC432D9214DD71D5C10C35C99357F"
+    },
+    {
+      "revision": "USA Rev 1",
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "address": "81E777",
+      "length": 141,
+      "sha256": "918542E47C451C5CB18CA08DF476A8CA85E6F6C9640897DFDDCD1047C0300D91"
+    }
+  ],
+  "opening": {
+    "command": "40",
+    "assetRevisionCall": "81E77B",
+    "condition": "Fresh animation frame byte, then flags & 7F nonzero."
+  },
+  "closing": {
+    "secondDoorCommand": "41",
+    "firstDoorCommand": "40",
+    "secondDoorCall": "81E7E8",
+    "firstDoorCall": "81E7EF",
+    "condition": "Subtype bit 80 selects second-door closing sound; XSharp StartBossBattle is authored from the same bit."
+  },
+  "nativeCapture": {
+    "game": "X1",
+    "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "movie": "Penguin Fight.bk2",
+    "movieSha256": "456B0F8BF665E2F03DAAC810149084F782EF35D3636413034636BF5F94F214E3",
+    "core": "BSNESv115+",
+    "frames": 300,
+    "traceSha256": "FD579A38617396CCDE3B23624F428C24910A7FE1650D8ED3D73F99F8DFDAA404",
+    "executableSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "coreImageSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+    "scriptSha256": "6B3C0DF458EAC681BDA431016B95D7A0FDEEAF6B97CBD1D3609305BD0F56CB9B",
+    "queueEntries": 3,
+    "validatedJslCandidates": 3,
+    "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
+  },
+  "observedDoorEntries": [
+    {
+      "frame": "119",
+      "queue_pc": "8088CD",
+      "command": "40",
+      "D": "1628",
+      "P": "30",
+      "S": "0129",
+      "stack_return": "81E78E",
+      "jsl_call_site": "81E78B",
+      "stage": "8",
+      "player_x": "1959318",
+      "player_y": "102245",
+      "player_state": "24",
+      "player_substate": "2",
+      "dp_01": "4",
+      "dp_0a": "7",
+      "dp_0b": "137",
+      "dp_0f": "1",
+      "dp_13": "2",
+      "dp_17": "4"
+    },
+    {
+      "frame": "247",
+      "queue_pc": "8088CD",
+      "command": "41",
+      "D": "1628",
+      "P": "30",
+      "S": "0129",
+      "stack_return": "81E7FB",
+      "jsl_call_site": "81E7F8",
+      "stage": "8",
+      "player_x": "1973006",
+      "player_y": "102245",
+      "player_state": "30",
+      "player_substate": "0",
+      "dp_01": "8",
+      "dp_0a": "7",
+      "dp_0b": "137",
+      "dp_0f": "0",
+      "dp_13": "16",
+      "dp_17": "136"
+    }
+  ],
+  "commonAudioBanksAcrossRevisions": {
+    "first": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "second": "C65216760BA99178100A10D98457CF11496C2097",
+    "banks": [
+      {
+        "id": 0,
+        "equal": true,
+        "blocks": [
+          {
+            "Target": 3472,
+            "bytes": 20,
+            "sha256": "48E719B72E7D0182DA9B302839F15ABF355EA2AB54E88A437E36165D6E04D1EF"
+          },
+          {
+            "Target": 704,
+            "bytes": 2757,
+            "sha256": "43D0BD67A7796FFFCFF7EB30695EF1946E14E61A3DD9C001FABB5AE7D3BA59C5"
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "equal": true,
+        "blocks": [
+          {
+            "Target": 7168,
+            "bytes": 10884,
+            "sha256": "32110667C87964BFDB3E7E149F895E8074CDDFE9AADE23DE0420290920230B01"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "equal": true,
+        "blocks": [
+          {
+            "Target": 18176,
+            "bytes": 31534,
+            "sha256": "76A200B08AEE19C42670EE95415E9E26BB07215C0F45736C1CB8533718903684"
+          }
+        ]
+      }
+    ]
+  },
+  "engine": {
+    "openingGate": "existing state update 44 retained",
+    "closingGate": "closing state entry",
+    "nativePool": [
+      4,
+      6,
+      7
+    ],
+    "missingNative": "Existing legacy opening/closing recordings remain the fallback.",
+    "otherGames": "X2/X3 door commands remain under review and keep existing fallback."
+  },
+  "validation": {
+    "nativeCaptureTestsPassed": 3,
+    "audioTestsPassed": 80,
+    "audioTestsSkipped": 1,
+    "dx9ImportedPenguinDoor": true,
+    "entryFrames": 296,
+    "introductionFrames": 201,
+    "bossAliveVisibleAndFullHealth": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641
+  },
+  "limits": "Verified source call identity, native movie observations and functional XSharp door cues. No complete original door/camera/animation/lag or acoustic/SPC arbitration parity claim."
+}

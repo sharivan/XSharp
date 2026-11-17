@@ -1,5 +1,6 @@
 ﻿using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
@@ -39,6 +40,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
     {
         Engine.PrecacheSound("Door Opening", @"X1\Door Opening.wav");
         Engine.PrecacheSound("Door Closing", @"X1\Door Closing.wav");
+        Engine.PrecacheNativeSoundContext(Engine.CurrentGame);
     }
     #endregion
 
@@ -188,7 +190,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
     internal void OnOpening(long frameCounter)
     {
         if (frameCounter == 44)
-            Engine.PlaySound(0, "Door Opening", true);
+            PlayDoorSound(false);
     }
 
     private Vector GetCameraMoveOffset()
@@ -254,8 +256,18 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     internal void OnStartClosing()
     {
-        Engine.PlaySound(0, StartBossBattle ? "Door Closing" : "Door Opening", true);
+        PlayDoorSound(true);
         ClosingEvent?.Invoke(this);
+    }
+
+    private void PlayDoorSound(bool closing)
+    {
+        // X1 $81:E77B opens. $81:E7E8 closes the second (subtype bit 80)
+        // door with 41; $81:E7EF uses 40 for the first door's closing movement.
+        byte command = closing && StartBossBattle ? (byte)0x41 : (byte)0x40;
+        if (Engine.CurrentGame == OriginalGame.X1 && Engine.PlayNativeSound(OriginalGame.X1, command,
+            closing ? "Boss door closing" : "Boss door opening", GetType().FullName)) return;
+        Engine.PlaySound(0, closing && StartBossBattle ? "Door Closing" : "Door Opening", true);
     }
 
     internal void OnEndClosing()

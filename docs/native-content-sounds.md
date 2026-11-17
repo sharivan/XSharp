@@ -124,8 +124,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 68 command/context
-identities, 95 unique verified call sites and 101 command/call references; 67 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 70 command/context
+identities, 98 unique verified call sites and 104 command/call references; 69 identities have named audible clips.
 
 ## Remaining audit
 
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 67 physical clips and their individual manifests for 68 identities.
+The expanded catalog now names 69 physical clips and their individual manifests for 70 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -351,3 +351,19 @@ with the same next footstep, position/velocity/animation and engine RNG, then
 checked mechanical breakup without 23 or asset-cache growth. All 168 X1 files /
 3641 audible references decoded and hash-verified after renaming the 42 clip and
 paired manifest. See [bounded source and limits](enemies/native/mole-borer-sound-source.json).
+
+
+X1 BossDoor now uses Common 40 for opening and first-door closing, and Common 41
+for second-door closing (native subtype bit 80, represented by StartBossBattle).
+The existing opening-update-44 and closing-entry callbacks retain their timing;
+native clips use the prepared enemy pool, preserving player/music channels.
+Missing native assets and the still-unreviewed X2/X3 door commands retain the
+existing legacy fallback. Both media files and their paired manifests are named.
+[The source record](objects/x1-boss-door-sound-source.json) includes original
+BizHawk observations at frames 119/247 and both ROM revisions. The reusable
+[read-only capture tool](native-sound-capture.md) avoids a whole-memory/CPU trace.
+
+Two door routing cases and 80 complete audio cases passed (one optional extracted
+MP3-manifest fixture skipped). Real imported Penguin DX9 entry completed in 296
+updates, with its native opening/closing requests and normal boss intro/spawn/
+first attack. All 168 X1 files /3641 audible references decoded and hash-verified.

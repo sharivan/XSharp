@@ -30,6 +30,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `727655be3580e14764031d8f0a8f9cb2ea5e7bd266b1c3f63c37f4eb4fc68c21.flac` | `x1-3C-ride-armor-punch-impact.flac` |
 | X1 | `fd4e2b45b12aa6b6fff35281a5225ffbd05b6ce98ec2a42916e9bf53c66886cf.flac` | `x1-3D-compressor-ground-impact.flac` |
 | X1 | `c9af8af1665ef86873034f41afe07e9a268c5cb279f09021565e22cb8f6e73dd.flac` | `x1-3F-flame-pillar-emergence.flac` |
+| X1 | `7e6eece4a607688d07f5cfcecb79c3c7dd7f9e03c084166e38181b7d517d738e.flac` | `x1-40-boss-door-movement.flac` |
+| X1 | `d82dc42dd3d248bdeb849024ab159eb3f3ea1c604a4dae60867ec85e478efaee.flac` | `x1-41-boss-door-closing.flac` |
 | X1 | `b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51.flac` | `x1-42-mole-borer-footstep.flac` |
 | X1 | `ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac` | `x1-43-flutter-and-mechanical-movement.flac` |
 | X1 | `c06f654ac068e92a25f57204d8925cb7689b83174989d956b38148170573f600.flac` | `x1-44-gun-volt-electric-discharge.flac` |
@@ -80,4 +82,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 67 renamed audio files and 67 renamed individual manifests.
+Current inventory: 69 renamed audio files and 69 renamed individual manifests.

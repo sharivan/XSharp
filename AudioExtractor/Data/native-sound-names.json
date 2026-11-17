@@ -480,5 +480,19 @@
     "Command": 66,
     "Name": "Mole Borer Footstep",
     "Evidence": "83C049"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 64,
+    "Name": "Boss Door Movement",
+    "Evidence": "81E77B;81E7EF"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 65,
+    "Name": "Boss Door Closing",
+    "Evidence": "81E7E8"
   }
 ]

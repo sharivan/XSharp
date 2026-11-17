@@ -186,6 +186,26 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/7e6eece4a607688d07f5cfcecb79c3c7dd7f9e03c084166e38181b7d517d738e.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-40-boss-door-movement.flac",
+      "originalManifest": "X1/Sfx/Clips/7e6eece4a607688d07f5cfcecb79c3c7dd7f9e03c084166e38181b7d517d738e.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-40-boss-door-movement.flac.clip.json",
+      "sha256": "1F80EE526BF126BA8285B9D0FC5DA8894A0C895FD34E30A5980C98B453237B52",
+      "pcmSha256": "0A31C63BA4DEAFD01A32DCA3E71F5AC3D2EDC7F7581B611EDF532FD38298D8E2",
+      "deduplicationKey": "7e6eece4a607688d07f5cfcecb79c3c7dd7f9e03c084166e38181b7d517d738e"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/d82dc42dd3d248bdeb849024ab159eb3f3ea1c604a4dae60867ec85e478efaee.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-41-boss-door-closing.flac",
+      "originalManifest": "X1/Sfx/Clips/d82dc42dd3d248bdeb849024ab159eb3f3ea1c604a4dae60867ec85e478efaee.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-41-boss-door-closing.flac.clip.json",
+      "sha256": "644AAD3C9C77115BAA849667E2AA59AAD12CAADDBAD2EABB4D1F7B91E78D7B44",
+      "pcmSha256": "4C59FBA048E07C648F3F1D34ED3F55D64FFADC2B0BF2FF222D760F1A170BA1E5",
+      "deduplicationKey": "d82dc42dd3d248bdeb849024ab159eb3f3ea1c604a4dae60867ec85e478efaee"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51.flac",
       "renamedFile": "X1/Sfx/Clips/x1-42-mole-borer-footstep.flac",
       "originalManifest": "X1/Sfx/Clips/b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51.flac.clip.json",

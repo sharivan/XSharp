@@ -1340,6 +1340,45 @@
           "sha256": "3DA2DF597DF45753F2FF5B433D3F8CA9C196615DA96AA3FAB98BCC2765C9AAAE"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 64,
+      "name": "Boss Door Movement",
+      "calls": [
+        {
+          "address": "81E77B",
+          "target": "8088CD",
+          "spanStart": "81E76B",
+          "bytes": "A5171010297F8517A50F297FF006A94022CD8880A50F3005",
+          "sha256": "FF602332E1E2A5A097AD5D15D46E9A690202CD079134FA5916C13C1EEE6EB14A"
+        },
+        {
+          "address": "81E7EF",
+          "target": "8088CD",
+          "spanStart": "81E7DF",
+          "bytes": "E69F84A50B1007A94122CD888060A94022CD88806022EA8E",
+          "sha256": "47D9C7CD2629C6E523019119DC2F78C27653A774DBC008587F451E38994D822C"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 65,
+      "name": "Boss Door Closing",
+      "calls": [
+        {
+          "address": "81E7E8",
+          "target": "8088CD",
+          "spanStart": "81E7D8",
+          "bytes": "E22022DC9F8422E69F84A50B1007A94122CD888060A94022",
+          "sha256": "919974DFA0D5C34AE7801E0C9BAA9E0CF89C2D9E39A8036126539B4D852E5BFF"
+        }
+      ]
     }
   ]
 }
