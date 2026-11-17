@@ -156,6 +156,10 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
             Origin = (Origin.X, Origin.Y + 16);
             State = AxeMaxTrunkState.RISING;
         }
+
+        // $81:B201 queues 7D on log initialization, including regenerated logs;
+        // the later throwing state does not request this formation sound again.
+        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x7D, "Axe Max log formation", GetType().FullName);
     }
 
     protected override void OnThink()

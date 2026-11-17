@@ -41,6 +41,44 @@
     },
     {
       "game": "X1",
+      "actor": "AxeMax",
+      "sourceSpans": [
+        {
+          "address": "81D070",
+          "length": 150,
+          "sha256": "67B7E8CCDB2DE9088AC51C18E3AC0339B88873034800F22C270EC6722F63F382",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "81D1F0",
+          "length": 58,
+          "sha256": "C4F6552AC4D872D7E5240404D4BDD561C1396FD6A70B6C0ED94BEA1DD1D61713",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "81B1D1",
+          "length": 52,
+          "sha256": "05B674D806AF0413B062A4538B27A2F8CEEE094196AF6C50E68F3187329C4C32",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "81B201",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 125,
+              "context": "Common",
+              "name": "Axe Max Log Formation"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
       "actor": "BallDeVoux",
       "sourceSpans": [],
       "queueCandidates": [],
@@ -2568,8 +2606,8 @@
     }
   ],
   "summary": {
-    "entries": 118,
-    "entriesWithSourceSpans": 51,
-    "queueCandidateReferences": 41
+    "entries": 119,
+    "entriesWithSourceSpans": 52,
+    "queueCandidateReferences": 42
   }
 }

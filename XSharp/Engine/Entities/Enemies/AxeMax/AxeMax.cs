@@ -35,6 +35,8 @@ public class AxeMax : Sprite
     [Precache]
     internal static void Precache()
     {
+        // The composite root/base/logs are Sprites, so declare their fixed source bank explicitly.
+        Engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X1);
         var palette = Engine.PrecachePalette("axeMaxPalette", AXE_MAX_PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("AxeMax", true, true);
 

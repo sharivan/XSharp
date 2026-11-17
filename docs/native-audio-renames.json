@@ -356,6 +356,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/b355dbece8b86bf4e9d86d670d375c9aed9a40748fff4fd9f8dd6be6d63d4182.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-7D-axe-max-log-formation.flac",
+      "originalManifest": "X1/Sfx/Clips/b355dbece8b86bf4e9d86d670d375c9aed9a40748fff4fd9f8dd6be6d63d4182.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-7D-axe-max-log-formation.flac.clip.json",
+      "sha256": "BE29207EB893AFF4D216DC94A6C9DC4428140FA4C55B0F2B730043F9D34022AC",
+      "pcmSha256": "2382531A053CB135E3EA9824E30FF1C00B4177340FA0DC874612AEE7F737543B",
+      "deduplicationKey": "b355dbece8b86bf4e9d86d670d375c9aed9a40748fff4fd9f8dd6be6d63d4182"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac",
       "renamedFile": "X1/Sfx/Clips/x1-93-destruction-burst-1.flac",
       "originalManifest": "X1/Sfx/Clips/b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac.clip.json",

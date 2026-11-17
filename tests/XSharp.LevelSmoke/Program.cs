@@ -234,6 +234,7 @@ internal static class Program
             actor.Kill(); BaseEngine.RunSingleFrame();
         }
         MoleBorerAudioSmoke.Check(engine);
+        AxeMaxAudioSmoke.Check(engine);
         NativeExplosionAudioSmoke.Check(engine);
         foreach (bool rainy in new[] { false, true })
         {
@@ -716,6 +717,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.EarthCommander>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.ArmorSoldier>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.MoleBorer>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.AxeMax.AxeMax>();
                 engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X2, "Overlay-5A");
             }
         }

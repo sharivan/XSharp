@@ -112,10 +112,17 @@ public class AxeMaxTrunkBase : Sprite
 
         for (int i = 0; i < TrunkCount; i++)
             SpawnTrunk(i);
+
+        // The native initial base is also projectile 08 (selector 02), alongside
+        // the two movable logs (selector 03). All three initialize through $81:B201.
+        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x7D, "Axe Max log formation", GetType().FullName);
     }
 
     private void SpawnTrunk(int index)
     {
+        // Each host log also creates a hurtbox. Leave a failed attempt available
+        // for the existing regeneration retry instead of creating a partial log.
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2) return;
         AxeMaxTrunk trunk = Engine.Entities.Create<AxeMaxTrunk>();
         trunkPile.Add(trunk);
 

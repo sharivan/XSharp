@@ -264,6 +264,30 @@
       ],
       "Code": "XSharp/Engine/Entities/Enemies/MegaTortoise/MegaTortoiseBomb.cs",
       "SoundReview": "Parent creation, projectile 25, deferred explosion 4A and its camera check; source: mega-tortoise-bomb-sound-source.json. Native visual/motion/damage adapters remain separate."
+    },
+    {
+      "Game": "X1",
+      "Name": "AxeMax",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Spans": [
+        {
+          "Address": "81D070",
+          "Length": 150,
+          "Sha256": "67B7E8CCDB2DE9088AC51C18E3AC0339B88873034800F22C270EC6722F63F382"
+        },
+        {
+          "Address": "81D1F0",
+          "Length": 58,
+          "Sha256": "C4F6552AC4D872D7E5240404D4BDD561C1396FD6A70B6C0ED94BEA1DD1D61713"
+        },
+        {
+          "Address": "81B1D1",
+          "Length": 52,
+          "Sha256": "05B674D806AF0413B062A4538B27A2F8CEEE094196AF6C50E68F3187329C4C32"
+        }
+      ],
+      "Code": "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
+      "SoundReview": "Log formation 7D, base and movable logs on initialization, including regeneration. Existing host controller remains an adapter. axe-max-sound-source.json"
     }
   ]
 }

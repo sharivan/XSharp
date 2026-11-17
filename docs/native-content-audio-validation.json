@@ -140,5 +140,14 @@
     "outsideNativeViewIsSilent": true,
     "scope": "X1 bank identity, deferred cue ownership, bounds and allocation guard; native bomb/visual body and SPC arbitration remain adapters.",
     "selectedRegressionsPassed": 268
+  },
+  "axeMaxFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/axe-max-sound-source.json",
+    "focusedCasesPassed": 8,
+    "realMixedDx9Passed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641,
+    "scope": "Base and movable log initialization including regeneration; no repeated throw cue. Existing motion, native SPC mixing and visual parity remain adapters."
   }
 }

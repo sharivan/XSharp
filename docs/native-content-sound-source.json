@@ -1515,6 +1515,22 @@
           "sha256": "5A2E65D58620704103C95E83FF933BA7EBCAEA350331AAFE770F42AB7EF16CD5"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 125,
+      "name": "Axe Max Log Formation",
+      "calls": [
+        {
+          "address": "81B201",
+          "target": "8088A2",
+          "spanStart": "81B1F1",
+          "bytes": "E63022078F84A9038527A9028526A97D22A28880C220A9D6",
+          "sha256": "EEEF3E848D3B16984B99E8D473C7D922F68C87D3DF818A49D9096230F50EA937"
+        }
+      ]
     }
   ]
 }

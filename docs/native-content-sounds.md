@@ -439,3 +439,20 @@ The host visual is still an adapter for actor 4A's presentation and contact.
 full Stag and initial Penguin movie queue-frame groups, validated callers,
 ROM/movie/core/tool hashes and the local trace locations. A movie's lack of
 a particular actor/cue is not interpreted as proof that its action is silent.
+
+
+Axe Max queues Common 7D when each log initializes, including its base and
+regenerated movable logs. The native parent creates three projectile-08 actors
+with parameters 0402/0403; the queue belongs to their initialization at $81:B201
+in USA 1.0 ($81:B20B in the captured USA Rev 1 movie). Throwing an existing log
+does not replay this cue. The core composite explicitly precaches its X1 context
+even when placed in an X2/X3 level. A log and its hurtbox are allocated together
+only when both entity slots fit.
+
+Eight focused lifecycle/pool cases passed. Real mixed-stage DX9 initialized the
+three log cues, restored initialized logs without replaying them, and performed
+no additional asset loading. All 168 X1 files /3641 audible references decode
+and hash-check after naming the paired clip/manifest
+`x1-7D-axe-max-log-formation.flac`. [Source and movie observations](enemies/native/axe-max-sound-source.json)
+retain the ten captured native queue rows and distinguish verified cue ownership
+from the existing movement/regeneration adapters.
