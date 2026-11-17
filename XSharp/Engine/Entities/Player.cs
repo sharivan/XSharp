@@ -860,7 +860,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnCreate();
 
-        SpriteSheetName = "X";
+        SpriteSheetName = Engine.PlayerProfile.SpriteSheetName;
         Respawnable = true;
     }
 
@@ -1218,7 +1218,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ladderMountPhase = LadderMountPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
-        PaletteName = "x1NormalPalette";
+        PaletteName = Engine.PlayerProfile.NormalPaletteName;
         Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
@@ -2371,7 +2371,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     this.chargingFrameCounter = 0;
                     chargingFrameCounter2 = 0;
 
-                    PaletteName = "x1NormalPalette";
+                    PaletteName = Engine.PlayerProfile.NormalPaletteName;
 
                     ChargingEffect effect = ChargingEffect;
                     if (effect != null)
@@ -2438,7 +2438,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames)
             {
                 int frame = chargingFrameCounter2 - Engine.PlayerBuster.MinimumChargeFrames;
-                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : "x1NormalPalette";
+                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : Engine.PlayerProfile.NormalPaletteName;
 
                 ChargingEffect effect = ChargingEffect;
                 if (effect == null)

@@ -12,6 +12,8 @@ internal static class BusterProfileSmoke
     {
         var profile = engine.PlayerBuster;
         var common = engine.CommonAudio;
+        var playerProfile = engine.PlayerProfile;
+        var physics = engine.PlayerPhysics;
         if (profile.SourceGame == null || !engine.HasNativeSoundAssets(profile.SourceGame.Value))
             throw new InvalidOperationException("Select --buster-profile with XSHARP_BUSTER=x1/x2/x3 and installed native assets.");
         int cached = ((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!).Count;
@@ -31,14 +33,15 @@ internal static class BusterProfileSmoke
         // Restore must recover the saved selection before reloading entities/assets.
         typeof(BaseEngine).GetField("playerBuster",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,BusterProfile.Custom);
         typeof(BaseEngine).GetField("commonAudio",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,CommonAudioProfile.Custom);
+        typeof(BaseEngine).GetField("playerProfile",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,PlayerProfile.Custom);
         saved.Position=0;
         using(var reader=new BinaryReader(saved,System.Text.Encoding.UTF8,true)) engine.Deserialize(reader);
         string[] restored=engine.Entities.OfType<BusterWeapon>().Where(s=>s.Alive).Select(s=>s.CurrentAnimation.Name).ToArray();
-        if(engine.PlayerBuster!=profile || engine.CommonAudio!=common || !before.SequenceEqual(restored) || cues.Count(c=>c.Action.StartsWith("Buster "))!=3)
+        if(engine.PlayerProfile!=playerProfile || engine.PlayerPhysics!=physics || engine.Player.Physics!=physics || engine.PlayerBuster!=profile || engine.CommonAudio!=common || !before.SequenceEqual(restored) || cues.Count(c=>c.Action.StartsWith("Buster "))!=3)
             throw new InvalidOperationException("Restoring the profile or shot state changed art or replayed firing audio.");
         if(((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!).Count!=cached)
             throw new InvalidOperationException("Buster actions loaded uncached assets.");
-        Console.WriteLine(JsonSerializer.Serialize(new { busterProfile=profile.Name,stage=engine.CurrentGame.ToString(),source=profile.SourceGame.ToString(),shots=3,cached,stateRoundTrip=true }));
+        Console.WriteLine(JsonSerializer.Serialize(new { playerProfile=playerProfile.Name,physics=physics.Name,busterProfile=profile.Name,stage=engine.CurrentGame.ToString(),source=profile.SourceGame.ToString(),shots=3,cached,stateRoundTrip=true }));
         return 0;
     }
 }

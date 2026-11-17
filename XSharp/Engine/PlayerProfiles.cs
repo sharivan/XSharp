@@ -1,0 +1,40 @@
+using System;
+using XSharp.Engine.Players;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private bool profileEnvironmentConfigured;
+    private PlayerProfile playerProfile = XSharp.Engine.Players.PlayerProfile.Custom;
+    private void ConfigurePlayerProfileEnvironment()
+    {
+        if (profileEnvironmentConfigured) return;
+        profileEnvironmentConfigured = true;
+        string bundle = Environment.GetEnvironmentVariable("XSHARP_PLAYER");
+        if (!string.IsNullOrWhiteSpace(bundle)) PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(bundle);
+        string buster = Environment.GetEnvironmentVariable("XSHARP_BUSTER");
+        if (!string.IsNullOrWhiteSpace(buster)) PlayerBuster = BusterProfile.FromName(buster);
+        string audio = Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO");
+        if (!string.IsNullOrWhiteSpace(audio)) CommonAudio = CommonAudioProfile.FromName(audio);
+        string physics = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
+        if (!string.IsNullOrWhiteSpace(physics)) PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
+    }
+
+    /// <summary>Applies the bundle before loading a level. The host may subsequently override
+    /// physics, buster or common audio independently during the same configuration phase.</summary>
+    public PlayerProfile PlayerProfile
+    {
+        get => playerProfile;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value); value.Validate();
+            if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
+                throw new InvalidOperationException("Select the player profile before loading the level.");
+            PlayerBuster = value.Buster;
+            CommonAudio = value.Audio;
+            if (value.Physics != null) PlayerPhysics = value.Physics;
+            playerProfile = value;
+        }
+    }
+}

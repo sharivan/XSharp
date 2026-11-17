@@ -5,6 +5,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine;
 
 /// <summary>Player movement parameters in pixels and frames, captured when a player spawns.</summary>
+[XSharp.Serialization.Serializable]
 public record PlayerPhysicsProfile
 {
     /// <summary>Shared X movement defaults; game-specific profiles derive from this record.</summary>

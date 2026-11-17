@@ -1,0 +1,51 @@
+using System;
+using XSharp.Engine.Content;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>Player configuration independent of stage content. The current shared
+/// sprite projection can be replaced by a precached game/custom sprite sheet.</summary>
+[Serializable]
+public abstract record PlayerProfile
+{
+    public static PlayerProfile Custom { get; } = new CustomPlayerProfile();
+    public static PlayerProfile X1 { get; } = new MegaManXPlayerProfile();
+    public static PlayerProfile X2 { get; } = new MegaManX2PlayerProfile();
+    public static PlayerProfile X3 { get; } = new MegaManX3PlayerProfile();
+    public string Name { get; init; } = "custom";
+    public OriginalGame? SourceGame { get; init; }
+    /// <summary>Null retains the host's explicit or stage-default physics selection.</summary>
+    public PlayerPhysicsProfile Physics { get; init; }
+    public BusterProfile Buster { get; init; } = BusterProfile.Custom;
+    public CommonAudioProfile Audio { get; init; } = CommonAudioProfile.Custom;
+    public string SpriteSheetName { get; init; } = "X";
+    public string NormalPaletteName { get; init; } = "x1NormalPalette";
+    /// <summary>The built-in legacy projection is not native X1/X2/X3 OAM/armor art.</summary>
+    public bool UsesLegacyVisualProjection => SpriteSheetName == "X";
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(SpriteSheetName) ||
+            string.IsNullOrWhiteSpace(NormalPaletteName) || Buster == null || Audio == null ||
+            SourceGame.HasValue && !Enum.IsDefined(SourceGame.Value)) throw new ArgumentException("Invalid player profile.");
+        Physics?.Validate(); Buster.Validate(); Audio.Validate();
+    }
+    public static PlayerProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
+    {
+        null or "" or "custom" => Custom, "x1" => X1, "x2" => X2, "x3" => X3,
+        _ => throw new ArgumentException($"Unknown player profile '{name}'.", nameof(name))
+    };
+}
+[Serializable] public record CustomPlayerProfile : PlayerProfile;
+[Serializable] public sealed record MegaManXPlayerProfile : PlayerProfile
+{
+    public MegaManXPlayerProfile() { Name = "x1"; SourceGame = OriginalGame.X1; Physics = PlayerPhysicsProfile.MegaManX; Buster = BusterProfile.X1; Audio = CommonAudioProfile.X1; }
+}
+[Serializable] public sealed record MegaManX2PlayerProfile : PlayerProfile
+{
+    public MegaManX2PlayerProfile() { Name = "x2"; SourceGame = OriginalGame.X2; Physics = PlayerPhysicsProfile.MegaManX2; Buster = BusterProfile.X2; Audio = CommonAudioProfile.X2; }
+}
+[Serializable] public sealed record MegaManX3PlayerProfile : PlayerProfile
+{
+    public MegaManX3PlayerProfile() { Name = "x3"; SourceGame = OriginalGame.X3; Physics = PlayerPhysicsProfile.MegaManX3; Buster = BusterProfile.X3; Audio = CommonAudioProfile.X3; }
+}

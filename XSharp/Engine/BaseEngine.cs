@@ -86,6 +86,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Engine == null)
         {
             Engine = (BaseEngine) Activator.CreateInstance(engineType, true);
+            Engine.ConfigurePlayerProfileEnvironment();
             Engine.Initialize(initializers);
         }
     }
@@ -899,6 +900,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected virtual void Initialize(dynamic initializers)
     {
+        ConfigurePlayerProfileEnvironment();
         RNG = new RNG();
 
         Entities = new EntityFactory();
@@ -3378,6 +3380,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == "xsharp-state:player-v6")
+            {
+                PlayerProfile = (XSharp.Engine.Players.PlayerProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile));
+                playerPhysics = (PlayerPhysicsProfile)serializer.ReadValue(typeof(PlayerPhysicsProfile));
+                playerPhysics.Validate();
+                explicitPlayerPhysics = serializer.ReadBool();
+                romPath = serializer.ReadString(false);
+            }
             if (romPath == "xsharp-state:profiles-v5")
             {
                 PlayerBuster = (XSharp.Engine.Players.BusterProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.BusterProfile));
@@ -3771,7 +3781,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (LOAD_ROM)
         {
-            if (PlayerBuster != XSharp.Engine.Players.BusterProfile.Custom || CommonAudio != XSharp.Engine.Players.CommonAudioProfile.Custom)
+            if (PlayerProfile != XSharp.Engine.Players.PlayerProfile.Custom)
+            {
+                serializer.WriteString("xsharp-state:player-v6", false);
+                serializer.WriteValue(typeof(XSharp.Engine.Players.PlayerProfile), PlayerProfile);
+                serializer.WriteValue(typeof(PlayerPhysicsProfile), PlayerPhysics);
+                serializer.WriteBool(explicitPlayerPhysics);
+            }
+            if (PlayerProfile != XSharp.Engine.Players.PlayerProfile.Custom || PlayerBuster != XSharp.Engine.Players.BusterProfile.Custom || CommonAudio != XSharp.Engine.Players.CommonAudioProfile.Custom)
             {
                 serializer.WriteString("xsharp-state:profiles-v5", false);
                 serializer.WriteValue(typeof(XSharp.Engine.Players.BusterProfile), PlayerBuster);
@@ -6251,6 +6268,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         instance.GameManager = gameManager;
         gameManager?.Context.Validate();
         foreach (var module in modules) instance.Content.RegisterModule(module);
+        instance.ConfigurePlayerProfileEnvironment();
         configure?.Invoke(instance);
         Engine = instance;
         instance.Initialize(initializers);
@@ -6284,6 +6302,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 ["GameName"] = GameManager?.Id ?? CurrentLevelDefinition?.Id ?? Path.GetFileNameWithoutExtension(ROMPath) ?? "XSharp",
                 ["XSharpEngine"] = GetType().FullName,
+                ["XSharpPlayerProfile"] = PlayerProfile.Name,
+                ["XSharpBusterProfile"] = PlayerBuster.Name,
+                ["XSharpCommonAudioProfile"] = CommonAudio.Name,
                 ["XSharpPhysics"] = PlayerPhysics.Name,
                 ["XSharpOriginalObjectSlots"] = UseOriginalObjectSlots ? "1" : "0",
                 ["PAL"] = "0"

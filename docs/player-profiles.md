@@ -81,3 +81,30 @@ Remaining requested features, in priority order after the two profile APIs:
 complete X1/X2/X3/custom player bundles; armor equipment and effects; selectable
 special weapons/energy; pause equipment menu. They must share the existing
 physics base and preserve renderer/audio-independent simulation.
+
+
+## Player bundle configuration
+
+`PlayerProfile` is a common base with `CustomPlayerProfile`, `MegaManXPlayerProfile`,
+`MegaManX2PlayerProfile` and `MegaManX3PlayerProfile` descendants. Select it in
+the initialization callback (`engine.PlayerProfile = PlayerProfile.X2`) or with
+`XSHARP_PLAYER=x1|x2|x3|custom`. A game bundle selects the matching existing
+physics, buster and shared audio policies independently of stage identity.
+Explicit per-system settings in the callback may then override that bundle.
+Environment-specific physics/buster/audio settings override the environment
+bundle; the initialization callback runs after environment configuration.
+
+A custom bundle can supply `Physics`, `Buster`, `Audio`, `SpriteSheetName` and
+`NormalPaletteName`. Null custom physics retains the host's explicit or automatic
+stage choice. Custom sprite/palette resources must be declared during level
+precache. The current built-in visual projection remains the legacy `X` sheet;
+`UsesLegacyVisualProjection` reports this explicitly. Native per-game player
+art, armor composition, weapon catalogs and pause-menu bindings remain pending.
+This bundle layer does not present those missing content modules as completed.
+
+A nondefault player bundle adds a `player-v6` envelope before the equipment
+profiles and existing terrain/session headers. It retains the actual physics
+parameters and the host's automatic/explicit physics choice, including an
+override supplied after selecting a bundle. Physics data is serializable without
+render/audio devices. Demo metadata also identifies player, buster and common
+audio profile names alongside the existing physics name.

@@ -59,5 +59,19 @@
   "legacySerializedCallbackSignaturesTested": 7,
   "nativeDecodedFiles": 555,
   "nativeAudibleReferences": 11491,
-  "nativeEncodedBytes": 308098819
+  "nativeEncodedBytes": 308098819,
+  "playerBundleFollowUp": {
+    "date": "2026-11-17",
+    "coreTestsPassed": 129,
+    "realDx9": {
+      "bundle": "x2",
+      "physics": "x2",
+      "buster": "x2",
+      "stage": "X1",
+      "shots": 3,
+      "cacheEntries": 270,
+      "stateRoundTrip": true
+    },
+    "scope": "Physics/buster/audio/custom sprite-resource bundle and persistence; built-in player art remains the legacy projection, armor/weapons/menu content pending."
+  }
 }
