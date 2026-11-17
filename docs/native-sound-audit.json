@@ -1046,8 +1046,33 @@
     {
       "game": "X2",
       "actor": "JellySeeker",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "2AC504",
+          "length": 714,
+          "sha256": "8B09A239126EA10D771404865E02B0495C8E628A091BAE3DD986978DECB52E59",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "2ACD59",
+          "length": 43,
+          "sha256": "8913257B6967AB9267949DE3DA90E6B60ECDE026708FC09532D37FA723D1B520",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "2AC6E7",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 116,
+              "context": "Song-15",
+              "name": "Jelly Seeker Electric Discharge"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 50,
       "art": "XSharp.Enemies.X2/Assets/Enemies/JellySeeker.json"
@@ -2416,7 +2441,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 47,
-    "queueCandidateReferences": 34
+    "entriesWithSourceSpans": 48,
+    "queueCandidateReferences": 35
   }
 }

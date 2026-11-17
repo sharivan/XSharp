@@ -1,13 +1,38 @@
 using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Content;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Functional JellySeeker controller. Functional defaults; native timing and weapon tables remain under review.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
-public sealed class JellySeeker : ContentEnemy
+/// <summary>Original X2 body choices, 20-update swims and 180-update animation-gated discharge.
+/// Native companion/debris and complete combat/culling parity remain separate.</summary>
+public sealed class JellySeeker : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(JellySeeker), new(EnemyMotion.Swim, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.75, Range: 160, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(JellySeeker), new(EnemyMotion.Swim, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.75, Range: 160, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    private JellySeekerControl control = new();
+    public JellySeekerPhase Phase => control.Phase;
+    [Precache] internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
+    }
+    protected override void InitializeOriginalControl()
+    {
+        var data = Data.Art.OriginalAnimation;
+        control.Initialize(Origin, data.Table, data.Read); OriginalAnimation = control.Animation;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+    }
+    protected override void ThinkOriginalControl()
+    {
+        var data = Data.Art.OriginalAnimation;
+        byte? cue = control.Step(Engine.Player?.Origin ?? Origin, Engine.RNG.NextValue, data.Table, data.Read);
+        OriginalAnimation = control.Animation;
+        Origin = control.Origin; Velocity = control.Velocity;
+        if (cue is { } command) PlayNativeSound(command, "Jelly Seeker electric discharge", context: "Song-15");
+    }
+    protected override Box GetHitbox() => control.Phase == JellySeekerPhase.Discharging
+        ? new(-24, -24, 48, 44) : new(-9, -17, 18, 34); // $06:CDFB / CDF6.
 }

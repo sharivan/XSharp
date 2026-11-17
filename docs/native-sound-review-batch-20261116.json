@@ -681,5 +681,23 @@
       "commandCallReferences": 99
     },
     "limits": "Warning/debris effects and RNG scheduling, campaign extinguish flags, native combat/drop dispatch and complete culling/emulator/acoustic parity remain outside the adaptation."
+  },
+  "jellySeekerFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/jelly-seeker-source.json",
+    "command": "X2/Song-15/74",
+    "controllerActorCasesPassed": 13,
+    "dx9Passed": true,
+    "restoredFrames": 30,
+    "restoredPulses": 10,
+    "soundCacheEntries": 126,
+    "runtimeCacheGrowth": false,
+    "catalog": {
+      "identities": 67,
+      "namedAudiblePairs": 66,
+      "uniqueQueueSites": 94,
+      "commandCallReferences": 100
+    },
+    "limits": "Adapted body movement/animation and cue requests; companion, native combat/debris, global SPC voice arbitration/pan, native RNG call order across all entities and live emulator acoustic parity are not certified."
   }
 }

@@ -1308,6 +1308,22 @@
           "sha256": "DAFEA397018F5C5518857C38DCB5D0431EBBFA31FB89D53FA481683534097263"
         }
       ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 116,
+      "name": "Jelly Seeker Electric Discharge",
+      "calls": [
+        {
+          "address": "2AC6E7",
+          "target": "00851E",
+          "spanStart": "2AC6D7",
+          "bytes": "0360A53385112273C608A50FF006A974221E8500C635D013",
+          "sha256": "7DA4EBDDD470290342A1EE3F15B96C62E5322E8BDD404287D1F41623AD9555DF"
+        }
+      ]
     }
   ]
 }

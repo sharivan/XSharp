@@ -11,6 +11,24 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void JellySeekerRequestsItsStageBankOnlyOnDischargeMarkers()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.JellySeeker)); engine.Camera.SetOrigin(new Vector(100, 116), false);
+        engine.RNG.UpdateSeed(15); var actor = Spawn(typeof(XSharp.Enemies.X2.JellySeeker));
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        for (int tick = 0; tick < 20; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Empty(requests);
+        for (int tick = 0; tick < 180; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Equal(60, requests.Count); Assert.Equal(new Vector(100, 100), actor.Origin);
+        Assert.All(requests, r =>
+        {
+            Assert.Equal(XSharp.Engine.Content.OriginalGame.X2, r.Game); Assert.Equal("Song-15", r.Context);
+            Assert.Equal(0x74, r.Command); Assert.Equal("Jelly Seeker electric discharge", r.Action);
+        });
+        Assert.Equal(XSharp.Enemies.Common.Native.JellySeekerPhase.Choosing, ((XSharp.Enemies.X2.JellySeeker)actor).Phase);
+    }
+
     [Theory]
     [InlineData(126)] [InlineData(800)]
     public void FlamePillarUsesItsPlacedEventForLifetimeAndQueuesEmergenceBeforeItsFirstMovement(int depth)

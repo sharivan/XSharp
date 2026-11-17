@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 66 command/context
-identities, 93 unique verified call sites and 99 command/call references; 65 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 67 command/context
+identities, 94 unique verified call sites and 100 command/call references; 66 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 47 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 48 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 65 physical clips and their individual manifests for 66 identities.
+The expanded catalog now names 66 physical clips and their individual manifests for 67 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -296,3 +296,25 @@ the expanded selected content/map/reader regression checkpoint passed 176 cases.
 The earlier real-assets/device backend checkpoint passed 70 with one optional
 extracted MP3-manifest fixture skipped. All 168 X1 files /3641 audible references
 were decoded and hash-verified after naming the new clip and paired manifest.
+
+
+Jelly Seeker now uses its native body decision, 20-update movement and 180-update
+discharge phase instead of the generic swimming brain. The preparation script 04
+reaches its end marker after 19 updates; discharge script 02 requests X2 Song-15
+command 74 when its advanced flags are nonzero ($2A:C6E7), producing 60 pulses.
+The one-update 80 loop flag must not be consumed as a low-bit event. Native near/far
+random thresholds, arithmetic velocity shifts and home bounds are retained in a
+renderer/audio-independent JellySeekerControl. Its companion and native debris/
+combat services remain separate; this is not complete enemy or SPC mixer parity.
+See [the source record](enemies/native/jelly-seeker-source.json).
+
+Thirteen focused control/actor cases passed. Real DX9 --jelly-seeker-native-audio
+passed with a finite prepared Song-15/74 clip, ten identical cue requests across
+30 frames after full engine restoration, and an unchanged 126-entry sound cache.
+A short source may already have been submitted to the physical device when a
+frame ends: that check uses OutputPending, not only the provider's Playing flag.
+All 211 X2 files /4276 audible references decoded and hash-verified after naming
+the clip and paired manifest. The catalog now contains 67 identities /66 named
+audible pairs, 94 queue sites /100 command references. The audit has bounded
+source spans for 48 of its 116 entries and 35 queue candidates; it remains an
+incremental worklist, not a full-roster completion claim.

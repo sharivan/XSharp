@@ -184,6 +184,24 @@
       "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/FlamePillar.animations.json",
       "Scope": "Renderer/audio-free emergence/return and audio gate; engine-local source-map patch adapter. Warning/debris/RNG/campaign/combat services retain documented limits.",
       "Research": "docs/enemies/native/flame-pillar-source.json"
+    },
+    {
+      "Game": "X2",
+      "Name": "JellySeeker",
+      "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "Spans": [
+        {
+          "Address": "2AC504",
+          "Length": 714,
+          "Sha256": "8B09A239126EA10D771404865E02B0495C8E628A091BAE3DD986978DECB52E59"
+        },
+        {
+          "Address": "2ACD59",
+          "Length": 43,
+          "Sha256": "8913257B6967AB9267949DE3DA90E6B60ECDE026708FC09532D37FA723D1B520"
+        }
+      ],
+      "AnimationMetadata": "XSharp.Enemies.X2/Assets/Enemies/JellySeeker.animations.json"
     }
   ]
 }

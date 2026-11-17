@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "JellySeeker",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "entry": "2AC504",
+  "sourceSpans": [
+    {
+      "address": "2AC504",
+      "length": 714,
+      "sha256": "8B09A239126EA10D771404865E02B0495C8E628A091BAE3DD986978DECB52E59"
+    },
+    {
+      "address": "2ACD59",
+      "length": 43,
+      "sha256": "8913257B6967AB9267949DE3DA90E6B60ECDE026708FC09532D37FA723D1B520"
+    },
+    {
+      "address": "08DD6A",
+      "length": 140,
+      "sha256": "DCF83B3B338E530031BD797A3812F1665850F83CF3A703C45499F4230EF45BBA"
+    },
+    {
+      "address": "08C673",
+      "length": 104,
+      "sha256": "4F61E754154257026597FD65C0DC0B545396C5E73CFD8BE26A50CC22303EB74A"
+    }
+  ],
+  "decisions": {
+    "homeBounds": [
+      128,
+      100
+    ],
+    "horizontalNearStrictlyBelow": 32,
+    "farRandomThreshold": 12,
+    "nearRandomThreshold": 6,
+    "randomMask": 15,
+    "moveUpdates": 20,
+    "farVelocityArithmeticShift": 1,
+    "nearVelocityArithmeticShift": 3
+  },
+  "discharge": {
+    "preparationSelector": 4,
+    "preparationEndAfter": 19,
+    "selector": 2,
+    "updates": 180,
+    "queue": "2AC6E7",
+    "command": "74",
+    "context": "Song-15",
+    "markerPolicy": "Advance native script; queue when flags != 0, including 80 end/loop marker; do not consume it.",
+    "pulses": 60
+  },
+  "tables": [
+    {
+      "address": "06F324",
+      "length": 128,
+      "sha256": "D5F27A36C5DC1DDEC1DB61C6F2FDBB6D7295CAF119AC25B85AE6D60247E621E7"
+    },
+    {
+      "address": "06B04F",
+      "length": 64,
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F"
+    },
+    {
+      "address": "06CDF6",
+      "length": 10,
+      "sha256": "C1E02A7B209E2DF5F0BB23CF229E4731ED4D801758D6DE5CF944AA09DEBCEB1D"
+    }
+  ],
+  "companion": {
+    "allocation": "2AC544",
+    "allocator": "00DA97",
+    "id": "23",
+    "status": "Separate companion is not yet adapted. Its pool must not be inferred from the numeric ID alone; do not dispatch through the enemy-projectile table without checking the allocator."
+  },
+  "validation": {
+    "controllerAndActorTestsPassed": 13,
+    "dx9": {
+      "context": "Song-15",
+      "finiteClip": true,
+      "restoredFrames": 30,
+      "restoredPulses": 10,
+      "soundCacheEntries": 126,
+      "runtimeCacheGrowth": false
+    },
+    "assets": {
+      "decodedFiles": 211,
+      "audibleReferences": 4276
+    }
+  },
+  "limits": "Adapted body movement/animation and cue requests; companion, native combat/debris, global SPC voice arbitration/pan, native RNG call order across all entities and live emulator acoustic parity are not certified."
+}

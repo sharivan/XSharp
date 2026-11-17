@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 66,
-    "verifiedNativeCallSites": 93,
-    "commandCallReferences": 99,
-    "renamedAudioFiles": 65,
-    "renamedIndividualManifests": 65,
+    "commandContextDefinitions": 67,
+    "verifiedNativeCallSites": 94,
+    "commandCallReferences": 100,
+    "renamedAudioFiles": 66,
+    "renamedIndividualManifests": 66,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -58,5 +58,14 @@
     "sourceEvidenceCommand": "python tools/Export-NativeSoundEvidence.py",
     "renameCommand": "AudioExtractor --name-assets XSharp/Assets/Sounds/Native --name-map docs/native-audio-renames.json",
     "scope": "Naming and source-call identity validation; not complete live gameplay or original SPC voice/panning parity"
+  },
+  "latestContentCheckpoint": {
+    "date": "2026-11-17",
+    "selectedRegressionsPassed": 189,
+    "jellyControllerActorCasesPassed": 13,
+    "realDX9JellyPassed": true,
+    "x2DecodedFiles": 211,
+    "x2AudibleReferences": 4276,
+    "scope": "Latest X2 decode/hash validation after naming. Earlier X1/X3 decode checkpoints retained; encoded PCM/media bytes did not change."
   }
 }

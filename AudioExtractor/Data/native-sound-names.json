@@ -466,5 +466,12 @@
     "Command": 63,
     "Name": "Flame Pillar Emergence",
     "Evidence": "87BDFA"
+  },
+  {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 116,
+    "Name": "Jelly Seeker Electric Discharge",
+    "Evidence": "2AC6E7"
   }
 ]

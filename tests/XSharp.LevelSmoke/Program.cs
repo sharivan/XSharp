@@ -21,7 +21,7 @@ internal static class Program
             Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file))
-                { PrepareMixedAudio = args.Contains("--mixed-content-audio") };
+                { PrepareMixedAudio = args.Contains("--mixed-content-audio"), PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio") };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
@@ -39,6 +39,7 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
+            if (args.Contains("--jelly-seeker-native-audio")) return JellySeekerAudioSmoke.Run(engine);
             if (args.Contains("--local-map-state")) return CheckLocalMapState((ScriptedLevelEngine)engine);
             if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--penguin-native-audio")) return CheckPenguinNativeAudio((ScriptedLevelEngine)engine);
@@ -653,11 +654,13 @@ internal static class Program
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
         public bool PrepareMixedAudio { get; init; }
+        public bool PrepareJellyAudio { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if (PrepareJellyAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X2.JellySeeker>();
             if (PrepareMixedAudio)
             {
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();

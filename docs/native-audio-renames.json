@@ -536,6 +536,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-74-jelly-seeker-electric-discharge.flac",
+      "originalManifest": "X2/Sfx/Clips/23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-74-jelly-seeker-electric-discharge.flac.clip.json",
+      "sha256": "14A5CD200717CB26753C827D9A8FC25323E9348A9F3531A4111DCC1C7D36A553",
+      "pcmSha256": "DD0D9F04FC68C2D8D32575A58654F5B5B9800448472D5D30B902FE1B304C17F9",
+      "deduplicationKey": "23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac",
       "renamedFile": "X2/Sfx/Clips/x2-7C-blecker-projectile-shot.flac",
       "originalManifest": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac.clip.json",
