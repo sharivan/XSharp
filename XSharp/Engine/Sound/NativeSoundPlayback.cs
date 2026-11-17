@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using XSharp.Engine.Content;
 
 namespace XSharp.Engine.Sound;
@@ -19,6 +20,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
     private readonly Dictionary<string, Dictionary<int, string>> contexts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, long> lastCommands = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, long> channelAges = new();
+    private readonly Dictionary<OriginalGame, Dictionary<string, string>> contextAliases = new();
     private long age;
 
     internal (OriginalGame Game, string Context)[] GetKnownContexts()
@@ -44,11 +46,23 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
 
     internal bool Precache(OriginalGame game, string context)
     {
-        if (string.IsNullOrWhiteSpace(context) || context is "." or ".." || context.IndexOfAny(new[] { '/', '\\', ':' }) >= 0)
+        if (!ValidContextName(context))
             throw new ArgumentException("A native sound context must be one directory name.", nameof(context));
         string key = $"{game}/{context}";
         if (contexts.TryGetValue(key, out var cached)) return cached != null;
         engine.RequireAssetPrecache($"Native/{game}/Sfx/{context}");
+        if (!contextAliases.TryGetValue(game, out var aliases))
+        {
+            string aliasPath = Path.Combine(engine.SoundAssetsDirectory, "Native", game.ToString(), "Sfx", "context-aliases.json");
+            aliases = File.Exists(aliasPath) ? ReadAliases(aliasPath) : new(StringComparer.OrdinalIgnoreCase);
+            contextAliases.Add(game, aliases);
+        }
+        if (aliases.TryGetValue(context, out string canonical))
+        {
+            bool available = Precache(game, canonical);
+            contexts.Add(key, available ? contexts[$"{game}/{canonical}"] : null);
+            return available;
+        }
         string relative = Path.Combine("Native", game.ToString(), "Sfx", context, "manifest.json");
         string path = Path.GetFullPath(Path.Combine(engine.SoundAssetsDirectory, relative));
         if (!File.Exists(path)) { contexts.Add(key, null); return false; }
@@ -62,6 +76,30 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         contexts.Add(key, commands);
         return true;
+    }
+
+    private static bool ValidContextName(string name) => !string.IsNullOrWhiteSpace(name) && name is not ("." or "..") &&
+        !name.EndsWith('.') && !name.EndsWith(' ') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+        name.IndexOfAny(new[] { '/', '\\', ':' }) < 0;
+
+    private static Dictionary<string, string> ReadAliases(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("schema", out var schema) ||
+            schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out int version) || version != 1 ||
+            !root.TryGetProperty("aliases", out var entries) || entries.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Invalid native sound context alias manifest.");
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries.EnumerateObject())
+        {
+            string target = entry.Value.ValueKind == JsonValueKind.String ? entry.Value.GetString() : null;
+            if (!ValidContextName(entry.Name) || !ValidContextName(target) || !result.TryAdd(entry.Name, target))
+                throw new InvalidDataException("Context aliases must contain unique directory names and canonical targets.");
+        }
+        foreach (string target in result.Values)
+            if (result.ContainsKey(target)) throw new InvalidDataException("Context aliases must refer directly to canonical contexts, without chains or cycles.");
+        return result;
     }
 
     internal bool Play(NativeSoundRequest request)

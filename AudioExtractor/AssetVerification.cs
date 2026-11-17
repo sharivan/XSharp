@@ -15,6 +15,7 @@ public static class AssetVerification
             string gamePath = Path.Combine(root, game);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var catalog = JsonSerializer.Deserialize<NativeAudioCatalog>(File.ReadAllText(Path.Combine(gamePath, "source-catalog.json")), options)!;
+            VerifyContextAliases(gamePath, catalog);
             var contexts = new List<(string Path, int[] Ids, int[] Banks, string Kind)> { ("Music", catalog.Songs.Select(s => s.Id).ToArray(), [], "music") };
             contexts.AddRange(catalog.EffectContexts.Select(c => (Path.Combine("Sfx", c.Name), c.Ids, c.Banks, "sfx")));
             string? baseline = null;
@@ -106,5 +107,25 @@ public static class AssetVerification
             games = summaries,
             loopAccuracy = "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence"
         }, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static void VerifyContextAliases(string gamePath, NativeAudioCatalog catalog)
+    {
+        var expected = catalog.EffectContexts.SelectMany(c => c.Aliases.Select(a => (Alias: a, Canonical: c.Name)))
+            .ToDictionary(p => p.Alias, p => p.Canonical, StringComparer.OrdinalIgnoreCase);
+        string path = Path.Combine(gamePath, "Sfx", "context-aliases.json");
+        if (!File.Exists(path))
+        {
+            if (expected.Count != 0) throw new InvalidDataException("Missing native context alias metadata; resume the import with the current extractor.");
+            return; // Older catalog captures without aliases remain readable.
+        }
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        if (root.GetProperty("schema").GetInt32() != 1 || root.GetProperty("aliases").ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Invalid native context alias metadata.");
+        var actual = root.GetProperty("aliases").EnumerateObject()
+            .ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.OrdinalIgnoreCase);
+        if (actual.Count != expected.Count || expected.Any(p => !actual.TryGetValue(p.Key, out string? target) || target != p.Value))
+            throw new InvalidDataException("Native context aliases differ from the source catalog.");
     }
 }

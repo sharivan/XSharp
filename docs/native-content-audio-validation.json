@@ -69,5 +69,16 @@
     "scope": "Latest X2 decode/hash validation after naming. Earlier X1/X3 decode checkpoints retained; encoded PCM/media bytes did not change.",
     "sharedExplosionOrderCasesPassed": 10,
     "mixedDx9ExplosionStatePassed": true
+  },
+  "contextAliasCheckpoint": {
+    "extractorTestsPassed": 30,
+    "audioTestsPassed": 78,
+    "audioTestsSkipped": 1,
+    "aliasCount": 31,
+    "mixedDx9AliasStateRoundTrip": true,
+    "decodedFiles": 555,
+    "audibleReferences": 11491,
+    "encodedBytes": 308098819,
+    "scope": "Exact ordered bank-set aliases; no native sound semantics or SPC voice arbitration inference."
   }
 }

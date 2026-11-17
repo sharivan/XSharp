@@ -257,9 +257,13 @@ internal static class Program
         if (!engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B") ||
             !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
+        if (!engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5A") ||
+            !engine.PlayNativeSound(OriginalGame.X2, 0x75, "mixed alias restore", "LevelSmoke", "Overlay-5A"))
+            throw new InvalidOperationException("Restoring a state lost a prepared alias to its canonical native bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
             weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 6,
-            immediateExplosionGames = 3, pendingX2ExplosionStateRoundTrip = true, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
+            immediateExplosionGames = 3, pendingX2ExplosionStateRoundTrip = true, overlayStateRoundTrip = true,
+            nativeContextAliasStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -677,6 +681,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.SlideCannon>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.EarthCommander>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.ArmorSoldier>();
+                engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X2, "Overlay-5A");
             }
         }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }

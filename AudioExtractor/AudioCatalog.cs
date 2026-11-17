@@ -1,7 +1,11 @@
 namespace XSharp.Tools.Audio;
 
 public sealed record AudioSong(int Id, int Sequence, int[] Banks);
-public sealed record AudioEffectContext(string Name, int[] Banks, int[] Ids);
+public sealed record AudioEffectContext(string Name, int[] Banks, int[] Ids)
+{
+    /// <summary>Other native presets with exactly the same ordered resource uploads.</summary>
+    public string[] Aliases { get; init; } = [];
+}
 public sealed record NativeAudioCatalog(string Game, string RomSha1, int EffectDirectory, int EffectCommandLimit,
     AudioSong[] Songs, AudioEffectContext[] EffectContexts, string Scope);
 
@@ -42,12 +46,16 @@ public sealed partial record AudioRom
         if (limit < 2 || common.Data.Length < 2 + limit * 2)
             throw new InvalidDataException("Invalid native effect directory.");
         var contexts = new List<AudioEffectContext>();
-        var seen = new HashSet<string>();
+        var seen = new Dictionary<string, int>();
         void AddContext(string name, byte[] banks)
         {
             string key = Convert.ToHexString(banks);
-            if (!seen.Add(key))
+            if (seen.TryGetValue(key, out int canonical))
+            {
+                contexts[canonical] = contexts[canonical] with { Aliases = [.. contexts[canonical].Aliases, name] };
                 return;
+            }
+            seen.Add(key, contexts.Count);
             byte[] ram = new byte[65536];
             foreach (byte bank in new byte[] { 0, 1, 2 }.Concat(banks))
                 foreach (var block in ReadBank(bank))

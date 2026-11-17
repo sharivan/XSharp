@@ -25,7 +25,8 @@ public static class NativeSoundRepeatProbe
         if (repeatEvery < 1 || repeatCount is < 2 or > 256 || renderFrames is < 2 or > 3600 ||
             (long)(repeatCount - 1) * repeatEvery >= renderFrames)
             throw new ArgumentOutOfRangeException(nameof(repeatEvery), "All requested repeats must fit in the capture.");
-        var selected = rom.Catalog().EffectContexts.SingleOrDefault(c => c.Name.Equals(context, StringComparison.OrdinalIgnoreCase))
+        var selected = rom.Catalog().EffectContexts.SingleOrDefault(c => c.Name.Equals(context, StringComparison.OrdinalIgnoreCase) ||
+                c.Aliases.Contains(context, StringComparer.OrdinalIgnoreCase))
             ?? throw new ArgumentException("Unknown canonical effect context; consult --catalog.", nameof(context));
         if (!selected.Ids.Contains(command)) throw new ArgumentException("The context has no program for this command.", nameof(command));
         using var core = new SnesCore(corePath, rom.HarnessImage(null));

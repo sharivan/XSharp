@@ -77,6 +77,7 @@ public class AudioTests
         Assert.All(catalog.Songs, song => Assert.Equal(0x10, song.Sequence));
         Assert.Equal(3, catalog.EffectCommandLimit);
         Assert.Equal(new int[] { 1 }, Assert.Single(catalog.EffectContexts).Ids);
+        Assert.Equal(Enumerable.Range(16, 33).Select(id => $"Song-{id:X2}"), Assert.Single(catalog.EffectContexts).Aliases);
     }
     [Fact]
     public void AudibleBoundsUseStereoFramesAndHandleNegativeFullScale()

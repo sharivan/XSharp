@@ -29,7 +29,7 @@ and 74 in the installed capture. Context selection still records the native
 stage preset rather than inferring semantic identity from the numeric command.
 Missing directories are not proof of silence: the extractor deduplicates equal
 bank sets. Overlay-5A, for example, is represented by canonical Song-12; command
-75 there is audible. Callers must select the canonical catalog name.
+75 there is audible. The alias metadata now preserves this name; explicit precache resolves it to Song-12. Older captures without alias metadata require the canonical catalog name.
 
 ## Recompilation cross-check
 

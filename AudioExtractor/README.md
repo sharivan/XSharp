@@ -147,3 +147,11 @@ cue's audible bounds. A failed single/control comparison invalidates conclusions
 about repeats. A stable difference establishes that the repeated command affects
 that fixture; it does **not** identify restart versus overlap, priority, music
 interactions or panning. See [the revision-pinned observation](../docs/native-audio-repeat-research.md).
+
+
+Equal effect-bank presets retain their original names in the catalog's `aliases`
+list. Imports write a flat `Sfx/context-aliases.json` without duplicate media.
+`tools/Import-NativeAudio.ps1 -MetadataOnly` refreshes these two metadata files for
+matching existing captures without a core, encoder or audio writes. Runtime rules
+and validation are documented in [native context aliases](../docs/native-audio-context-aliases.md).
+The repeat probe also accepts aliases and reports their canonical context.

@@ -263,3 +263,9 @@ share that identity; preparing a declared actor for a later spawn does not requi
 constructing it. Fixed metadata may also declare an object's bank. Owner/data-driven
 overrides continue to declare their context through [Precache]/EnemyDefinition;
 the engine does not instantiate an entity to evaluate such a property during loading.
+
+
+[Native context aliases](native-audio-context-aliases.md) preserve equivalent
+preset/overlay names without another recording or PCM cache. Prepare aliases
+explicitly during loading. Their canonical command map and declaration survive
+state restoration; gameplay performs no alias-manifest or filesystem probes.

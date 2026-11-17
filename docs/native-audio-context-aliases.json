@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "Exact ordered resource-bank equivalence only; aliases do not identify sound semantics or native voice policy.",
+  "games": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "canonicalContexts": 22,
+      "aliases": {
+        "Song-10": "Common",
+        "Song-19": "Song-11",
+        "Song-1A": "Song-11",
+        "Song-25": "Song-11",
+        "Song-18": "Song-15",
+        "Song-29": "Song-1E",
+        "Song-30": "Song-1E",
+        "Song-27": "Song-22",
+        "Song-2B": "Song-22",
+        "Song-2E": "Song-22",
+        "Song-2F": "Song-22",
+        "Song-2D": "Song-26"
+      }
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "canonicalContexts": 43,
+      "aliases": {
+        "Song-10": "Common",
+        "Song-11": "Common",
+        "Overlay-5A": "Song-12",
+        "Song-31": "Song-25",
+        "Song-27": "Song-26"
+      }
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "canonicalContexts": 32,
+      "aliases": {
+        "Song-10": "Common",
+        "Song-11": "Common",
+        "Overlay-57": "Song-12",
+        "Overlay-58": "Song-13",
+        "Overlay-5F": "Song-14",
+        "Overlay-5A": "Song-15",
+        "Overlay-5E": "Song-16",
+        "Song-29": "Song-17",
+        "Overlay-60": "Song-17",
+        "Song-1E": "Song-1A",
+        "Song-27": "Song-1A",
+        "Song-28": "Song-1C",
+        "Song-30": "Song-1C",
+        "Song-2F": "Song-21"
+      }
+    }
+  ],
+  "validation": {
+    "extractorTestsPassed": 30,
+    "audioTestsPassed": 78,
+    "audioTestsSkipped": 1,
+    "mixedDx9AliasStateRoundTrip": true,
+    "decodedFiles": 555,
+    "audibleReferences": 11491,
+    "encodedBytes": 308098819,
+    "metadataOnlyWithoutCorePassed": true
+  }
+}
