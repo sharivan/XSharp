@@ -12,7 +12,9 @@ Another format, encoder or quality may change original cache filenames; game/con
 
 | Game | Original audio filename | Renamed audio filename |
 | --- | --- | --- |
+| X1 | `0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac` | `x1-08-x-jump.flac` |
 | X1 | `e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac` | `x1-09-damage-impact.flac` |
+| X1 | `a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac` | `x1-0C-boss-health-fill-tick.flac` |
 | X1 | `d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac` | `x1-10-weapon-ricochet.flac` |
 | X1 | `d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac` | `x1-11-enemy-damage.flac` |
 | X1 | `e71331309b862da9afb03c0f38affff2d6b2b4004328c73b2be0ca7076537255.flac` | `x1-13-boss-damage.flac` |
@@ -82,4 +84,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 69 renamed audio files and 69 renamed individual manifests.
+Current inventory: 71 renamed audio files and 71 renamed individual manifests.

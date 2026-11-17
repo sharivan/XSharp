@@ -367,3 +367,19 @@ Two door routing cases and 80 complete audio cases passed (one optional extracte
 MP3-manifest fixture skipped). Real imported Penguin DX9 entry completed in 296
 updates, with its native opening/closing requests and normal boss intro/spawn/
 first attack. All 168 X1 files /3641 audible references decoded and hash-verified.
+
+
+X1 boss health filling queues Common 0C before each alternate-update HP increment,
+using the existing host fill channel 0. It no longer requests the old life-gain
+sound on every update when native X1 assets are present. Missing-native and X2/X3
+behavior retain the prepared legacy path. The original Penguin Fight movie emitted
+exactly 32 ticks, at frames 473..535 step two; the DX9 Penguin room smoke and focused
+audio test check 32 requests before HP 0..31, without changing enemy/music channels.
+See [revision-pinned source and capture](objects/x1-boss-health-sound-source.json).
+The same capture identified X1 Common 08 as X Jump; naming includes its paired
+manifest and does not change player jump physics or sound routing.
+
+The current naming catalog contains 72 identities /71 audible named pairs,
+100 unique verified native queue sites /106 command references. All 168 X1 files /
+3641 audible references decode and hash-check after these two name changes.
+The full audio checkpoint passes 81 cases, with one optional MP3 fixture skipped.

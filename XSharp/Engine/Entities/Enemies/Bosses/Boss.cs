@@ -268,8 +268,13 @@ public abstract class Boss : Enemy
 
         if (HealthFilling)
         {
+            bool nativeFill = SoundGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.HasNativeSoundAssets(SoundGame);
             if (HealthFillingFrameCounter % 2 == 0)
             {
+                // X1 $81:B5E5: queue 0C before incrementing HP, on alternate updates.
+                // Keep the existing fill channel; do not occupy the enemy or music pool.
+                if (nativeFill)
+                    Engine.PlayNativeSound(SoundGame, 0x0C, "Boss health fill tick", GetType().FullName, channelIndex: 0);
                 Health++;
 
                 if (Health == MaxHealth)
@@ -279,7 +284,8 @@ public abstract class Boss : Enemy
                 }
             }
 
-            Engine.PlaySound(0, "X Life Gain");
+            if (!nativeFill)
+                Engine.PlaySound(0, "X Life Gain");
 
             HealthFillingFrameCounter++;
         }

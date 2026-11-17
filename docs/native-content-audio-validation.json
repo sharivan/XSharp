@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 70,
-    "verifiedNativeCallSites": 98,
-    "commandCallReferences": 104,
-    "renamedAudioFiles": 69,
-    "renamedIndividualManifests": 69,
+    "commandContextDefinitions": 72,
+    "verifiedNativeCallSites": 100,
+    "commandCallReferences": 106,
+    "renamedAudioFiles": 71,
+    "renamedIndividualManifests": 71,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -95,5 +95,17 @@
     ],
     "dx9PenguinRoomPassed": true,
     "source": "docs/objects/x1-boss-door-sound-source.json"
+  },
+  "x1BossHealthFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/objects/x1-boss-health-sound-source.json",
+    "originalFillRequests": 32,
+    "originalFrames": "473..535 step 2",
+    "audioTestsPassed": 81,
+    "audioTestsSkipped": 1,
+    "dx9PenguinRoomPassed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641,
+    "scope": "Native command before HP increment on alternate host updates, existing fill channel. Full original intro/global phase and SPC arbitration remain unverified."
   }
 }

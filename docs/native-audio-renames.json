@@ -6,6 +6,16 @@
   "entries": [
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-08-x-jump.flac",
+      "originalManifest": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-08-x-jump.flac.clip.json",
+      "sha256": "D0A419E1FE8B29837CAEF6816E2C78AFABAD32B3D41A2D2493BB7996AB892BD7",
+      "pcmSha256": "12F850019E1A5BDE49E2F0E2ADCC06A4E3039802B3E67DAECFE62DC3E9BDED3E",
+      "deduplicationKey": "0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac",
       "renamedFile": "X1/Sfx/Clips/x1-09-damage-impact.flac",
       "originalManifest": "X1/Sfx/Clips/e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac.clip.json",
@@ -13,6 +23,16 @@
       "sha256": "6CE57CEBB6D2608A1BB9B2C83CB48C2F2C607867BA545FDB2153F6A257390947",
       "pcmSha256": "82247994C1D73B83EB7E45A5CAE208FC02B69EDD4BE7CF637CE705A243D06059",
       "deduplicationKey": "e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-0C-boss-health-fill-tick.flac",
+      "originalManifest": "X1/Sfx/Clips/a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-0C-boss-health-fill-tick.flac.clip.json",
+      "sha256": "B2CFD4EDD7076C085E1F941363F9CFCC2F04F49049129B00D7A303C226502751",
+      "pcmSha256": "7BDF33C67C5817D94DD25F863D40794C3AC7DD0DE7E0C3BAE56D4CC5AE9CDCB0",
+      "deduplicationKey": "a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4"
     },
     {
       "game": "X1",

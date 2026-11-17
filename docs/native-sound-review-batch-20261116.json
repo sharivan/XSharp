@@ -741,5 +741,17 @@
     "dx9PenguinRoomPassed": true,
     "audioTestsPassed": 80,
     "audioTestsSkipped": 1
+  },
+  "x1BossHealthFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/objects/x1-boss-health-sound-source.json",
+    "originalFillRequests": 32,
+    "originalFrames": "473..535 step 2",
+    "audioTestsPassed": 81,
+    "audioTestsSkipped": 1,
+    "dx9PenguinRoomPassed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641,
+    "scope": "Native command before HP increment on alternate host updates, existing fill channel. Full original intro/global phase and SPC arbitration remain unverified."
   }
 }

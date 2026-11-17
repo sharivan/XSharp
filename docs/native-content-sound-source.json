@@ -1379,6 +1379,38 @@
           "sha256": "919974DFA0D5C34AE7801E0C9BAA9E0CF89C2D9E39A8036126539B4D852E5BFF"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 8,
+      "name": "X Jump",
+      "calls": [
+        {
+          "address": "818918",
+          "target": "8088CD",
+          "spanStart": "818908",
+          "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
+          "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 12,
+      "name": "Boss Health Fill Tick",
+      "calls": [
+        {
+          "address": "81B5ED",
+          "target": "8088CD",
+          "spanStart": "81B5DD",
+          "bytes": "9D0C00860CE23060AD9C0B4A9028A90C22CD8880A5271A09",
+          "sha256": "C796459839CEEB6C18ED0722B36236EC59D0C4BCA84BA5720B8D40118465AEA6"
+        }
+      ]
     }
   ]
 }

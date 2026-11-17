@@ -582,9 +582,16 @@ internal static class Program
             ?? throw new InvalidOperationException("The imported Penguin boss event was not registered.");
         var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle);
         var doorSounds = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        var fillSounds = new List<(int Tick, int Health)>();
         engine.NativeSoundRequested += request =>
         {
             if (request.Source == typeof(XSharp.Engine.Entities.Objects.BossDoor).FullName) doorSounds.Add(request);
+            if (request.Source == boss.GetType().FullName && request.Action == "Boss health fill tick")
+            {
+                if (request.Game != XSharp.Engine.Content.OriginalGame.X1 || request.Command != 0x0C || request.ChannelIndex != 0)
+                    throw new InvalidOperationException("Boss health fill did not use its native X1 command and fill channel.");
+                fillSounds.Add((boss.HealthFillingFrameCounter, boss.Health.Floor()));
+            }
         };
         bool opened = false, crossed = false, closing = false, closed = false;
         door.OpeningEvent += _ => opened = true; door.PlayerCrossingEvent += _ => crossed = true;
@@ -607,6 +614,9 @@ internal static class Program
         while ((engine.Player.InputLocked || !boss.Alive || boss.Health < boss.MaxHealth) && introductionFrames++ < 900)
             BaseEngine.RunSingleFrame();
         var battleSound = engine.GetSoundChannelByIndex(3).Stream.Source;
+        if (!fillSounds.Select(c => c.Tick).SequenceEqual(Enumerable.Range(0, 32).Select(n => n * 2)) ||
+            !fillSounds.Select(c => c.Health).SequenceEqual(Enumerable.Range(0, 32)))
+            throw new InvalidOperationException("Boss fill did not request exactly 32 native ticks before alternate HP increments.");
         string? battleTrack = battleSound?.RelativePath;
         if (!closed || !boss.Alive || !boss.Visible || boss.Health != boss.MaxHealth || boss.HealthFilling ||
             engine.Player.InputLocked || battleSound?.Names.Contains("Boss Battle") != true)
