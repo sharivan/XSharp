@@ -15,12 +15,14 @@ public sealed class X2EnemyExplosion : SpriteEffect
     private X2ExplosionControl control = new();
     private SnesObjectSlot slot;
     private bool previouslyVisible;
+    private bool soundAlreadyRequested, nativeSoundPlayed;
     public ushort NativeSlotAddress => slot.Address;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200+(slot.Address==0 ? 0 : (slot.Address-0x1818)/32);
     public X2ExplosionOriginalState OriginalState => new(control.Animation.Remaining,control.Animation.Flags,control.Animation.Frame,control.Animation.ScriptAddress);
     internal void AssignSlot(SnesObjectSlot value) => slot=value;
+    internal void SetPreparedSound(bool played) { soundAlreadyRequested = true; nativeSoundPlayed = played; }
 
     [Precache]
     internal static void Precache()
@@ -42,8 +44,9 @@ public sealed class X2EnemyExplosion : SpriteEffect
     {
         base.OnSpawn(); KillOnOffscreen=false; Direction=Direction.LEFT;
         control.Reset(); SyncVisual();
-        if (!Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x23, "Enemy explosion", GetType().FullName))
-            Engine.PlaySound(2,"Enemy Die (1)");
+        if (nativeSoundPlayed) return;
+        if (!soundAlreadyRequested && Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x23, "Enemy explosion", GetType().FullName)) return;
+        Engine.PlaySound(2,"Enemy Die (1)");
     }
     protected override void OnPostSpawn()
     {

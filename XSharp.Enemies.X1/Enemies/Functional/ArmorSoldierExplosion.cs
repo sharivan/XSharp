@@ -16,6 +16,8 @@ public sealed class ArmorSoldierExplosion : OriginalAnimatedEnemy
         new(EnemyMotion.Stationary, Health: 1, Damage: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public bool PlayExplosionSound { get; set; }
+    private bool soundAlreadyRequested, nativeSoundPlayed;
+    internal void SetPreparedSound(bool played) { soundAlreadyRequested = true; nativeSoundPlayed = played; }
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
@@ -25,7 +27,7 @@ public sealed class ArmorSoldierExplosion : OriginalAnimatedEnemy
         Direction = DefaultDirection;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         SetOriginalAnimation(5);
-        if (PlayExplosionSound && !PlayNativeSound(0x23, "Armor Soldier final explosion"))
+        if (PlayExplosionSound && !nativeSoundPlayed && (soundAlreadyRequested || !PlayNativeSound(0x23, "Armor Soldier final explosion")))
             Engine.PlaySound(2, "Enemy Die (1)");
     }
     protected override void ThinkOriginalControl()

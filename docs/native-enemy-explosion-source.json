@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "method": "Revision-pinned static queue/allocator order plus headless and real DX9 regression checks.",
+  "helpers": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "command": "23",
+      "entry": "84A4AB",
+      "queueBeforeVisualAttempt": true,
+      "spans": [
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "bytes": "08A92322A28880C220A5058D0000A5088D0200A908058D0400809D",
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2"
+        },
+        {
+          "address": "84A463",
+          "length": 12,
+          "bytes": "C210E22022D38282D03C8F00",
+          "sha256": "988A3507F8D73507A33AD523D1D765074F8A8CA7773AB227D74021DA63311BAC"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "command": "23",
+      "entry": "08E0F0",
+      "queueBeforeVisualAttempt": true,
+      "spans": [
+        {
+          "address": "08E0F0",
+          "length": 27,
+          "bytes": "08A923221E8500C220A5058D0000A5088D0200A908058D040080B4",
+          "sha256": "BD6739ABF174D3AF7AB46D7E69CF22995BF5E9A78ABE585439B1095FE36FA834"
+        },
+        {
+          "address": "08E0BF",
+          "length": 12,
+          "bytes": "C210E2202297DA00D025FE00",
+          "sha256": "C2DC79008603C35CE40B204B907B7E8726CB8638CFEE7E07BAD938BA6D64A9F9"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "command": "23",
+      "entry": "04D6E0",
+      "queueBeforeVisualAttempt": true,
+      "spans": [
+        {
+          "address": "04D6E0",
+          "length": 27,
+          "bytes": "08A92322008001C220A5058D0000A5088D0200A908058D040080B4",
+          "sha256": "0924A6065151EED1501A7E764E71CD3FC63A72ACCDDC8ED6DCF39D49ED42C720"
+        },
+        {
+          "address": "04D6AF",
+          "length": 12,
+          "bytes": "C210E2202259D802D025FE00",
+          "sha256": "B6964B9133E93FC5D929695A335CB74F3E220C07D94AC4B9391F0FC0D65D6857"
+        }
+      ]
+    }
+  ],
+  "engine": {
+    "common": "Enemy.OnExplode",
+    "specialX1": "ArmorSoldier.CreateNativeExplosion / ArmorSoldierExplosion",
+    "specialX2": "X2ActorDispatcher.SpawnExplosion / X2EnemyExplosion",
+    "legacyFallback": "Retained when native assets are absent; do not retry the native request on deferred visual initialization.",
+    "poolPolicy": "Preserve command when a visual pool has no space; suppress that visual attempt. This does not emulate native SPC voice arbitration."
+  },
+  "validation": {
+    "focusedPoolOrderCasesPassed": 10,
+    "selectedRegressionsPassed": 239,
+    "mixedDx9Passed": true,
+    "gamesExercised": 3,
+    "pendingX2AndArmorSoldierStateRoundTrip": true,
+    "duplicateVisualCue": false
+  },
+  "scope": "Shared explosion request order, source-game identity, full visual pools and pending-spawn restoration. Native visual/damage/drop parity and live emulator acoustic certification remain separate."
+}

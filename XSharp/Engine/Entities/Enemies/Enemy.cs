@@ -261,7 +261,17 @@ public abstract class Enemy : Sprite
 
     protected virtual void OnExplode()
     {
-        Engine.CreateExplosionEffect(Origin, nativeGame: SoundGame);
+        // X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 queue 23 before
+        // attempting the visual allocation. A deferred effect spawn must neither
+        // delay the cue nor repeat it, and a full visual pool must not suppress it.
+        bool nativePlayed = PlayNativeSound(0x23, "Enemy explosion");
+        if (Engine.Entities.Count >= MAX_ENTITIES) return;
+        var effect = Engine.CreateExplosionEffect(Origin,
+            nativePlayed ? Effects.ExplosionEffectSound.NONE : Effects.ExplosionEffectSound.ENEMY_DIE_1,
+            nativeGame: SoundGame);
+        // Keep the prepared legacy fallback when native assets are absent,
+        // without retrying the same native request in ExplosionEffect.OnSpawn.
+        effect.Target.NativeSoundGame = null;
     }
 
     protected override void OnBroke()

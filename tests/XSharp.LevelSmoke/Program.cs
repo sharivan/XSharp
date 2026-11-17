@@ -226,6 +226,7 @@ internal static class Program
                 throw new InvalidOperationException("Primary actor sound/flight art did not match its reviewed native role.");
             actor.Kill(); BaseEngine.RunSingleFrame();
         }
+        NativeExplosionAudioSmoke.Check(engine);
         foreach (bool rainy in new[] { false, true })
         {
             int impacts = requests.Count(request => request.Action == "Weather capsule impact");
@@ -257,7 +258,8 @@ internal static class Program
             !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
-            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 6, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
+            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 6,
+            immediateExplosionGames = 3, pendingX2ExplosionStateRoundTrip = true, overlayStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -674,6 +676,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.DrimoleW>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.SlideCannon>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.EarthCommander>();
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.ArmorSoldier>();
             }
         }
         public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }

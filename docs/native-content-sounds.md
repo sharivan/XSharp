@@ -318,3 +318,19 @@ the clip and paired manifest. The catalog now contains 67 identities /66 named
 audible pairs, 94 queue sites /100 command references. The audit has bounded
 source spans for 48 of its 116 entries and 35 queue candidates; it remains an
 incremental worklist, not a full-roster completion claim.
+
+
+Shared enemy explosions now queue native 23 before attempting their visual,
+as the X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 helpers do. The effect's later
+spawn cannot delay or duplicate that request. A full visual pool still requests
+the command. Missing-native installations retain the prepared legacy fallback
+without retrying a native request on visual initialization. The X2 original-slot
+Scriver/Aclanda explosion and X1 Armor Soldier final explosion follow the same
+order; silent scattered bursts remain silent. This change does not convert
+staged crash/death controllers into the shared explosion path.
+
+Ten focused pool/order cases passed; the expanded selected regression checkpoint
+passed 239 cases. Real mixed-stage DX9/audio checked all three source games and
+saved/restored both pending Armor Soldier and original-slot X2 explosion visuals
+without another cue. Existing six primary attacks, weather branches and declared
+non-Common bank restoration still passed. See [the bounded native helpers](native-enemy-explosion-source.json).

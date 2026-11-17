@@ -699,5 +699,14 @@
       "commandCallReferences": 100
     },
     "limits": "Adapted body movement/animation and cue requests; companion, native combat/debris, global SPC voice arbitration/pan, native RNG call order across all entities and live emulator acoustic parity are not certified."
+  },
+  "sharedExplosionOrderFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/native-enemy-explosion-source.json",
+    "focusedPoolOrderCasesPassed": 10,
+    "selectedRegressionsPassed": 239,
+    "mixedDx9Passed": true,
+    "pendingX2AndArmorSoldierStateRoundTrip": true,
+    "duplicateVisualCue": false
   }
 }

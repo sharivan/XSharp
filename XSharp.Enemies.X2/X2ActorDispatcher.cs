@@ -81,11 +81,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal void SpawnExplosion(Vector origin)
     {
+        // $08:E0F0 queues before $00:DA97 tries the small-effect pool.
+        bool nativePlayed = Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x23,
+            "Enemy explosion", typeof(X2EnemyExplosion).FullName);
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
         if(!small.HasFree) return;
         X2EnemyExplosion effect=Engine.Entities.Create<X2EnemyExplosion>(new { Origin=new Vector(origin.X.Floor(),origin.Y.Floor()) });
         if(!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during death explosion.");
-        effect.AssignSlot(slot); effect.Spawn();
+        effect.AssignSlot(slot); effect.SetPreparedSound(nativePlayed); effect.Spawn();
     }
 
     internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)

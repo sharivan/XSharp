@@ -61,11 +61,13 @@
   },
   "latestContentCheckpoint": {
     "date": "2026-11-17",
-    "selectedRegressionsPassed": 189,
+    "selectedRegressionsPassed": 239,
     "jellyControllerActorCasesPassed": 13,
     "realDX9JellyPassed": true,
     "x2DecodedFiles": 211,
     "x2AudibleReferences": 4276,
-    "scope": "Latest X2 decode/hash validation after naming. Earlier X1/X3 decode checkpoints retained; encoded PCM/media bytes did not change."
+    "scope": "Latest X2 decode/hash validation after naming. Earlier X1/X3 decode checkpoints retained; encoded PCM/media bytes did not change.",
+    "sharedExplosionOrderCasesPassed": 10,
+    "mixedDx9ExplosionStatePassed": true
   }
 }
