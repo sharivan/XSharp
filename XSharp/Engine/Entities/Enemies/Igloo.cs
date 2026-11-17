@@ -131,7 +131,7 @@ public class Igloo : Enemy
                 {
                     int map = row == 3 ? 0x29A + col : 0;
                     var position = Origin + (-48 + col * 16, -32 + row * 16);
-                    if (layout.GetSceneFrom(position) != null) layout.SetMap(position, layout.GetMapByID(map));
+                    if (layout.GetSceneFrom(position) != null) layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", map));
                 }
         }
         // Cosmetic ice fragments are a separate presentation adapter.

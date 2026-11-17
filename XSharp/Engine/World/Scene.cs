@@ -241,6 +241,14 @@ public abstract class Scene(int id) : IDisposable
     {
     }
 
+    internal void CopyBlocksForLocalPatch(Scene source)
+    {
+        Dispose();
+        Tessellated = false;
+        if (source == null) Array.Clear(blocks);
+        else Array.Copy(source.blocks, blocks, blocks.Length);
+    }
+
     internal void OnDisposeDevice()
     {
         Dispose();

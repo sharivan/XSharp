@@ -22,6 +22,15 @@ internal sealed class JsonLevelLoader
     internal int CheckpointCount => checkpoints.Count;
     internal Content.OriginalGame Game => package.Game;
     internal ushort Stage => package.Stage;
+    internal Map ResolveMap(BaseEngine engine, string tilemap, int mapId, bool background)
+    {
+        string layoutName = background ? "BackgroundLayout" : "ForegroundLayout";
+        if (mapId < 0 || !atlases.TryGetValue(layoutName, out var atlas) || !atlas.MapOffsets.TryGetValue(tilemap, out int offset))
+            throw new ArgumentOutOfRangeException(nameof(mapId), "Unknown tilemap or map ID.");
+        var definitions = tilemaps[tilemap].GetProperty("maps");
+        if (mapId >= definitions.GetArrayLength()) throw new ArgumentOutOfRangeException(nameof(mapId));
+        return (background ? (Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout).GetMapByID(offset + mapId);
+    }
     private readonly List<LevelResourceState> checkpointResources = [];
     internal LevelResourceState ResourcesFor(ushort checkpoint) => checkpointResources.Count > checkpoint
         ? checkpointResources[checkpoint] : package.DefaultResources;

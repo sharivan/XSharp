@@ -38,6 +38,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--local-map-state")) return CheckLocalMapState((ScriptedLevelEngine)engine);
             if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--penguin-native-audio")) return CheckPenguinNativeAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--asset-precache")) return CheckAssetPrecache((ScriptedLevelEngine)engine);
@@ -120,6 +121,73 @@ internal static class Program
         catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }
         finally { BaseEngine.DisposeEngine(); }
     }
+    private static int CheckLocalMapState(ScriptedLevelEngine engine)
+    {
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        int soundCount = sounds.Count;
+        var probes = new List<(bool Background, Vector Point, int Original, int Replacement, Vector[] Aliases)>();
+        foreach (bool background in new[] { false, true })
+        {
+            var layout = background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var cells = new List<Vector>(); XSharp.Engine.World.Map? original = null;
+            for (int row = 0; row < layout.MapRowCount && cells.Count < 4; row++)
+                for (int col = 0; col < layout.MapColCount && cells.Count < 4; col++)
+                {
+                    Vector point = (col * 16, row * 16); var map = layout.GetMapFrom(point);
+                    if (map == null) continue;
+                    original ??= map;
+                    if (ReferenceEquals(original, map)) cells.Add(point);
+                }
+            if (original == null || cells.Count < 2) throw new InvalidOperationException("The smoke stage lacks repeated prepared maps.");
+            var replacement = layout.GetMapByID(original.ID == 0 ? 1 : 0);
+            if (replacement == null) throw new InvalidOperationException("Missing prepared replacement map.");
+            layout.SetMapLocal(cells[0], replacement);
+            if (!ReferenceEquals(layout.GetMapFrom(cells[0]), replacement) || cells.Skip(1).Any(p => !ReferenceEquals(layout.GetMapFrom(p), original)))
+                throw new InvalidOperationException("A local map patch changed another placed cell.");
+            probes.Add((background, cells[0], original.ID, replacement.ID, cells.Skip(1).ToArray()));
+        }
+        using var saved = new MemoryStream();
+        bool authoredDoor = engine.CurrentLevelDefinition.Id == "X1/Penguin";
+        if (authoredDoor) engine.CurrentLevelDefinition.OnBossDoorOpening(engine, true);
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        foreach (var p in probes)
+        {
+            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            layout.SetMapLocal(p.Point, layout.GetMapByID(p.Original));
+        }
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        foreach (var p in probes)
+        {
+            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            if (layout.GetMapFrom(p.Point)?.ID != p.Replacement || p.Aliases.Any(point => layout.GetMapFrom(point)?.ID != p.Original))
+                throw new InvalidOperationException("Full state restoration lost or spread a placed-map patch.");
+        }
+        if (authoredDoor && engine.World.ForegroundLayout.GetMapFrom(new Vector(29 * 256 + 240, 256 + 112))?.ID !=
+            engine.ResolveLevelMap("ForegroundTilemap", 0x176).ID)
+            throw new InvalidOperationException("State restoration lost the authored open Penguin door.");
+        // Strip only the new terrain envelope to exercise the existing session-v3 reader.
+        byte[] bytes = saved.ToArray(); int legacyOffset;
+        using (var input = new MemoryStream(bytes))
+        using (var serializer = new EngineBinarySerializer(input))
+        {
+            if (serializer.ReadString(false) != "xsharp-state:terrain-v4") throw new InvalidOperationException("Missing terrain state header.");
+            serializer.ReadString(false); serializer.ReadString(false); legacyOffset = checked((int)input.Position);
+        }
+        using (var legacy = new MemoryStream(bytes[legacyOffset..]))
+        using (var reader = new BinaryReader(legacy)) engine.Deserialize(reader);
+        foreach (var p in probes)
+        {
+            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            if (layout.GetMapFrom(p.Point)?.ID != p.Original) throw new InvalidOperationException("Legacy session restoration retained a later terrain mutation.");
+        }
+        if (sounds.Count != soundCount || !engine.LevelAssetsPrecached) throw new InvalidOperationException("Terrain changes grew the audio cache or unsealed precache.");
+        Console.WriteLine(JsonSerializer.Serialize(new { localMapState = true, layouts = 2, isolatedAliases = true,
+            fullStateRoundTrip = true, authoredDoorState = authoredDoor, legacyV3Envelope = true, runtimeAudioCacheGrowth = false, soundCount }));
+        return 0;
+    }
+
     private static int CheckMixedContentAudio(ScriptedLevelEngine engine)
     {
         if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X1) || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3)

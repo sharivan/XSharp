@@ -1,6 +1,5 @@
 using XSharp.Engine;
 using XSharp.Engine.Levels;
-using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Demo;
@@ -14,64 +13,27 @@ public sealed class PenguinLevel : LevelDefinition
     public override void OnReady(BaseEngine engine) => engine.PlayOST("Chill Penguin", 83, 50.152);
     public override void OnBossDoorOpening(BaseEngine engine, bool secondDoor)
     {
-        if (engine.World.ForegroundLayout.SceneColCount > 30)
-        {
-            if (secondDoor)
-            {
-                Scene scene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 15), engine.World.ForegroundLayout.GetMapByID(0x176));
-                scene.SetMap(new Cell(8, 15), engine.World.ForegroundLayout.GetMapByID(0x207));
-                scene.SetMap(new Cell(9, 15), engine.World.ForegroundLayout.GetMapByID(0x20f));
-
-                scene = engine.World.ForegroundLayout.GetSceneFrom(1, 30);
-                scene.SetMap(new Cell(7, 0), engine.World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 0), engine.World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 0), engine.World.ForegroundLayout.GetMapByID(0x20b));
-            }
-            else
-            {
-                Scene scene = engine.World.ForegroundLayout.GetSceneFrom(1, 28);
-                scene.SetMap(new Cell(7, 15), engine.World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 15), engine.World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 15), engine.World.ForegroundLayout.GetMapByID(0x20b));
-
-                scene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 0), engine.World.ForegroundLayout.GetMapByID(0x177));
-                scene.SetMap(new Cell(8, 0), engine.World.ForegroundLayout.GetMapByID(0x1b0));
-                scene.SetMap(new Cell(9, 0), engine.World.ForegroundLayout.GetMapByID(0x20b));
-            }
-        }
+        if (engine.World.ForegroundLayout.SceneColCount <= 30) return;
+        int left = secondDoor ? 29 : 28;
+        PatchPanel(engine, left, 15, secondDoor ? [0x176, 0x207, 0x20F] : [0x177, 0x1B0, 0x20B]);
+        PatchPanel(engine, left + 1, 0, [0x177, 0x1B0, 0x20B]);
     }
 
     public override void OnBossDoorClosed(BaseEngine engine, bool secondDoor)
     {
-        if (engine.World.ForegroundLayout.SceneColCount > 30)
-        {
-            if (secondDoor)
-            {
-                Scene scene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 15), engine.World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 15), engine.World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 15), engine.World.ForegroundLayout.GetMapByID(0x174));
-
-                scene = engine.World.ForegroundLayout.GetSceneFrom(1, 30);
-                scene.SetMap(new Cell(7, 0), engine.World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 0), engine.World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 0), engine.World.ForegroundLayout.GetMapByID(0x174));
-            }
-            else
-            {
-                Scene scene = engine.World.ForegroundLayout.GetSceneFrom(1, 28);
-                scene.SetMap(new Cell(7, 15), engine.World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 15), engine.World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 15), engine.World.ForegroundLayout.GetMapByID(0x174));
-
-                scene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                scene.SetMap(new Cell(7, 0), engine.World.ForegroundLayout.GetMapByID(0x172));
-                scene.SetMap(new Cell(8, 0), engine.World.ForegroundLayout.GetMapByID(0x173));
-                scene.SetMap(new Cell(9, 0), engine.World.ForegroundLayout.GetMapByID(0x174));
-            }
-        }
+        if (engine.World.ForegroundLayout.SceneColCount <= 30) return;
+        int left = secondDoor ? 29 : 28;
+        PatchPanel(engine, left, 15, [0x172, 0x173, 0x174]);
+        PatchPanel(engine, left + 1, 0, [0x172, 0x173, 0x174]);
     }
 
+    private static void PatchPanel(BaseEngine engine, int sceneCol, int mapCol, int[] maps)
+    {
+        for (int row = 0; row < maps.Length; row++)
+        {
+            Vector position = (sceneCol * Consts.SCENE_SIZE + mapCol * Consts.MAP_SIZE,
+                Consts.SCENE_SIZE + (7 + row) * Consts.MAP_SIZE);
+            engine.World.ForegroundLayout.SetMapLocal(position, engine.ResolveLevelMap("ForegroundTilemap", maps[row]));
+        }
+    }
 }

@@ -2402,6 +2402,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Games.GameManager GameManager { get; private set; }
     public LevelPackage CurrentLevelPackage => customLevelPackage;
+
+    /// <summary>Resolves a source tilemap ID through the loaded atlas offset, including an
+    /// optional reserved transparent map. This is a prepared-data lookup without asset IO.</summary>
+    public Map ResolveLevelMap(string tilemap, int mapId, bool background = false)
+    {
+        if (customLevel != null) return customLevel.ResolveMap(this, tilemap, mapId, background);
+        if (mapId < 0) throw new ArgumentOutOfRangeException(nameof(mapId));
+        return (background ? (Layout)World.BackgroundLayout : World.ForegroundLayout).GetMapByID(mapId)
+            ?? throw new ArgumentOutOfRangeException(nameof(mapId));
+    }
     public LevelResourceState CurrentResourceState => resourceState;
     public ushort CurrentStage => currentLevel;
     public Levels.LevelDefinition CurrentLevelDefinition { get; private set; }
@@ -3363,10 +3373,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         using var soundRestoreScope = BeginSoundStateRestore();
         bool originalCombatStats = false;
         string managerState = null;
+        string foregroundMapState = null, backgroundMapState = null;
 
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == "xsharp-state:terrain-v4")
+            {
+                foregroundMapState = serializer.ReadString(false);
+                backgroundMapState = serializer.ReadString(false);
+                romPath = serializer.ReadString(false);
+            }
             if (romPath == "xsharp-state:session-v3")
             {
                 originalCombatStats = true;
@@ -3383,6 +3400,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             int objLoad = serializer.ReadInt();
             int tileLoad = serializer.ReadInt();
             int palLoad = serializer.ReadInt();
+
+            World.ForegroundLayout.ResetMapChanges();
+            World.BackgroundLayout.ResetMapChanges();
 
             if (romPath.StartsWith("xsharp-asset:", StringComparison.Ordinal))
             {
@@ -3463,6 +3483,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 mmx.RefreshMapCache(true);
             }
             if (customLevel != null) SetPackageResources(new(objLoad, tileLoad, palLoad));
+            if (foregroundMapState != null) World.ForegroundLayout.RestoreMapChanges(foregroundMapState);
+            if (backgroundMapState != null) World.BackgroundLayout.RestoreMapChanges(backgroundMapState);
         }
 
         if (managerState != null)
@@ -3743,6 +3765,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (LOAD_ROM)
         {
+            serializer.WriteString("xsharp-state:terrain-v4", false);
+            serializer.WriteString(World.ForegroundLayout.CaptureMapChanges(), false);
+            serializer.WriteString(World.BackgroundLayout.CaptureMapChanges(), false);
             serializer.WriteString(GameManager != null ? "xsharp-state:session-v3" : CombatStateHeader, false);
             if (GameManager != null) serializer.WriteString(GameManager.CaptureState(), false);
             serializer.WriteString(customLevel != null ? customLevelPath != null ? "xsharp-level:" + customLevelPath : "xsharp-asset:" + CurrentLevelDefinition.Id : ROMPath, false);

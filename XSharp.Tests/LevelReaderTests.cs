@@ -52,6 +52,22 @@ public class LevelReaderTests : IDisposable
     private void SetField(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine.Object, value);
 
     [Fact]
+    public void SourceMapLookupAccountsForReservedTransparentAtlasSlotAndChecksTheSourceExtent()
+    {
+        using var stream = LevelPackageTests.Archive(LevelPackageTests.Fixture());
+        var package = LevelPackage.Read(stream);
+        var loader = new JsonLevelLoader(package); loader.Apply(engine.Object);
+        SetField("customLevel", loader);
+        string tilemap = package.Resources("tilemaps").First().GetProperty("name").GetString()!;
+        var resolved = engine.Object.ResolveLevelMap(tilemap, 0);
+        Assert.Equal(1, resolved.ID);
+        Assert.Same(engine.Object.World.ForegroundLayout.GetMapByID(1), resolved);
+        Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap(tilemap, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap(tilemap, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
+    }
+
+    [Fact]
     public void NormalReaderBuildsWorldAndWritesUsingRowPitch()
     {
         using var stream = LevelPackageTests.Archive(LevelPackageTests.Fixture(true, true));

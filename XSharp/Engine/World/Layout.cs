@@ -13,7 +13,7 @@ using Box = XSharp.Math.Fixed.Geometry.Box;
 
 namespace XSharp.Engine.World;
 
-public abstract class Layout(int sceneRowCount, int sceneColCount) : IRenderable, IEnumerable<Scene>, IDisposable
+public abstract partial class Layout(int sceneRowCount, int sceneColCount) : IRenderable, IEnumerable<Scene>, IDisposable
 {
     public static BaseEngine Engine => BaseEngine.Engine;
 
@@ -392,6 +392,7 @@ public abstract class Layout(int sceneRowCount, int sceneColCount) : IRenderable
 
     public void Clear()
     {
+        ClearMapChangeTracking();
         for (int col = 0; col < SceneColCount; col++)
         {
             for (int row = 0; row < SceneRowCount; row++)

@@ -187,3 +187,9 @@ checkpoint selectors and raw event records. A project/editor may attach a C# lev
 class or game manager separately; the imported asset does not contain executable
 type names or automatically instantiate arbitrary code. No executable
 HunterBaseStudio integration is implied by this format documentation.
+
+
+Runtime placed-map changes now have an isolated path and persist in the terrain-v4
+state envelope, including authored Penguin doors and Igloo destruction. Source IDs
+resolve through prepared atlas offsets. See [local terrain/state details](local-terrain-state.md)
+for the API, compatibility boundaries and 2026-11-17 validation.
