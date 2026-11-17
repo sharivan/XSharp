@@ -1,0 +1,37 @@
+{
+  "game": "x2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "context": "Song-15",
+  "command": 112,
+  "banks": [
+    78,
+    83,
+    85,
+    93
+  ],
+  "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 fae2fea",
+  "sampleRate": 32040,
+  "fps": 60.098811862348406,
+  "repeatEvery": 8,
+  "repeatCount": 8,
+  "renderFrames": 180,
+  "canonicalStateSha256": "C99EE086FA42F8A71D6BBFE9892C0DCB5AB7BFB195BF561A822E19F983C83481",
+  "metrics": {
+    "baselineStable": true,
+    "repeatedEqualsSingle": false,
+    "singlePcmFrames": 95962,
+    "repeatedPcmFrames": 95962,
+    "repeatStartPcmFrame": 4265,
+    "firstDifferentPcmFrame": 4324,
+    "singleAudibleStart": 416,
+    "singleAudibleEndExclusive": 26397,
+    "observation": "changes-during-single-audible-tail",
+    "singlePcmSha256": "D1CEDDFE5856BB660C159480F217B671805E85995DD1CAF0FEC9F218321E4BE0",
+    "repeatedPcmSha256": "7F7B525B73545F2B24B6F6861D94B4F69FFD77CE0B31CFE24D29F19A94BDBF90",
+    "controlPcmSha256": "D1CEDDFE5856BB660C159480F217B671805E85995DD1CAF0FEC9F218321E4BE0",
+    "singleAudibleFrames": 25981
+  },
+  "scope": "Canonical headless Snes9x single/repeated/control PCM comparison. No ROM or asset writes. An isolated result does not establish mixed-music voice arbitration, panning, or a general restart/ignore policy."
+}

@@ -128,3 +128,22 @@ preserves lookup by the original encoding key, so resumed extraction reuses both
 and clean/rebuild an already-built executable host to remove obsolete copied filenames.
 
 Use `--name-map <JSON>` with `--name-assets` to write original/new filename documentation in JSON and Markdown (audio and individual manifests). By default it is written to `<native-root>/sound-renames.json`. The tracked [filename map](../docs/native-audio-renames.md) documents the installed collection.
+
+
+## Repeated native SFX research
+
+`--probe-sfx` compares a single command, a repeat train and another single command
+from the same quiet native SPC/DSP state. It uses the original ROM driver through
+the headless libretro core; it does not generate or rename assets. Choose a
+canonical context listed by `--catalog` (equal bank sets have one canonical name).
+
+```cmd
+AudioExtractor --rom "C:\ROMs\Megaman X2 (USA).sfc" --core snes9x_libretro.dll --probe-sfx 112 --context Song-15 --repeat-every 8 --repeat-count 8 --probe-frames 180 --report repeat70.json
+```
+
+IDs and repeat intervals are decimal. The JSON records ROM/core/state hashes,
+exact bank IDs, PCM hashes, the first differing stereo frame and the single
+cue's audible bounds. A failed single/control comparison invalidates conclusions
+about repeats. A stable difference establishes that the repeated command affects
+that fixture; it does **not** identify restart versus overlap, priority, music
+interactions or panning. See [the revision-pinned observation](../docs/native-audio-repeat-research.md).
