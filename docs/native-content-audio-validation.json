@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 74,
-    "verifiedNativeCallSites": 108,
-    "commandCallReferences": 114,
-    "renamedAudioFiles": 73,
-    "renamedIndividualManifests": 73,
+    "commandContextDefinitions": 75,
+    "verifiedNativeCallSites": 110,
+    "commandCallReferences": 116,
+    "renamedAudioFiles": 74,
+    "renamedIndividualManifests": 74,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -119,5 +119,16 @@
     "encodedBytes": 308098819,
     "scope": "Existing health recovery and boss fill callbacks; ammo reload, SubTank storage and pickup acquisition jingles remain separate gameplay actions.",
     "mixedDx9HealthRecoveryPassed": true
+  },
+  "snowballFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/snowball-sound-source.json",
+    "focusedCasesPassed": 11,
+    "selectedRegressionsPassed": 254,
+    "dx9PenguinAudioPassed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641,
+    "soundCacheEntries": 175,
+    "scope": "Hard landing and breakup cues with existing host movement and ten-fragment visual; native trajectory, growth, debris/RNG and acoustic parity are not certified."
   }
 }

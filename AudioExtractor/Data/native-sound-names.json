@@ -534,5 +534,12 @@
     "Command": 21,
     "Name": "Health And Weapon Energy Fill Tick",
     "Evidence": "07BDD4;01D8EF;01D5DD"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 87,
+    "Name": "Snowball Impact And Breakup",
+    "Evidence": "87E160;87E232"
   }
 ]

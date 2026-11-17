@@ -210,6 +210,7 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
 
     private EntityReference<SnowballDebrisEffect> CreateDebris(SnowballDebrisType type, int initialBlinkFrame, Direction direction, bool fast)
     {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return null;
         SnowballDebrisEffect debris = Engine.Entities.Create<SnowballDebrisEffect>(new
         {
             DebrisType = type,
@@ -220,6 +221,15 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         debris.initialBlinkFrame = initialBlinkFrame;
         debris.Spawn();
         return debris;
+    }
+
+    protected override void OnLanded()
+    {
+        base.OnLanded();
+        // $87:E135..E160 tests downward native 8.8 speed. After its bounce/stop
+        // calculation the strict sound threshold is an impact faster than 3 px/update.
+        // The engine still owns this actor's existing movement and landing response.
+        if (Velocity.Y > 3) PlayNativeSound(0x57, "Snowball hard landing");
     }
 
     protected override void OnExplode()
@@ -235,5 +245,9 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         CreateDebris(SnowballDebrisType.SMALL, 4, Direction.RIGHT_UP, true);
         CreateDebris(SnowballDebrisType.MEDIUM, 4, Direction.LEFT, true);
         CreateDebris(SnowballDebrisType.BIG, 4, Direction.RIGHT, true);
+
+        // $87:E22E runs after debris attempts, including allocator failure.
+        // Keep the existing snow-debris visual and legacy silence when native assets are absent.
+        PlayNativeSound(0x57, "Snowball breakup");
     }
 }

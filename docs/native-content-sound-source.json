@@ -1485,6 +1485,29 @@
           "sha256": "8254F727F1D2F9F518684119F6339FB21740C29C89B391FFB55A7D41D75E3377"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 87,
+      "name": "Snowball Impact And Breakup",
+      "calls": [
+        {
+          "address": "87E160",
+          "target": "8088A2",
+          "spanStart": "87E150",
+          "bytes": "49FFFF1A4A851CC900FDB008E220A95722A28880E22060C2",
+          "sha256": "963755A717B1E724B4A180536E8E7B476098B687CAC2FFE3A4DE8E43D291D53E"
+        },
+        {
+          "address": "87E232",
+          "target": "8088A2",
+          "spanStart": "87E222",
+          "bytes": "9E1F00A9409D1E00C633D0A2E230A95722A288805C878382",
+          "sha256": "5A2E65D58620704103C95E83FF933BA7EBCAEA350331AAFE770F42AB7EF16CD5"
+        }
+      ]
     }
   ]
 }

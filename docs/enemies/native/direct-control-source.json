@@ -216,6 +216,20 @@
       ],
       "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/MoleBorer.animations.json",
       "Adaptation": "Walking script/frame-entry audio only; generic patrol, body health/defense and final visual remain functional adapters. Native staged breakup/debris is not ported."
+    },
+    {
+      "Game": "X1",
+      "Name": "Snowball",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Spans": [
+        {
+          "Address": "87E037",
+          "Length": 515,
+          "Sha256": "9C3B82C4C8B5760FCE44B154B2A66DF5C5DF1DA12AB6FC69E6ED296403CBF8F9"
+        }
+      ],
+      "Code": "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
+      "SoundReview": "Snowball impact/breakup 57; existing movement, growth, bounce/debris and combat remain adapters. docs/enemies/native/snowball-sound-source.json"
     }
   ]
 }

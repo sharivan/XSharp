@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 74 command/context
-identities, 108 unique verified call sites and 114 command/call references; 73 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 75 command/context
+identities, 110 unique verified call sites and 116 command/call references; 74 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 49 of them.
+It inventories 117 optional-content/research entries and hash-verifies recorded source spans for 50 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 73 physical clips and their individual manifests for 74 identities.
+The expanded catalog now names 74 physical clips and their individual manifests for 75 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -403,3 +403,19 @@ Seven focused native/legacy cases check all three games, HP/request order, playe
 channel isolation, and playback after deleting all fixture files. The full audio
 checkpoint passes 87 cases with one optional fixture skipped; all 555 installed
 files /11491 audible references decode and hash-check after the name changes.
+
+
+The existing core Snowball also needs its native sound: Common 57 on hard
+landings (strict downward speed > 3 pixels/update, $87:E135..E160) and once after
+debris allocation attempts at destruction ($87:E232). A saturated visual pool
+still queues breakup; partial availability creates only the fitting fragments.
+It does not append generic explosion 23. The ordinary Break lifecycle already
+suppresses repeated destruction. The paired clip/manifest now use
+`x1-57-snowball-impact-and-breakup.flac`; source media bytes are unchanged.
+
+Eleven focused threshold/pool/lifecycle cases and 254 selected regressions passed.
+Real standalone Penguin DX9/audio created all ten existing debris actors, queued
+one native breakup and preserved the prior ice/slide/snowstorm/breath/state tests
+without cache growth. All 168 X1 files /3641 audible references decode/hash-check.
+[Source and limits](enemies/native/snowball-sound-source.json) keep the existing
+movement/growth/bounce/debris adapters distinct from native sound coverage.

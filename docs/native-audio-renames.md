@@ -40,6 +40,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `5f4c8e6fdd4423782c4b349efa82ecb8ac7f988c2088e44aba0ef8734634175c.flac` | `x1-49-chill-penguin-slide.flac` |
 | X1 | `e6b9f8a42dbb3a22fdc296963964536322d17a5f4adf48c18d3fe32cda7305c0.flac` | `x1-4C-large-ice-break.flac` |
 | X1 | `8c9c07dde1171f1fe468e0c7a94bfe32ddaeb59088f89e55e47d729ef986f9f6.flac` | `x1-55-ray-trap-laser-shot.flac` |
+| X1 | `9ccc6a91ea36860831c2b170cdb502b890a08e2b8fbf9eae1adbd11195ddd86f.flac` | `x1-57-snowball-impact-and-breakup.flac` |
 | X1 | `c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac` | `x1-5D-kuwanger-elevator-arrival.flac` |
 | X1 | `fa630dcde2dac958395b56fc3579a213bad21170332b33063e760531b8ae71ef.flac` | `x1-5E-kuwanger-elevator-boarding.flac` |
 | X1 | `7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac` | `x1-5F-kuwanger-elevator-motor-pulse.flac` |
@@ -86,4 +87,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 73 renamed audio files and 73 renamed individual manifests.
+Current inventory: 74 renamed audio files and 74 renamed individual manifests.

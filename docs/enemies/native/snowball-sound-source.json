@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Snowball",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sourceSpans": [
+    {
+      "Address": "87E037",
+      "Length": 515,
+      "Sha256": "9C3B82C4C8B5760FCE44B154B2A66DF5C5DF1DA12AB6FC69E6ED296403CBF8F9"
+    }
+  ],
+  "hardLanding": {
+    "command": "57",
+    "call": "87E160",
+    "gate": "87E135..E15A: falling native vertical speed and prior bottom-contact bit. For speeds >= -0400, stop VY but compare the unchanged accumulator with FD00. For faster falls, negate/halve VY then compare. Sound therefore requires strictly more than 0300 downward speed.",
+    "host": "Existing first-contact OnLanded callback, current downward Velocity.Y > 3. No repeated cue while grounded. Host movement/bounce remains unchanged."
+  },
+  "breakup": {
+    "command": "57",
+    "call": "87E232",
+    "gate": "87E1D0..E22E: debris allocation may fail; 57 still queues at E232 after the attempts, followed by removal.",
+    "host": "Current ten-debris visual is retained. Each attempt guards the global entity limit; request once afterward, including zero/partial availability. Ordinary Break lifecycle suppresses repeated destruction. No generic 23 appended."
+  },
+  "validation": {
+    "focusedCasesPassed": 11,
+    "limits": "Static native code and engine request/lifecycle tests. Full original growth, fall/bounce trajectory, debris count/velocities/RNG, weapon table, native slot allocator and live acoustic parity are not certified."
+  }
+}

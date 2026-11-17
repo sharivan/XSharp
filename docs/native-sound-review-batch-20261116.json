@@ -765,5 +765,16 @@
     "encodedBytes": 308098819,
     "scope": "Existing health recovery and boss fill callbacks; ammo reload, SubTank storage and pickup acquisition jingles remain separate gameplay actions.",
     "mixedDx9HealthRecoveryPassed": true
+  },
+  "snowballFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/snowball-sound-source.json",
+    "focusedCasesPassed": 11,
+    "selectedRegressionsPassed": 254,
+    "dx9PenguinAudioPassed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641,
+    "soundCacheEntries": 175,
+    "scope": "Hard landing and breakup cues with existing host movement and ten-fragment visual; native trajectory, growth, debris/RNG and acoustic parity are not certified."
   }
 }

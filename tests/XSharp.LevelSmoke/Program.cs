@@ -282,6 +282,14 @@ internal static class Program
         var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         engine.Player.MakeInvincible();
+        XSharp.Engine.Entities.Enemies.Snowball.Snowball snow = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Snowball.Snowball>(new { Origin = engine.Player.Origin + (64, -40) });
+        snow.Spawn(); BaseEngine.RunSingleFrame();
+        snow.Break(); snow.Break();
+        if (requests.Count(r => r.Action == "Snowball breakup" && r.Command == 0x57 && r.Game == OriginalGame.X1) != 1 ||
+            engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Snowball.SnowballDebrisEffect>().Count() != 10 ||
+            !new[] { 4, 6, 7 }.Any(i => engine.GetSoundChannelByIndex(i).Stream.Source?.Names.Contains("Native/X1/Common/57") == true))
+            throw new InvalidOperationException("Snowball breakup did not prepare its ten debris actors and native sound exactly once.");
+        BaseEngine.RunSingleFrame();
         var boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
         boss.Origin = engine.Player.Origin + (96, -32); boss.Spawn();
         for (int i = 0; i < 2; i++) BaseEngine.RunSingleFrame();
@@ -341,7 +349,7 @@ internal static class Program
         boss.Die();
         if (channel.Playing || sounds.Count != soundCount)
             throw new InvalidOperationException("Boss death failed to stop its restored breath or gameplay grew the audio cache.");
-        Console.WriteLine(JsonSerializer.Serialize(new { penguinNativeAudio = true, destructionTypes = 3, slide = true,
+        Console.WriteLine(JsonSerializer.Serialize(new { penguinNativeAudio = true, destructionTypes = 3, snowballBreakup = true, slide = true,
             finiteSnowstorm = true, snowstormStateRoundTrip = true, finiteBreath = true, sustainedChannel = 5,
             activeBreathStateRoundTrip = true, stoppedOnDeath = true, soundCount }));
         return 0;

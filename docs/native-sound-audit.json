@@ -781,6 +781,43 @@
       "art": "XSharp.Enemies.X1/Assets/Enemies/SlideCannonBase.json"
     },
     {
+      "game": "X1",
+      "actor": "Snowball",
+      "sourceSpans": [
+        {
+          "address": "87E037",
+          "length": 515,
+          "sha256": "9C3B82C4C8B5760FCE44B154B2A66DF5C5DF1DA12AB6FC69E6ED296403CBF8F9",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87E160",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 87,
+              "context": "Common",
+              "name": "Snowball Impact And Breakup"
+            }
+          ]
+        },
+        {
+          "address": "87E232",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 87,
+              "context": "Common",
+              "name": "Snowball Impact And Breakup"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
       "game": "X2",
       "actor": "BarWaying",
       "sourceSpans": [],
@@ -2470,8 +2507,8 @@
     }
   ],
   "summary": {
-    "entries": 116,
-    "entriesWithSourceSpans": 49,
-    "queueCandidateReferences": 37
+    "entries": 117,
+    "entriesWithSourceSpans": 50,
+    "queueCandidateReferences": 39
   }
 }

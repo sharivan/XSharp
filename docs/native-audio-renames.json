@@ -286,6 +286,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/9ccc6a91ea36860831c2b170cdb502b890a08e2b8fbf9eae1adbd11195ddd86f.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-57-snowball-impact-and-breakup.flac",
+      "originalManifest": "X1/Sfx/Clips/9ccc6a91ea36860831c2b170cdb502b890a08e2b8fbf9eae1adbd11195ddd86f.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-57-snowball-impact-and-breakup.flac.clip.json",
+      "sha256": "70298F66FB909423C47705F6A093E2A2C16E1F11FB99B553B0A5000D42277F48",
+      "pcmSha256": "D52B4F581F70617C16D30259DEAB276A1D7BC1B543C7F58A1BABBAC2F47C3026",
+      "deduplicationKey": "9ccc6a91ea36860831c2b170cdb502b890a08e2b8fbf9eae1adbd11195ddd86f"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac",
       "renamedFile": "X1/Sfx/Clips/x1-5D-kuwanger-elevator-arrival.flac",
       "originalManifest": "X1/Sfx/Clips/c5d455dfdfab2bc8a9301b73fee23e72461b2baa07188f2ea778f4ccd1db02e3.flac.clip.json",
