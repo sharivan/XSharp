@@ -9,6 +9,7 @@ string? packets = null, recipe = null, transpile = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
 bool soundCalls = false;
+string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
 try
@@ -19,6 +20,7 @@ try
         switch (args[index])
         {
             case "--sound-calls": soundCalls = true; break;
+            case "--sound-pool": soundPool = Next(); break;
             case "--packets": packets = Next(); break;
             case "--recipe": recipe = Next(); break;
             case "--transpile": transpile = Next(); break;
@@ -37,6 +39,7 @@ try
     }
     if (soundCalls)
     {
+        if (soundPool is not ("enemy" or "enemy-projectile")) throw new ArgumentException("Sound pool must be enemy or enemy-projectile.");
         if (roms.Count != 1 || output == null || animationAssembly.HasValue || packets != null || recipe != null || transpile != null)
             throw new ArgumentException("Sound-call inspection needs one --rom, --sound-calls and --output <json>.");
         if (limit is < 16 or > 100000 || depth is < 0 or > 4)
@@ -45,13 +48,16 @@ try
             throw new ArgumentException("Sound-call output must not replace the source ROM.");
         var rom = RomImage.Load(roms[0]);
         int auditDepth = args.Contains("--call-depth") ? depth : 0;
-        var entries = (ids ?? Enumerable.Range(1, 0x6A).ToArray()).Select(id => NativeSoundInspector.InspectObject(rom, id, limit, auditDepth)).ToArray();
-        File.WriteAllText(output, JsonSerializer.Serialize(new { schema = 1, game = rom.Profile.Game, romSha1 = rom.Sha1,
+        var entries = (ids ?? Enumerable.Range(1, soundPool == "enemy" ? 0x6A : 0x32).ToArray()).Select(id => soundPool == "enemy"
+            ? NativeSoundInspector.InspectObject(rom, id, limit, auditDepth)
+            : NativeSoundInspector.InspectEnemyProjectile(rom, id, limit, auditDepth)).ToArray();
+        File.WriteAllText(output, JsonSerializer.Serialize(new { schema = 1, game = rom.Profile.Game, romSha1 = rom.Sha1, pool = soundPool,
             method = "Bounded native code/queue inspection; adjacent constants are hints, not dataflow/context/timing or silence proofs.", entries },
             new JsonSerializerOptions { WriteIndented = true }), new System.Text.UTF8Encoding(false));
         Console.WriteLine($"Inspected {entries.Length} object entries; recovered {entries.Sum(entry => entry.Code?.Calls.Count ?? 0)} queue-call references.");
         return 0;
     }
+    if (args.Contains("--sound-pool")) throw new ArgumentException("--sound-pool requires --sound-calls.");
     if (animationAssembly.HasValue)
     {
         if (roms.Count != 1 || output == null || packets != null || recipe != null || transpile != null)
@@ -108,5 +114,7 @@ static void Help() => Console.WriteLine("""
       Extracts selected original animation scripts, loop words and source metadata without translating AI.
     EnemyExtractor --rom <local.sfc> --sound-calls --ids 01,06 --output <calls.json>
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
+      --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
+      The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

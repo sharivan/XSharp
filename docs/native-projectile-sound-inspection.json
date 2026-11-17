@@ -1,0 +1,1492 @@
+{
+  "schema": 1,
+  "tool": "EnemyExtractor --sound-calls --sound-pool enemy-projectile --instruction-limit 8192",
+  "unitTestsPassed": 71,
+  "results": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "pool": "enemy-projectile",
+      "table": {
+        "address": "80F793",
+        "length": 102,
+        "sha256": "7660F359F3F1B9706F801EF6C76D689773621C626901FF0BCADF6CB48E511EBC",
+        "bytes": "F9F7F9F7FEF703F808F80DF812F817F81CF821F826F82BF830F835F83AF83FF844F849F84EF853F858F85DF862F867F86CF871F876F87BF880F885F88AF88FF894F899F89EF8A3F8A8F8ADF8B2F8B7F8BCF8C1F8C6F8CBF8D0F8D5F8DAF8DFF8E4F8E9F8EEF8"
+      },
+      "dispatchCandidate": {
+        "address": "80D4F9",
+        "length": 8,
+        "sha256": "97297C180693F40F42E9B4DD096835D2F7E8E6923EA48E062F914B81C64D6954",
+        "bytes": "A50A0AAA7C93F7C2"
+      },
+      "inspectedIds": "01..32",
+      "queueReferences": 21,
+      "reportSha256": "87594340230106D195A588EB0FE6690CA3F8931705B21BE787532B5B7F5D0312",
+      "entries": [
+        {
+          "id": "01",
+          "trampoline": "80F7F9",
+          "entry": "81A799",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "02",
+          "trampoline": "80F7FE",
+          "entry": "829B7B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "03",
+          "trampoline": "80F803",
+          "entry": "81AB24",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "04",
+          "trampoline": "80F808",
+          "entry": "83B93B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "05",
+          "trampoline": "80F80D",
+          "entry": "81ABFC",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "06",
+          "trampoline": "80F812",
+          "entry": "81BB77",
+          "calls": [
+            {
+              "address": "81BB90",
+              "target": "8088A2",
+              "adjacentConstant": 120
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "07",
+          "trampoline": "80F817",
+          "entry": "81AE1E",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "08",
+          "trampoline": "80F81C",
+          "entry": "81B187",
+          "calls": [
+            {
+              "address": "81B201",
+              "target": "8088A2",
+              "adjacentConstant": 125
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "09",
+          "trampoline": "80F821",
+          "entry": "82859B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0A",
+          "trampoline": "80F826",
+          "entry": "828BF3",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0B",
+          "trampoline": "80F82B",
+          "entry": "828C4C",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0C",
+          "trampoline": "80F830",
+          "entry": "828D97",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0D",
+          "trampoline": "80F835",
+          "entry": "828E72",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0E",
+          "trampoline": "80F83A",
+          "entry": "829028",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0F",
+          "trampoline": "80F83F",
+          "entry": "82910A",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "10",
+          "trampoline": "80F844",
+          "entry": "83A605",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "11",
+          "trampoline": "80F849",
+          "entry": "878328",
+          "calls": [
+            {
+              "address": "87839E",
+              "target": "8088A2",
+              "adjacentConstant": null
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "12",
+          "trampoline": "80F84E",
+          "entry": "82951D",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "13",
+          "trampoline": "80F853",
+          "entry": "83A652",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "14",
+          "trampoline": "80F858",
+          "entry": "83A6B4",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "15",
+          "trampoline": "80F85D",
+          "entry": "81B379",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "16",
+          "trampoline": "80F862",
+          "entry": "81B3D9",
+          "calls": [
+            {
+              "address": "81B46B",
+              "target": "8088A2",
+              "adjacentConstant": 9
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "17",
+          "trampoline": "80F867",
+          "entry": "83A73E",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "18",
+          "trampoline": "80F86C",
+          "entry": "81B49C",
+          "calls": [
+            {
+              "address": "81B4CF",
+              "target": "8088A2",
+              "adjacentConstant": 68
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "19",
+          "trampoline": "80F871",
+          "entry": "83A8BD",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1A",
+          "trampoline": "80F876",
+          "entry": "81BC7B",
+          "calls": [
+            {
+              "address": "81BDAC",
+              "target": "8088A2",
+              "adjacentConstant": 76
+            },
+            {
+              "address": "81BDE9",
+              "target": "8088A2",
+              "adjacentConstant": 76
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "1B",
+          "trampoline": "80F87B",
+          "entry": "83AB58",
+          "calls": [
+            {
+              "address": "83AB6A",
+              "target": "8088A2",
+              "adjacentConstant": 81
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "1C",
+          "trampoline": "80F880",
+          "entry": "83AC6A",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1D",
+          "trampoline": "80F885",
+          "entry": "8783FF",
+          "calls": [
+            {
+              "address": "87845B",
+              "target": "8088A2",
+              "adjacentConstant": 49
+            },
+            {
+              "address": "878471",
+              "target": "8088A2",
+              "adjacentConstant": 49
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "1E",
+          "trampoline": "80F88A",
+          "entry": "8784D8",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1F",
+          "trampoline": "80F88F",
+          "entry": "87858F",
+          "calls": [
+            {
+              "address": "878623",
+              "target": "8088A2",
+              "adjacentConstant": 86
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "20",
+          "trampoline": "80F894",
+          "entry": "878637",
+          "calls": [
+            {
+              "address": "8786AA",
+              "target": "8088A2",
+              "adjacentConstant": 91
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "21",
+          "trampoline": "80F899",
+          "entry": "8786E2",
+          "calls": [
+            {
+              "address": "87876B",
+              "target": "8088A2",
+              "adjacentConstant": 86
+            },
+            {
+              "address": "8787B8",
+              "target": "8088A2",
+              "adjacentConstant": 92
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "22",
+          "trampoline": "80F89E",
+          "entry": "8788B5",
+          "calls": [
+            {
+              "address": "878928",
+              "target": "8088A2",
+              "adjacentConstant": 51
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "23",
+          "trampoline": "80F8A3",
+          "entry": "878968",
+          "calls": [
+            {
+              "address": "87899D",
+              "target": "8088A2",
+              "adjacentConstant": 52
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "24",
+          "trampoline": "80F8A8",
+          "entry": "8789BF",
+          "calls": [
+            {
+              "address": "878A19",
+              "target": "8088A2",
+              "adjacentConstant": 90
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "25",
+          "trampoline": "80F8AD",
+          "entry": "83AD4B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "26",
+          "trampoline": "80F8B2",
+          "entry": "888000",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "27",
+          "trampoline": "80F8B7",
+          "entry": "83AE3F",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "28",
+          "trampoline": "80F8BC",
+          "entry": "88803C",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "29",
+          "trampoline": "80F8C1",
+          "entry": "888108",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2A",
+          "trampoline": "80F8C6",
+          "entry": "88BDB4",
+          "calls": [
+            {
+              "address": "88BF04",
+              "target": "8088A2",
+              "adjacentConstant": 68
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2B",
+          "trampoline": "80F8CB",
+          "entry": "888162",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2C",
+          "trampoline": "80F8D0",
+          "entry": "8882C4",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2D",
+          "trampoline": "80F8D5",
+          "entry": "88833C",
+          "calls": [
+            {
+              "address": "888397",
+              "target": "8088A2",
+              "adjacentConstant": 51
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2E",
+          "trampoline": "80F8DA",
+          "entry": "8883BE",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2F",
+          "trampoline": "80F8DF",
+          "entry": "8884B0",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "30",
+          "trampoline": "80F8E4",
+          "entry": "88E89E",
+          "calls": [
+            {
+              "address": "88E8C7",
+              "target": "8088A2",
+              "adjacentConstant": 68
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "31",
+          "trampoline": "80F8E9",
+          "entry": "88D0B3",
+          "calls": [
+            {
+              "address": "88D0FF",
+              "target": "8088A2",
+              "adjacentConstant": 51
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "32",
+          "trampoline": "80F8EE",
+          "entry": "88D13B",
+          "calls": [],
+          "diagnostic": null
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "pool": "enemy-projectile",
+      "table": {
+        "address": "80FA37",
+        "length": 102,
+        "sha256": "5E544213E1E406FAD5460A1394A1E54D39A082C3262486B3F4FACAB41AB4A76A",
+        "bytes": "9DFA9DFAA2FAA7FAACFAB1FAB6FABBFAC0FAC5FACAFACFFAD4FAD9FADEFAE3FAE8FAEDFAF2FAF7FAFCFA01FB06FB0BFB10FB15FB1AFB1FFB24FB29FB2EFB33FB38FB3DFB42FB47FB4CFB51FB56FB5BFB60FB65FB6AFB6FFB74FB79FB7EFB83FB88FB8DFB8DFB"
+      },
+      "dispatchCandidate": {
+        "address": "80D1BA",
+        "length": 8,
+        "sha256": "4ED03F32B2AA5E801EF77D1293081F80C2C2048BDDFADB691776D03F02F06C60",
+        "bytes": "A50A0AAA7C37FAC2"
+      },
+      "inspectedIds": "01..32",
+      "queueReferences": 31,
+      "reportSha256": "C1FCC74CD9A67B8806164FFEE4360F09658263304004BE4CE0F3E90F3156C382",
+      "entries": [
+        {
+          "id": "01",
+          "trampoline": "80FA9D",
+          "entry": "02D638",
+          "calls": [
+            {
+              "address": "02D727",
+              "target": "00851E",
+              "adjacentConstant": 35
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "02",
+          "trampoline": "80FAA2",
+          "entry": "04CC36",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "03",
+          "trampoline": "80FAA7",
+          "entry": "02D74F",
+          "calls": [
+            {
+              "address": "02D7FC",
+              "target": "00851E",
+              "adjacentConstant": 65
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "04",
+          "trampoline": "80FAAC",
+          "entry": "07E509",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "05",
+          "trampoline": "80FAB1",
+          "entry": "01CE56",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "06",
+          "trampoline": "80FAB6",
+          "entry": "04CD09",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "07",
+          "trampoline": "80FABB",
+          "entry": "04CE11",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "08",
+          "trampoline": "80FAC0",
+          "entry": "02D81B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "09",
+          "trampoline": "80FAC5",
+          "entry": "07E5D0",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0A",
+          "trampoline": "80FACA",
+          "entry": "02D922",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0B",
+          "trampoline": "80FACF",
+          "entry": "02D9AD",
+          "calls": [
+            {
+              "address": "02DB59",
+              "target": "008549",
+              "adjacentConstant": 29
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "0C",
+          "trampoline": "80FAD4",
+          "entry": "01CEAE",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0D",
+          "trampoline": "80FAD9",
+          "entry": "02DC2D",
+          "calls": [
+            {
+              "address": "02DCB6",
+              "target": "00851E",
+              "adjacentConstant": 115
+            },
+            {
+              "address": "02DCE6",
+              "target": "00851E",
+              "adjacentConstant": 115
+            },
+            {
+              "address": "02DD15",
+              "target": "00851E",
+              "adjacentConstant": 115
+            },
+            {
+              "address": "02DD49",
+              "target": "00851E",
+              "adjacentConstant": 115
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "0E",
+          "trampoline": "80FADE",
+          "entry": "15FA1F",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0F",
+          "trampoline": "80FAE3",
+          "entry": "02DD9F",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "10",
+          "trampoline": "80FAE8",
+          "entry": "03D5C9",
+          "calls": [
+            {
+              "address": "03D64B",
+              "target": "00851E",
+              "adjacentConstant": 114
+            },
+            {
+              "address": "03D7BD",
+              "target": "00851E",
+              "adjacentConstant": 114
+            },
+            {
+              "address": "03D8C8",
+              "target": "00851E",
+              "adjacentConstant": 114
+            },
+            {
+              "address": "03DAA2",
+              "target": "00851E",
+              "adjacentConstant": 115
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "11",
+          "trampoline": "80FAED",
+          "entry": "02DE81",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "12",
+          "trampoline": "80FAF2",
+          "entry": "01D070",
+          "calls": [
+            {
+              "address": "08D9BD",
+              "target": "008549",
+              "adjacentConstant": 24
+            },
+            {
+              "address": "08D9DC",
+              "target": "008549",
+              "adjacentConstant": 13
+            },
+            {
+              "address": "08E0F3",
+              "target": "00851E",
+              "adjacentConstant": 35
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "13",
+          "trampoline": "80FAF7",
+          "entry": "03DDB8",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "14",
+          "trampoline": "80FAFC",
+          "entry": "04CE79",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "15",
+          "trampoline": "80FB01",
+          "entry": "03DF41",
+          "calls": [
+            {
+              "address": "08DAF9",
+              "target": "00851E",
+              "adjacentConstant": 52
+            },
+            {
+              "address": "08DB0D",
+              "target": "00851E",
+              "adjacentConstant": 32
+            },
+            {
+              "address": "08DB9E",
+              "target": "00851E",
+              "adjacentConstant": 42
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "16",
+          "trampoline": "80FB06",
+          "entry": "04D00B",
+          "calls": [
+            {
+              "address": "04D22E",
+              "target": "00851E",
+              "adjacentConstant": 82
+            },
+            {
+              "address": "04D277",
+              "target": "00851E",
+              "adjacentConstant": 83
+            },
+            {
+              "address": "04D2AB",
+              "target": "00851E",
+              "adjacentConstant": 83
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "17",
+          "trampoline": "80FB0B",
+          "entry": "08FB06",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "18",
+          "trampoline": "80FB10",
+          "entry": "04D591",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "19",
+          "trampoline": "80FB15",
+          "entry": "08FD4C",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1A",
+          "trampoline": "80FB1A",
+          "entry": "07E838",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1B",
+          "trampoline": "80FB1F",
+          "entry": "03A7A8",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1C",
+          "trampoline": "80FB24",
+          "entry": "03E216",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1D",
+          "trampoline": "80FB29",
+          "entry": "2FF78C",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1E",
+          "trampoline": "80FB2E",
+          "entry": "04D63E",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1F",
+          "trampoline": "80FB33",
+          "entry": "03E2C2",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "20",
+          "trampoline": "80FB38",
+          "entry": "058FFB",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "21",
+          "trampoline": "80FB3D",
+          "entry": "039E33",
+          "calls": [
+            {
+              "address": "08D9BD",
+              "target": "008549",
+              "adjacentConstant": 24
+            },
+            {
+              "address": "08D9DC",
+              "target": "008549",
+              "adjacentConstant": 13
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "22",
+          "trampoline": "80FB42",
+          "entry": "29C7BA",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "23",
+          "trampoline": "80FB47",
+          "entry": "29C8B0",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "24",
+          "trampoline": "80FB4C",
+          "entry": "29C95B",
+          "calls": [
+            {
+              "address": "29C9C1",
+              "target": "00851E",
+              "adjacentConstant": 47
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "25",
+          "trampoline": "80FB51",
+          "entry": "299FF4",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "26",
+          "trampoline": "80FB56",
+          "entry": "29A1BC",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "27",
+          "trampoline": "80FB5B",
+          "entry": "29A237",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "28",
+          "trampoline": "80FB60",
+          "entry": "29AAA6",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "29",
+          "trampoline": "80FB65",
+          "entry": "29CA69",
+          "calls": [
+            {
+              "address": "29CB0E",
+              "target": "00851E",
+              "adjacentConstant": 46
+            },
+            {
+              "address": "29CBF7",
+              "target": "00851E",
+              "adjacentConstant": 46
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2A",
+          "trampoline": "80FB6A",
+          "entry": "29CCD6",
+          "calls": [
+            {
+              "address": "29CDDB",
+              "target": "00851E",
+              "adjacentConstant": 112
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2B",
+          "trampoline": "80FB6F",
+          "entry": "07ED68",
+          "calls": [
+            {
+              "address": "07F046",
+              "target": "00851E",
+              "adjacentConstant": 117
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2C",
+          "trampoline": "80FB74",
+          "entry": "29CED2",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2D",
+          "trampoline": "80FB79",
+          "entry": "02DF4F",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2E",
+          "trampoline": "80FB7E",
+          "entry": "2AE713",
+          "calls": [
+            {
+              "address": "2AE77B",
+              "target": "00851E",
+              "adjacentConstant": 4
+            },
+            {
+              "address": "2AE7FA",
+              "target": "00851E",
+              "adjacentConstant": 117
+            },
+            {
+              "address": "2AE852",
+              "target": "00851E",
+              "adjacentConstant": 118
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2F",
+          "trampoline": "80FB83",
+          "entry": "2AEA40",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "30",
+          "trampoline": "80FB88",
+          "entry": "2AEC4C",
+          "calls": [
+            {
+              "address": "2AEE35",
+              "target": "00851E",
+              "adjacentConstant": 113
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "31",
+          "trampoline": "80FB8D",
+          "entry": null,
+          "calls": [],
+          "diagnostic": "Immediate-return entry; shared/body helpers still require separate review."
+        },
+        {
+          "id": "32",
+          "trampoline": "80FB8D",
+          "entry": null,
+          "calls": [],
+          "diagnostic": "Immediate-return entry; shared/body helpers still require separate review."
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "pool": "enemy-projectile",
+      "table": {
+        "address": "80F8D8",
+        "length": 102,
+        "sha256": "BE85572E2C7E8456A94334CE2F67D1E079EB9CDDE37B9E19A2AEAAD54637A9C8",
+        "bytes": "3EF93EF943F948F94DF952F957F95CF961F966F96BF970F975F97AF97FF984F989F98EF993F998F99DF9A2F9A7F9ACF9B1F9B6F9BBF9C0F9C5F9CAF9CFF9D4F9D9F9DEF9E3F9E8F9EDF9F2F9F7F9FCF901FA06FA0BFA10FA15FA1AFA1FFA24FA29FA2EFA2EFA"
+      },
+      "dispatchCandidate": {
+        "address": "80DCB9",
+        "length": 8,
+        "sha256": "0AA51B55B7EEE45B86743EE662A52D9FCFFF537DB9BC979112C4D283713FB932",
+        "bytes": "A50A0AAA7CD8F8C2"
+      },
+      "inspectedIds": "01..32",
+      "queueReferences": 13,
+      "reportSha256": "9590F8C451AA46D0342A8013E80F373410755A1AD80E303FA2EEE14ECA06B025",
+      "entries": [
+        {
+          "id": "01",
+          "trampoline": "80F93E",
+          "entry": "08BC6B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "02",
+          "trampoline": "80F943",
+          "entry": "04EA85",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "03",
+          "trampoline": "80F948",
+          "entry": "04EB26",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "04",
+          "trampoline": "80F94D",
+          "entry": "04EC0A",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "05",
+          "trampoline": "80F952",
+          "entry": "04ED8B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "06",
+          "trampoline": "80F957",
+          "entry": "13D2AC",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "07",
+          "trampoline": "80F95C",
+          "entry": "08BE75",
+          "calls": [
+            {
+              "address": "08BFAB",
+              "target": "01802B",
+              "adjacentConstant": 69
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "08",
+          "trampoline": "80F961",
+          "entry": "04EEF5",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "09",
+          "trampoline": "80F966",
+          "entry": "04F02E",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0A",
+          "trampoline": "80F96B",
+          "entry": "04F242",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0B",
+          "trampoline": "80F970",
+          "entry": "04F62B",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0C",
+          "trampoline": "80F975",
+          "entry": "04F7CA",
+          "calls": [
+            {
+              "address": "04F8AB",
+              "target": "018000",
+              "adjacentConstant": 35
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "0D",
+          "trampoline": "80F97A",
+          "entry": "04F8DE",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0E",
+          "trampoline": "80F97F",
+          "entry": "04FB24",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "0F",
+          "trampoline": "80F984",
+          "entry": "05CA27",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "10",
+          "trampoline": "80F989",
+          "entry": "05CC42",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "11",
+          "trampoline": "80F98E",
+          "entry": "07FE55",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "12",
+          "trampoline": "80F993",
+          "entry": "3AF980",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "13",
+          "trampoline": "80F998",
+          "entry": "08C070",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "14",
+          "trampoline": "80F99D",
+          "entry": "08C26F",
+          "calls": [
+            {
+              "address": "08C517",
+              "target": "01802B",
+              "adjacentConstant": 69
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "15",
+          "trampoline": "80F9A2",
+          "entry": "08C761",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "16",
+          "trampoline": "80F9A7",
+          "entry": "3FEFBB",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "17",
+          "trampoline": "80F9AC",
+          "entry": "05CD70",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "18",
+          "trampoline": "80F9B1",
+          "entry": "08C9C9",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "19",
+          "trampoline": "80F9B6",
+          "entry": "08CB73",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1A",
+          "trampoline": "80F9BB",
+          "entry": "08CC01",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1B",
+          "trampoline": "80F9C0",
+          "entry": "08CEFD",
+          "calls": [
+            {
+              "address": "08D202",
+              "target": "01802B",
+              "adjacentConstant": 66
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "1C",
+          "trampoline": "80F9C5",
+          "entry": "08D4A2",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1D",
+          "trampoline": "80F9CA",
+          "entry": "089A28",
+          "calls": [
+            {
+              "address": "089B74",
+              "target": "01802B",
+              "adjacentConstant": 78
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "1E",
+          "trampoline": "80F9CF",
+          "entry": "05B1DB",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "1F",
+          "trampoline": "80F9D4",
+          "entry": "05B333",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "20",
+          "trampoline": "80F9D9",
+          "entry": "089CE6",
+          "calls": [
+            {
+              "address": "089E6C",
+              "target": "01802B",
+              "adjacentConstant": 44
+            },
+            {
+              "address": "089EB8",
+              "target": "01802B",
+              "adjacentConstant": 114
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "21",
+          "trampoline": "80F9DE",
+          "entry": "08A0D7",
+          "calls": [
+            {
+              "address": "08A336",
+              "target": "01802B",
+              "adjacentConstant": 114
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "22",
+          "trampoline": "80F9E3",
+          "entry": "08A5BE",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "23",
+          "trampoline": "80F9E8",
+          "entry": "39A559",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "24",
+          "trampoline": "80F9ED",
+          "entry": "08A7CA",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "25",
+          "trampoline": "80F9F2",
+          "entry": "08AAB6",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "26",
+          "trampoline": "80F9F7",
+          "entry": "08AB9B",
+          "calls": [
+            {
+              "address": "04D6E3",
+              "target": "018000",
+              "adjacentConstant": 35
+            },
+            {
+              "address": "08ACE6",
+              "target": "01802B",
+              "adjacentConstant": 115
+            },
+            {
+              "address": "08ADFB",
+              "target": "01802B",
+              "adjacentConstant": 115
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "27",
+          "trampoline": "80F9FC",
+          "entry": "08AE6A",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "28",
+          "trampoline": "80FA01",
+          "entry": "08B199",
+          "calls": [
+            {
+              "address": "04D6E3",
+              "target": "018000",
+              "adjacentConstant": 35
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "29",
+          "trampoline": "80FA06",
+          "entry": "08B5F2",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2A",
+          "trampoline": "80FA0B",
+          "entry": "39AA84",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2B",
+          "trampoline": "80FA10",
+          "entry": "39AE36",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2C",
+          "trampoline": "80FA15",
+          "entry": "04E3B3",
+          "calls": [
+            {
+              "address": "04D6E3",
+              "target": "018000",
+              "adjacentConstant": 35
+            }
+          ],
+          "diagnostic": null
+        },
+        {
+          "id": "2D",
+          "trampoline": "80FA1A",
+          "entry": "058B2E",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2E",
+          "trampoline": "80FA1F",
+          "entry": "05B523",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "2F",
+          "trampoline": "80FA24",
+          "entry": "39B353",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "30",
+          "trampoline": "80FA29",
+          "entry": "3DFCEA",
+          "calls": [],
+          "diagnostic": null
+        },
+        {
+          "id": "31",
+          "trampoline": "80FA2E",
+          "entry": null,
+          "calls": [],
+          "diagnostic": "Immediate-return entry; shared/body helpers still require separate review."
+        },
+        {
+          "id": "32",
+          "trampoline": "80FA2E",
+          "entry": null,
+          "calls": [],
+          "diagnostic": "Immediate-return entry; shared/body helpers still require separate review."
+        }
+      ]
+    }
+  ],
+  "scope": "Revision-pinned pointer and bounded code inspection; adjacent loads are hints, and references may include shared/overapproximated branches. This is not ownership, action, bank or timing certification. Common effects and their subtype selectors are separate. Immediate returns are not silence proofs."
+}

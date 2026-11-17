@@ -59,4 +59,48 @@ public sealed class NativeSoundInspectorTests
         Assert.Throws<ArgumentOutOfRangeException>(() => NativeSoundInspector.InspectObject(rom, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => NativeSoundInspector.InspectObject(rom, 0x6B));
     }
+
+    [Theory]
+    [InlineData(0, 0x80F793, "A93322A2888060")]
+    [InlineData(1, 0x80FA37, "A92E221E850060")]
+    [InlineData(2, 0x80F8D8, "A942222B800160")]
+    public void SameIdInEnemyAndProjectilePoolsResolvesIndependentHandlers(int game, int table, string code)
+    {
+        byte[] data = new byte[0x80000];
+        int Offset(int address) => ((address >> 16) & 127) * 32768 + (address & 32767);
+        void Pointer(int address, ushort value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(Offset(address)), value);
+        Pointer(table + 0x17 * 2, 0x9000);
+        Pointer(RomImage.Profiles[game].Logic + 0x17 * 2, 0x9010);
+        Convert.FromHexString("2200808160").CopyTo(data, Offset(0x809000));
+        Convert.FromHexString("2210808160").CopyTo(data, Offset(0x809010));
+        Convert.FromHexString(code).CopyTo(data, Offset(0x818000));
+        data[Offset(0x818010)] = 0x6B;
+        var rom = new RomImage(data, RomImage.Profiles[game]);
+        var projectile = NativeSoundInspector.InspectEnemyProjectile(rom, 0x17);
+        var enemy = NativeSoundInspector.InspectObject(rom, 0x17);
+        Assert.Equal("enemy-projectile", projectile.Pool); Assert.Equal(table, projectile.PointerTable);
+        Assert.Equal(0x809000, projectile.Trampoline); Assert.Equal(0x818000, projectile.Entry);
+        Assert.Equal(Convert.ToByte(code.Substring(2, 2), 16), Assert.Single(projectile.Code!.Calls).AdjacentConstant);
+        Assert.Equal("enemy", enemy.Pool); Assert.Equal(0x818010, enemy.Entry); Assert.Empty(enemy.Code!.Calls);
+        Assert.Null(enemy.Diagnostic); Assert.Null(projectile.Diagnostic);
+    }
+
+    [Theory]
+    [InlineData("6B", false)] [InlineData("5C008081", true)] [InlineData("2200807E", true)]
+    public void ProjectileReturnAndInvalidTrampolinesRetainPoolAndDiagnostic(string trampoline, bool invalid)
+    {
+        byte[] data = new byte[0x80000];
+        data[0x7793] = 0; data[0x7794] = 0x90; // X1 projectile 00, valid local alias slot.
+        Convert.FromHexString(trampoline).CopyTo(data, 0x1000);
+        var result = NativeSoundInspector.InspectEnemyProjectile(new(data, RomImage.Profiles[0]), 0);
+        Assert.Equal("enemy-projectile", result.Pool); Assert.Equal(0x80F793, result.PointerTable);
+        Assert.Null(result.Entry); Assert.Null(result.Code); Assert.NotNull(result.Diagnostic);
+        if (!invalid) Assert.Contains("shared/body helpers still require separate review", result.Diagnostic);
+        else Assert.DoesNotContain("Immediate-return", result.Diagnostic);
+    }
+
+    [Theory]
+    [InlineData(-1)] [InlineData(0x33)]
+    public void ProjectileIdsCannotReadPastTheReviewedPointerTable(int id)
+        => Assert.Throws<ArgumentOutOfRangeException>(() => NativeSoundInspector.InspectEnemyProjectile(Fixture("60"), id));
 }

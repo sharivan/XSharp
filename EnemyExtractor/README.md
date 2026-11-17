@@ -78,6 +78,22 @@ call is not proof of silence. Child/projectile pools, indirect helpers and resou
 overlays still need separate semantic review. This tool does not translate AI or
 automatically wire sounds. Source ROMs remain read-only.
 
+Use `--sound-pool enemy-projectile` for the separate hostile-projectile dispatcher:
+
+```powershell
+dotnet run --project EnemyExtractor -c Release -- --rom '<original USA ROM>' --sound-calls --sound-pool enemy-projectile --ids 0A,17,22 --output projectile-calls.json
+```
+
+`NativeSoundInspector.InspectEnemyProjectile` exposes this pool through the API.
+The supported revision tables are X1 80:F793, X2 80:FA37 and X3 80:F8D8, each with
+51 slots (00..32); the default CLI selection omits alias slot 00. Each result
+retains its pool, pointer table and trampoline, so a numeric ID cannot silently
+be mistaken for the enemy or common-effect dispatcher. For example, X3 common
+effect 2D allocated by 02:D859 is a different role from enemy-projectile 2D.
+Immediate returns and invalid trampolines retain diagnostics rather than a
+silence claim. Queue-call context and adjacent constants still need semantic
+review, including identifying which allocator the firing actor actually calls.
+
 
 The extraction API and packet schema are intended to be reusable by HunterBaseStudio. Palette/tile decoding, sprite composition, revision-pinned pointers, contextual object names and code listings can support asset browsing and original-game analysis in that editor. Keep these data-processing stages independent of XSharp's game loop, content modules, rendering and audio. HunterBaseStudio can consume the service or exported packets; any future shared library should preserve the same validation and provenance boundaries. The integration itself remains to be implemented and tested. Code-recovery diagnostics must remain visible to consumers, since extracted listings do not certify complete behavior.
 
