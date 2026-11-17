@@ -129,3 +129,7 @@ The [ladder timing correction](physics-ladders.md) extends the exact prefix thro
 The [dash-stop correction](physics-dash-stop.md) extends the continuous prefix through frame 406 and passes a 20-update replay from frame 293. The next mismatch is the last horizontal contact while rising past the edge of a platform, at 407.
 
 The X2 native landing policy uses its own serialized `LandingDuration` countdown (default four positive controller updates). Completion requests idle before walking/Jump input on its last update and retains stored speed until idle initialization. Visual animation length and render advancement do not control this countdown. Earlier landing updates still permit the native walking/Jump interrupts. See [controller evidence](physics-walking-stop.md).
+
+
+Moving objects: see [support transport and jump detachment](physics-moving-support.md)
+for the shared elevator/log repair, source evidence and validation limits.

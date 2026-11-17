@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-17",
+  "game": "X1",
+  "revision": "USA 1.0",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sourceSpans": [
+    {
+      "start": "87AF10",
+      "endExclusive": "87AF5D",
+      "fileOffset": 241424,
+      "length": 77,
+      "sha256": "0d764d0bbcfc81d884a9cf3770c3638e96b16bb40fb72e989c1690d473e9e8cb",
+      "bytesHex": "ADCF0B297FF045C220ADAD0BC920059039C9DF05B034A50818692D00CDB00B9029A5081869EDFF8D0000ADB00B18690D0038ED0000901349FFFF1A186DB00B8DB00BA904000CD40B852CE22060",
+      "purpose": "Elevator overlap support correction and grounded contact bit"
+    },
+    {
+      "start": "87AE05",
+      "endExclusive": "87AE17",
+      "fileOffset": 241157,
+      "length": 18,
+      "sha256": "bf28a393a777dab617483fbdda6910ef587e00c0f94729d7975d22e404bbb769",
+      "bytesHex": "642C2010AFA602FC1BAEA52CF004220EC782",
+      "purpose": "Elevator records support before movement and applies displacement only with support"
+    },
+    {
+      "start": "82C70E",
+      "endExclusive": "82C72D",
+      "fileOffset": 83726,
+      "length": 31,
+      "sha256": "79ea89bdd303dcc9840c2cd2f85e957c86df91ce058a31224df5fb2c727ebb52",
+      "bytesHex": "08C220A50538E522186DAD0B8DAD0BA50838E524186DB00B8DB00BE220286B",
+      "purpose": "Carry helper adds object integer XY deltas to player XY, never writes player velocity"
+    },
+    {
+      "start": "81B2B6",
+      "endExclusive": "81B332",
+      "fileOffset": 45750,
+      "length": 124,
+      "sha256": "63fc3f24a9b71fbd907356c18601f02380eeb7ad8b2a0441b3a56234fa730c7b",
+      "bytesHex": "ADCF0B297FD00160C210642CA2CEC08620A2A80B220E9C84A2D2C086209047C220AD0400CD0600F0239021AD020010081A186DB00B8DB00BE220AD03003004A9088004A904852C0CD40B801AAD0000186DAD0B8DAD0BE220AD01003004A9028002A9010CD40BE210A52CF010C220A50538E522186DAD0B8DAD0BE220",
+      "purpose": "Log overlap resolution and supported-rider horizontal carry"
+    }
+  ],
+  "observations": [
+    "Elevator $87:AF10 first rejects an inactive player and out-of-range horizontal position. It corrects the feet only when they reach/penetrate the surface; there is no eight-pixel attraction to the floor.",
+    "At $87:AE05 the per-update support byte $2C is reset, then $87:AF10 computes contact before elevator movement. $87:AE0F tests it before invoking $82:C70E.",
+    "The elevator carry helper writes only integer X/Y ($0BAD/$0BB0), adding object current-minus-previous position. This bounded helper does not write jump velocity or cancel the jump.",
+    "Logs use $84:9C0E overlap results. $81:B2F9 marks upper support in $2C and ground bit 04 in $0BD4; $81:B322..B330 adds log X displacement only when supported. Vertical/side overlap corrections are separate."
+  ],
+  "hostFailure": {
+    "baselineNewCases": 15,
+    "baselineFailedCases": 9,
+    "cause": "A top-contact list collected before player physics remained eligible after launching a jump or leaving the edge. Sprite.DoPhysics transported the stale contact and TryMoveContactFloor attracted it back from up to eight pixels.",
+    "fix": "Revalidate living, solid-colliding, nonascending rider at the old support top. Apply only realized support displacement through collision movement; no floor search after carrying."
+  },
+  "scope": [
+    "Shared support transport fixes the core AxeMaxTrunk and optional BoomerKuwangerElevator automatically.",
+    "Retains existing engine fixed-point transport; does not force native integer-only carry or original object/player phase ordering.",
+    "No new emulator trajectory capture or complete X1/X2/X3 object-collision parity certification in this checkpoint.",
+    "Other push/crush, rising-log direct-origin movement, native slot limits and moving support swept collision remain separate investigations."
+  ]
+}

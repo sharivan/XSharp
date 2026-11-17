@@ -1603,12 +1603,24 @@ public abstract class Sprite : Entity, IRenderable
     /// <summary>Allows a movement controller to defer automatic support pushout for its current phase.</summary>
     protected virtual bool AutoAdjustOnTheFloorDuringPhysics => AutoAdjustOnTheFloor;
 
+    private static bool CanCarryRider(Sprite rider, Box supportBeforeMove)
+    {
+        if (!rider.CanBeCarriedWhenLanded || !rider.Alive || rider.MarkedToRemove ||
+            rider.Static || rider.NoClip || !rider.CheckCollisionWithSolidSprites || rider.Velocity.Y < 0)
+            return false;
+
+        Box feet = rider.Hitbox.RoundOriginToFloor();
+        return feet.Right > supportBeforeMove.Left && feet.Left < supportBeforeMove.Right &&
+            (feet.Bottom - supportBeforeMove.Top).Abs <= STEP_SIZE;
+    }
+
     private Vector DoPhysics(Sprite physicsParent, Vector delta)
     {
         if (Static)
             return Vector.NULL_VECTOR;
 
         Vector lastOrigin = Origin;
+        Box supportBeforeMove = Hitbox.RoundOriginToFloor();
 
         if (!NoClip)
         {
@@ -1694,13 +1706,12 @@ public abstract class Sprite : Entity, IRenderable
             {
                 foreach (var sprite in touchingSpritesUp)
                 {
-                    if (sprite != physicsParent && sprite.CanBeCarriedWhenLanded)
+                    if (sprite != physicsParent && CanCarryRider(sprite, supportBeforeMove))
                     {
+                        // Carry is a displacement, not a floor search or a change to the
+                        // rider's jump velocity. A contact collected before its jump may
+                        // already be stale when this platform reaches its physics phase.
                         sprite.DoPhysics(this, delta);
-                        sprite.TryMoveContactFloor();
-
-                        if (sprite.Landed && !sprite.BlockedUp && sprite.AutoAdjustOnTheFloorDuringPhysics)
-                            sprite.AdjustOnTheFloor();
                     }
                 }
             }
