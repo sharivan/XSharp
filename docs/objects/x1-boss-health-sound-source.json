@@ -99,5 +99,6 @@
     "validatedJslCandidates": 38,
     "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
   },
-  "limits": "Native original movie observations and adapted cue cadence. Initial intro/global update phase, PCM voice priorities, panning and complete boss acoustic parity are not certified. Common SPC banks were independently compared across USA 1.0 and Rev 1 in the X1 door source record."
+  "limits": "Native original movie observations and adapted cue cadence. Initial intro/global update phase, PCM voice priorities, panning and complete boss acoustic parity are not certified. Common SPC banks were independently compared across USA 1.0 and Rev 1 in the X1 door source record.",
+  "laterSharedHealthReview": "native-health-recovery-source.json extends the binding to health drops and X2/X3 boss fill. The earlier X1-only fallback description records that checkpoint."
 }

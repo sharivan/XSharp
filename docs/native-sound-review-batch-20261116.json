@@ -753,5 +753,17 @@
     "x1DecodedFiles": 168,
     "x1AudibleReferences": 3641,
     "scope": "Native command before HP increment on alternate host updates, existing fill channel. Full original intro/global phase and SPC arbitration remain unverified."
+  },
+  "healthRecoveryFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/objects/native-health-recovery-source.json",
+    "focusedRoutingOrderCasesPassed": 7,
+    "audioTestsPassed": 87,
+    "audioTestsSkipped": 1,
+    "decodedFiles": 555,
+    "audibleReferences": 11491,
+    "encodedBytes": 308098819,
+    "scope": "Existing health recovery and boss fill callbacks; ammo reload, SubTank storage and pickup acquisition jingles remain separate gameplay actions.",
+    "mixedDx9HealthRecoveryPassed": true
   }
 }

@@ -1401,7 +1401,7 @@
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
       "command": 12,
-      "name": "Boss Health Fill Tick",
+      "name": "Health Fill Tick",
       "calls": [
         {
           "address": "81B5ED",
@@ -1409,6 +1409,80 @@
           "spanStart": "81B5DD",
           "bytes": "9D0C00860CE23060AD9C0B4A9028A90C22CD8880A5271A09",
           "sha256": "C796459839CEEB6C18ED0722B36236EC59D0C4BCA84BA5720B8D40118465AEA6"
+        },
+        {
+          "address": "82E58E",
+          "target": "8088CD",
+          "spanStart": "82E57E",
+          "bytes": "9007A9048503AD9A1F09808DCF0BA90C22CD8880C627D004",
+          "sha256": "F6D1DFEE6EB95A78180EB05ADC5578424BE93F54155BF51CA652ADAE509A4634"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 21,
+      "name": "Health And Weapon Energy Fill Tick",
+      "calls": [
+        {
+          "address": "02CD59",
+          "target": "00851E",
+          "spanStart": "02CD49",
+          "bytes": "33A527297FC920F00C1A09808527A915221E850060A90285",
+          "sha256": "C5E8A1D5C2645048137D5EA40002C969B07617F0B4EA65750A1CC63500087BEA"
+        },
+        {
+          "address": "01D652",
+          "target": "008549",
+          "spanStart": "01D642",
+          "bytes": "9007A9048503ADD11F09808DFF09A91522498500C627D004",
+          "sha256": "A479986C00582D81EA7518E0C55BC03DFD5DB90FFF562903ED49462A6302D1CC"
+        },
+        {
+          "address": "01D34F",
+          "target": "008549",
+          "spanStart": "01D33F",
+          "bytes": "048603A9001C0900C099B81FE220A91522498500C627D004",
+          "sha256": "50F5C58347DA7A39CC20C8F567D2257B392F4A792B87C99E210356DA867D4244"
+        },
+        {
+          "address": "03B7BA",
+          "target": "00851E",
+          "spanStart": "03B7AA",
+          "bytes": "34A527297FC920F00C1A09808527A915221E850060A90285",
+          "sha256": "EB6C67A5FD29483C7543D8AB27E7CC54774FE7ACAFAD8F89DF6C160C077070BD"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 21,
+      "name": "Health And Weapon Energy Fill Tick",
+      "calls": [
+        {
+          "address": "07BDD4",
+          "target": "018000",
+          "spanStart": "07BDC4",
+          "bytes": "34A527297FC920F00C1A09808527A9152200800160A90285",
+          "sha256": "D4A19AAB96883D0A7C6EBEE5F1D2EA5B5EC231AA2EE6D675BE9C9532A0C39A10"
+        },
+        {
+          "address": "01D8EF",
+          "target": "01802B",
+          "spanStart": "01D8DF",
+          "bytes": "9007A9048503ADD21F09808DFF09A915222B8001C627D004",
+          "sha256": "D2B5CAB96137C4B8BEBB0102E3A2E21A71DBF987980AA85B5529DF5035B8B8D1"
+        },
+        {
+          "address": "01D5DD",
+          "target": "01802B",
+          "spanStart": "01D5CD",
+          "bytes": "048603A9001C0900C099B91FE220A915222B8001C627D004",
+          "sha256": "8254F727F1D2F9F518684119F6339FB21740C29C89B391FFB55A7D41D75E3377"
         }
       ]
     }

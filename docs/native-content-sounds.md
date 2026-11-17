@@ -124,8 +124,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 70 command/context
-identities, 98 unique verified call sites and 104 command/call references; 69 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 74 command/context
+identities, 108 unique verified call sites and 114 command/call references; 73 identities have named audible clips.
 
 ## Remaining audit
 
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 69 physical clips and their individual manifests for 70 identities.
+The expanded catalog now names 73 physical clips and their individual manifests for 74 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -383,3 +383,23 @@ The current naming catalog contains 72 identities /71 audible named pairs,
 100 unique verified native queue sites /106 command references. All 168 X1 files /
 3641 audible references decode and hash-check after these two name changes.
 The full audio checkpoint passes 81 cases, with one optional MP3 fixture skipped.
+
+
+Health recovery from implemented small/big health drops now uses the loaded game
+Common bank: X1 0C ($82:E58E), X2 15 ($01:D652), X3 15 ($01:D8EF). The existing
+four-update freeze callback queues after HP increments on channel 0; Heart Tank's
+existing HP-increase callback shares it. Missing native assets retain prepared
+legacy Life Gain. No cue opens or decodes assets during these callbacks.
+
+The reviewed X2/X3 boss filling paths likewise use 15 every second update, after
+HP increments, whereas X1 requests 0C before increments. The host retains its
+current intro/global phase. Those games' selected-weapon energy increment paths
+also emit 15, so their named files describe both health and weapon energy. The
+empty Player.ReloadAmmo behavior and full-health-to-SubTank storage are separate
+gameplay work; this change does not manufacture an ammo pickup cue.
+
+See [bounded source and adapter limits](objects/native-health-recovery-source.json).
+Seven focused native/legacy cases check all three games, HP/request order, player
+channel isolation, and playback after deleting all fixture files. The full audio
+checkpoint passes 87 cases with one optional fixture skipped; all 555 installed
+files /11491 audible references decode and hash-check after the name changes.

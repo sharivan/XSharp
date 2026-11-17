@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 72,
-    "verifiedNativeCallSites": 100,
-    "commandCallReferences": 106,
-    "renamedAudioFiles": 71,
-    "renamedIndividualManifests": 71,
+    "commandContextDefinitions": 74,
+    "verifiedNativeCallSites": 108,
+    "commandCallReferences": 114,
+    "renamedAudioFiles": 73,
+    "renamedIndividualManifests": 73,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -107,5 +107,17 @@
     "x1DecodedFiles": 168,
     "x1AudibleReferences": 3641,
     "scope": "Native command before HP increment on alternate host updates, existing fill channel. Full original intro/global phase and SPC arbitration remain unverified."
+  },
+  "healthRecoveryFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/objects/native-health-recovery-source.json",
+    "focusedRoutingOrderCasesPassed": 7,
+    "audioTestsPassed": 87,
+    "audioTestsSkipped": 1,
+    "decodedFiles": 555,
+    "audibleReferences": 11491,
+    "encodedBytes": 308098819,
+    "scope": "Existing health recovery and boss fill callbacks; ammo reload, SubTank storage and pickup acquisition jingles remain separate gameplay actions.",
+    "mixedDx9HealthRecoveryPassed": true
   }
 }

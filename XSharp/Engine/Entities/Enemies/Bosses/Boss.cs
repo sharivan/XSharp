@@ -268,14 +268,17 @@ public abstract class Boss : Enemy
 
         if (HealthFilling)
         {
-            bool nativeFill = SoundGame == XSharp.Engine.Content.OriginalGame.X1 && Engine.HasNativeSoundAssets(SoundGame);
+            bool nativeFill = Engine.HasNativeSoundAssets(SoundGame);
+            bool x1Fill = SoundGame == XSharp.Engine.Content.OriginalGame.X1;
             if (HealthFillingFrameCounter % 2 == 0)
             {
-                // X1 $81:B5E5: queue 0C before incrementing HP, on alternate updates.
-                // Keep the existing fill channel; do not occupy the enemy or music pool.
-                if (nativeFill)
+                // X1 $81:B5E5 queues 0C before HP++; X2 $02:CD42 and X3 $07:BDBD
+                // queue 15 after HP++. All three use alternate updates. Keep the host fill channel.
+                if (nativeFill && x1Fill)
                     Engine.PlayNativeSound(SoundGame, 0x0C, "Boss health fill tick", GetType().FullName, channelIndex: 0);
                 Health++;
+                if (nativeFill && !x1Fill)
+                    Engine.PlayNativeSound(SoundGame, 0x15, "Boss health fill tick", GetType().FullName, channelIndex: 0);
 
                 if (Health == MaxHealth)
                 {

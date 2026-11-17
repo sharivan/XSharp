@@ -197,6 +197,13 @@ internal static class Program
             throw new InvalidOperationException("Declared cross-game content lost its native audio bank during final level precache.");
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         engine.Player.MakeInvincible();
+        engine.Player.Health = engine.HealthCapacity - 3;
+        engine.Player.Heal(3);
+        for (int tick = 0; engine.Player.Health < engine.HealthCapacity && tick < 40; tick++) BaseEngine.RunSingleFrame();
+        var recovery = requests.Where(r => r.Action == "Health recovery tick").ToArray();
+        if (engine.Player.Health != engine.HealthCapacity || recovery.Length != 3 ||
+            recovery.Any(r => r.Game != engine.CurrentGame || r.Command != 0x15 || r.ChannelIndex != 0))
+            throw new InvalidOperationException("X2 health drops did not use three prepared native recovery ticks.");
         // These legacy actors are declared in OnLoaded, not placed by the stage loader.
         foreach (var type in new[] { typeof(XSharp.Engine.Entities.Enemies.GunVolt.GunVolt), typeof(XSharp.Engine.Entities.Enemies.BattonBoneG) })
         {

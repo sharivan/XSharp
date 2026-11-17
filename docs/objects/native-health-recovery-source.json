@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scope": "Implemented health recovery and shared boss health fill. Ammo reload, full-health subtank energy collection and pickup jingles remain separate behaviors.",
+  "sources": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "command": "0C",
+      "spans": [
+        {
+          "address": "82E56B",
+          "length": 48,
+          "sha256": "BA18A9FDADDC173353D24C591B99C3705C9016784AAC84D7050A96F679BDD3FE"
+        },
+        {
+          "address": "81B5E5",
+          "length": 47,
+          "sha256": "23204DCFDEA0178CBC1565AD03E3136DCB21F6B1D02CCEFF025E6BFF822EE67A"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "command": "15",
+      "spans": [
+        {
+          "address": "01D62A",
+          "length": 53,
+          "sha256": "E67773E1584584CD275E2C11A774AC51EF954EBFEB771550C98B4ED21B9F612E"
+        },
+        {
+          "address": "01D314",
+          "length": 72,
+          "sha256": "FC2FCC2CF3843E5C2F728918C4085D2C2CC8731D82265F7A1C88EF7AB81084C3"
+        },
+        {
+          "address": "02CD42",
+          "length": 63,
+          "sha256": "3C48284A64D5D67889D1647BB66C4D1F31D37290F80A27D549F8AFB35BE2A6DD"
+        },
+        {
+          "address": "03B7A3",
+          "length": 58,
+          "sha256": "417411AD30C542088C3CAB9707244303D360F4547F40577BAA1AB0ECABDD25CA"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "command": "15",
+      "spans": [
+        {
+          "address": "01D8C7",
+          "length": 53,
+          "sha256": "FDB91A7AD9B29EB08FC5F846E86EC04434E0E5538A635E160550C1A7ABD7DDBC"
+        },
+        {
+          "address": "01D5A2",
+          "length": 72,
+          "sha256": "317BCE49B9A6119DAC5D314CF692C02DBF2BE0E28B486546CBC2675C73299B4A"
+        },
+        {
+          "address": "07BDBD",
+          "length": 69,
+          "sha256": "6123D454F3DF80FC7DB607B49DA1A5A3AB35E633BC29E82AAF3FBA2D5748BABC"
+        }
+      ]
+    }
+  ],
+  "healthRecovery": "Native item controllers count four updates between HP increments and queue after HP++. Host retains its existing four-update freeze callback and routes Common by CurrentGame, on channel 0.",
+  "bossFill": "X1 queues before HP++; X2/X3 reviewed 32-HP paths queue after HP++. All use two-update cadence. Host retains its existing introduction/fill phase; this does not certify original room global-frame alignment.",
+  "weaponEnergyNaming": "X2 01D314..D35B and X3 01D5A2..D5E9 increment selected 1FB8,Y /1FB9,Y energy by 0100, cap at 1C00 and queue the same 15 command. This names the shared clip; the currently empty Player.ReloadAmmo is not silently implemented by this binding.",
+  "limitations": "No original PCM voice priority, pan or acoustic parity claim. Common-bank source call identity and native/legacy routing are covered independently from the gameplay adapters."
+}

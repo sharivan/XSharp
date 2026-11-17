@@ -51,3 +51,11 @@ in addition to Head Gunner Custom's ballistic shot at $07:C710. Its former
 `x3-42-heavy-projectile-launch.flac`, together with the `.flac.clip.json` sidecar.
 The Drimole-W functional primary instead queues 13; sharing 42 does not merge
 those two native attack roles. The generated map retains the original hash name.
+
+
+The X1 Common 0C identity is shared by boss health fill ($81:B5ED) and ordinary
+player health recovery ($82:E58E). Its provisional boss-only name
+`x1-0C-boss-health-fill-tick.flac` is now `x1-0C-health-fill-tick.flac`, with the
+matching individual manifest. X2/X3 Common 15 names include health and weapon
+energy, based on the separate selected-weapon energy and player-HP controllers.
+Original hash-keyed names and encoded/PCM hashes remain in the generated map.

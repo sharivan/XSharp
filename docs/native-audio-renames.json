@@ -27,9 +27,9 @@
     {
       "game": "X1",
       "originalFile": "X1/Sfx/Clips/a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac",
-      "renamedFile": "X1/Sfx/Clips/x1-0C-boss-health-fill-tick.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-0C-health-fill-tick.flac",
       "originalManifest": "X1/Sfx/Clips/a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac.clip.json",
-      "renamedManifest": "X1/Sfx/Clips/x1-0C-boss-health-fill-tick.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-0C-health-fill-tick.flac.clip.json",
       "sha256": "B2CFD4EDD7076C085E1F941363F9CFCC2F04F49049129B00D7A303C226502751",
       "pcmSha256": "7BDF33C67C5817D94DD25F863D40794C3AC7DD0DE7E0C3BAE56D4CC5AE9CDCB0",
       "deduplicationKey": "a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4"
@@ -426,6 +426,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/81e246fff951f921a2d46339fdcf2b5afc1271046931f100ad4614c942a24b89.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-15-health-and-weapon-energy-fill-tick.flac",
+      "originalManifest": "X2/Sfx/Clips/81e246fff951f921a2d46339fdcf2b5afc1271046931f100ad4614c942a24b89.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-15-health-and-weapon-energy-fill-tick.flac.clip.json",
+      "sha256": "9918F01AF57177C364DA92A4A4E17E8712A095EC99C656D31D627104AF309814",
+      "pcmSha256": "DF73738ABB25F4F4E8DD168EC00AD7C64F6CFC1B55E46171A4D5C3A49C291C05",
+      "deduplicationKey": "81e246fff951f921a2d46339fdcf2b5afc1271046931f100ad4614c942a24b89"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac",
       "renamedFile": "X2/Sfx/Clips/x2-20-enemy-damage.flac",
       "originalManifest": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac.clip.json",
@@ -613,6 +623,16 @@
       "sha256": "6740348681E096773745622A182C6C25A0C134541B55D8C9244EF5C0F8206C21",
       "pcmSha256": "6BBFE0BF1925FBB7B054468FDFCCD137F278E32B649FC69E3215E949938AF8BA",
       "deduplicationKey": "1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-15-health-and-weapon-energy-fill-tick.flac",
+      "originalManifest": "X3/Sfx/Clips/2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-15-health-and-weapon-energy-fill-tick.flac.clip.json",
+      "sha256": "20C70F482EDF6E8E78B1E431061166B988CB86B4BADC456C154CA1E50091C14F",
+      "pcmSha256": "F37F80E697A38EEEA232E626B4BE9041C0989415ACA07B8E4B31F54D9E3221FC",
+      "deduplicationKey": "2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682"
     },
     {
       "game": "X3",

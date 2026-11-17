@@ -518,7 +518,21 @@
     "Game": "X1",
     "Context": "Common",
     "Command": 12,
-    "Name": "Boss Health Fill Tick",
-    "Evidence": "81B5ED"
+    "Name": "Health Fill Tick",
+    "Evidence": "81B5ED;82E58E"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 21,
+    "Name": "Health And Weapon Energy Fill Tick",
+    "Evidence": "02CD59;01D652;01D34F;03B7BA"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 21,
+    "Name": "Health And Weapon Energy Fill Tick",
+    "Evidence": "07BDD4;01D8EF;01D5DD"
   }
 ]
