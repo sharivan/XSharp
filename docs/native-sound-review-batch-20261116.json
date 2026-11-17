@@ -708,5 +708,21 @@
     "mixedDx9Passed": true,
     "pendingX2AndArmorSoldierStateRoundTrip": true,
     "duplicateVisualCue": false
+  },
+  "moleBorerFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/mole-borer-sound-source.json",
+    "walkingCommand": "X1/Common/42",
+    "breakupCommand": "X1/Common/21",
+    "focusedTestsPassed": 4,
+    "selectedRegressionsPassed": 243,
+    "mixedDx9WalkingStateRoundTrip": true,
+    "catalog": {
+      "identities": 68,
+      "namedAudiblePairs": 67,
+      "uniqueQueueSites": 95,
+      "commandCallReferences": 101
+    },
+    "limits": "Generic patrol velocity, player proximity, health/defense/contact, single-component death and visual remain adapters. Native multipart health, staged debris and complete AI/SPC/acoustic parity are not certified."
   }
 }

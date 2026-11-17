@@ -186,6 +186,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-42-mole-borer-footstep.flac",
+      "originalManifest": "X1/Sfx/Clips/b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-42-mole-borer-footstep.flac.clip.json",
+      "sha256": "0ADFC490529F47DC172E1F6F382678113AD8473C30B974E2339EE75AC99E7019",
+      "pcmSha256": "33319E9357B8A4F6A241FEDAB99A15E54CE430DBC39D803AD2FFE57018049226",
+      "deduplicationKey": "b41ae01425e61174f189cde8acee8f1de3eee9d57b75550b92579c035a2bbd51"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac",
       "renamedFile": "X1/Sfx/Clips/x1-43-flutter-and-mechanical-movement.flac",
       "originalManifest": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac.clip.json",

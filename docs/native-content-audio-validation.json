@@ -46,11 +46,11 @@
   ],
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
-    "commandContextDefinitions": 67,
-    "verifiedNativeCallSites": 94,
-    "commandCallReferences": 100,
-    "renamedAudioFiles": 66,
-    "renamedIndividualManifests": 66,
+    "commandContextDefinitions": 68,
+    "verifiedNativeCallSites": 95,
+    "commandCallReferences": 101,
+    "renamedAudioFiles": 67,
+    "renamedIndividualManifests": 67,
     "manifestReferencesChecked": 11491,
     "encodedFilesHashChecked": 555,
     "obsoleteNamesAbsent": true,
@@ -61,14 +61,18 @@
   },
   "latestContentCheckpoint": {
     "date": "2026-11-17",
-    "selectedRegressionsPassed": 239,
+    "selectedRegressionsPassed": 243,
     "jellyControllerActorCasesPassed": 13,
     "realDX9JellyPassed": true,
     "x2DecodedFiles": 211,
     "x2AudibleReferences": 4276,
     "scope": "Latest X2 decode/hash validation after naming. Earlier X1/X3 decode checkpoints retained; encoded PCM/media bytes did not change.",
     "sharedExplosionOrderCasesPassed": 10,
-    "mixedDx9ExplosionStatePassed": true
+    "mixedDx9ExplosionStatePassed": true,
+    "moleBorerFocusedCasesPassed": 4,
+    "mixedDx9MoleBorerPassed": true,
+    "x1DecodedFiles": 168,
+    "x1AudibleReferences": 3641
   },
   "contextAliasCheckpoint": {
     "extractorTestsPassed": 30,

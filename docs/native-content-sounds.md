@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 67 command/context
-identities, 94 unique verified call sites and 100 command/call references; 66 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 68 command/context
+identities, 95 unique verified call sites and 101 command/call references; 67 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 48 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 49 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 66 physical clips and their individual manifests for 67 identities.
+The expanded catalog now names 67 physical clips and their individual manifests for 68 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -334,3 +334,20 @@ passed 239 cases. Real mixed-stage DX9/audio checked all three source games and
 saved/restored both pending Armor Soldier and original-slot X2 explosion visuals
 without another cue. Existing six primary attacks, weather branches and declared
 non-Common bank restoration still passed. See [the bounded native helpers](native-enemy-explosion-source.json).
+
+
+Mole Borer walking uses native assembly 49/script 00 rather than the generic
+0/1 frame cycle. The original $83:C036..C049 queues Common 42 only on the
+new-frame marker for frame 3: holding that pose for five updates must not emit
+five cues. The script enters it once per 30 walking updates. The host advances
+that script on its functional grounded patrol. Generic movement and body/combat
+parameters remain adapters. Current component destruction requests mechanical
+breakup 21 ($83:BFBC) instead of appending generic explosion 23; the native
+180-update multipart/debris sequence is still unported.
+
+Four focused cases and the expanded 243-case selected checkpoint passed. Real
+mixed-stage DX9 saved/restored a walking Mole Borer and repeated 30 engine frames
+with the same next footstep, position/velocity/animation and engine RNG, then
+checked mechanical breakup without 23 or asset-cache growth. All 168 X1 files /
+3641 audible references decoded and hash-verified after renaming the 42 clip and
+paired manifest. See [bounded source and limits](enemies/native/mole-borer-sound-source.json).

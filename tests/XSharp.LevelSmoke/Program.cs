@@ -226,6 +226,7 @@ internal static class Program
                 throw new InvalidOperationException("Primary actor sound/flight art did not match its reviewed native role.");
             actor.Kill(); BaseEngine.RunSingleFrame();
         }
+        MoleBorerAudioSmoke.Check(engine);
         NativeExplosionAudioSmoke.Check(engine);
         foreach (bool rainy in new[] { false, true })
         {
@@ -263,7 +264,7 @@ internal static class Program
         Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
             weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 6,
             immediateExplosionGames = 3, pendingX2ExplosionStateRoundTrip = true, overlayStateRoundTrip = true,
-            nativeContextAliasStateRoundTrip = true, engine.LevelAssetsPrecached }));
+            nativeContextAliasStateRoundTrip = true, moleBorerWalkingStateRoundTrip = true, engine.LevelAssetsPrecached }));
         return 0;
     }
 
@@ -681,6 +682,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.SlideCannon>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X3.EarthCommander>();
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.ArmorSoldier>();
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.MoleBorer>();
                 engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X2, "Overlay-5A");
             }
         }

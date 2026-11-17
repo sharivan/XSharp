@@ -1324,6 +1324,22 @@
           "sha256": "7DA4EBDDD470290342A1EE3F15B96C62E5322E8BDD404287D1F41623AD9555DF"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 66,
+      "name": "Mole Borer Footstep",
+      "calls": [
+        {
+          "address": "83C049",
+          "target": "8088A2",
+          "spanStart": "83C039",
+          "bytes": "13297F851720D7C0A517C903D006A94222A28880223E8282",
+          "sha256": "3DA2DF597DF45753F2FF5B433D3F8CA9C196615DA96AA3FAB98BCC2765C9AAAE"
+        }
+      ]
     }
   ]
 }

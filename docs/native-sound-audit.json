@@ -452,8 +452,38 @@
     {
       "game": "X1",
       "actor": "MoleBorer",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "83BF44",
+          "length": 403,
+          "sha256": "0AF8E15F91BD6E2F01764E737E6935A5C0297FD7267DCC78F76BEE15EA0326C9",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "83BFBC",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 33,
+              "context": "Common",
+              "name": "Mechanical Breakup"
+            }
+          ]
+        },
+        {
+          "address": "83C049",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 66,
+              "context": "Common",
+              "name": "Mole Borer Footstep"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 44,
       "art": "XSharp.Enemies.X1/Assets/Enemies/MoleBorer.json"
@@ -2441,7 +2471,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 48,
-    "queueCandidateReferences": 35
+    "entriesWithSourceSpans": 49,
+    "queueCandidateReferences": 37
   }
 }

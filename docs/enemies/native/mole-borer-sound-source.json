@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "MoleBorer",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "source": {
+    "address": "83BF44",
+    "length": 403,
+    "sha256": "0AF8E15F91BD6E2F01764E737E6935A5C0297FD7267DCC78F76BEE15EA0326C9"
+  },
+  "walking": {
+    "assembly": "49",
+    "selector": 0,
+    "script": "XSharp.Enemies.X1/Assets/Enemies/MoleBorer.animations.json",
+    "queue": "83C049",
+    "command": "42",
+    "condition": "Only a newly read animation frame byte (bit 7 set), after clearing that bit, equals frame 3.",
+    "frameThreeUpdates": 5,
+    "entryPeriod": 30
+  },
+  "breakup": {
+    "queue": "83BFBC",
+    "command": "21",
+    "nativeRole": "First component health depletion advances state by four, latches 3E and starts 180-update timer 33.",
+    "functionalBinding": "Current single-component destruction requests mechanical breakup without adding generic 23. The visual/drop adapter remains."
+  },
+  "validation": {
+    "focusedTestsPassed": 4,
+    "selectedRegressionsPassed": 243,
+    "mixedDx9WalkingStateRoundTrip": true,
+    "restoredEngineFrames": 30,
+    "restoredFootsteps": 1,
+    "runtimeCacheGrowth": false,
+    "decodedX1Files": 168,
+    "audibleX1References": 3641
+  },
+  "limits": "Generic patrol velocity, player proximity, health/defense/contact, single-component death and visual remain adapters. Native multipart health, staged debris and complete AI/SPC/acoustic parity are not certified."
+}

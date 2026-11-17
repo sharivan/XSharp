@@ -473,5 +473,12 @@
     "Command": 116,
     "Name": "Jelly Seeker Electric Discharge",
     "Evidence": "2AC6E7"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 66,
+    "Name": "Mole Borer Footstep",
+    "Evidence": "83C049"
   }
 ]
