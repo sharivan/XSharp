@@ -12,6 +12,26 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(126)] [InlineData(800)]
+    public void FlamePillarUsesItsPlacedEventForLifetimeAndQueuesEmergenceBeforeItsFirstMovement(int depth)
+    {
+        Prepare(typeof(XSharp.Enemies.X1.FlamePillar));
+        engine.Camera.SetOrigin(new Vector(100, 116), false);
+        XSharp.Enemies.X1.FlamePillar actor = engine.Entities.Create<XSharp.Enemies.X1.FlamePillar>(new { Origin = new Vector(100, 100), EmergenceDepth = (XSharp.Math.Fixed.FixedSingle)depth });
+        actor.Spawn(); actor.CreateResources(); actor.NotifySpawn(); actor.PostSpawn();
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        Assert.True(actor.IsInLiveArea(VectorKind.ORIGIN)); Assert.False(actor.IsOffscreen(VectorKind.ORIGIN));
+        for (int tick = 0; tick < 47; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.Alive); Assert.Empty(requests); Assert.Equal((double)(100 + depth), (double)actor.Origin.Y);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        var request = Assert.Single(requests); Assert.Equal(0x3F, request.Command); Assert.Equal("Common", request.Context);
+        Assert.Equal(XSharp.Engine.Content.OriginalGame.X1, request.Game);
+        Assert.Equal((double)(100 + depth), (double)actor.Origin.Y);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        Assert.Equal(100 + depth - 1.5, (double)actor.Origin.Y); Assert.Single(requests);
+    }
+
+    [Theory]
     [InlineData(false)] [InlineData(true)]
     public void EarthCommanderQueuesOnceAfterEachVolleyAttemptIncludingRejectedAllocation(bool exhausted)
     {

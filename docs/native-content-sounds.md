@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 65 command/context
-identities, 92 unique verified call sites and 98 command/call references; 64 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 66 command/context
+identities, 93 unique verified call sites and 99 command/call references; 65 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 46 of them.
+It inventories 116 optional-content/research entries and hash-verifies recorded source spans for 47 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 64 physical clips and their individual manifests for 65 identities.
+The expanded catalog now names 65 physical clips and their individual manifests for 66 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -268,3 +268,31 @@ successive attempts, no child cue duplication and flight art across 24 updates.
 Real DX9 mixed-stage coverage passes with six reviewed primaries and full state
 restoration. The audio catalog is still 65 identities /64 named audible pairs;
 only the verified source references increased, to 92 sites /98 command references.
+
+
+Flame Pillar now requests X1 Common 3F when its 48-update initial wait (90 on
+subsequent cycles) changes to rising, before its first movement. The standalone
+FlamePillarControl has no renderer/audio dependency. It preserves the positive-up
+0100/0180/0200 speed sequence, two-update first terrain pause, unsigned 128-pixel
+height/return checks and native six-update animation. The hidden base is placed
+126 pixels below the event (native event Y=933, base=1059); custom depth is configurable.
+Lifetime uses the placed event instead of the temporarily hidden physical origin.
+
+On the matching imported X1 stage-4 revision, the two native four-map floor
+patches use SetMapLocal/ResolveLevelMap. Their probe and patch both use native map
+coordinates; the player's one-pixel WORLD_OFFSET bias must not be added to this
+script probe. Other levels keep their own tile IDs, and native patching can be
+disabled. Warning/debris effects, their RNG calls, campaign extinguish flags and
+complete native combat/culling service parity remain outside this adaptation.
+See [the bounded source record](enemies/native/flame-pillar-source.json).
+
+The real DX9 Mammoth check --flame-pillar-native-audio passed using the actual
+placed event: cue ages 48 and 269, finite prepared sound, both original floor
+rows patched, and 30 identical engine frames after full state restoration
+(position, velocity, animation and the engine RNG). Its sound cache stayed at
+167 entries. This is engine restoration equivalence, not a BizHawk RNG/acoustic
+parity claim. Twelve pure/actor checks and one local-ROM fact cover the controller;
+the expanded selected content/map/reader regression checkpoint passed 176 cases.
+The earlier real-assets/device backend checkpoint passed 70 with one optional
+extracted MP3-manifest fixture skipped. All 168 X1 files /3641 audible references
+were decoded and hash-verified after naming the new clip and paired manifest.

@@ -176,6 +176,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/c9af8af1665ef86873034f41afe07e9a268c5cb279f09021565e22cb8f6e73dd.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-3F-flame-pillar-emergence.flac",
+      "originalManifest": "X1/Sfx/Clips/c9af8af1665ef86873034f41afe07e9a268c5cb279f09021565e22cb8f6e73dd.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-3F-flame-pillar-emergence.flac.clip.json",
+      "sha256": "948C8E5F594678D22A8EF85873F137BA241A67D0ECF86225DDD2B3C7D655F4C0",
+      "pcmSha256": "6640C0C1A2AAC28965E8771F7F716C85503AD6A8E0D0A1362685AA4E8179E5E8",
+      "deduplicationKey": "c9af8af1665ef86873034f41afe07e9a268c5cb279f09021565e22cb8f6e73dd"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac",
       "renamedFile": "X1/Sfx/Clips/x1-43-flutter-and-mechanical-movement.flac",
       "originalManifest": "X1/Sfx/Clips/ce263a1bd6f2d92e2f8292d881325a680607a0b5a95e10e164b65b4267127f7a.flac.clip.json",

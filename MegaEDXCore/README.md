@@ -130,3 +130,10 @@ the recorded Penguin movie, player-versus-NPC fist tables, igloo map patch and
 the gameplay/video clock distinction. These are reusable observations, not a
 claim that the editor or import API reproduces the native scene. Imported map
 IDs must remain stable for native stage scripts such as the broken-igloo base.
+
+
+`Research/mmx1-flame-pillar.json` retains revision-pinned X1 stage-4 emergence,
+audio and four-map floor-patch facts found during native audio integration. The
+production runtime consumes imported maps through ResolveLevelMap/SetMapLocal;
+it does not acquire a dependency on this ROM API. The controller's warning/debris,
+RNG and campaign/combat services are not claimed complete by this research record.

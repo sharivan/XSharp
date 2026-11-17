@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "date": "2026-11-17",
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "actor": "Flame Pillar",
+  "sourceSpans": [
+    {
+      "address": "87BD70",
+      "length": 59,
+      "sha256": "27A55AE64762A9795215D65E7DAA9E4371F97DA0548EF0F3326F5EA6CC492124",
+      "purpose": "Culling temporarily substitutes placed event Y"
+    },
+    {
+      "address": "87BDB5",
+      "length": 318,
+      "sha256": "384542D1987A1B0F570EA98435DB047836BA064DE42CEBC02320D4FFB276A460",
+      "purpose": "Initialize, wait/queue, rise/pause/patch and return"
+    },
+    {
+      "address": "8281FB",
+      "length": 67,
+      "sha256": "CB4CBBFFDCDBA39B514C5DC73921F72974832BA678F55126254A3DF7F8F37EFE",
+      "purpose": "Positive-up velocity integration and acceleration"
+    },
+    {
+      "address": "86D282",
+      "length": 4,
+      "sha256": "A3EDE08F3DE4FD3151D53CBA209B28D5789E611407291CAC936B11A377A06370",
+      "purpose": "Pillar contact box"
+    },
+    {
+      "address": "84C0AE",
+      "length": 34,
+      "sha256": "2624DCF89B57FC1B9040FE5F18D5BAE9340D9791613F3677D01B1E87CAEFC3F6",
+      "purpose": "Stage-4 patches 0/1: four horizontal source maps"
+    }
+  ],
+  "firstWaitUpdates": 48,
+  "repeatWaitUpdates": 90,
+  "emergenceDepth": 126,
+  "nativeEventY": 933,
+  "nativeBaseY": 1059,
+  "initialUpwardSpeed": 256,
+  "upwardAcceleration": 128,
+  "maximumUpwardSpeed": 512,
+  "returnUpwardSpeed": -512,
+  "heightGate": 128,
+  "firstTerrainPauseUpdates": 2,
+  "passThroughCollisionTypes": [
+    0,
+    51,
+    62,
+    63
+  ],
+  "terrainProbe": [
+    0,
+    -37
+  ],
+  "terrainPatchOrigin": [
+    -32,
+    -37
+  ],
+  "terrainPatches": [
+    [
+      390,
+      391,
+      392,
+      393
+    ],
+    [
+      386,
+      387,
+      388,
+      389
+    ]
+  ],
+  "audio": {
+    "context": "Common",
+    "command": "3F",
+    "source": "87BDFA",
+    "requests": "once when waiting changes to rising, before movement",
+    "finite": true
+  },
+  "culling": "Use placed event origin rather than hidden/subsurface pillar origin",
+  "returnCheck": "Unsigned 16-bit baseY minus whole Y; wraps after descending below the base",
+  "limits": "Warning/debris effects, their RNG scheduling, shared campaign extinguish flags, native combat/drop dispatch and complete collision/culling services are not parity-certified. Engine terrain patches apply only to the matching source-revision stage-4 package and can be disabled; custom emergence depth is configurable. No emulator/acoustic parity claim.",
+  "probeUsesPlayerWorldBias": false
+}

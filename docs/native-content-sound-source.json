@@ -1292,6 +1292,22 @@
           "sha256": "B5145827DBF02BA0970341D424B13DE712DC3FD8D87574E917667826E7E034F7"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 63,
+      "name": "Flame Pillar Emergence",
+      "calls": [
+        {
+          "address": "87BDFA",
+          "target": "8088A2",
+          "spanStart": "87BDEA",
+          "bytes": "2AA930853360C633D020A9048501A93F22A28880C220A900",
+          "sha256": "DAFEA397018F5C5518857C38DCB5D0431EBBFA31FB89D53FA481683534097263"
+        }
+      ]
     }
   ]
 }

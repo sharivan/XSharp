@@ -1,0 +1,18 @@
+{
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "AssemblyId": 125,
+  "Table": 11524265,
+  "Entries": [
+    11524283
+  ],
+  "Segments": [
+    {
+      "Address": 11524265,
+      "Bytes": "EgA="
+    },
+    {
+      "Address": 11524283,
+      "Bytes": "BgACBgABBoAA9/8="
+    }
+  ]
+}

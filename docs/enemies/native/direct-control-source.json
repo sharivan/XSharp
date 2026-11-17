@@ -173,6 +173,17 @@
       "Length": 543,
       "Sha256": "87F89FA1DF7A7DA4C205C4C490C51B9A1F9E800AE8E12C55DC27374D615AC619",
       "AnimationMetadata": "XSharp.Enemies.X3/Assets/Enemies/Blady.animations.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "FlamePillar",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "87BDB5",
+      "Length": 318,
+      "Sha256": "384542D1987A1B0F570EA98435DB047836BA064DE42CEBC02320D4FFB276A460",
+      "AnimationMetadata": "XSharp.Enemies.X1/Assets/Enemies/FlamePillar.animations.json",
+      "Scope": "Renderer/audio-free emergence/return and audio gate; engine-local source-map patch adapter. Warning/debris/RNG/campaign/combat services retain documented limits.",
+      "Research": "docs/enemies/native/flame-pillar-source.json"
     }
   ]
 }

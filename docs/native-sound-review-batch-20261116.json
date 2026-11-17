@@ -649,5 +649,37 @@
       "commandCallReferences": 98
     },
     "limits": "Functional one-projectile Fire, body/pairing/trajectory/damage/hitbox/six-update timing retained; native phase and acoustic parity unverified."
+  },
+  "flamePillarFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/flame-pillar-source.json",
+    "command": "X1/Common/3F",
+    "firstWait": 48,
+    "repeatWait": 90,
+    "headlessControl": true,
+    "localTerrainDependency": "4336b5a",
+    "probeUsesPlayerWorldBias": false,
+    "validation": {
+      "selectedRegressionsPassed": 176,
+      "controllerActorCasesPassed": 12,
+      "localRomFactPassed": 1,
+      "realDX9Stage": "X1/04",
+      "firstCueAge": 48,
+      "secondCueAge": 269,
+      "finiteClip": true,
+      "floorPatches": 2,
+      "restoredEngineFrames": 30,
+      "soundCacheEntries": 167,
+      "runtimeCacheGrowth": false,
+      "x1DecodedHashVerifiedFiles": 168,
+      "x1AudibleManifestReferences": 3641
+    },
+    "catalog": {
+      "identities": 66,
+      "namedAudiblePairs": 65,
+      "uniqueQueueSites": 93,
+      "commandCallReferences": 99
+    },
+    "limits": "Warning/debris effects and RNG scheduling, campaign extinguish flags, native combat/drop dispatch and complete culling/emulator/acoustic parity remain outside the adaptation."
   }
 }

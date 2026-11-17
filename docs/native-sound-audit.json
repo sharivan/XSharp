@@ -272,8 +272,27 @@
     {
       "game": "X1",
       "actor": "FlamePillar",
-      "sourceSpans": [],
-      "queueCandidates": [],
+      "sourceSpans": [
+        {
+          "address": "87BDB5",
+          "length": 318,
+          "sha256": "384542D1987A1B0F570EA98435DB047836BA064DE42CEBC02320D4FFB276A460",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87BDFA",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 63,
+              "context": "Common",
+              "name": "Flame Pillar Emergence"
+            }
+          ]
+        }
+      ],
       "reviewStatus": "needs semantic/control-flow and runtime review",
       "eventId": 71,
       "art": "XSharp.Enemies.X1/Assets/Enemies/FlamePillar.json"
@@ -2397,7 +2416,7 @@
   ],
   "summary": {
     "entries": 116,
-    "entriesWithSourceSpans": 46,
-    "queueCandidateReferences": 33
+    "entriesWithSourceSpans": 47,
+    "queueCandidateReferences": 34
   }
 }

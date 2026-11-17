@@ -69,3 +69,11 @@ No full regression, save-state continuation, GPU rendering or native frame repla
 has been executed for this batch. In particular, exact aim ties, projectile impact
 ordering, native collision probes, effect allocation/RNG and special stage-event
 subtypes still need verification.
+
+
+2026-11-17 Flame Pillar: renderer/audio-free emergence/return state, Common3F
+transition, positive-up fixed-point motion, native animation, placed-event culling,
+and source-revision-scoped floor patch adapter. Research:
+flame-pillar-source.json. Native warning/debris/RNG/campaign/combat services are
+not complete. The actual imported Mammoth event passed cue ages48/269, both floor
+patches and 30 restored engine frames; this is not emulator parity certification.
