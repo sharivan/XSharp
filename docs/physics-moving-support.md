@@ -29,7 +29,7 @@ collisions, native scheduler phase order, or frame-perfect trajectories.
 The device-free tests run production player input/vertical physics and sprite
 transport for custom/X1/X2/X3 profiles, elevator-like upward motion and log-like
 horizontal motion. All 15 original cases pass after the repair; nine failed
-against the previous production source. The full 24-case support suite covers pre-input carry, variable jump release
-and contact eligibility changes; 307 selected player/ladder/ride-armor/Axe Max
-regressions passed. No render/audio device
-or ROM is needed to run the regression tests.
+against the previous production source. The full 24-case support suite covers
+pre-input carry, variable jump release and contact eligibility changes; 307
+selected player/ladder/ride-armor/Axe Max regressions passed. No render/audio
+device or ROM is needed to run the regression tests.

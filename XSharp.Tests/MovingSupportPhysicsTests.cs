@@ -123,5 +123,3 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(before, player.Origin);
     }
 }
-
-
