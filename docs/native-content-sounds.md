@@ -125,12 +125,12 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
 correct game's native sound queue. The catalog currently has 75 command/context
-identities, 110 unique verified call sites and 116 command/call references; 74 identities have named audible clips.
+identities, 111 unique verified call sites and 117 command/call references; 74 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 117 optional-content/research entries and hash-verifies recorded source spans for 50 of them.
+It inventories 118 optional-content/research entries and hash-verifies recorded source spans for 51 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -419,3 +419,23 @@ one native breakup and preserved the prior ice/slide/snowstorm/breath/state test
 without cache growth. All 168 X1 files /3641 audible references decode/hash-check.
 [Source and limits](enemies/native/snowball-sound-source.json) keep the existing
 movement/growth/bounce/debris adapters distinct from native sound coverage.
+
+
+Mega Tortoise's bomb uses a different explosion path: enemy-projectile 25
+($83:AD4B) invokes $84:A445, which attempts enemy actor 4A. That actor queues
+Common 23 during its next initialization ($87:C73B), after checking the native
+camera margin. The host now retains X1 identity in a stage from X2/X3, keeps
+the cue deferred, and creates no visual/request when its entity pool is full.
+The sound margin is opt-in for this effect and uses the original unsigned
+16-bit bounds; immediate shared explosion policy remains separate.
+
+Four stage/pool cases and ten margin boundaries pass. Real mixed-stage DX9
+checks the X1 clip, replay of the next cue after restoring a pending effect,
+and silence beyond the margin. [Source and limits](enemies/native/mega-tortoise-bomb-sound-source.json)
+also distinguish cosmetic effect 10/subtype 28 from enemy-projectile 28.
+The host visual is still an adapter for actor 4A's presentation and contact.
+
+[Native movie observations](native-sound-movie-observations.json) preserve the
+full Stag and initial Penguin movie queue-frame groups, validated callers,
+ROM/movie/core/tool hashes and the local trace locations. A movie's lack of
+a particular actor/cue is not interpreted as proof that its action is silent.

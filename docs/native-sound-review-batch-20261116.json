@@ -776,5 +776,15 @@
     "x1AudibleReferences": 3641,
     "soundCacheEntries": 175,
     "scope": "Hard landing and breakup cues with existing host movement and ten-fragment visual; native trajectory, growth, debris/RNG and acoustic parity are not certified."
+  },
+  "megaTortoiseBombFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/mega-tortoise-bomb-sound-source.json",
+    "newFocusedCasesPassed": 14,
+    "realMixedDx9Passed": true,
+    "pendingDeferredCueRestoration": true,
+    "outsideNativeViewIsSilent": true,
+    "scope": "X1 bank identity, deferred cue ownership, bounds and allocation guard; native bomb/visual body and SPC arbitration remain adapters.",
+    "selectedRegressionsPassed": 268
   }
 }

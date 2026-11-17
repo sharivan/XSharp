@@ -77,7 +77,11 @@ public class MegaTortoiseBomb : Enemy, IFSMEntity<MegaTortoiseBombState>
 
     private void OnStartExploding(EntityState state, EntityState lastState)
     {
-        Engine.CreateExplosionEffect(Origin);
+        // $83:AE36 -> $84:A445 allocates explosion actor 4A, whose next
+        // initialization queues X1 23 ($87:C73B). Preserve that deferred cue,
+        // even when this X1 enemy is placed in an X2/X3 or custom level.
+        if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+            Engine.CreateExplosionEffect(Origin, nativeGame: SoundGame).Target.UseX1NativeSoundBounds = true;
         ContactDamage = MegaTortoise.BOMB_EXPLOSION_DAMAGE;
     }
 

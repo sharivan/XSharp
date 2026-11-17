@@ -14,6 +14,49 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(OriginalGame.X2, false)] [InlineData(OriginalGame.X3, false)]
+    [InlineData(OriginalGame.X2, true)] [InlineData(OriginalGame.X3, true)]
+    public void MegaTortoiseBombRetainsX1DeferredExplosionIdentityInOtherGames(OriginalGame stage, bool full)
+    {
+        var romBoundary = new Moq.Mock<XSharp.Engine.IO.IRomLevelRuntime>();
+        romBoundary.SetupGet(r => r.Type).Returns((byte)stage); Set("mmx", romBoundary.Object);
+        Assert.Equal(stage, engine.CurrentGame);
+        var sheet = new MemorySheet();
+        sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count; sheets.Add(sheet);
+        var bomb = new XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb { Origin = new Vector(100, 100) };
+        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (full) count.SetValue(engine.Entities, Consts.MAX_ENTITIES);
+            typeof(XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb)
+                .GetMethod("OnStartExploding", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bomb, [null, null]);
+            // Native actor 4A owns this cue at its next initialization; do not move it to the bomb callback.
+            Assert.Empty(requests);
+            if (full) Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            else
+            {
+                var effect = Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+                Assert.Equal(OriginalGame.X1, effect.NativeSoundGame);
+                Assert.True(effect.UseX1NativeSoundBounds);
+                Assert.Equal(ExplosionEffectSound.ENEMY_DIE_1, effect.EffectSound); Assert.True(effect.Spawning);
+            }
+            Assert.Equal(XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoise.BOMB_EXPLOSION_DAMAGE, bomb.ContactDamage);
+        }
+        finally { count.SetValue(engine.Entities, previous); }
+    }
+
+    [Theory]
+    [InlineData(-65, 0, false)] [InlineData(-64, 0, true)] [InlineData(319, 0, true)] [InlineData(320, 0, false)]
+    [InlineData(0, -65, false)] [InlineData(0, -64, true)] [InlineData(0, 287, true)] [InlineData(0, 288, false)]
+    [InlineData(65472, 0, true)] [InlineData(65856, 0, false)]
+    public void X1DeferredExplosionUsesTheNativeUnsignedCameraMargin(int x, int y, bool audible)
+        => Assert.Equal(audible, ExplosionEffect.InsideX1SoundBounds(new Vector(x + 500, y + 1000), new Vector(500, 1000)));
+
+    [Theory]
     [InlineData(false)] [InlineData(true)]
     public void ArmorSoldierFinalExplosionAlsoQueuesBeforeItsNativeVisual(bool full)
     {

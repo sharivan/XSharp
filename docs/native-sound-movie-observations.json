@@ -1,0 +1,996 @@
+{
+  "schema": 1,
+  "tool": "tools/parity/capture_native_sound_calls.py",
+  "captures": [
+    {
+      "metadata": {
+        "game": "X2",
+        "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+        "movie": "Stag Final Climb.bk2",
+        "movieSha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+        "core": "BSNESv115+",
+        "frames": 3487,
+        "traceSha256": "41255B922ABBDC9B6CC5D6021F6BF881414C2E2D9AEB708A188BFE32B6068A27",
+        "executableSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+        "coreImageSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+        "scriptSha256": "38428FF0597C370E20B2975AE6247655909F6F7318E0057E69AF886E3E75D43D",
+        "queueEntries": 279,
+        "validatedJslCandidates": 279,
+        "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
+      },
+      "tracePath": "%LOCALAPPDATA%/XSharp/Research/NativeAudio/StagSound-final/sound-calls.csv",
+      "observations": [
+        {
+          "command": "01",
+          "caller": "08C518",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 10,
+          "frames": [
+            466,
+            685,
+            1025,
+            1333,
+            1532,
+            1757,
+            1921,
+            2053,
+            3012,
+            3195
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "02",
+          "caller": "08BC4E",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 9,
+          "frames": [
+            705,
+            1045,
+            1369,
+            1577,
+            1804,
+            1958,
+            2090,
+            3032,
+            3215
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "03",
+          "caller": "08BD4A",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 9,
+          "frames": [
+            838,
+            1327,
+            1528,
+            1751,
+            1913,
+            2049,
+            2142,
+            3110,
+            3305
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "04",
+          "caller": "08C518",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 1,
+          "frames": [
+            2142
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "05",
+          "caller": "08C518",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 8,
+          "frames": [
+            838,
+            1327,
+            1528,
+            1751,
+            1913,
+            2049,
+            3110,
+            3305
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "08",
+          "caller": "08983B",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 45,
+          "frames": [
+            70,
+            119,
+            140,
+            195,
+            212,
+            240,
+            289,
+            350,
+            368,
+            421,
+            660,
+            998,
+            1042,
+            1118,
+            1162,
+            1190,
+            1246,
+            1272,
+            1319,
+            1376,
+            1450,
+            1545,
+            1579,
+            1606,
+            1678,
+            1744,
+            1783,
+            1832,
+            1899,
+            1953,
+            2480,
+            2519,
+            2540,
+            2594,
+            2612,
+            2640,
+            2686,
+            2747,
+            2764,
+            2780,
+            2821,
+            2921,
+            2966,
+            3011,
+            3160
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "08",
+          "caller": "089AA3",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 39,
+          "frames": [
+            83,
+            165,
+            263,
+            299,
+            323,
+            380,
+            446,
+            878,
+            1008,
+            1133,
+            1217,
+            1397,
+            1425,
+            1473,
+            1494,
+            1633,
+            1703,
+            1801,
+            1855,
+            1978,
+            2002,
+            2033,
+            2095,
+            2491,
+            2565,
+            2661,
+            2695,
+            2721,
+            2795,
+            2846,
+            2894,
+            2933,
+            2986,
+            3035,
+            3062,
+            3091,
+            3115,
+            3137,
+            3185
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "09",
+          "caller": "08998F",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 48,
+          "frames": [
+            112,
+            131,
+            190,
+            202,
+            236,
+            284,
+            344,
+            364,
+            405,
+            506,
+            728,
+            802,
+            908,
+            1033,
+            1056,
+            1087,
+            1113,
+            1154,
+            1240,
+            1296,
+            1346,
+            1449,
+            1515,
+            1671,
+            1728,
+            1767,
+            1822,
+            1876,
+            1938,
+            2270,
+            2406,
+            2512,
+            2532,
+            2590,
+            2602,
+            2635,
+            2682,
+            2742,
+            2761,
+            2778,
+            2817,
+            2916,
+            2959,
+            3007,
+            3154,
+            3213,
+            3263,
+            3313
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "0A",
+          "caller": "089C81",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 31,
+          "frames": [
+            116,
+            138,
+            193,
+            211,
+            238,
+            286,
+            348,
+            658,
+            824,
+            995,
+            1040,
+            1116,
+            1160,
+            1188,
+            1244,
+            1269,
+            1374,
+            1830,
+            2476,
+            2517,
+            2538,
+            2592,
+            2609,
+            2637,
+            2683,
+            2744,
+            2819,
+            2964,
+            3010,
+            3214,
+            3270
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "12",
+          "caller": "089BB5",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 42,
+          "frames": [
+            161,
+            260,
+            296,
+            321,
+            377,
+            430,
+            856,
+            874,
+            1006,
+            1128,
+            1178,
+            1212,
+            1257,
+            1393,
+            1419,
+            1469,
+            1567,
+            1604,
+            1628,
+            1700,
+            1795,
+            1850,
+            1972,
+            2000,
+            2028,
+            2067,
+            2228,
+            2488,
+            2562,
+            2657,
+            2692,
+            2719,
+            2793,
+            2842,
+            2892,
+            2928,
+            2985,
+            3030,
+            3057,
+            3086,
+            3112,
+            3181
+          ],
+          "directPages": [
+            "09D8"
+          ]
+        },
+        {
+          "command": "16",
+          "caller": "01D5B9",
+          "rawDp0A": 2,
+          "rawDp0B": 128,
+          "count": 1,
+          "frames": [
+            1675
+          ],
+          "directPages": [
+            "1518"
+          ]
+        },
+        {
+          "command": "16",
+          "caller": "01D68A",
+          "rawDp0A": 2,
+          "rawDp0B": 128,
+          "count": 1,
+          "frames": [
+            1679
+          ],
+          "directPages": [
+            "1518"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "08E0F3",
+          "rawDp0A": 31,
+          "rawDp0B": 0,
+          "count": 4,
+          "frames": [
+            1329,
+            1542,
+            1921,
+            2055
+          ],
+          "directPages": [
+            "0E18",
+            "0E58",
+            "0ED8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "08E0F3",
+          "rawDp0A": 31,
+          "rawDp0B": 64,
+          "count": 2,
+          "frames": [
+            467,
+            1766
+          ],
+          "directPages": [
+            "0E98"
+          ]
+        },
+        {
+          "command": "38",
+          "caller": "02CC7D",
+          "rawDp0A": 48,
+          "rawDp0B": 64,
+          "count": 21,
+          "frames": [
+            268,
+            284,
+            300,
+            316,
+            332,
+            428,
+            444,
+            460,
+            476,
+            492,
+            508,
+            728,
+            744,
+            760,
+            778,
+            1317,
+            1335,
+            1351,
+            1367,
+            1383,
+            1399
+          ],
+          "directPages": [
+            "0E58",
+            "0E98"
+          ]
+        },
+        {
+          "command": "5F",
+          "caller": "02CB9D",
+          "rawDp0A": 48,
+          "rawDp0B": 64,
+          "count": 4,
+          "frames": [
+            261,
+            421,
+            721,
+            1310
+          ],
+          "directPages": [
+            "0E58",
+            "0E98"
+          ]
+        },
+        {
+          "command": "70",
+          "caller": "02DFC6",
+          "rawDp0A": 18,
+          "rawDp0B": 0,
+          "count": 4,
+          "frames": [
+            941,
+            1044,
+            1196,
+            2544
+          ],
+          "directPages": [
+            "1518"
+          ]
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "game": "X1",
+        "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+        "movie": "Penguin Stage.bk2",
+        "movieSha256": "7D33F023A878EEC99D46F5118C79130D6E64CF7BED6C31A272645EF7E3A47BE0",
+        "core": "BSNESv115+",
+        "frames": 2744,
+        "traceSha256": "490859F9C2B9933F025243B09537C02EDCDE59B723EA8B2227B3EC682B890C0C",
+        "executableSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+        "coreImageSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+        "scriptSha256": "FD8EA3D9838651E921CD37E96C0A2630051CEF55A9F4BD4E0BBB74DC03BE139F",
+        "queueEntries": 184,
+        "validatedJslCandidates": 184,
+        "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
+      },
+      "tracePath": "%LOCALAPPDATA%/XSharp/Research/NativeAudio/PenguinProjectiles-final/sound-calls.csv",
+      "observations": [
+        {
+          "command": "01",
+          "caller": "81A02F",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 38,
+          "frames": [
+            51,
+            56,
+            184,
+            199,
+            206,
+            213,
+            236,
+            246,
+            262,
+            269,
+            380,
+            521,
+            528,
+            536,
+            543,
+            721,
+            868,
+            887,
+            897,
+            922,
+            933,
+            1050,
+            1077,
+            1111,
+            1118,
+            1125,
+            1133,
+            1256,
+            1282,
+            1294,
+            1455,
+            1628,
+            1827,
+            1946,
+            2064,
+            2139,
+            2230,
+            2294
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "02",
+          "caller": "81A02F",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 8,
+          "frames": [
+            180,
+            376,
+            516,
+            653,
+            1450,
+            1615,
+            1785,
+            1935
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "03",
+          "caller": "81987B",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 11,
+          "frames": [
+            86,
+            299,
+            435,
+            573,
+            1324,
+            1509,
+            1675,
+            1857,
+            1995,
+            2127,
+            2260
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "04",
+          "caller": "81A02F",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 3,
+          "frames": [
+            2056,
+            2134,
+            2284
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "06",
+          "caller": "81849A",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 23,
+          "frames": [
+            148,
+            223,
+            339,
+            470,
+            492,
+            548,
+            678,
+            917,
+            1112,
+            1448,
+            1477,
+            1534,
+            1585,
+            1641,
+            1733,
+            1750,
+            1924,
+            2011,
+            2171,
+            2274,
+            2348,
+            2368,
+            2488
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "06",
+          "caller": "81872F",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 6,
+          "frames": [
+            1774,
+            2038,
+            2194,
+            2390,
+            2413,
+            2437
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "07",
+          "caller": "81861C",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 27,
+          "frames": [
+            188,
+            262,
+            389,
+            488,
+            522,
+            591,
+            733,
+            941,
+            1035,
+            1069,
+            1111,
+            1126,
+            1152,
+            1462,
+            1509,
+            1582,
+            1632,
+            1673,
+            1749,
+            1815,
+            1971,
+            2074,
+            2224,
+            2314,
+            2361,
+            2473,
+            2533
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "07",
+          "caller": "81884D",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 5,
+          "frames": [
+            1770,
+            2036,
+            2387,
+            2412,
+            2435
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "11",
+          "caller": "849E7E",
+          "rawDp0A": 11,
+          "rawDp0B": 16,
+          "count": 8,
+          "frames": [
+            193,
+            196,
+            207,
+            212,
+            528,
+            531,
+            536,
+            542
+          ],
+          "directPages": [
+            "0E68",
+            "0EA8"
+          ]
+        },
+        {
+          "command": "11",
+          "caller": "849E7E",
+          "rawDp0A": 25,
+          "rawDp0B": 0,
+          "count": 1,
+          "frames": [
+            240
+          ],
+          "directPages": [
+            "0EA8"
+          ]
+        },
+        {
+          "command": "11",
+          "caller": "849E7E",
+          "rawDp0A": 81,
+          "rawDp0B": 0,
+          "count": 2,
+          "frames": [
+            70,
+            264
+          ],
+          "directPages": [
+            "0E68",
+            "0EE8"
+          ]
+        },
+        {
+          "command": "17",
+          "caller": "819896",
+          "rawDp0A": 0,
+          "rawDp0B": 0,
+          "count": 11,
+          "frames": [
+            180,
+            376,
+            516,
+            653,
+            1450,
+            1615,
+            1785,
+            1935,
+            2056,
+            2134,
+            2284
+          ],
+          "directPages": [
+            "0BA8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "828D74",
+          "rawDp0A": 11,
+          "rawDp0B": 0,
+          "count": 3,
+          "frames": [
+            585,
+            627,
+            836
+          ],
+          "directPages": [
+            "1428",
+            "14E8",
+            "1568"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "828D74",
+          "rawDp0A": 11,
+          "rawDp0B": 1,
+          "count": 2,
+          "frames": [
+            609,
+            729
+          ],
+          "directPages": [
+            "14E8",
+            "1528"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 11,
+          "rawDp0B": 16,
+          "count": 2,
+          "frames": [
+            217,
+            547
+          ],
+          "directPages": [
+            "0E68",
+            "0EA8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 21,
+          "rawDp0B": 0,
+          "count": 7,
+          "frames": [
+            1467,
+            1633,
+            1790,
+            1967,
+            2071,
+            2139,
+            2302
+          ],
+          "directPages": [
+            "0E68",
+            "0EE8",
+            "0F28"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 25,
+          "rawDp0B": 0,
+          "count": 1,
+          "frames": [
+            246
+          ],
+          "directPages": [
+            "0EA8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 45,
+          "rawDp0B": 129,
+          "count": 7,
+          "frames": [
+            935,
+            1051,
+            1080,
+            1121,
+            1132,
+            1836,
+            2234
+          ],
+          "directPages": [
+            "0E68",
+            "0EA8",
+            "0EE8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 8,
+          "rawDp0B": 0,
+          "count": 4,
+          "frames": [
+            189,
+            189,
+            524,
+            524
+          ],
+          "directPages": [
+            "1468",
+            "14A8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 81,
+          "rawDp0B": 0,
+          "count": 4,
+          "frames": [
+            74,
+            383,
+            400,
+            659
+          ],
+          "directPages": [
+            "0E68",
+            "0EA8"
+          ]
+        },
+        {
+          "command": "23",
+          "caller": "84A4B8",
+          "rawDp0A": 81,
+          "rawDp0B": 1,
+          "count": 1,
+          "frames": [
+            269
+          ],
+          "directPages": [
+            "0EE8"
+          ]
+        },
+        {
+          "command": "7D",
+          "caller": "81B20B",
+          "rawDp0A": 8,
+          "rawDp0B": 0,
+          "count": 10,
+          "frames": [
+            136,
+            136,
+            136,
+            234,
+            250,
+            465,
+            465,
+            465,
+            564,
+            580
+          ],
+          "directPages": [
+            "1428",
+            "1468",
+            "14A8"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Original read-only movie sound queue observations. Caller JSL instructions were ROM-validated. Raw DP fields do not identify a dispatcher by themselves; entry registers, caller and allocator need semantic review. Absence in a movie does not establish silence. USA Rev1 X1 addresses must not be shifted globally to USA 1.0."
+}

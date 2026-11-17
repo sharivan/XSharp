@@ -49,6 +49,32 @@ internal static class NativeExplosionAudioSmoke
         BaseEngine.RunSingleFrame();
         if (requests.Count(r => r.Command == 0x23) != count + 2)
             throw new InvalidOperationException("Restoring a pending original-slot explosion repeated its cue.");
+
+        int beforeBomb = requests.Count(r => r.Command == 0x23);
+        var bomb = new XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb { Origin = engine.Player.Origin + (16, -32) };
+        typeof(XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb)
+            .GetMethod("OnStartExploding", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bomb, [null, null]);
+        if (requests.Count(r => r.Command == 0x23) != beforeBomb)
+            throw new InvalidOperationException("The Mega Tortoise visual requested its sound before native initialization.");
+        using var bombState = new MemoryStream();
+        using (var writer = new BinaryWriter(bombState, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        BaseEngine.RunSingleFrame();
+        var bombCue = requests.Where(r => r.Command == 0x23).Skip(beforeBomb).ToArray();
+        if (bombCue.Length != 1 || bombCue[0].Game != XSharp.Engine.Content.OriginalGame.X1 ||
+            !new[] { 4, 6, 7 }.Any(i => engine.GetSoundChannelByIndex(i).Stream.Source?.Names.Contains("Native/X1/Common/23") == true))
+            throw new InvalidOperationException("An X1 Mega Tortoise bomb used the host stage's explosion bank.");
+        bombState.Position = 0;
+        using (var reader = new BinaryReader(bombState, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        BaseEngine.RunSingleFrame();
+        if (requests.Count(r => r.Command == 0x23) != beforeBomb + 2 || requests.Last(r => r.Command == 0x23).Game != XSharp.Engine.Content.OriginalGame.X1)
+            throw new InvalidOperationException("Restoring the pending Mega Tortoise visual lost its next native initialization cue.");
+        int beforeOffscreen = requests.Count(r => r.Command == 0x23);
+        bomb = new XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb { Origin = engine.Camera.LeftTop + (4096, 0) };
+        typeof(XSharp.Engine.Entities.Enemies.MegaTortoise.MegaTortoiseBomb)
+            .GetMethod("OnStartExploding", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bomb, [null, null]);
+        BaseEngine.RunSingleFrame();
+        if (requests.Count(r => r.Command == 0x23) != beforeOffscreen)
+            throw new InvalidOperationException("An offscreen X1 actor-4A explosion bypassed its native audibility bounds.");
         engine.NativeSoundRequested -= requests.Add;
     }
 }

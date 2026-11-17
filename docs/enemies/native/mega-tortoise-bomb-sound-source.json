@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "actor": "MegaTortoiseBomb",
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sources": [
+    {
+      "address": "87ECF1",
+      "length": 128,
+      "bytes": "C21022588382D075FE0000A9259D0A00A5189D1800A5169D1600A51105359D11002940D004A50F8004A50F4903C901C221D005A9F9FF8003A90700650585369D0500A9E4FF18650885389D0800E22022D38282D028FE0000A9109D0A00A9289D0B00A51105359D1100C220A5369D0500A5389D0800E230A91E22A28880E23060",
+      "sha256": "833290B83BD463209076A3C5064C8D662B60DB4ACD2513608D2C5E4C879AFDB2"
+    },
+    {
+      "address": "83AD4B",
+      "length": 244,
+      "bytes": "A601FC82ADA5370411A500D0016B22039B84D00822439B84F010100AA904850164025CB48082A90E141122B48082A50EF0016B5CA3838288ADCCAD36AEC220A9BBC38520ADAD0B38E5050A0A0A851AA90606851CE220A511290E8537641FA944851EA90385268528A9048527642B642F6430A902850164026403A90522078F8460A6027CD1ADD7ADF0AD1DAE22E88182C220A51C100CE220A90422078F84A9028502E22060A50F1020A90622078F84C220641AA980FE851CA50838E903008508E220A904850264036022E8818222EA8E8460225D828222EA8E8422BE9184A52B8904F006A904850164026022A383822245A48460",
+      "sha256": "2ED975CD4EB89C984E798C88124958CE7B07E942C3E16163D64FC38C386341AE"
+    },
+    {
+      "address": "84A445",
+      "length": 29,
+      "bytes": "22218382D014FE0000A94A9D0A00C220A5059D0500A5089D0800E2306B",
+      "sha256": "754D4BDAC3BD359F849B14598751BB0D8F7B670BE09E5BB5E6562F4C0DA3C384"
+    },
+    {
+      "address": "87C70A",
+      "length": 81,
+      "bytes": "A601D039227D8282ADB90B29308D0000A51129010D0000090485116412A90385268527A90022078F84226E8082B006A92322A28880C220A9F5D285206BA50F10045C9883824A900422039B8422EA8E845C",
+      "sha256": "301281FA2169846614ED5CAA478AA6F9D2481C9CEB55D6646E6CF0CBB1FC0561"
+    },
+    {
+      "address": "82806E",
+      "length": 33,
+      "bytes": "C22038A505ED4D1E18694000C98001B00D38A508ED501E18694000C96001E2206B",
+      "sha256": "4099B09C321899525401E67C17386A26B287D5F9FD949C505934A40335409F81"
+    }
+  ],
+  "creation": "87ECF3 allocates enemy-projectile 25, entry 83AD4B. Separately, 87ED40 allocates cosmetic common effect 10/subtype 28. Projectile 28 is a different dispatcher role; the cosmetic subtype must not be read through that table.",
+  "explosion": "83AE36 removes the bomb slot, then 83AE3A invokes 84A445. That helper attempts enemy actor 4A. Actor 4A initializes at 87C70A, checks 82806E, then requests Common 23 at 87C73B. This is a deferred cue, unlike immediate shared helper 84A4AB.",
+  "viewBounds": "Native unsigned 16-bit (X-cameraX+0040)<0180 and (Y-cameraY+0040)<0160. Host opts into this sound bound only for the bomb-created deferred effect, at initialization time. Ordinary immediate shared explosions keep their own queue policy.",
+  "implementation": "Retain the existing host visual/timing/damage adapter. Preserve X1 source-game identity across X2/X3/custom levels; unavailable visual slots create no deferred cue. Missing native assets retain the prepared legacy fallback in audible bounds.",
+  "limits": "Native visual actor 4A, its hitbox/culling/debris and the engine visual are not fully equivalent. Bomb launch helper also attempts a cosmetic slot; the host does not emulate that separate pool. No complete body/trajectory/SPC/panning/acoustic parity claim.",
+  "validation": {
+    "newFocusedCasesPassed": 14,
+    "realMixedDx9Passed": true,
+    "pendingDeferredCueRestore": true,
+    "outsideNativeMarginSilent": true
+  }
+}

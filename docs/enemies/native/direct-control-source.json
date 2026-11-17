@@ -230,6 +230,40 @@
       ],
       "Code": "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
       "SoundReview": "Snowball impact/breakup 57; existing movement, growth, bounce/debris and combat remain adapters. docs/enemies/native/snowball-sound-source.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "MegaTortoiseBomb",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Spans": [
+        {
+          "Address": "87ECF1",
+          "Length": 128,
+          "Sha256": "833290B83BD463209076A3C5064C8D662B60DB4ACD2513608D2C5E4C879AFDB2"
+        },
+        {
+          "Address": "83AD4B",
+          "Length": 244,
+          "Sha256": "2ED975CD4EB89C984E798C88124958CE7B07E942C3E16163D64FC38C386341AE"
+        },
+        {
+          "Address": "84A445",
+          "Length": 29,
+          "Sha256": "754D4BDAC3BD359F849B14598751BB0D8F7B670BE09E5BB5E6562F4C0DA3C384"
+        },
+        {
+          "Address": "87C70A",
+          "Length": 81,
+          "Sha256": "301281FA2169846614ED5CAA478AA6F9D2481C9CEB55D6646E6CF0CBB1FC0561"
+        },
+        {
+          "Address": "82806E",
+          "Length": 33,
+          "Sha256": "4099B09C321899525401E67C17386A26B287D5F9FD949C505934A40335409F81"
+        }
+      ],
+      "Code": "XSharp/Engine/Entities/Enemies/MegaTortoise/MegaTortoiseBomb.cs",
+      "SoundReview": "Parent creation, projectile 25, deferred explosion 4A and its camera check; source: mega-tortoise-bomb-sound-source.json. Native visual/motion/damage adapters remain separate."
     }
   ]
 }

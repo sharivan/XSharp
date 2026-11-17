@@ -47,8 +47,8 @@
   "loopAccuracy": "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence",
   "semanticNaming": {
     "commandContextDefinitions": 75,
-    "verifiedNativeCallSites": 110,
-    "commandCallReferences": 116,
+    "verifiedNativeCallSites": 111,
+    "commandCallReferences": 117,
     "renamedAudioFiles": 74,
     "renamedIndividualManifests": 74,
     "manifestReferencesChecked": 11491,
@@ -130,5 +130,15 @@
     "x1AudibleReferences": 3641,
     "soundCacheEntries": 175,
     "scope": "Hard landing and breakup cues with existing host movement and ten-fragment visual; native trajectory, growth, debris/RNG and acoustic parity are not certified."
+  },
+  "megaTortoiseBombFollowUp": {
+    "date": "2026-11-17",
+    "source": "docs/enemies/native/mega-tortoise-bomb-sound-source.json",
+    "newFocusedCasesPassed": 14,
+    "realMixedDx9Passed": true,
+    "pendingDeferredCueRestoration": true,
+    "outsideNativeViewIsSilent": true,
+    "scope": "X1 bank identity, deferred cue ownership, bounds and allocation guard; native bomb/visual body and SPC arbitration remain adapters.",
+    "selectedRegressionsPassed": 268
   }
 }

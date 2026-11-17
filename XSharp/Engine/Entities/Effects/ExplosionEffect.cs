@@ -15,6 +15,13 @@ public enum ExplosionEffectSound
 internal class ExplosionEffect : SpriteEffect
 {
     public XSharp.Engine.Content.OriginalGame? NativeSoundGame { get; set; }
+    /// <summary>X1 actor 4A checks $82:806E before its own initialization cue.
+    /// Opt in for this deferred helper; immediate shared explosions already own their sound.</summary>
+    public bool UseX1NativeSoundBounds { get; set; }
+
+    internal static bool InsideX1SoundBounds(Vector origin, Vector camera)
+        => unchecked((ushort)(origin.X.Floor() - camera.X.Floor() + 64)) < 384 &&
+           unchecked((ushort)(origin.Y.Floor() - camera.Y.Floor() + 64)) < 352;
     #region Precache
     [Precache]
     new internal static void Precache()
@@ -66,6 +73,9 @@ internal class ExplosionEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+
+        if (UseX1NativeSoundBounds && NativeSoundGame == XSharp.Engine.Content.OriginalGame.X1 &&
+            Engine.Camera is {} camera && !InsideX1SoundBounds(Origin, camera.LeftTop)) return;
 
         if (EffectSound == ExplosionEffectSound.ENEMY_DIE_1 && NativeSoundGame is {} game &&
             Engine.PlayNativeSound(game, 0x23, "Enemy explosion", GetType().FullName)) return;

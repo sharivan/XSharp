@@ -406,6 +406,67 @@
     },
     {
       "game": "X1",
+      "actor": "MegaTortoiseBomb",
+      "sourceSpans": [
+        {
+          "address": "87ECF1",
+          "length": 128,
+          "sha256": "833290B83BD463209076A3C5064C8D662B60DB4ACD2513608D2C5E4C879AFDB2",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "83AD4B",
+          "length": 244,
+          "sha256": "2ED975CD4EB89C984E798C88124958CE7B07E942C3E16163D64FC38C386341AE",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "84A445",
+          "length": 29,
+          "sha256": "754D4BDAC3BD359F849B14598751BB0D8F7B670BE09E5BB5E6562F4C0DA3C384",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "87C70A",
+          "length": 81,
+          "sha256": "301281FA2169846614ED5CAA478AA6F9D2481C9CEB55D6646E6CF0CBB1FC0561",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "82806E",
+          "length": 33,
+          "sha256": "4099B09C321899525401E67C17386A26B287D5F9FD949C505934A40335409F81",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87ED6A",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 30,
+              "context": "Common",
+              "name": "Enemy Missile Launch"
+            }
+          ]
+        },
+        {
+          "address": "87C73B",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
       "actor": "MetalWing",
       "sourceSpans": [
         {
@@ -2507,8 +2568,8 @@
     }
   ],
   "summary": {
-    "entries": 117,
-    "entriesWithSourceSpans": 50,
-    "queueCandidateReferences": 39
+    "entries": 118,
+    "entriesWithSourceSpans": 51,
+    "queueCandidateReferences": 41
   }
 }
