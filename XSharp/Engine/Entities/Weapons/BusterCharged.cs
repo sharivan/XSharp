@@ -14,9 +14,11 @@ public enum ChargedState
     EXPLODING = 3
 }
 
-public class BusterCharged : Weapon, IFSMEntity<ChargedState>
+public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
 {
     private Entity hitEntity;
+
+    protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.Charged;
 
     new public Player Shooter
     {
@@ -47,10 +49,10 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
         SpriteSheetName = "X Weapons";
 
         SetupStateArray<ChargedState>();
-        RegisterState(ChargedState.FIRING, OnStartFiring, "ChargedShotFiring");
-        RegisterState(ChargedState.SHOOTING, OnStartShooting, OnShooting, null, "ChargedShot");
-        RegisterState(ChargedState.HITTING, OnStartHitting, "ChargedShotHit");
-        RegisterState(ChargedState.EXPLODING, OnStartExploding, "ChargedShotExplode");
+        RegisterState(ChargedState.FIRING, BeginFiring, Sequence("ChargedShotFiring"));
+        RegisterState(ChargedState.SHOOTING, OnStartShooting, OnShooting, null, Sequence("ChargedShot"));
+        RegisterState(ChargedState.HITTING, OnStartHitting, Sequence("ChargedShotHit"));
+        RegisterState(ChargedState.EXPLODING, OnStartExploding, Sequence("ChargedShotExplode"));
     }
 
     public override FixedSingle GetGravity()
@@ -60,7 +62,7 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
 
     protected override FixedSingle GetBaseDamage()
     {
-        return CHARGED_DAMAGE;
+        return Profile.ChargedDamage;
     }
 
     protected override void OnSpawn()
@@ -74,10 +76,9 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
         SetState(ChargedState.FIRING);
     }
 
-    private void OnStartFiring(EntityState state)
+    private void BeginFiring(EntityState state, EntityState lastState)
     {
-        if (Engine.Boss != null && !Engine.Boss.Exploding)
-            Engine.PlaySound(1, "X Charge Shot");
+        PlayShotSound();
     }
 
     private void OnStartShooting(EntityState state, EntityState lastState)
@@ -85,18 +86,18 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
         if (Direction == Direction.LEFT)
         {
             Origin += 14 * Vector.LEFT_VECTOR;
-            Velocity = SEMI_CHARGED_INITIAL_SPEED * Vector.LEFT_VECTOR;
+            Velocity = Profile.ChargedInitialSpeed * Vector.LEFT_VECTOR;
         }
         else
         {
             Origin += 14 * Vector.RIGHT_VECTOR;
-            Velocity = SEMI_CHARGED_INITIAL_SPEED * Vector.RIGHT_VECTOR;
+            Velocity = Profile.ChargedInitialSpeed * Vector.RIGHT_VECTOR;
         }
     }
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-        Velocity = Direction == Direction.LEFT ? CHARGED_SPEED * Vector.LEFT_VECTOR : CHARGED_SPEED * Vector.RIGHT_VECTOR;
+        Velocity = Direction == Direction.LEFT ? Profile.ChargedSpeed * Vector.LEFT_VECTOR : Profile.ChargedSpeed * Vector.RIGHT_VECTOR;
     }
 
     private void OnStartHitting(EntityState state, EntityState lastState)
@@ -156,4 +157,8 @@ public class BusterCharged : Weapon, IFSMEntity<ChargedState>
         else if (Hitting || Exploding)
             KillOnNextFrame();
     }
+
+    // Compatibility for the old, incorrectly registered firing end callback.
+    // Restoring an in-flight shot must not replay its launch sound when it leaves FIRING.
+    private void OnStartFiring(EntityState state) { }
 }

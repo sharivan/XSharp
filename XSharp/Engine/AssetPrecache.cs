@@ -64,6 +64,8 @@ public abstract partial class BaseEngine
         preparedEntityAssets.Clear();
         foreach (var type in roots) PrecacheEntityAssets(type);
         PrecacheNativeSoundContext(CurrentGame);
+        if (PlayerBuster.SourceGame is {} busterGame) PrecacheNativeSoundContext(busterGame);
+        foreach (var cue in CommonAudio.DeclaredCues()) PrecacheNativeSoundContext(cue.Game, cue.Context);
         foreach (var type in preparedEntityAssets)
         {
             // Declared future spawns have no instance in Entities yet. Fixed metadata/default

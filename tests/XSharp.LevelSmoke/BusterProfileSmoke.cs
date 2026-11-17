@@ -1,0 +1,44 @@
+using System.Reflection;
+using System.Text.Json;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+
+internal static class BusterProfileSmoke
+{
+    internal static int Run(BaseEngine engine)
+    {
+        var profile = engine.PlayerBuster;
+        var common = engine.CommonAudio;
+        if (profile.SourceGame == null || !engine.HasNativeSoundAssets(profile.SourceGame.Value))
+            throw new InvalidOperationException("Select --buster-profile with XSHARP_BUSTER=x1/x2/x3 and installed native assets.");
+        int cached = ((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!).Count;
+        var cues = new List<NativeSoundRequest>(); engine.NativeSoundRequested += cues.Add;
+        engine.Player.ShootLemon(); BaseEngine.RunSingleFrame();
+        engine.Player.ShootSemiCharged(); BaseEngine.RunSingleFrame();
+        engine.Player.ShootCharged(); BaseEngine.RunSingleFrame();
+        var shots = cues.Where(c=>c.Action.StartsWith("Buster ")).ToArray();
+        if(shots.Length!=3 || shots.Any(c=>c.Game!=profile.SourceGame || c.ChannelIndex!=1) ||
+            !new byte[]{1,4,profile.SourceGame == OriginalGame.X1 ? (byte)2 : (byte)5}.SequenceEqual(shots.Select(c=>c.Command)))
+            throw new InvalidOperationException("Profile shots lost their source bank or initialization cue.");
+        using var saved=new MemoryStream();
+        using(var writer=new BinaryWriter(saved,System.Text.Encoding.UTF8,true)) engine.Serialize(writer);
+        string[] before=engine.Entities.OfType<BusterWeapon>().Where(s=>s.Alive).Select(s=>s.CurrentAnimation.Name).ToArray();
+        for(int i=0;i<4;i++) BaseEngine.RunSingleFrame();
+        // Deliberately change host policy without invoking the public gameplay guard.
+        // Restore must recover the saved selection before reloading entities/assets.
+        typeof(BaseEngine).GetField("playerBuster",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,BusterProfile.Custom);
+        typeof(BaseEngine).GetField("commonAudio",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,CommonAudioProfile.Custom);
+        saved.Position=0;
+        using(var reader=new BinaryReader(saved,System.Text.Encoding.UTF8,true)) engine.Deserialize(reader);
+        string[] restored=engine.Entities.OfType<BusterWeapon>().Where(s=>s.Alive).Select(s=>s.CurrentAnimation.Name).ToArray();
+        if(engine.PlayerBuster!=profile || engine.CommonAudio!=common || !before.SequenceEqual(restored) || cues.Count(c=>c.Action.StartsWith("Buster "))!=3)
+            throw new InvalidOperationException("Restoring the profile or shot state changed art or replayed firing audio.");
+        if(((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!).Count!=cached)
+            throw new InvalidOperationException("Buster actions loaded uncached assets.");
+        Console.WriteLine(JsonSerializer.Serialize(new { busterProfile=profile.Name,stage=engine.CurrentGame.ToString(),source=profile.SourceGame.ToString(),shots=3,cached,stateRoundTrip=true }));
+        return 0;
+    }
+}

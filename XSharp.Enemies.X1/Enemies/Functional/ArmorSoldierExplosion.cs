@@ -27,7 +27,7 @@ public sealed class ArmorSoldierExplosion : OriginalAnimatedEnemy
         Direction = DefaultDirection;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         SetOriginalAnimation(5);
-        if (PlayExplosionSound && !nativeSoundPlayed && (soundAlreadyRequested || !PlayNativeSound(0x23, "Armor Soldier final explosion")))
+        if (PlayExplosionSound && !nativeSoundPlayed && (soundAlreadyRequested || !Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, SoundGame, "Armor Soldier final explosion", GetType().FullName)))
             Engine.PlaySound(2, "Enemy Die (1)");
     }
     protected override void ThinkOriginalControl()

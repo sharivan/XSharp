@@ -2327,7 +2327,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 {
                     if (!WasPressingShot)
                     {
-                        if (!spawning && shots < MAX_SHOTS && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                        if (!spawning && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
                         {
                             Shooting = true;
                             shotFrameCounter = 0;
@@ -2355,7 +2355,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             ShootLemon();
                         }
                     }
-                    else if (!Shooting && !charging && !shootingCharged && shots < MAX_SHOTS)
+                    else if (!Shooting && !charging && !shootingCharged && shots < Engine.PlayerBuster.MaximumShots)
                     {
                         charging = true;
                         chargingFrameCounter = 0;
@@ -2380,7 +2380,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                         chargingEffect = null;
                     }
 
-                    if (!spawning && charging && chargingFrameCounter >= 4 && shots < MAX_SHOTS && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                    if (!spawning && charging && chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
                     {
                         Shooting = true;
                         shootingCharged = true;
@@ -2406,7 +2406,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             RefreshAnimation();
                         }
 
-                        if (chargingFrameCounter >= 60)
+                        if (chargingFrameCounter >= Engine.PlayerBuster.FullChargeFrames)
                             ShootCharged();
                         else
                             ShootSemiCharged();
@@ -2435,9 +2435,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
             chargingFrameCounter2++;
 
-            if (chargingFrameCounter >= 4)
+            if (chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames)
             {
-                int frame = chargingFrameCounter2 - 4;
+                int frame = chargingFrameCounter2 - Engine.PlayerBuster.MinimumChargeFrames;
                 PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : "x1NormalPalette";
 
                 ChargingEffect effect = ChargingEffect;
@@ -2447,7 +2447,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     effect = ChargingEffect;
                 }
 
-                if (chargingFrameCounter == 64)
+                if (chargingFrameCounter == Engine.PlayerBuster.FullChargeFrames + Engine.PlayerBuster.MinimumChargeFrames)
                     effect.Level = 2;
             }
         }

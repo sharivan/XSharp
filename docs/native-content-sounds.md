@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 75 command/context
-identities, 111 unique verified call sites and 117 command/call references; 74 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 84 command/context
+identities, 115 unique verified call sites and 126 command/call references; 83 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 118 optional-content/research entries and hash-verifies recorded source spans for 51 of them.
+It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 52 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 74 physical clips and their individual manifests for 75 identities.
+The expanded catalog now names 83 physical clips and their individual manifests for 84 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -456,3 +456,12 @@ and hash-check after naming the paired clip/manifest
 `x1-7D-axe-max-log-formation.flac`. [Source and movie observations](enemies/native/axe-max-sound-source.json)
 retain the ten captured native queue rows and distinguish verified cue ownership
 from the existing movement/regeneration adapters.
+
+
+Buster and shared combat sound selection now have independent load-time profiles;
+see [configuration and scope](player-profiles.md). The native player allocation
+selectors use normal/semi/full 01/04/02 in X1 and 01/04/05 in X2/X3. Numeric charge
+control commands are not equivalent to shot levels: sustained recordings and
+silent stop commands must not be assigned to firing. Eight newly identified
+clips and paired manifests have repeatable names; source bytes remain unchanged.
+The naming index contains 84 identities /83 audible media-and-sidecar pairs.

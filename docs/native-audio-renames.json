@@ -6,6 +6,36 @@
   "entries": [
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/ac4c23bbb85a9a78828da3e4b516060a6d95fdb57b82d9122553620e39e3eb25.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-01-light-projectile-launch.flac",
+      "originalManifest": "X1/Sfx/Clips/ac4c23bbb85a9a78828da3e4b516060a6d95fdb57b82d9122553620e39e3eb25.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-01-light-projectile-launch.flac.clip.json",
+      "sha256": "06683104948C2CBC793B230727B3C79A20E97E799CB92F185D61E965E8349826",
+      "pcmSha256": "8679C380B3E7A95B46B19C163EAEF7F73C23598E6E96B8B7DE2A93E44D1E83AF",
+      "deduplicationKey": "ac4c23bbb85a9a78828da3e4b516060a6d95fdb57b82d9122553620e39e3eb25"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/60c1a08364a4aa8b90d9879fe57ecd724ed838555d18e4ecd831342ea2349170.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-02-buster-charged-shot.flac",
+      "originalManifest": "X1/Sfx/Clips/60c1a08364a4aa8b90d9879fe57ecd724ed838555d18e4ecd831342ea2349170.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-02-buster-charged-shot.flac.clip.json",
+      "sha256": "50F0AA09E7A07ABB65C39FD451EC3D1882B95068D4304DE6680B61602A7A57F7",
+      "pcmSha256": "61C6435B1F09817E7CF92D4CA22C19B41E42598A651A9624F10AE83FCDE1F68C",
+      "deduplicationKey": "60c1a08364a4aa8b90d9879fe57ecd724ed838555d18e4ecd831342ea2349170"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-04-buster-semi-charged-shot.flac",
+      "originalManifest": "X1/Sfx/Clips/a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-04-buster-semi-charged-shot.flac.clip.json",
+      "sha256": "989157E62EA4D97A3127F49EC6DF87DBDD6B5A48C5A0E6A6148F817E7C6027C4",
+      "pcmSha256": "67665D04347C5B9437D7BA23742862694917E03E76BFE1DC2ECF5B9B04B7F3F3",
+      "deduplicationKey": "a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac",
       "renamedFile": "X1/Sfx/Clips/x1-08-x-jump.flac",
       "originalManifest": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac.clip.json",
@@ -416,6 +446,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/b55fea0916c1282be95e47cf368bd2b2527b27323746e3e7d7fcc548ed977a23.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-04-buster-semi-charged-shot.flac",
+      "originalManifest": "X2/Sfx/Clips/b55fea0916c1282be95e47cf368bd2b2527b27323746e3e7d7fcc548ed977a23.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-04-buster-semi-charged-shot.flac.clip.json",
+      "sha256": "3F13716074E78B2C3FD5B58BCD9C45ED151184E94DE4B475C6A62C959D00C651",
+      "pcmSha256": "AAA1CF93E22D8B1645287025BD12A5FC4931653A03113CF9C6929AF4DD0AFDFE",
+      "deduplicationKey": "b55fea0916c1282be95e47cf368bd2b2527b27323746e3e7d7fcc548ed977a23"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/395647ba426b9f71b9e68c234dbe0b4e9dadb34c56ab24fdb04391b9e1f9ca91.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-05-buster-charged-shot.flac",
+      "originalManifest": "X2/Sfx/Clips/395647ba426b9f71b9e68c234dbe0b4e9dadb34c56ab24fdb04391b9e1f9ca91.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-05-buster-charged-shot.flac.clip.json",
+      "sha256": "5998DE326F1DF7D806E23E0A2938A50C207C260D2DCB7A210A2579B0829F511C",
+      "pcmSha256": "1128F391279E8F89A14F1FAA052E5900F55D0FF653AA351A68A13FB0DE18859E",
+      "deduplicationKey": "395647ba426b9f71b9e68c234dbe0b4e9dadb34c56ab24fdb04391b9e1f9ca91"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac",
       "renamedFile": "X2/Sfx/Clips/x2-09-enemy-landing.flac",
       "originalManifest": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac.clip.json",
@@ -633,6 +683,36 @@
       "sha256": "E1F612903A21D540A4EB4A8FC9696CC0E3D739D7404F5B5CF55E59C7028D7893",
       "pcmSha256": "0FE6ED04FCAB860970AE5DC99B668F4AF286A9A930F397F735F76A2F5EB608F1",
       "deduplicationKey": "c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/ecc162984fa45a642c375576f5ae17da9472c911e83ec56b2a5b9a47998ff3c6.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-01-light-projectile-launch.flac",
+      "originalManifest": "X3/Sfx/Clips/ecc162984fa45a642c375576f5ae17da9472c911e83ec56b2a5b9a47998ff3c6.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-01-light-projectile-launch.flac.clip.json",
+      "sha256": "73BBE1801F585029F3CB18C81BE3BF08DC49B225BA9932214B3CBD1B101D88A3",
+      "pcmSha256": "CDEB6455598B4992D3B499D5C5893BA24871702CC855C46650B02794CFC34319",
+      "deduplicationKey": "ecc162984fa45a642c375576f5ae17da9472c911e83ec56b2a5b9a47998ff3c6"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/04320fd6ab99a256a81a7f127f1f9495d07221e907d362ed00c90d97b6f3558b.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-04-buster-semi-charged-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/04320fd6ab99a256a81a7f127f1f9495d07221e907d362ed00c90d97b6f3558b.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-04-buster-semi-charged-shot.flac.clip.json",
+      "sha256": "4C667CC21125F7F4D984C9FD8006166CEA66159AB5BCBA120025AF4C0E047255",
+      "pcmSha256": "981BF089FF19343D0B0B752347E0D506AC6ECD05A0648C492E025C5C63BAC9EE",
+      "deduplicationKey": "04320fd6ab99a256a81a7f127f1f9495d07221e907d362ed00c90d97b6f3558b"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-05-buster-charged-shot.flac",
+      "originalManifest": "X3/Sfx/Clips/b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-05-buster-charged-shot.flac.clip.json",
+      "sha256": "72C7C192FE4970D941A2191176445AD5B8EBF6C810A923BBFA673217EAB6F954",
+      "pcmSha256": "693D1799EA96C93DBECA487C41C361636EA03E15BBE8CD3203CB2E9EADD20E61",
+      "deduplicationKey": "b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895"
     },
     {
       "game": "X3",

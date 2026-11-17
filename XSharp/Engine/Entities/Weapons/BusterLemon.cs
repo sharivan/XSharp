@@ -12,9 +12,11 @@ public enum LemonState
     EXPLODING = 1
 }
 
-public class BusterLemon : Weapon, IFSMEntity<LemonState>
+public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 {
     private bool reflected;
+
+    protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.Lemon;
 
     new public Player Shooter
     {
@@ -45,8 +47,8 @@ public class BusterLemon : Weapon, IFSMEntity<LemonState>
         SpriteSheetName = "X Weapons";
 
         SetupStateArray<LemonState>();
-        RegisterState(LemonState.SHOOTING, OnStartShot, OnShooting, null, "LemonShot");
-        RegisterState(LemonState.EXPLODING, null, OnExploding, OnExploded, "LemonShotExplode");
+        RegisterState(LemonState.SHOOTING, OnStartShot, OnShooting, null, Sequence("LemonShot"));
+        RegisterState(LemonState.EXPLODING, null, OnExploding, OnExploded, Sequence("LemonShotExplode"));
     }
 
     public override FixedSingle GetGravity()
@@ -66,7 +68,7 @@ public class BusterLemon : Weapon, IFSMEntity<LemonState>
 
     protected override FixedSingle GetBaseDamage()
     {
-        return DashLemon ? 2 * LEMON_DAMAGE : LEMON_DAMAGE;
+        return DashLemon ? 2 * Profile.LemonDamage : Profile.LemonDamage;
     }
 
     protected override void OnSpawn()
@@ -75,7 +77,7 @@ public class BusterLemon : Weapon, IFSMEntity<LemonState>
 
         Direction = Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
         CheckCollisionWithWorld = false;
-        Velocity = new Vector(Direction == Direction.LEFT ? (DashLemon ? -LEMON_TERMINAL_SPEED : -LEMON_INITIAL_SPEED) : (DashLemon ? LEMON_TERMINAL_SPEED : LEMON_INITIAL_SPEED), 0);
+        Velocity = new Vector(Direction == Direction.LEFT ? (DashLemon ? -Profile.LemonMaximumSpeed : -Profile.LemonInitialSpeed) : (DashLemon ? Profile.LemonMaximumSpeed : Profile.LemonInitialSpeed), 0);
 
         SetState(LemonState.SHOOTING);
     }
@@ -83,14 +85,14 @@ public class BusterLemon : Weapon, IFSMEntity<LemonState>
     private void OnStartShot(EntityState state, EntityState lastState)
     {
         if (!Shooter.shootingCharged)
-            Engine.PlaySound(1, "X Regular Shot");
+            PlayShotSound();
     }
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-        Velocity += new Vector(Velocity.X > 0 ? LEMON_ACCELERATION : -LEMON_ACCELERATION, 0);
-        if (Velocity.X.Abs > LEMON_TERMINAL_SPEED)
-            Velocity = new Vector(Velocity.X > 0 ? LEMON_TERMINAL_SPEED : -LEMON_TERMINAL_SPEED, Velocity.Y);
+        Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
+        if (Velocity.X.Abs > Profile.LemonMaximumSpeed)
+            Velocity = new Vector(Velocity.X > 0 ? Profile.LemonMaximumSpeed : -Profile.LemonMaximumSpeed, Velocity.Y);
     }
 
     private void OnExploding(EntityState state, long frameCounter)

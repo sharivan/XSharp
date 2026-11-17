@@ -38,11 +38,13 @@ public abstract class Enemy : Sprite
 
     public bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage)
     {
-        if (damage <= 0 || Invincible) return Engine.HasNativeSoundAssets(SoundGame);
+        var action = this is Bosses.Boss ? XSharp.Engine.Players.CommonAudioAction.BossDamage : XSharp.Engine.Players.CommonAudioAction.EnemyDamage;
+        if (damage <= 0 || Invincible) return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
         bool punch = attacker is INativeWeaponAttack attack && attack.NativeWeaponIndex is 0x19 or 0x1A;
-        if (!punch && Health <= damage) return Engine.HasNativeSoundAssets(SoundGame);
-        return PlayNativeSound(punch ? SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x3C : (byte)0x34
-            : NativeDamageCommand, punch ? "Ride Armor punch impact" : "Nonlethal weapon damage");
+        if (!punch && Health <= damage) return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
+        if (punch) action = XSharp.Engine.Players.CommonAudioAction.RideArmorPunch;
+        return Engine.PlayCommonSound(action, SoundGame, punch ? "Ride Armor punch impact" : "Nonlethal weapon damage", GetType().FullName,
+            punch ? null : NativeDamageCommand);
     }
 
     public static readonly Color[] FLASHING_PALETTE =
@@ -264,7 +266,7 @@ public abstract class Enemy : Sprite
         // X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 queue 23 before
         // attempting the visual allocation. A deferred effect spawn must neither
         // delay the cue nor repeat it, and a full visual pool must not suppress it.
-        bool nativePlayed = PlayNativeSound(0x23, "Enemy explosion");
+        bool nativePlayed = Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, SoundGame, "Enemy explosion", GetType().FullName);
         if (Engine.Entities.Count >= MAX_ENTITIES) return;
         var effect = Engine.CreateExplosionEffect(Origin,
             nativePlayed ? Effects.ExplosionEffectSound.NONE : Effects.ExplosionEffectSound.ENEMY_DIE_1,

@@ -107,6 +107,7 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
 
             var boundingBox = new Box(left + originOffsetX + OriginOffset.X, top + originOffsetY + OriginOffset.Y, left, top, width, height);
             Frame frame = Sheet.AddFrame(boundingBox, Hitbox);
+            frame.SourceBox = boundingBox;
             AddRepeated(frame, count);
             return frame;
         }
@@ -117,6 +118,7 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
                 LoopFromFrame = frames.Count;
 
             Frame frame = Sheet.AddFrame(boudingBox, hitbox);
+            frame.SourceBox = boudingBox;
             AddRepeated(frame, count);
             return frame;
         }
@@ -149,6 +151,10 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
             get;
         }
 
+        /// <summary>Original sheet coordinates and pivot, retained after a backend crops
+        /// the frame texture and normalizes its drawing box.</summary>
+        public Box SourceBox { get; internal set; }
+
         public Box Hitbox
         {
             get;
@@ -168,6 +174,7 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
         {
             Index = index;
             BoundingBox = boundingBox;
+            SourceBox = boundingBox;
             Hitbox = hitbox;
             Texture = texture;
             Precached = precached;
@@ -271,7 +278,9 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
     public Frame AddFrame(int left, int top, int width, int height, OriginPosition originPosition = OriginPosition.CENTER)
     {
         var boudingBox = new Box(left, top, width, height, originPosition);
-        return AddFrame(boudingBox, boudingBox - boudingBox.Origin);
+        var frame = AddFrame(boudingBox, boudingBox - boudingBox.Origin);
+        frame.SourceBox = boudingBox;
+        return frame;
     }
 
     public abstract Frame AddFrame(Box boudingBox, Box hitbox);

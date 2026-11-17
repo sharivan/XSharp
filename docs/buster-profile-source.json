@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-17",
+  "scope": "Native player weapon allocation sound selectors, not sequential sound IDs or arbitrary adjacent LDA constants. Unarmored normal/semi/full source cues are bound independently of stage.",
+  "games": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "shotCommands": {
+        "normal": "01",
+        "semi": "04",
+        "full": "02"
+      },
+      "sourceSpans": [
+        {
+          "address": "819FFD",
+          "fileOffset": 40957,
+          "length": 48,
+          "sha256": "9cded4596211685b8efcd0635bbfb6b9b347ebad64d25cb695450d5a8541d909",
+          "bytesHex": "A533D012A559C902F008C908D008A9028016A9048012A900A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "purpose": "Player weapon sound selection: charge selector 02 -> 04; 08 -> 02; normal/armored lookup"
+        },
+        {
+          "address": "86BB0E",
+          "fileOffset": 211726,
+          "length": 2,
+          "sha256": "bc5959f43bc6e47175374b6716e53c9a7d72c59424c821336995bad760d9aeb3",
+          "bytesHex": "0105",
+          "purpose": "Weapon sound lookup: normal 01, upgraded 05"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "shotCommands": {
+        "normal": "01",
+        "semi": "04",
+        "full": "05"
+      },
+      "sourceSpans": [
+        {
+          "address": "08C4EC",
+          "fileOffset": 279788,
+          "length": 48,
+          "sha256": "d9ba94979deeadfcf535516e8282393e02e3039849a327eae45bbd275a402ad1",
+          "bytesHex": "A533D016A559C902F00CC906F004C908D008A9058016A9048012A900A659E004D0011A186533AABDC4AF300422498500",
+          "purpose": "Player weapon sound selection: 02 -> 04; 06/08 -> 05; normal lookup"
+        },
+        {
+          "address": "06AFC4",
+          "fileOffset": 208836,
+          "length": 2,
+          "sha256": "bc5959f43bc6e47175374b6716e53c9a7d72c59424c821336995bad760d9aeb3",
+          "bytesHex": "0105",
+          "purpose": "Weapon sound lookup: normal 01, upgraded 05"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "shotCommands": {
+        "normal": "01",
+        "semi": "04",
+        "full": "05"
+      },
+      "sourceSpans": [
+        {
+          "address": "04B82C",
+          "fileOffset": 145452,
+          "length": 48,
+          "sha256": "23b886183b0191b46a7f53b368f783a7bb8bb9e2390a72fc8178cdb2517161ab",
+          "bytesHex": "A533D016A559C902F00CC906F004C908D008A9058016A9048012A900A659E004D0011A186533AABDC4B33004222B8001",
+          "purpose": "Player weapon sound selection: 02 -> 04; 06/08 -> 05; normal lookup"
+        },
+        {
+          "address": "06B3C4",
+          "fileOffset": 209860,
+          "length": 2,
+          "sha256": "bc5959f43bc6e47175374b6716e53c9a7d72c59424c821336995bad760d9aeb3",
+          "bytesHex": "0105",
+          "purpose": "Weapon sound lookup: normal 01, upgraded 05"
+        }
+      ]
+    }
+  ],
+  "runtimeEvidence": {
+    "document": "docs/native-sound-movie-observations.json",
+    "X2": "Stag movie: 10 normal 01, one semi 04 at frame 2142, eight full 05 requests; all callers 08C518.",
+    "X1": "USA Rev1 movie callers differ from USA1.0: queue 81A02F in capture vs 81A025 in the reviewed USA1.0.",
+    "X3": "Static selection reviewed; no new X3 movie capture in this checkpoint."
+  },
+  "limitations": [
+    "Built-in profiles use the shared engine FSM, source sprite rectangles, configurable movement/damage/charge parameters. Full original animation timing, upgraded busters, native damage tables and projectile allocation phases remain separate parity work.",
+    "The optional X2 gameplay controller retains its native motion protocol and now requests the source shot cue. It remains selected only when the matching X2 gameplay module/level controller exists.",
+    "Charge sustain/stop commands are not shot commands: X1 03 and X2/X3 02 are sustained captures. X2/X3 03 is silent in isolation. Existing charging visual/audio controller is not replaced by those recordings here."
+  ]
+}

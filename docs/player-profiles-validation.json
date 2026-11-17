@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-17",
+  "branch": "feature/buster-profiles",
+  "scope": "Functional unarmored X1/X2/X3/custom buster and shared combat-audio profiles; full original buster/armor/player/menu parity is not certified.",
+  "selectedCoreTestsPassed": 608,
+  "audioTestsPassed": 90,
+  "audioTestsSkipped": 1,
+  "pythonEvidenceTestsPassed": 6,
+  "pythonCaptureToolTestsPassed": 3,
+  "nativeNames": {
+    "identities": 84,
+    "audibleMediaAndSidecarPairs": 83,
+    "queueSites": 115,
+    "commandCallReferences": 126
+  },
+  "dx9": [
+    {
+      "buster": "x1",
+      "stage": "X2",
+      "commonAudio": "x3",
+      "shotCommands": [
+        "01",
+        "04",
+        "02"
+      ],
+      "cacheEntries": 344,
+      "stateRoundTrip": true
+    },
+    {
+      "buster": "x2",
+      "stage": "X1",
+      "commonAudio": "x1",
+      "shotCommands": [
+        "01",
+        "04",
+        "05"
+      ],
+      "cacheEntries": 270,
+      "stateRoundTrip": true
+    },
+    {
+      "buster": "x3",
+      "stage": "X1",
+      "commonAudio": "x1",
+      "shotCommands": [
+        "01",
+        "04",
+        "05"
+      ],
+      "cacheEntries": 264,
+      "stateRoundTrip": true,
+      "explicitProfileRecoveryAfterHostPolicyChange": true
+    }
+  ],
+  "defaultMixedStageDx9RegressionPassed": true,
+  "assetsReport": "%LOCALAPPDATA%/XSharp/Research/NativeAudio/buster-profiles-assets.json",
+  "userConstsPreservedSha256": "85BEBC94E9FC98C9C531A6B96BDA3EBF5D4A1F770D451A03786637DF9BC2594C",
+  "compatibilityFollowUpTestsPassed": 87,
+  "legacySerializedCallbackSignaturesTested": 7,
+  "nativeDecodedFiles": 555,
+  "nativeAudibleReferences": 11491,
+  "nativeEncodedBytes": 308098819
+}

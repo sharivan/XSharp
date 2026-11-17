@@ -208,10 +208,10 @@ public abstract class Boss : Enemy
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (!Engine.HasNativeSoundAssets(SoundGame))
+        if (!Engine.HasCommonSound(XSharp.Engine.Players.CommonAudioAction.BossDamage, SoundGame, NativeDamageCommand))
             Engine.PlaySound(2, "Big Hit", true);
         else if (attacker is not Weapon && attacker is not INativeWeaponAttack && Health > 0)
-            PlayNativeSound(NativeDamageCommand, "Nonlethal weapon damage");
+            Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.BossDamage, SoundGame, "Nonlethal weapon damage", GetType().FullName, NativeDamageCommand);
         MakeInvincible(InvincibilityFrames);
 
         if (!Exploding)

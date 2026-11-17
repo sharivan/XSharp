@@ -1531,6 +1531,134 @@
           "sha256": "EEEF3E848D3B16984B99E8D473C7D922F68C87D3DF818A49D9096230F50EA937"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 1,
+      "name": "Light Projectile Launch",
+      "calls": [
+        {
+          "address": "81A025",
+          "target": "8088CD",
+          "spanStart": "81A015",
+          "bytes": "A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "sha256": "6E21D7DB94B3924FA5D496CE4EB16783A02E4676A65867D3F4FB0BE93394966D"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 4,
+      "name": "Buster Semi Charged Shot",
+      "calls": [
+        {
+          "address": "81A025",
+          "target": "8088CD",
+          "spanStart": "81A015",
+          "bytes": "A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "sha256": "6E21D7DB94B3924FA5D496CE4EB16783A02E4676A65867D3F4FB0BE93394966D"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 2,
+      "name": "Buster Charged Shot",
+      "calls": [
+        {
+          "address": "81A025",
+          "target": "8088CD",
+          "spanStart": "81A015",
+          "bytes": "A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "sha256": "6E21D7DB94B3924FA5D496CE4EB16783A02E4676A65867D3F4FB0BE93394966D"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 4,
+      "name": "Buster Semi Charged Shot",
+      "calls": [
+        {
+          "address": "08C518",
+          "target": "008549",
+          "spanStart": "08C508",
+          "bytes": "A659E004D0011A186533AABDC4AF300422498500C210FA60",
+          "sha256": "1F1E3EDF22F5C446375962EF9F0DE6454A9D0D35E9979558FADB99860F89D11E"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 5,
+      "name": "Buster Charged Shot",
+      "calls": [
+        {
+          "address": "08C518",
+          "target": "008549",
+          "spanStart": "08C508",
+          "bytes": "A659E004D0011A186533AABDC4AF300422498500C210FA60",
+          "sha256": "1F1E3EDF22F5C446375962EF9F0DE6454A9D0D35E9979558FADB99860F89D11E"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 1,
+      "name": "Light Projectile Launch",
+      "calls": [
+        {
+          "address": "04B858",
+          "target": "01802B",
+          "spanStart": "04B848",
+          "bytes": "A659E004D0011A186533AABDC4B33004222B8001C210FA60",
+          "sha256": "A71AB96C412A0F0CB3363E1C1BFE521AF493D19B910E7C807FE26F68AFFAE09C"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 4,
+      "name": "Buster Semi Charged Shot",
+      "calls": [
+        {
+          "address": "04B858",
+          "target": "01802B",
+          "spanStart": "04B848",
+          "bytes": "A659E004D0011A186533AABDC4B33004222B8001C210FA60",
+          "sha256": "A71AB96C412A0F0CB3363E1C1BFE521AF493D19B910E7C807FE26F68AFFAE09C"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 5,
+      "name": "Buster Charged Shot",
+      "calls": [
+        {
+          "address": "04B858",
+          "target": "01802B",
+          "spanStart": "04B848",
+          "bytes": "A659E004D0011A186533AABDC4B33004222B8001C210FA60",
+          "sha256": "A71AB96C412A0F0CB3363E1C1BFE521AF493D19B910E7C807FE26F68AFFAE09C"
+        }
+      ]
     }
   ]
 }

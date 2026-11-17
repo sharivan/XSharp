@@ -14,9 +14,11 @@ public enum SemiChargedState
     EXPLODING = 3
 }
 
-public class BusterSemiCharged : Weapon, IFSMEntity<SemiChargedState>
+public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 {
     private EntityReference<Entity> hitEntity;
+
+    protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.SemiCharged;
 
     new public Player Shooter
     {
@@ -49,10 +51,10 @@ public class BusterSemiCharged : Weapon, IFSMEntity<SemiChargedState>
         SpriteSheetName = "X Weapons";
 
         SetupStateArray<SemiChargedState>();
-        RegisterState(SemiChargedState.FIRING, OnStartFiring, "SemiChargedShotFiring");
-        RegisterState(SemiChargedState.SHOOTING, OnStartShooting, OnShooting, null, "SemiChargedShot");
-        RegisterState(SemiChargedState.HITTING, OnStartHitting, "SemiChargedShotHit");
-        RegisterState(SemiChargedState.EXPLODING, OnStartExploding, "SemiChargedShotExplode");
+        RegisterState(SemiChargedState.FIRING, OnStartFiring, Sequence("SemiChargedShotFiring"));
+        RegisterState(SemiChargedState.SHOOTING, OnStartShooting, OnShooting, null, Sequence("SemiChargedShot"));
+        RegisterState(SemiChargedState.HITTING, OnStartHitting, Sequence("SemiChargedShotHit"));
+        RegisterState(SemiChargedState.EXPLODING, OnStartExploding, Sequence("SemiChargedShotExplode"));
     }
 
     public override FixedSingle GetGravity()
@@ -62,7 +64,7 @@ public class BusterSemiCharged : Weapon, IFSMEntity<SemiChargedState>
 
     protected override FixedSingle GetBaseDamage()
     {
-        return SEMI_CHARGED_DAMAGE;
+        return Profile.SemiChargedDamage;
     }
 
     protected override void OnSpawn()
@@ -78,8 +80,7 @@ public class BusterSemiCharged : Weapon, IFSMEntity<SemiChargedState>
 
     private void OnStartFiring(EntityState state, EntityState lastState)
     {
-        if (Engine.Boss != null && !Engine.Boss.Exploding)
-            Engine.PlaySound(1, "X Semi Charged Shot");
+        PlayShotSound();
     }
 
     private void OnStartShooting(EntityState state, EntityState lastState)
@@ -87,20 +88,20 @@ public class BusterSemiCharged : Weapon, IFSMEntity<SemiChargedState>
         if (Direction == Direction.LEFT)
         {
             Origin += 14 * Vector.LEFT_VECTOR;
-            Velocity = SEMI_CHARGED_INITIAL_SPEED * Vector.LEFT_VECTOR;
+            Velocity = Profile.ChargedInitialSpeed * Vector.LEFT_VECTOR;
         }
         else
         {
             Origin += 14 * Vector.RIGHT_VECTOR;
-            Velocity = SEMI_CHARGED_INITIAL_SPEED * Vector.RIGHT_VECTOR;
+            Velocity = Profile.ChargedInitialSpeed * Vector.RIGHT_VECTOR;
         }
     }
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-        Velocity += new Vector(Velocity.X > 0 ? LEMON_ACCELERATION : -LEMON_ACCELERATION, 0);
-        if (Velocity.X.Abs > LEMON_TERMINAL_SPEED)
-            Velocity = new Vector(Velocity.X > 0 ? LEMON_TERMINAL_SPEED : -LEMON_TERMINAL_SPEED, Velocity.Y);
+        Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
+        if (Velocity.X.Abs > Profile.LemonMaximumSpeed)
+            Velocity = new Vector(Velocity.X > 0 ? Profile.LemonMaximumSpeed : -Profile.LemonMaximumSpeed, Velocity.Y);
     }
 
     private void OnStartHitting(EntityState state, EntityState lastState)

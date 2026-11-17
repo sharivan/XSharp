@@ -188,6 +188,7 @@ public abstract class Weapon : Sprite
         sequence.AddFrame(2, 0, 247, 143, 20, 19, 4, true);
         sequence.AddFrame(2, 0, 269, 143, 20, 19, 4);
 
+        BusterSprites.AddProfiles(spriteSheet);
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
@@ -248,7 +249,7 @@ public abstract class Weapon : Sprite
     protected void PlayReflectionSound()
     {
         var game = ReflectionSoundGame ?? Engine.CurrentGame;
-        if (!Engine.PlayNativeSound(game, game == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x10 : (byte)0x2A,
+        if (!Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.ShotReflection, game,
             "Weapon ricochet", GetType().FullName)) Engine.PlaySound(1, "Enemy Helmet Hit");
     }
 

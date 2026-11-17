@@ -3378,6 +3378,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (LOAD_ROM)
         {
             string romPath = serializer.ReadString(false);
+            if (romPath == "xsharp-state:profiles-v5")
+            {
+                PlayerBuster = (XSharp.Engine.Players.BusterProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.BusterProfile));
+                CommonAudio = (XSharp.Engine.Players.CommonAudioProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.CommonAudioProfile));
+                romPath = serializer.ReadString(false);
+            }
             if (romPath == "xsharp-state:terrain-v4")
             {
                 foregroundMapState = serializer.ReadString(false);
@@ -3765,6 +3771,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (LOAD_ROM)
         {
+            if (PlayerBuster != XSharp.Engine.Players.BusterProfile.Custom || CommonAudio != XSharp.Engine.Players.CommonAudioProfile.Custom)
+            {
+                serializer.WriteString("xsharp-state:profiles-v5", false);
+                serializer.WriteValue(typeof(XSharp.Engine.Players.BusterProfile), PlayerBuster);
+                serializer.WriteValue(typeof(XSharp.Engine.Players.CommonAudioProfile), CommonAudio);
+            }
             serializer.WriteString("xsharp-state:terrain-v4", false);
             serializer.WriteString(World.ForegroundLayout.CaptureMapChanges(), false);
             serializer.WriteString(World.BackgroundLayout.CaptureMapChanges(), false);
@@ -4233,7 +4245,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
-        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
+        if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(false);
@@ -4252,7 +4264,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootSemiCharged(Player shooter, Vector origin)
     {
-        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
+        if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(true);
@@ -4270,7 +4282,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
     {
-        if (Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
+        if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
             else shooter.NotifyShotEnded(true);
@@ -6228,7 +6240,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         => Initialize(typeof(EngineType), initializers, modules);
 
     /// <summary>Selects a render host at runtime while preserving optional content registration.</summary>
-    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules, Games.GameManager gameManager = null)
+    public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules, Games.GameManager gameManager = null, Action<BaseEngine> configure = null)
     {
         ArgumentNullException.ThrowIfNull(engineType);
         ArgumentNullException.ThrowIfNull(modules);
@@ -6239,6 +6251,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         instance.GameManager = gameManager;
         gameManager?.Context.Validate();
         foreach (var module in modules) instance.Content.RegisterModule(module);
+        configure?.Invoke(instance);
         Engine = instance;
         instance.Initialize(initializers);
     }

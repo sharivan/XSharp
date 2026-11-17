@@ -82,7 +82,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal void SpawnExplosion(Vector origin)
     {
         // $08:E0F0 queues before $00:DA97 tries the small-effect pool.
-        bool nativePlayed = Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x23,
+        bool nativePlayed = Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, XSharp.Engine.Content.OriginalGame.X2,
             "Enemy explosion", typeof(X2EnemyExplosion).FullName);
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;

@@ -548,5 +548,61 @@
     "Command": 125,
     "Name": "Axe Max Log Formation",
     "Evidence": "81B201"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 1,
+    "Name": "Light Projectile Launch",
+    "Evidence": "81A025"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 4,
+    "Name": "Buster Semi Charged Shot",
+    "Evidence": "81A025"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 2,
+    "Name": "Buster Charged Shot",
+    "Evidence": "81A025"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 4,
+    "Name": "Buster Semi Charged Shot",
+    "Evidence": "08C518"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 5,
+    "Name": "Buster Charged Shot",
+    "Evidence": "08C518"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 1,
+    "Name": "Light Projectile Launch",
+    "Evidence": "04B858"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 4,
+    "Name": "Buster Semi Charged Shot",
+    "Evidence": "04B858"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 5,
+    "Name": "Buster Charged Shot",
+    "Evidence": "04B858"
   }
 ]

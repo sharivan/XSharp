@@ -77,8 +77,10 @@ internal class ExplosionEffect : SpriteEffect
         if (UseX1NativeSoundBounds && NativeSoundGame == XSharp.Engine.Content.OriginalGame.X1 &&
             Engine.Camera is {} camera && !InsideX1SoundBounds(Origin, camera.LeftTop)) return;
 
-        if (EffectSound == ExplosionEffectSound.ENEMY_DIE_1 && NativeSoundGame is {} game &&
-            Engine.PlayNativeSound(game, 0x23, "Enemy explosion", GetType().FullName)) return;
+        if (EffectSound == ExplosionEffectSound.ENEMY_DIE_1 &&
+            (NativeSoundGame.HasValue || Engine.CommonAudio.SourceGame.HasValue || Engine.CommonAudio.Explosion != null) &&
+            Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, NativeSoundGame ?? Engine.CurrentGame,
+                "Enemy explosion", GetType().FullName)) return;
 
         switch (EffectSound)
         {

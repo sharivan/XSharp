@@ -249,7 +249,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
     protected override void OnExplode() => CreateNativeExplosion(Origin, true);
     private void CreateNativeExplosion(Vector origin, bool sound)
     {
-        bool nativePlayed = sound && PlayNativeSound(0x23, "Armor Soldier final explosion");
+        bool nativePlayed = sound && Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, SoundGame, "Armor Soldier final explosion", GetType().FullName);
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         ArmorSoldierExplosion effect = Engine.Entities.Create<ArmorSoldierExplosion>(new
         {

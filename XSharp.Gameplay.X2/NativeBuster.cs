@@ -29,6 +29,9 @@ public sealed class NativeBuster : Weapon
         control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT,
             slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.RequestedPhysicsOrigin, PoseIndex, Direction == Direction.RIGHT)));
         Sync();
+        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2,
+            WeaponId is 0 or 6 ? (byte)1 : WeaponId == 1 ? (byte)4 : (byte)5,
+            "Buster " + (WeaponId is 0 or 6 ? "Lemon" : WeaponId == 1 ? "SemiCharged" : "Charged"), GetType().FullName, channelIndex: 1);
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
     protected override void OnThink()
@@ -48,7 +51,7 @@ public sealed class NativeBuster : Weapon
         Origin = control.Origin; Velocity = control.Velocity;
         Damage = control.CanDamage ? WeaponId switch { 0 => 3, 1 or 6 => 5, _ => 8 } : 0;
         string name = WeaponId switch { 0 or 6 => "LemonShot", 1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot", _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot" };
-        SetCurrentAnimationByName(name); Animating = false;
+        SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name)); Animating = false;
     }
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override Box GetHitbox() => control.Hitbox;
@@ -56,6 +59,7 @@ public sealed class NativeBuster : Weapon
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         if (!control.CanDamage) return;
+        base.OnHit(enemy, damage);
         Vector contact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact); Damage = 0;
     }

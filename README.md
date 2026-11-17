@@ -196,3 +196,9 @@ Native assets are copied only by executable hosts that import
 `build/NativeAudioAssets.targets`, keeping the collection out of library and
 test output directories. Validate this boundary with
 `tools/Test-NativeAudioAssetCopy.ps1`.
+
+
+[Player equipment profiles](docs/player-profiles.md) select X1/X2/X3/custom
+busters and shared combat audio independently of the stage and movement profile.
+Select them in the initialization callback or through `XSHARP_BUSTER` and
+`XSHARP_COMMON_AUDIO`; their assets are prepared during level loading.

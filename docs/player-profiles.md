@@ -1,0 +1,83 @@
+# Player equipment profiles
+
+The default is the existing custom buster. Stage identity, player physics and
+buster identity are independent. Choose a buster **before loading a level**:
+
+```csharp
+engine.PlayerBuster = BusterProfile.X1; // or X2, X3, Custom
+engine.CommonAudio = CommonAudioProfile.X3; // or X1, X2, Custom
+```
+
+For the first level, use the initialization callback so selection precedes asset loading:
+
+```csharp
+Action<BaseEngine> configure = engine =>
+{
+    engine.PlayerBuster = BusterProfile.X1;
+    engine.CommonAudio = CommonAudioProfile.X3;
+};
+BaseEngine.Initialize(hostType, initializers, modules, gameManager, configure);
+```
+
+The types live in `XSharp.Engine.Players`. Environment selection is available as
+`XSHARP_BUSTER=x1|x2|x3|custom` and `XSHARP_COMMON_AUDIO=x1|x2|x3|custom`.
+Custom remains the default for both. Configuration after level precache throws,
+so it cannot trigger first-use IO or change shots already in flight.
+
+All three original buster profiles derive from `BusterProfile`, as does
+`CustomBusterProfile`. They select regular, semi-charged and fully charged
+projectile art from the existing trilogy weapon sheet, source sound context,
+damage and configurable motion/charge/shot-limit parameters. The existing
+projectile FSM/entity types and collision integration are reused. The optional
+X2 native gameplay controller still takes precedence for an X2 buster in an X2
+level when that module has registered its factories; it remains optional.
+
+```csharp
+engine.PlayerBuster = new CustomBusterProfile
+{
+    Name = "MyBuster",
+    SourceGame = OriginalGame.X3, // native shot audio; retain custom art prefix
+    MaximumShots = 4,
+    FullChargeFrames = 80
+};
+engine.CommonAudio = new CustomCommonAudioProfile
+{
+    Name = "MixedCombat",
+    Explosion = new(OriginalGame.X1, 0x23),
+    Reflection = new(OriginalGame.X3, 0x2A)
+};
+```
+
+Common audio profiles cover shared enemy explosions, nonlethal enemy/boss hits,
+shot reflections and Ride Armor punch impacts. Custom preserves each actor's
+reviewed native bank/command unless an action is overridden; a game profile
+selects that game's equivalent shared cues. Action-specific motor, projectile,
+boss and mechanical-breakup sounds retain their content ownership.
+
+The complete bank contexts and sprite sequences are prepared during level
+loading. Playback never resolves or decodes files. Selected profiles are saved
+in a `profiles-v5` envelope before the existing terrain/session state. Default
+custom saves retain the previous envelope. Older states retain the host's
+configured profiles, and old serialized buster callback signatures are kept.
+
+[ROM evidence](buster-profile-source.json) records source selectors and table
+bytes/hashes. Normal/semi/full commands are **01/04/02 in X1** and **01/04/05 in
+X2/X3**. X2 Stag movie calls independently confirm 01/04/05. Charge sustain and
+stop commands are distinct and must not be inferred from numeric shot order.
+
+This checkpoint provides functional unarmored buster profiles. Full native OAM,
+animation/charge timing, armored double/cross shots, native damage tables and
+whole-game replay parity are not certified. The existing charge effect retains
+its prepared legacy sustained audio while the native sustain/stop lifecycle and
+extracted sustained-SFX loop metadata are investigated.
+
+[Validation](player-profiles-validation.json) records 608 selected core tests,
+90 audio tests (one optional fixture skipped), all three real DX9 profile/bank
+combinations, explicit profile recovery after changing host policy, and the
+existing default mixed-stage audio regression. Backend cropping retains original
+sheet coordinates/pivots in `SpriteSheet.Frame.SourceBox`, tested without a GPU.
+
+Remaining requested features, in priority order after the two profile APIs:
+complete X1/X2/X3/custom player bundles; armor equipment and effects; selectable
+special weapons/energy; pause equipment menu. They must share the existing
+physics base and preserve renderer/audio-independent simulation.
