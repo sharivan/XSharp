@@ -125,6 +125,48 @@
       "length": 203,
       "sha256": "54086F2A621B125D6A1905412AD9FDCD03D87D6D1509E2E63C294154796CC39E",
       "purpose": "Stage selection, map strip decoding and WRAM map write"
+    },
+    {
+      "address": "00D834",
+      "length": 37,
+      "sha256": "90D823A21D10F8A56DFF35E5CEA2D2405CF8D941F8B4D1A452CC5703872302F5",
+      "purpose": "Field draw and next-update contact window"
+    },
+    {
+      "address": "01AD90",
+      "length": 99,
+      "sha256": "87742886D724F6478226D32547454A688E2BDA44F14DE90389FD1DCCDE1FBDC3",
+      "purpose": "Player contact mask, ladder and paired-stop gates, direct crush damage"
+    },
+    {
+      "address": "01D822",
+      "length": 200,
+      "sha256": "6AD11377128A4F215099E520DE9D84B869B3D2831BD48A1FDE0F1C57252CE0A0",
+      "purpose": "Field collision callback and bounded integer displacement"
+    },
+    {
+      "address": "06E2E2",
+      "length": 60,
+      "sha256": "5E2A8DCE87D6CF628EC5246ACF2E09916AC3E359F0074B6EC6D82DE2284F0E1A",
+      "purpose": "Field-type hitbox pointers and referenced radius data"
+    },
+    {
+      "address": "08D865",
+      "length": 249,
+      "sha256": "797FB6CF110D5581A6A5232E8A1B8F24A64CCF524A0CE6B9D476972E9EE402F8",
+      "purpose": "Original integer inclusive overlap and sign outputs"
+    },
+    {
+      "address": "08DA15",
+      "length": 19,
+      "sha256": "672B95F6DF2A127532C53FB1C952507FA6436859F329561DD23C8E816C30FBD8",
+      "purpose": "Body equipment damage adjustment"
+    },
+    {
+      "address": "08DBE4",
+      "length": 75,
+      "sha256": "EC28C24302383C3A79B390B502F4E20B558C1A43D2E54EC692B62407E022E79A",
+      "purpose": "Direct damage service and lethal path"
     }
   ],
   "placements": [
@@ -226,10 +268,10 @@
       "gate": "Small object 07 owner remains alive and the owner's teardown counter matches the small object's generation byte. Side and body have additional calls to the shared 08E0F0 helper."
     }
   ],
-  "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish. The native field columns reuse prepared placed terrain for the revision-pinned X2 Intro and stage 09 packages.",
+  "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish. The native field columns reuse prepared placed terrain for the revision-pinned X2 Intro and stage 09 packages. Moving fields resolve integer pushback and paired crushing during the encounter while retaining player coordinate fractions. Debug no-clip bypasses the encounter's player contact.",
   "pending": [
     "Body attachments 03/05, encounter damage and damage teardown, and stage singleton behavior.",
-    "Field-specific X collision/pushback and stage-exit map cleanup.",
+    "Field-specific auxiliary vertical flags and carry behavior, and stage-exit map cleanup.",
     "Original encounter pool ordering, camera-dependent stage transitions and stage 09 live trace.",
     "Acoustic comparison to original SPC mixing."
   ],
@@ -380,7 +422,8 @@
       "finalCells": 244,
       "relativeCellsSha256": "72825CAC007E86760CDB269582487A35FBABF90A8E40ECCE0F988294E3B991A4",
       "canonicalCells": "Last write per (y / 16, (x - 6272) / 16), sorted by row and column, serialized as newline-separated row,column,map without a trailing newline."
-    }
+    },
+    "harnessRevision": "ac5f850"
   },
   "fieldMapColumns": {
     "dispatcher": "2AA811",
@@ -875,5 +918,50 @@
         ]
       }
     ]
+  },
+  "contactObservation": {
+    "emulator": "BizHawk 2.11 / BSNESv115+ with pinned X2 USA ROM",
+    "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
+    "harnessLfSha256": "D9E91A14FC253A8041ECD755914550D3262C94A92A3A89328DD6DCDB8EE95B1B",
+    "probe": {
+      "mode": "contact",
+      "fixture": "XSharp.Tests/Fixtures/X2/slidame-field-contact.csv",
+      "fixtureLfSha256": "04E1A043CB60FD417528796A1B7E1CCA580E5D2C6EE36F455BC0076E7D9F4416",
+      "cases": 32,
+      "fieldSlots": [
+        "1548",
+        "15D8"
+      ],
+      "playerBox": "A153",
+      "scope": "One player-position injection per frame before 01D822 and one sample on return. Standing player box, both directions, above/below, edge and no-contact cases."
+    },
+    "crush": {
+      "mode": "crush",
+      "frame": 2178,
+      "fieldCentersX": [
+        6514,
+        6542
+      ],
+      "before": [
+        6528,
+        551
+      ],
+      "after": [
+        6527,
+        551
+      ],
+      "horizontalContacts": 3,
+      "rawContactByte": 131,
+      "damage": 50,
+      "hpBefore": 16,
+      "hpAfter": 0
+    },
+    "rules": [
+      "Field radius X is 11. Radius Y is 75, 67 or 35 according to the 06:E2E2 pointer table.",
+      "The field uses its prior draw/contact window, resolves contact before movement and preserves the player's fractional position bytes.",
+      "Overlap X of at least eight permits vertical correction. The top edge suppresses horizontal correction inside five pixels of the top alignment point.",
+      "Two horizontal push flags, or either flag in native ladder states 26, 28 or 2A, cause direct 50-point damage unless both devices have stopped. The body part reduces that value to 48."
+    ],
+    "limits": "Controlled original Intro probes and engine tests. The engine reuses the current player hitbox and its terrain collision state. Auxiliary vertical contact flags and the startup carry helper are not direct mappings. Stage 09 is not observed in this fixture."
   }
 }

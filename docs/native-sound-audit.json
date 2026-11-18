@@ -1722,6 +1722,48 @@
           "length": 203,
           "sha256": "54086F2A621B125D6A1905412AD9FDCD03D87D6D1509E2E63C294154796CC39E",
           "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "00D834",
+          "length": 37,
+          "sha256": "90D823A21D10F8A56DFF35E5CEA2D2405CF8D941F8B4D1A452CC5703872302F5",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01AD90",
+          "length": 99,
+          "sha256": "87742886D724F6478226D32547454A688E2BDA44F14DE90389FD1DCCDE1FBDC3",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01D822",
+          "length": 200,
+          "sha256": "6AD11377128A4F215099E520DE9D84B869B3D2831BD48A1FDE0F1C57252CE0A0",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06E2E2",
+          "length": 60,
+          "sha256": "5E2A8DCE87D6CF628EC5246ACF2E09916AC3E359F0074B6EC6D82DE2284F0E1A",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "08D865",
+          "length": 249,
+          "sha256": "797FB6CF110D5581A6A5232E8A1B8F24A64CCF524A0CE6B9D476972E9EE402F8",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "08DA15",
+          "length": 19,
+          "sha256": "672B95F6DF2A127532C53FB1C952507FA6436859F329561DD23C8E816C30FBD8",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "08DBE4",
+          "length": 75,
+          "sha256": "EC28C24302383C3A79B390B502F4E20B558C1A43D2E54EC692B62407E022E79A",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
         }
       ],
       "queueCandidates": [

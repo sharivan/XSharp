@@ -192,13 +192,13 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
     }
 
-    internal bool AdvanceFields()
+    internal bool AdvanceFields(Player? player, ref Direction contacts)
     {
         bool signaled = false;
         foreach (var reference in fields)
         {
             if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
-            if (field.Step(FieldStopped, ReturnSpeed))
+            if (field.Step(FieldStopped, ReturnSpeed, player, ref contacts))
             {
                 FieldStopped = true;
                 signaled = true;
@@ -281,6 +281,7 @@ internal sealed class SlidameField : Entity
     private bool initialized;
     private bool stopped;
     private bool usesOriginalMaps;
+    private bool contactVisible;
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
@@ -296,7 +297,7 @@ internal sealed class SlidameField : Entity
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false }) Kill();
     }
 
-    internal bool Step(bool sideStopped, short returnSpeed)
+    internal bool Step(bool sideStopped, short returnSpeed, Player? player, ref Direction contacts)
     {
         if (!initialized)
         {
@@ -304,12 +305,23 @@ internal sealed class SlidameField : Entity
             PlaceTerrain();
             initialized = true;
         }
+        // $01:D780 tests the previous draw request, then resolves contact before motion.
+        if (usesOriginalMaps && contactVisible && player != null && player.Health > 0)
+        {
+            contacts |= SlidameFieldContact.Resolve(FieldType, StartOffset > 0, Origin, player.Origin, player.Hitbox, out var offset);
+            if (offset != Vector.NULL_VECTOR) player.Origin += offset;
+        }
         if (!stopped && !sideStopped)
         {
             Origin += (FixedSingle.FromSubpixels(returnSpeed), 0);
             if ((Origin.X.Floor() & 15) == 8) PlaceTerrain();
         }
         stopped |= Origin.X.Floor() == EndX;
+        if (Engine.Camera is {} camera)
+        {
+            Vector relative = PixelOrigin - camera.LeftTop.RoundToFloor();
+            contactVisible = relative.X >= -96 && relative.X < 352 && relative.Y >= -80 && relative.Y < 304;
+        }
         return stopped || sideStopped;
     }
 

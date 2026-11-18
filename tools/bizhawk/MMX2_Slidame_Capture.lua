@@ -2,7 +2,8 @@
 -- Pass an existing output directory as the script argument. Start from power-on.
 -- The setup reloads Intro checkpoint 1 and moves X directly to the encounter.
 -- Only player state is forced during sampling. The actor code runs in the ROM.
-local root = assert(..., "Expected a private output directory")
+local root, probe = ...
+assert(root, "Expected a private output directory")
 local log = assert(io.open(root.."/boot.txt","w"))
 local function mark(...)
   log:write(table.concat({...}," ").."\n"); log:flush()
@@ -59,6 +60,60 @@ local function main()
     maps:write(string.format("%d,%d,%d,%d,%d\n",emu.framecount()+1,r8(0x9CC),
       r16(0),r16(2),emu.getregister("A")%65536))
   end,0x2AA8C4,"Slidame placed map writes","System Bus")
+  local contact, sample, lastSampleFrame
+  local nextSample = 1
+  local offsets = {
+    {12,0},{18,0},{21,0},{30,0},{0,0},{-3,0},{-15,0},{15,-81},
+    {15,-75},{15,82},{18,-77},{18,77},{1,-83},{1,84},{8,-82},{-18,0}
+  }
+  if probe == "contact" then
+    contact=assert(io.open(root.."/contact.csv","w"))
+    contact:write("frame,slot,field_x,field_y,x_before,y_before,x_after,y_after,contacts,overlap_x,overlap_y,difference_x,difference_y,player_box\n")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local slot=emu.getregister("D")
+      if slot~=0x1548 and slot~=0x15D8 then return end
+      if emu.framecount()==lastSampleFrame then return end
+      local index=math.floor((nextSample-1)/2)+1
+      if index>#offsets or (nextSample%2==1 and slot~=0x1548) or (nextSample%2==0 and slot~=0x15D8) then return end
+      local fx,fy=r16(slot+5),r16(slot+8)
+      local dx,dy=table.unpack(offsets[index])
+      local px,py=fx+(slot==0x1548 and dx or -dx),fy+dy
+      w16(0x9DD,px);w16(0x9E0,py)
+      lastSampleFrame=emu.framecount()
+      sample={emu.framecount()+1,slot,fx,fy,px,py}
+    end,0x01D822,"Slidame contact injection","System Bus")
+    for _,pc in ipairs({0x01D837,0x01D8E8}) do
+      hooks[#hooks+1]=event.on_bus_exec(function()
+        if not sample or emu.getregister("D")~=sample[2] then return end
+        local result={r16(0x9DD),r16(0x9E0),r8(0xA04),r16(4),r16(6),r16(0),r16(2),r16(0x9F8)}
+        contact:write(table.concat(sample,",")..","..table.concat(result,",").."\n")
+        nextSample=nextSample+1
+        sample=nil
+      end,pc,"Slidame contact result","System Bus")
+    end
+  end
+  local crushInjected, crushFrame, crushResult
+  if probe == "crush" then
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      if crushInjected or emu.getregister("D")~=0x1548 or r8(0x15D8)==0 then return end
+      local left,right=r16(0x154D),r16(0x15DD)
+      if right-left>28 then return end
+      crushInjected=true
+      local center=math.floor((left+right)/2)
+      w16(0x9DD,center);w16(0x9E0,551)
+      mark("Between fields",emu.framecount()+1,left,right,center,r8(0x9FF)&0x7F)
+    end,0x01D822,"Slidame crush injection","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      crushFrame=emu.framecount()
+      mark("Crush request",crushFrame+1,r8(0xA04),r8(0x9FE),r16(0x9DD),r16(0x9E0),r8(0x9FF)&0x7F)
+    end,0x01ADEF,"Slidame crush gate","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      if crushFrame~=emu.framecount() then return end
+      crushResult=true
+      mark("Crush result",emu.framecount()+1,r8(0x9FF)&0x7F)
+      crushFrame=nil
+    end,0x01ADF3,"Slidame crush result","System Bus")
+  end
   local function record(slot)
     if r8(slot)==0 then return end
     local typ=r8(slot+0x0A)
@@ -74,7 +129,8 @@ local function main()
     rows:write(table.concat(row,",").."\n")
   end
   for i=1,530 do
-    w24(0x9DC,6455*256);w24(0x9DF,688*256)
+    local probing=contact and r8(0x1548)>0 and nextSample<=#offsets*2
+    w24(0x9DC,(probing and 6528 or 6455)*256);w24(0x9DF,(probing and 551 or 688)*256)
     w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)
     frame()
     for slot=0x0D18,0x1098,0x40 do record(slot) end
@@ -84,6 +140,11 @@ local function main()
   end
   for _, id in ipairs(hooks) do event.unregisterbyid(id) end
   rows:close();cues:close();maps:close()
+  if contact then
+    contact:close()
+    assert(nextSample==#offsets*2+1, "Incomplete field contact capture")
+  end
+  if probe == "crush" then assert(crushResult, "No crush result captured") end
   mark("Complete",emu.framecount(),r16(0x1E5D),r16(0x1E60))
 end
 local ok,e=xpcall(main,debug.traceback)

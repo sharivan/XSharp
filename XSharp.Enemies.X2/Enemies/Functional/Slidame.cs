@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Math.Fixed;
@@ -138,8 +139,11 @@ public sealed class Slidame : ContentEnemy
             return;
 
         // Large effect 03 updates before the body and its side devices.
-        bool leftSignaled = a.AdvanceFields();
-        bool rightSignaled = b.AdvanceFields();
+        var player = Engine.Player is { Alive: true, Dying: false, NoClip: false, Teleporting: false, PlayerSpawning: false } victim
+            ? victim : null;
+        Direction contacts = Direction.NONE;
+        bool leftSignaled = a.AdvanceFields(player, ref contacts);
+        bool rightSignaled = b.AdvanceFields(player, ref contacts);
         if (leftSignaled && rightSignaled)
             PlayNativeSound(0x5D, "Slidame field closure");
 
@@ -147,6 +151,17 @@ public sealed class Slidame : ContentEnemy
         {
             a.ClearFieldStop();
             b.ClearFieldStop();
+        }
+
+        // $01:ADB0..ADEF consumes the horizontal contacts once per update.
+        if (player != null && SlidameFieldContact.Crushes(contacts,
+            player.OnLadderOnly || player.TopLadderClimbing || player.TopLadderDescending,
+            a.FieldStopped, b.FieldStopped))
+        {
+            // $08:DBE4 applies this damage directly. X2's body part subtracts
+            // two points here and the ordinary enemy-hit invulnerability is bypassed.
+            int damage = Engine.PlayerArmorParts.HasFlag(ArmorParts.Body) ? 48 : 50;
+            player.Health = FixedSingle.Max(0, player.Health - damage);
         }
 
         SidesReady |= a.Waiting && b.Waiting;

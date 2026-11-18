@@ -557,8 +557,14 @@ actor or stage state before an engine cue can be assigned:
   columns are translated from the pinned recipe data. The DX9 Intro check
   verifies playback of the cached movement clip, placed maps, the closure
   request and 48 matching updates after saving and restoring mid-encounter.
-  The field-specific player pushback, exit scripts and SPC arbitration
-  remain open.
+  A separate probe measured 32 field/player offsets at `$01:D822`. The
+  engine matches the sampled integer displacements and horizontal contacts,
+  preserves player fractions and bypasses the wall interaction in no-clip.
+  In the native paired-contact probe, X at 6528 moved to 6527 and lost all
+  16 HP to the 50-point crush. The engine uses the two-contact and ladder
+  gates and tests the original two-point body armor reduction. Damage
+  teardown, exit scripts, auxiliary vertical contact flags and SPC
+  arbitration remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

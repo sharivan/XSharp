@@ -4,8 +4,10 @@ using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
 using XSharp.Engine.Sound;
 using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
@@ -138,6 +140,70 @@ public partial class CommonEnemyIntegrationTests
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))));
         layout.RestoreMapChanges(changes);
         Assert.Equal(changes, layout.CaptureMapChanges());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SlidameFieldContactHonorsNoClipInImportedLevels(bool noClip)
+    {
+        var body = PrepareSlidameContactEncounter(out var player);
+        var field = Assert.Single(engine.Entities.OfType<SlidameField>(), field => field.FieldType == 1 && field.StartOffset < 0);
+        player.NoClip = noClip;
+        player.Origin = field.Origin + (12, 0);
+        Vector before = player.Origin;
+        AdvanceSlidameEncounter(body);
+        Assert.Equal(before + (noClip ? 0 : 4, 0), player.Origin);
+        Assert.Equal(32, (int)player.Health);
+    }
+
+    [Theory]
+    [InlineData(ArmorParts.None, 10)]
+    [InlineData(ArmorParts.Body, 12)]
+    public void SlidamePairedFieldContactAppliesTheNativeCrushDamageThroughInvulnerability(ArmorParts parts, int hp)
+    {
+        var body = PrepareSlidameContactEncounter(out var player);
+        var manager = new LevelTestGameManager(new LevelDefinition("slidame-contact", () => new MemoryStream()));
+        manager.Context.Armor = parts;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        var middle = engine.Entities.OfType<SlidameField>().Where(field => field.FieldType == 1).ToArray();
+        Assert.Equal(2, middle.Length);
+        var left = middle.Single(field => field.StartOffset < 0);
+        var right = middle.Single(field => field.StartOffset > 0);
+        for (int i = 232; i <= 358 && right.PixelOrigin.X - left.PixelOrigin.X > 28; i++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)i);
+            AdvanceSlidameEncounter(body);
+        }
+        Assert.Equal(28, (int)(right.PixelOrigin.X - left.PixelOrigin.X));
+        player.MakeInvincible();
+        player.Health = 60;
+        player.Origin = (left.Origin.X.Floor() + 14, 551);
+        Vector before = player.Origin;
+        AdvanceSlidameEncounter(body);
+        Assert.Equal(before + (-1, 0), player.Origin);
+        Assert.Equal(hp, (int)player.Health);
+    }
+
+    private Slidame PrepareSlidameContactEncounter(out Player player)
+    {
+        Floor();
+        SetSlidameIntroPackage();
+        var body = SpawnSlidame(0, (256, 688));
+        player = Target();
+        player.Origin = (183, 688);
+        engine.Camera.LeftTop = (128, 512);
+        engine.World.ForegroundLayout.AddMap((160, 400), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((336, 400), CollisionData.SOLID);
+
+        for (int i = 51; i <= 231; i++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)i);
+            AdvanceSlidameEncounter(body);
+            player.Origin = (0, 0);
+        }
+
+        return body;
     }
 
     private void SetSlidameIntroPackage()

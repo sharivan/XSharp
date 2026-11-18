@@ -135,3 +135,9 @@ registra `Complete`. O
 [registro da investigação](../../docs/enemies/native/slidame-encounter-source.json)
 contém os hashes e as contagens de atualizações observadas. A captura usa
 som silenciado.
+
+Passe `"contact"` como segundo argumento para reproduzir as 32 sondagens
+das paredes centrais em `contact.csv`. Passe `"crush"` para posicionar X
+entre as duas paredes e registrar o dano em `boot.txt`. Esses modos
+alteram a posição de X no momento da colisão e servem para medir a rotina
+original em condições controladas.
