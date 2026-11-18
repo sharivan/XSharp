@@ -2323,7 +2323,22 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (!TakingDamage && !InputLocked)
+            if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
+                Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+
+            if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon != null)
+            {
+                CancelBusterCharge();
+                if (PressedShot && !spawning && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending &&
+                    Engine.TryFireSelectedWeapon(this))
+                {
+                    Shooting = true;
+                    shotFrameCounter = 0;
+                    if (Standing || PreWalking) RefreshStandingShotAnimation();
+                    else RefreshAnimation();
+                }
+            }
+            else if (!TakingDamage && !InputLocked)
             {
                 if (PressingShot)
                 {
@@ -3511,9 +3526,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             PaletteName = Engine.NormalPlayerPalette;
     }
 
-    public void ReloadAmmo(int amount)
+    public void ReloadAmmo(int amount) => Engine.StartWeaponEnergyRecovery(amount);
+
+    private void CancelBusterCharge()
     {
-        // TODO : Implement
+        if (!charging) return;
+        charging = false;
+        chargingFrameCounter = chargingFrameCounter2 = 0;
+        PaletteName = Engine.NormalPlayerPalette;
+        ChargingEffect?.KillOnNextFrame();
+        chargingEffect = null;
     }
 
     internal void StartBossDoorCrossing()

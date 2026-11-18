@@ -57,6 +57,9 @@ public abstract partial class BaseEngine
 
     private void CompleteLevelPrecache()
     {
+        foreach (var weapon in specialWeapons.Values.ToArray())
+            weapon.Precache?.Invoke(this);
+
         // Snapshot: precache callbacks may register further dependencies, but must not spawn actors.
         // Keep OnLoaded/data-factory declarations even when their actors are not placed yet.
         var roots = Entities.Select(entity => entity.GetType()).Concat(preparedEntityAssets)

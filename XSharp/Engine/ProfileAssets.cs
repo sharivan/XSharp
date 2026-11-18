@@ -92,4 +92,14 @@ public abstract partial class BaseEngine
         profile.Validate();
         return profile;
     }
+    public SpecialWeaponDefinition LoadSpecialWeaponAsset(string path)
+    {
+        using var document = ReadProfileAsset(path, "special-weapon");
+        var root = document.RootElement;
+        var definition = new SpecialWeaponDefinition(root.GetProperty("id").GetString(),
+            root.GetProperty("name").GetString(), root.GetProperty("energyCapacity").GetInt32(),
+            root.GetProperty("shotCost").GetInt32());
+        definition.Validate();
+        return definition;
+    }
 }

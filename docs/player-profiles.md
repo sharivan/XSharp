@@ -139,3 +139,17 @@ and optional `dashRequiresLegs`, `bodyDamagePercent` and `bodyPaletteName`.
 Register any custom palette during level loading. The default rules allow dash
 and use full damage, independent of collected parts. Helmet and arm flags are
 available to game code for its own equipment interactions.
+
+Special weapons are registered during host configuration. A game can read a
+descriptor with `LoadSpecialWeaponAsset` and bind its own firing and precache
+callbacks with `RegisterSpecialWeapon`. The data format uses `schema: 1`,
+`kind: "special-weapon"`, `id`, `name`, `energyCapacity` and `shotCost`.
+The firing callback returns true only after accepting a shot. Register its
+entity and asset dependencies in the precache callback.
+
+`TryUnlockWeapon` fills the newly granted weapon. `TrySelectWeapon(null)`
+selects the unlimited buster. The existing left and right weapon-switch buttons
+cycle through available weapons in ID order, including the buster. Energy is
+deducted for accepted shots. Small and large ammo drops refill a selected
+special weapon up to its capacity and issue one sound per increment. Game
+manager snapshots retain the selected weapon and each unlocked weapon's energy.

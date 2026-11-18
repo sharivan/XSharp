@@ -120,4 +120,50 @@ public class GameManagerTests
         Assert.Equal(ArmorParts.Body | ArmorParts.Legs, engine.PlayerArmorParts);
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.TryGrantArmor(ArmorParts.None));
     }
+    [Fact]
+    public void SpecialWeaponOnlyConsumesEnergyOnAcceptedShotsAndRefillsThroughTheSelectedAudioProfile()
+    {
+        var manager = new DemoGameManager("weapon-demo", Level());
+        var engine = new Moq.Mock<BaseEngine>().Object;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        engine.CommonAudio = XSharp.Engine.Players.CommonAudioProfile.X3;
+        bool accept = false;
+        engine.RegisterSpecialWeapon(new("spark", "Spark", 5, 3), _ => accept);
+
+        Assert.False(engine.TrySelectWeapon("spark"));
+        Assert.True(engine.TryUnlockWeapon("spark"));
+        Assert.False(engine.TryUnlockWeapon("spark"));
+        engine.CycleSpecialWeapon(1);
+        Assert.Equal("spark", engine.SelectedSpecialWeapon.Id);
+        var player = new XSharp.Engine.Entities.Player();
+        Assert.False(engine.TryFireSelectedWeapon(player));
+        Assert.Equal(5, engine.GetWeaponEnergy("spark"));
+        accept = true;
+        Assert.True(engine.TryFireSelectedWeapon(player));
+        Assert.Equal(2, engine.GetWeaponEnergy("spark"));
+        Assert.False(engine.TryFireSelectedWeapon(player));
+
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        engine.StartWeaponEnergyRecovery(12);
+        while (engine.Freezing)
+            engine.Unfreeze();
+        Assert.Equal(5, engine.GetWeaponEnergy("spark"));
+        Assert.Equal(3, requests.Count);
+        Assert.All(requests, request =>
+        {
+            Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
+            Assert.Equal(0x15, request.Command);
+            Assert.Equal(0, request.ChannelIndex);
+        });
+        engine.StartWeaponEnergyRecovery(1);
+        Assert.False(engine.Freezing);
+
+        string snapshot = manager.CaptureState();
+        engine.CycleSpecialWeapon(-1);
+        Assert.Null(engine.SelectedSpecialWeapon);
+        manager.RestoreState(snapshot);
+        Assert.Equal("spark", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(5, engine.GetWeaponEnergy("spark"));
+    }
 }

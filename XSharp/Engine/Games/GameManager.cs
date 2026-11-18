@@ -17,10 +17,14 @@ public class SessionContext
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
     public ArmorParts Armor { get; set; }
+    public Dictionary<string, int> WeaponEnergy { get; set; } = new(StringComparer.Ordinal);
+    public string SelectedWeaponId { get; set; }
     public virtual void Validate()
     {
         if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
-            (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0)
+            (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
+            WeaponEnergy == null || WeaponEnergy.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value < 0) ||
+            SelectedWeaponId != null && !WeaponEnergy.ContainsKey(SelectedWeaponId))
             throw new InvalidDataException("Invalid session state.");
     }
 }
