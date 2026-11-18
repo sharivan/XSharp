@@ -1923,6 +1923,123 @@
           "sha256": "4F7E89E692658006F0F65DD903B2838DE45BC3D673074BE642CD27CDBE6658FC"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 13,
+      "name": "Sub Tank Fill Tick",
+      "calls": [
+        {
+          "address": "82E4FA",
+          "target": "8088CD",
+          "spanStart": "82E4EA",
+          "bytes": "0000A200BD831F102AC98EB02648A90D22CD8880681A9D83",
+          "sha256": "79544D574AFFE7CB1C4A8ED6B998C5B607D68AAD5EB71E134B664DD934A206C6"
+        },
+        {
+          "address": "82E5C3",
+          "target": "8088CD",
+          "spanStart": "82E5B3",
+          "bytes": "01A980140022AD9F8460C626D008A90D22CD888080016022",
+          "sha256": "F63CD096FB3C4C7DF9C678AFCACD4D67AEF1893CC914379C3203D0CDFA8F1DD9"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 43,
+      "name": "Sub Tank Fully Charged",
+      "calls": [
+        {
+          "address": "82E529",
+          "target": "8088CD",
+          "spanStart": "82E519",
+          "bytes": "04852660E8E004D0CCA904850160A92B22CD888080F3A902",
+          "sha256": "6EC50E6165FA995A59D96B7D1EDD6942EB2CBAD38C057085B2E8BB443F0E112C"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 22,
+      "name": "Sub Tank Fill Tick",
+      "calls": [
+        {
+          "address": "01D5B9",
+          "target": "008549",
+          "spanStart": "01D5A9",
+          "bytes": "0000A200BDB61F102AC98EB02648A91622498500681A9DB6",
+          "sha256": "97193BBF9CF327C89608EBEBB119AE421DC2FE2E70CB0F5141248C37F9382F7D"
+        },
+        {
+          "address": "01D68A",
+          "target": "008549",
+          "spanStart": "01D67A",
+          "bytes": "01A9801400229CDC0860C626D008A9162249850080016022",
+          "sha256": "0B056D9123F4829CFDD2BC0BFABA78C85EDF43D6FE47A387D2CDBE99C15AEC5C"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 23,
+      "name": "Sub Tank Fully Charged",
+      "calls": [
+        {
+          "address": "01D5E8",
+          "target": "008549",
+          "spanStart": "01D5D8",
+          "bytes": "04852660E8E004D0CCA904850160A9172249850080F3A902",
+          "sha256": "E307AA0673FA1397E2E0A2D152B71DCC9803D93342BD1138DBD9DEABC0676B06"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 22,
+      "name": "Sub Tank Fill Tick",
+      "calls": [
+        {
+          "address": "01D856",
+          "target": "01802B",
+          "spanStart": "01D846",
+          "bytes": "0000A200BDB71F102AC98EB02648A916222B8001681A9DB7",
+          "sha256": "B532D284571C5A3CA90363BDD20FCE4362DD1889FF429A0D0696B6D76576F717"
+        },
+        {
+          "address": "01D927",
+          "target": "01802B",
+          "spanStart": "01D917",
+          "bytes": "01A98014002230D10460C626D008A916222B800180016022",
+          "sha256": "823464C9E710166D7A16E8BB55A7A5CCCC2D70C870FB81B85F72BD7F4D855646"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 23,
+      "name": "Sub Tank Fully Charged",
+      "calls": [
+        {
+          "address": "01D885",
+          "target": "01802B",
+          "spanStart": "01D875",
+          "bytes": "04852660E8E004D0CCA904850160A917222B800180F3A902",
+          "sha256": "FD574BCD151E54771B1D6961B454FDD511CE5DB1AA86046900A378F45887B4EE"
+        }
+      ]
     }
   ]
 }

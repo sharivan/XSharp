@@ -135,6 +135,12 @@ The [collection evidence](objects/native-collection-sound-source.json) pins the
 15 native queue sites and the ROM hashes. The engine uses the prepared player
 audio channel. Weapon energy waits for a successful refill to request its cue.
 
+The [Sub-tank source record](objects/native-sub-tank-source.json) identifies
+the full-health storage conditions, the separate fill/completion cues, and
+the partial/full reserve drain in the three original pause menus. The
+campaign context already retains owned tanks and energy. The health-drop
+storage and pause-menu use paths remain to be connected.
+
 A game can enable armor equipment through `engine.PlayerArmor` and grant
 individual parts with `engine.TryGrantArmor`. A session with a game manager
 holds the acquired parts and restores them with its existing save state. An

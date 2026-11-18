@@ -66,6 +66,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/7e17b8a443c92ca70b3c4d3879d2e2f6bc4bd347827b9b4d23685c36dc48747e.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-0D-sub-tank-fill-tick.flac",
+      "originalManifest": "X1/Sfx/Clips/7e17b8a443c92ca70b3c4d3879d2e2f6bc4bd347827b9b4d23685c36dc48747e.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-0D-sub-tank-fill-tick.flac.clip.json",
+      "sha256": "3E8EE79B29BF3F512C7761183ECB1EF9BAB0DEB124A59F747CAEDA6893006A45",
+      "pcmSha256": "32882559F13F6D20000D7F27E3577FF712ABDE0F3C2C22B12D7EBD85CBCAA817",
+      "deduplicationKey": "7e17b8a443c92ca70b3c4d3879d2e2f6bc4bd347827b9b4d23685c36dc48747e"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac",
       "renamedFile": "X1/Sfx/Clips/x1-10-weapon-ricochet.flac",
       "originalManifest": "X1/Sfx/Clips/d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac.clip.json",
@@ -153,6 +163,16 @@
       "sha256": "7E218BF7789DCEE8A86603757314AB632C6CE27AAACF86E924C3314F513DA8ED",
       "pcmSha256": "946B4F8B6907468FE36B724E013DD3B0E9BF0A6999FE6CF07FE06DB68F6BE4C6",
       "deduplicationKey": "e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/f1bd761d8b2b4546243f8d04c8fc33f7cb8e787212240528f5705b26c15b4123.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-2B-sub-tank-fully-charged.flac",
+      "originalManifest": "X1/Sfx/Clips/f1bd761d8b2b4546243f8d04c8fc33f7cb8e787212240528f5705b26c15b4123.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-2B-sub-tank-fully-charged.flac.clip.json",
+      "sha256": "11ADE20F8E8C8CF8B03E04C2ED61A198222CEE5F0BDAF8A2D840CF045F992514",
+      "pcmSha256": "D5B4D88D9BA8F9C38DDD0741450C6BB7142A413442D225F99DF54695F37877C3",
+      "deduplicationKey": "f1bd761d8b2b4546243f8d04c8fc33f7cb8e787212240528f5705b26c15b4123"
     },
     {
       "game": "X1",
@@ -546,6 +566,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/84dd3a1540548f5a11da33b698983b5eb018b761b7a5a822ab5d0d7089f96ac2.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-16-sub-tank-fill-tick.flac",
+      "originalManifest": "X2/Sfx/Clips/84dd3a1540548f5a11da33b698983b5eb018b761b7a5a822ab5d0d7089f96ac2.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-16-sub-tank-fill-tick.flac.clip.json",
+      "sha256": "9FFCDC5380DA37B7085D7CBE5D9ED33E2D9F70F2D232CE94717885513BF62B95",
+      "pcmSha256": "598AA990F8B8FE9BB06BDBE095749F3D7AA4E07EB4D9ED4730EEF5356E8BE4A9",
+      "deduplicationKey": "84dd3a1540548f5a11da33b698983b5eb018b761b7a5a822ab5d0d7089f96ac2"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/9a6bfd7cab1464c8f681deaf6110e3974fccaa2d72620ce6bd91a0f0e538019b.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-17-sub-tank-fully-charged.flac",
+      "originalManifest": "X2/Sfx/Clips/9a6bfd7cab1464c8f681deaf6110e3974fccaa2d72620ce6bd91a0f0e538019b.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-17-sub-tank-fully-charged.flac.clip.json",
+      "sha256": "801984AA416AF0EC21E6F7E49D01D6EE0D9EB5430188BE4410326700797D2BA2",
+      "pcmSha256": "AB9E0A90E0808BC12B903147BF96A57368F16CBAFC992CDEF4E5632D2279E2D6",
+      "deduplicationKey": "9a6bfd7cab1464c8f681deaf6110e3974fccaa2d72620ce6bd91a0f0e538019b"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac",
       "renamedFile": "X2/Sfx/Clips/x2-19-heart-and-sub-tank-pickup.flac",
       "originalManifest": "X2/Sfx/Clips/ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac.clip.json",
@@ -823,6 +863,26 @@
       "sha256": "20C70F482EDF6E8E78B1E431061166B988CB86B4BADC456C154CA1E50091C14F",
       "pcmSha256": "F37F80E697A38EEEA232E626B4BE9041C0989415ACA07B8E4B31F54D9E3221FC",
       "deduplicationKey": "2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/da2826aa34698b6252672ee31cfb5edfabe7c200c6c6a5bd6b8909d2645a1e37.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-16-sub-tank-fill-tick.flac",
+      "originalManifest": "X3/Sfx/Clips/da2826aa34698b6252672ee31cfb5edfabe7c200c6c6a5bd6b8909d2645a1e37.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-16-sub-tank-fill-tick.flac.clip.json",
+      "sha256": "5EF53E53036450929196201D3FD51489714491062C076B38C18F8F1E4B4CFFA4",
+      "pcmSha256": "178EC752289E5F96ACD55ACD7935812FA0820AFE4A74A69107F57C99CC82B50A",
+      "deduplicationKey": "da2826aa34698b6252672ee31cfb5edfabe7c200c6c6a5bd6b8909d2645a1e37"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/d5995c31bdab9a171b82794d53a23176c27a03e684833d895c3468214699e47a.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-17-sub-tank-fully-charged.flac",
+      "originalManifest": "X3/Sfx/Clips/d5995c31bdab9a171b82794d53a23176c27a03e684833d895c3468214699e47a.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-17-sub-tank-fully-charged.flac.clip.json",
+      "sha256": "3A309AA0F3428941E23056C5BC32C9AD5DE2082CA1D7F1181C9C844A42D0B1EA",
+      "pcmSha256": "FAB9AA689278F159DAD8B676B090592A6B810241E73EF9E12C268E71D9094775",
+      "deduplicationKey": "d5995c31bdab9a171b82794d53a23176c27a03e684833d895c3468214699e47a"
     },
     {
       "game": "X3",

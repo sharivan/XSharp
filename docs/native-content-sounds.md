@@ -124,8 +124,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 95 command/context
-identities, 136 unique verified call sites and 147 command/call references; 95 physical clips have semantic names.
+correct game's native sound queue. The catalog currently has 103 command/context
+identities, 145 unique verified call sites and 156 command/call references; 101 physical clips have semantic names.
 
 ## Remaining audit
 
@@ -473,6 +473,14 @@ collection and combat maps into asset descriptors leaves actor-specific
 commands owned by their existing controllers.
 [Collection source](objects/native-collection-sound-source.json) records 15
 queue callsites.
+
+Sub-tank storage has separate cues from the pickup itself. The full-health
+drop routine queues Common 0D in X1 or 16 in X2/X3 when it adds reserve
+energy. Reaching the 14-unit cap queues Common 2B in X1 or 17 in X2/X3.
+The six clips and their sidecars now have semantic names. The
+[Sub-tank source record](objects/native-sub-tank-source.json) also
+pins the delayed large-drop cue and the three pause-menu drain paths
+for the pending runtime integration.
 
 Ground jump and wall kick use Common 08 in each game. The USA revision queue
 calls are X1 `$81:8918`/`$81:90B3`, X2 `$08:983B`/`$08:9AA3` and X3

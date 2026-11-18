@@ -695,5 +695,47 @@
     "Command": 114,
     "Name": "Slidame Field Movement",
     "Evidence": "01B322"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 13,
+    "Name": "Sub Tank Fill Tick",
+    "Evidence": "82E4FA;82E5C3"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 43,
+    "Name": "Sub Tank Fully Charged",
+    "Evidence": "82E529"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 22,
+    "Name": "Sub Tank Fill Tick",
+    "Evidence": "01D5B9;01D68A"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 23,
+    "Name": "Sub Tank Fully Charged",
+    "Evidence": "01D5E8"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 22,
+    "Name": "Sub Tank Fill Tick",
+    "Evidence": "01D856;01D927"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 23,
+    "Name": "Sub Tank Fully Charged",
+    "Evidence": "01D885"
   }
 ]
