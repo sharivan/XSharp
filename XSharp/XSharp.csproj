@@ -250,18 +250,9 @@
   </ItemGroup>
   
   <ItemGroup>
-    <EmbeddedResource Include="Assets\Sprites\X\X[small].png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
   </ItemGroup>
   
   <ItemGroup>
-    <EmbeddedResource Include="Assets\Sprites\X\Effects.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Assets\Sprites\X\Weapons.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
   </ItemGroup>
   
   <ItemGroup>
@@ -481,6 +472,7 @@
 
   <ItemGroup>
 
+    <ProjectReference Include="../XSharp.Assets.Common/XSharp.Assets.Common.csproj" />
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
     <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
   </ItemGroup>

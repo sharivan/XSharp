@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "game": "X1",
+      "resourceCount": 332,
+      "sourceBytes": 150406844,
+      "definedTypes": 0,
+      "engineReferences": 0,
+      "allSourceHashesMatch": true
+    },
+    {
+      "game": "X2",
+      "resourceCount": 441,
+      "sourceBytes": 74233750,
+      "definedTypes": 0,
+      "engineReferences": 0,
+      "allSourceHashesMatch": true
+    },
+    {
+      "game": "X3",
+      "resourceCount": 359,
+      "sourceBytes": 91469511,
+      "definedTypes": 0,
+      "engineReferences": 0,
+      "allSourceHashesMatch": true
+    }
+  ],
+  "dx9": {
+    "stage": "X1",
+    "profileFromAssembly": "X2",
+    "shots": 3,
+    "cacheEntries": 270,
+    "stateRoundTrip": true
+  },
+  "fixture": {
+    "looseSoundDirectoryPresent": false,
+    "formats": [
+      "WAV",
+      "FLAC",
+      "MP3"
+    ],
+    "verifiedPcmLoops": true
+  }
+}

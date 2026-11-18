@@ -30,10 +30,10 @@ public sealed record AudioAssetMetadata(int Id, string FilePath, int SampleRate,
     }
 
     /// <summary>Validate once when caching, never on an audio callback or at a loop boundary.</summary>
-    public void ValidateContent(IWaveStream stream)
+    public void ValidateContent(IWaveStream stream, Func<string,Stream> openRead = null)
     {
         Validate(stream);
-        using (var file = File.OpenRead(FilePath))
+        using (var file = (openRead ?? File.OpenRead)(FilePath))
             if (!string.Equals(Convert.ToHexString(SHA256.HashData(file)), Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Audio file checksum differs from its manifest.");
         if (!Lossless) return;
@@ -66,10 +66,11 @@ public sealed class AudioAssetManifest
     public AudioAssetMetadata GetEntry(int id) => entries.TryGetValue(id, out var entry) ? entry
         : throw new KeyNotFoundException($"Manifest has no audible entry with ID {id}.");
 
-    public static AudioAssetManifest Load(string path)
+    public static AudioAssetManifest Load(string path, Func<string,Stream> openRead = null)
     {
         path = Path.GetFullPath(path);
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var input = (openRead ?? File.OpenRead)(path);
+        using var document = JsonDocument.Parse(input);
         var root = document.RootElement;
         if (root.GetProperty("schema").GetInt32() != 3)
             throw new InvalidDataException("Unsupported audio manifest schema; regenerate with AudioExtractor schema 3.");
@@ -110,11 +111,11 @@ public sealed class AudioAssetManifest
         return new(result);
     }
 
-    public static AudioAssetMetadata FindForFile(string file)
+    public static AudioAssetMetadata FindForFile(string file, Func<string,Stream> openRead = null, Func<string,bool> exists = null)
     {
         file = Path.GetFullPath(file);
         string manifest = Path.Combine(Path.GetDirectoryName(file), "manifest.json");
-        return File.Exists(manifest) ? Load(manifest).entries.Values.FirstOrDefault(e =>
+        return (exists ?? File.Exists)(manifest) ? Load(manifest,openRead).entries.Values.FirstOrDefault(e =>
             string.Equals(e.FilePath, file, StringComparison.OrdinalIgnoreCase)) : null;
     }
 }

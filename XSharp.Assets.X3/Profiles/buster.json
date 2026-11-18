@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "buster",
+  "base": "x3",
+  "name": "x3",
+  "sourceGame": "X3",
+  "spritePrefix": "X3/",
+  "maximumShots": 3,
+  "minimumChargeFrames": 4,
+  "fullChargeFrames": 60,
+  "motion": {
+    "lemonInitialSubpixels": 1024,
+    "lemonAccelerationSubpixels": 64,
+    "lemonMaximumSubpixels": 1536,
+    "chargedInitialSubpixels": 1536,
+    "chargedSubpixels": 2048
+  },
+  "damage": {
+    "lemon": 1,
+    "semiCharged": 2,
+    "charged": 4
+  }
+}

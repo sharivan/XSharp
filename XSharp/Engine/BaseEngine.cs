@@ -1044,7 +1044,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return CacheSound(name, relativePath, null, out sound, raiseExceptionIfNameExists);
         RequireAssetPrecache(relativePath);
         string file = Path.Combine(SoundAssetsDirectory, relativePath);
-        return CacheSound(name, relativePath, AudioAssetManifest.FindForFile(file), out sound, raiseExceptionIfNameExists);
+        return CacheSound(name, relativePath, AudioAssetManifest.FindForFile(file, OpenSoundAssetFile, SoundAssetFileExists), out sound, raiseExceptionIfNameExists);
     }
 
     private bool CacheSound(string name, string relativePath, AudioAssetMetadata metadata, out PrecachedSound sound,
@@ -1067,7 +1067,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (metadata != null && sound.Metadata == null)
             {
                 RequireAssetPrecache(relativePath);
-                metadata.ValidateContent(sound.Stream);
+                metadata.ValidateContent(sound.Stream, OpenSoundAssetFile);
                 sound.Metadata = metadata;
             }
             sound.AddName(name);
@@ -1075,9 +1075,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return false;
         }
         RequireAssetPrecache(relativePath);
-        string file = Path.Combine(SoundAssetsDirectory, relativePath);
-        var stream = WaveStreamUtil.FromFile(file);
-        try { metadata?.ValidateContent(stream); }
+        var stream = DecodeSoundAsset(relativePath);
+        try { metadata?.ValidateContent(stream, OpenSoundAssetFile); }
         catch { stream.Dispose(); throw; }
         sound = new PrecachedSound(name, relativePath, stream, metadata);
         index = precachedSounds.Count;
@@ -1096,7 +1095,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public bool PrecacheSoundFromManifest(string name, string relativeManifestPath, int id)
     {
         RequireAssetPrecache(relativeManifestPath);
-        var metadata = AudioAssetManifest.Load(Path.Combine(SoundAssetsDirectory, relativeManifestPath)).GetEntry(id);
+        var metadata = AudioAssetManifest.Load(Path.Combine(SoundAssetsDirectory, relativeManifestPath), OpenSoundAssetFile).GetEntry(id);
         return CacheManifestSound(name, metadata);
     }
 
@@ -1354,6 +1353,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public ITexture CreateImageTextureFromEmbeddedResource(string path, bool systemMemory = true)
     {
+        if (path is "Sprites.X.X[small].png" or "Sprites.X.Weapons.png" or "Sprites.X.Effects.png")
+        {
+            using var stream = OpenAssetForPrecache(path);
+            return CreateImageTextureFromStream(stream, systemMemory);
+        }
         return CreateImageTextureFromEmbeddedResource(Assembly.GetExecutingAssembly(), path, systemMemory);
     }
 

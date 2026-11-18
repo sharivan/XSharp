@@ -1,0 +1,61 @@
+using System;
+using System.Text.Json;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private JsonDocument ReadProfileAsset(string path,string kind)
+    {
+        using var stream=OpenAssetForPrecache(path);
+        var document=JsonDocument.Parse(stream);
+        try
+        {
+            if(document.RootElement.GetProperty("schema").GetInt32()!=1 || document.RootElement.GetProperty("kind").GetString()!=kind)
+                throw new System.IO.InvalidDataException("Unsupported profile asset schema or kind.");
+            return document;
+        }
+        catch { document.Dispose(); throw; }
+    }
+    public BusterProfile LoadBusterProfileAsset(string path)
+    {
+        using var document=ReadProfileAsset(path,"buster");var root=document.RootElement;
+        var profile=BusterProfile.FromName(root.GetProperty("base").GetString());
+        var motion=root.GetProperty("motion");var damage=root.GetProperty("damage");
+        profile=profile with
+        {
+            Name=root.GetProperty("name").GetString(),
+            SourceGame=root.GetProperty("sourceGame").ValueKind==JsonValueKind.Null ? null : Enum.Parse<OriginalGame>(root.GetProperty("sourceGame").GetString(),true),
+            SpritePrefix=root.GetProperty("spritePrefix").GetString(),MaximumShots=root.GetProperty("maximumShots").GetInt32(),
+            MinimumChargeFrames=root.GetProperty("minimumChargeFrames").GetInt32(),FullChargeFrames=root.GetProperty("fullChargeFrames").GetInt32(),
+            LemonInitialSpeed=FixedSingle.FromSubpixels(motion.GetProperty("lemonInitialSubpixels").GetInt32()),
+            LemonAcceleration=FixedSingle.FromSubpixels(motion.GetProperty("lemonAccelerationSubpixels").GetInt32()),
+            LemonMaximumSpeed=FixedSingle.FromSubpixels(motion.GetProperty("lemonMaximumSubpixels").GetInt32()),
+            ChargedInitialSpeed=FixedSingle.FromSubpixels(motion.GetProperty("chargedInitialSubpixels").GetInt32()),
+            ChargedSpeed=FixedSingle.FromSubpixels(motion.GetProperty("chargedSubpixels").GetInt32()),
+            LemonDamage=damage.GetProperty("lemon").GetInt32(),SemiChargedDamage=damage.GetProperty("semiCharged").GetInt32(),ChargedDamage=damage.GetProperty("charged").GetInt32()
+        };
+        profile.Validate();return profile;
+    }
+    public CommonAudioProfile LoadCommonAudioProfileAsset(string path)
+    {
+        using var document=ReadProfileAsset(path,"common-audio");var root=document.RootElement;
+        var profile=CommonAudioProfile.FromName(root.GetProperty("base").GetString()) with { Name=root.GetProperty("name").GetString() };
+        profile.Validate();return profile;
+    }
+    public PlayerProfile LoadPlayerProfileAsset(string path)
+    {
+        using var document=ReadProfileAsset(path,"player");var root=document.RootElement;
+        var profile=XSharp.Engine.Players.PlayerProfile.FromName(root.GetProperty("base").GetString()) with
+        {
+            Name=root.GetProperty("name").GetString(),Physics=root.GetProperty("physics").ValueKind==JsonValueKind.Null ? null : PlayerPhysicsProfile.FromName(root.GetProperty("physics").GetString()),
+            Buster=LoadBusterProfileAsset(root.GetProperty("buster").GetString()),
+            Audio=LoadCommonAudioProfileAsset(root.GetProperty("commonAudio").GetString()),
+            SpriteSheetName=root.GetProperty("spriteSheet").GetString(),NormalPaletteName=root.GetProperty("normalPalette").GetString()
+        };
+        profile.Validate();return profile;
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "buster",
+  "base": "custom",
+  "name": "custom",
+  "sourceGame": null,
+  "spritePrefix": "",
+  "maximumShots": 3,
+  "minimumChargeFrames": 4,
+  "fullChargeFrames": 60,
+  "motion": {
+    "lemonInitialSubpixels": 1024,
+    "lemonAccelerationSubpixels": 64,
+    "lemonMaximumSubpixels": 1536,
+    "chargedInitialSubpixels": 1536,
+    "chargedSubpixels": 2048
+  },
+  "damage": {
+    "lemon": 2,
+    "semiCharged": 4,
+    "charged": 6
+  }
+}

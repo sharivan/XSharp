@@ -26,12 +26,19 @@ internal static class Program
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
+            string[] assetAssemblies=args.Where(a=>a.StartsWith("--asset-package=")).Select(a=>Path.GetFullPath(a[16..])).ToArray();
+            Action<BaseEngine> configure=host=>
+            {
+                foreach(string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
+                if(args.FirstOrDefault(a=>a.StartsWith("--player-profile-asset=")) is {} profileAsset)
+                    host.PlayerProfile=host.LoadPlayerProfileAsset(profileAsset["--player-profile-asset=".Length..]);
+            };
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
                 new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
                 new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(), new XSharp.Gameplay.X2.X2GameplayModule()
-            }, manager);
+            }, manager, configure);
             var engine = BaseEngine.Engine;
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");

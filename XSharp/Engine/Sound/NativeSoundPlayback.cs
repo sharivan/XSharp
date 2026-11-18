@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using XSharp.Engine.Content;
 
@@ -35,6 +36,12 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         return result.ToArray();
     }
 
+    internal void InvalidateMissingContexts()
+    {
+        foreach(string key in contexts.Where(pair=>pair.Value==null).Select(pair=>pair.Key).ToArray()) contexts.Remove(key);
+        contextAliases.Clear();
+    }
+
     internal bool HasContext(OriginalGame game, string context)
         => contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
 
@@ -54,7 +61,13 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         if (!contextAliases.TryGetValue(game, out var aliases))
         {
             string aliasPath = Path.Combine(engine.SoundAssetsDirectory, "Native", game.ToString(), "Sfx", "context-aliases.json");
-            aliases = File.Exists(aliasPath) ? ReadAliases(aliasPath) : new(StringComparer.OrdinalIgnoreCase);
+            string aliasRelative=Path.GetRelativePath(engine.SoundAssetsDirectory,aliasPath);
+            if(engine.SoundAssetExists(aliasRelative))
+            {
+                using var input=engine.OpenSoundAssetFile(aliasPath);
+                aliases=ReadAliases(input);
+            }
+            else aliases=new(StringComparer.OrdinalIgnoreCase);
             contextAliases.Add(game, aliases);
         }
         if (aliases.TryGetValue(context, out string canonical))
@@ -65,8 +78,8 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         string relative = Path.Combine("Native", game.ToString(), "Sfx", context, "manifest.json");
         string path = Path.GetFullPath(Path.Combine(engine.SoundAssetsDirectory, relative));
-        if (!File.Exists(path)) { contexts.Add(key, null); return false; }
-        var manifest = AudioAssetManifest.Load(path);
+        if (!engine.SoundAssetExists(relative)) { contexts.Add(key, null); return false; }
+        var manifest = AudioAssetManifest.Load(path,engine.OpenSoundAssetFile);
         var commands = new Dictionary<int, string>();
         foreach (var (id, metadata) in manifest.Entries)
         {
@@ -82,9 +95,9 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         !name.EndsWith('.') && !name.EndsWith(' ') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
         name.IndexOfAny(new[] { '/', '\\', ':' }) < 0;
 
-    private static Dictionary<string, string> ReadAliases(string path)
+    private static Dictionary<string, string> ReadAliases(Stream input)
     {
-        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        using var doc = JsonDocument.Parse(input);
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("schema", out var schema) ||
             schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out int version) || version != 1 ||

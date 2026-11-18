@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Description>Data-only X3 profile resources; no engine, audio backend, renderer or gameplay dependencies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../XSharp/Assets/Sounds/Native/X3/**/*.json;../XSharp/Assets/Sounds/Native/X3/**/*.flac;../XSharp/Assets/Sounds/Native/X3/**/*.wav;../XSharp/Assets/Sounds/Native/X3/**/*.mp3"><LogicalName>Sounds/Native/X3/%(RecursiveDir)%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Profiles/*.json"><LogicalName>Profiles/X3/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+  </ItemGroup>
+  <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X3/Sfx/Common/manifest.json')">
+    <Error Text="Regenerate the ignored native X3 audio collection with AudioExtractor before building this optional asset package." />
+  </Target>
+</Project>

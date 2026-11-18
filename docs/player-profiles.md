@@ -108,3 +108,6 @@ parameters and the host's automatic/explicit physics choice, including an
 override supplied after selecting a bundle. Physics data is serializable without
 render/audio devices. Demo metadata also identifies player, buster and common
 audio profile names alongside the existing physics name.
+
+See [asset assemblies](profile-asset-assemblies.md) for packaging profile data
+and mounting resources before level loading.

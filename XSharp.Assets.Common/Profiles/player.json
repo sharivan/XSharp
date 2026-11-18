@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "player",
+  "base": "custom",
+  "name": "custom",
+  "physics": null,
+  "buster": "Profiles/Custom/buster.json",
+  "commonAudio": "Profiles/Custom/common-audio.json",
+  "spriteSheet": "X",
+  "normalPalette": "x1NormalPalette",
+  "visualProjection": "legacy"
+}

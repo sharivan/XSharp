@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../XSharp.Audio.Tests/Fixtures/tone.*" Exclude="../../XSharp.Audio.Tests/Fixtures/tone*.clip.json"><LogicalName>Sounds/Native/X1/Sfx/Common/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../../XSharp.Audio.Tests/Fixtures/manifest.json"><LogicalName>Sounds/Native/X1/Sfx/Common/manifest.json</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="profile.json"><LogicalName>Profiles/fixture.json</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../../XSharp.Assets.X1/Profiles/*.json"><LogicalName>Profiles/X1/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+  </ItemGroup>
+</Project>
