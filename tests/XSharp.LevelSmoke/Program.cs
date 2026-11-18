@@ -75,6 +75,7 @@ internal static class Program
             if (pauseEquipment) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath, packagedEquipment);
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
             if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
+            if (args.Contains("--slidame-encounter")) return SlidameEncounterSmoke.Run(engine);
             if (args.Contains("--jelly-seeker-native-audio")) return JellySeekerAudioSmoke.Run(engine);
             if (args.Contains("--trapper-native-audio")) return CheckTrapperAudio(engine);
             if (args.Contains("--local-map-state")) return CheckLocalMapState((ScriptedLevelEngine)engine);

@@ -153,13 +153,16 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     }
 
     // $06:BF3D supplies the initial segment positions for each side/variant.
-    private static readonly (int X, int Y)[][] FieldOffsets =
+    private static readonly (int Type, int X, int Y)[][] FieldOffsets =
     [
-        [(0, 8), (16, 136), (16, 280)], [(0, 8), (-16, 136), (-16, 280)],
-        [(0, 16), (16, 112), (16, 240), (16, 368)], [(0, 16), (-16, 112), (-16, 240), (-16, 368)],
-        [(0, 24), (16, 120), (32, 248), (32, 344), (16, 440)], [(0, 24), (-16, 120), (0, 248), (0, 344), (-16, 440)],
-        [(0, 24), (32, 88), (32, 184), (32, 312), (32, 440)], [(0, 24), (-32, 88), (-32, 184), (-32, 312), (-32, 440)],
-        [(0, 56), (-16, 184), (-16, 280), (0, 376), (16, 472)], [(0, 24), (-32, 88), (-48, 184), (-48, 280), (-32, 376), (-16, 472)]
+        [(0, 0, 8), (1, 16, 136), (2, 16, 280)], [(0, 0, 8), (1, -16, 136), (2, -16, 280)],
+        [(3, 0, 16), (4, 16, 112), (5, 16, 240), (16, 16, 368)], [(3, 0, 16), (4, -16, 112), (5, -16, 240), (16, -16, 368)],
+        [(7, 0, 24), (8, 16, 120), (4, 32, 248), (9, 32, 344), (10, 16, 440)],
+        [(7, 0, 24), (11, -16, 120), (5, 0, 248), (12, 0, 344), (13, -16, 440)],
+        [(3, 0, 24), (3, 32, 88), (6, 32, 184), (6, 32, 312), (16, 32, 440)],
+        [(3, 0, 24), (3, -32, 88), (6, -32, 184), (6, -32, 312), (16, -32, 440)],
+        [(11, 0, 56), (17, -16, 184), (18, -16, 280), (19, 0, 376), (20, 16, 472)],
+        [(7, 0, 24), (21, -32, 88), (8, -48, 184), (22, -48, 280), (10, -32, 376), (22, -16, 472)]
     ];
 
     // $06:BF25 offsets the shared stopping line for three side variants.
@@ -170,7 +173,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         int index = body.Variant * 2 + (Right ? 1 : 0);
         int halfTile = Right ? 8 : -8;
         int targetX = body.Origin.X.Floor() + TargetOffsets[index] + halfTile;
-        foreach ((int x, int y) in FieldOffsets[index])
+        foreach ((int type, int x, int y) in FieldOffsets[index])
         {
             if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) break;
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 0x30, FieldCapacity).Pool;
@@ -181,6 +184,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
             int gridX = (Origin.X.Floor() + x + (Right ? 0 : 15)) & ~15;
             field.Target.Origin = slot.ApplyFractions(new Vector(gridX, Origin.Y.Floor() + y));
             field.Target.Owner = Engine.Entities.GetReferenceTo(this);
+            field.Target.FieldType = type;
             field.Target.StartOffset = halfTile;
             field.Target.EndX = targetX;
             field.Target.Spawn();
@@ -266,15 +270,17 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
     }
 }
 
-/// <summary>Large effect 03 position and stop handshake. The native tile uploads
-/// and pushback use this moving boundary but are represented separately.</summary>
+/// <summary>Large effect 03. Crosses the stage a half tile at a time, updating
+/// placed terrain and reporting an arrival at its stopping line.</summary>
 internal sealed class SlidameField : Entity
 {
     public EntityReference<SlidameSideDevice> Owner { get; set; }
     public int StartOffset { get; set; }
     public int EndX { get; set; }
+    public int FieldType { get; set; }
     private bool initialized;
     private bool stopped;
+    private bool usesOriginalMaps;
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
@@ -282,6 +288,7 @@ internal sealed class SlidameField : Entity
     {
         base.OnSpawn();
         KillOnOffscreen = CheckTouchingEntities = false;
+        usesOriginalMaps = SlidameTerrain.UsesOriginalMaps(Engine, FieldType);
     }
 
     protected override void OnThink()
@@ -294,11 +301,21 @@ internal sealed class SlidameField : Entity
         if (!initialized)
         {
             Origin += (StartOffset, 0);
+            PlaceTerrain();
             initialized = true;
         }
-        if (!stopped && !sideStopped) Origin += (FixedSingle.FromSubpixels(returnSpeed), 0);
+        if (!stopped && !sideStopped)
+        {
+            Origin += (FixedSingle.FromSubpixels(returnSpeed), 0);
+            if ((Origin.X.Floor() & 15) == 8) PlaceTerrain();
+        }
         stopped |= Origin.X.Floor() == EndX;
         return stopped || sideStopped;
+    }
+
+    private void PlaceTerrain()
+    {
+        if (usesOriginalMaps) SlidameTerrain.PlaceColumn(Engine, FieldType, PixelOrigin);
     }
 
     protected override void OnDeath()

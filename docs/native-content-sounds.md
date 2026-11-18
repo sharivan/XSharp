@@ -550,8 +550,15 @@ actor or stage state before an engine cue can be assigned:
   cue updates and checks the stage 09 context selection. Song-19/71 and
   Song-29/72 resolve to the same named clip and sidecar manifest. The asset
   verifier decoded and checked all 211 X2 audio files and 4,276 references. The
-  capture verifies queue requests. Background SPC arbitration and the
-  original field's map writes and collision response remain open.
+  capture verifies queue requests. Field 03 updates installed foreground
+  columns on the original 16-pixel lattice. The Intro capture produced 459
+  writes to 244 final cells; the headless encounter matches the final cell
+  fingerprint and restores it from serialized map state. X2 stage 09
+  columns are translated from the pinned recipe data. The DX9 Intro check
+  verifies playback of the cached movement clip, placed maps, the closure
+  request and 48 matching updates after saving and restoring mid-encounter.
+  The field-specific player pushback, exit scripts and SPC arbitration
+  remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

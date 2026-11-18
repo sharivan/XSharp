@@ -107,6 +107,24 @@
       "length": 157,
       "sha256": "0E1F53EDA57665AED82C068EBA0C46EB921110C2343067DDBF104454B838EC12",
       "purpose": "Slidame attachment, side-device and trail animation table"
+    },
+    {
+      "address": "06E2B4",
+      "length": 46,
+      "sha256": "5A8871E6DD037C414682AEFCB3C15B4D7977E7A72A4DC58741AE2E5EEF9C5122",
+      "purpose": "Per-field vertical recipe origin"
+    },
+    {
+      "address": "06E336",
+      "length": 23,
+      "sha256": "6B833067D9BEC7FD5623D985BD9136E549ED30A518B7CCEFCEF7F170C46D5FA4",
+      "purpose": "Field subtype to stage map recipe selector"
+    },
+    {
+      "address": "2AA824",
+      "length": 203,
+      "sha256": "54086F2A621B125D6A1905412AD9FDCD03D87D6D1509E2E63C294154796CC39E",
+      "purpose": "Stage selection, map strip decoding and WRAM map write"
     }
   ],
   "placements": [
@@ -208,10 +226,10 @@
       "gate": "Small object 07 owner remains alive and the owner's teardown counter matches the small object's generation byte. Side and body have additional calls to the shared 08E0F0 helper."
     }
   ],
-  "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish.",
+  "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish. The native field columns reuse prepared placed terrain for the revision-pinned X2 Intro and stage 09 packages.",
   "pending": [
     "Body attachments 03/05, encounter damage and damage teardown, and stage singleton behavior.",
-    "Field stage-map changes and X collision/pushback routine.",
+    "Field-specific X collision/pushback and stage-exit map cleanup.",
     "Original encounter pool ordering, camera-dependent stage transitions and stage 09 live trace.",
     "Acoustic comparison to original SPC mixing."
   ],
@@ -356,9 +374,506 @@
     ],
     "mapTrace": {
       "traceLfSha256": "E5AEE200F13B0ABC332F69F0CE682273DFFE8E8A528013848D1254AE863773EC",
-      "queueSite": "2AA8C4",
       "writes": 459,
-      "scope": "Foreground map writes emitted by the controlled Intro encounter."
+      "scope": "Foreground map writes emitted by the controlled Intro encounter.",
+      "writeSite": "2AA8C4",
+      "finalCells": 244,
+      "relativeCellsSha256": "72825CAC007E86760CDB269582487A35FBABF90A8E40ECCE0F988294E3B991A4",
+      "canonicalCells": "Last write per (y / 16, (x - 6272) / 16), sorted by row and column, serialized as newline-separated row,column,map without a trailing newline."
     }
+  },
+  "fieldMapColumns": {
+    "dispatcher": "2AA811",
+    "recipeOffsetTable": "04DE24",
+    "retailStages": [
+      0,
+      9
+    ],
+    "geometry": "Columns advance on a 16-pixel lattice. Native field initialization and pixel X & 15 == 8 while moving trigger the recipe. Positions designate existing foreground map IDs.",
+    "recipes": [
+      {
+        "stage": 0,
+        "fieldType": 0,
+        "selector": 0,
+        "headerAddress": "04DF86",
+        "verticalOffset": 64,
+        "strips": [
+          {
+            "address": "04DF8F",
+            "mapIds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 0,
+        "fieldType": 1,
+        "selector": 1,
+        "headerAddress": "04DFA1",
+        "verticalOffset": 64,
+        "strips": [
+          {
+            "address": "04DFAA",
+            "mapIds": [
+              5,
+              2,
+              3,
+              4,
+              5,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 0,
+        "fieldType": 2,
+        "selector": 2,
+        "headerAddress": "04DFBC",
+        "verticalOffset": 64,
+        "strips": [
+          {
+            "address": "04DFC5",
+            "mapIds": [
+              2,
+              3,
+              4,
+              5,
+              3,
+              4,
+              5,
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 3,
+        "selector": 9,
+        "headerAddress": "04EAB9",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 4,
+        "selector": 10,
+        "headerAddress": "04EAC2",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 5,
+        "selector": 11,
+        "headerAddress": "04EAD2",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 6,
+        "selector": 34,
+        "headerAddress": "04EC49",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9E1",
+            "mapIds": [
+              14,
+              15,
+              13,
+              13
+            ]
+          },
+          {
+            "address": "04E9E1",
+            "mapIds": [
+              14,
+              15,
+              13,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 7,
+        "selector": 9,
+        "headerAddress": "04EAB9",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 8,
+        "selector": 10,
+        "headerAddress": "04EAC2",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 9,
+        "selector": 41,
+        "headerAddress": "04ECB2",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04EA31",
+            "mapIds": [
+              13,
+              13,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 10,
+        "selector": 28,
+        "headerAddress": "04EBF0",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9E9",
+            "mapIds": [
+              14,
+              15,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 11,
+        "selector": 26,
+        "headerAddress": "04EBD7",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04EA31",
+            "mapIds": [
+              13,
+              13,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 12,
+        "selector": 42,
+        "headerAddress": "04ECBB",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04EA79",
+            "mapIds": [
+              13,
+              13,
+              13,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 13,
+        "selector": 30,
+        "headerAddress": "04EC09",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9E9",
+            "mapIds": [
+              14,
+              15,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 16,
+        "selector": 12,
+        "headerAddress": "04EAE2",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9E1",
+            "mapIds": [
+              14,
+              15,
+              13,
+              13
+            ]
+          },
+          {
+            "address": "04E9E9",
+            "mapIds": [
+              14,
+              15,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 17,
+        "selector": 36,
+        "headerAddress": "04EC69",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04EA59",
+            "mapIds": [
+              14,
+              15,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9D9",
+            "mapIds": [
+              13,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 18,
+        "selector": 29,
+        "headerAddress": "04EC00",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04E9E1",
+            "mapIds": [
+              14,
+              15,
+              13,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 19,
+        "selector": 35,
+        "headerAddress": "04EC59",
+        "verticalOffset": 48,
+        "strips": [
+          {
+            "address": "04E9D1",
+            "mapIds": [
+              11,
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "address": "04E9E1",
+            "mapIds": [
+              14,
+              15,
+              13,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 20,
+        "selector": 27,
+        "headerAddress": "04EBE7",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04EA39",
+            "mapIds": [
+              11,
+              13,
+              13,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 21,
+        "selector": 46,
+        "headerAddress": "04ECED",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04EA89",
+            "mapIds": [
+              11,
+              13,
+              13,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "stage": 9,
+        "fieldType": 22,
+        "selector": 39,
+        "headerAddress": "04EC99",
+        "verticalOffset": 16,
+        "strips": [
+          {
+            "address": "04E9E9",
+            "mapIds": [
+              14,
+              15,
+              13,
+              12
+            ]
+          }
+        ]
+      }
+    ]
   }
 }
