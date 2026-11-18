@@ -578,8 +578,11 @@ actor or stage state before an engine cue can be assigned:
   in two updates and exploded both emitters on the third update. Fields
   continued moving after both explosions, writing the two final columns.
   The headless test matches the six field positions for 11 updates and
-  verifies the final column writes and queue cadence. Exit map restoration,
-  auxiliary vertical contact flags and SPC arbitration remain open.
+  verifies the final column writes and queue cadence. Two further Intro
+  probes measured the exit after natural closure and after body damage.
+  Both executed 16 stage reset commands over 16 updates and produced 288
+  writes to 278 cells. The port of the reset and exit motion, auxiliary
+  vertical contact flags and SPC arbitration remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

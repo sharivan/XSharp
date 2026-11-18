@@ -1776,6 +1776,24 @@
           "length": 8,
           "sha256": "B39067982C32884E6E9E1860662F29F01A7E1AEFFFA283A3FA09441D412CA4EE",
           "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B01B",
+          "length": 54,
+          "sha256": "20D8BC209A34F2FFCE9C2D89C86B63E5B404F69463E58253CCAD5260E93739EC",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06BB99",
+          "length": 860,
+          "sha256": "CBA9586F8DBEBF02E93C6AF9694BD7859F0EE6F4656E2C3DF7E1B1BEF9745417",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "2AA811",
+          "length": 19,
+          "sha256": "09B5E89D2F0F1FEC7D118D85B9F6949F18FF1216861394DEB39C8F3D54FF8AAC",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
         }
       ],
       "queueCandidates": [

@@ -114,8 +114,10 @@ local function main()
       crushFrame=nil
     end,0x01ADF3,"Slidame crush result","System Bus")
   end
+  local exitProbe = probe == "exit" or probe == "exit-after-damage"
   local damageNearTarget = probe == "damage-near-target"
-  local damagePhase = probe == "damage-rising" and 4 or (probe == "damage-fields" or damageNearTarget) and 6 or nil
+  local damagePhase = probe == "damage-rising" and 4
+    or (probe == "damage-fields" or damageNearTarget or probe == "exit-after-damage") and 6 or nil
   local damageObserved = false
   local damagedFields
   if damagePhase then
@@ -179,6 +181,24 @@ local function main()
       end
     end
   end
+  local exit
+  local exitCompleted
+  if exitProbe then
+    exit=assert(io.open(root.."/exit.csv","w"))
+    exit:write("frame,tick,pc,slot,phase,cursor,player_x,camera_x,body_x,body_y,reset_flag,encounter_state,recipe,map_x,map_y\n")
+    for _,pc in ipairs({0x01B020,0x01B082,0x01B099,0x01B0AD}) do
+      hooks[#hooks+1]=event.on_bus_exec(function()
+        local slot=emu.getregister("D")
+        if r8(slot+0x0A)~=4 then return end
+        local recipe=pc==0x01B082 and emu.getregister("A")%256 or ""
+        local row={emu.framecount()+1,r8(0x9CC),string.format("%06X",pc),slot,r8(slot+1),r8(slot+0x3D),
+          r16(0x9DD),r16(0x1E5D),r16(slot+5),r16(slot+8),r8(0x1F5D),r8(0x1F5E),recipe,
+          recipe~="" and r16(0x2C) or "",recipe~="" and r16(0x2E) or ""}
+        exit:write(table.concat(row,",").."\n")
+        exitCompleted=exitCompleted or pc==0x01B0AD
+      end,pc,"Slidame stage exit","System Bus")
+    end
+  end
   local function record(slot)
     if r8(slot)==0 then return end
     local typ=r8(slot+0x0A)
@@ -193,9 +213,13 @@ local function main()
       r8(slot+0x1E),r8(0x1F5E),large and r8(slot+0x3E) or ""}
     rows:write(table.concat(row,",").."\n")
   end
-  for i=1,530 do
+  for i=1,exitProbe and 720 or 530 do
     local probing=contact and r8(0x1548)>0 and nextSample<=#offsets*2
-    w24(0x9DC,(probing and 6528 or 6455)*256);w24(0x9DF,(probing and 551 or 688)*256)
+    local x = probing and 6528 or 6455
+    if exitProbe and emu.framecount()>=2210 then
+      x=math.max(5800,x-(emu.framecount()-2210+1)*13)
+    end
+    w24(0x9DC,x*256);w24(0x9DF,(probing and 551 or 688)*256)
     w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)
     frame()
     for slot=0x0D18,0x1098,0x40 do record(slot) end
@@ -206,6 +230,10 @@ local function main()
   for _, id in ipairs(hooks) do event.unregisterbyid(id) end
   rows:close();cues:close();maps:close()
   if damagedFields then damagedFields:close() end
+  if exit then
+    exit:close()
+    assert(exitCompleted,"Incomplete encounter exit")
+  end
   if contact then
     contact:close()
     assert(nextSample==#offsets*2+1, "Incomplete field contact capture")

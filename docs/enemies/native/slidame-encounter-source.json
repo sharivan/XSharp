@@ -179,6 +179,24 @@
       "length": 8,
       "sha256": "B39067982C32884E6E9E1860662F29F01A7E1AEFFFA283A3FA09441D412CA4EE",
       "purpose": "Subtype 06/07 debris selects Slidame animation group 02 and frames 0A/0B"
+    },
+    {
+      "address": "01B01B",
+      "length": 54,
+      "sha256": "20D8BC209A34F2FFCE9C2D89C86B63E5B404F69463E58253CCAD5260E93739EC",
+      "purpose": "Encounter leave gate transition, reset index and movement state"
+    },
+    {
+      "address": "06BB99",
+      "length": 860,
+      "sha256": "CBA9586F8DBEBF02E93C6AF9694BD7859F0EE6F4656E2C3DF7E1B1BEF9745417",
+      "purpose": "Five subtype offsets and ordered encounter map reset commands"
+    },
+    {
+      "address": "2AA811",
+      "length": 19,
+      "sha256": "09B5E89D2F0F1FEC7D118D85B9F6949F18FF1216861394DEB39C8F3D54FF8AAC",
+      "purpose": "Map recipe entry preserving the bank and selecting stage tables"
     }
   ],
   "placements": [
@@ -1212,6 +1230,209 @@
       "The individual field stop line is device target plus its signed eight-pixel initial offset. At arrival, the field clears its velocity and latches both stop bits. The field path still allows motion when the side timer has bit 7 set after the side explodes.",
       "The first trail update can retain its half-pixel retract when the damage timer wraps to zero before the small-object routine. The trail then queues Common 23 on every update with the matching destruction generation."
     ],
-    "limits": "The comparisons cover Intro field positions, cue cadence and the observed post-explosion column writes. Stage 09 runtime and encounter exit map restoration remain open."
+    "limits": "The comparisons cover Intro field positions, cue cadence and the observed post-explosion column writes. Stage 09 runtime and encounter exit map restoration remain open.",
+    "harnessRevision": "1fc6030"
+  },
+  "exitObservation": {
+    "emulator": "BizHawk 2.11 / BSNESv115+ with pinned X2 USA ROM",
+    "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
+    "harnessLfSha256": "7EF46984B485B77510FBCC4E931FC2477F6B16953B64E09AF0B7DC747CFABA3A",
+    "commandTable": "06BB99",
+    "recipeTable": "04DE24",
+    "mapWriter": "2AA811",
+    "groupWritesCanonical": "Each line is zero-based group,x,y,mapId in original order, LF-separated, no trailing LF.",
+    "staticVariants": [
+      {
+        "stage": 0,
+        "variant": 0,
+        "groupStart": "06BBA3",
+        "groups": 16,
+        "writes": 288,
+        "uniqueCells": 278,
+        "groupWritesSha256": "89C7D4AEC79F20434FCFDC8D8E341772B0249347466FBEB03841C829E5031ECD",
+        "mapIds": [
+          0,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      {
+        "stage": 9,
+        "variant": 1,
+        "groupStart": "06BBF4",
+        "groups": 33,
+        "writes": 432,
+        "uniqueCells": 336,
+        "groupWritesSha256": "671996E2C6538B1BE952CBF226037AC723DBAE09C2E5D9E206D87316EA81350E",
+        "mapIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          79,
+          137
+        ]
+      },
+      {
+        "stage": 9,
+        "variant": 2,
+        "groupStart": "06BC9A",
+        "groups": 40,
+        "writes": 512,
+        "uniqueCells": 376,
+        "groupWritesSha256": "27C38D4EEE6C12E48CA909B3908BEDD2BA6EAF2D91CC75DD694D7D1A4E89C752",
+        "mapIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          79,
+          137
+        ]
+      },
+      {
+        "stage": 9,
+        "variant": 3,
+        "groupStart": "06BD63",
+        "groups": 40,
+        "writes": 456,
+        "uniqueCells": 328,
+        "groupWritesSha256": "254C11463633682C8A64C9D0930F376FDFD6A586816E1B1D88943BBCD11859DF",
+        "mapIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          79,
+          137
+        ]
+      },
+      {
+        "stage": 9,
+        "variant": 4,
+        "groupStart": "06BE2C",
+        "groups": 40,
+        "writes": 512,
+        "uniqueCells": 384,
+        "groupWritesSha256": "589BF09E7B959619A70CD2218B54C692DF79D6EBA31A25AE7171930E4E16E9F0",
+        "mapIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          79,
+          137
+        ]
+      }
+    ],
+    "introProbes": [
+      {
+        "mode": "exit",
+        "gateFrame": 2234,
+        "gateCameraX": 6143,
+        "gateTick": 147,
+        "firstWriteFrame": 2235,
+        "lastWriteFrame": 2250,
+        "terminatorFrame": 2251,
+        "removalFrame": 2252,
+        "writes": 288,
+        "uniqueCells": 278,
+        "normalizedTraceSha256": {
+          "boot.txt": "FD43DC6893C4D6AC1A0477B4B0BEAB105C7BA7E935D80689EF56FA5BF58EE4A7",
+          "exit.csv": "B1345026BD9C402FF7FE2F072EEF44740EA7B7E2FA9C70C4A698A66CCC08F36F",
+          "maps.csv": "69684CDD6E239E2C5C70FC83F3A034B9EADB59D94DC85217F1FB998D9ACAA664",
+          "frames.csv": "46C277EFA4A9270CC462FC8B009D5A6534EFBAED5C87AF83C389D04D3473969D"
+        }
+      },
+      {
+        "mode": "exit-after-damage",
+        "gateFrame": 2234,
+        "gateCameraX": 6142,
+        "gateTick": 151,
+        "firstWriteFrame": 2235,
+        "lastWriteFrame": 2250,
+        "terminatorFrame": 2251,
+        "removalFrame": 2252,
+        "writes": 288,
+        "uniqueCells": 278,
+        "normalizedTraceSha256": {
+          "boot.txt": "D37D3C92BFFBE5E3E106A0180F050E3B84A9A3BE5A4A061CCC29C4F0A7485C94",
+          "exit.csv": "E3EC40289A902D0DEF8AFD64970CA1E900752881C66196E34D10FDB819C07422",
+          "maps.csv": "2699B087E16CF4668C538149F4374F9990067F7451DD00195E0E2BCFDC78DEF4",
+          "frames.csv": "5AB130533EF1B470D4A1115219A733AEE006CD97E27024F5D28B6B6E476BF6D4"
+        }
+      }
+    ],
+    "rules": [
+      "01:B01B first runs the unsigned anchor/camera-X and anchor/player-Y gate at 01:B0F8. It enters phase 0C and sets the reset cursor to zero on the gate update. It increments 1F5D and can choose an exit velocity if both stored velocity high bytes are zero.",
+      "The body is retained in the invisible phase 0A after leaving the narrower draw/motion window. Defeating it also takes it to 0A with its stored velocity. Both cases use the same stage-proximity gate and reset table.",
+      "Bank 06:BB99 indexes a five-byte sequence per variant. Each record is selector byte and absolute X and Y words. Phase 0C at 01:B051 executes one command per update via 2A:A811, advances the cursor five bytes, and moves the body. Selector FF enters 0E.",
+      "Stage 04:DE24 provides a stage offset and a selector pointer. The selected headers are foreground recipes. Each seven-byte strip descriptor has a control byte, X/Y offsets and a map-data offset relative to the header. The low bit selects vertical stepping, and bits 1-6 give cell count. A zero low-seven-bit control ends the list.",
+      "Recipe-offset additions wrap within data bank 04. The Intro's second strip for selector 04 uses an offset of FFEE into a prior zero-filled strip. Carrying the sum into bank 05 would read unrelated data.",
+      "01:B09E tests the narrower removal window after the FF terminator. 01:B0AD removes the body and resets 1F5E."
+    ],
+    "limits": "The Intro original map write trace agrees with the static decoder for every entry of both controlled exits. Stage 09 has decoded data only. The XSharp runtime still needs the reset operation and associated motion."
   }
 }

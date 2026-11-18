@@ -153,3 +153,9 @@ Use `"damage-near-target"` para atingir o corpo quando os campos internos
 já estiverem perto da linha de parada. Os dois modos com campos ativos
 também gravam `damaged-fields.csv`, com posição, alvo, flags, contador de
 destruição e geração antes e depois da rotina de campo.
+
+Os modos `"exit"` e `"exit-after-damage"` afastam X do encontro e
+registram a sequência de restauração do mapa, após o fechamento natural
+ou a destruição do corpo. `exit.csv` contém a entrada na rotina, cada
+chamada de receita e a remoção do corpo. `maps.csv` contém as escritas
+produzidas pela rotina original.
