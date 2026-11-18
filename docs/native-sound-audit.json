@@ -1764,6 +1764,18 @@
           "length": 75,
           "sha256": "EC28C24302383C3A79B390B502F4E20B558C1A43D2E54EC692B62407E022E79A",
           "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B12B",
+          "length": 30,
+          "sha256": "6F5181643D8D97EC071F94D851CD653C25E6CB720E9F88A792D1968FFC00463B",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06EB50",
+          "length": 8,
+          "sha256": "B39067982C32884E6E9E1860662F29F01A7E1AEFFFA283A3FA09441D412CA4EE",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
         }
       ],
       "queueCandidates": [
@@ -1797,7 +1809,13 @@
         {
           "address": "01E95D",
           "target": "00851E",
-          "catalogMappings": []
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
         },
         {
           "address": "08E0F3",

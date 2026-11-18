@@ -141,3 +141,10 @@ das paredes centrais em `contact.csv`. Passe `"crush"` para posicionar X
 entre as duas paredes e registrar o dano em `boot.txt`. Esses modos
 alteram a posição de X no momento da colisão e servem para medir a rotina
 original em condições controladas.
+
+Use `"damage-rising"` ou `"damage-fields"` como segundo argumento
+para medir a destruição durante a subida ou com as paredes móveis ativas.
+O script injeta um projétil sobre o corpo imediatamente antes da rotina
+nativa de colisão. `boot.txt` registra o impacto, as velocidades e as
+seeds dos fragmentos. `queues.csv` registra as chamadas de explosão do
+corpo, dos rastros e dos dispositivos laterais.

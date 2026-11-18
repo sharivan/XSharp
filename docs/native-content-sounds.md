@@ -125,7 +125,7 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
 correct game's native sound queue. The catalog currently has 95 command/context
-identities, 135 unique verified call sites and 146 command/call references; 95 physical clips have semantic names.
+identities, 136 unique verified call sites and 147 command/call references; 95 physical clips have semantic names.
 
 ## Remaining audit
 
@@ -562,9 +562,18 @@ actor or stage state before an engine cue can be assigned:
   preserves player fractions and bypasses the wall interaction in no-clip.
   In the native paired-contact probe, X at 6528 moved to 6527 and lost all
   16 HP to the 50-point crush. The engine uses the two-contact and ladder
-  gates and tests the original two-point body armor reduction. Damage
-  teardown, exit scripts, auxiliary vertical contact flags and SPC
-  arbitration remain open.
+  gates and tests the original two-point body armor reduction. Controlled
+  weapon overlaps in BizHawk verified Common 23 at `$08:E0F3` and five
+  fragments when hit during the rise. With active fields, the same helper
+  precedes three body fragments. Each side then queues Common 23 at
+  `$01:E95D` on each update for four updates per trail generation, followed
+  by its own explosion and one fragment. The measured Intro run had 64
+  trail requests and two final explosions 35 updates after the hit.
+  All three explosion sources use the selected common audio profile.
+  The imported Intro DX9 test matches 44 updates of destruction actors
+  and trail requests after restoring a save made during teardown.
+  Near-target field motion after damage, exit map restoration, auxiliary
+  vertical contact flags and SPC arbitration remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

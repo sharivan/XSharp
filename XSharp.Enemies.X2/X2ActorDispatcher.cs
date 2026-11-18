@@ -23,7 +23,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     private ContentObjectSlotPool projectileSlots = null!;
     private byte initialLogicCounter;
     private long initialLogicFrame;
-    private List<FragmentRequest> pendingScriverDeaths = [];
+    private List<FragmentRequest> pendingFragments = [];
     public override int ControllerPriority => 199;
     public override bool UpdateAfterCamera => true;
     protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -36,7 +36,6 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
         projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
-        pendingScriverDeaths.Clear();
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
     }
 
@@ -76,8 +75,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal void QueueScriverFragments(Vector origin, Direction direction)
     {
-        pendingScriverDeaths.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
+        pendingFragments.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
     }
+
+    internal void QueueSlidameFragments(Vector origin, Direction direction, bool device, bool anchored = false)
+        => pendingFragments.Add(new()
+        {
+            Origin = origin.RoundToFloor(), Direction = direction,
+            Subtypes = device ? [7] : anchored ? [6, 6, 6] : [6, 6, 6, 7, 7]
+        });
 
     internal void SpawnExplosion(Vector origin)
     {
@@ -95,7 +101,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)
     {
         if (head) origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
-        pendingScriverDeaths.Add(new()
+        pendingFragments.Add(new()
         {
             Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Direction = direction,
             Subtypes = head ? [22, 22, 22, 22, 23] : [24, 24, 25, 25, 26, 26, 27, 27, 28, 28]
@@ -105,11 +111,11 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     protected override void OnThink()
     {
         base.OnThink();
-        foreach (var request in pendingScriverDeaths)
+        foreach (var request in pendingFragments)
             foreach (byte subtype in request.Subtypes)
             {
                 var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-                if (!small.HasFree) break;
+                if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) break;
                 X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
                 {
                     request.Origin, request.Direction, FragmentSubtype = subtype
@@ -119,7 +125,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
                 fragment.InitializeNative(subtype);
                 fragment.Spawn();
             }
-        pendingScriverDeaths.Clear();
+        pendingFragments.Clear();
     }
 
     public void OnCameraUpdated()

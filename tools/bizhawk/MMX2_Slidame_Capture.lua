@@ -1,7 +1,7 @@
 -- Capture Slidame in a private Mega Man X2 USA session on BSNESv115+.
 -- Pass an existing output directory as the script argument. Start from power-on.
 -- The setup reloads Intro checkpoint 1 and moves X directly to the encounter.
--- Only player state is forced during sampling. The actor code runs in the ROM.
+-- The actor code runs in the ROM. Damage probes inject a weapon overlap.
 local root, probe = ...
 assert(root, "Expected a private output directory")
 local log = assert(io.open(root.."/boot.txt","w"))
@@ -114,6 +114,47 @@ local function main()
       crushFrame=nil
     end,0x01ADF3,"Slidame crush result","System Bus")
   end
+  local damagePhase = probe == "damage-rising" and 4 or probe == "damage-fields" and 6 or nil
+  local damageObserved = false
+  if damagePhase then
+    local injected = false
+    local earliest = damagePhase == 4 and 1898 or 2070
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local body=emu.getregister("D")
+      if injected or r8(body+0x0A)~=4 or r8(body+1)~=damagePhase or emu.framecount()<earliest then return end
+      local shot=0x10D8
+      if r8(shot)~=0 then return end
+      injected=true
+      -- Provide a controlled overlap before the native weapon scan.
+      for i=0,63 do w8(shot+i,0) end
+      w8(shot,1);w8(shot+0x0A,1);w8(shot+1,2)
+      w16(shot+5,r16(body+5));w16(shot+8,r16(body+8));w16(shot+0x20,0xA153)
+      w8(body+0x0E,0x81)
+      mark("Controlled weapon overlap",emu.framecount()+1,body,r8(body+1),r16(body+0x20),
+        r8(body+0x27),r16(body+5),r16(body+8))
+    end,0x01AD4E,"Slidame lethal weapon overlap","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local body=emu.getregister("D")
+      if r8(body+0x0A)==4 then
+        mark("Weapon hit dispatch",emu.framecount()+1,body,emu.getregister("X"))
+      end
+    end,0x08DA9B,"Slidame original weapon hit","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local body=emu.getregister("D")
+      damageObserved=true
+      mark("Body destruction",emu.framecount()+1,body,r8(body+1),r16(body+5),r16(body+8),r8(body+0x27))
+    end,0x01AD5E,"Slidame body destruction","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local slot=emu.getregister("D")
+      local kind=r8(slot+0x0B)&0x7F
+      if r8(slot+0x0A)~=0x2B or (kind~=6 and kind~=7) then return end
+      mark("Debris",emu.framecount()+1,slot,kind,r16(slot+5),r16(slot+8),r16(slot+0x1A),r16(slot+0x1C),r16(0x9D6))
+    end,0x01F0DF,"Slidame fragment initialized","System Bus")
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      local slot=emu.getregister("D")
+      mark("Side destruction",emu.framecount()+1,slot,r8(slot+3),r8(slot+0x3A),r16(slot+5),r16(slot+8))
+    end,0x01B1AA,"Slidame side destruction","System Bus")
+  end
   local function record(slot)
     if r8(slot)==0 then return end
     local typ=r8(slot+0x0A)
@@ -145,6 +186,7 @@ local function main()
     assert(nextSample==#offsets*2+1, "Incomplete field contact capture")
   end
   if probe == "crush" then assert(crushResult, "No crush result captured") end
+  if damagePhase then assert(damageObserved, "No body destruction captured") end
   mark("Complete",emu.framecount(),r16(0x1E5D),r16(0x1E60))
 end
 local ok,e=xpcall(main,debug.traceback)

@@ -1,16 +1,18 @@
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
 public static class X2EnemyFactories
 {
-    private static void EnsureDispatcher(BaseEngine engine)
+    internal static X2ActorDispatcher EnsureDispatcher(BaseEngine engine)
     {
-        if (engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Any()) return;
-        XSharp.Enemies.X2.X2ActorDispatcher dispatcher = engine.Entities.Create<XSharp.Enemies.X2.X2ActorDispatcher>();
+        if (engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault() is {} existing) return existing;
+        X2ActorDispatcher dispatcher = engine.Entities.Create<X2ActorDispatcher>();
         dispatcher.Spawn();
+        return dispatcher;
     }
     public static EntityReference<Scriver> AddScriver(this BaseEngine engine, ushort subtype, Vector origin)
     {

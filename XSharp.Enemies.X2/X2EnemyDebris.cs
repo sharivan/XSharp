@@ -27,8 +27,12 @@ public sealed class X2EnemyDebris : Sprite
         set
         {
             fragmentSubtype = value;
-            SpriteSheetName = value >= 22 ? "Aclanda" : "Scriver";
-            PaletteName = value >= 22 ? "aclandaPalette" : "scriverPalette";
+            (SpriteSheetName, PaletteName) = value switch
+            {
+                6 or 7 => (Slidame.Data.Key, Slidame.Data.Key),
+                >= 22 => ("Aclanda", "aclandaPalette"),
+                _ => ("Scriver", "scriverPalette")
+            };
         }
     }
     public override int ControllerPriority => 200 + (nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0x1818) / 32);

@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
@@ -17,7 +18,8 @@ public sealed class Slidame : ContentEnemy
     private static readonly int[] RiseDistance = [278, 406, 462, 462, 558];
     private static readonly FixedSingle RiseSpeed = FixedSingle.FromSubpixels(0x02A0);
 
-    private enum Phase { Waiting, Rising, AtAnchor, Departing }
+    private enum Phase { Waiting, Rising, AtAnchor, Departing, Fractured }
+    private static readonly int[] LeaveHeights = [528, 592, 656, 672, 736];
 
     // $06:BB59, indexed by (the next random byte & $3C) / 4.
     private static readonly (short X, short Up)[] Drift =
@@ -31,13 +33,17 @@ public sealed class Slidame : ContentEnemy
     private Phase phase;
     private int controllerAge;
     private FixedSingle anchorY;
+    private FixedSingle anchorX;
     private long departureFrame;
+    private long fractureFrame;
     private bool restoreOffscreenCull;
     private EntityReference<SlidameSideDevice>? left;
     private EntityReference<SlidameSideDevice>? right;
     internal bool SidesReady { get; private set; }
     internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
+    internal bool Fractured => phase == Phase.Fractured && !MarkedToRemove;
+    internal long FractureAge => Engine.FrameCounter - fractureFrame + 1;
 
     public static EnemyDefinition Data { get; } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
@@ -52,6 +58,8 @@ public sealed class Slidame : ContentEnemy
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<SlidameSideDevice>();
         Engine.PrecacheEntityAssets<SlidameTrail>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-19");
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-29");
     }
@@ -64,6 +72,7 @@ public sealed class Slidame : ContentEnemy
         phase = Phase.Waiting;
         controllerAge = 0;
         anchorY = (Origin.Y.Floor() - RiseDistance[Variant]) & ~1;
+        anchorX = Origin.X;
         left = right = null;
         SidesReady = false;
         restoreOffscreenCull = false;
@@ -81,6 +90,11 @@ public sealed class Slidame : ContentEnemy
         if (phase == Phase.AtAnchor)
         {
             AdvanceEncounter();
+            return;
+        }
+        if (phase == Phase.Fractured)
+        {
+            AdvanceFracturedEncounter();
             return;
         }
         if (phase == Phase.Departing)
@@ -122,6 +136,35 @@ public sealed class Slidame : ContentEnemy
         base.OnDeath();
     }
 
+    protected override bool OnBreak()
+    {
+        if (phase == Phase.Fractured) return false;
+        bool anchored = phase == Phase.AtAnchor;
+        phase = Phase.Fractured;
+        fractureFrame = Engine.FrameCounter;
+        Visible = false;
+        Invincible = true;
+        CollisionData = CollisionData.NONE;
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+        if (Health != 0) Health = 0;
+        EmitDestruction(Origin, Direction, device: false, anchored: anchored);
+        return false;
+    }
+
+    internal static void EmitDestruction(Vector origin, Direction direction, bool device, bool anchored = false)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+        {
+            Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, OriginalGame.X2,
+                "Enemy explosion", typeof(X2EnemyExplosion).FullName);
+            return;
+        }
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        dispatcher.SpawnExplosion(origin);
+        dispatcher.QueueSlidameFragments(origin, direction, device, anchored);
+    }
+
     private EntityReference<SlidameSideDevice> SpawnSide(bool isRight)
     {
         var side = Engine.Entities.Create<SlidameSideDevice>();
@@ -139,8 +182,7 @@ public sealed class Slidame : ContentEnemy
             return;
 
         // Large effect 03 updates before the body and its side devices.
-        var player = Engine.Player is { Alive: true, Dying: false, NoClip: false, Teleporting: false, PlayerSpawning: false } victim
-            ? victim : null;
+        var player = ContactPlayer();
         Direction contacts = Direction.NONE;
         bool leftSignaled = a.AdvanceFields(player, ref contacts);
         bool rightSignaled = b.AdvanceFields(player, ref contacts);
@@ -153,16 +195,7 @@ public sealed class Slidame : ContentEnemy
             b.ClearFieldStop();
         }
 
-        // $01:ADB0..ADEF consumes the horizontal contacts once per update.
-        if (player != null && SlidameFieldContact.Crushes(contacts,
-            player.OnLadderOnly || player.TopLadderClimbing || player.TopLadderDescending,
-            a.FieldStopped, b.FieldStopped))
-        {
-            // $08:DBE4 applies this damage directly. X2's body part subtracts
-            // two points here and the ordinary enemy-hit invulnerability is bypassed.
-            int damage = Engine.PlayerArmorParts.HasFlag(ArmorParts.Body) ? 48 : 50;
-            player.Health = FixedSingle.Max(0, player.Health - damage);
-        }
+        ApplyCrush(player, contacts, a.FieldStopped, b.FieldStopped);
 
         SidesReady |= a.Waiting && b.Waiting;
         if (a.Finished && b.Finished)
@@ -172,6 +205,42 @@ public sealed class Slidame : ContentEnemy
             departureFrame = Engine.FrameCounter;
             phase = Phase.Departing;
         }
+    }
+
+    private static Player? ContactPlayer()
+        => Engine.Player is { Alive: true, Dying: false, NoClip: false, Teleporting: false, PlayerSpawning: false } player
+            ? player : null;
+
+    private static void ApplyCrush(Player? player, Direction contacts, bool leftStopped, bool rightStopped)
+    {
+        // $01:ADB0..ADEF consumes the horizontal contacts once per update.
+        if (player == null || !SlidameFieldContact.Crushes(contacts,
+            player.OnLadderOnly || player.TopLadderClimbing || player.TopLadderDescending, leftStopped, rightStopped)) return;
+
+        // $08:DBE4 applies the damage directly, bypassing ordinary hit invulnerability.
+        int damage = Engine.PlayerArmorParts.HasFlag(ArmorParts.Body) ? 48 : 50;
+        player.Health = FixedSingle.Max(0, player.Health - damage);
+    }
+
+    private void AdvanceFracturedEncounter()
+    {
+        var player = ContactPlayer();
+        Direction contacts = Direction.NONE;
+        var a = left?.Target;
+        var b = right?.Target;
+        if (a is { Alive: true } && b is { Alive: true })
+        {
+            bool teardown = FractureAge > 1;
+            a.AdvanceFields(player, ref contacts, teardown);
+            b.AdvanceFields(player, ref contacts, teardown);
+            ApplyCrush(player, contacts, a.FieldStopped, b.FieldStopped);
+            if (!a.Ruined || !b.Ruined) return;
+        }
+        if (Engine.Camera is not {} camera || Engine.Player is not {} target) return;
+        int height = LeaveHeights[Variant];
+        if (unchecked((ushort)(anchorX.Floor() - camera.Left.Floor() + 128)) >= 512
+            || unchecked((ushort)(anchorY.Floor() - target.PixelOrigin.Y.Floor() + height)) >= 224 + height * 2)
+            Kill();
     }
 
     private bool InDepartureWindow()
@@ -184,6 +253,6 @@ public sealed class Slidame : ContentEnemy
     // Phase 06 does not call the motion helper. The 8.8 rise velocity is still
     // stored and later consulted by the stage departure path.
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
-        => phase == Phase.AtAnchor || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureFrame
+        => phase is Phase.AtAnchor or Phase.Fractured || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureFrame
             ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
 }

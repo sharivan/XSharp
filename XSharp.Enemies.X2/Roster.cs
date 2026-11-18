@@ -43,7 +43,12 @@ public static class X2EnemyRoster
     });
     internal static void Register(EnemyContentRegistry registry)
     {
-        ContentEnemyRegistration.Register(registry, OriginalGame.X2, Definitions.Where(d => d.Art.EventId != 0x2F));
+        ContentEnemyRegistration.Register(registry, OriginalGame.X2, Definitions.Where(d => d.Art.EventId is not 0x04 and not 0x2F));
+        registry.Register(OriginalGame.X2, 0x04, (engine, subtype, origin) =>
+        {
+            XSharp.Engine.X2EnemyFactories.EnsureDispatcher(engine);
+            return ContentEnemyRegistration.Create(engine, Slidame.Data, subtype, origin);
+        });
         registry.Register(OriginalGame.X2, 0x2F, (engine, subtype, origin) => subtype != 1
             ? ContentEnemyRegistration.Create(engine, RideroidG.Data, subtype, origin) : null);
     }

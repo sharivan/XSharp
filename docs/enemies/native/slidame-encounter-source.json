@@ -167,6 +167,18 @@
       "length": 75,
       "sha256": "EC28C24302383C3A79B390B502F4E20B558C1A43D2E54EC692B62407E022E79A",
       "purpose": "Direct damage service and lethal path"
+    },
+    {
+      "address": "01B12B",
+      "length": 30,
+      "sha256": "6F5181643D8D97EC071F94D851CD653C25E6CB720E9F88A792D1968FFC00463B",
+      "purpose": "Body small-debris allocator and instance initialization"
+    },
+    {
+      "address": "06EB50",
+      "length": 8,
+      "sha256": "B39067982C32884E6E9E1860662F29F01A7E1AEFFFA283A3FA09441D412CA4EE",
+      "purpose": "Subtype 06/07 debris selects Slidame animation group 02 and frames 0A/0B"
     }
   ],
   "placements": [
@@ -963,5 +975,170 @@
       "Two horizontal push flags, or either flag in native ladder states 26, 28 or 2A, cause direct 50-point damage unless both devices have stopped. The body part reduces that value to 48."
     ],
     "limits": "Controlled original Intro probes and engine tests. The engine reuses the current player hitbox and its terrain collision state. Auxiliary vertical contact flags and the startup carry helper are not direct mappings. Stage 09 is not observed in this fixture."
+  },
+  "destructionObservation": {
+    "emulator": "BizHawk 2.11 / BSNESv115+ with pinned X2 USA ROM",
+    "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
+    "harnessLfSha256": "1CBA00B08505B1A16D281F417E2AA6E70265654E6C8A36E5F2B099331DE676D8",
+    "method": "At 01:AD4E, a synthetic active weapon uses a free 10D8 slot and overlaps the body using shape A153. The capture forces the draw gate and lets the original 08:D79A scan and 01:AD5E teardown run. It records control flow after an overlap.",
+    "fragmentColumns": [
+      "subtype",
+      "x",
+      "y",
+      "vx88Signed",
+      "vy88Up",
+      "seedAfter"
+    ],
+    "scenarios": [
+      {
+        "mode": "damage-rising",
+        "bodyHitFrame": 1899,
+        "bodyHitLogicTick": 73,
+        "normalizedTraceSha256": {
+          "boot.txt": "D684ED6DADFD14C0701C4EB195D14ADDD3723AE848FF3F04C20B6589D1E17F3C",
+          "queues.csv": "0B25B8541CF733A6FC8338A37FFDD8383143099CB006A14902A61EBDDCFE957C",
+          "frames.csv": "FE3EEE30F6510F663774F0475F442079C828892F3DC42FDCE94E8AE43547F791"
+        },
+        "fragmentBatches": [
+          {
+            "frame": 1899,
+            "seedBefore": 27942,
+            "fragments": [
+              [
+                6,
+                6528,
+                630,
+                256,
+                1024,
+                54851
+              ],
+              [
+                6,
+                6528,
+                630,
+                128,
+                1280,
+                34893
+              ],
+              [
+                6,
+                6528,
+                630,
+                128,
+                512,
+                51887
+              ],
+              [
+                7,
+                6528,
+                630,
+                512,
+                512,
+                8239
+              ],
+              [
+                7,
+                6528,
+                630,
+                512,
+                768,
+                8624
+              ]
+            ]
+          }
+        ],
+        "common23": {
+          "sharedExplosionFrames": [
+            1899
+          ],
+          "trailFrameRange": null,
+          "trailRequestsPerUpdate": 0
+        }
+      },
+      {
+        "mode": "damage-fields",
+        "bodyHitFrame": 2071,
+        "bodyHitLogicTick": 244,
+        "normalizedTraceSha256": {
+          "boot.txt": "09060419E191867BB4607BA77497A591B5DF5E86EF87F493CF81AFBB0511217E",
+          "queues.csv": "FB63ED6BB7660509A0D2B8BA2B3E74168A7C95CC47FFF4AE8DAB6CA07B6F9E89",
+          "frames.csv": "CDE58009DB221609C7BC77302F13F4B52EDA213F0C049E90733701E4B7C7FEE6"
+        },
+        "fragmentBatches": [
+          {
+            "frame": 2071,
+            "seedBefore": 8800,
+            "fragments": [
+              [
+                6,
+                6528,
+                410,
+                384,
+                512,
+                14334
+              ],
+              [
+                6,
+                6528,
+                410,
+                128,
+                1152,
+                63131
+              ],
+              [
+                6,
+                6528,
+                410,
+                512,
+                896,
+                43560
+              ]
+            ]
+          },
+          {
+            "frame": 2106,
+            "seedBefore": 22685,
+            "fragments": [
+              [
+                7,
+                6453,
+                415,
+                384,
+                1024,
+                7362
+              ],
+              [
+                7,
+                6601,
+                415,
+                -640,
+                1152,
+                538
+              ]
+            ]
+          }
+        ],
+        "common23": {
+          "sharedExplosionFrames": [
+            2071,
+            2106,
+            2106
+          ],
+          "trailFrameRange": [
+            2074,
+            2105
+          ],
+          "trailRequestsPerUpdate": 2
+        }
+      }
+    ],
+    "rules": [
+      "01:AD5E requests Common 23 at 08:E0F3 before the small pool allocations. Three subtype 06 fragments always follow. Phase other than 06 adds two subtype 07 fragments.",
+      "Each initialized fragment consumes two 08:CB42 draws. The seeds at batch start are inferred by inverting the pinned generator from the observed per-fragment outputs.",
+      "01:B15E dispatches the currently active side routine on the hit update before checking the owner phase. 01:B194 then increments the side teardown index every fourth update.",
+      "A trail at the indexed generation runs 01:E95D on each update and refreshes animation 0C. 01:B1AA requests the shared Common 23 and one subtype 07 fragment for each side on the fourth update after the last trail generation.",
+      "The destroyed body remains invisible in phase 0A and retains its encounter state until the cleanup path. The derived leave gate uses the anchor versus camera X and the player Y offsets in 06:BF09."
+    ],
+    "limits": "Controlled Intro weapon overlaps. The XSharp regressions compare request cadence and fragment launch state at observed seeds. Live stage 09, the exit map restoration, the near-target damaged-field motion at 01:D71A, natural-input overlap and SPC arbitration remain unverified."
   }
 }

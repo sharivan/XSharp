@@ -416,6 +416,17 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var sheets=Get<List<SpriteSheet>>("spriteSheets");Get<Dictionary<string,int>>("spriteSheetsByName")["Explosion"]=sheets.Count;sheets.Add(explosion);
         var enemy=Spawn(type);
         enemy.SmallHealthDropOdd=enemy.SmallAmmoDropOdd=enemy.BigHealthDropOdd=enemy.BigAmmoDropOdd=enemy.LifeUpDropOdd=0;enemy.NothingDropOdd=100;
+        if (enemy is XSharp.Enemies.X2.Slidame body)
+        {
+            PrepareSlidameDestruction();
+            body.Break();
+            AdvanceSlidameEncounter(body);
+            Assert.True(body.Alive && !body.Visible && !body.MarkedToRemove);
+            Assert.Equal(0, (int)body.Health);
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
+            return;
+        }
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
         Assert.Single(engine.Entities.OfType<ExplosionEffect>());
@@ -510,6 +521,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             PrepareFamily(typeof(XSharp.Enemies.X2.Sabottein),visited);
             PrepareFamily(typeof(XSharp.Enemies.X2.Rightod),visited);
         }
+        if (type == typeof(XSharp.Enemies.X2.Slidame)) PrepareSlidameParts();
     }
     private void CompleteSpawns()
     {

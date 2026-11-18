@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Moq;
+using Moq.Protected;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
@@ -185,6 +187,129 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(hp, (int)player.Health);
     }
 
+    [Fact]
+    public void SlidameHitDuringRiseSpawnsFiveNativeFragmentsAndKeepsAHiddenBody()
+    {
+        Floor();
+        var body = SpawnSlidame(0, (256, 688));
+        var player = Target();
+        player.Origin = (183, 688);
+        PrepareSlidameDestruction();
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+
+        for (int tick = 51; tick <= 73; tick++)
+        {
+            SetSlidameFrame(tick);
+            AdvanceSlidameEncounter(body);
+        }
+
+        engine.RNG.UpdateSeed(27942);
+        player.Hurt(body, 1);
+        AdvanceSlidameEncounter(body);
+        Assert.True(body.Alive && !body.Visible && !body.MarkedToRemove);
+        Assert.Equal(FixedSingle.ZERO, body.Health);
+        Assert.Equal((byte)0x23, Assert.Single(requests).Command);
+        Assert.Empty(engine.Entities.OfType<SlidameSideDevice>());
+        AssertSlidameFragments(
+            [6, 6, 6, 7, 7],
+            [(256, 1024), (128, 1280), (128, 512), (512, 512), (512, 768)],
+            [new(256, 630), new(256, 630), new(256, 630), new(256, 630), new(256, 630)]);
+        Assert.Equal(8624, engine.RNG.Value);
+        body.Break();
+        Assert.Single(requests);
+    }
+
+    [Fact]
+    public void SlidameHitWhileFieldsMoveRemovesTrailsInGenerationOrderBeforeBothSideExplosions()
+    {
+        var body = PrepareSlidameContactEncounter(out var player);
+        PrepareSlidameDestruction();
+        for (int tick = 232; tick < 244; tick++)
+        {
+            SetSlidameFrame(tick);
+            AdvanceSlidameEncounter(body);
+        }
+
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        SetSlidameFrame(244);
+        engine.RNG.UpdateSeed(8800);
+        player.Hurt(body, 1);
+        AdvanceSlidameEncounter(body);
+        Assert.True(body.Alive && !body.Visible && !body.MarkedToRemove);
+        AssertSlidameFragments([6, 6, 6], [(384, 512), (128, 1152), (512, 896)],
+            [new(256, 410), new(256, 410), new(256, 410)]);
+        Assert.Equal(43560, engine.RNG.Value);
+
+        for (int tick = 245; tick <= 282; tick++)
+        {
+            SetSlidameFrame(tick);
+            // Pin the native seed at the side allocation to isolate the two
+            // fragment draws from unrelated global RNG updates between batches.
+            if (tick == 279) engine.RNG.UpdateSeed(22685);
+            AdvanceSlidameEncounter(body);
+        }
+
+        var sides = engine.Entities.OfType<SlidameSideDevice>().ToArray();
+        Assert.Equal(2, sides.Length);
+        Assert.All(sides, side => Assert.True(side.Ruined && !side.Visible));
+        Assert.Equal(67, requests.Count);
+        Assert.Equal(new[] { 244L, 279L, 279L }, requests.Where(r => r.Action == "Enemy explosion").Select(r => r.Frame));
+        Assert.Equal(Enumerable.Range(247, 32).SelectMany(tick => new[] { (long)tick, tick }),
+            requests.Where(r => r.Action == "Slidame trail destruction").Select(r => r.Frame));
+        Assert.All(requests, request =>
+        {
+            Assert.Equal((byte)0x23, request.Command);
+            Assert.Equal("Common", request.Context);
+        });
+        AssertSlidameFragments([6, 6, 6, 7, 7],
+            [(384, 512), (128, 1152), (512, 896), (384, 1024), (-640, 1152)],
+            [new(256, 410), new(256, 410), new(256, 410), new(181, 415), new(329, 415)]);
+        Assert.Equal(538, engine.RNG.Value);
+    }
+
+    private void AssertSlidameFragments(byte[] subtypes, (int X, int Up)[] speed, Vector[] origins)
+    {
+        var fragments = engine.Entities.OfType<X2EnemyDebris>().OrderBy(fragment => fragment.Index).ToArray();
+        Assert.Equal(subtypes, fragments.Select(fragment => fragment.FragmentSubtype));
+        Assert.Equal(origins, fragments.Select(fragment => fragment.PixelOrigin));
+        Assert.Equal(speed.Select(v => new Vector(FixedSingle.FromSubpixels(v.X), FixedSingle.FromSubpixels(-v.Up))),
+            fragments.Select(fragment => fragment.Velocity));
+        Assert.All(fragments, fragment =>
+        {
+            Assert.Equal(Slidame.Data.Key, fragment.SpriteSheetName);
+            Assert.Equal(fragment.FragmentSubtype == 6 ? 26 : 27, fragment.OriginalState.AnimationFrame);
+        });
+    }
+
+    private void PrepareSlidameDestruction()
+    {
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (var type in new[] { typeof(X2ActorDispatcher), typeof(X2EnemyExplosion), typeof(X2EnemyDebris) })
+            actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+
+        var sheet = new MemorySheet();
+        var animation = sheet.AddFrameSquence("Original");
+        for (int frame = 0; frame < 9; frame++) animation.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")["X2 Enemy Explosion"] = sheets.Count;
+        sheets.Add(sheet);
+
+        var channel = new Mock<SoundChannel>(1f);
+        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
+        Set("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
+        Set("precachedSounds", new List<PrecachedSound> { new("Enemy Die (1)", "fixture") });
+        Set("precachedSoundsByName", new Dictionary<string, int> { ["Enemy Die (1)"] = 0 });
+
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+    }
+
+    private void SetSlidameFrame(int tick)
+        => typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+
     private Slidame PrepareSlidameContactEncounter(out Player player)
     {
         Floor();
@@ -231,7 +356,7 @@ public partial class CommonEnemyIntegrationTests
     private void AdvanceSlidameEncounter(Slidame body)
     {
         var actors = engine.Entities.Where(entity => entity.Alive && !entity.MarkedToRemove &&
-            entity.GetType().Name.StartsWith("Slidame", StringComparison.Ordinal))
+            (entity is X2ActorDispatcher || entity.GetType().Name.StartsWith("Slidame", StringComparison.Ordinal)))
             .OrderBy(entity => entity.UpdateAfterCamera).ThenBy(entity => entity.ControllerPriority).ToArray();
         foreach (var actor in actors)
         {

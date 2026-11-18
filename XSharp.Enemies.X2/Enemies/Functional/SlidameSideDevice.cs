@@ -1,7 +1,9 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
@@ -13,7 +15,7 @@ namespace XSharp.Enemies.X2;
 /// other, then retract and release their linked field effects.</summary>
 internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 {
-    private enum Phase { Outward, Waiting, Inward, Finished }
+    private enum Phase { Outward, Waiting, Inward, Finished, Dismantling, Ruined }
     private const int PauseUpdates = 40;
     private const int TrailInterval = 4;
     private const int RetractInterval = 16;
@@ -29,12 +31,16 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     private int timer;
     private int initialReturnTimer;
     private bool allocationStopped;
+    private long lastActiveFrame;
     private List<EntityReference<SlidameField>> fields = [];
 
     internal int Generation { get; private set; }
     internal bool Waiting => phase == Phase.Waiting;
     internal bool Returning => phase == Phase.Inward;
     internal bool Finished => phase == Phase.Finished;
+    internal bool Ruined => phase == Phase.Ruined;
+    internal bool Dismantling => phase is Phase.Dismantling or Phase.Ruined;
+    internal int DestructionGeneration { get; private set; }
     internal bool FieldStopped { get; private set; }
     internal short ReturnSpeed => (short)(Right ? -0x80 : 0x80);
 
@@ -45,6 +51,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         phase = Phase.Outward;
         timer = TrailInterval - 1;
         Generation = 0;
+        DestructionGeneration = 0;
+        lastActiveFrame = -1;
         FieldStopped = allocationStopped = false;
         fields.Clear();
         Health = 1;
@@ -58,12 +66,32 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     protected override void ThinkOriginalControl()
     {
-        if (Body?.Target is not { Alive: true, EncounterActive: true } body)
+        if (Body?.Target is not { Alive: true, MarkedToRemove: false } body)
+        {
+            Kill();
+            return;
+        }
+        if (body.Fractured)
+        {
+            // $01:B15E dispatches the current routine before checking the
+            // body state, so the hit frame still advances that routine once.
+            if (body.FractureAge == 1 && lastActiveFrame != Engine.FrameCounter)
+                AdvanceActive(body);
+            if (!Ruined) Dismantle(body);
+            return;
+        }
+        if (!body.EncounterActive)
         {
             Kill();
             return;
         }
 
+        AdvanceActive(body);
+    }
+
+    private void AdvanceActive(Slidame body)
+    {
+        lastActiveFrame = Engine.FrameCounter;
         switch (phase)
         {
             case Phase.Outward:
@@ -85,6 +113,18 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
 
         AdvanceOriginalAnimation();
+    }
+
+    private void Dismantle(Slidame body)
+    {
+        phase = Phase.Dismantling;
+        DestructionGeneration = (int)(body.FractureAge / 4);
+        if (DestructionGeneration <= Generation) return;
+
+        // $01:B1AA fires on the fourth update after the last trail generation.
+        Slidame.EmitDestruction(Origin, Direction, device: true);
+        phase = Phase.Ruined;
+        Visible = false;
     }
 
     private void SlideOutward()
@@ -192,13 +232,13 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
     }
 
-    internal bool AdvanceFields(Player? player, ref Direction contacts)
+    internal bool AdvanceFields(Player? player, ref Direction contacts, bool teardown = false)
     {
         bool signaled = false;
         foreach (var reference in fields)
         {
             if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
-            if (field.Step(FieldStopped, ReturnSpeed, player, ref contacts))
+            if (field.Step(FieldStopped || teardown, ReturnSpeed, player, ref contacts))
             {
                 FieldStopped = true;
                 signaled = true;
@@ -219,12 +259,13 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
     public override bool UpdateAfterCamera => true;
     private bool waiting;
     private bool returning;
+    private bool breaking;
 
     [Precache] internal static void Precache() { }
 
     protected override void InitializeOriginalControl()
     {
-        waiting = returning = false;
+        waiting = returning = breaking = false;
         ContactDamage = 0;
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -238,7 +279,17 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
 
     protected override void ThinkOriginalControl()
     {
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner || owner.Finished)
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
+        {
+            Kill();
+            return;
+        }
+        if (owner.Dismantling)
+        {
+            Dismantle(owner.DestructionGeneration);
+            return;
+        }
+        if (owner.Finished)
         {
             Kill();
             return;
@@ -261,6 +312,25 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         else
             waiting = true;
         AdvanceOriginalAnimation();
+    }
+
+    private void Dismantle(int destructionGeneration)
+    {
+        if (destructionGeneration == Generation)
+        {
+            // $01:E95D refreshes animation 0C and queues 23 each time the
+            // counter matches, until the side progresses to the next segment.
+            Engine.PlayCommonSound(CommonAudioAction.EnemyExplosion, OriginalGame.X2,
+                "Slidame trail destruction", typeof(SlidameTrail).FullName);
+            SetOriginalAnimation(12);
+            breaking = true;
+            return;
+        }
+        if (breaking)
+        {
+            AdvanceOriginalAnimation();
+            if ((OriginalAnimation.Flags & 0x80) != 0) Kill();
+        }
     }
 
     protected override void OnDeath()

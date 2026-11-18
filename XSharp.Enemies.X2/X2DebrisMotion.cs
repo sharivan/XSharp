@@ -5,7 +5,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Scriver/Aclanda fragment initialization and free flight, X2 USA $01:F068..F138.</summary>
+/// <summary>Native X2 fragment initialization and free flight, $01:F068..F138.</summary>
 [Serializable]
 internal sealed class X2DebrisMotion
 {
@@ -20,12 +20,21 @@ internal sealed class X2DebrisMotion
 
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
-        if (subtype is not (>= 8 and <= 10) and not (>= 22 and <= 28)) throw new ArgumentOutOfRangeException(nameof(subtype));
+        if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28)) throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin; Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
-        Animation.Set((byte)(subtype >= 22 ? subtype - 5 : subtype - 1));
+        if (subtype is 6 or 7)
+        {
+            // $06:EB50/EB54 use animation group 02 selectors 0A and 0B.
+            Animation = new SlidameDebrisAnimation();
+            Animation.Set((byte)(subtype + 4));
+        }
+        else
+        {
+            Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
+            Animation.Set((byte)(subtype >= 22 ? subtype - 5 : subtype - 1));
+        }
     }
 
     internal bool Step(int cameraX, int cameraY)
@@ -51,4 +60,12 @@ internal sealed class X2DebrisMotion
     // The engine's fixed point is signed. Sign-extend native 24-bit position
     // before converting so a particle just above Y=0 remains at a negative Y.
     private static FixedSingle Coordinate(int value) => FixedSingle.FromSubpixels(value << 8 >> 8);
+
+    [Serializable]
+    private sealed class SlidameDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript Body = new(0xA6CC, [new(1, 0x80, 26)], 0);
+        private static readonly X2AnimationScript Side = new(0xA6D1, [new(1, 0x80, 27)], 0);
+        protected override X2AnimationScript Script(byte id) => id == 10 ? Body : Side;
+    }
 }
