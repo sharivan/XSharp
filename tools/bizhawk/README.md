@@ -209,3 +209,8 @@ terreno do projétil 13 para capturar a fase de perseguição.
 ```powershell
 python tools/parity/package_sea_canthller_capture.py C:/private/volley XSharp.Tests/Fixtures/Enemies/sea-canthller-projectiles.csv --projectiles C:/private/bubble C:/private/volley-flight
 ```
+
+Use `"beam"` como quarto argumento para registrar a busca, a captura, o
+dano e a liberação no arquivo `searchlight.csv`. Com 2.400 quadros, esse
+modo reproduziu os quatro arquivos da captura passiva com os mesmos hashes.
+Ele acrescenta apenas observação nas rotinas de busca e captura.

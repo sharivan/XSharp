@@ -508,6 +508,20 @@
     "Evidence": "0393E5"
   },
   {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 115,
+    "Name": "Sea Canthller Searchlight Sweep",
+    "Evidence": "03925D"
+  },
+  {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 45,
+    "Name": "Sea Canthller Searchlight Capture",
+    "Evidence": "0392F2"
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 66,

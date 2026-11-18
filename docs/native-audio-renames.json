@@ -676,6 +676,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/05fe168797e2be31a73952da461fd6b1e8a70d11852950f78a75c200ef92a6e0.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-2D-sea-canthller-searchlight-capture.flac",
+      "originalManifest": "X2/Sfx/Clips/05fe168797e2be31a73952da461fd6b1e8a70d11852950f78a75c200ef92a6e0.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-2D-sea-canthller-searchlight-capture.flac.clip.json",
+      "sha256": "9F73D65D1A71ACFB79331DFB6506A1C9F31861EDD820F16CDA2B660A8322D8AD",
+      "pcmSha256": "0D976647C2C9FAD93D42362D6CF3C6C9A4A33F5542C5728510EA18E78AEAF822",
+      "deduplicationKey": "05fe168797e2be31a73952da461fd6b1e8a70d11852950f78a75c200ef92a6e0"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac",
       "renamedFile": "X2/Sfx/Clips/x2-2E-projectile-release-and-reflection.flac",
       "originalManifest": "X2/Sfx/Clips/d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac.clip.json",
@@ -803,6 +813,16 @@
       "sha256": "BA86328F5B82CFA399BB4158CE94119A8F0D00D8DCA29B59D396013E6BDE3FD6",
       "pcmSha256": "21B11B9AC0E08F844EA6363F07922321DC69E17276E216C1EA8362543558FB20",
       "deduplicationKey": "012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/e9530b5dc94d7adb67bbb0cfc2fa52280fa091465fb74145d7b396cc61076835.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-73-sea-canthller-searchlight-sweep.flac",
+      "originalManifest": "X2/Sfx/Clips/e9530b5dc94d7adb67bbb0cfc2fa52280fa091465fb74145d7b396cc61076835.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-73-sea-canthller-searchlight-sweep.flac.clip.json",
+      "sha256": "552F652BBCD9DDA3E5E414090332C2F759543EB1B4E65EEACD8AB6AF07144A94",
+      "pcmSha256": "889F91E2C36F170AC14AA2259D8FA4C992C0A6A1B2040B0092FD33AA33E9F3C5",
+      "deduplicationKey": "e9530b5dc94d7adb67bbb0cfc2fa52280fa091465fb74145d7b396cc61076835"
     },
     {
       "game": "X2",

@@ -1395,6 +1395,38 @@
       ]
     },
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 115,
+      "name": "Sea Canthller Searchlight Sweep",
+      "calls": [
+        {
+          "address": "03925D",
+          "target": "00851E",
+          "spanStart": "03924D",
+          "bytes": "3F1F20E694D012ADCC09297FD006A973221E8500200895F0",
+          "sha256": "59DC54C2CC7746651AB5B0E9EE07AA8039226A84269E087B8AC662BBC4D44659"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 45,
+      "name": "Sea Canthller Searchlight Capture",
+      "calls": [
+        {
+          "address": "0392F2",
+          "target": "00851E",
+          "spanStart": "0392E2",
+          "bytes": "CD00A906850360ADCC092907D006A92D221E850020989420",
+          "sha256": "8C391E2D3E2059869B48937A9981661FA44C77C8E01A03CDA3E2E4221F502933"
+        }
+      ]
+    },
+    {
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",

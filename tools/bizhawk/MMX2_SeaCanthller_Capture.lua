@@ -120,8 +120,22 @@ local function main()
   local maps = assert(io.open(root .. "/maps.csv", "w"))
   maps:write("frame,tick,x,y,map\n")
   local hooks = {}
-  local shots
-  if combat then
+  local shots, beam
+  if combat == "beam" then
+    beam = assert(io.open(root .. "/searchlight.csv", "w"))
+    beam:write("frame,tick,pc,slot,step,angleWord,blend,command,partX,partY,playerX,playerY,playerVX,playerVY,player26,playerHealth,player0A62,window0,window1,windowMix,aim\n")
+    for _, pc in ipairs({0x0391F9, 0x039233, 0x03925D, 0x039261, 0x039267, 0x0392B1,
+                         0x0392CF, 0x0392F2, 0x039331, 0x03933B, 0x03934B, 0x03963F}) do
+      hooks[#hooks + 1] = event.on_bus_exec(function()
+        local slot = emu.getregister("D")
+        local parent = r16(slot + 0x33)
+        beam:write(table.concat({emu.framecount() + 1, r8(0x9CC), string.format("%06X", pc),
+          slot, r8(slot + 3), r16(slot + 0x1E), r8(0xC5), r8(parent + 0x3B), r16(slot + 5), r16(slot + 8),
+          r24(0x9DC), r24(0x9DF), r16(0x9F2), r16(0x9F4), r8(0x9FE), r8(0x9FF), r8(0xA62),
+          r8(0x8ED), r8(0x8F4), r8(0x1FAB), r16(0x7F86)}, ",") .. "\n")
+      end, pc, "Sea Canthller searchlight", "System Bus")
+    end
+  elseif combat then
     assert(combat == "passive" or combat == "volley" or combat == "bubble" or combat == "volley-flight",
       "Unexpected combat probe")
     shots = assert(io.open(root .. "/projectiles.csv", "w"))
@@ -225,6 +239,7 @@ local function main()
   input:close()
   maps:close()
   if shots then shots:close() end
+  if beam then beam:close() end
   assert(not combatCommand or forcedCombat, "Controlled command did not run")
   assert(observedParent and observedChildren, "Capture did not activate the complete actor")
   mark("Complete", emu.framecount(), frames)

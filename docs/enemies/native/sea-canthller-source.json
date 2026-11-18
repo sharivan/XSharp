@@ -28,7 +28,11 @@
     { "address": "01D070", "length": 235, "sha256": "DD9D56FC2EEE824ECC4EEAFBE173F5180E4A125E36B06EFBED36A98381D70F85", "purpose": "projectile 12 drag, terrain test, burst and expanded hitbox" },
     { "address": "03DDB8", "length": 393, "sha256": "FAE6C3639FAFA0912589EF669A186B517F77BEE0C88465BE84937E6EF302573C", "purpose": "projectile 13 turn, homing, Cx4 displacement, timeout and removal" },
     { "address": "06E008", "length": 65, "sha256": "A63022D9B176340D91C911BDC83CEB128826ABEE595984EF5498E924032DC7E7", "purpose": "projectile boxes, signed turning rates, pose and flip selectors" },
-    { "address": "06CCEA", "length": 38, "sha256": "4E4650E11FC30B793F3061F1BCF93B219C69D26D0BAFEC3B0AE37CBFB56F46A0", "purpose": "volley origins and the eight part explosion offsets" }
+    { "address": "06CCEA", "length": 38, "sha256": "4E4650E11FC30B793F3061F1BCF93B219C69D26D0BAFEC3B0AE37CBFB56F46A0", "purpose": "volley origins and the eight part explosion offsets" },
+    { "address": "0391B2", "length": 466, "sha256": "EBBD480456DB752CE9731A052B85BB25FC4F89F47D19F8783BF53C9EF3698B24", "purpose": "searchlight sweep, initial capture, damage and release states" },
+    { "address": "039498", "length": 254, "sha256": "B8327853D8493DF67BC6059CD7A25146F405C4280BF6BC2FEFD8CBCE63AC7D86", "purpose": "searchlight rotation, bounds and two aim gates" },
+    { "address": "039596", "length": 350, "sha256": "1345F1A612F1D5C97E56B5F91D48B71D50D6C85DD2AA578FA7C1130A7B45537F", "purpose": "aim geometry, Cx4 window generation, PPU reset and parity-selected DMA buffers" },
+    { "address": "06CD10", "length": 90, "sha256": "F8376943B376C3396DB9D44D637EF4B828603723B337E5E4EA13293142263741", "purpose": "window DMA descriptors, captured color triples and three searchlight exclusion regions" }
   ],
   "observed": [
     "The type 29 parent is placed by stage 03 at (384, 1216), then initializes its own origin to (128, 1200) and its remaining-part counter at offset 3F to 6. It allocates eight actor-pool children with ID 2A and subtypes 7 through 0. Each receives the parent's direct-page slot address in its word 33.",
@@ -130,6 +134,29 @@
     "gateExtractor": "MegaEDXCore/MegaEDX/Mmx2SeaCanthllerGateMaps.cs",
     "runtimeSmoke": "tests/XSharp.LevelSmoke/SeaCanthllerSmoke.cs checks eight poses, the first gate, the cached native sound, and advancing 24 frames from a restored save.",
     "oldSaves": "The body keeps its serialized fields unchanged. Earlier saves without a linked encounter retain their previously serialized body and resume its fallback controller."
+  },
+  "searchlightObservation": {
+    "mode": "beam",
+    "captureFrames": 2400,
+    "observedScriptSha256": "615229481BC49F6D94043F0F6D54E4F127A947E83B7D94B93F16BD3039A37F36",
+    "traceRows": 4933,
+    "traceRowsSha256LfWithoutHeader": "9A53800DA75B6AB2AE90718FFB66B2B26E98C1CC3DB482311CA7A3AFCF62CD0C",
+    "unchangedBaselineStreams": ["actors.csv", "body-input.csv", "dispatch.csv", "maps.csv"],
+    "sweep": "Subtype 1 rotates with a signed step and reverses at the 20 and E0 thresholds. A living part can sweep with parent command 00. The aim is relative to (bodyX + 23, bodyY + 24), with a wide capture gate and a narrow damage gate.",
+    "blockedPlayerRegions": [[768, 1152, 1216, 1344], [2112, 2240, 1152, 1664], [2688, 2944, 1152, 1280]],
+    "regionBounds": "[minimum X, exclusive maximum X, minimum Y, exclusive maximum Y]",
+    "capture": { "pc": "039267", "frame": 2390, "tick": 28, "xHealth": 16 },
+    "damageCalls": [
+      { "pc": "03933B", "frame": 2409, "tick": 47, "xHealthBefore": 16 },
+      { "pc": "03933B", "frame": 2588, "tick": 218, "xHealthBefore": 15 }
+    ],
+    "release": { "pc": "03934B", "frame": 2594, "tick": 221, "xHealth": 14, "activeUpdates": 193 },
+    "audio": [
+      { "context": "Song-15", "command": "73", "pc": "03925D", "requests": 2, "logicTickModulo": 128 },
+      { "context": "Song-15", "command": "2D", "pc": "0392F2", "requests": 24, "logicTickModulo": 8 }
+    ],
+    "rendering": "The original fills two Cx4 scanline windows and rotates their HDMA buffers on odd/even logic ticks. The capture records window flags and blend control. Per-scanline output and interrupted release still need live validation.",
+    "ppuReference": "https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/ppu/window.cpp"
   },
   "pending": [
     "The extended capture covers the first RNG branch and first gate. Later route actions, part damage thresholds and exit need independent live coverage.",
