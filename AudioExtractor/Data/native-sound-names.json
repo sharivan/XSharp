@@ -667,5 +667,12 @@
     "Command": 34,
     "Name": "Beetron Terrain Impact",
     "Evidence": "07D3A4"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 32,
+    "Name": "Crag Man Terrain Landing",
+    "Evidence": "83D928"
   }
 ]

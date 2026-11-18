@@ -106,6 +106,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/2338dc1c2f5704c8391a94e0b3e97b84c9241793faddd8a10483f77413c76c62.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-20-crag-man-terrain-landing.flac",
+      "originalManifest": "X1/Sfx/Clips/2338dc1c2f5704c8391a94e0b3e97b84c9241793faddd8a10483f77413c76c62.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-20-crag-man-terrain-landing.flac.clip.json",
+      "sha256": "AACF8600C24393688A023329D90614E900192514B9238FBB24D0614AC13B1A0C",
+      "pcmSha256": "98CC6356F1FFE27308D584C2F25AABCA33725D01BD1D1DC033B1144450F17DD7",
+      "deduplicationKey": "2338dc1c2f5704c8391a94e0b3e97b84c9241793faddd8a10483f77413c76c62"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac",
       "renamedFile": "X1/Sfx/Clips/x1-21-mechanical-breakup.flac",
       "originalManifest": "X1/Sfx/Clips/2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac.clip.json",

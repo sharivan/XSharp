@@ -97,7 +97,10 @@ def build(rom_root):
                          {"Address": item["ControlEntry"], "Length": item["SourceLength"], "Sha256": item["SourceSha256"]})
             else:
                 actor(item["Game"], item["Names"][0])["sourceDiagnostic"] = "Control entry is recorded, but the source record has no bounded span/hash."
-    for source in ("docs/enemies/native/beetron-terrain-impact-source.json",):
+    for source in (
+        "docs/enemies/native/beetron-terrain-impact-source.json",
+        "docs/enemies/native/crag-man-terrain-landing-source.json",
+    ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
         game, name = review["game"], review["actor"]
         if review["romSha1"] != PROFILES[game][1]:

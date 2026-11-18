@@ -202,11 +202,43 @@
     {
       "game": "X1",
       "actor": "CragMan",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "83D8E6",
+          "length": 40,
+          "sha256": "E9A2DFB2BB5CCB38B902D21545F7F3E991A1598C3730B5BC6F0E9CB3E885BB7B",
+          "source": "docs/enemies/native/crag-man-terrain-landing-source.json"
+        },
+        {
+          "address": "83D90E",
+          "length": 60,
+          "sha256": "0FDB42172B2C41BCCB2176299D51C0F2747D97F2B7BB67938E93EEA79A595AB8",
+          "source": "docs/enemies/native/crag-man-terrain-landing-source.json"
+        },
+        {
+          "address": "83D94F",
+          "length": 55,
+          "sha256": "3CD9B6397AD5B77E10552C887C38095CF05823A7320580ACDF74C050D865B365",
+          "source": "docs/enemies/native/crag-man-terrain-landing-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "83D928",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 32,
+              "context": "Common",
+              "name": "Crag Man Terrain Landing"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "partial semantic review",
       "eventId": 52,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/CragMan.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/CragMan.json",
+      "semanticReview": "docs/enemies/native/crag-man-terrain-landing-source.json"
     },
     {
       "game": "X1",
@@ -2645,7 +2677,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 53,
-    "queueCandidateReferences": 43
+    "entriesWithSourceSpans": 54,
+    "queueCandidateReferences": 44
   }
 }

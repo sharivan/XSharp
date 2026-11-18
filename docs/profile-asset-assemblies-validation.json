@@ -4,7 +4,7 @@
     {
       "game": "X1",
       "resourceCount": 333,
-      "sourceBytes": 150406949,
+      "sourceBytes": 150406700,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true
@@ -12,7 +12,7 @@
     {
       "game": "X2",
       "resourceCount": 442,
-      "sourceBytes": 74232294,
+      "sourceBytes": 74229415,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true
@@ -20,7 +20,7 @@
     {
       "game": "X3",
       "resourceCount": 360,
-      "sourceBytes": 91468869,
+      "sourceBytes": 91467632,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true

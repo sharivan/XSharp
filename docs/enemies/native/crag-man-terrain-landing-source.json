@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "CragMan",
+  "eventId": "34",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sourcePacket": "x1/34-crag-man",
+  "spans": [
+    {
+      "address": "83D8E6",
+      "length": 40,
+      "sha256": "E9A2DFB2BB5CCB38B902D21545F7F3E991A1598C3730B5BC6F0E9CB3E885BB7B",
+      "purpose": "Strict horizontal 80-pixel trigger; phase switch and vertical acceleration"
+    },
+    {
+      "address": "83D90E",
+      "length": 60,
+      "sha256": "0FDB42172B2C41BCCB2176299D51C0F2747D97F2B7BB67938E93EEA79A595AB8",
+      "purpose": "Floor bit, phase transition, spatial sound, quarter-speed rebound and child calls"
+    },
+    {
+      "address": "83D94F",
+      "length": 55,
+      "sha256": "3CD9B6397AD5B77E10552C887C38095CF05823A7320580ACDF74C050D865B365",
+      "purpose": "Following terrain contact and next body phase"
+    }
+  ],
+  "observed": {
+    "context": "Common",
+    "command": "20",
+    "queueCall": "83D928",
+    "queueTarget": "8088A2",
+    "gate": "First floor sweep with flags and 04 nonzero, before the rebound."
+  },
+  "adapter": "Use terrain collision, 40/256 vertical acceleration and quarter-speed upward rebound. Wait through the trigger update and preserve the existing aimed projectile controller after landing.",
+  "pending": [
+    "Original linked child/debris allocation and body animations.",
+    "Native post-rebound body and attack cadence.",
+    "Live original-versus-engine trajectory or acoustic comparison."
+  ]
+}

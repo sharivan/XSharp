@@ -1852,6 +1852,22 @@
           "sha256": "55DAA197ED4A979DFDEFFE012D6F570359C4A311748552ABD92460BA771A0F0E"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 32,
+      "name": "Crag Man Terrain Landing",
+      "calls": [
+        {
+          "address": "83D928",
+          "target": "8088A2",
+          "spanStart": "83D918",
+          "bytes": "2904F02EA90622078F84A9068501A92022A28880C220A51C",
+          "sha256": "946B4C0FFC4B6FE5FFBF867CED56EAF87DA0C79A2448B7A3C36BA316115BCCEC"
+        }
+      ]
     }
   ]
 }
