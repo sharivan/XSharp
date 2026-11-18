@@ -7,6 +7,8 @@ This project aims to recreate an engine very similar to the SNES Mega Man X tril
 Current production entry points load **imported level assets without a ROM**.
 `XSharpDemo` remains the authored Penguin demo; `XSharp.LevelSandbox` loads stages
 from X1/X2/X3 using `--game=X2 --stage=8 --checkpoint=1` or `--level=<asset>`.
+Press **F8** or choose **Select level** from the sandbox window's system menu
+to change the game, stage and checkpoint during play.
 The sandbox includes Visual Studio launch profiles for common test stages.
 See [level assets, importer commands, authored classes and game managers](docs/level-assets.md).
 

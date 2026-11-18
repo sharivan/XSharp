@@ -101,6 +101,20 @@ dotnet run --project XSharp.LevelSandbox/XSharp.LevelSandbox.csproj -- --game=X2
 dotnet run --project XSharp.LevelSandbox/XSharp.LevelSandbox.csproj -- --level='C:\Levels\custom.xlevel' --checkpoint=0
 ```
 
+During play in the sandbox, press **F8** or open the window's system menu
+with **Alt+Space** and choose **Select level**. Choose the game, stage and
+checkpoint, then select **Load**. **Open package** adds an external
+`.xlevel` to the choices for the current session. The selector opens with
+the current level and checkpoint selected. Cancelling returns to the
+current simulation frame, and loading another stage keeps the existing
+sandbox session context. Stop demo playback or recording before switching.
+
+The Direct3D9 selector smoke dispatches the native system-menu command and
+F8 to the runtime window. It verifies all 41 installed catalog entries,
+external package metadata, cross-game loading, checkpoint reloads, session
+preservation and cancellation. An invalid checkpoint leaves the running
+level and player instance in place.
+
 Both retain `--renderer=dx9|dx11|opengl`; renderer implementation/runtime limits
 are independent of this format. The hidden-window DX9 integration runner also
 checks normal startup and asset/session save-state continuation:

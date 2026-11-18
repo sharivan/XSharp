@@ -1,0 +1,106 @@
+using XSharp.Engine.Content;
+
+namespace XSharp.LevelSandbox;
+
+internal partial class LevelSelectionDialog : Form
+{
+    private readonly SandboxLevelCatalog? catalog;
+    private readonly Action<SandboxLevel, ushort>? load;
+
+    public LevelSelectionDialog()
+    {
+        InitializeComponent();
+    }
+
+    internal LevelSelectionDialog(SandboxLevelCatalog catalog, string? currentPath, ushort checkpoint, Action<SandboxLevel, ushort> load)
+        : this()
+    {
+        this.catalog = catalog;
+        this.load = load;
+        gameBox.Items.AddRange(Enum.GetValues<OriginalGame>().Cast<object>().ToArray());
+        var current = currentPath == null ? null : catalog.Find(currentPath);
+        gameBox.SelectedItem = current?.Game ?? OriginalGame.X1;
+        if (current != null)
+        {
+            levelBox.SelectedItem = current;
+            if (checkpoint < checkpointBox.Items.Count)
+                checkpointBox.SelectedItem = checkpoint;
+        }
+    }
+
+    private void GameChanged(object? sender, EventArgs e)
+    {
+        levelBox.Items.Clear();
+        if (catalog == null || gameBox.SelectedItem is not OriginalGame game) return;
+        levelBox.Items.AddRange(catalog.Levels.Where(level => level.Game == game)
+            .OrderBy(level => level.Stage).ThenBy(level => level.Label, StringComparer.Ordinal)
+            .Cast<object>().ToArray());
+        if (levelBox.Items.Count > 0)
+            levelBox.SelectedIndex = 0;
+        else
+            UpdateCheckpoints();
+    }
+
+    private void LevelChanged(object? sender, EventArgs e) => UpdateCheckpoints();
+
+    internal void ShowStatus(string message) => statusLabel.Text = message;
+
+    private void UpdateCheckpoints()
+    {
+        statusLabel.Text = "";
+        checkpointBox.Items.Clear();
+        var level = levelBox.SelectedItem as SandboxLevel;
+        checkpointBox.Enabled = loadButton.Enabled = level != null;
+        if (level == null)
+        {
+            statusLabel.Text = "No installed stages for this game. Open a level package to continue.";
+            return;
+        }
+        for (int point = 0; point < level.CheckpointCount; point++)
+            checkpointBox.Items.Add((ushort)point);
+        checkpointBox.SelectedIndex = 0;
+    }
+
+    private void BrowseLevel(object? sender, EventArgs e)
+    {
+        if (catalog == null) return;
+        using var browse = new OpenFileDialog
+        {
+            Title = "Open level package",
+            Filter = "XSharp levels (*.xlevel)|*.xlevel",
+            CheckFileExists = true
+        };
+        if (browse.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            var level = catalog.AddFile(browse.FileName);
+            gameBox.SelectedItem = level.Game;
+            GameChanged(gameBox, EventArgs.Empty);
+            levelBox.SelectedItem = level;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            statusLabel.Text = exception.Message;
+        }
+    }
+
+    private void LoadLevel(object? sender, EventArgs e)
+    {
+        if (load == null || levelBox.SelectedItem is not SandboxLevel level || checkpointBox.SelectedItem is not ushort point)
+            return;
+        loadButton.Enabled = false;
+        try
+        {
+            load(level, point);
+            DialogResult = DialogResult.OK;
+        }
+        catch (Exception exception)
+        {
+            statusLabel.Text = exception.Message;
+        }
+        finally
+        {
+            loadButton.Enabled = true;
+        }
+    }
+}

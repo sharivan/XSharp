@@ -1,0 +1,59 @@
+using System.Text.Json;
+using XSharp.Engine.Content;
+using XSharp.Engine.IO;
+
+namespace XSharp.LevelSandbox;
+
+internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label)
+{
+    public override string ToString() => Label;
+}
+
+internal sealed class SandboxLevelCatalog
+{
+    private readonly List<SandboxLevel> levels = [];
+    public IReadOnlyList<SandboxLevel> Levels => levels;
+
+    public SandboxLevelCatalog(string directory)
+    {
+        string root = Path.GetFullPath(directory);
+        string catalogPath = Path.Combine(root, "catalog.json");
+        if (!File.Exists(catalogPath)) return;
+
+        using var input = File.OpenRead(catalogPath);
+        using var catalog = JsonDocument.Parse(input);
+        if (catalog.RootElement.GetProperty("schema").GetInt32() != 1)
+            throw new InvalidDataException("Unsupported level catalog schema.");
+        foreach (var entry in catalog.RootElement.GetProperty("levels").EnumerateArray())
+        {
+            var game = Enum.Parse<OriginalGame>(entry.GetProperty("game").GetString()!, ignoreCase: true);
+            ushort stage = entry.GetProperty("stage").GetUInt16();
+            string path = Path.GetFullPath(entry.GetProperty("asset").GetString()!, root);
+            string relative = Path.GetRelativePath(root, path);
+            if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                throw new InvalidDataException("Level catalog entry is outside the asset directory.");
+            if (!Enum.IsDefined(game)) throw new InvalidDataException("Unknown game in the level catalog.");
+            int checkpoints = entry.GetProperty("checkpoints").GetInt32();
+            if (checkpoints is < 0 or > ushort.MaxValue + 1)
+                throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
+            if (File.Exists(path) && Find(path) == null)
+                levels.Add(new(game, stage, path, System.Math.Max(1, checkpoints), $"Stage {stage:D2}"));
+        }
+    }
+
+    public SandboxLevel? Find(string path) => levels.Find(level =>
+        string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase));
+
+    public SandboxLevel AddFile(string path)
+    {
+        path = Path.GetFullPath(path);
+        if (Find(path) is { } known) return known;
+        var package = LevelPackage.Read(path);
+        int checkpoints = package.Entries.TryGetValue("checkpoints/checkpoints.json", out var entries)
+            ? System.Math.Max(1, entries.GetArrayLength()) : 1;
+        var level = new SandboxLevel(package.Game, package.Stage, path, checkpoints,
+            $"Stage {package.Stage:D2} - {Path.GetFileNameWithoutExtension(path)}");
+        levels.Add(level);
+        return level;
+    }
+}

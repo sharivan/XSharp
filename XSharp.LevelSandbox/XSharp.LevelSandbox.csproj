@@ -36,6 +36,9 @@
 
   <ItemGroup>
     <Compile Include="../XSharpDemo/Program.cs" Link="Program.cs" />
+    <Compile Update="LevelSelectionDialog.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="LevelSelectionDialog.Designer.cs"><DependentUpon>LevelSelectionDialog.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="LevelSelectionDialog.resx"><DependentUpon>LevelSelectionDialog.cs</DependentUpon></EmbeddedResource>
     <Content Include="Assets/Levels/**/*.xlevel" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets/Levels/catalog.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
