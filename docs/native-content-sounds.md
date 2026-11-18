@@ -479,8 +479,14 @@ drop routine queues Common 0D in X1 or 16 in X2/X3 when it adds reserve
 energy. Reaching the 14-unit cap queues Common 2B in X1 or 17 in X2/X3.
 The six clips and their sidecars now have semantic names. The
 [Sub-tank source record](objects/native-sub-tank-source.json) also
-pins the delayed large-drop cue and the three pause-menu drain paths
-for the pending runtime integration.
+pins the delayed large-drop cue and the three pause-menu drain paths.
+The campaign pickup emits a second fill cue four updates later when a
+large drop stores two units without filling the tank. Both cues can use
+separate cached voices when filling and completion occur on the same
+update. Pause-menu drain uses the health-increment cue. The DX9 smoke
+validated cached voice selection, transfer timing and save/load on each
+of the three imported intro stages. Original-game evidence for these
+reserve paths is based on ROM control flow.
 
 Ground jump and wall kick use Common 08 in each game. The USA revision queue
 calls are X1 `$81:8918`/`$81:90B3`, X2 `$08:983B`/`$08:9AA3` and X3

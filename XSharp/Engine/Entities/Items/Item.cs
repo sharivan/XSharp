@@ -32,6 +32,7 @@ public abstract class Item : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        Collected = false;
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;
@@ -46,17 +47,20 @@ public abstract class Item : Sprite
     {
     }
 
+    protected virtual bool RemoveAfterCollection => true;
+
     protected override void OnStartTouch(Entity entity)
     {
         base.OnStartTouch(entity);
 
-        if (entity is Player player)
+        if (!Collected && entity is Player player)
         {
             if (PersistentKind is {} kind && Engine.GameManager != null &&
                 !Engine.GameManager.TryCollect(kind, sessionItemId)) { Kill(); return; }
             Collected = true;
             OnCollecting(player);
-            Kill();
+            if (RemoveAfterCollection)
+                Kill();
         }
     }
 

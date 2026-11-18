@@ -21,6 +21,10 @@ public sealed class CollectionAudioProfileTests
         Assert.Equal(new(game, life), audio.ResolveCollection(CollectionAudioAction.ExtraLife, stage));
         Assert.Equal(new(game, upgrade), audio.ResolveCollection(CollectionAudioAction.HeartTank, stage));
         Assert.Equal(new(game, upgrade), audio.ResolveCollection(CollectionAudioAction.SubTank, stage));
+        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte)0x0D : (byte)0x16),
+            audio.ResolveCollection(CollectionAudioAction.SubTankFill, stage));
+        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte)0x2B : (byte)0x17),
+            audio.ResolveCollection(CollectionAudioAction.SubTankFull, stage));
     }
 
     [Fact]
@@ -43,5 +47,31 @@ public sealed class CollectionAudioProfileTests
         Assert.Equal(profile, restored);
         Assert.Equal(new(OriginalGame.X1, 0x29), restored.ResolveCollection(CollectionAudioAction.HeartTank, OriginalGame.X2));
         Assert.Equal(new(OriginalGame.X3, 0x19, "Alternate"), restored.ResolveCollection(CollectionAudioAction.SubTank, OriginalGame.X2));
+    }
+
+    [Fact]
+    public void ReserveCueOverridesKeepTheCollectionProfileFields()
+    {
+        CommonAudioProfile profile = new CustomReserveAudioProfile
+        {
+            SourceGame = OriginalGame.X2,
+            SubTank = new(OriginalGame.X3, 0x19),
+            SubTankFill = new(OriginalGame.X1, 0x0D),
+            SubTankFull = new(OriginalGame.X1, 0x2B, "Alternate")
+        };
+        profile.Validate();
+        using var bytes = new MemoryStream();
+        using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, true))
+        using (var output = new EngineBinarySerializer(writer))
+            output.WriteValue(typeof(CommonAudioProfile), profile);
+        bytes.Position = 0;
+        using var reader = new BinaryReader(bytes);
+        using var input = new EngineBinarySerializer(reader);
+        var restored = Assert.IsType<CustomReserveAudioProfile>(input.ReadValue(typeof(CommonAudioProfile)));
+        Assert.Equal(profile, restored);
+        Assert.Equal(restored.SubTank, restored.ResolveCollection(CollectionAudioAction.SubTank, OriginalGame.X1));
+        Assert.Equal(restored.SubTankFill, restored.ResolveCollection(CollectionAudioAction.SubTankFill, OriginalGame.X1));
+        Assert.Equal(restored.SubTankFull, restored.ResolveCollection(CollectionAudioAction.SubTankFull, OriginalGame.X1));
+        Assert.Contains(restored.SubTankFull, restored.DeclaredCues());
     }
 }

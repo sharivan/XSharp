@@ -1,4 +1,5 @@
 using System.Linq;
+using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Geometry;
@@ -8,6 +9,8 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private PauseMenuProfile pauseMenu;
+    private bool showSubTanks;
+    private int selectedSubTank;
 
     /// <summary>Optional equipment menu. Set during initialization or level loading.</summary>
     public PauseMenuProfile PauseMenu
@@ -23,13 +26,40 @@ public abstract partial class BaseEngine
 
     internal void UpdatePauseMenu(Keys pressed)
     {
-        if (!Paused || PauseMenu == null) return;
+        if (!Paused) return;
+        if (Campaign is { ActiveSubTank: { } transfer } campaign)
+        {
+            showSubTanks = true;
+            AdvanceSubTankTransfer(campaign, transfer);
+            return;
+        }
+        if (PauseMenu == null) return;
         if (pressed.HasFlag(Keys.START))
+        {
             ContinueGame();
-        else if (pressed.HasFlag(Keys.UP) || pressed.HasFlag(Keys.LWS))
-            CycleSpecialWeapon(-1);
-        else if (pressed.HasFlag(Keys.DOWN) || pressed.HasFlag(Keys.RWS))
-            CycleSpecialWeapon(1);
+            return;
+        }
+
+        var tanks = Campaign;
+        if ((pressed & (Keys.SELECT | Keys.LEFT | Keys.RIGHT)) != 0 && tanks?.SubTanks.Count > 0)
+        {
+            showSubTanks = !showSubTanks;
+            return;
+        }
+
+        int direction = (pressed & (Keys.UP | Keys.LWS)) != 0 ? -1 :
+            (pressed & (Keys.DOWN | Keys.RWS)) != 0 ? 1 : 0;
+        if (showSubTanks && tanks?.SubTanks.Count > 0)
+        {
+            var ids = tanks.OrderedSubTanks().ToArray();
+            selectedSubTank = System.Math.Clamp(selectedSubTank, 0, ids.Length - 1);
+            if (direction != 0)
+                selectedSubTank = (selectedSubTank + direction + ids.Length) % ids.Length;
+            else if (pressed.HasFlag(Keys.SHOT))
+                TryUseSubTank(ids[selectedSubTank]);
+        }
+        else if (direction != 0)
+            CycleSpecialWeapon(direction);
     }
 
     private void RenderPauseEquipmentMenu()
@@ -52,22 +82,44 @@ public abstract partial class BaseEngine
             new RectangleF(left + 14, y, width - 28, rowHeight),
             FontDrawFlags.Top | FontDrawFlags.Left, profile.Text);
 
-        Text(profile.Title, top + 10);
+        var campaign = Campaign;
+        bool hasTanks = campaign?.SubTanks.Count > 0;
+        var transfer = campaign?.ActiveSubTank;
+        bool tanksVisible = hasTanks && (showSubTanks || transfer != null);
+        Text(tanksVisible ? "Sub-Tanks" : profile.Title, top + 10);
         Text($"HP {Player.Health.Floor()}/{HealthCapacity.Floor()}     Lives {Player.Lives}", top + 44);
         Text($"Armor: {PlayerArmorParts}", top + 72);
 
-        var weapons = UnlockedSpecialWeapons.Prepend(null).ToArray();
-        int selected = System.Array.FindIndex(weapons, item => item?.Id == SelectedSpecialWeapon?.Id);
+        string[] rows;
+        int selected;
+        string footer;
+        if (tanksVisible)
+        {
+            var ids = campaign.OrderedSubTanks().ToArray();
+            rows = ids.Select((id, index) =>
+                $"Sub-Tank {index + 1}  {campaign.GetSubTankEnergy(id)}/{CampaignContext.SubTankCapacity}").ToArray();
+            selected = transfer != null ? System.Array.IndexOf(ids, transfer.TankId) :
+                System.Math.Clamp(selectedSubTank, 0, ids.Length - 1);
+            footer = transfer != null ? "Transferring energy..." : "Left/Right for weapons   Shot to use";
+        }
+        else
+        {
+            var weapons = UnlockedSpecialWeapons.Prepend(null).ToArray();
+            rows = weapons.Select(weapon => weapon == null ? profile.BusterLabel :
+                $"{weapon.Name}  {GetWeaponEnergy(weapon.Id)}/{weapon.EnergyCapacity}").ToArray();
+            selected = System.Array.FindIndex(weapons, item => item?.Id == SelectedSpecialWeapon?.Id);
+            footer = hasTanks ? $"{profile.ResumeLabel}   Left/Right for Sub-Tanks" : profile.ResumeLabel;
+        }
+
         int visibleRows = System.Math.Max(1, (int)(height - 140) / rowHeight);
         int firstRow = System.Math.Max(0, selected - visibleRows + 1);
-        for (int i = firstRow; i < weapons.Length && i < firstRow + visibleRows; i++)
+        for (int i = firstRow; i < rows.Length && i < firstRow + visibleRows; i++)
         {
-            var weapon = weapons[i];
             float y = top + 104 + (i - firstRow) * rowHeight;
             if (i == selected)
                 FillRectangle(new RectangleF(left + 8, y, width - 16, rowHeight), profile.Selection);
-            Text(weapon == null ? profile.BusterLabel : $"{weapon.Name}  {GetWeaponEnergy(weapon.Id)}/{weapon.EnergyCapacity}", y);
+            Text(rows[i], y);
         }
-        Text(profile.ResumeLabel, panel.Bottom - 32);
+        Text(footer, panel.Bottom - 32);
     }
 }

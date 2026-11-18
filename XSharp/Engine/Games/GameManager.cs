@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using XSharp.Engine.Content;
 using XSharp.Engine.Levels;
 
 namespace XSharp.Engine.Games;
@@ -32,17 +33,55 @@ public class SessionContext
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
+    public const int SubTankCapacity = 14;
+
     public HashSet<string> CompletedStages { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> HeartTanks { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> SubTanks { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
+    public List<string> SubTankOrder { get; set; } = [];
+    public SubTankTransfer? ActiveSubTank { get; set; }
+
+    internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
+        .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
+
+    public int GetSubTankEnergy(string id) => System.Math.Clamp(SubTankEnergy.GetValueOrDefault(id), 0, SubTankCapacity);
+
+    internal void NormalizeSubTanks()
+    {
+        SubTankOrder = OrderedSubTanks().ToList();
+        foreach (string id in SubTankOrder)
+            SubTankEnergy[id] = GetSubTankEnergy(id);
+    }
+
     public override void Validate()
     {
         base.Validate();
         if (CompletedStages == null || HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
             CompletedStages.Concat(HeartTanks).Concat(SubTanks).Any(string.IsNullOrWhiteSpace) ||
-            SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32))
+            SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32) ||
+            SubTankOrder == null || SubTankOrder.Any(id => !SubTanks.Contains(id)) ||
+            SubTankOrder.Distinct(StringComparer.Ordinal).Count() != SubTankOrder.Count ||
+            ActiveSubTank is { } transfer && !transfer.IsValid(this))
             throw new InvalidDataException("Invalid campaign progress.");
+    }
+}
+
+/// <summary>A reserve transfer in progress while the game is paused.</summary>
+public sealed record SubTankTransfer(string TankId, OriginalGame Game, bool Full, int Remaining, int TicksUntilStep)
+{
+    internal int Cadence => Game == OriginalGame.X1 ? 4 : 2;
+    internal int HealthPerStep => Game == OriginalGame.X1 && Full ? 2 : 1;
+
+    internal bool IsValid(CampaignContext context)
+    {
+        if (TankId == null || !context.SubTanks.Contains(TankId) || !Enum.IsDefined(Game) ||
+            TicksUntilStep < 1 || TicksUntilStep > Cadence || Remaining is < 1 or > CampaignContext.SubTankCapacity * 2)
+            return false;
+
+        int units = context.GetSubTankEnergy(TankId);
+        return Full && Game != OriginalGame.X1 ? Remaining / 2 == units :
+            Remaining == units && (Full || units < CampaignContext.SubTankCapacity);
     }
 }
 
@@ -122,7 +161,12 @@ public class CampaignGameManager : GameManager
     private CampaignContext context = new();
     public override CampaignContext Context => context;
     public CampaignGameManager(string id, IEnumerable<LevelDefinition> levels, string initialLevel) : base(id, levels, initialLevel) { }
-    protected override void RestoreContext(SessionContext restored) => context = (CampaignContext)restored;
+    protected override void RestoreContext(SessionContext restored)
+    {
+        var campaign = (CampaignContext)restored;
+        campaign.NormalizeSubTanks();
+        context = campaign;
+    }
     public override void CompleteStage(string levelId) => context.CompletedStages.Add(levelId);
     public override void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
         => engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + context.HeartTanks.Count * 2;
@@ -130,7 +174,11 @@ public class CampaignGameManager : GameManager
     {
         if (!base.TryCollect(kind, itemId)) return false;
         if (kind == PersistentItemKind.HeartTank) context.HeartTanks.Add(itemId);
-        else { context.SubTanks.Add(itemId); context.SubTankEnergy.Add(itemId, 0); }
+        else if (context.SubTanks.Add(itemId))
+        {
+            // Old sessions may have reserve data without an explicit acquisition order.
+            context.NormalizeSubTanks();
+        }
         return true;
     }
 }

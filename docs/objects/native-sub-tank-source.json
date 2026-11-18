@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "scope": "Static USA-ROM control flow and installed Common audio PCM identities. The tank behavior is source-derived.",
+  "scope": "Static USA-ROM control flow and installed Common audio PCM identities. The XSharp implementation covers X in campaign sessions.",
   "rules": [
-    "Each owned tank has bit 7 set and stores 0 to 14 units. The full-health pickup checks tanks in ascending native slot order and selects the first owned tank below 14.",
+    "Each owned tank has bit 7 set and stores 0 to 14 units. Acquisition writes the first unowned slot. The full-health pickup checks tanks in ascending native slot order and selects the first owned tank below 14.",
     "A small pickup adds one reserve unit, and a large pickup adds up to two to that same tank. The fill cue is queued before the increment. Reaching 14 also queues the full cue immediately; a large pickup that does not fill the tank queues a second fill cue four updates later with no second increment.",
     "Health pickups that start below maximum HP follow the normal heal path. Reaching maximum HP in the middle of that pickup ends the heal and does not store its remainder.",
     "A partial reserve heals one HP per stored unit. A full reserve heals up to 28 HP. X1 decrements the reserve and applies one or two HP per four updates. X2 and X3 apply one HP per two updates and decrement a full reserve on alternating updates. A heal clamps HP at the maximum independently of the reserve drain.",
-    "Pause-menu tank activation, storage accounting, redistribution between owned slots and end-to-end audio timing still need XSharp integration and emulator replay."
+    "X1 compaction shifts the consecutive nonempty owned slots after the drained slot, stopping at the first gap. X2 and X3 total the remaining energy, clear reserve values, and repack from the start in groups of up to 14.",
+    "X3 also tests WRAM 7E0A8E before storing or using a reserve. The XSharp path covers normal X gameplay."
   ],
   "games": [
     {
@@ -37,6 +38,12 @@
       ],
       "spans": [
         {
+          "address": "81E633",
+          "length": 36,
+          "sha256": "BDB316AE59BAE0BFE8599E3FB9EFD0FC1C87A9FD67D3E8A98B292C4C47519730",
+          "purpose": "Sub-Tank acquisition assigns the first free slot"
+        },
+        {
           "address": "82E4DB",
           "length": 84,
           "sha256": "AAD388D95532C9B12723570673A34F7CDCCE85B1652BA2E2A207ACCA5BF78246",
@@ -49,10 +56,22 @@
           "purpose": "delayed fill cue for a large drop"
         },
         {
+          "address": "80C6DF",
+          "length": 48,
+          "sha256": "F388D08649C9B1544A093F28342C74B1D6C4999AC71B3983C71601BFAF5ACA5A",
+          "purpose": "pause input, full HP gate, and setup for the one- or two-HP step"
+        },
+        {
           "address": "80C739",
           "length": 77,
           "sha256": "4CF0DCAFD1B9478BA1FE97CD19D44A5245D4890E4072178658F2CB6EDC53F40E",
           "purpose": "pause-menu tank drain and healing"
+        },
+        {
+          "address": "80CDB7",
+          "length": 36,
+          "sha256": "CD3F0ED136FF36046AA7F7D942725CF4F20C2A45DF5447A78DEB9F15441F19CA",
+          "purpose": "compaction of the consecutive nonempty tail after the selected slot"
         }
       ]
     },
@@ -84,6 +103,12 @@
       ],
       "spans": [
         {
+          "address": "01DBF6",
+          "length": 36,
+          "sha256": "B39BC3FC3BB55C27EABE18E1F0FBD9C95C5828196E7E6A138F1EA893D992C8B1",
+          "purpose": "Sub-Tank acquisition assigns the first free slot"
+        },
+        {
           "address": "01D59A",
           "length": 84,
           "sha256": "C6ACF18492CA045525FFD0A65A64F7AC1BBA8E40B4E3DD692A6D92C75E6E4AA1",
@@ -100,6 +125,12 @@
           "length": 99,
           "sha256": "9022E8183D3EB9E2D66A196B7CDE10664C01D1BC6BD4265BDC2C82232B190E83",
           "purpose": "pause-menu tank activation, drain and healing"
+        },
+        {
+          "address": "00C5DA",
+          "length": 72,
+          "sha256": "CC7A0E2F5C067D5B3C113D9B45F3538E7B7BA369E07D11AA216DACA666A114F6",
+          "purpose": "total and repack remaining reserve energy"
         }
       ]
     },
@@ -131,6 +162,18 @@
       ],
       "spans": [
         {
+          "address": "01DC2A",
+          "length": 36,
+          "sha256": "ECC105A72B3908301A1F77498A0D553887B20897FC5907228E5D476E11414927",
+          "purpose": "Sub-Tank acquisition assigns the first free slot"
+        },
+        {
+          "address": "01D82D",
+          "length": 20,
+          "sha256": "86C840C27C87C9CAA6675CB9FD1EAB838F12E7B529F9632208F7C9F28F9834A2",
+          "purpose": "health and player-mode gates before reserve fill"
+        },
+        {
           "address": "01D841",
           "length": 74,
           "sha256": "961E5A243C28CB5F48E720904D6729A21D025163D508D75999328E1A9A659FAA",
@@ -153,6 +196,12 @@
           "length": 54,
           "sha256": "F6C89D8C4A280F3BD59BE974F1255BC1D753810411D588661C37E2E0C42C6799",
           "purpose": "pause-menu tank drain and healing"
+        },
+        {
+          "address": "00CEAC",
+          "length": 72,
+          "sha256": "51E46D25B93D55C014FD224DB97C26DC6987796B4D65EAB7FA1AFCE4BA80AF1C",
+          "purpose": "total and repack remaining reserve energy"
         }
       ]
     }

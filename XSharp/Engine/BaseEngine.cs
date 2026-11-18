@@ -2149,7 +2149,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
-        if (paused && PauseMenu != null && Player is { } menuPlayer)
+        if (paused && (PauseMenu != null || SubTankTransferActive) && Player is { } menuPlayer)
         {
             menuPlayer.PushKeys(keys);
             UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
@@ -2356,12 +2356,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void PauseGame()
     {
+        if (!paused) showSubTanks = false;
         paused = true;
     }
 
     public void ContinueGame()
     {
-        paused = false;
+        if (!SubTankTransferActive)
+            paused = false;
     }
 
     public void NextLevel()
@@ -2536,6 +2538,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             customLevel = new JsonLevelLoader(customLevelPackage.ForResources(resourceState));
         }
         customCheckpoint = checkpoint;
+        if (Campaign is { } campaign) campaign.ActiveSubTank = null;
+        showSubTanks = false;
+        selectedSubTank = 0;
         paused = false;
         lock (this)
         {

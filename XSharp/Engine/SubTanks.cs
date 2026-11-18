@@ -1,0 +1,106 @@
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    private CampaignContext? Campaign => GameManager?.Context as CampaignContext;
+    private bool SubTankTransferActive => Campaign?.ActiveSubTank != null;
+
+    // Full-health pickups select the first owned slot with space. Excess never carries over.
+    internal bool TryStoreSubTankHealth(int units, out bool full)
+    {
+        full = false;
+        if (Player is not { Alive: true, Dying: false } || Player.Health != HealthCapacity ||
+            Campaign is not { } campaign)
+            return false;
+
+        string? id = campaign.OrderedSubTanks().FirstOrDefault(id =>
+            campaign.GetSubTankEnergy(id) < CampaignContext.SubTankCapacity);
+        if (id == null)
+            return false;
+
+        PlayCollectionSound(CollectionAudioAction.SubTankFill);
+        int stored = System.Math.Min(campaign.GetSubTankEnergy(id) + units, CampaignContext.SubTankCapacity);
+        campaign.SubTankEnergy[id] = stored;
+        full = stored == CampaignContext.SubTankCapacity;
+        if (full)
+            PlayCollectionSound(CollectionAudioAction.SubTankFull);
+        return true;
+    }
+
+    /// <summary>Begins transferring the selected reserve while the simulation stays paused.</summary>
+    public bool TryUseSubTank(string? id)
+    {
+        if (!Paused || Freezing || id == null || Player is not { Alive: true, Dying: false } ||
+            Player.Health >= HealthCapacity || Campaign is not { ActiveSubTank: null } campaign ||
+            !campaign.SubTanks.Contains(id))
+            return false;
+
+        int units = campaign.GetSubTankEnergy(id);
+        if (units == 0)
+            return false;
+
+        bool full = units == CampaignContext.SubTankCapacity;
+        int steps = full && CurrentGame != OriginalGame.X1 ? 2 * units : units;
+        campaign.SubTankEnergy[id] = units;
+        var transfer = new SubTankTransfer(id, CurrentGame, full, steps, 0);
+        campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.Cadence };
+        return true;
+    }
+
+    private void AdvanceSubTankTransfer(CampaignContext campaign, SubTankTransfer transfer)
+    {
+        if (transfer.TicksUntilStep > 1)
+        {
+            campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.TicksUntilStep - 1 };
+            return;
+        }
+
+        PlayCollectionSound(CollectionAudioAction.HealthFill);
+        Player.Health = FixedSingle.Min(HealthCapacity, Player.Health + transfer.HealthPerStep);
+        int remaining = transfer.Remaining - 1;
+        if (transfer.Game == OriginalGame.X1 || !transfer.Full || (remaining & 1) != 0)
+            campaign.SubTankEnergy[transfer.TankId]--;
+
+        if (remaining > 0)
+            campaign.ActiveSubTank = transfer with { Remaining = remaining, TicksUntilStep = transfer.Cadence };
+        else
+        {
+            CompactSubTanks(campaign, transfer);
+            campaign.ActiveSubTank = null;
+        }
+    }
+
+    private static void CompactSubTanks(CampaignContext campaign, SubTankTransfer transfer)
+    {
+        var slots = campaign.OrderedSubTanks().ToList();
+        if (transfer.Game == OriginalGame.X1)
+        {
+            // X1 moves the consecutive nonempty tail into the selected slot and stops at a gap.
+            for (int i = slots.IndexOf(transfer.TankId) + 1; i < slots.Count; i++)
+            {
+                int energy = campaign.GetSubTankEnergy(slots[i]);
+                if (energy == 0)
+                    break;
+                campaign.SubTankEnergy[slots[i - 1]] = energy;
+                campaign.SubTankEnergy[slots[i]] = 0;
+            }
+        }
+        else
+        {
+            // X2 and X3 pool the remaining units and refill all owned slots from the start.
+            int remaining = slots.Sum(campaign.GetSubTankEnergy);
+            foreach (string id in slots)
+            {
+                int energy = System.Math.Min(remaining, CampaignContext.SubTankCapacity);
+                campaign.SubTankEnergy[id] = energy;
+                remaining -= energy;
+            }
+        }
+    }
+}

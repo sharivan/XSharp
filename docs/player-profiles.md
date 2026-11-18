@@ -122,7 +122,7 @@ The common audio profile also selects collection sounds independently of the
 stage. The default custom profile follows the stage for these actions. Custom
 packs can override each action separately with a `collection` object in
 `common-audio.json`. Supported keys are `healthFill`, `weaponEnergyFill`,
-`extraLife`, `heartTank` and `subTank`. Each entry has a `game`, a numeric
+`extraLife`, `heartTank`, `subTank`, `subTankFill` and `subTankFull`. Each entry has a `game`, a numeric
 `command` and an optional `context` that defaults to `Common`.
 
 | Action | X1 | X2 | X3 |
@@ -130,16 +130,20 @@ packs can override each action separately with a `collection` object in
 | HP or weapon energy increment | 0C | 15 | 15 |
 | Extra life | 28 | 1A | 1A |
 | Heart tank or sub-tank | 29 | 19 | 19 |
+| Sub-tank reserve fill | 0D | 16 | 16 |
+| Sub-tank fully charged | 2B | 17 | 17 |
 
 The [collection evidence](objects/native-collection-sound-source.json) pins the
 15 native queue sites and the ROM hashes. The engine uses the prepared player
 audio channel. Weapon energy waits for a successful refill to request its cue.
 
 The [Sub-tank source record](objects/native-sub-tank-source.json) identifies
-the full-health storage conditions, the separate fill/completion cues, and
-the partial/full reserve drain in the three original pause menus. The
-campaign context already retains owned tanks and energy. The health-drop
-storage and pause-menu use paths remain to be connected.
+the storage and pause-menu routines in the three USA ROMs. Campaign tanks
+acquire slots in pickup order and store up to 14 units each. At full HP,
+a small health drop adds one unit and a large drop adds up to two to the
+first tank with space. A drop collected below full HP uses the ordinary
+healing path. Older snapshots preserve their prior slot order and values
+above 14 restore as full tanks.
 
 A game can enable armor equipment through `engine.PlayerArmor` and grant
 individual parts with `engine.TryGrantArmor`. A session with a game manager
@@ -173,5 +177,23 @@ and optional `title`, `busterLabel`, `resumeLabel` and RGBA arrays `panel`,
 `selection` and `text`. The shared asset assembly contains a default.
 Start opens and closes the menu. Up/Down or the weapon-switch buttons select
 an unlocked weapon. The menu displays HP, lives, armor and weapon energy.
+When a campaign owns Sub-Tanks, Left/Right or Select (Esc on the keyboard)
+switches to the reserve page.
+Use the same navigation to pick a tank and Shot to start transferring energy.
+A partial tank yields one HP per unit. A full tank yields up to 28 HP.
+X1 transfers every four pause updates and shifts the consecutive reserve
+tail. X2 and X3 transfer every two updates and repack remaining energy
+from the first slot. A transfer consumes the selected reserve even if X
+reaches maximum HP along the way.
 While it is open, menu input leaves the simulation frame, player position and
-RNG unchanged.
+RNG unchanged. Save states preserve an unfinished reserve transfer.
+
+With the native Common banks installed, the DX9 smoke exercises the
+pickup and menu input paths, including the delayed cue, both reserve
+compaction policies, and save/load during a pickup or transfer. Run it
+once with each game's imported intro and point it at a built host's
+content directory to reuse its audio assets.
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel 0 --campaign --sub-tank --content-root=XSharp.LevelSandbox/bin/Release/net9.0-windows7.0
+```

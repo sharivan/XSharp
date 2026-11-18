@@ -6,7 +6,7 @@ namespace XSharp.Engine.Players;
 
 public enum CollectionAudioAction
 {
-    HealthFill, WeaponEnergyFill, ExtraLife, HeartTank, SubTank
+    HealthFill, WeaponEnergyFill, ExtraLife, HeartTank, SubTank, SubTankFill, SubTankFull
 }
 
 public abstract partial record CommonAudioProfile
@@ -22,6 +22,8 @@ public abstract partial record CommonAudioProfile
             CollectionAudioAction.HealthFill or CollectionAudioAction.WeaponEnergyFill => firstGame ? (byte)0x0C : (byte)0x15,
             CollectionAudioAction.ExtraLife => firstGame ? (byte)0x28 : (byte)0x1A,
             CollectionAudioAction.HeartTank or CollectionAudioAction.SubTank => firstGame ? (byte)0x29 : (byte)0x19,
+            CollectionAudioAction.SubTankFill => firstGame ? (byte)0x0D : (byte)0x16,
+            CollectionAudioAction.SubTankFull => firstGame ? (byte)0x2B : (byte)0x17,
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
         return CollectionOverride(action) ?? new NativeAudioCue(game, command);
@@ -31,7 +33,7 @@ public abstract partial record CommonAudioProfile
 /// <summary>Optional pickup overrides. Separate subtype preserves the serialized layout
 /// of profiles stored in existing save states.</summary>
 [Serializable]
-public sealed record CustomCollectionAudioProfile : CustomCommonAudioProfile
+public record CustomCollectionAudioProfile : CustomCommonAudioProfile
 {
     public NativeAudioCue HealthFill { get; init; }
     public NativeAudioCue WeaponEnergyFill { get; init; }
@@ -47,5 +49,20 @@ public sealed record CustomCollectionAudioProfile : CustomCommonAudioProfile
         CollectionAudioAction.HeartTank => HeartTank,
         CollectionAudioAction.SubTank => SubTank,
         _ => null
+    };
+}
+
+/// <summary>Reserve cues are stored in a separate subtype for binary save compatibility.</summary>
+[Serializable]
+public sealed record CustomReserveAudioProfile : CustomCollectionAudioProfile
+{
+    public NativeAudioCue SubTankFill { get; init; }
+    public NativeAudioCue SubTankFull { get; init; }
+
+    protected override NativeAudioCue CollectionOverride(CollectionAudioAction action) => action switch
+    {
+        CollectionAudioAction.SubTankFill => SubTankFill,
+        CollectionAudioAction.SubTankFull => SubTankFull,
+        _ => base.CollectionOverride(action)
     };
 }

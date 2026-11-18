@@ -67,7 +67,12 @@ public abstract partial class BaseEngine
         if (root.TryGetProperty("collection", out var collection))
         {
             // The collection subtype preserves the combat fields and the layout of older save states.
-            profile = new CustomCollectionAudioProfile
+            var fill = ReadCue(collection, "subTankFill");
+            var full = ReadCue(collection, "subTankFull");
+            CustomCollectionAudioProfile collectionProfile = fill != null || full != null
+                ? new CustomReserveAudioProfile { SubTankFill = fill, SubTankFull = full }
+                : new CustomCollectionAudioProfile();
+            profile = collectionProfile with
             {
                 Name = profile.Name, SourceGame = profile.SourceGame,
                 Explosion = profile.Explosion, EnemyDamage = profile.EnemyDamage, BossDamage = profile.BossDamage,

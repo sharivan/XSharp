@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using Xunit;
@@ -75,6 +76,53 @@ public class GameManagerTests
         var source = new CampaignGameManager("campaign", new[] { Level() }, "stage"); source.Context.SubTankEnergy["missing"] = 5;
         var target = new CampaignGameManager("campaign", new[] { Level() }, "stage"); var before = target.Context;
         Assert.Throws<InvalidDataException>(() => target.RestoreState(source.CaptureState())); Assert.Same(before, target.Context);
+    }
+
+    [Fact]
+    public void LegacyCampaignKeepsTankOrderAndCapsFormerPlaceholderEnergy()
+    {
+        var game = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        game.RestoreState("""
+            {"Version":1,"ManagerId":"campaign","Campaign":true,"Context":{
+              "CollectedItems":["c","a","b"],"SubTanks":["a","b","c"],"SubTankEnergy":{"c":32,"a":5}
+            }}
+            """);
+        Assert.Equal(new[] { "c", "a", "b" }, game.Context.SubTankOrder);
+        Assert.Equal(14, game.Context.SubTankEnergy["c"]);
+        Assert.Equal(5, game.Context.SubTankEnergy["a"]);
+        Assert.Equal(0, game.Context.SubTankEnergy["b"]);
+        Assert.True(game.TryCollect(PersistentItemKind.SubTank, "new"));
+        game.RestoreState(game.CaptureState());
+        Assert.Equal(new[] { "c", "a", "b", "new" }, game.Context.SubTankOrder);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1, 13, 13, 4, true)]
+    [InlineData(OriginalGame.X2, 13, 27, 1, true)]
+    [InlineData(OriginalGame.X3, 0, 1, 2, true)]
+    [InlineData(OriginalGame.X3, 13, 28, 2, false)]
+    [InlineData(OriginalGame.X3, 13, 27, 3, false)]
+    [InlineData(OriginalGame.X1, 14, 29, 4, false)]
+    public void CampaignRestoresOnlyConsistentActiveTransfers(OriginalGame originalGame, int units, int remaining,
+        int ticks, bool valid)
+    {
+        var game = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        game.TryCollect(PersistentItemKind.SubTank, "tank");
+        game.Context.SubTankEnergy["tank"] = units;
+        var transfer = new SubTankTransfer("tank", originalGame, true, remaining, ticks);
+        game.Context.ActiveSubTank = transfer;
+        string snapshot = game.CaptureState();
+        game.Context.ActiveSubTank = null;
+        if (valid)
+        {
+            game.RestoreState(snapshot);
+            Assert.Equal(transfer, game.Context.ActiveSubTank);
+        }
+        else
+        {
+            Assert.Throws<InvalidDataException>(() => game.RestoreState(snapshot));
+            Assert.Null(game.Context.ActiveSubTank);
+        }
     }
     [Fact]
     public void StageCompletionAndCollectionAreIdempotentAndScopedByIdentity()

@@ -38,17 +38,21 @@ public abstract partial class BaseEngine
             CollectionAudioAction.ExtraLife => "Extra life pickup",
             CollectionAudioAction.HeartTank => "Heart tank pickup",
             CollectionAudioAction.SubTank => "Sub-tank pickup",
+            CollectionAudioAction.SubTankFill => "Sub-tank reserve fill",
+            CollectionAudioAction.SubTankFull => "Sub-tank fully charged",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
-        if (PlayNativeSound(cue.Game, cue.Command, description, typeof(BaseEngine).FullName, cue.Context, channelIndex: 0)
+        // Reserve cues can arrive on the same update. Let the finite-effects pool give each cue a voice.
+        bool reserve = action is CollectionAudioAction.SubTankFill or CollectionAudioAction.SubTankFull;
+        if (PlayNativeSound(cue.Game, cue.Command, description, typeof(BaseEngine).FullName, cue.Context, channelIndex: reserve ? null : 0)
             || WaveStreamUtil == null) return;
 
         string fallback = action switch
         {
-            CollectionAudioAction.HealthFill or CollectionAudioAction.WeaponEnergyFill => "X Life Gain",
+            CollectionAudioAction.HealthFill or CollectionAudioAction.WeaponEnergyFill or CollectionAudioAction.SubTankFill => "X Life Gain",
             CollectionAudioAction.ExtraLife => "X Extra Life",
             _ => "X Sub Tank-Heart Powerup"
         };
-        PlaySound(0, fallback, action == CollectionAudioAction.ExtraLife);
+        PlaySound(action == CollectionAudioAction.SubTankFull ? 4 : 0, fallback, action == CollectionAudioAction.ExtraLife);
     }
 }

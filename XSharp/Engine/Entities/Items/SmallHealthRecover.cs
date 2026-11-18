@@ -60,6 +60,7 @@ public class SmallHealthRecover : Item, IFSMEntity<SmallHealthRecoverState>
 
     protected override void OnCollecting(Player player)
     {
-        player.Heal(SMALL_HEALTH_RECOVER_AMOUNT);
+        if (!Engine.TryStoreSubTankHealth(1, out _))
+            player.Heal(SMALL_HEALTH_RECOVER_AMOUNT);
     }
 }

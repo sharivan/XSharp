@@ -27,6 +27,7 @@ internal static class Program
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file))
             {
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
+                PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio")
             };
@@ -52,6 +53,7 @@ internal static class Program
                 else if (profileAsset != null)
                     host.ApplyPlayerProfileAsset(profileAsset);
 
+                if (level.PrepareSubTanks) host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
                 if (pauseEquipment && !packagedEquipment)
                 {
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
@@ -71,6 +73,8 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
+            if (level.PrepareSubTanks)
+                return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);
             if (pauseEquipment) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath, packagedEquipment);
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
@@ -838,6 +842,7 @@ internal static class Program
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
         public bool PrepareMixedAudio { get; init; }
+        public bool PrepareSubTanks { get; init; }
         public bool PrepareJellyAudio { get; init; }
         public bool PrepareTrapperAudio { get; init; }
         public int Loaded { get; private set; }
@@ -845,6 +850,11 @@ internal static class Program
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if (PrepareSubTanks)
+            {
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.SmallHealthRecover>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.BigHealthRecover>();
+            }
             if (PrepareJellyAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X2.JellySeeker>();
             if (PrepareTrapperAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X3.Trapper>();
             if (PrepareMixedAudio)

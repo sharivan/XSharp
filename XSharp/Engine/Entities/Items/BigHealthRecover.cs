@@ -1,5 +1,6 @@
 ﻿using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 
 using static XSharp.Engine.Consts;
 
@@ -13,6 +14,8 @@ public enum BigHealthRecoverState
 
 public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
 {
+    private const int ReserveCueDelay = 4;
+
     #region Precache
     [Precache]
     internal static void Precache()
@@ -60,6 +63,28 @@ public class BigHealthRecover : Item, IFSMEntity<BigHealthRecoverState>
 
     protected override void OnCollecting(Player player)
     {
-        player.Heal(BIG_HEALTH_RECOVER_AMOUNT);
+        if (!Engine.TryStoreSubTankHealth(2, out bool full))
+            player.Heal(BIG_HEALTH_RECOVER_AMOUNT);
+        else if (!full)
+        {
+            // Keep the original pickup controller for the delayed sound. OnThink also runs on the contact update.
+            DurationFrameCounter = -ReserveCueDelay - 1;
+            KillOnOffscreen = false;
+            Visible = false;
+            Static = true;
+        }
+    }
+
+    protected override bool RemoveAfterCollection => DurationFrameCounter >= 0;
+
+    protected override void OnThink()
+    {
+        if (!Collected)
+            base.OnThink();
+        else if (++DurationFrameCounter == 0)
+        {
+            Engine.PlayCollectionSound(CollectionAudioAction.SubTankFill);
+            Kill();
+        }
     }
 }
