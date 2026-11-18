@@ -197,6 +197,12 @@
       "length": 19,
       "sha256": "09B5E89D2F0F1FEC7D118D85B9F6949F18FF1216861394DEB39C8F3D54FF8AAC",
       "purpose": "Map recipe entry preserving the bank and selecting stage tables"
+    },
+    {
+      "address": "01B370",
+      "length": 43,
+      "sha256": "34D3E4D6608AA2671D8FD188B3F4458AE270CFF66E43961429609072CB2BE307",
+      "purpose": "Ruined emitter cleanup checks the active body and its reset phase"
     }
   ],
   "placements": [
@@ -302,7 +308,7 @@
   "pending": [
     "Body attachments 03/05 and stage singleton behavior.",
     "Field-specific auxiliary vertical flags and carry behavior.",
-    "Original encounter pool ordering, departure during active field movement and live comparison of stage 09 subtypes 1, 3 and 4.",
+    "Original encounter pool ordering, live comparison of stage 09 subtypes 1, 3 and 4.",
     "Acoustic comparison to original SPC mixing."
   ],
   "runtimeObservation": {
@@ -1440,7 +1446,7 @@
       "smoke": "tests/XSharp.LevelSmoke/SlidameEncounterSmoke.cs",
       "coverage": "The imported Intro replays both exit paths with a stationary test camera. The smoke checks each of 16 groups, stored motion, the terminator and removal updates, an unrelated cell and save-state restoration after group eight. The stage 09 smoke reuses the check for all 40 groups of subtype 2 and checks the cadence of 72 and 5D."
     },
-    "limits": "Both native Intro paths and the stage 09 subtype 2 controlled exit agree with the decoder for each map write. The other stage 09 variants have decoded data. Interrupted-field exits and unconstrained frame-by-frame scene parity remain open.",
+    "limits": "The controlled Intro and stage 09 subtype 2 exits match the decoder's ordered map writes. The other stage 09 variants have decoded data. Whole-scene parity, original pool layout and SPC arbitration remain open.",
     "harnessRevision": "c54973f",
     "stage09Probe": {
       "mode": "stage09-exit",
@@ -1497,7 +1503,74 @@
         "maps.csv": "16C0B8075775EBE13BC0C25C3D12DEBFD81E1BBA0E741A0B7EE39708A6163E87",
         "frames.csv": "9BD104D9BF3EC29377AA764569CAE1BBC7B3A6EE49271820061673FE72C03F2F",
         "queues.csv": "1F1D80A7F1919CEFC9737923BD3B9324B21FD089D163746A511AF4418B957A49"
-      }
+      },
+      "harnessRevision": "dda83ab"
     }
+  },
+  "interruptedExitObservation": {
+    "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
+    "harnessLfSha256": "FF033E3DC5A35AF357CFB72571DB50D6BE4F55B50C379D29307CCED5BDCED476",
+    "scope": "Controlled retreat during the native Intro inward motion. The player position is supplied for the probe and the original camera and actor code advance normally.",
+    "probes": [
+      {
+        "mode": "exit-active-fields",
+        "gateFrame": 2101,
+        "gateLogicTick": 16,
+        "bodyRemovalOffset": 18,
+        "lastFieldOffset": 0,
+        "movementRequests": 2,
+        "trailRequestRange": [
+          3,
+          26
+        ],
+        "trailRequests": 48,
+        "deviceExplosionOffsets": [
+          27,
+          27
+        ],
+        "mapGroups": 16,
+        "mapWrites": 288,
+        "normalizedTraceSha256": {
+          "boot.txt": "FD43DC6893C4D6AC1A0477B4B0BEAB105C7BA7E935D80689EF56FA5BF58EE4A7",
+          "exit.csv": "E35506EB0D40EBB91B70AF1D6B046D8A591A06439A42966ABC207B63424F4FC6",
+          "frames.csv": "2511CDE87C8AB4673762C98525E9BAC14E8B76169E613CC10D3A69EE304ECB9B",
+          "maps.csv": "D39C733E9D8814C49B6D444D7F68C8105C308B8F0E27AA615DCA175791DBA1AB",
+          "queues.csv": "B90B849AEAD0211FAC4E93D1AFB8854F312DB26BF4FA8CAFA7771B3BCA43EB60"
+        }
+      },
+      {
+        "mode": "exit-near-target",
+        "gateFrame": 2182,
+        "gateLogicTick": 94,
+        "bodyRemovalOffset": 18,
+        "lastFieldOffset": 0,
+        "movementRequests": 0,
+        "trailRequestRange": [
+          1,
+          4
+        ],
+        "trailRequests": 8,
+        "deviceExplosionOffsets": [
+          5,
+          5
+        ],
+        "mapGroups": 16,
+        "mapWrites": 288,
+        "normalizedTraceSha256": {
+          "boot.txt": "FD43DC6893C4D6AC1A0477B4B0BEAB105C7BA7E935D80689EF56FA5BF58EE4A7",
+          "exit.csv": "0BF405BB11FD20DFB68F71DF31B980EC8FE55E5AEF2E3D972A5217E7745D6B9A",
+          "frames.csv": "CD6F9595567AB095B93C3619ECD958C6C1B5BA283F2FAF128AB29D7375ED5213",
+          "maps.csv": "AA6B612874360772F191F26A88275F720DB86CF2376EF65BBF135054D4302B5A",
+          "queues.csv": "5D69E41FEB1610F562A1F0721EF81DB0A447E09E7F368B7156B552F86A598A45"
+        }
+      }
+    ],
+    "rules": [
+      "The exit gate runs after the fields' regular active update. On that frame 01:B15E runs one last inward step before trying the 01:B194 teardown.",
+      "On the first reset update, the field dispatch at 01:D698 runs once more. Its near-target timer and stop flags still apply. The wrapper at 01:D69B then sees 1F5D and releases the field before the body writes its first reset group.",
+      "After entering phase 0A, the devices own their remaining trail generations. They keep updating if the body slot is freed and emit both bursts before checking the owner again in phase 0C at 01:B370.",
+      "No shared body explosion is requested by the exit gate. In both samples the map recipes are identical to the previously measured exits."
+    ],
+    "engineSmoke": "The DX9 fixture pairs the devices' pre-gate coordinates and pulse clock to each native sample. It checks the final inward step, field removal, body lifetime, trail and explosion cadence and restores a save taken after the body was removed while the devices were still dismantling."
   }
 }

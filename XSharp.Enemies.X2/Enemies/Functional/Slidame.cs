@@ -46,10 +46,10 @@ public sealed class Slidame : ContentEnemy
     internal bool SidesReady { get; private set; }
     internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
+    internal bool RestoringTerrain => phase == Phase.Restoring;
     internal bool Fractured => !MarkedToRemove &&
         (phase == Phase.Fractured || Health == 0 && (phase is Phase.Restoring or Phase.Leaving));
     internal bool KeepsFinishedSides => (phase is Phase.Departing or Phase.Parked) && UsesNativeExit;
-    internal long FractureAge => Engine.FrameCounter - fractureFrame + 1;
     private bool UsesNativeExit => nativeExit ??= SlidameTerrain.UsesNativeExit(Engine, Subtype,
         (anchorX, anchorY + RiseDistance[Variant]));
 
@@ -132,7 +132,6 @@ public sealed class Slidame : ContentEnemy
         }
         if (phase is Phase.Restoring or Phase.Leaving)
         {
-            if (Fractured) AdvanceFracturedFields();
             AdvanceTerrainReset();
             return;
         }
@@ -265,12 +264,12 @@ public sealed class Slidame : ContentEnemy
 
     private void AdvanceFracturedEncounter()
     {
-        bool dismantling = AdvanceFracturedFields();
+        bool dismantling = AdvanceTeardownFields(Engine.FrameCounter == fractureFrame);
         if (UsesNativeExit) TryBeginTerrainReset();
         else if (!dismantling && OutsideEncounterWindow()) Kill();
     }
 
-    private bool AdvanceFracturedFields()
+    private bool AdvanceTeardownFields(bool firstUpdate)
     {
         var player = ContactPlayer();
         Direction contacts = Direction.NONE;
@@ -278,7 +277,7 @@ public sealed class Slidame : ContentEnemy
         var b = right?.Target;
         if (a is { Alive: true } && b is { Alive: true })
         {
-            if (FractureAge == 1)
+            if (firstUpdate)
             {
                 a.AdvanceFields(player, ref contacts);
                 b.AdvanceFields(player, ref contacts);
@@ -323,6 +322,14 @@ public sealed class Slidame : ContentEnemy
     {
         if (phase == Phase.Restoring)
         {
+            if (departureProgress == 0)
+            {
+                // $01:D696 runs the field update once before consuming the
+                // reset flag, ahead of the body's first map command.
+                AdvanceTeardownFields(firstUpdate: false);
+                left?.Target?.RemoveFields();
+                right?.Target?.RemoveFields();
+            }
             if (!SlidameTerrain.RestoreNextGroup(Engine, Variant, (int)departureProgress))
             {
                 phase = Phase.Leaving;

@@ -1794,6 +1794,12 @@
           "length": 19,
           "sha256": "09B5E89D2F0F1FEC7D118D85B9F6949F18FF1216861394DEB39C8F3D54FF8AAC",
           "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B370",
+          "length": 43,
+          "sha256": "34D3E4D6608AA2671D8FD188B3F4458AE270CFF66E43961429609072CB2BE307",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
         }
       ],
       "queueCandidates": [

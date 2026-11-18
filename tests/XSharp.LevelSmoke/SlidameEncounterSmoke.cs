@@ -81,11 +81,14 @@ internal static class SlidameEncounterSmoke
         Require(teardown.SequenceEqual(Capture(44, includeEffects: true)),
             "The destruction sequence diverged after restoring the save state.");
         CheckExit(engine, engine.Entities.OfType<Slidame>().Single(actor => actor.Alive), RunFrame);
+        CheckInterruptedExit(16, 3, 26, 27, (6467, 6587));
+        CheckInterruptedExit(94, 1, 4, 5, (6506, 6548));
         Require(sounds.Count == soundCount, "The encounter loaded sounds during gameplay.");
 
         Console.WriteLine(JsonSerializer.Serialize(new { slidameEncounter = true, introFieldCue = true, closureCue = true,
             placedMapWrites = true, restoredFrames = 48, restoredDestructionFrames = 44, resetPaths = 2,
-            resetGroups = 16, resetWrites = 288, restoredReset = true, runtimeSoundCacheGrowth = false }));
+            resetGroups = 16, resetWrites = 288, restoredReset = true, interruptedExitProbes = 2,
+            restoredDetachedDevices = true, runtimeSoundCacheGrowth = false }));
         return 0;
 
         void RunFrame()
@@ -115,6 +118,77 @@ internal static class SlidameEncounterSmoke
 
         void CheckTerrain(int x, int y, int id) => Require(ReferenceEquals(engine.World.ForegroundLayout.GetMapFrom((x, y)),
             engine.ResolveLevelMap("ForegroundTilemap", id)), $"Wrong Slidame map at {x},{y}.");
+
+        void CheckInterruptedExit(int logicTick, int firstTrail, int lastTrail, int burst, (int Left, int Right) devices)
+        {
+            state.Position = 0;
+            using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            var sides = engine.Entities.OfType<Sprite>().Where(actor => actor.Alive && actor.GetType().Name == "SlidameSideDevice")
+                .OrderBy(actor => (double)actor.Origin.X).ToArray();
+            Require(sides.Length == 2, "The saved encounter must contain two side devices.");
+            for (int offset = 0; offset < 150 && sides[0].Origin.X < devices.Left - 0.5; offset++) RunFrame();
+            Require(sides[0].Origin.X == devices.Left - 0.5 && sides[1].Origin.X == devices.Right + 0.5,
+                $"The smoke did not reach the native pre-exit device coordinates: {(double)sides[0].Origin.X}, {(double)sides[1].Origin.X}.");
+
+            // The smoke enters the encounter from a different startup frame. Pair
+            // its pulse clock with the native sample after reaching the same geometry.
+            var dispatcher = engine.Entities.OfType<X2ActorDispatcher>().Single();
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var counter = (byte)typeof(X2ActorDispatcher).GetProperty("CurrentLogicCounter", members)!.GetValue(dispatcher)!;
+            var baseFrame = typeof(X2ActorDispatcher).GetField("initialLogicFrame", members)!;
+            baseFrame.SetValue(dispatcher, (long)baseFrame.GetValue(dispatcher)! + counter + 1 - logicTick);
+            var exiting = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
+            engine.Camera.LeftTop = (6144, 512);
+            requests.Clear();
+            explosions.Clear();
+            RunFrame();
+            long gate = engine.FrameCounter;
+            Require(exiting.Alive && exiting.Health == 1 && !exiting.Visible && Count("SlidameField") == 6,
+                "The field effects must remain on the uninjured body's exit update.");
+            Require(engine.Entities.OfType<Sprite>().Where(actor => actor.Alive && actor.GetType().Name == "SlidameSideDevice")
+                .Select(actor => actor.PixelOrigin.X.Floor()).Order().SequenceEqual(new[] { devices.Left, devices.Right }),
+                "The devices skipped their last inward step on the exit update.");
+            Require(requests.Count(request => request.Command == 0x71) == (logicTick % 16 == 0 ? 2 : 0),
+                "Only the synchronized far-field gate should make the final movement pulse.");
+
+            using var detached = new MemoryStream();
+            for (int offset = 1; offset <= System.Math.Max(18, burst + 1); offset++)
+            {
+                RunFrame();
+                if (offset == 1)
+                    Require(Count("SlidameField") == 0, "The first reset command must remove all six field effects.");
+                if (offset == 18)
+                {
+                    Require(!exiting.Alive, "The body must be removed after the last reset command and the terminator.");
+                    if (burst > 18)
+                    {
+                        Require(Count("SlidameSideDevice") == 2, "The devices should keep dismantling after the body is removed.");
+                        using var writer = new BinaryWriter(detached, Encoding.UTF8, leaveOpen: true);
+                        engine.Serialize(writer);
+                    }
+                }
+            }
+
+            Require(requests.Where(request => request.Action == "Slidame trail destruction").Select(request => request.Frame)
+                .SequenceEqual(Enumerable.Range(firstTrail, lastTrail - firstTrail + 1)
+                    .SelectMany(offset => Enumerable.Repeat(gate + offset, 2))),
+                "The interrupted trail did not follow the native request cadence.");
+            Require(explosions.Select(request => request.Frame).SequenceEqual(Enumerable.Repeat(gate + burst, 2)) &&
+                explosions.All(request => request.Command == 0x23) && Count("SlidameSideDevice") == 0,
+                "The interrupted exit must burst both emitters and release them on the following update.");
+            CheckTerrain(6432, 352, 6);
+            CheckTerrain(6592, 736, 21);
+
+            if (detached.Length == 0) return;
+            detached.Position = 0;
+            using (var reader = new BinaryReader(detached, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            explosions.Clear();
+            for (int offset = 19; offset <= burst + 1; offset++) RunFrame();
+            Require(explosions.Select(request => request.Frame).SequenceEqual(Enumerable.Repeat(gate + burst, 2)) &&
+                Count("SlidameSideDevice") == 0, "A mid-exit save lost the detached device teardown.");
+
+            int Count(string name) => engine.Entities.Count(actor => actor.Alive && actor.GetType().Name == name);
+        }
     }
 
 

@@ -129,7 +129,9 @@ local function main()
       crushFrame=nil
     end,0x01ADF3,"Slidame crush result","System Bus")
   end
-  local exitProbe = probe == "exit" or probe == "exit-after-damage" or stage09
+  local earlyExit = probe == "exit-active-fields" or probe == "exit-near-target"
+  local exitProbe = probe == "exit" or probe == "exit-after-damage" or earlyExit or stage09
+  local exitFrame = probe == "exit-active-fields" and 2075 or probe == "exit-near-target" and 2156 or 2210
   local damageNearTarget = probe == "damage-near-target"
   local damagePhase = probe == "damage-rising" and 4
     or (probe == "damage-fields" or damageNearTarget or probe == "exit-after-damage") and 6 or nil
@@ -233,8 +235,8 @@ local function main()
     local x = probing and 6528 or approachX
     if stage09 and i>=500 then
       x=math.max(320,x-(i-500+1)*13)
-    elseif exitProbe and not stage09 and emu.framecount()>=2210 then
-      x=math.max(5800,x-(emu.framecount()-2210+1)*13)
+    elseif exitProbe and not stage09 and emu.framecount()>=exitFrame then
+      x=math.max(5800,x-(emu.framecount()-exitFrame+1)*13)
     end
     w24(0x9DC,x*256);w24(0x9DF,(probing and 551 or approachY)*256)
     w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)

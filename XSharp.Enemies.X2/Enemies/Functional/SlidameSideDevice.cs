@@ -71,20 +71,33 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     protected override void ThinkOriginalControl()
     {
-        if (Body?.Target is not { Alive: true, MarkedToRemove: false } body)
+        var body = Body?.Target is { Alive: true, MarkedToRemove: false } active ? active : null;
+        if (Ruined || Finished && !Visible)
+        {
+            if (fieldStopRequested) FieldStopped = true;
+            if (body == null || body.RestoringTerrain) Kill();
+            return;
+        }
+        if (phase == Phase.Dismantling)
+        {
+            // The side stays in phase 0A until the trail generations are
+            // exhausted, even after the owner's slot has been released.
+            if (fieldStopRequested) FieldStopped = true;
+            Dismantle();
+            return;
+        }
+        if (body == null)
         {
             Kill();
             return;
         }
-        if (body.Fractured)
+        if (body.Fractured || body.RestoringTerrain)
         {
             // $01:B15E dispatches the current routine before checking the
-            // body state, so the hit frame still advances that routine once.
-            if (body.FractureAge == 1 && lastActiveFrame != Engine.FrameCounter)
+            // body state, so the first teardown update still advances it once.
+            if (lastActiveFrame != Engine.FrameCounter)
                 AdvanceActive(body);
-            if (Dismantling && fieldStopRequested)
-                FieldStopped = true;
-            if (!Ruined) Dismantle();
+            Dismantle();
             return;
         }
         if (!body.EncounterActive)
@@ -291,6 +304,13 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     }
 
     internal void ClearFieldStop() => FieldStopped = false;
+
+    internal void RemoveFields()
+    {
+        foreach (var field in fields)
+            field.Target?.Kill();
+        fields.Clear();
+    }
 }
 
 /// <summary>Small object 07. Only the segment with the current generation moves.</summary>

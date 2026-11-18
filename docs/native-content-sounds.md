@@ -589,6 +589,12 @@ actor or stage state before an engine cue can be assigned:
   eight pairs of Song-29/72 requests and eight consecutive Common 5D
   requests. Runtime coverage of other stage 09 variants, auxiliary
   vertical contact flags and SPC arbitration remain open.
+  During an interrupted Intro exit, the six fields update once more
+  before the first reset group. The devices finish independently of
+  the body. The far-field probe records 48 trail requests and a pair
+  of bursts nine updates after the body is removed. The near-target
+  probe records eight trail requests and both bursts five updates
+  after the gate. Both DX9 fixtures match the measured cadence.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

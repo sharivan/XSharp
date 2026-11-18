@@ -164,3 +164,7 @@ produzidas pela rotina original.
 limites de câmera para alcançar a colocação do subtipo 2. Após o
 recolhimento dos dispositivos, a sondagem afasta X e registra as 40
 operações de restauração, além das chamadas de áudio da fase.
+
+`"exit-active-fields"` e `"exit-near-target"` antecipam a saída do
+Intro. As capturas mostram a remoção dos campos no primeiro grupo de
+escritas e a desmontagem que cada dispositivo conclui após essa remoção.
