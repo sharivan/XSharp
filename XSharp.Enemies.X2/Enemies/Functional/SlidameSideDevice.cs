@@ -89,6 +89,11 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
         if (!body.EncounterActive)
         {
+            if (Finished && body.KeepsFinishedSides)
+            {
+                Visible = false;
+                return;
+            }
             Kill();
             return;
         }

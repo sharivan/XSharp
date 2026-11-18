@@ -18,7 +18,7 @@ public sealed class Slidame : ContentEnemy
     private static readonly int[] RiseDistance = [278, 406, 462, 462, 558];
     private static readonly FixedSingle RiseSpeed = FixedSingle.FromSubpixels(0x02A0);
 
-    private enum Phase { Waiting, Rising, AtAnchor, Departing, Fractured }
+    private enum Phase { Waiting, Rising, AtAnchor, Departing, Fractured, Parked, Restoring, Leaving }
     private static readonly int[] LeaveHeights = [528, 592, 656, 672, 736];
 
     // $06:BB59, indexed by (the next random byte & $3C) / 4.
@@ -34,16 +34,24 @@ public sealed class Slidame : ContentEnemy
     private int controllerAge;
     private FixedSingle anchorY;
     private FixedSingle anchorX;
-    private long departureFrame;
+    // Holds the departure update in phase 08 and the reset cursor in phase 0C.
+    // Both values are exclusive to their phase, so older actor states keep their field layout.
+    private long departureProgress;
     private long fractureFrame;
     private bool restoreOffscreenCull;
+    [XSharp.Serialization.NotSerializable]
+    private bool? nativeExit;
     private EntityReference<SlidameSideDevice>? left;
     private EntityReference<SlidameSideDevice>? right;
     internal bool SidesReady { get; private set; }
     internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
-    internal bool Fractured => phase == Phase.Fractured && !MarkedToRemove;
+    internal bool Fractured => !MarkedToRemove &&
+        (phase == Phase.Fractured || Health == 0 && (phase is Phase.Restoring or Phase.Leaving));
+    internal bool KeepsFinishedSides => (phase is Phase.Departing or Phase.Parked) && UsesNativeExit;
     internal long FractureAge => Engine.FrameCounter - fractureFrame + 1;
+    private bool UsesNativeExit => nativeExit ??= SlidameTerrain.UsesNativeExit(Engine, Subtype,
+        (anchorX, anchorY + RiseDistance[Variant]));
 
     public static EnemyDefinition Data { get; } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
@@ -60,6 +68,7 @@ public sealed class Slidame : ContentEnemy
         Engine.PrecacheEntityAssets<SlidameTrail>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheEntityAssets<X2EnemyDebris>();
+        SlidameTerrain.PrecacheExit();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-19");
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-29");
     }
@@ -73,6 +82,7 @@ public sealed class Slidame : ContentEnemy
         controllerAge = 0;
         anchorY = (Origin.Y.Floor() - RiseDistance[Variant]) & ~1;
         anchorX = Origin.X;
+        nativeExit = null;
         left = right = null;
         SidesReady = false;
         restoreOffscreenCull = false;
@@ -90,6 +100,7 @@ public sealed class Slidame : ContentEnemy
         if (phase == Phase.AtAnchor)
         {
             AdvanceEncounter();
+            if (UsesNativeExit) TryBeginTerrainReset();
             return;
         }
         if (phase == Phase.Fractured)
@@ -99,7 +110,30 @@ public sealed class Slidame : ContentEnemy
         }
         if (phase == Phase.Departing)
         {
-            if (!InDepartureWindow()) Kill();
+            if (!UsesNativeExit)
+            {
+                if (!InDepartureWindow()) Kill();
+                return;
+            }
+            if (!InNativeRemovalWindow())
+            {
+                phase = Phase.Parked;
+                HideBody();
+                return;
+            }
+            Origin += Velocity;
+            TryBeginTerrainReset();
+            return;
+        }
+        if (phase == Phase.Parked)
+        {
+            TryBeginTerrainReset();
+            return;
+        }
+        if (phase is Phase.Restoring or Phase.Leaving)
+        {
+            if (Fractured) AdvanceFracturedFields();
+            AdvanceTerrainReset();
             return;
         }
         if (Engine.Player is not { Alive: true, Dying: false } player)
@@ -117,6 +151,9 @@ public sealed class Slidame : ContentEnemy
 
     protected override void DoPhysics()
     {
+        // These native phases add the stored velocity themselves after running their map/exit logic.
+        if (phase is Phase.Parked or Phase.Restoring or Phase.Leaving || phase == Phase.Departing && UsesNativeExit)
+            return;
         bool rose = phase == Phase.Rising && Velocity.Y == -RiseSpeed;
         base.DoPhysics();
         if (!rose || System.Math.Abs(Origin.Y.Floor() - anchorY.Floor()) >= 4) return;
@@ -138,18 +175,23 @@ public sealed class Slidame : ContentEnemy
 
     protected override bool OnBreak()
     {
-        if (phase == Phase.Fractured) return false;
+        if (Fractured) return false;
         bool anchored = phase == Phase.AtAnchor;
         phase = Phase.Fractured;
         fractureFrame = Engine.FrameCounter;
+        HideBody();
+        if (Health != 0) Health = 0;
+        EmitDestruction(Origin, Direction, device: false, anchored: anchored);
+        return false;
+    }
+
+    private void HideBody()
+    {
         Visible = false;
         Invincible = true;
         CollisionData = CollisionData.NONE;
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
-        if (Health != 0) Health = 0;
-        EmitDestruction(Origin, Direction, device: false, anchored: anchored);
-        return false;
     }
 
     internal static void EmitDestruction(Vector origin, Direction direction, bool device, bool anchored = false)
@@ -200,9 +242,8 @@ public sealed class Slidame : ContentEnemy
         SidesReady |= a.Waiting && b.Waiting;
         if (a.Finished && b.Finished)
         {
-            var drift = Drift[(Engine.RNG.NextValue() & 0x3C) >> 2];
-            Velocity = (FixedSingle.FromSubpixels(drift.X), FixedSingle.FromSubpixels(-drift.Up));
-            departureFrame = Engine.FrameCounter;
+            SelectDrift();
+            departureProgress = Engine.FrameCounter;
             phase = Phase.Departing;
         }
     }
@@ -224,6 +265,13 @@ public sealed class Slidame : ContentEnemy
 
     private void AdvanceFracturedEncounter()
     {
+        bool dismantling = AdvanceFracturedFields();
+        if (UsesNativeExit) TryBeginTerrainReset();
+        else if (!dismantling && OutsideEncounterWindow()) Kill();
+    }
+
+    private bool AdvanceFracturedFields()
+    {
         var player = ContactPlayer();
         Direction contacts = Direction.NONE;
         var a = left?.Target;
@@ -241,13 +289,60 @@ public sealed class Slidame : ContentEnemy
                 b.AdvanceDamagedFields(player, ref contacts);
             }
             ApplyCrush(player, contacts, a.FieldStopped, b.FieldStopped);
-            if (!a.Ruined || !b.Ruined) return;
+            return !a.Ruined || !b.Ruined;
         }
-        if (Engine.Camera is not {} camera || Engine.Player is not {} target) return;
+        return false;
+    }
+
+    private bool OutsideEncounterWindow()
+    {
+        if (Engine.Camera is not {} camera || Engine.Player is not {} target) return false;
         int height = LeaveHeights[Variant];
-        if (unchecked((ushort)(anchorX.Floor() - camera.Left.Floor() + 128)) >= 512
-            || unchecked((ushort)(anchorY.Floor() - target.PixelOrigin.Y.Floor() + height)) >= 224 + height * 2)
+        return unchecked((ushort)(anchorX.Floor() - camera.Left.Floor() + 128)) >= 512
+            || unchecked((ushort)(anchorY.Floor() - target.PixelOrigin.Y.Floor() + height)) >= 224 + height * 2;
+    }
+
+    private void TryBeginTerrainReset()
+    {
+        if (!OutsideEncounterWindow()) return;
+        phase = Phase.Restoring;
+        departureProgress = 0;
+        HideBody();
+        // $01:B029 tests the high bytes of the native right/up velocities.
+        if (Velocity.X >= 0 && Velocity.X < 1 && Velocity.Y <= 0 && Velocity.Y > -1)
+            SelectDrift();
+    }
+
+    private void SelectDrift()
+    {
+        var drift = Drift[(Engine.RNG.NextValue() & 0x3C) >> 2];
+        Velocity = (FixedSingle.FromSubpixels(drift.X), FixedSingle.FromSubpixels(-drift.Up));
+    }
+
+    private void AdvanceTerrainReset()
+    {
+        if (phase == Phase.Restoring)
+        {
+            if (!SlidameTerrain.RestoreNextGroup(Engine, Variant, (int)departureProgress))
+            {
+                phase = Phase.Leaving;
+                return;
+            }
+            departureProgress++;
+        }
+        else if (!InNativeRemovalWindow())
+        {
             Kill();
+            return;
+        }
+        Origin += Velocity;
+    }
+
+    private bool InNativeRemovalWindow()
+    {
+        if (Engine.Camera is not {} camera) return true;
+        return unchecked((ushort)(PixelOrigin.X.Floor() - camera.Left.Floor() + 64)) < 384
+            && unchecked((ushort)(PixelOrigin.Y.Floor() - camera.Top.Floor() + 64)) < 352;
     }
 
     private bool InDepartureWindow()
@@ -260,6 +355,6 @@ public sealed class Slidame : ContentEnemy
     // Phase 06 does not call the motion helper. The 8.8 rise velocity is still
     // stored and later consulted by the stage departure path.
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
-        => phase is Phase.AtAnchor or Phase.Fractured || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureFrame
+        => phase is Phase.AtAnchor or Phase.Fractured || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureProgress
             ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
 }

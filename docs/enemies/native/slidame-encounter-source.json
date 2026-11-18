@@ -300,9 +300,9 @@
   ],
   "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish. The native field columns reuse prepared placed terrain for the revision-pinned X2 Intro and stage 09 packages. Moving fields resolve integer pushback and paired crushing during the encounter while retaining player coordinate fractions. Debug no-clip bypasses the encounter's player contact.",
   "pending": [
-    "Body attachments 03/05, encounter damage and damage teardown, and stage singleton behavior.",
-    "Field-specific auxiliary vertical flags and carry behavior, and stage-exit map cleanup.",
-    "Original encounter pool ordering, camera-dependent stage transitions and stage 09 live trace.",
+    "Body attachments 03/05 and stage singleton behavior.",
+    "Field-specific auxiliary vertical flags and carry behavior.",
+    "Original encounter pool ordering, departure during active field movement and live comparison of stage 09 subtypes 1, 3 and 4.",
     "Acoustic comparison to original SPC mixing."
   ],
   "runtimeObservation": {
@@ -1433,6 +1433,71 @@
       "Recipe-offset additions wrap within data bank 04. The Intro's second strip for selector 04 uses an offset of FFEE into a prior zero-filled strip. Carrying the sum into bank 05 would read unrelated data.",
       "01:B09E tests the narrower removal window after the FF terminator. 01:B0AD removes the body and resets 1F5E."
     ],
-    "limits": "The Intro original map write trace agrees with the static decoder for every entry of both controlled exits. Stage 09 has decoded data only. The XSharp runtime still needs the reset operation and associated motion."
+    "engine": {
+      "decoder": "MegaEDXCore/MegaEDX/Mmx2SlidameExitMaps.cs",
+      "asset": "XSharp.Enemies.X2/Assets/Enemies/Slidame.exit.json",
+      "runtimeGate": "Pinned package revision, matching stage, subtype and original placement, with the required map IDs in the atlas.",
+      "smoke": "tests/XSharp.LevelSmoke/SlidameEncounterSmoke.cs",
+      "coverage": "The imported Intro replays both exit paths with a stationary test camera. The smoke checks each of 16 groups, stored motion, the terminator and removal updates, an unrelated cell and save-state restoration after group eight. The stage 09 smoke reuses the check for all 40 groups of subtype 2 and checks the cadence of 72 and 5D."
+    },
+    "limits": "Both native Intro paths and the stage 09 subtype 2 controlled exit agree with the decoder for each map write. The other stage 09 variants have decoded data. Interrupted-field exits and unconstrained frame-by-frame scene parity remain open.",
+    "harnessRevision": "c54973f",
+    "stage09Probe": {
+      "mode": "stage09-exit",
+      "harnessLfSha256": "FE408081F47C76EA2411BF862473DE9CA982BAFF811606BFC6AECA532B090AB1",
+      "scope": "Controlled checkpoint 0 reload, debug camera bounds, player positioning near subtype 2 and retreat after natural closure.",
+      "variant": 2,
+      "gateFrame": 2703,
+      "firstWriteFrame": 2704,
+      "lastWriteFrame": 2743,
+      "terminatorFrame": 2744,
+      "removalFrame": 2745,
+      "groups": 40,
+      "writes": 512,
+      "uniqueCells": 376,
+      "movementCue": {
+        "context": "Song-29",
+        "command": "72",
+        "logicTicks": [
+          112,
+          112,
+          128,
+          128,
+          144,
+          144,
+          160,
+          160,
+          176,
+          176,
+          192,
+          192,
+          208,
+          208,
+          224,
+          224
+        ]
+      },
+      "closureCue": {
+        "context": "Common",
+        "command": "5D",
+        "logicTicks": [
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243
+        ]
+      },
+      "normalizedTraceSha256": {
+        "boot.txt": "828C54455290C032CE4D0A3C25F430A7B20394AEF91F8C26C8B62F8FCBDE1157",
+        "exit.csv": "0080210DEFA8DDC702E868298433DDC8FF05A99152795FF5F56EDBE2460A2C44",
+        "maps.csv": "16C0B8075775EBE13BC0C25C3D12DEBFD81E1BBA0E741A0B7EE39708A6163E87",
+        "frames.csv": "9BD104D9BF3EC29377AA764569CAE1BBC7B3A6EE49271820061673FE72C03F2F",
+        "queues.csv": "1F1D80A7F1919CEFC9737923BD3B9324B21FD089D163746A511AF4418B957A49"
+      }
+    }
   }
 }

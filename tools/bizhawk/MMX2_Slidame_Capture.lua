@@ -1,8 +1,13 @@
 -- Capture Slidame in a private Mega Man X2 USA session on BSNESv115+.
 -- Pass an existing output directory as the script argument. Start from power-on.
--- The setup reloads Intro checkpoint 1 and moves X directly to the encounter.
+-- The setup reloads the selected stage and moves X directly to the encounter.
 -- The actor code runs in the ROM. Damage probes inject a weapon overlap.
 local root, probe = ...
+local stage09 = probe == "stage09-exit"
+local targetStage = 0
+local approachX, approachY = 6455, 688
+local stage09Camera = { [0x1E66]=0,[0x1E68]=2560,[0x1E6A]=0,[0x1E6C]=3872,
+                        [0x1E6E]=0,[0x1E70]=2560,[0x1E78]=0,[0x1E7E]=3872 }
 assert(root, "Expected a private output directory")
 local log = assert(io.open(root.."/boot.txt","w"))
 local function mark(...)
@@ -18,10 +23,13 @@ local function frame(pad)
   local defaults={Up=false,Down=false,Left=false,Right=false,A=false,B=false,X=false,Y=false,L=false,R=false,Start=false,Select=false}
   for k,v in pairs(pad or {}) do defaults[k]=v end
   joypad.set(defaults,1)
+  if stage09 and r8(0x1FAD)==9 and r8(0xD1)==4 and r8(0xD2)==4 and r8(0x9D9)==2 then
+    for address,value in pairs(stage09Camera) do w16(address,value) end
+  end
   emu.frameadvance()
 end
 local function active()
-  return r8(0xD1)==4 and r8(0xD2)==4 and r8(0x9D9)==2 and r8(0x1FAD)==0
+  return r8(0xD1)==4 and r8(0xD2)==4 and r8(0x9D9)==2 and r8(0x1FAD)==targetStage
 end
 local function main()
   assert(gameinfo.getromhash():upper()=="637079014421563283CDED6AEAA0604597B2E33C")
@@ -33,15 +41,22 @@ local function main()
   end
   assert(active(),"intro boot")
   mark("Intro",emu.framecount(),r16(0x9DD),r16(0x9E0))
-  w8(0x1FB4,1);w8(0x1FB3,2);w8(0xD2,6);w8(0xD6,1)
+  if stage09 then
+    -- Wait for the Intro to finish initializing before requesting a new stage.
+    for _=1,504 do frame() end
+    targetStage=9
+    approachX,approachY=823,2928
+    w8(0x1FAD,targetStage)
+  end
+  w8(0x1FB4,stage09 and 0 or 1);w8(0x1FB3,2);w8(0xD2,6);w8(0xD6,1)
   for _=1,900 do frame(); if active() then break end end
-  assert(active(),"intro checkpoint reload")
+  assert(active(),"checkpoint reload")
   mark("Checkpoint",emu.framecount(),r16(0x9DD),r16(0x9E0),r16(0x1E5D),r16(0x1E60))
   for _=1,240 do
     local x=r16(0x9DD)
-    if x>=6455 then break end
-    w24(0x9DC,math.min(6455,x+15)*256)
-    w24(0x9DF,688*256)
+    if x>=approachX then break end
+    w24(0x9DC,math.min(approachX,x+15)*256)
+    w24(0x9DF,approachY*256)
     w16(0x9F2,0); w16(0x9F4,0);w8(0xA03,0x78)
     frame()
   end
@@ -114,7 +129,7 @@ local function main()
       crushFrame=nil
     end,0x01ADF3,"Slidame crush result","System Bus")
   end
-  local exitProbe = probe == "exit" or probe == "exit-after-damage"
+  local exitProbe = probe == "exit" or probe == "exit-after-damage" or stage09
   local damageNearTarget = probe == "damage-near-target"
   local damagePhase = probe == "damage-rising" and 4
     or (probe == "damage-fields" or damageNearTarget or probe == "exit-after-damage") and 6 or nil
@@ -189,7 +204,7 @@ local function main()
     for _,pc in ipairs({0x01B020,0x01B082,0x01B099,0x01B0AD}) do
       hooks[#hooks+1]=event.on_bus_exec(function()
         local slot=emu.getregister("D")
-        if r8(slot+0x0A)~=4 then return end
+        if r8(slot+0x0A)~=4 or stage09 and r8(slot+0x0B)~=2 then return end
         local recipe=pc==0x01B082 and emu.getregister("A")%256 or ""
         local row={emu.framecount()+1,r8(0x9CC),string.format("%06X",pc),slot,r8(slot+1),r8(slot+0x3D),
           r16(0x9DD),r16(0x1E5D),r16(slot+5),r16(slot+8),r8(0x1F5D),r8(0x1F5E),recipe,
@@ -215,11 +230,13 @@ local function main()
   end
   for i=1,exitProbe and 720 or 530 do
     local probing=contact and r8(0x1548)>0 and nextSample<=#offsets*2
-    local x = probing and 6528 or 6455
-    if exitProbe and emu.framecount()>=2210 then
+    local x = probing and 6528 or approachX
+    if stage09 and i>=500 then
+      x=math.max(320,x-(i-500+1)*13)
+    elseif exitProbe and not stage09 and emu.framecount()>=2210 then
       x=math.max(5800,x-(emu.framecount()-2210+1)*13)
     end
-    w24(0x9DC,x*256);w24(0x9DF,(probing and 551 or 688)*256)
+    w24(0x9DC,x*256);w24(0x9DF,(probing and 551 or approachY)*256)
     w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)
     frame()
     for slot=0x0D18,0x1098,0x40 do record(slot) end

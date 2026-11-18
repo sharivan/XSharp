@@ -159,3 +159,8 @@ registram a sequência de restauração do mapa, após o fechamento natural
 ou a destruição do corpo. `exit.csv` contém a entrada na rotina, cada
 chamada de receita e a remoção do corpo. `maps.csv` contém as escritas
 produzidas pela rotina original.
+
+`"stage09-exit"` carrega o checkpoint inicial da fase 09 e relaxa os
+limites de câmera para alcançar a colocação do subtipo 2. Após o
+recolhimento dos dispositivos, a sondagem afasta X e registra as 40
+operações de restauração, além das chamadas de áudio da fase.

@@ -137,3 +137,17 @@ audio and four-map floor-patch facts found during native audio integration. The
 production runtime consumes imported maps through ResolveLevelMap/SetMapLocal;
 it does not acquire a dependency on this ROM API. The controller's warning/debris,
 RNG and campaign/combat services are not claimed complete by this research record.
+
+## Slidame exit maps
+
+`Mmx2SlidameExitMaps.Read(romBytes)` decodes all five X2 USA encounter exit
+programs from the pinned revision. Each program returns ordered groups of
+foreground coordinates and map IDs for a single encounter variant. The
+original applies one whole group per logic update. The API accepts a ROM
+payload or a payload preceded by a copier header.
+
+Serialize the returned programs as JSON to regenerate the optional X2
+enemy module's `Assets/Enemies/Slidame.exit.json` resource. The game uses
+prepared IDs from the imported stage and leaves the reader in the toolset.
+The [exit research](../docs/enemies/native/slidame-encounter-source.json)
+documents the table addresses, ordered-write hashes and BizHawk captures.

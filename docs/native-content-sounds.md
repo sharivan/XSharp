@@ -581,7 +581,13 @@ actor or stage state before an engine cue can be assigned:
   verifies the final column writes and queue cadence. Two further Intro
   probes measured the exit after natural closure and after body damage.
   Both executed 16 stage reset commands over 16 updates and produced 288
-  writes to 278 cells. The port of the reset and exit motion, auxiliary
+  writes to 278 cells. The XSharp Intro integration runs both reset paths
+  in this order, advances the stored body velocity per write group and
+  restores the group cursor from a mid-reset save. MegaEDX decodes all
+  five programs. A controlled stage 09 subtype 2 run also measures 40
+  groups and 512 writes. The DX9 stage 09 smoke matches the map IDs,
+  eight pairs of Song-29/72 requests and eight consecutive Common 5D
+  requests. Runtime coverage of other stage 09 variants, auxiliary
   vertical contact flags and SPC arbitration remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
