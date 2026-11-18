@@ -609,10 +609,14 @@ actor or stage state before an engine cue can be assigned:
   of bursts nine updates after the body is removed. The near-target
   probe records eight trail requests and both bursts five updates
   after the gate. Both DX9 fixtures match the measured cadence.
-- **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
-  multiple of eight during one path phase. It requests 5D at `$07:D986` and
-  `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct
-  clips across captured overlays, so the active bank still needs verification.
+- **X2 [Sea Canthller](enemies/native/sea-canthller-source.json)** initializes
+  eight linked type 2A actors in stage 03. A BizHawk capture recorded 190
+  requests of 70 at `$07:D890`, all on multiples of eight logic updates
+  of the waypoint phase. The first timed action queued 5D eight times
+  at `$07:D986`, four logic updates apart. The code also queues 5D at
+  `$07:DAEA` during teardown. This last path and integration of the
+  encounter controller remain open. See the
+  [isolated SPC bank comparison](native-audio-repeat-research.md).
 - **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
   flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that
   queues 2C at `$01:C8AD`. Command 75 also depends on the active overlay.

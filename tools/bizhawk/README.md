@@ -168,3 +168,21 @@ operações de restauração, além das chamadas de áudio da fase.
 `"exit-active-fields"` e `"exit-near-target"` antecipam a saída do
 Intro. As capturas mostram a remoção dos campos no primeiro grupo de
 escritas e a desmontagem que cada dispositivo conclui após essa remoção.
+
+## Captura do Sea Canthller
+
+Use a mesma ROM X2 USA, um ambiente privado do BizHawk 2.11 com BSNESv115+
+e um diretório de saída já existente. Passe por `--lua` um arquivo que
+invoque a captura a partir do power-on.
+
+```lua
+assert(loadfile([[C:/path/to/tools/bizhawk/MMX2_SeaCanthller_Capture.lua]]))([[C:/private/sea-canthller-capture]], 1800)
+```
+
+O script usa a recarga nativa do checkpoint 1 da fase 03 e aproxima X da
+colocação durante os primeiros 48 quadros. `actors.csv` acompanha posições,
+velocidades e fases do corpo e dos oito filhos. `dispatch.csv` registra as
+entradas de controlador e as chamadas de áudio com o contador lógico.
+`boot.txt` termina com `Complete` quando a captura encontra corpo e filhos.
+O [registro de origem](../../docs/enemies/native/sea-canthller-source.json)
+documenta os resultados, hashes e limites dessa primeira captura.

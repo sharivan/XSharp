@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "SeaCanthller",
+  "eventId": 41,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/29-sea-canthller",
+  "placement": { "stage": 3, "index": 14, "subtype": 0, "x": 384, "y": 1216 },
+  "spans": [
+    { "address": "07D762", "length": 20, "sha256": "DE634C5A0695950C266DA4882E77CA1DE542FA5BAA2BB22C7E24BF436649833F", "purpose": "main and startup dispatch" },
+    { "address": "07D776", "length": 152, "sha256": "181D93F46120561894C4A33D9C267D995944F86806FAF105F2AD1AB87E56EE0A", "purpose": "body initialization and eight linked type 2A actor allocations" },
+    { "address": "07D84A", "length": 14, "sha256": "A47934F0BB4C03A922159592586601F0AA810CB57D5DAF72D0133EBCD0D8E4D9", "purpose": "seven active-state dispatch entries" },
+    { "address": "06CB36", "length": 48, "sha256": "73998CCFBE92E94E18E4564EABA734F8C50669648E7F253A9DECD7D826AFC029", "purpose": "three RNG selection tables indexed by horizontal player distance" },
+    { "address": "06CB7D", "length": 220, "sha256": "8273D7858A9536A29AE8607C11F063DF72E9CD081848AF2914B80C8A1DACEACA", "purpose": "route stream through the terminal 0A instruction" },
+    { "address": "07D858", "length": 192, "sha256": "44A896D5E157500798FF8798E4BE6264A8F19AFCAF3A2A5A7C34B045F9735938", "purpose": "waypoint motion and periodic 70 queue gate" },
+    { "address": "07D918", "length": 209, "sha256": "BA0A9817AD96B572A29CB177D79083C2775DE250F6609CF8AEFF1B6C9A0B5B19", "purpose": "timed route action, native helper and 5D queue gate" },
+    { "address": "07DA00", "length": 64, "sha256": "BA22498430E3761010E84962926E5C157804F22599BE321879287F575A341478", "purpose": "random and unconditional jumps in the route stream" },
+    { "address": "07DA54", "length": 191, "sha256": "4F1AA64A7B9E6E4ACCCA521F048028BFDEDE8DFBF43A99B76298012BFF34D612", "purpose": "exit controller and secondary 5D gate" },
+    { "address": "07DB57", "length": 48, "sha256": "C1283EA8321BDFE159B4482394E984B0DB07680A38CF2B2B705C66196BB27103", "purpose": "angle and magnitude to velocity through the WRAM Cx4 helper" }
+  ],
+  "observed": [
+    "The type 29 parent is placed by stage 03 at (384, 1216), then initializes its own origin to (128, 1200) and HP to 6. It allocates eight actor-pool children with ID 2A and subtypes 7 through 0. Each receives the parent's direct-page slot address in its word 33.",
+    "The actor follows a script. Opcode 00 reads a five-byte waypoint command. The target becomes eligible for advancing after both integer-coordinate differences are strictly below 16. Steering uses the angle calculation at 7E2683 and increments or decrements the current angle by four toward its target.",
+    "Opcode 02 reads a timed action. Opcode 04 advances past its three-byte record. Opcode 06 selects one of two 16-bit route offsets depending on whether the native RNG low nibble is below six. Opcode 08 jumps directly to a 16-bit route offset. Route offsets and targets observed at runtime identify data bank 06.",
+    "The route movement call at 07D890 queues 70 only when 09CC & 7 is zero. Call 07D986 queues 5D after 2AA811 in the timed action. Code 07DAEA queues another 5D after the same helper during teardown. Both are located in the native parent controller and separate from the linked actor behavior."
+  ],
+  "runtimeObservation": {
+    "emulator": "BizHawk 2.11 / BSNESv115+",
+    "emulatorSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "captureScript": "tools/bizhawk/MMX2_SeaCanthller_Capture.lua",
+    "captureScriptSha256": "6E46AEB1F45251FBE85E232F13939D4E37E90DF2A907E5543BFAC8EB241A5B5D",
+    "method": "Boot from power-on, request stage 03/checkpoint 1 through the native reload, and move only X toward the placement during the first 48 frames. There are no actor or ROM writes and sound output is muted.",
+    "checkpointFrame": 2134,
+    "captureFrames": 1800,
+    "firstParentSlot": "0D18",
+    "linkedChildrenPerSample": 8,
+    "actorRows": 16200,
+    "dispatchRows": 4989,
+    "actorsCsvSha256": "7C9A129FF70F8750C2AD8C21E835CD569497D24EC8A67FAD74480C6221E82D46",
+    "dispatchCsvSha256": "50FEA73A5DAA34DFD6F3175862183D127A8ED3191E26232FC503B0D265B290F1",
+    "bodyStartup": [
+      { "frame": 2135, "xRaw": 32768, "yRaw": 307200, "hp": 6, "routeOffset": 0 },
+      { "frame": 2136, "xRaw": 33279, "yRaw": 307200, "hp": 6, "routeOffset": 5 },
+      { "frame": 2137, "xRaw": 33662, "yRaw": 307200, "hp": 6, "routeOffset": 5 }
+    ],
+    "firstTargets": [
+      { "routeOffset": 0, "x": 192, "y": 1200 },
+      { "routeOffset": 8, "x": 576, "y": 1152 },
+      { "routeOffset": 51, "x": 752, "y": 1216 }
+    ],
+    "soundCalls": [
+      { "address": "07D890", "command": "70", "count": 190, "allOnEighthLogicTick": true },
+      { "address": "07D986", "command": "5D", "count": 8, "logicTicks": [74, 78, 82, 86, 90, 94, 98, 102] },
+      { "address": "07DAEA", "command": "5D", "count": 0 }
+    ],
+    "lastSampleFrame": 3934,
+    "lastParentRouteOffset": 56
+  },
+  "pending": [
+    "The capture covers the first RNG branch and the first timed helper. Later route actions, child combat, damage and teardown still need live observation.",
+    "The source-bank audio comparison for 70 is in native-audio-repeat-research.md. This muted capture records queue entry and cadence. Mixed SPC audio arbitration and subsequent bank switches are separate checks.",
+    "The XSharp actor still uses the functional swimming approximation. The body route, type 2A children, and encounter audio still need engine integration."
+  ]
+}
