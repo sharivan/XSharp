@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "Beetron",
+  "eventId": "22",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/22-beetron",
+  "spans": [
+    {
+      "address": "07D239",
+      "length": 36,
+      "sha256": "4FAE8F63BD8678D74CE6F9BACD7F5E5C01A5EAA3F718BE4D23AA1222F0B146A7",
+      "purpose": "Right-side target and eight-pixel height gate"
+    },
+    {
+      "address": "07D360",
+      "length": 68,
+      "sha256": "5DA2B764B9E239F280EFF560EC898109B73EAA256920B6E172BE2C5529EE6A68",
+      "purpose": "120-update timeout, 18/256 acceleration, cap and terrain collision gate"
+    },
+    {
+      "address": "07D3A4",
+      "length": 10,
+      "sha256": "0858C311C437948ACFB73629D08FE200A4D96E568A5577E5E61AF34E6247F0D5",
+      "purpose": "Spatial Common 22 cue followed by encounter effect helper"
+    },
+    {
+      "address": "08CED2",
+      "length": 37,
+      "sha256": "087A7F51C0F7BD51E87DB51FCAFCD3BD73416ECF7FF8A955F962E8F1168EDCE9",
+      "purpose": "Terrain collision flag selection in the horizontal sweep"
+    }
+  ],
+  "observed": {
+    "context": "Common",
+    "command": "22",
+    "queueCall": "07D3A4",
+    "queueTarget": "00851E",
+    "gate": "Charge has time remaining and the post-motion right-side terrain bit is set."
+  },
+  "adapter": "Placeable actor aligns with the player, winds up, accelerates right and rebounds after impact. World collision, the windup and recovery duration, target range, existing sprite sequences and combat values use the functional engine adapter.",
+  "pending": [
+    "Original linked encounter actors, damage and stage-owned transitions.",
+    "Original animation scripts and graphics-tile selection in the linked encounter.",
+    "Live original-versus-engine trajectory or acoustic comparison."
+  ]
+}

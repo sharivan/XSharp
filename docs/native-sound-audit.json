@@ -971,11 +971,49 @@
     {
       "game": "X2",
       "actor": "Beetron",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "07D239",
+          "length": 36,
+          "sha256": "4FAE8F63BD8678D74CE6F9BACD7F5E5C01A5EAA3F718BE4D23AA1222F0B146A7",
+          "source": "docs/enemies/native/beetron-terrain-impact-source.json"
+        },
+        {
+          "address": "07D360",
+          "length": 68,
+          "sha256": "5DA2B764B9E239F280EFF560EC898109B73EAA256920B6E172BE2C5529EE6A68",
+          "source": "docs/enemies/native/beetron-terrain-impact-source.json"
+        },
+        {
+          "address": "07D3A4",
+          "length": 10,
+          "sha256": "0858C311C437948ACFB73629D08FE200A4D96E568A5577E5E61AF34E6247F0D5",
+          "source": "docs/enemies/native/beetron-terrain-impact-source.json"
+        },
+        {
+          "address": "08CED2",
+          "length": 37,
+          "sha256": "087A7F51C0F7BD51E87DB51FCAFCD3BD73416ECF7FF8A955F962E8F1168EDCE9",
+          "source": "docs/enemies/native/beetron-terrain-impact-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "07D3A4",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 34,
+              "context": "Common",
+              "name": "Beetron Terrain Impact"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "partial semantic review",
       "eventId": 34,
-      "art": "XSharp.Enemies.X2/Assets/Enemies/Beetron.json"
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Beetron.json",
+      "semanticReview": "docs/enemies/native/beetron-terrain-impact-source.json"
     },
     {
       "game": "X2",
@@ -2607,7 +2645,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 52,
-    "queueCandidateReferences": 42
+    "entriesWithSourceSpans": 53,
+    "queueCandidateReferences": 43
   }
 }

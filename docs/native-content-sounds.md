@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 92 command/context
-identities, 130 unique verified call sites and 141 command/call references; 91 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 93 command/context
+identities, 131 unique verified call sites and 142 command/call references; 92 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 52 of them.
+It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 53 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 91 physical clips and their individual manifests for 92 identities.
+The expanded catalog now names 92 physical clips and their individual manifests for 93 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -487,8 +487,15 @@ level played one cue from each of the three game bundles and the legacy cue
 from the custom profile. All 555 installed files decoded and hash-verified
 after the X2/X3 clip and manifest pairs were renamed.
 
-The [actor sound worklist](native-sound-audit.json) still contains 119 entries
-awaiting semantic or runtime review. Its candidates also include already
+Beetron now aligns with the target and charges right into terrain. The
+horizontal sweep emits Common 22 once on impact and switches to recovery.
+A timed-out charge remains silent. The old generic shot is no longer
+emitted. Four headless cases check vertical alignment, wall contact at two
+distances, rebound and timeout. [Source and limits](enemies/native/beetron-terrain-impact-source.json)
+record which portions of the encounter remain outside the standalone adapter.
+
+The [actor sound worklist](native-sound-audit.json) contains 119 entries
+with semantic or runtime review still open. Its candidates include already
 reviewed actions, and an empty candidate list cannot establish silence.
 Core legacy actors, boss actions and indirect sound helpers need additional
 coverage outside that inventory.

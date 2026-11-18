@@ -68,6 +68,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac` | `x2-19-heart-and-sub-tank-pickup.flac` |
 | X2 | `c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d.flac` | `x2-1A-extra-life-pickup.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
+| X2 | `99a3834bf81bb07269e3e2650bc9e122ca42d6d8c7acecaa9e490657bbad1168.flac` | `x2-22-beetron-terrain-impact.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
 | X2 | `bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac` | `x2-24-heavy-blast-a.flac` |
 | X2 | `d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac` | `x2-26-heavy-blast-b.flac` |
@@ -104,4 +105,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 91 renamed audio files and 91 renamed individual manifests.
+Current inventory: 92 renamed audio files and 92 renamed individual manifests.

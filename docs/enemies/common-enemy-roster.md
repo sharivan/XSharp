@@ -100,7 +100,7 @@ entity factory; they are not additional original object-event IDs.
 | BarWaying | `1B` | Extend / None |
 | BariteLaser | `2D` | Stationary / Beam |
 | BarrierAttacker | `3A` | Wave / Aimed |
-| Beetron | `22` | Fly / Horizontal |
+| Beetron | `22` | Align, charge right and rebound from terrain; linked encounter actors pending |
 | Blecker | `37` | Drop / Aimed |
 | CannonDriver | `0C` | Stationary / Spread |
 | ChopRegister | `08` | Orbit / None |

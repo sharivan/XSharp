@@ -460,8 +460,8 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/22-beetron",
       "Entry": "07D0B6",
-      "Status": "pending native translation",
-      "Recipe": null,
+      "Status": "standalone terrain charge with measured speed/timeout and native impact cue; linked encounter phases pending",
+      "Recipe": "beetron-terrain-impact-source.json",
       "NativeRuntimeParity": "not verified"
     },
     {

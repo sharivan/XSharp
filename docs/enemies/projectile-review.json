@@ -176,7 +176,7 @@
         22,
         23
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "standalone charge controller replaced generic horizontal projectile emission; native linked encounter actors are pending",
       "NativeRuntimeParity": "not verified"
     },
     {

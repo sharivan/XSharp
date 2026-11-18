@@ -566,6 +566,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/99a3834bf81bb07269e3e2650bc9e122ca42d6d8c7acecaa9e490657bbad1168.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-22-beetron-terrain-impact.flac",
+      "originalManifest": "X2/Sfx/Clips/99a3834bf81bb07269e3e2650bc9e122ca42d6d8c7acecaa9e490657bbad1168.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-22-beetron-terrain-impact.flac.clip.json",
+      "sha256": "C39C90D5E08D94FEBBE67F7F2DA07EA30F951592BDE22129162B3140D519F51A",
+      "pcmSha256": "4E323A1BCF42EED79073D0410F295A6930C4EF0E8E1EC2B3DB4CBA811CECF248",
+      "deduplicationKey": "99a3834bf81bb07269e3e2650bc9e122ca42d6d8c7acecaa9e490657bbad1168"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac",
       "renamedFile": "X2/Sfx/Clips/x2-23-enemy-explosion.flac",
       "originalManifest": "X2/Sfx/Clips/fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac.clip.json",

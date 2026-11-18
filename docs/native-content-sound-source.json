@@ -1836,6 +1836,22 @@
           "sha256": "FE7B98FEEB64B32126E75D94447F4E8C8338BCF5757532D7B901344282FB49F8"
         }
       ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 34,
+      "name": "Beetron Terrain Impact",
+      "calls": [
+        {
+          "address": "07D3A4",
+          "target": "00851E",
+          "spanStart": "07D394",
+          "bytes": "C220A90004C51AB002851AE22060A922221E8500A93C2287",
+          "sha256": "55DAA197ED4A979DFDEFFE012D6F570359C4A311748552ABD92460BA771A0F0E"
+        }
+      ]
     }
   ]
 }

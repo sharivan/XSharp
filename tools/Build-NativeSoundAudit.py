@@ -97,6 +97,16 @@ def build(rom_root):
                          {"Address": item["ControlEntry"], "Length": item["SourceLength"], "Sha256": item["SourceSha256"]})
             else:
                 actor(item["Game"], item["Names"][0])["sourceDiagnostic"] = "Control entry is recorded, but the source record has no bounded span/hash."
+    for source in ("docs/enemies/native/beetron-terrain-impact-source.json",):
+        review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
+        game, name = review["game"], review["actor"]
+        if review["romSha1"] != PROFILES[game][1]:
+            raise ValueError("Semantic review uses a different ROM revision: " + source)
+        row = actor(game, name)
+        row["reviewStatus"] = "partial semantic review"
+        row["semanticReview"] = source
+        for span in review["spans"]:
+            add_span(game, name, source, {"Address": span["address"], "Length": span["length"], "Sha256": span["sha256"]})
     rows = [actors[key] for key in sorted(actors)]
     return {"schema": 1, "method": __doc__.strip(), "scope": "Optional common-enemy art inventory plus existing reviewed control/projectile/object source records; core legacy/boss and indirect helper coverage is not exhaustive.",
             "actors": rows, "summary": {"entries": len(rows), "entriesWithSourceSpans": sum(bool(row["sourceSpans"]) for row in rows),

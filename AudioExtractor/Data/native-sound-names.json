@@ -660,5 +660,12 @@
     "Command": 8,
     "Name": "X Jump",
     "Evidence": "048470;048852"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 34,
+    "Name": "Beetron Terrain Impact",
+    "Evidence": "07D3A4"
   }
 ]
