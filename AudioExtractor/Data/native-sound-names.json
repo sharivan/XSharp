@@ -674,5 +674,12 @@
     "Command": 32,
     "Name": "Crag Man Terrain Landing",
     "Evidence": "83D928"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 46,
+    "Name": "Trapper Alarm",
+    "Evidence": "05BE79"
   }
 ]

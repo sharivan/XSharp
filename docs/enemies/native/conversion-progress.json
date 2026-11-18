@@ -1123,8 +1123,8 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/3d-trapper",
       "Entry": "05BDBF",
-      "Status": "pending native translation",
-      "Recipe": null,
+      "Status": "directional scanner and alarm cue implemented; stage effect and beam presentation pending",
+      "Recipe": "trapper-alarm-source.json",
       "NativeRuntimeParity": "not verified"
     },
     {

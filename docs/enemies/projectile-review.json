@@ -545,7 +545,7 @@
         6,
         7
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
+      "Status": "generic projectile removed; allocator 02:D859 requests stage effect 2D instead",
       "NativeRuntimeParity": "not verified"
     },
     {

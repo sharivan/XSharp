@@ -1868,6 +1868,22 @@
           "sha256": "946B4C0FFC4B6FE5FFBF867CED56EAF87DA0C79A2448B7A3C36BA316115BCCEC"
         }
       ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 46,
+      "name": "Trapper Alarm",
+      "calls": [
+        {
+          "address": "05BE79",
+          "target": "01802B",
+          "spanStart": "05BE69",
+          "bytes": "8004A9028502A9048501602036C0A92E222B80016436A910",
+          "sha256": "49A134BDADDAA47D7A6819FCBFC27C2EB88E201CA24831629B2A8494E99CE05B"
+        }
+      ]
     }
   ]
 }

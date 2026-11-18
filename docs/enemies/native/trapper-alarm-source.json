@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "actor": "Trapper",
+  "eventId": "3D",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "sourcePacket": "x3/3d-trapper",
+  "spans": [
+    {
+      "address": "05BE74",
+      "length": 16,
+      "sha256": "560E852E2F1565FCB56B923006C94D649618366471B82B94757F3C72A68CDF61",
+      "purpose": "Common alarm cue after the stage effect allocation attempt"
+    },
+    {
+      "address": "05BEA1",
+      "length": 154,
+      "sha256": "CE8FFC822D8462E09A62157EA57DFF84AD5B6D3DAD8A1F5E32A4A247B387CC31",
+      "purpose": "Initial wait and scanner sweep state durations"
+    },
+    {
+      "address": "05C036",
+      "length": 156,
+      "sha256": "FDE6281AF3B2F913375AEF8D7268BB3D12F0BAA7DDCD44E161D333D328C64C05",
+      "purpose": "Stage effect 2D allocation, angular match and signed range conditions"
+    },
+    {
+      "address": "05C138",
+      "length": 29,
+      "sha256": "5F78A8DA6ECDD488A9EA507C935DFACAF3FDDAEE0F7B142D9D3BB51CE047EE47",
+      "purpose": "Subtype zero alarm initialization and 3000-update shared timer"
+    },
+    {
+      "address": "06C6A9",
+      "length": 8,
+      "sha256": "B09F93CB370F9C63018C6DFD1DFDA9728090279CB6784CBFC65C5E4BEE2E24EB",
+      "purpose": "Placement ranges and reversed angle codes in the data bank"
+    },
+    {
+      "address": "06B42C",
+      "length": 64,
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "purpose": "32-direction selector table in the data bank"
+    }
+  ],
+  "observed": {
+    "context": "Common",
+    "command": "2E",
+    "queueCall": "05BE79",
+    "queueTarget": "01802B",
+    "gate": "Angle equals the current sweep position and the player lies inside both subtype ranges on the relevant side."
+  },
+  "adapter": "Directional detection uses the supported subtype ranges, integer angle math, and one scan/one alarm per activation. Existing body sequences indicate scan and alarm. There is no generic projectile.",
+  "pending": [
+    "Stage-wide effect 2D, its global timer/presentation and linked actors.",
+    "Original beam volumes, native tile presentation and post-scan stage state.",
+    "Live original-versus-engine comparison."
+  ]
+}

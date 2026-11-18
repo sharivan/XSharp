@@ -163,7 +163,7 @@ entity factory; they are not additional original object-event IDs.
 | SnowRider | `23` | Charge / Horizontal |
 | SnowRiderPilot | `23` | Hop / Horizontal |
 | Tombort | `1F` | Wave / Lob |
-| Trapper | `3D` | Stationary / Lob |
+| Trapper | `3D` | Directional scan with placement ranges and alarm cue; stage alarm effect pending |
 | Victoroid | `1E` | Patrol / Lob |
 | VictoroidCustomer | `1E` | Patrol / Spread |
 | WalkBlaster | `28` | Patrol / Horizontal |

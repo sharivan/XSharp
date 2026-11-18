@@ -2553,11 +2553,61 @@
     {
       "game": "X3",
       "actor": "Trapper",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "05BE74",
+          "length": 16,
+          "sha256": "560E852E2F1565FCB56B923006C94D649618366471B82B94757F3C72A68CDF61",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        },
+        {
+          "address": "05BEA1",
+          "length": 154,
+          "sha256": "CE8FFC822D8462E09A62157EA57DFF84AD5B6D3DAD8A1F5E32A4A247B387CC31",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        },
+        {
+          "address": "05C036",
+          "length": 156,
+          "sha256": "FDE6281AF3B2F913375AEF8D7268BB3D12F0BAA7DDCD44E161D333D328C64C05",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        },
+        {
+          "address": "05C138",
+          "length": 29,
+          "sha256": "5F78A8DA6ECDD488A9EA507C935DFACAF3FDDAEE0F7B142D9D3BB51CE047EE47",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        },
+        {
+          "address": "06C6A9",
+          "length": 8,
+          "sha256": "B09F93CB370F9C63018C6DFD1DFDA9728090279CB6784CBFC65C5E4BEE2E24EB",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        },
+        {
+          "address": "06B42C",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/trapper-alarm-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "05BE79",
+          "target": "01802B",
+          "catalogMappings": [
+            {
+              "command": 46,
+              "context": "Common",
+              "name": "Trapper Alarm"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "partial semantic review",
       "eventId": 61,
-      "art": "XSharp.Enemies.X3/Assets/Enemies/Trapper.json"
+      "art": "XSharp.Enemies.X3/Assets/Enemies/Trapper.json",
+      "semanticReview": "docs/enemies/native/trapper-alarm-source.json"
     },
     {
       "game": "X3",
@@ -2701,7 +2751,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 54,
-    "queueCandidateReferences": 44
+    "entriesWithSourceSpans": 55,
+    "queueCandidateReferences": 45
   }
 }

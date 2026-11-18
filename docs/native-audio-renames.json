@@ -876,6 +876,16 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/80a51fc2c95ee1ab295ce174c5775ba3ea86d75b6f7d1f4cd60495c240ff8d9f.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-2E-trapper-alarm.flac",
+      "originalManifest": "X3/Sfx/Clips/80a51fc2c95ee1ab295ce174c5775ba3ea86d75b6f7d1f4cd60495c240ff8d9f.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-2E-trapper-alarm.flac.clip.json",
+      "sha256": "0F7ABEF51D810943CF62D696ED2A45DAB339DE6043992785D60C27AF863D6217",
+      "pcmSha256": "0C14A80A86EC5ECAE9839B9F30DB74084C818C4ED3F3FC184227CB72E6DE0F43",
+      "deduplicationKey": "80a51fc2c95ee1ab295ce174c5775ba3ea86d75b6f7d1f4cd60495c240ff8d9f"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac",
       "renamedFile": "X3/Sfx/Clips/x3-34-ride-armor-punch-impact.flac",
       "originalManifest": "X3/Sfx/Clips/d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac.clip.json",

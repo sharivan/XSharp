@@ -21,7 +21,11 @@ internal static class Program
             Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
             var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file))
-                { PrepareMixedAudio = args.Contains("--mixed-content-audio"), PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio") };
+            {
+                PrepareMixedAudio = args.Contains("--mixed-content-audio"),
+                PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
+                PrepareTrapperAudio = args.Contains("--trapper-native-audio")
+            };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
@@ -55,6 +59,7 @@ internal static class Program
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
             if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
             if (args.Contains("--jelly-seeker-native-audio")) return JellySeekerAudioSmoke.Run(engine);
+            if (args.Contains("--trapper-native-audio")) return CheckTrapperAudio(engine);
             if (args.Contains("--local-map-state")) return CheckLocalMapState((ScriptedLevelEngine)engine);
             if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--penguin-native-audio")) return CheckPenguinNativeAudio((ScriptedLevelEngine)engine);
@@ -701,6 +706,27 @@ internal static class Program
         return 0;
     }
 
+    private static int CheckTrapperAudio(BaseEngine engine)
+    {
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += request =>
+        {
+            if (request.Action == "Trapper alarm") requests.Add(request);
+        };
+        XSharp.Enemies.X3.Trapper trapper = engine.Entities.Create<XSharp.Enemies.X3.Trapper>();
+        trapper.Origin = engine.Player.Origin - (0, 48);
+        trapper.Spawn();
+        for (int i = 0; i < 10; i++) BaseEngine.RunSingleFrame();
+        if (!trapper.AlarmTriggered || requests.Count != 1 ||
+            requests[0].Game != OriginalGame.X3 || requests[0].Command != 0x2E ||
+            !new[] { 4, 6, 7 }.Any(index => engine.GetSoundChannelByIndex(index).Stream.Source?.Names
+                .Contains("Native/X3/Common/2E") == true))
+            throw new InvalidOperationException("Trapper did not play its precached X3 alarm on an enemy channel.");
+        Console.WriteLine(JsonSerializer.Serialize(new { trapper.AlarmTriggered, stage = engine.CurrentGame.ToString(),
+            source = "X3", command = "2E", requests = requests.Count }));
+        return 0;
+    }
+
     private static int CheckPlayerJumpAudio(ScriptedLevelEngine engine)
     {
         var game = engine.PlayerProfile.SourceGame;
@@ -784,12 +810,14 @@ internal static class Program
     {
         public bool PrepareMixedAudio { get; init; }
         public bool PrepareJellyAudio { get; init; }
+        public bool PrepareTrapperAudio { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
             if (PrepareJellyAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X2.JellySeeker>();
+            if (PrepareTrapperAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X3.Trapper>();
             if (PrepareMixedAudio)
             {
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();

@@ -99,6 +99,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac` | `x3-23-enemy-explosion.flac` |
 | X3 | `adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac` | `x3-29-walk-blaster-projectile-launch.flac` |
 | X3 | `eee54e99cac341191615ae107e8e4db259db15e4f46fe658482e0103de4f309c.flac` | `x3-2A-weapon-ricochet.flac` |
+| X3 | `80a51fc2c95ee1ab295ce174c5775ba3ea86d75b6f7d1f4cd60495c240ff8d9f.flac` | `x3-2E-trapper-alarm.flac` |
 | X3 | `d72f86fc8ebacbd12f746e66f7bdba3c0727b14ba9e8069a6f20566bec3de394.flac` | `x3-34-ride-armor-punch-impact.flac` |
 | X3 | `ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac` | `x3-38-crablaster-spark-shot.flac` |
 | X3 | `ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac` | `x3-42-heavy-projectile-launch.flac` |
@@ -106,4 +107,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 93 renamed audio files and 93 renamed individual manifests.
+Current inventory: 94 renamed audio files and 94 renamed individual manifests.

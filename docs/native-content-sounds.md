@@ -124,13 +124,13 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 94 command/context
-identities, 132 unique verified call sites and 143 command/call references; 93 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 95 command/context
+identities, 133 unique verified call sites and 144 command/call references; 94 identities have named audible clips.
 
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 54 of them.
+It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 55 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 93 physical clips and their individual manifests for 94 identities.
+The expanded catalog now names 94 physical clips and their individual manifests for 95 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -505,9 +505,23 @@ with two RNG advances per attempt even if the effect pool is saturated.
 The reviewed rock acquisition, throw and breakup gates do not request a
 second native cue. [Source and limits](enemies/native/crag-man-terrain-landing-source.json)
 record the terrain gate and remaining body-specific effects.
-Thirteen focused cases passed across both actors, including existing Crag Man
-rock aim and launch cases. The broader selected physics, controller, combat
-and profile run passed 454 cases with one skipped case.
+Fourteen focused Crag Man cases cover the arrival, reload timer, receiver
+handoff, frame-gated launch, aimed velocities and fragment allocation.
+
+Trapper now scans across the native 32-direction sectors, with strict
+128/96/64-pixel placement ranges and reversed orientation for subtype bit
+7. A matching sector triggers Common 2E once. Its Common alarm is independent
+of stage effect 2D allocation success in the source. The standalone actor
+currently exposes the alarm latch and uses the available body sequences.
+The stage-wide effect, including its timer and presentation, is still open.
+[Source and limits](enemies/native/trapper-alarm-source.json) record the
+dispatcher, supported range table and stage-effect initialization.
+The headless tests cover eight range/orientation cases and a diagonal pickup
+as the scan reaches its sector. The Direct3D9 Penguin smoke played the
+prepared X3 alarm on an enemy channel exactly once. After renaming the clip
+and paired manifest, all 555 installed files passed checksum and decode
+validation. The selected core regression run passed 469 with one skipped
+case. The audio suite passed 101 with one optional fixture skipped.
 
 The [actor sound worklist](native-sound-audit.json) contains 119 entries
 with semantic or runtime review still open. Its candidates include already
@@ -527,8 +541,6 @@ actor or stage state before an engine cue can be assigned:
 - **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
   flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that
   queues 2C at `$01:C8AD`. Command 75 also depends on the active overlay.
-- **X3 Trapper** calls 2E at `$05:BE79` after the predicate at `$05:C073`
-  succeeds in the linked-actor path. The generic lob does not run that path.
 - **X3 Mine Tortoise** calls the shared 23 helper and queues a second 23 at
   `$07:CD82`. The dispatch table at `$07:CBC2` places this routine in active
   substate `0A`. The separate removal path starts at `$07:D000`.
