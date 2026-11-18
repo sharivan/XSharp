@@ -50,6 +50,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);
             if (args.Contains("--pause-equipment")) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath);
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
             if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
@@ -697,6 +698,30 @@ internal static class Program
             Console.WriteLine(JsonSerializer.Serialize(new { standalone = engine.ROMPath == null, entryFrames, introductionFrames, attackFrames, firstProjectile,
                 opened, crossed, closing, closed, bossAlive = boss.Alive, bossVisible = boss.Visible,
                 bossHealth = (double)boss.Health, playerInputLocked = engine.Player.InputLocked, introTrack, battleTrack }));
+        return 0;
+    }
+
+    private static int CheckPlayerJumpAudio(ScriptedLevelEngine engine)
+    {
+        var game = engine.PlayerProfile.SourceGame;
+        if (!engine.Player.Landed || engine.Player.InputLocked)
+            throw new InvalidOperationException("Jump audio requires an active grounded player.");
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += request =>
+        {
+            if (request.Action == "Player ground jump") requests.Add(request);
+        };
+        engine.Input = XSharp.Engine.Keys.JUMP;
+        for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
+        if (engine.Player.Velocity.Y >= 0)
+            throw new InvalidOperationException("Jump input failed to move the player up.");
+        string alias = game is { } sourceGame ? $"Native/{sourceGame}/Common/08" : "X Jump";
+        if (!engine.GetSoundChannelByIndex(0).Stream.Source.Names.Contains(alias) ||
+            requests.Count != (game.HasValue ? 1 : 0) ||
+            requests.Any(request => request.Game != game || request.Command != 0x08 || request.ChannelIndex != 0))
+            throw new InvalidOperationException("Jump cue did not use the selected profile or was requested more than once.");
+        Console.WriteLine(JsonSerializer.Serialize(new { profile = engine.PlayerProfile.Name,
+            stage = engine.CurrentGame.ToString(), alias, requests = requests.Count }));
         return 0;
     }
 

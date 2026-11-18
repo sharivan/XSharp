@@ -1400,6 +1400,13 @@
           "spanStart": "818908",
           "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
           "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
+        },
+        {
+          "address": "8190B3",
+          "target": "8088CD",
+          "spanStart": "8190A3",
+          "bytes": "851AE220A9048503A940858C6475A90822CD8880A9352207",
+          "sha256": "F11DB78C7B354EAA2D8F93A519ABF433D164DD32EEBEB4683FA59ED2288C69AA"
         }
       ]
     },
@@ -1781,6 +1788,52 @@
           "spanStart": "01DC6A",
           "bytes": "E609A980040022E8D004A9508527A919222B800160C627D0",
           "sha256": "1C4B5ECA20E2E5F76B286D2A65E2A231F7B7BE057B1FFCDB51EC9EFB57D3EABB"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 8,
+      "name": "X Jump",
+      "calls": [
+        {
+          "address": "08983B",
+          "target": "008549",
+          "spanStart": "08982B",
+          "bytes": "98329847989998A902850320B3BEA90822498500A9011865",
+          "sha256": "6A7119A4570D92ABA22895AEF1E5C95C8897CCD6300435F90CB1AEA3CC9B8C01"
+        },
+        {
+          "address": "089AA3",
+          "target": "008549",
+          "spanStart": "089A93",
+          "bytes": "CC9A179B969BA9028503A904854EA90822498500A54F8569",
+          "sha256": "F557A06780FA00063A79D6B86B4F3CC4C749D8EF0904E4CF85939125B3278FBC"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 8,
+      "name": "X Jump",
+      "calls": [
+        {
+          "address": "048470",
+          "target": "01802B",
+          "spanStart": "048460",
+          "bytes": "8467847F84D184A902850320A6AFA908222B8001203CA6A9",
+          "sha256": "FC304CD6255B193C0397F009BC80553658BD3EB96DB5E5FDFC49F43C5587D609"
+        },
+        {
+          "address": "048852",
+          "target": "01802B",
+          "spanStart": "048842",
+          "bytes": "4889A9028503A90104C2A904854EA908222B8001A54F8569",
+          "sha256": "FE7B98FEEB64B32126E75D94447F4E8C8338BCF5757532D7B901344282FB49F8"
         }
       ]
     }

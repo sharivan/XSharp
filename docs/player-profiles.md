@@ -92,6 +92,12 @@ Explicit per-system settings in the callback may then override that bundle.
 Environment-specific physics/buster/audio settings override the environment
 bundle; the initialization callback runs after environment configuration.
 
+The X1/X2/X3 player bundles also choose the matching Common 08 jump clip.
+Ground jumps and wall kicks use the prepared player movement channel, even
+if the level, buster and common audio policies select different games. The
+custom bundle and missing optional sound banks retain the legacy clip.
+This changes the audio source at the existing movement gates.
+
 A custom bundle can supply `Physics`, `Buster`, `Audio`, `SpriteSheetName` and
 `NormalPaletteName`. Null custom physics retains the host's explicit or automatic
 stage choice. Custom sprite/palette resources must be declared during level

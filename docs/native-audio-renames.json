@@ -486,6 +486,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-08-x-jump.flac",
+      "originalManifest": "X2/Sfx/Clips/611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-08-x-jump.flac.clip.json",
+      "sha256": "4EFA791B5B6B3B75B481BCC7E59EE7D2EBB4C058306EEB2F75F33726B91408A7",
+      "pcmSha256": "992D4774DBD677B0A5190C8DCBF8BE163094AB4F9140472A2EC625526CA4F0E9",
+      "deduplicationKey": "611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac",
       "renamedFile": "X2/Sfx/Clips/x2-09-enemy-landing.flac",
       "originalManifest": "X2/Sfx/Clips/d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac.clip.json",
@@ -753,6 +763,16 @@
       "sha256": "72C7C192FE4970D941A2191176445AD5B8EBF6C810A923BBFA673217EAB6F954",
       "pcmSha256": "693D1799EA96C93DBECA487C41C361636EA03E15BBE8CD3203CB2E9EADD20E61",
       "deduplicationKey": "b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/169e1afa9381f700d5aa9e29b7649f22055675a33c7b8a7703afa564cd0b19c5.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-08-x-jump.flac",
+      "originalManifest": "X3/Sfx/Clips/169e1afa9381f700d5aa9e29b7649f22055675a33c7b8a7703afa564cd0b19c5.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-08-x-jump.flac.clip.json",
+      "sha256": "DF5ED11BB7995F3ECB048B7FC0FDCFC7C864FC8F285829D7F56C3F6E34079E37",
+      "pcmSha256": "894334238D08F6F90C93BCEEA2AA3B8EC427B52F50C3C103E1D9093BA6F35364",
+      "deduplicationKey": "169e1afa9381f700d5aa9e29b7649f22055675a33c7b8a7703afa564cd0b19c5"
     },
     {
       "game": "X3",

@@ -512,7 +512,7 @@
     "Context": "Common",
     "Command": 8,
     "Name": "X Jump",
-    "Evidence": "818918"
+    "Evidence": "818918;8190B3"
   },
   {
     "Game": "X1",
@@ -646,5 +646,19 @@
     "Command": 25,
     "Name": "Heart And Sub Tank Pickup",
     "Evidence": "01E9B0;01DC7A"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 8,
+    "Name": "X Jump",
+    "Evidence": "08983B;089AA3"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 8,
+    "Name": "X Jump",
+    "Evidence": "048470;048852"
   }
 ]

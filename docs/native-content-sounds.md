@@ -124,8 +124,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 90 command/context
-identities, 125 unique verified call sites and 136 command/call references; 89 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 92 command/context
+identities, 130 unique verified call sites and 141 command/call references; 91 identities have named audible clips.
 
 ## Remaining audit
 
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 89 physical clips and their individual manifests for 90 identities.
+The expanded catalog now names 91 physical clips and their individual manifests for 92 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.
@@ -472,8 +472,20 @@ selected profile bank, with prepared legacy fallback if needed. Moving the
 collection and combat maps into asset descriptors leaves actor-specific
 commands owned by their existing controllers.
 [Collection source](objects/native-collection-sound-source.json) records 15
-queue callsites. The combined naming index now has 90 identities and 89
-audible media/manifest pairs.
+queue callsites.
+
+Ground jump and wall kick use Common 08 in each game. The USA revision queue
+calls are X1 `$81:8918`/`$81:90B3`, X2 `$08:983B`/`$08:9AA3` and X3
+`$04:8470`/`$04:8852`. The Stag trace confirms 45 ground and 39 wall calls
+at the X2 sites. The earlier X1 Rev 1 trace confirms `$81:8922`, the other
+revision's ground call. X3 has static call-site evidence. The XSharp hook uses
+the existing ground-launch and wall-kick gates, with the player bundle's
+bank and a legacy fallback. The audio change does not alter movement timing.
+Five routing fixtures cover the movement channel, missing assets and playback
+after deleting provider files. Real Direct3D9 tests in the imported Penguin
+level played one cue from each of the three game bundles and the legacy cue
+from the custom profile. All 555 installed files decoded and hash-verified
+after the X2/X3 clip and manifest pairs were renamed.
 
 The [actor sound worklist](native-sound-audit.json) still contains 119 entries
 awaiting semantic or runtime review. Its candidates also include already

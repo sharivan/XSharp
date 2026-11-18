@@ -7,6 +7,10 @@ public abstract partial class BaseEngine
 {
     private bool profileEnvironmentConfigured;
     private PlayerProfile playerProfile = XSharp.Engine.Players.PlayerProfile.Custom;
+
+    internal bool TryPlayPlayerJumpSound(bool wallJump) =>
+        PlayerProfile.SourceGame is { } game &&
+        PlayNativeSound(game, 0x08, wallJump ? "Player wall jump" : "Player ground jump", "Player", channelIndex: 0);
     private void ConfigurePlayerProfileEnvironment()
     {
         if (profileEnvironmentConfigured) return;

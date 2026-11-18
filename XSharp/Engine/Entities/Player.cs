@@ -2212,7 +2212,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                                 else if (wallJumpFrameCounter == 4)
                                 {
-                                    PlaySound("X Jump");
+                                    if (!Engine.TryPlayPlayerJumpSound(wallJump: true))
+                                        PlaySound("X Jump");
                                     Engine.StartWallKickEffect(this);
                                 }
 
@@ -2289,7 +2290,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                                 Velocity = (hspeedNull ? 0 : jumpLeft ? -baseHSpeed : jumpRight ? baseHSpeed : 0,
                                     -(immediateWalkingJump ? walkingJumpImpulse : GetInitialJumpSpeed()));
                                 SetState(PlayerState.JUMP, 0);
-                                PlaySound("X Jump");
+                                if (!Engine.TryPlayPlayerJumpSound(wallJump: false))
+                                    PlaySound("X Jump");
                             }
                             else if (jumpAction == GroundJumpAction.Release)
                             {
