@@ -102,4 +102,28 @@ public abstract partial class BaseEngine
         definition.Validate();
         return definition;
     }
+    public PauseMenuProfile LoadPauseMenuAsset(string path)
+    {
+        using var document = ReadProfileAsset(path, "pause-menu");
+        var root = document.RootElement;
+        var defaults = new PauseMenuProfile();
+        string Text(string name, string fallback) =>
+            root.TryGetProperty(name, out var value) ? value.GetString() : fallback;
+        XSharp.Graphics.Color Color(string name, XSharp.Graphics.Color fallback)
+        {
+            if (!root.TryGetProperty(name, out var value)) return fallback;
+            if (value.GetArrayLength() != 4) throw new System.IO.InvalidDataException("Expected RGBA color values.");
+            return new(value[0].GetByte(), value[1].GetByte(), value[2].GetByte(), value[3].GetByte());
+        }
+
+        var profile = defaults with
+        {
+            Title = Text("title", defaults.Title), BusterLabel = Text("busterLabel", defaults.BusterLabel),
+            ResumeLabel = Text("resumeLabel", defaults.ResumeLabel),
+            Panel = Color("panel", defaults.Panel), Selection = Color("selection", defaults.Selection),
+            Text = Color("text", defaults.Text)
+        };
+        profile.Validate();
+        return profile;
+    }
 }

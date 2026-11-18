@@ -77,10 +77,8 @@ combinations, explicit profile recovery after changing host policy, and the
 existing default mixed-stage audio regression. Backend cropping retains original
 sheet coordinates/pivots in `SpriteSheet.Frame.SourceBox`, tested without a GPU.
 
-Remaining requested features, in priority order after the two profile APIs:
-complete X1/X2/X3/custom player bundles; armor equipment and effects; selectable
-special weapons/energy; pause equipment menu. They must share the existing
-physics base and preserve renderer/audio-independent simulation.
+The player bundle, armor, weapon and pause menu APIs below share the existing
+physics base and run independently of the renderer and audio backend.
 
 
 ## Player bundle configuration
@@ -98,9 +96,8 @@ A custom bundle can supply `Physics`, `Buster`, `Audio`, `SpriteSheetName` and
 `NormalPaletteName`. Null custom physics retains the host's explicit or automatic
 stage choice. Custom sprite/palette resources must be declared during level
 precache. The current built-in visual projection remains the legacy `X` sheet;
-`UsesLegacyVisualProjection` reports this explicitly. Native per-game player
-art, armor composition, weapon catalogs and pause-menu bindings remain pending.
-This bundle layer does not present those missing content modules as completed.
+`UsesLegacyVisualProjection` reports this explicitly. The X1/X2/X3 bundles share that projection. Game-authored content can configure
+its own art, armor rules, weapon controllers and pause presentation.
 
 A nondefault player bundle adds a `player-v6` envelope before the equipment
 profiles and existing terrain/session headers. It retains the actual physics
@@ -153,3 +150,13 @@ cycle through available weapons in ID order, including the buster. Energy is
 deducted for accepted shots. Small and large ammo drops refill a selected
 special weapon up to its capacity and issue one sound per increment. Game
 manager snapshots retain the selected weapon and each unlocked weapon's energy.
+
+Set `XSHARP_PAUSE_MENU=1` before launching a host to enable the equipment
+menu. A host can also set `engine.PauseMenu` to a profile read by
+`LoadPauseMenuAsset`. The descriptor uses `schema: 1`, `kind: "pause-menu"`
+and optional `title`, `busterLabel`, `resumeLabel` and RGBA arrays `panel`,
+`selection` and `text`. The shared asset assembly contains a default.
+Start opens and closes the menu. Up/Down or the weapon-switch buttons select
+an unlocked weapon. The menu displays HP, lives, armor and weapon energy.
+While it is open, menu input leaves the simulation frame, player position and
+RNG unchanged.

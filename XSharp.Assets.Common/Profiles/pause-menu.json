@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "pause-menu",
+  "title": "Equipment",
+  "busterLabel": "Buster",
+  "resumeLabel": "Start: Resume",
+  "panel": [19, 26, 38, 255],
+  "selection": [49, 78, 111, 255],
+  "text": [255, 255, 255, 255]
+}

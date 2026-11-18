@@ -901,6 +901,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     protected virtual void Initialize(dynamic initializers)
     {
         ConfigurePlayerProfileEnvironment();
+        if (PauseMenu == null && Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") == "1")
+            PauseMenu = LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
         RNG = new RNG();
 
         Entities = new EntityFactory();
@@ -2149,6 +2151,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
+        if (paused && PauseMenu != null && Player is { } menuPlayer)
+        {
+            menuPlayer.PushKeys(keys);
+            UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
+            return false;
+        }
+
         RNG.NextValue();
 
         if (Player != null)
@@ -3360,6 +3369,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        RenderPauseEquipmentMenu();
         try
         {
             EndScene();
