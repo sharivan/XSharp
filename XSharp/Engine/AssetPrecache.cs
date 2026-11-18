@@ -80,6 +80,8 @@ public abstract partial class BaseEngine
         }
         foreach (var game in Entities.OfType<Enemy>().Select(enemy => enemy.SoundGame).Distinct())
             PrecacheNativeSoundContext(game);
+        if (PlayerArmor.BodyPaletteName is { } armorPalette && GetPaletteByName(armorPalette) == null)
+            throw new InvalidOperationException($"Armor palette '{armorPalette}' must be declared in level precache.");
         LevelAssetsPrecached = true;
     }
 }

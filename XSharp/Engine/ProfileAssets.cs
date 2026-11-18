@@ -79,4 +79,17 @@ public abstract partial class BaseEngine
         };
         profile.Validate();return profile;
     }
+    public ArmorProfile LoadArmorProfileAsset(string path)
+    {
+        using var document = ReadProfileAsset(path, "armor");
+        var root = document.RootElement;
+        var profile = new ArmorProfile
+        {
+            DashRequiresLegs = root.TryGetProperty("dashRequiresLegs", out var requiresLegs) && requiresLegs.GetBoolean(),
+            BodyDamagePercent = root.TryGetProperty("bodyDamagePercent", out var damage) ? damage.GetInt32() : 100,
+            BodyPaletteName = root.TryGetProperty("bodyPaletteName", out var palette) ? palette.GetString() : null
+        };
+        profile.Validate();
+        return profile;
+    }
 }

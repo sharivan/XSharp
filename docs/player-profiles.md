@@ -128,3 +128,14 @@ packs can override each action separately with a `collection` object in
 The [collection evidence](objects/native-collection-sound-source.json) pins the
 15 native queue sites and the ROM hashes. The engine uses the prepared player
 audio channel. Weapon energy waits for a successful refill to request its cue.
+
+A game can enable armor equipment through `engine.PlayerArmor` and grant
+individual parts with `engine.TryGrantArmor`. A session with a game manager
+holds the acquired parts and restores them with its existing save state. An
+armor profile can require leg armor for dash, scale incoming damage when body
+armor is equipped, and select a precached body palette. For an asset assembly,
+`LoadArmorProfileAsset` reads a descriptor with `schema: 1`, `kind: "armor"`
+and optional `dashRequiresLegs`, `bodyDamagePercent` and `bodyPaletteName`.
+Register any custom palette during level loading. The default rules allow dash
+and use full damage, independent of collected parts. Helmet and arm flags are
+available to game code for its own equipment interactions.

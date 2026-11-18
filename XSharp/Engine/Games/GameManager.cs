@@ -16,9 +16,11 @@ public class SessionContext
 {
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
+    public ArmorParts Armor { get; set; }
     public virtual void Validate()
     {
-        if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace))
+        if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
+            (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0)
             throw new InvalidDataException("Invalid session state.");
     }
 }
@@ -30,12 +32,10 @@ public sealed class CampaignContext : SessionContext
     public HashSet<string> HeartTanks { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> SubTanks { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
-    public ArmorParts Armor { get; set; }
     public override void Validate()
     {
         base.Validate();
         if (CompletedStages == null || HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
-            (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             CompletedStages.Concat(HeartTanks).Concat(SubTanks).Any(string.IsNullOrWhiteSpace) ||
             SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32))
             throw new InvalidDataException("Invalid campaign progress.");

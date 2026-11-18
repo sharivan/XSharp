@@ -92,4 +92,32 @@ public class GameManagerTests
         using var a = level.OpenPackage(); using var b = level.OpenPackage();
         Assert.NotSame(a, b); Assert.NotNull(Engine.IO.LevelPackage.Read(a)); Assert.NotNull(Engine.IO.LevelPackage.Read(b));
     }
+    [Fact]
+    public void CustomArmorRulesApplyToAcquiredPartsAndPartsRestoreInTheSession()
+    {
+        var manager = new DemoGameManager("armor-demo", Level());
+        var engine = new Moq.Mock<BaseEngine>().Object;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        engine.PlayerArmor = new XSharp.Engine.Players.ArmorProfile
+        {
+            DashRequiresLegs = true,
+            BodyDamagePercent = 50,
+            BodyPaletteName = "my-armor"
+        };
+        Assert.False(engine.PlayerArmor.CanDash(engine.PlayerArmorParts));
+        Assert.Equal(6, engine.PlayerArmor.DamageTaken(engine.PlayerArmorParts, 6));
+        Assert.Equal("x1NormalPalette", engine.NormalPlayerPalette);
+        Assert.True(engine.TryGrantArmor(ArmorParts.Body));
+        Assert.True(engine.TryGrantArmor(ArmorParts.Legs));
+        Assert.False(engine.TryGrantArmor(ArmorParts.Body));
+        Assert.True(engine.PlayerArmor.CanDash(engine.PlayerArmorParts));
+        Assert.Equal(3, engine.PlayerArmor.DamageTaken(engine.PlayerArmorParts, 6));
+        Assert.Equal("my-armor", engine.NormalPlayerPalette);
+
+        string snapshot = manager.CaptureState();
+        manager.Context.Armor = ArmorParts.None;
+        manager.RestoreState(snapshot);
+        Assert.Equal(ArmorParts.Body | ArmorParts.Legs, engine.PlayerArmorParts);
+        Assert.Throws<ArgumentOutOfRangeException>(() => engine.TryGrantArmor(ArmorParts.None));
+    }
 }

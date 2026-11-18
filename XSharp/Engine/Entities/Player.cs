@@ -693,9 +693,11 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressedJump => !WasPressingJump && PressingJump;
 
-    public bool PressingDash => !InputLocked && Keys.HasFlag(Keys.DASH);
+    public bool PressingDash => !InputLocked && Keys.HasFlag(Keys.DASH) &&
+        (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
 
-    public bool WasPressingDash => !InputLocked && LastKeys.HasFlag(Keys.DASH);
+    public bool WasPressingDash => !InputLocked && LastKeys.HasFlag(Keys.DASH) &&
+        (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
 
     public bool PressedDash => !WasPressingDash && PressingDash;
 
@@ -1218,7 +1220,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ladderMountPhase = LadderMountPhase.NONE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
-        PaletteName = Engine.PlayerProfile.NormalPaletteName;
+        PaletteName = Engine.NormalPlayerPalette;
         Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
@@ -2371,7 +2373,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                     this.chargingFrameCounter = 0;
                     chargingFrameCounter2 = 0;
 
-                    PaletteName = Engine.PlayerProfile.NormalPaletteName;
+                    PaletteName = Engine.NormalPlayerPalette;
 
                     ChargingEffect effect = ChargingEffect;
                     if (effect != null)
@@ -2438,7 +2440,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             if (chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames)
             {
                 int frame = chargingFrameCounter2 - Engine.PlayerBuster.MinimumChargeFrames;
-                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : Engine.PlayerProfile.NormalPaletteName;
+                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : Engine.NormalPlayerPalette;
 
                 ChargingEffect effect = ChargingEffect;
                 if (effect == null)
@@ -3453,7 +3455,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
-        DoHurtAnimation(direction, attacker.KnockPlayerOnHurt);
+        if (damage > 0)
+        {
+            damage = Engine.PlayerArmor.DamageTaken(Engine.PlayerArmorParts, damage);
+            if (damage == 0) return false;
+        }
+        DoHurtAnimation(direction, attacker?.KnockPlayerOnHurt ?? true);
 
         if (Health > 0 && Health - damage <= 0)
             Velocity = Vector.NULL_VECTOR;
@@ -3496,6 +3503,12 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
         if (health > Health)
             Engine.StartHealthRecovering((int) (health - Health));
+    }
+
+    internal void RefreshEquipmentPalette()
+    {
+        if (!charging && !TakingDamage && !Dying)
+            PaletteName = Engine.NormalPlayerPalette;
     }
 
     public void ReloadAmmo(int amount)
