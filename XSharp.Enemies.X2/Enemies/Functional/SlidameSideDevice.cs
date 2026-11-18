@@ -32,6 +32,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     private int initialReturnTimer;
     private bool allocationStopped;
     private long lastActiveFrame;
+    private byte destructionTimer;
+    private bool fieldStopRequested;
     private List<EntityReference<SlidameField>> fields = [];
 
     internal int Generation { get; private set; }
@@ -41,6 +43,7 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     internal bool Ruined => phase == Phase.Ruined;
     internal bool Dismantling => phase is Phase.Dismantling or Phase.Ruined;
     internal int DestructionGeneration { get; private set; }
+    internal bool TrailCanAdvanceDuringDestruction => destructionTimer == 0;
     internal bool FieldStopped { get; private set; }
     internal short ReturnSpeed => (short)(Right ? -0x80 : 0x80);
 
@@ -52,6 +55,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         timer = TrailInterval - 1;
         Generation = 0;
         DestructionGeneration = 0;
+        destructionTimer = 0;
+        fieldStopRequested = false;
         lastActiveFrame = -1;
         FieldStopped = allocationStopped = false;
         fields.Clear();
@@ -77,7 +82,9 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
             // body state, so the hit frame still advances that routine once.
             if (body.FractureAge == 1 && lastActiveFrame != Engine.FrameCounter)
                 AdvanceActive(body);
-            if (!Ruined) Dismantle(body);
+            if (Dismantling && fieldStopRequested)
+                FieldStopped = true;
+            if (!Ruined) Dismantle();
             return;
         }
         if (!body.EncounterActive)
@@ -115,13 +122,16 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         AdvanceOriginalAnimation();
     }
 
-    private void Dismantle(Slidame body)
+    private void Dismantle()
     {
+        if (phase == Phase.Dismantling) AdvanceOriginalAnimation();
         phase = Phase.Dismantling;
-        DestructionGeneration = (int)(body.FractureAge / 4);
-        if (DestructionGeneration <= Generation) return;
+        destructionTimer = unchecked((byte)(destructionTimer + 1));
+        if ((destructionTimer & 3) != 0) return;
+        if (++DestructionGeneration <= Generation) return;
 
-        // $01:B1AA fires on the fourth update after the last trail generation.
+        // $01:B1AA fires when the counter advances past the last trail generation.
+        destructionTimer |= 0x80;
         Slidame.EmitDestruction(Origin, Direction, device: true);
         phase = Phase.Ruined;
         Visible = false;
@@ -232,19 +242,47 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
     }
 
-    internal bool AdvanceFields(Player? player, ref Direction contacts, bool teardown = false)
+    internal bool AdvanceFields(Player? player, ref Direction contacts)
     {
         bool signaled = false;
         foreach (var reference in fields)
         {
             if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
-            if (field.Step(FieldStopped || teardown, ReturnSpeed, player, ref contacts))
+            if (field.Step(FieldStopped, ReturnSpeed, player, ref contacts) || FieldStopped)
             {
                 FieldStopped = true;
                 signaled = true;
             }
         }
         return signaled;
+    }
+
+    internal void AdvanceDamagedFields(Player? player, ref Direction contacts)
+    {
+        // $01:D71A compares each field with the unshifted device target.
+        // Within 24 pixels it resets the side's timer to FF and clears bit
+        // 7 of its stop flags. The subsequent device update wraps FF to zero.
+        foreach (var reference in fields)
+        {
+            if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
+            bool advance = !FieldStopped && (destructionTimer == 0 || (destructionTimer & 0x80) != 0 || fieldStopRequested);
+            if (destructionTimer != 0 && field.IsNearDeviceTarget)
+            {
+                destructionTimer = byte.MaxValue;
+                fieldStopRequested = false;
+                advance = true;
+            }
+            else if (!advance)
+            {
+                fieldStopRequested = true;
+            }
+
+            if (field.Step(FieldStopped || !advance, ReturnSpeed, player, ref contacts) && advance)
+            {
+                FieldStopped = true;
+                fieldStopRequested = true;
+            }
+        }
     }
 
     internal void ClearFieldStop() => FieldStopped = false;
@@ -286,6 +324,8 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         }
         if (owner.Dismantling)
         {
+            if (returning && !breaking && owner.TrailCanAdvanceDuringDestruction && owner.Generation == Generation)
+                MoveOriginal(owner.ReturnSpeed, 0);
             Dismantle(owner.DestructionGeneration);
             return;
         }
@@ -352,6 +392,15 @@ internal sealed class SlidameField : Entity
     private bool stopped;
     private bool usesOriginalMaps;
     private bool contactVisible;
+    internal bool IsNearDeviceTarget
+    {
+        get
+        {
+            int deviceTarget = EndX - StartOffset;
+            int distance = unchecked((short)(deviceTarget - PixelOrigin.X.Floor()));
+            return System.Math.Abs(distance) < 24;
+        }
+    }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
@@ -392,7 +441,7 @@ internal sealed class SlidameField : Entity
             Vector relative = PixelOrigin - camera.LeftTop.RoundToFloor();
             contactVisible = relative.X >= -96 && relative.X < 352 && relative.Y >= -80 && relative.Y < 304;
         }
-        return stopped || sideStopped;
+        return stopped;
     }
 
     private void PlaceTerrain()

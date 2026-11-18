@@ -241,6 +241,7 @@ public partial class CommonEnemyIntegrationTests
         AssertSlidameFragments([6, 6, 6], [(384, 512), (128, 1152), (512, 896)],
             [new(256, 410), new(256, 410), new(256, 410)]);
         Assert.Equal(43560, engine.RNG.Value);
+        AssertSlidameFieldX([175, 191, 191, 337, 321, 321]);
 
         for (int tick = 245; tick <= 282; tick++)
         {
@@ -249,6 +250,7 @@ public partial class CommonEnemyIntegrationTests
             // fragment draws from unrelated global RNG updates between batches.
             if (tick == 279) engine.RNG.UpdateSeed(22685);
             AdvanceSlidameEncounter(body);
+            AssertSlidameFieldX([175, 191.5, 191.5, 337, 320.5, 320.5]);
         }
 
         var sides = engine.Entities.OfType<SlidameSideDevice>().ToArray();
@@ -268,6 +270,66 @@ public partial class CommonEnemyIntegrationTests
             [new(256, 410), new(256, 410), new(256, 410), new(181, 415), new(329, 415)]);
         Assert.Equal(538, engine.RNG.Value);
     }
+
+    [Fact]
+    public void SlidameHitNearTheTargetAcceleratesTeardownAndContinuesMovingItsFields()
+    {
+        var body = PrepareSlidameContactEncounter(out var player);
+        PrepareSlidameDestruction();
+        for (int tick = 232; tick < 349; tick++)
+        {
+            SetSlidameFrame(tick);
+            AdvanceSlidameEncounter(body);
+        }
+
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        SetSlidameFrame(349);
+        player.Hurt(body, 1);
+        AdvanceSlidameEncounter(body);
+
+        // Original Intro F2180–F2190, in low-WRAM slot order, translated to the
+        // fixture's anchor. The field persists after the side burst at F2183.
+        double[][] fieldX =
+        [
+            [227.5, 243.5, 243.5, 284.5, 268.5, 268.5],
+            [227.5, 244, 244, 284.5, 268, 268],
+            [228, 244.5, 244.5, 284, 267.5, 267.5],
+            [228, 245, 245, 284, 267, 267],
+            [228.5, 245.5, 245.5, 283.5, 266.5, 266.5],
+            [229, 246, 246, 283, 266, 266],
+            [229.5, 246.5, 246.5, 282.5, 265.5, 265.5],
+            [230, 247, 247, 282, 265, 265],
+            [230.5, 247.5, 247.5, 281.5, 264.5, 265],
+            [231, 248, 247.5, 281.5, 264.5, 265],
+            [231, 248, 247.5, 281.5, 264.5, 265],
+        ];
+        AssertSlidameFieldX(fieldX[0]);
+        for (int offset = 1; offset < fieldX.Length; offset++)
+        {
+            SetSlidameFrame(349 + offset);
+            AdvanceSlidameEncounter(body);
+            AssertSlidameFieldX(fieldX[offset]);
+            if (offset == 8) CheckClosingColumn(264);
+            if (offset == 9) CheckClosingColumn(248);
+        }
+
+        Assert.Equal(new[] { 349L, 352L, 352L }, requests.Where(r => r.Action == "Enemy explosion").Select(r => r.Frame));
+        Assert.Equal(new[] { 350L, 350L, 351L, 351L }, requests.Where(r => r.Action == "Slidame trail destruction").Select(r => r.Frame));
+        Assert.All(requests, request => Assert.Equal((byte)0x23, request.Command));
+        Assert.All(engine.Entities.OfType<SlidameSideDevice>(), side => Assert.True(side.Ruined && side.FieldStopped));
+
+        void CheckClosingColumn(int x)
+        {
+            int[] maps = [5, 2, 3, 4, 5, 2, 3, 4, 5];
+            for (int row = 0; row < maps.Length; row++)
+                Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", maps[row]),
+                    engine.World.ForegroundLayout.GetMapFrom((x, 487 + row * 16)));
+        }
+    }
+
+    private void AssertSlidameFieldX(double[] expected)
+        => Assert.Equal(expected, engine.Entities.OfType<SlidameField>().Select(field => (double)field.Origin.X));
 
     private void AssertSlidameFragments(byte[] subtypes, (int X, int Up)[] speed, Vector[] origins)
     {

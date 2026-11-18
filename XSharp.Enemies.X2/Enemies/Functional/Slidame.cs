@@ -230,9 +230,16 @@ public sealed class Slidame : ContentEnemy
         var b = right?.Target;
         if (a is { Alive: true } && b is { Alive: true })
         {
-            bool teardown = FractureAge > 1;
-            a.AdvanceFields(player, ref contacts, teardown);
-            b.AdvanceFields(player, ref contacts, teardown);
+            if (FractureAge == 1)
+            {
+                a.AdvanceFields(player, ref contacts);
+                b.AdvanceFields(player, ref contacts);
+            }
+            else
+            {
+                a.AdvanceDamagedFields(player, ref contacts);
+                b.AdvanceDamagedFields(player, ref contacts);
+            }
             ApplyCrush(player, contacts, a.FieldStopped, b.FieldStopped);
             if (!a.Ruined || !b.Ruined) return;
         }

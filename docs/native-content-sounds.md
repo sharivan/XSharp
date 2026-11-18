@@ -572,8 +572,14 @@ actor or stage state before an engine cue can be assigned:
   All three explosion sources use the selected common audio profile.
   The imported Intro DX9 test matches 44 updates of destruction actors
   and trail requests after restoring a save made during teardown.
-  Near-target field motion after damage, exit map restoration, auxiliary
-  vertical contact flags and SPC arbitration remain open.
+  The far hit lets the inner fields move half a pixel once more before
+  they stop. A hit when the inner fields were within 24 pixels of their
+  target reset the emitter teardown timer, produced four trail requests
+  in two updates and exploded both emitters on the third update. Fields
+  continued moving after both explosions, writing the two final columns.
+  The headless test matches the six field positions for 11 updates and
+  verifies the final column writes and queue cadence. Exit map restoration,
+  auxiliary vertical contact flags and SPC arbitration remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

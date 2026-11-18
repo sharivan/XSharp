@@ -148,3 +148,8 @@ O script injeta um projétil sobre o corpo imediatamente antes da rotina
 nativa de colisão. `boot.txt` registra o impacto, as velocidades e as
 seeds dos fragmentos. `queues.csv` registra as chamadas de explosão do
 corpo, dos rastros e dos dispositivos laterais.
+
+Use `"damage-near-target"` para atingir o corpo quando os campos internos
+já estiverem perto da linha de parada. Os dois modos com campos ativos
+também gravam `damaged-fields.csv`, com posição, alvo, flags, contador de
+destruição e geração antes e depois da rotina de campo.

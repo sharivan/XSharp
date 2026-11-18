@@ -114,11 +114,13 @@ local function main()
       crushFrame=nil
     end,0x01ADF3,"Slidame crush result","System Bus")
   end
-  local damagePhase = probe == "damage-rising" and 4 or probe == "damage-fields" and 6 or nil
+  local damageNearTarget = probe == "damage-near-target"
+  local damagePhase = probe == "damage-rising" and 4 or (probe == "damage-fields" or damageNearTarget) and 6 or nil
   local damageObserved = false
+  local damagedFields
   if damagePhase then
     local injected = false
-    local earliest = damagePhase == 4 and 1898 or 2070
+    local earliest = damagePhase == 4 and 1898 or damageNearTarget and 2179 or 2070
     hooks[#hooks+1]=event.on_bus_exec(function()
       local body=emu.getregister("D")
       if injected or r8(body+0x0A)~=4 or r8(body+1)~=damagePhase or emu.framecount()<earliest then return end
@@ -154,6 +156,28 @@ local function main()
       local slot=emu.getregister("D")
       mark("Side destruction",emu.framecount()+1,slot,r8(slot+3),r8(slot+0x3A),r16(slot+5),r16(slot+8))
     end,0x01B1AA,"Slidame side destruction","System Bus")
+    if damagePhase == 6 then
+      damagedFields = assert(io.open(root.."/damaged-fields.csv","w"))
+      damagedFields:write("frame,tick,slot,subtype,x_before,x_after,side_slot,target,flags_before,flags_after,timer_before,timer_after,generation\n")
+      local fieldSample
+      hooks[#hooks+1]=event.on_bus_exec(function()
+        local slot=emu.getregister("D")
+        if r8(r16(slot+0x29)+1) ~= 0x0A then return end
+        local side=r16(slot+0x1E)
+        fieldSample={slot=slot,side=side,x=r24(slot+4),flags=r8(side+0x37),timer=r8(side+0x38)}
+      end,0x01D71A,"Slidame damaged field input","System Bus")
+      for _,pc in ipairs({0x01D7D7,0x01D821}) do
+        hooks[#hooks+1]=event.on_bus_exec(function()
+          local slot=emu.getregister("D")
+          if not fieldSample or fieldSample.slot~=slot then return end
+          local side=fieldSample.side
+          local result={emu.framecount()+1,r8(0x9CC),slot,r8(slot+0x0B),fieldSample.x,r24(slot+4),
+            side,r16(side+0x3D),fieldSample.flags,r8(side+0x37),fieldSample.timer,r8(side+0x38),r8(side+0x3A)}
+          damagedFields:write(table.concat(result,",").."\n")
+          fieldSample=nil
+        end,pc,"Slidame damaged field output","System Bus")
+      end
+    end
   end
   local function record(slot)
     if r8(slot)==0 then return end
@@ -181,6 +205,7 @@ local function main()
   end
   for _, id in ipairs(hooks) do event.unregisterbyid(id) end
   rows:close();cues:close();maps:close()
+  if damagedFields then damagedFields:close() end
   if contact then
     contact:close()
     assert(nextSample==#offsets*2+1, "Incomplete field contact capture")
