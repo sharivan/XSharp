@@ -93,7 +93,7 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/34-crag-man",
       "Entry": "83D85C",
-      "Status": "arrival drop and terrain rebound reviewed; original child controllers and later body phases pending",
+      "Status": "drop, rebound, linked falling rock, throw and projectile breakup reviewed; original body effects and support probes pending",
       "Recipe": "crag-man-terrain-landing-source.json",
       "NativeRuntimeParity": "not verified"
     },

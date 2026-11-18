@@ -64,7 +64,7 @@ entity factory; they are not additional original object-event IDs.
 | BattonBone | `2D` | Dive / None |
 | BattonM501 | `2D` | Dive / None |
 | Compressor | `39` | Drop / None |
-| CragMan | `34` | Proximity-triggered drop, floor rebound and native aimed rock 17; later body/cadence pending |
+| CragMan | `34` | Proximity drop, rebound and linked falling-rock/throw cycle; body debris and support probes pending |
 | Creeper | `1F` | Generated native air/ground procedures; host parity pending |
 | Crusher | `0F` | Wave / Drop |
 | DeathRogumerCannon | `50` | Stationary / Horizontal |

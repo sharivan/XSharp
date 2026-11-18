@@ -23,6 +23,30 @@
       "length": 55,
       "sha256": "3CD9B6397AD5B77E10552C887C38095CF05823A7320580ACDF74C050D865B365",
       "purpose": "Following terrain contact and next body phase"
+    },
+    {
+      "address": "83D9AF",
+      "length": 94,
+      "sha256": "494698300C6C64B4352B7B51732835C61B54814C664AF9295D5174AADCAD2668",
+      "purpose": "30-update countdown, RNG gate, camera-relative allocation and receiver link."
+    },
+    {
+      "address": "83DA0D",
+      "length": 134,
+      "sha256": "BEF06E3D9EB65D75E7DD5BB23D2FBE713E399FF30319BBFAB5A036B5C203F1EA",
+      "purpose": "Receiver signal and one-shot animation event controlling the throw."
+    },
+    {
+      "address": "83A7AB",
+      "length": 88,
+      "sha256": "C3D07B414A8E74510817FB2409410184167CD4FD07FCFA20E9522AD2F6443632",
+      "purpose": "Subtype zero, falling acceleration, receiver overlap and lost-rock signal."
+    },
+    {
+      "address": "83A81C",
+      "length": 161,
+      "sha256": "4ADC223FB56B0512DB6CB753D304B535F5A0E380AB24FA32D2594A97D8289747",
+      "purpose": "Four fragment roles and random draws before allocation."
     }
   ],
   "observed": {
@@ -32,10 +56,28 @@
     "queueTarget": "8088A2",
     "gate": "First floor sweep with flags and 04 nonzero, before the rebound."
   },
-  "adapter": "Use terrain collision, 40/256 vertical acceleration and quarter-speed upward rebound. Wait through the trigger update and preserve the existing aimed projectile controller after landing.",
+  "adapter": "Terrain collision uses engine probes. The linked rock captures against engine hitboxes and advances the existing animation metadata. Rock retirement and visual effect slots use the host lifecycle. The body is vulnerable during the throw.",
   "pending": [
-    "Original linked child/debris allocation and body animations.",
-    "Native post-rebound body and attack cadence.",
-    "Live original-versus-engine trajectory or acoustic comparison."
-  ]
+    "Original body-linked auxiliary effects on the first rebound and on the body's destruction.",
+    "Original terrain-specific support probe after the rebound.",
+    "Live original-versus-engine trajectory and gameplay comparison."
+  ],
+  "rockCycle": {
+    "reloadUpdates": 30,
+    "minimumRngLowNibble": 10,
+    "fallingSubtype": 0,
+    "fallingSpawnOffsetFromCameraTop": 8,
+    "fallAccelerationSubpixels": 64,
+    "throwScript": 8,
+    "throwEventUpdate": 37,
+    "thrownSubtype": 23,
+    "fragmentFrames": [
+      24,
+      25,
+      25,
+      26
+    ],
+    "fragmentRandomDraws": 8,
+    "additionalQueueCallsInReviewedSpans": 0
+  }
 }

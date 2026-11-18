@@ -497,8 +497,14 @@ record which portions of the encounter remain outside the standalone adapter.
 Crag Man waits until the player is strictly within 80 horizontal pixels,
 then falls with 0x40/256 acceleration. Its first floor contact plays Common 20
 and rebounds at a quarter of the incoming vertical speed. The next landing
-enables the existing aimed rock controller. [Source and limits](enemies/native/crag-man-terrain-landing-source.json)
-record the native terrain gate and child allocation still to be integrated.
+starts the 30-update rock acquisition timer. On a passing RNG roll it requests
+projectile 17/subtype zero at the top of the camera. Its overlap with the
+receiver selects throw script 8. The script's release marker emits one
+aimed projectile. A destroyed thrown rock emits four visual fragments,
+with two RNG advances per attempt even if the effect pool is saturated.
+The reviewed rock acquisition, throw and breakup gates do not request a
+second native cue. [Source and limits](enemies/native/crag-man-terrain-landing-source.json)
+record the terrain gate and remaining body-specific effects.
 Thirteen focused cases passed across both actors, including existing Crag Man
 rock aim and launch cases. The broader selected physics, controller, combat
 and profile run passed 454 cases with one skipped case.

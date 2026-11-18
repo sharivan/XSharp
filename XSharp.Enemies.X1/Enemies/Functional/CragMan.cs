@@ -3,18 +3,19 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-/// <summary>Crag Man waits above the floor, drops when approached and rebounds before
-/// enabling its aimed rock attack. Later body and child controllers remain separate.</summary>
+/// <summary>Crag Man drops when approached, then catches a falling rock before throwing it.</summary>
 public sealed class CragMan : ContentEnemy
 {
-    private enum Arrival { Waiting, Triggered, Falling, Rebound, Ready }
+    private enum Arrival { Waiting, Triggered, Falling, Rebound, Ready, WaitingForRock, Throwing }
 
+    private const int ReloadUpdates = 30;
     private static readonly FixedSingle FallingGravity = FixedSingle.FromSubpixels(0x40);
 
     public static EnemyDefinition Data { get; } = new(typeof(CragMan), new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ClosedUntilNear, Health: 8, Damage: 2, Speed: 0, Range: 176, Period: 104, Active: 32, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
@@ -23,11 +24,22 @@ public sealed class CragMan : ContentEnemy
 
     private Arrival arrival;
     private int controllerAge;
+    private int reloadUpdates;
+    private EntityReference<CragManRock> fallingRock;
+    private NativeSpriteAnimation attackAnimation = new();
+    private bool released;
 
     [Precache] internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<CragManRock>();
+        Engine.CallPrecacheAction<CragManRockFragment>();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
     }
 
     protected override void OnSpawn()
@@ -35,6 +47,10 @@ public sealed class CragMan : ContentEnemy
         base.OnSpawn();
         controllerAge = 0;
         arrival = Arrival.Waiting;
+        reloadUpdates = 0;
+        fallingRock = null;
+        released = false;
+        attackAnimation = new();
         CheckCollisionWithSolidSprites = false;
     }
 
@@ -46,7 +62,28 @@ public sealed class CragMan : ContentEnemy
         controllerAge++;
         if (arrival == Arrival.Ready)
         {
-            base.UpdateController();
+            if (Engine.Player is { Alive: true, Dying: false })
+            {
+                FaceToPlayer();
+                if (--reloadUpdates <= 0)
+                {
+                    reloadUpdates = ReloadUpdates;
+                    // $83:D9B3..DA08: advance RNG before testing the pool, even on rejection.
+                    if ((Engine.RNG.NextValue() & 15) >= 10)
+                        RequestFallingRock();
+                }
+            }
+            return;
+        }
+        if (arrival == Arrival.WaitingForRock)
+        {
+            if (fallingRock?.Target is not ({ Alive: true, MarkedToRemove: false } or { Spawning: true, MarkedToRemove: false }))
+                BeginReload();
+            return;
+        }
+        if (arrival == Arrival.Throwing)
+        {
+            UpdateThrowAnimation();
             return;
         }
 
@@ -77,10 +114,71 @@ public sealed class CragMan : ContentEnemy
         }
         else if (arrival == Arrival.Rebound)
         {
-            arrival = Arrival.Ready;
             Velocity = Vector.NULL_VECTOR;
-            CurrentAnimationName = "Idle";
+            BeginReload();
         }
+    }
+
+    private void BeginReload()
+    {
+        arrival = Arrival.Ready;
+        reloadUpdates = ReloadUpdates;
+        fallingRock = null;
+        HitResponse = HitResponse.REFLECT;
+        CurrentAnimationName = "Idle";
+        Animating = true;
+    }
+
+    private void RequestFallingRock()
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+        fallingRock = Engine.Entities.Create<CragManRock>();
+        var rock = fallingRock.Target;
+        rock.Origin = (Origin.X.Floor(), Engine.Camera.Top.Floor() + 8);
+        rock.Facing = Direction;
+        rock.Receiver = Engine.Entities.GetReferenceTo(this);
+        rock.Spawn();
+        arrival = Arrival.WaitingForRock;
+        SetAttackAnimation(7);
+    }
+
+    internal bool TryCatchRock(CragManRock rock)
+    {
+        if (arrival != Arrival.WaitingForRock || fallingRock?.Target != rock || !Hitbox.IsOverlaping(rock.Hitbox))
+            return false;
+
+        fallingRock = null;
+        arrival = Arrival.Throwing;
+        SetAttackAnimation(8);
+        released = false;
+        HitResponse = HitResponse.ACCEPT;
+        return true;
+    }
+
+    private void SetAttackAnimation(int selector)
+    {
+        var data = Definition.Art.OriginalAnimation;
+        attackAnimation.Set(data.Table, selector, data.Read);
+        SetCurrentAnimationByName("Original", attackAnimation.Frame);
+        Animating = false;
+    }
+
+    private void UpdateThrowAnimation()
+    {
+        var data = Definition.Art.OriginalAnimation;
+        attackAnimation.Advance(data.Table & 0xFF0000, data.Read);
+        SetCurrentAnimationByName("Original", attackAnimation.Frame);
+        if (!released && attackAnimation.ConsumeEventFlags(0x0F) != 0)
+        {
+            released = true;
+            if (Engine.Player is { Alive: true, Dying: false } player)
+            {
+                FaceToPlayer();
+                Fire(player.Origin);
+            }
+        }
+        if ((attackAnimation.Flags & 0x80) != 0)
+            BeginReload();
     }
 
     protected override void Fire(Vector target)
@@ -92,15 +190,15 @@ public sealed class CragMan : ContentEnemy
     }
 }
 
-/// <summary>X1 projectile 17, nonzero subtype ($83:A749..A7AA, A803..A85B).
-/// Subtype 0's parent-linked falling/capture form and breakup debris are separate,
-/// currently unported roles. Native collision/culling services remain engine adapters.</summary>
+/// <summary>X1 projectile 17. Subtype 0 falls toward its receiver, while the thrown
+/// variant keeps its clamped aim. Both share the existing rock frame.</summary>
 internal sealed class CragManRock : OriginalAnimatedEnemy
 {
     public CragManRock() { }
     public override EnemyDefinition Definition => CragMan.Data;
     public Vector AimTarget { get; set; }
     public Direction Facing { get; set; }
+    public EntityReference<CragMan> Receiver { get; set; }
     public byte AimCode { get; private set; }
     private short vx, vy;
     [Precache] internal static void Precache() { }
@@ -108,6 +206,10 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
     {
         Health = ContactDamage = 2; HitResponse = HitResponse.ACCEPT; Direction = Facing;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        vx = vy = 0;
+        SetOriginalAnimation(12);
+        if (Subtype == 0) return;
+
         var data = Definition.Art.OriginalAnimation;
         int code = NativeAim32.Select(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()),
             unchecked((ushort)AimTarget.X.Floor()), unchecked((ushort)AimTarget.Y.Floor()),
@@ -118,9 +220,81 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
         vx = unchecked((short)(data.Read(0x86EE37 + code * 4, false) << 1));
         vy = unchecked((short)(data.Read(0x86EE39 + code * 4, false) << 1));
         Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        SetOriginalAnimation(12);
     }
-    protected override void ThinkOriginalControl() => MoveOriginal(vx, vy);
+    protected override void ThinkOriginalControl()
+    {
+        if (Subtype == 0)
+            vy -= 0x40;
+        MoveOriginal(vx, vy);
+        if (Subtype == 0 && Receiver?.Target is { Alive: true, MarkedToRemove: false } receiver && receiver.TryCatchRock(this))
+            Kill();
+    }
     protected override Box GetHitbox() => new(-8, -8, 16, 16); // $86:C2D5.
-    protected override void OnContactDamage(Player player) { base.OnContactDamage(player); Kill(); }
+
+    protected override void OnContactDamage(Player player)
+    {
+        base.OnContactDamage(player);
+        if (Subtype != 0) BreakIntoFragments();
+        else Kill();
+    }
+
+    protected override bool OnBreak()
+    {
+        if (Subtype == 0) return base.OnBreak();
+        BreakIntoFragments();
+        return false;
+    }
+
+    private void BreakIntoFragments()
+    {
+        if (MarkedToRemove) return;
+        Kill();
+
+        // $83:A81C..A8BC draws both velocities before each allocation.
+        for (int i = 0; i < 4; i++)
+        {
+            int horizontal = 0x100 + (Engine.RNG.NextValue() & 0x3FF);
+            int vertical = (Engine.RNG.NextValue() & 0x1FF) + (i < 2 ? 0x300 : 0);
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) continue;
+            var fragment = Engine.Entities.Create<CragManRockFragment>().Target;
+            fragment.Origin = (Origin.X.Floor(), Origin.Y.Floor());
+            fragment.Frame = 0x18 + (i + 1) / 2;
+            fragment.Facing = (i & 1) == 0 ? Direction.LEFT : Direction.RIGHT;
+            fragment.InitialVelocity = (FixedSingle.FromSubpixels(horizontal * fragment.Facing.GetHorizontalSignal()),
+                FixedSingle.FromSubpixels(-vertical));
+            fragment.Spawn();
+        }
+    }
+}
+
+internal sealed class CragManRockFragment : SpriteEffect
+{
+    public CragManRockFragment() { }
+    public int Frame { get; set; }
+    public Direction Facing { get; set; }
+    public Vector InitialVelocity { get; set; }
+
+    [Precache] internal static void Precache() { }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = PaletteName = CragMan.Data.Key;
+        DefaultDirection = Direction.LEFT;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = true;
+        Direction = Facing;
+        Velocity = InitialVelocity;
+        SetCurrentAnimationByName("Original", Frame);
+        Animating = false;
+    }
+
+    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(0x40);
 }
