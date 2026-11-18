@@ -33,6 +33,41 @@ while preparing the level. Playback uses the prepared PCM cache.
 The data assemblies use existing project assets. Original per-game character
 art, armor, special weapons and pause-menu assets are separate content work.
 
+`player.json` can reference a `physicsAsset` path. Existing profile files can
+still use `physics` with a preset name or null for the host's selection. A host
+can also set `engine.PlayerPhysics` independently with
+`LoadPlayerPhysicsAsset("Profiles/X2/physics.json")`.
+
+A movement descriptor selects one of `common`, `legacy`, `x1`, `x2` and `x3`
+through `base`. Omitted settings inherit that preset. For example, a custom
+package can disable held-dash ground jumps:
+
+```json
+{
+  "schema": 1,
+  "kind": "physics",
+  "base": "x2",
+  "name": "MyMovement",
+  "overrides": {
+    "AllowHeldDashGroundJumps": false,
+    "Gravity": 16384
+  }
+}
+```
+
+Use the exact movement property names in `overrides`. Fixed-point numbers
+use 16.16 raw units (65536 per pixel). Durations and input delays use whole
+frames. A collision box is six fixed-point numbers in origin XY, minimum XY,
+maximum XY order. Optional overrides such as `TopLadderDescendOffset` accept
+null to clear an inherited value.
+
+The audio descriptor accepts independent `combat` and `collection` maps.
+The combat keys are `enemyExplosion`, `enemyDamage`, `bossDamage`,
+`shotReflection` and `rideArmorPunch`. Every entry supplies `game`, a numeric
+`command`, and an optional `context` (defaults to `Common`). A missing action
+uses the base profile. The [equipment profile documentation](player-profiles.md)
+describes pickup keys and the loaders for armor, weapon and pause menu assets.
+
 `tools/Test-AssetAssemblies.ps1` compares embedded resources with their source
 files. `XSharp.Audio.Tests` also tests reads from a resource-only fixture with
 no loose sound directory, including WAV, FLAC, MP3 and loop metadata.

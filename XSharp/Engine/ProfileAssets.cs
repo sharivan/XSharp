@@ -1,8 +1,11 @@
 using System;
+using System.IO;
+using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -42,43 +45,114 @@ public abstract partial class BaseEngine
     }
     public CommonAudioProfile LoadCommonAudioProfileAsset(string path)
     {
-        using var document=ReadProfileAsset(path,"common-audio");var root=document.RootElement;
+        using var document = ReadProfileAsset(path, "common-audio");
+        var root = document.RootElement;
         var profile = CommonAudioProfile.FromName(root.GetProperty("base").GetString()) with
         {
             Name = root.GetProperty("name").GetString()
         };
+        if (root.TryGetProperty("combat", out var combat))
+        {
+            profile = profile with
+            {
+                Explosion = ReadCue(combat, "enemyExplosion"),
+                EnemyDamage = ReadCue(combat, "enemyDamage"),
+                BossDamage = ReadCue(combat, "bossDamage"),
+                Reflection = ReadCue(combat, "shotReflection"),
+                Punch = ReadCue(combat, "rideArmorPunch")
+            };
+        }
         if (root.TryGetProperty("collection", out var collection))
         {
-            NativeAudioCue ReadCue(string action)
-            {
-                if (!collection.TryGetProperty(action, out var cue)) return null;
-                return new NativeAudioCue(
-                    Enum.Parse<OriginalGame>(cue.GetProperty("game").GetString(), true),
-                    cue.GetProperty("command").GetByte(),
-                    cue.TryGetProperty("context", out var context) ? context.GetString() : "Common");
-            }
-
+            // The collection subtype preserves the combat fields and the layout of older save states.
             profile = new CustomCollectionAudioProfile
             {
                 Name = profile.Name, SourceGame = profile.SourceGame,
-                HealthFill = ReadCue("healthFill"), WeaponEnergyFill = ReadCue("weaponEnergyFill"),
-                ExtraLife = ReadCue("extraLife"), HeartTank = ReadCue("heartTank"), SubTank = ReadCue("subTank")
+                Explosion = profile.Explosion, EnemyDamage = profile.EnemyDamage, BossDamage = profile.BossDamage,
+                Reflection = profile.Reflection, Punch = profile.Punch,
+                HealthFill = ReadCue(collection, "healthFill"), WeaponEnergyFill = ReadCue(collection, "weaponEnergyFill"),
+                ExtraLife = ReadCue(collection, "extraLife"), HeartTank = ReadCue(collection, "heartTank"),
+                SubTank = ReadCue(collection, "subTank")
             };
         }
-        profile.Validate();return profile;
+        profile.Validate();
+        return profile;
     }
+
+    private static NativeAudioCue ReadCue(JsonElement section, string action)
+    {
+        if (!section.TryGetProperty(action, out var cue)) return null;
+        return new NativeAudioCue(
+            Enum.Parse<OriginalGame>(cue.GetProperty("game").GetString(), true),
+            cue.GetProperty("command").GetByte(),
+            cue.TryGetProperty("context", out var context) ? context.GetString() : "Common");
+    }
+
     public PlayerProfile LoadPlayerProfileAsset(string path)
     {
-        using var document=ReadProfileAsset(path,"player");var root=document.RootElement;
-        var profile=XSharp.Engine.Players.PlayerProfile.FromName(root.GetProperty("base").GetString()) with
+        using var document = ReadProfileAsset(path, "player");
+        var root = document.RootElement;
+        var profile = XSharp.Engine.Players.PlayerProfile.FromName(root.GetProperty("base").GetString()) with
         {
-            Name=root.GetProperty("name").GetString(),Physics=root.GetProperty("physics").ValueKind==JsonValueKind.Null ? null : PlayerPhysicsProfile.FromName(root.GetProperty("physics").GetString()),
-            Buster=LoadBusterProfileAsset(root.GetProperty("buster").GetString()),
-            Audio=LoadCommonAudioProfileAsset(root.GetProperty("commonAudio").GetString()),
-            SpriteSheetName=root.GetProperty("spriteSheet").GetString(),NormalPaletteName=root.GetProperty("normalPalette").GetString()
+            Name = root.GetProperty("name").GetString(),
+            Physics = root.TryGetProperty("physicsAsset", out var asset)
+                ? LoadPlayerPhysicsAsset(asset.GetString())
+                : root.GetProperty("physics").ValueKind == JsonValueKind.Null
+                    ? null : PlayerPhysicsProfile.FromName(root.GetProperty("physics").GetString()),
+            Buster = LoadBusterProfileAsset(root.GetProperty("buster").GetString()),
+            Audio = LoadCommonAudioProfileAsset(root.GetProperty("commonAudio").GetString()),
+            SpriteSheetName = root.GetProperty("spriteSheet").GetString(),
+            NormalPaletteName = root.GetProperty("normalPalette").GetString()
         };
-        profile.Validate();return profile;
+        profile.Validate();
+        return profile;
     }
+
+    /// <summary>Loads movement settings using exact fixed-point values from a data package.</summary>
+    public PlayerPhysicsProfile LoadPlayerPhysicsAsset(string path)
+    {
+        using var document = ReadProfileAsset(path, "physics");
+        var root = document.RootElement;
+        var profile = PlayerPhysicsProfile.FromName(root.GetProperty("base").GetString()) with
+        {
+            Name = root.GetProperty("name").GetString()
+        };
+        if (root.TryGetProperty("overrides", out var overrides))
+        {
+            // Only write movement properties on the detached clone. Preserve the source subtype and defaults.
+            foreach (var entry in overrides.EnumerateObject())
+            {
+                var property = typeof(PlayerPhysicsProfile).GetProperty(entry.Name, BindingFlags.Instance | BindingFlags.Public);
+                if (property?.SetMethod?.IsPublic != true || property.Name == nameof(PlayerPhysicsProfile.Name))
+                    throw new InvalidDataException($"Unknown movement setting '{entry.Name}'.");
+                property.SetValue(profile, ReadMovementValue(entry.Value, property.PropertyType));
+            }
+        }
+        profile.Validate();
+        return profile;
+    }
+
+    private static object ReadMovementValue(JsonElement value, Type type)
+    {
+        if (Nullable.GetUnderlyingType(type) is { } underlying)
+        {
+            if (value.ValueKind == JsonValueKind.Null) return null;
+            type = underlying;
+        }
+        if (type == typeof(bool)) return value.GetBoolean();
+        if (type == typeof(int)) return value.GetInt32();
+        if (type == typeof(FixedSingle)) return FixedSingle.FromRawValue(value.GetInt32());
+        if (type == typeof(Box))
+        {
+            if (value.GetArrayLength() != 6)
+                throw new InvalidDataException("Expected origin, minimum and maximum XY pairs for a movement collision box.");
+            Vector ReadPoint(int index) => (FixedSingle.FromRawValue(value[index].GetInt32()),
+                FixedSingle.FromRawValue(value[index + 1].GetInt32()));
+            return new Box(ReadPoint(0), ReadPoint(2), ReadPoint(4));
+        }
+        throw new InvalidDataException($"Unsupported movement setting type '{type.Name}'.");
+    }
+
     public ArmorProfile LoadArmorProfileAsset(string path)
     {
         using var document = ReadProfileAsset(path, "armor");

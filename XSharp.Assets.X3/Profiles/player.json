@@ -3,7 +3,7 @@
   "kind": "player",
   "base": "x3",
   "name": "x3",
-  "physics": "x3",
+  "physicsAsset": "Profiles/X3/physics.json",
   "buster": "Profiles/X3/buster.json",
   "commonAudio": "Profiles/X3/common-audio.json",
   "spriteSheet": "X",

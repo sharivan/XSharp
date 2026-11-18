@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "common-audio",
+  "base": "custom",
+  "name": "fixture-audio",
+  "combat": {
+    "enemyDamage": { "game": "X1", "command": 2, "context": "Fixture" }
+  },
+  "collection": {
+    "healthFill": { "game": "X3", "command": 21 }
+  }
+}

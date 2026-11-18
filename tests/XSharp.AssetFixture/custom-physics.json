@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "physics",
+  "base": "x2",
+  "name": "fixture-movement",
+  "overrides": {
+    "Gravity": 16385,
+    "AllowHeldDashGroundJumps": false,
+    "TopLadderDescendOffset": null,
+    "AirMovementInputLatency": 1,
+    "CollisionBox": [0, 0, -450560, -786432, 462848, 786432]
+  }
+}

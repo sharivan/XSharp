@@ -199,6 +199,8 @@ test output directories. Validate this boundary with
 
 
 [Player equipment profiles](docs/player-profiles.md) select X1/X2/X3/custom
-busters and shared combat audio independently of the stage and movement profile.
-Select them in the initialization callback or through `XSHARP_BUSTER` and
-`XSHARP_COMMON_AUDIO`; their assets are prepared during level loading.
+movement, busters, and shared combat and pickup audio independently of the stage.
+Select a bundle with `XSHARP_PLAYER` or set individual policies in the initialization
+callback. Games can configure armor, register special weapons, and enable the
+equipment menu with `XSHARP_PAUSE_MENU=1`. [Optional asset assemblies](docs/profile-asset-assemblies.md)
+provide profile descriptors and media for level precache.

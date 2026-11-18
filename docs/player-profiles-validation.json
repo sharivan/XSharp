@@ -72,6 +72,18 @@
       "cacheEntries": 270,
       "stateRoundTrip": true
     },
-    "scope": "Physics/buster/audio/custom sprite-resource bundle and persistence; built-in player art remains the legacy projection, armor/weapons/menu content pending."
+    "scope": "Physics/buster/audio/custom sprite-resource bundle and persistence; built-in player art uses the legacy projection."
+  },
+  "equipmentFollowUp": {
+    "selectedCoreTestsPassed": 634,
+    "realDx9": {
+      "stage": "Chill Penguin",
+      "pauseFreezesFramePlayerPositionAndRng": true,
+      "menuNavigationUsesPressedEdges": true,
+      "registeredWeaponConsumesEnergy": true,
+      "refillHonorsEnergyCapacity": true,
+      "inProgressRefillSurvivesSaveRestore": true
+    },
+    "scope": "Configurable armor, special weapon registration and pause equipment menu. Source-specific equipment catalogs and visuals remain open."
   }
 }

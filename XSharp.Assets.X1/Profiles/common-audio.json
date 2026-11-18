@@ -3,6 +3,13 @@
   "kind": "common-audio",
   "base": "x1",
   "name": "x1",
+  "combat": {
+    "enemyExplosion": { "game": "X1", "command": 35 },
+    "enemyDamage": { "game": "X1", "command": 17 },
+    "bossDamage": { "game": "X1", "command": 19 },
+    "shotReflection": { "game": "X1", "command": 16 },
+    "rideArmorPunch": { "game": "X1", "command": 60 }
+  },
   "collection": {
     "healthFill": {
       "game": "X1",

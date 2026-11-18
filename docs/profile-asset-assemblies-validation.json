@@ -3,24 +3,24 @@
   "packages": [
     {
       "game": "X1",
-      "resourceCount": 332,
-      "sourceBytes": 150406844,
+      "resourceCount": 333,
+      "sourceBytes": 150406949,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true
     },
     {
       "game": "X2",
-      "resourceCount": 441,
-      "sourceBytes": 74233750,
+      "resourceCount": 442,
+      "sourceBytes": 74232294,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true
     },
     {
       "game": "X3",
-      "resourceCount": 359,
-      "sourceBytes": 91469511,
+      "resourceCount": 360,
+      "sourceBytes": 91468869,
       "definedTypes": 0,
       "engineReferences": 0,
       "allSourceHashesMatch": true
@@ -40,6 +40,14 @@
       "FLAC",
       "MP3"
     ],
-    "verifiedPcmLoops": true
+    "verifiedPcmLoops": true,
+    "mixedCombatAndCollectionCues": true,
+    "exactFixedPointPhysicsOverride": true,
+    "armorWeaponAndPauseDescriptors": true
+  },
+  "audioTests": {
+    "passed": 96,
+    "skippedOptionalExtractedMp3": 1,
+    "nativeCollectionAndWaveOutEnabled": true
   }
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using XSharp.Assets;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using Xunit;
 
@@ -25,10 +26,13 @@ public sealed partial class ManifestIntegrationTests
         Assert.Throws<ArgumentException>(()=>mounts.Open("C:/escape"));
         engine.RegisterAssetAssembly(assembly);
         var player=engine.LoadPlayerProfileAsset("Profiles/X1/player.json");
-        Assert.Equal("x1",player.Physics.Name);
+        Assert.Equal(PlayerPhysicsProfile.MegaManX, player.Physics);
         Assert.Equal(OriginalGame.X1,player.Buster.SourceGame);
         Assert.Equal(new XSharp.Engine.Players.NativeAudioCue(OriginalGame.X1, 0x29),
             player.Audio.ResolveCollection(XSharp.Engine.Players.CollectionAudioAction.HeartTank, OriginalGame.X3));
+        foreach (var action in Enum.GetValues<CommonAudioAction>())
+            Assert.Equal(CommonAudioProfile.X1.Resolve(action, OriginalGame.X3),
+                player.Audio.Resolve(action, OriginalGame.X3));
         var defaults=new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(),n=>n.EndsWith("Sprites.X.Weapons.png"));
         Assert.Empty(Assembly.Load("XSharp.Assets.Common").DefinedTypes);
@@ -37,6 +41,51 @@ public sealed partial class ManifestIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine,true);
         Assert.Throws<InvalidOperationException>(()=>engine.RegisterAssetAssembly(assembly));
         Assert.Throws<InvalidOperationException>(()=>engine.OpenAssetForPrecache("Profiles/fixture.json"));
+    }
+
+    [Fact]
+    public void DataPackagesCanCustomizeCombatCollectionAndPhysicsIndependently()
+    {
+        engine.RegisterAssetAssembly(Assembly.Load("XSharp.AssetFixture"));
+        var audio = engine.LoadCommonAudioProfileAsset("Profiles/Fixture/custom-common-audio.json");
+        Assert.Equal(new NativeAudioCue(OriginalGame.X1, 2, "Fixture"),
+            audio.Resolve(CommonAudioAction.EnemyDamage, OriginalGame.X2));
+        Assert.Equal(new NativeAudioCue(OriginalGame.X3, 0x15),
+            audio.ResolveCollection(CollectionAudioAction.HealthFill, OriginalGame.X1));
+        Assert.Equal(new NativeAudioCue(OriginalGame.X2, 0x23),
+            audio.Resolve(CommonAudioAction.EnemyExplosion, OriginalGame.X2));
+        Assert.Equal(new NativeAudioCue(OriginalGame.X1, 0x28),
+            audio.ResolveCollection(CollectionAudioAction.ExtraLife, OriginalGame.X1));
+
+        var physics = engine.LoadPlayerPhysicsAsset("Profiles/Fixture/custom-physics.json");
+        Assert.IsType<MegaManX2PhysicsProfile>(physics);
+        Assert.Equal("fixture-movement", physics.Name);
+        Assert.Equal(16385, physics.Gravity.RawValue);
+        Assert.False(physics.AllowHeldDashGroundJumps);
+        Assert.Null(physics.TopLadderDescendOffset);
+        Assert.Equal(1, physics.AirMovementInputLatency);
+        Assert.Equal(462848, physics.CollisionBox.Maxs.X.RawValue);
+        Assert.Equal(PlayerPhysicsProfile.MegaManX2.UseOriginalLadderTiming, physics.UseOriginalLadderTiming);
+        Assert.NotEqual(physics.Gravity, PlayerPhysicsProfile.MegaManX2.Gravity);
+        Assert.NotNull(PlayerPhysicsProfile.MegaManX2.TopLadderDescendOffset);
+    }
+
+    [Fact]
+    public void EquipmentDefinitionsCanBeMountedWithoutGameplayTypes()
+    {
+        engine.RegisterAssetAssembly(Assembly.Load("XSharp.AssetFixture"));
+        var armor = engine.LoadArmorProfileAsset("Profiles/Fixture/custom-armor.json");
+        Assert.True(armor.DashRequiresLegs);
+        Assert.Equal(75, armor.BodyDamagePercent);
+        Assert.Equal("fixtureArmor", armor.BodyPaletteName);
+
+        var weapon = engine.LoadSpecialWeaponAsset("Profiles/Fixture/custom-weapon.json");
+        Assert.Equal(new SpecialWeaponDefinition("fixture", "Fixture weapon", 9, 2), weapon);
+
+        var menu = engine.LoadPauseMenuAsset("Profiles/Fixture/custom-pause.json");
+        Assert.Equal("Fixture equipment", menu.Title);
+        Assert.Equal(new XSharp.Graphics.Color(19, 26, 38, 255), menu.Panel);
+        Assert.Equal(new PauseMenuProfile().ResumeLabel, menu.ResumeLabel);
     }
 
     [Fact]

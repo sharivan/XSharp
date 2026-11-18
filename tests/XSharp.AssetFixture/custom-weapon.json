@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "fixture",
+  "name": "Fixture weapon",
+  "energyCapacity": 9,
+  "shotCost": 2
+}

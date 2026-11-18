@@ -11,7 +11,7 @@ foreach ($game in @('X1','X2','X3')) {
     $assembly = [Reflection.Assembly]::LoadFrom($assemblyPath)
     if (@($assembly.DefinedTypes).Count -ne 0) { throw "Asset assembly declares types: $game" }
     if (@($assembly.GetReferencedAssemblies() | Where-Object Name -Like 'XSharp*').Count -ne 0) { throw "Asset assembly depends on gameplay: $game" }
-    foreach ($required in @("Profiles/$game/player.json","Profiles/$game/buster.json","Profiles/$game/common-audio.json","Sounds/Native/$game/Sfx/Common/manifest.json")) {
+    foreach ($required in @("Profiles/$game/player.json","Profiles/$game/buster.json","Profiles/$game/common-audio.json","Profiles/$game/physics.json","Sounds/Native/$game/Sfx/Common/manifest.json")) {
         if ($required -notin ($assembly.GetManifestResourceNames().Replace('\','/'))) { throw "Missing required asset: $required" }
     }
     $count = 0

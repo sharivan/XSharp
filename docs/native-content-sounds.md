@@ -465,3 +465,18 @@ control commands are not equivalent to shot levels: sustained recordings and
 silent stop commands must not be assigned to firing. Eight newly identified
 clips and paired manifests have repeatable names; source bytes remain unchanged.
 The naming index contains 84 identities /83 audible media-and-sidecar pairs.
+
+The common profile also covers HP recovery, weapon-energy recovery, extra
+lives, Heart Tanks and Sub Tanks. The pickup commands use their independently
+selected profile bank, with prepared legacy fallback if needed. Moving the
+collection and combat maps into asset descriptors leaves actor-specific
+commands owned by their existing controllers.
+[Collection source](objects/native-collection-sound-source.json) records 15
+queue callsites. The combined naming index now has 90 identities and 89
+audible media/manifest pairs.
+
+The [actor sound worklist](native-sound-audit.json) still contains 119 entries
+awaiting semantic or runtime review. Its candidates also include already
+reviewed actions, and an empty candidate list cannot establish silence.
+Core legacy actors, boss actions and indirect sound helpers need additional
+coverage outside that inventory.
