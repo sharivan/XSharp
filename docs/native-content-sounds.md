@@ -130,7 +130,7 @@ identities, 133 unique verified call sites and 144 command/call references; 94 i
 ## Remaining audit
 
 `python tools/Build-NativeSoundAudit.py` rebuilds [the bounded audit worklist](native-sound-audit.json).
-It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 55 of them.
+It inventories 119 optional-content/research entries and hash-verifies recorded source spans for 56 of them.
 Queue byte patterns are candidates for semantic review, not control-flow completeness or proof of silence.
 Core legacy/boss controllers and indirect helpers are explicitly outside this inventory's exhaustive coverage.
 The first added runtime regressions cover elevator boarding/64-then-16-update motor/arrival cues,
@@ -532,8 +532,16 @@ coverage outside that inventory.
 The following source gates were also narrowed during the review. They require
 actor or stage state before an engine cue can be assigned:
 
-- **X2 Slidame** calls Common 5D at `$01:AF8E` in a two-child routine when
-  `$1E` equals `C0`. The phase clears the flag and reads both children.
+- **X2 [Slidame](enemies/native/slidame-encounter-source.json)** waits for
+  `abs(dx) < 96` and `abs(dy) < 64`, then rises at 672 subpixels per
+  update toward the anchor in bank 06. All five retail placements align
+  vertically with their anchors. At arrival small object 05 allocates two
+  side devices in large slots. Their emitted large effect 03 sets bits
+  `40` and `80` on the body at `$01:D819`. The body consumes the combined
+  `C0` in phase 06 and requests Common 5D at `$01:AF8E`. While a side
+  device is emitting with its stop bit clear, the original requests 71
+  on stage 00 or 72 elsewhere on each sixteenth global update. The body
+  approach is implemented. Cue playback depends on the linked controller.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

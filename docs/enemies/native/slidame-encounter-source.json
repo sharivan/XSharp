@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "Slidame",
+  "eventId": "04",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/04-slidame",
+  "spans": [
+    {
+      "address": "01AD40",
+      "length": 80,
+      "sha256": "7FCDE6363F628D99DCF888D70DC6B71A8122BF50CB644A7FE4048CF8EB5B0393",
+      "purpose": "Body dispatch and damaged-body explosion/fragment requests"
+    },
+    {
+      "address": "01AE16",
+      "length": 293,
+      "sha256": "F0E59761F785EEC8DFBF09736235B034ED6322DDC724E4586F3D82B49B21C557",
+      "purpose": "Body state table, initialization, paired small-object allocation, and proximity gate"
+    },
+    {
+      "address": "01AF41",
+      "length": 272,
+      "sha256": "DC999E3EA0F1B0461CA58A943048A532B310C364A91ED89D9DA19DA6A84B3D2F",
+      "purpose": "Approach, post-arrival handshake, cue consumption, and exit velocity"
+    },
+    {
+      "address": "01B051",
+      "length": 215,
+      "sha256": "91CA3E80B0ECC215EF9809783CC6E3AF09F537A76EE2EFDAF466AE5764B18EC6",
+      "purpose": "Off-camera stage helper and native aim/anchor tolerance"
+    },
+    {
+      "address": "01B158",
+      "length": 134,
+      "sha256": "64E88BFAB0817639A54F134311D787BD696988BC9511F6E2087F473395238CD2",
+      "purpose": "Moving side-device lifecycle and shared explosion on teardown"
+    },
+    {
+      "address": "01B1DE",
+      "length": 402,
+      "sha256": "0A819949615575AB1E823FF7A13D1C8602812A45F3558BBD6ECA69C8B6E25CCA",
+      "purpose": "Side positioning, emitter allocation, synchronized states and periodic cue selection"
+    },
+    {
+      "address": "01B39B",
+      "length": 130,
+      "sha256": "193156DAC59E10A3313BF84C4B0B603C7ECEE6079211F86C49F85D0B279C577E",
+      "purpose": "Side-device emission and both owner pointers"
+    },
+    {
+      "address": "01D696",
+      "length": 396,
+      "sha256": "0C0B3CFC7C79682542BED8AB88633B997C04F665F38698362B1560BF9A99CF81",
+      "purpose": "Emitted large effect update, stop conditions and side bits reported to the body"
+    },
+    {
+      "address": "01E6BE",
+      "length": 106,
+      "sha256": "7F73F75DD26997F78BFD38C442219E359E4D32E6B242AB1B5070EA00C218F831",
+      "purpose": "Small object 03 follows the living body"
+    },
+    {
+      "address": "01E812",
+      "length": 301,
+      "sha256": "37857B0D88724BCF7D322DD8518FBFF0E1ECDE2777D3D697D09EDEFE708F5086",
+      "purpose": "Small object 05 allocates the two large enemy 06 side devices"
+    },
+    {
+      "address": "01E940",
+      "length": 239,
+      "sha256": "7D962ACA89FA68F47A6FD434FC03405A1879D490A26672FF1766477C2EC3323C",
+      "purpose": "Small object 07 follows a side device and has its own teardown cue"
+    },
+    {
+      "address": "06BB59",
+      "length": 64,
+      "sha256": "ECD6419A62689A9AAF3F8B3342C1754452961DB427640D461F1DD813370E87A5",
+      "purpose": "Sixteen signed 8.8 approach and drift vectors with upward-positive Y"
+    },
+    {
+      "address": "06BEF5",
+      "length": 72,
+      "sha256": "79A9C89B89D7115DEF12AFB84939B1DBB11AC625A1CE5A16E2B2F10B8D720293",
+      "purpose": "Subtype anchors and side-device speed and offset tables"
+    },
+    {
+      "address": "08DD85",
+      "length": 113,
+      "sha256": "3833C8926EE1762802FABE34BC21921E21518E0C4B9F6A2A41C7CDB38AF72F6D",
+      "purpose": "Quantized 32-direction aiming invoked before the body folds to 16 sectors"
+    },
+    {
+      "address": "08E0F0",
+      "length": 27,
+      "sha256": "BD6739ABF174D3AF7AB46D7E69CF22995BF5E9A78ABE585439B1095FE36FA834",
+      "purpose": "Shared Common 23 explosion helper"
+    }
+  ],
+  "placements": [
+    {
+      "stage": 0,
+      "subtype": 0,
+      "origin": [
+        6528,
+        688
+      ],
+      "anchor": [
+        6528,
+        410
+      ],
+      "movementUpdates": 105
+    },
+    {
+      "stage": 9,
+      "subtype": 1,
+      "origin": [
+        1408,
+        3744
+      ],
+      "anchor": [
+        1408,
+        3338
+      ],
+      "movementUpdates": 154
+    },
+    {
+      "stage": 9,
+      "subtype": 2,
+      "origin": [
+        896,
+        2928
+      ],
+      "anchor": [
+        896,
+        2466
+      ],
+      "movementUpdates": 175
+    },
+    {
+      "stage": 9,
+      "subtype": 3,
+      "origin": [
+        640,
+        1904
+      ],
+      "anchor": [
+        640,
+        1442
+      ],
+      "movementUpdates": 175
+    },
+    {
+      "stage": 9,
+      "subtype": 4,
+      "origin": [
+        1920,
+        816
+      ],
+      "anchor": [
+        1920,
+        258
+      ],
+      "movementUpdates": 212
+    }
+  ],
+  "observed": [
+    {
+      "command": "5D",
+      "context": "Common",
+      "queueCall": "01AF8E",
+      "queueTarget": "00851E",
+      "gate": "Only body phase 06 consumes C0 at DP+1E. The large effect 03 exit path at 01D80F..01D81C ORs either 40 or 80 into the body based on the effect facing, then the body clears the byte after its request."
+    },
+    {
+      "command": "71",
+      "context": "stage-dependent",
+      "queueCall": "01B31A",
+      "queueTarget": "00851E",
+      "gate": "Side device 06 in phase 06, DP+37 bit 0 clear, update byte 09CC divisible by 16, and stage index 1FAD zero."
+    },
+    {
+      "command": "72",
+      "context": "stage-dependent",
+      "queueCall": "01B322",
+      "queueTarget": "00851E",
+      "gate": "Same side-device gate as 71 with a nonzero stage index."
+    },
+    {
+      "command": "23",
+      "context": "Common",
+      "queueCall": "01E95D",
+      "queueTarget": "00851E",
+      "gate": "Small object 07 owner remains alive and the owner's teardown counter matches the small object's generation byte. Side and body have additional calls to the shared 08E0F0 helper."
+    }
+  ],
+  "adapter": "The five native placements use a strictly gated vertical approach. The adapter keeps their native relative rise distances available for authored levels, rounds the start coordinates to pixels and leaves the body at the anchor until the linked controller is implemented.",
+  "pending": [
+    "Body visual and combat geometry, stage globals, attachment effect 03/05 and the two 06 side-device lifecycles.",
+    "Effects and projectile collision, post-arrival damage, drift and stage transitions.",
+    "Cue hookup and audibility verification in the corresponding level sound contexts.",
+    "Live original-versus-engine trace for the complete encounter."
+  ]
+}

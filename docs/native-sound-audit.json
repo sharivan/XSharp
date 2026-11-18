@@ -1602,11 +1602,135 @@
     {
       "game": "X2",
       "actor": "Slidame",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "01AD40",
+          "length": 80,
+          "sha256": "7FCDE6363F628D99DCF888D70DC6B71A8122BF50CB644A7FE4048CF8EB5B0393",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01AE16",
+          "length": 293,
+          "sha256": "F0E59761F785EEC8DFBF09736235B034ED6322DDC724E4586F3D82B49B21C557",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01AF41",
+          "length": 272,
+          "sha256": "DC999E3EA0F1B0461CA58A943048A532B310C364A91ED89D9DA19DA6A84B3D2F",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B051",
+          "length": 215,
+          "sha256": "91CA3E80B0ECC215EF9809783CC6E3AF09F537A76EE2EFDAF466AE5764B18EC6",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B158",
+          "length": 134,
+          "sha256": "64E88BFAB0817639A54F134311D787BD696988BC9511F6E2087F473395238CD2",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B1DE",
+          "length": 402,
+          "sha256": "0A819949615575AB1E823FF7A13D1C8602812A45F3558BBD6ECA69C8B6E25CCA",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01B39B",
+          "length": 130,
+          "sha256": "193156DAC59E10A3313BF84C4B0B603C7ECEE6079211F86C49F85D0B279C577E",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01D696",
+          "length": 396,
+          "sha256": "0C0B3CFC7C79682542BED8AB88633B997C04F665F38698362B1560BF9A99CF81",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01E6BE",
+          "length": 106,
+          "sha256": "7F73F75DD26997F78BFD38C442219E359E4D32E6B242AB1B5070EA00C218F831",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01E812",
+          "length": 301,
+          "sha256": "37857B0D88724BCF7D322DD8518FBFF0E1ECDE2777D3D697D09EDEFE708F5086",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "01E940",
+          "length": 239,
+          "sha256": "7D962ACA89FA68F47A6FD434FC03405A1879D490A26672FF1766477C2EC3323C",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06BB59",
+          "length": 64,
+          "sha256": "ECD6419A62689A9AAF3F8B3342C1754452961DB427640D461F1DD813370E87A5",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06BEF5",
+          "length": 72,
+          "sha256": "79A9C89B89D7115DEF12AFB84939B1DBB11AC625A1CE5A16E2B2F10B8D720293",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "08DD85",
+          "length": 113,
+          "sha256": "3833C8926EE1762802FABE34BC21921E21518E0C4B9F6A2A41C7CDB38AF72F6D",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "08E0F0",
+          "length": 27,
+          "sha256": "BD6739ABF174D3AF7AB46D7E69CF22995BF5E9A78ABE585439B1095FE36FA834",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "01AF8E",
+          "target": "00851E",
+          "catalogMappings": []
+        },
+        {
+          "address": "01B31A",
+          "target": "00851E",
+          "catalogMappings": []
+        },
+        {
+          "address": "01B322",
+          "target": "00851E",
+          "catalogMappings": []
+        },
+        {
+          "address": "01E95D",
+          "target": "00851E",
+          "catalogMappings": []
+        },
+        {
+          "address": "08E0F3",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "partial semantic review",
       "eventId": 4,
-      "art": "XSharp.Enemies.X2/Assets/Enemies/Slidame.json"
+      "art": "XSharp.Enemies.X2/Assets/Enemies/Slidame.json",
+      "semanticReview": "docs/enemies/native/slidame-encounter-source.json"
     },
     {
       "game": "X2",
@@ -2751,7 +2875,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 55,
-    "queueCandidateReferences": 45
+    "entriesWithSourceSpans": 56,
+    "queueCandidateReferences": 50
   }
 }

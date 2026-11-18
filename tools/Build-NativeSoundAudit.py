@@ -101,6 +101,7 @@ def build(rom_root):
         "docs/enemies/native/beetron-terrain-impact-source.json",
         "docs/enemies/native/crag-man-terrain-landing-source.json",
         "docs/enemies/native/trapper-alarm-source.json",
+        "docs/enemies/native/slidame-encounter-source.json",
     ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
         game, name = review["game"], review["actor"]
