@@ -111,3 +111,20 @@ audio profile names alongside the existing physics name.
 
 See [asset assemblies](profile-asset-assemblies.md) for packaging profile data
 and mounting resources before level loading.
+
+The common audio profile also selects collection sounds independently of the
+stage. The default custom profile follows the stage for these actions. Custom
+packs can override each action separately with a `collection` object in
+`common-audio.json`. Supported keys are `healthFill`, `weaponEnergyFill`,
+`extraLife`, `heartTank` and `subTank`. Each entry has a `game`, a numeric
+`command` and an optional `context` that defaults to `Common`.
+
+| Action | X1 | X2 | X3 |
+| --- | --- | --- | --- |
+| HP or weapon energy increment | 0C | 15 | 15 |
+| Extra life | 28 | 1A | 1A |
+| Heart tank or sub-tank | 29 | 19 | 19 |
+
+The [collection evidence](objects/native-collection-sound-source.json) pins the
+15 native queue sites and the ROM hashes. The engine uses the prepared player
+audio channel. Weapon energy waits for a successful refill to request its cue.

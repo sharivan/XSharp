@@ -126,6 +126,26 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-28-extra-life-pickup.flac",
+      "originalManifest": "X1/Sfx/Clips/5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-28-extra-life-pickup.flac.clip.json",
+      "sha256": "7F55696F75242B321EFDE87BA6FDCE6915A7510A784A3ADC15315A0843629630",
+      "pcmSha256": "616B589D71E28393F97A81836A9D9D7BA7B3538F1163D55AAEECF082298B5955",
+      "deduplicationKey": "5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-29-heart-and-sub-tank-pickup.flac",
+      "originalManifest": "X1/Sfx/Clips/e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-29-heart-and-sub-tank-pickup.flac.clip.json",
+      "sha256": "7E218BF7789DCEE8A86603757314AB632C6CE27AAACF86E924C3314F513DA8ED",
+      "pcmSha256": "946B4F8B6907468FE36B724E013DD3B0E9BF0A6999FE6CF07FE06DB68F6BE4C6",
+      "deduplicationKey": "e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac",
       "renamedFile": "X1/Sfx/Clips/x1-2F-planty-emergence.flac",
       "originalManifest": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac.clip.json",
@@ -506,6 +526,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-19-heart-and-sub-tank-pickup.flac",
+      "originalManifest": "X2/Sfx/Clips/ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-19-heart-and-sub-tank-pickup.flac.clip.json",
+      "sha256": "3942C0ED6D66DF6C649738497021D80CF89DA401238D22319A229C7DD816944F",
+      "pcmSha256": "27E87C763A7440C06CA0D66AAA7CAB015530CF702791562A5752F9D6CA22A1B6",
+      "deduplicationKey": "ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-1A-extra-life-pickup.flac",
+      "originalManifest": "X2/Sfx/Clips/c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-1A-extra-life-pickup.flac.clip.json",
+      "sha256": "8B30D00ECA73E3A168DB46D88F4E5EBE435109B5B536DC1EA878484B5F88CAC1",
+      "pcmSha256": "5EE9C35E7A632F55108CB3926709BAC868A53E3CCD90E2AD785EFC75D3DC4845",
+      "deduplicationKey": "c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac",
       "renamedFile": "X2/Sfx/Clips/x2-20-enemy-damage.flac",
       "originalManifest": "X2/Sfx/Clips/d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac.clip.json",
@@ -733,6 +773,26 @@
       "sha256": "20C70F482EDF6E8E78B1E431061166B988CB86B4BADC456C154CA1E50091C14F",
       "pcmSha256": "F37F80E697A38EEEA232E626B4BE9041C0989415ACA07B8E4B31F54D9E3221FC",
       "deduplicationKey": "2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/6210dc0eb2f6884882b53d5834ad8bd361b75cfd585deb46affb32bb4ebbd25a.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-19-heart-and-sub-tank-pickup.flac",
+      "originalManifest": "X3/Sfx/Clips/6210dc0eb2f6884882b53d5834ad8bd361b75cfd585deb46affb32bb4ebbd25a.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-19-heart-and-sub-tank-pickup.flac.clip.json",
+      "sha256": "F610B7BC5D80BD7A94018D56149A9C054903A8B4B871BC678D3E617FC285E61D",
+      "pcmSha256": "B3CFA9B84808D9D8092E05F4B30C5945FE2BD8D6FDA4463FFF246CE4B8E14548",
+      "deduplicationKey": "6210dc0eb2f6884882b53d5834ad8bd361b75cfd585deb46affb32bb4ebbd25a"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-1A-extra-life-pickup.flac",
+      "originalManifest": "X3/Sfx/Clips/0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-1A-extra-life-pickup.flac.clip.json",
+      "sha256": "3AAC75E22B2B856FE3C081DF2A4E4DC1F911D9270CF63B80850E83602B507653",
+      "pcmSha256": "9BABCA0B2D88C9BDA81C667A747C8E4D0C258964D289FC744459411516F7245E",
+      "deduplicationKey": "0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a"
     },
     {
       "game": "X3",

@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.IO;
 using XSharp.Engine.Sound;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Audio.Tests;
@@ -13,12 +14,16 @@ namespace XSharp.Audio.Tests;
 public sealed partial class ManifestIntegrationTests
 {
     [Theory]
-    [InlineData(OriginalGame.X1, 0x0C, true)]
-    [InlineData(OriginalGame.X2, 0x15, true)]
-    [InlineData(OriginalGame.X3, 0x15, true)]
-    [InlineData(OriginalGame.X1, 0x0C, false)]
-    public void HealthRecoveryUsesPreparedStageBankWithoutReplacingOtherChannels(OriginalGame game, int command, bool native)
+    [InlineData(OriginalGame.X1, 0x0C, true, null)]
+    [InlineData(OriginalGame.X2, 0x15, true, null)]
+    [InlineData(OriginalGame.X3, 0x15, true, null)]
+    [InlineData(OriginalGame.X1, 0x0C, false, null)]
+    [InlineData(OriginalGame.X3, 0x0C, true, "x1")]
+    [InlineData(OriginalGame.X1, 0x15, true, "x2")]
+    public void HealthRecoveryUsesPreparedProfileBankWithoutReplacingOtherChannels(OriginalGame stage, int command, bool native, string? profile)
     {
+        engine.CommonAudio = CommonAudioProfile.FromName(profile);
+        OriginalGame game = engine.CommonAudio.SourceGame ?? stage;
         string root = Path.Combine(Path.GetTempPath(), "xsharp-health-recovery-" + Guid.NewGuid().ToString("N"));
         var channels = Enumerable.Range(0, 8).Select(_ => new SilentChannel()).ToArray();
         try
@@ -37,7 +42,7 @@ public sealed partial class ManifestIntegrationTests
             }
             Assert.Equal(native, engine.PrecacheNativeSoundContext(game));
             engine.PrecacheSound("X Life Gain", "legacy.wav");
-            var romBoundary = new Mock<IRomLevelRuntime>(); romBoundary.SetupGet(r => r.Type).Returns((byte)game);
+            var romBoundary = new Mock<IRomLevelRuntime>(); romBoundary.SetupGet(r => r.Type).Returns((byte)stage);
             Set("mmx", romBoundary.Object); // Game identity only; no ROM or decoder is opened.
             var player = new Player { Health = 10 }; Set("player", new RecoveryPlayerReference(player));
             var requests = new List<NativeSoundRequest>();

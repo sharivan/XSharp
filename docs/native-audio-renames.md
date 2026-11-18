@@ -24,6 +24,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac` | `x1-1E-enemy-missile-launch.flac` |
 | X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-mechanical-breakup.flac` |
 | X1 | `330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac` | `x1-23-enemy-explosion.flac` |
+| X1 | `5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac` | `x1-28-extra-life-pickup.flac` |
+| X1 | `e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283.flac` | `x1-29-heart-and-sub-tank-pickup.flac` |
 | X1 | `b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac` | `x1-2F-planty-emergence.flac` |
 | X1 | `f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac` | `x1-33-enemy-laser-shot.flac` |
 | X1 | `638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40.flac` | `x1-34-snow-shooter-projectile-launch.flac` |
@@ -62,6 +64,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac` | `x2-0B-lift-platform-rider-movement.flac` |
 | X2 | `573b1b84f507f905b03780e176cb4770e7d8d7c8d81cdb588be4987264cc9052.flac` | `x2-13-enemy-projectile-launch.flac` |
 | X2 | `81e246fff951f921a2d46339fdcf2b5afc1271046931f100ad4614c942a24b89.flac` | `x2-15-health-and-weapon-energy-fill-tick.flac` |
+| X2 | `ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac` | `x2-19-heart-and-sub-tank-pickup.flac` |
+| X2 | `c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d.flac` | `x2-1A-extra-life-pickup.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
 | X2 | `bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac` | `x2-24-heavy-blast-a.flac` |
@@ -85,6 +89,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895.flac` | `x3-05-buster-charged-shot.flac` |
 | X3 | `1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac` | `x3-13-enemy-projectile-launch.flac` |
 | X3 | `2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682.flac` | `x3-15-health-and-weapon-energy-fill-tick.flac` |
+| X3 | `6210dc0eb2f6884882b53d5834ad8bd361b75cfd585deb46affb32bb4ebbd25a.flac` | `x3-19-heart-and-sub-tank-pickup.flac` |
+| X3 | `0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a.flac` | `x3-1A-extra-life-pickup.flac` |
 | X3 | `fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac` | `x3-20-enemy-damage.flac` |
 | X3 | `967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac` | `x3-23-enemy-explosion.flac` |
 | X3 | `adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac` | `x3-29-walk-blaster-projectile-launch.flac` |
@@ -96,4 +102,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 83 renamed audio files and 83 renamed individual manifests.
+Current inventory: 89 renamed audio files and 89 renamed individual manifests.

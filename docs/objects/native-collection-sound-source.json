@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "revision": "USA",
+  "scope": "Static command sites for pickup and incremental energy fills. Carrying state and timing are host policy.",
+  "records": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "action": "HealthFill",
+      "command": "0C",
+      "callSite": "82E58E",
+      "spanStart": "82E586",
+      "spanLength": 18,
+      "spanSha256": "E7415B5F017D0BADBC8512042DDF1BFE6FB7026CA10358088EE159D5AFA5D9DA"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "action": "WeaponEnergyFill",
+      "command": "0C",
+      "callSite": "81E0C5",
+      "spanStart": "81E0BD",
+      "spanLength": 18,
+      "spanSha256": "8DABBF5550E0583D99FDF623A3A6409FDEDE1C825438C0A3BA8B75D668552FB6"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "action": "ExtraLife",
+      "command": "28",
+      "callSite": "81E49F",
+      "spanStart": "81E497",
+      "spanLength": 18,
+      "spanSha256": "3C5B9B033376DF36F10E9C751E321A0DA517AB646F93BEFADBCDEB7896CA9C3B"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "action": "HeartTank",
+      "command": "29",
+      "callSite": "81EB18",
+      "spanStart": "81EB10",
+      "spanLength": 18,
+      "spanSha256": "100AC9D6A878AA5AB7A7F0F255B28E746B189AF4E02B134269C567D9F95ABCB1"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "action": "SubTank",
+      "command": "29",
+      "callSite": "81E680",
+      "spanStart": "81E678",
+      "spanLength": 18,
+      "spanSha256": "D1884392367517C3A390F0DF9ED95E8AAC8815D2E3A5F736011B733F73224DD9"
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "action": "HealthFill",
+      "command": "15",
+      "callSite": "01D652",
+      "spanStart": "01D64A",
+      "spanLength": 18,
+      "spanSha256": "FE82E7732FD68E6DAB8B91E3395C1840706BE1DB3B0BCD9799AF146BED690BA1"
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "action": "WeaponEnergyFill",
+      "command": "15",
+      "callSite": "01D34F",
+      "spanStart": "01D347",
+      "spanLength": 18,
+      "spanSha256": "3EDC3859D5332721F91ED807C1D0B1D05DD97387B96943D6C1953A7CFDC43D89"
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "action": "ExtraLife",
+      "command": "1A",
+      "callSite": "01DA7D",
+      "spanStart": "01DA75",
+      "spanLength": 18,
+      "spanSha256": "4B8A5DF04B6ECBA12135B42DAE6940AF430A3CC3BE76FDC6DE8C9C71AD7A8AB9"
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "action": "HeartTank",
+      "command": "19",
+      "callSite": "01E4B8",
+      "spanStart": "01E4B0",
+      "spanLength": 18,
+      "spanSha256": "39576F7210404F65E02BC5DDA6031B8F5CD0A683CDF4F2F56586D155DF1BDE63"
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "action": "SubTank",
+      "command": "19",
+      "callSite": "01DC46",
+      "spanStart": "01DC3E",
+      "spanLength": 18,
+      "spanSha256": "2B886E97D8756A0C33C8953103C7E3E347675D260BF55859E535C39F8C68F7A8"
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "action": "HealthFill",
+      "command": "15",
+      "callSite": "01D8EF",
+      "spanStart": "01D8E7",
+      "spanLength": 18,
+      "spanSha256": "AFF249390F4897C12CA1CE29DF055EE5F146AB20039CD06C4C285C8E7591D61F"
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "action": "WeaponEnergyFill",
+      "command": "15",
+      "callSite": "01D5DD",
+      "spanStart": "01D5D5",
+      "spanLength": 18,
+      "spanSha256": "304AF9919656FA473397522FEA898A6F2DE16D006CEA00D054239DC367BCE857"
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "action": "ExtraLife",
+      "command": "1A",
+      "callSite": "01DAB1",
+      "spanStart": "01DAA9",
+      "spanLength": 18,
+      "spanSha256": "372A284E4C9ABC4284DC8D7433A3B82EAF77D0DDD9DA14362F8E4E947703F59E"
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "action": "HeartTank",
+      "command": "19",
+      "callSite": "01E9B0",
+      "spanStart": "01E9A8",
+      "spanLength": 18,
+      "spanSha256": "16DB59ED72AE193687CEAAF7C4501810E2B06674530F688E74E90C3C1FFEB3D5"
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "action": "SubTank",
+      "command": "19",
+      "callSite": "01DC7A",
+      "spanStart": "01DC72",
+      "spanLength": 18,
+      "spanSha256": "EFA7F8C60406C405BD34A989E97F26EB4B6657D3F5AC0D5B707ACBD0C7440BC7"
+    }
+  ]
+}

@@ -5739,7 +5739,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartHeartTankAcquiring()
     {
-        PlaySound(0, "X Sub Tank-Heart Powerup");
+        PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
         Freeze(84, () => HeartTankAcquiringStep(2));
     }
 
@@ -5757,18 +5757,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // TODO : Implement the remaining
     }
 
-    private void PlayHealthRecoveryTick()
-    {
-        // X1 $82:E58E, X2 $01:D652, X3 $01:D8EF. Use the loaded game's
-        // prepared bank and the existing player/recovery channel, never a ROM or late load.
-        byte command = CurrentGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x0C : (byte)0x15;
-        if (!PlayNativeSound(CurrentGame, command, "Health recovery tick", typeof(BaseEngine).FullName, channelIndex: 0))
-            PlaySound(0, "X Life Gain");
-    }
+    private void PlayHealthRecoveryTick() => PlayCollectionSound(Players.CollectionAudioAction.HealthFill);
 
     internal void StartSubTankAcquiring()
     {
-        PlaySound(0, "X Sub Tank-Heart Powerup");
+        PlayCollectionSound(Players.CollectionAudioAction.SubTank);
         Freeze(84, SubTankAcquiringStep);
     }
 

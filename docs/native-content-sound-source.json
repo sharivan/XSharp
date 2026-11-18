@@ -1423,6 +1423,13 @@
           "spanStart": "82E57E",
           "bytes": "9007A9048503AD9A1F09808DCF0BA90C22CD8880C627D004",
           "sha256": "F6D1DFEE6EB95A78180EB05ADC5578424BE93F54155BF51CA652ADAE509A4634"
+        },
+        {
+          "address": "81E0C5",
+          "target": "8088CD",
+          "spanStart": "81E0B5",
+          "bytes": "048603A9001C0900C099851FE220A90C22CD8880C627D004",
+          "sha256": "030C855E84E43549B03B64B05B84EE1F06035B8A8E15E5D688697C07E75302BA"
         }
       ]
     },
@@ -1657,6 +1664,123 @@
           "spanStart": "04B848",
           "bytes": "A659E004D0011A186533AABDC4B33004222B8001C210FA60",
           "sha256": "A71AB96C412A0F0CB3363E1C1BFE521AF493D19B910E7C807FE26F68AFFAE09C"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 40,
+      "name": "Extra Life Pickup",
+      "calls": [
+        {
+          "address": "81E49F",
+          "target": "8088CD",
+          "spanStart": "81E48F",
+          "bytes": "A909CD801FF010B0058D801F8009A92822CD8880EE801FA9",
+          "sha256": "6F13BCC60914F61146AD13E850FD18D835032DD133E90A0DA03978A1430F2E12"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 41,
+      "name": "Heart And Sub Tank Pickup",
+      "calls": [
+        {
+          "address": "81EB18",
+          "target": "8088CD",
+          "spanStart": "81EB08",
+          "bytes": "0400A904852622859F84A9508527A92922CD88806BC627D0",
+          "sha256": "75BC79F1D154FA0845CC4862C68B7628EE9CF142CD78D90EF68E8AA8CCD16FC2"
+        },
+        {
+          "address": "81E680",
+          "target": "8088CD",
+          "spanStart": "81E670",
+          "bytes": "B60BA980040022859F84A9508527A92922CD888060C627D0",
+          "sha256": "F3EF42475C9586A459957DB9D377562447D08593C795BA3945ACE2DC89370BE4"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 26,
+      "name": "Extra Life Pickup",
+      "calls": [
+        {
+          "address": "01DA7D",
+          "target": "008549",
+          "spanStart": "01DA6D",
+          "bytes": "A909CDB31FF010B0058DB31F8009A91A22498500EEB31FA9",
+          "sha256": "39FE0395126E11FE3C398E6AF3A449B0F7497B99AF1A530A9D52B34561DC3DFF"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 25,
+      "name": "Heart And Sub Tank Pickup",
+      "calls": [
+        {
+          "address": "01E4B8",
+          "target": "008549",
+          "spanStart": "01E4A8",
+          "bytes": "0400A90485262264DC08A9508527A919224985006BC627D0",
+          "sha256": "6560BCA26B9238F97EA30CBD1A8504585F166CB76623CE75E0DCE58A1A47C757"
+        },
+        {
+          "address": "01DC46",
+          "target": "008549",
+          "spanStart": "01DC36",
+          "bytes": "E609A98004002264DC08A9508527A9192249850060C627D0",
+          "sha256": "A12CA76D44717917C3D557BC1A58882EA3E434FB24E61CB7E3B1C8F0D7284784"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 26,
+      "name": "Extra Life Pickup",
+      "calls": [
+        {
+          "address": "01DAB1",
+          "target": "01802B",
+          "spanStart": "01DAA1",
+          "bytes": "A909CDB41FF010B0058DB41F8009A91A222B8001EEB41FA9",
+          "sha256": "E2ACBB8EA8B8AF154004191543756D9D3243D9FE725724F9B206829A712107A9"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 25,
+      "name": "Heart And Sub Tank Pickup",
+      "calls": [
+        {
+          "address": "01E9B0",
+          "target": "01802B",
+          "spanStart": "01E9A0",
+          "bytes": "0400A904852622E8D004A9508527A919222B80016BC627D0",
+          "sha256": "1418BC28DCDDFA069C53D8709E63E73F8AB30BAF6BF5C87856EDBCA3EFBDF510"
+        },
+        {
+          "address": "01DC7A",
+          "target": "01802B",
+          "spanStart": "01DC6A",
+          "bytes": "E609A980040022E8D004A9508527A919222B800160C627D0",
+          "sha256": "1C4B5ECA20E2E5F76B286D2A65E2A231F7B7BE057B1FFCDB51EC9EFB57D3EABB"
         }
       ]
     }

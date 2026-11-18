@@ -519,7 +519,7 @@
     "Context": "Common",
     "Command": 12,
     "Name": "Health Fill Tick",
-    "Evidence": "81B5ED;82E58E"
+    "Evidence": "81B5ED;82E58E;81E0C5"
   },
   {
     "Game": "X2",
@@ -604,5 +604,47 @@
     "Command": 5,
     "Name": "Buster Charged Shot",
     "Evidence": "04B858"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 40,
+    "Name": "Extra Life Pickup",
+    "Evidence": "81E49F"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 41,
+    "Name": "Heart And Sub Tank Pickup",
+    "Evidence": "81EB18;81E680"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 26,
+    "Name": "Extra Life Pickup",
+    "Evidence": "01DA7D"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 25,
+    "Name": "Heart And Sub Tank Pickup",
+    "Evidence": "01E4B8;01DC46"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 26,
+    "Name": "Extra Life Pickup",
+    "Evidence": "01DAB1"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 25,
+    "Name": "Heart And Sub Tank Pickup",
+    "Evidence": "01E9B0;01DC7A"
   }
 ]

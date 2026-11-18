@@ -28,4 +28,27 @@ public abstract partial class BaseEngine
         var cue = CommonAudio.Resolve(action, sourceGame, sourceCommand);
         return PlayNativeSound(cue.Game, cue.Command, description, source, cue.Context);
     }
+    internal void PlayCollectionSound(CollectionAudioAction action)
+    {
+        var cue = CommonAudio.ResolveCollection(action, CurrentGame);
+        string description = action switch
+        {
+            CollectionAudioAction.HealthFill => "Health recovery tick",
+            CollectionAudioAction.WeaponEnergyFill => "Weapon energy recovery tick",
+            CollectionAudioAction.ExtraLife => "Extra life pickup",
+            CollectionAudioAction.HeartTank => "Heart tank pickup",
+            CollectionAudioAction.SubTank => "Sub-tank pickup",
+            _ => throw new ArgumentOutOfRangeException(nameof(action))
+        };
+        if (PlayNativeSound(cue.Game, cue.Command, description, typeof(BaseEngine).FullName, cue.Context, channelIndex: 0)
+            || WaveStreamUtil == null) return;
+
+        string fallback = action switch
+        {
+            CollectionAudioAction.HealthFill or CollectionAudioAction.WeaponEnergyFill => "X Life Gain",
+            CollectionAudioAction.ExtraLife => "X Extra Life",
+            _ => "X Sub Tank-Heart Powerup"
+        };
+        PlaySound(0, fallback, action == CollectionAudioAction.ExtraLife);
+    }
 }

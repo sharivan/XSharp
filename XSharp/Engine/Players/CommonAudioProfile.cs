@@ -13,7 +13,7 @@ public sealed record NativeAudioCue(OriginalGame Game, byte Command, string Cont
 /// <summary>Shared combat audio independent of stage, actor and buster source.
 /// The default custom policy retains each actor's reviewed command and bank.</summary>
 [Serializable]
-public abstract record CommonAudioProfile
+public abstract partial record CommonAudioProfile
 {
     public static CommonAudioProfile Custom { get; } = new CustomCommonAudioProfile();
     public static CommonAudioProfile X1 { get; } = new MegaManXCommonAudioProfile();
@@ -50,7 +50,10 @@ public abstract record CommonAudioProfile
     internal IEnumerable<NativeAudioCue> DeclaredCues()
     {
         if (SourceGame is {} game) yield return new(game, 0);
-        foreach (var cue in new[] { Explosion, EnemyDamage, BossDamage, Reflection, Punch }) if (cue != null) yield return cue;
+        foreach (var cue in new[] { Explosion, EnemyDamage, BossDamage, Reflection, Punch })
+            if (cue != null) yield return cue;
+        foreach (CollectionAudioAction action in Enum.GetValues<CollectionAudioAction>())
+            if (CollectionOverride(action) is { } cue) yield return cue;
     }
     public void Validate()
     {

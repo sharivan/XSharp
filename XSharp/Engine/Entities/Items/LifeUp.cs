@@ -32,10 +32,10 @@ public class LifeUp : Item
 
     protected override void OnCollecting(Player player)
     {
-        if (player.Lives <= MAX_LIVES)
+        if (player.Lives < MAX_LIVES)
         {
             player.Lives++;
-            Engine.PlaySound(0, "X Extra Life", true);
+            Engine.PlayCollectionSound(Players.CollectionAudioAction.ExtraLife);
         }
     }
 }

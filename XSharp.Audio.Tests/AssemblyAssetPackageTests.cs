@@ -27,6 +27,8 @@ public sealed partial class ManifestIntegrationTests
         var player=engine.LoadPlayerProfileAsset("Profiles/X1/player.json");
         Assert.Equal("x1",player.Physics.Name);
         Assert.Equal(OriginalGame.X1,player.Buster.SourceGame);
+        Assert.Equal(new XSharp.Engine.Players.NativeAudioCue(OriginalGame.X1, 0x29),
+            player.Audio.ResolveCollection(XSharp.Engine.Players.CollectionAudioAction.HeartTank, OriginalGame.X3));
         var defaults=new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
         Assert.DoesNotContain(typeof(BaseEngine).Assembly.GetManifestResourceNames(),n=>n.EndsWith("Sprites.X.Weapons.png"));
         Assert.Empty(Assembly.Load("XSharp.Assets.Common").DefinedTypes);

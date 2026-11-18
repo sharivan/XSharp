@@ -43,7 +43,28 @@ public abstract partial class BaseEngine
     public CommonAudioProfile LoadCommonAudioProfileAsset(string path)
     {
         using var document=ReadProfileAsset(path,"common-audio");var root=document.RootElement;
-        var profile=CommonAudioProfile.FromName(root.GetProperty("base").GetString()) with { Name=root.GetProperty("name").GetString() };
+        var profile = CommonAudioProfile.FromName(root.GetProperty("base").GetString()) with
+        {
+            Name = root.GetProperty("name").GetString()
+        };
+        if (root.TryGetProperty("collection", out var collection))
+        {
+            NativeAudioCue ReadCue(string action)
+            {
+                if (!collection.TryGetProperty(action, out var cue)) return null;
+                return new NativeAudioCue(
+                    Enum.Parse<OriginalGame>(cue.GetProperty("game").GetString(), true),
+                    cue.GetProperty("command").GetByte(),
+                    cue.TryGetProperty("context", out var context) ? context.GetString() : "Common");
+            }
+
+            profile = new CustomCollectionAudioProfile
+            {
+                Name = profile.Name, SourceGame = profile.SourceGame,
+                HealthFill = ReadCue("healthFill"), WeaponEnergyFill = ReadCue("weaponEnergyFill"),
+                ExtraLife = ReadCue("extraLife"), HeartTank = ReadCue("heartTank"), SubTank = ReadCue("subTank")
+            };
+        }
         profile.Validate();return profile;
     }
     public PlayerProfile LoadPlayerProfileAsset(string path)

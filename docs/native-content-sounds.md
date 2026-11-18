@@ -124,8 +124,8 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
-correct game's native sound queue. The catalog currently has 84 command/context
-identities, 115 unique verified call sites and 126 command/call references; 83 identities have named audible clips.
+correct game's native sound queue. The catalog currently has 90 command/context
+identities, 125 unique verified call sites and 136 command/call references; 89 identities have named audible clips.
 
 ## Remaining audit
 
@@ -149,7 +149,7 @@ Do not assign overlay 70+ commands to the Common bank or infer meanings from a n
 manifest alias and resumable sidecar. Individual manifests are renamed to `<audio filename>.clip.json`;
 [the tracked filename map](native-audio-renames.md) records both old/new audio and manifest paths. IDs and PCM/encoded hashes remain stable.
 The first run renamed 29 physical clips for 30 command/context definitions (one silent command).
-The expanded catalog now names 83 physical clips and their individual manifests for 84 identities.
+The expanded catalog now names 89 physical clips and their individual manifests for 90 identities.
 See [name corrections](native-audio-name-corrections.md) for the corrected $21 interpretation.
 Playback-only gain is documented in [native audio playback](native-audio-playback.md).
 All 555 files and all 11,491 manifest references were decoded/hash-verified afterward.

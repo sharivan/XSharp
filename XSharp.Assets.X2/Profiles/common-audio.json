@@ -2,5 +2,27 @@
   "schema": 1,
   "kind": "common-audio",
   "base": "x2",
-  "name": "x2"
+  "name": "x2",
+  "collection": {
+    "healthFill": {
+      "game": "X2",
+      "command": 21
+    },
+    "weaponEnergyFill": {
+      "game": "X2",
+      "command": 21
+    },
+    "extraLife": {
+      "game": "X2",
+      "command": 26
+    },
+    "heartTank": {
+      "game": "X2",
+      "command": 25
+    },
+    "subTank": {
+      "game": "X2",
+      "command": 25
+    }
+  }
 }
