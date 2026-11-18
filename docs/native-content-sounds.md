@@ -616,8 +616,11 @@ actor or stage state before an engine cue can be assigned:
   Song-15/5D eight times at `$07:D986`, four logic updates apart. The
   body replay matches those requests and the eight map writes over
   2,348 updates with captured external inputs. The teardown 5D at
-  `$07:DAEA` has source coverage. Child requests 73, 2D and 13 have
-  trace coverage and still need controller bindings. See the
+  `$07:DAEA` has source coverage. The turret queues Song-15/13 at
+  `$03:93E5` after each successful allocation. It shares the cached
+  **Enemy Projectile Launch** clip with Common/13. The bubble launch
+  uses the part animation event and runs without a local cue. The
+  searchlight requests 73 and 2D still need controller bindings. See the
   [isolated SPC bank comparison](native-audio-repeat-research.md).
 - **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
   flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that

@@ -22,7 +22,13 @@
     { "address": "04DE84", "length": 12, "sha256": "5E7210D23548A00CDBE4779F5EEEC9952599B20ECD520D281489D688617D615E", "purpose": "six stage 03 map recipe offsets" },
     { "address": "04E290", "length": 54, "sha256": "9F13C188FB4EA40F5E98ADDD893838E5DEEEFB76A357B5957281D4434F77BC98", "purpose": "stage 03 gate open and restore map recipes" },
     { "address": "028400", "length": 512, "sha256": "70ABE518D67F10DA108A5A0E714255C1FE843F40D055EE8A1D172DB4752CECC4", "purpose": "Cx4 PB 02, velocity conversion at PC 10 and heading at PC 1F" },
-    { "address": "029200", "length": 512, "sha256": "D8034BC583D0DD0ADF067D98346E1C4AC45C971BEA6689FB42D400B3926F19CF", "purpose": "Cx4 PB 09 trigonometric helpers" }
+    { "address": "029200", "length": 512, "sha256": "D8034BC583D0DD0ADF067D98346E1C4AC45C971BEA6689FB42D400B3926F19CF", "purpose": "Cx4 PB 09 trigonometric helpers" },
+    { "address": "039384", "length": 116, "sha256": "A71F84B3152F43F6449599F291D72A1CB69A665522497C6E3EE2BD4F36DEA9DF", "purpose": "type 2A subtype 2, allocation and command 13 per successful projectile" },
+    { "address": "0393F8", "length": 115, "sha256": "A5048FF3D70AE7178EAB745B8BCBD6898B130CB9D18CCA61D49235BFBE9960B0", "purpose": "type 2A subtype 6, animation event and projectile 12 allocation" },
+    { "address": "01D070", "length": 235, "sha256": "DD9D56FC2EEE824ECC4EEAFBE173F5180E4A125E36B06EFBED36A98381D70F85", "purpose": "projectile 12 drag, terrain test, burst and expanded hitbox" },
+    { "address": "03DDB8", "length": 393, "sha256": "FAE6C3639FAFA0912589EF669A186B517F77BEE0C88465BE84937E6EF302573C", "purpose": "projectile 13 turn, homing, Cx4 displacement, timeout and removal" },
+    { "address": "06E008", "length": 65, "sha256": "A63022D9B176340D91C911BDC83CEB128826ABEE595984EF5498E924032DC7E7", "purpose": "projectile boxes, signed turning rates, pose and flip selectors" },
+    { "address": "06CCEA", "length": 38, "sha256": "4E4650E11FC30B793F3061F1BCF93B219C69D26D0BAFEC3B0AE37CBFB56F46A0", "purpose": "volley origins and the eight part explosion offsets" }
   ],
   "observed": [
     "The type 29 parent is placed by stage 03 at (384, 1216), then initializes its own origin to (128, 1200) and its remaining-part counter at offset 3F to 6. It allocates eight actor-pool children with ID 2A and subtypes 7 through 0. Each receives the parent's direct-page slot address in its word 33.",
@@ -64,6 +70,7 @@
     "lastParentRouteOffset": 56
   },
   "bodyReplay": {
+    "captureScriptRevision": "3cc3f3f",
     "captureScriptSha256": "9227F07D1D54989EE6D4FE2B1BCEE771A63EF240F07D186E120684288BFC2148",
     "checkpointFrame": 2134,
     "lastFrame": 4534,
@@ -97,6 +104,27 @@
     "arithmetic": "Integer length, strict restoring division, arcsine, quadrant folding, signed Q16 coefficients and separately truncated projected velocity. The engine reverses native Y velocity to match its coordinate convention.",
     "instructionReference": "https://github.com/mstan/snesrecomp/blob/93fc677/runner/src/snes/cx4.c"
   },
+  "projectileReplay": {
+    "controlledFrame": 2402,
+    "captureScript": "tools/bizhawk/MMX2_SeaCanthller_Capture.lua",
+    "shortCaptureScriptSha256": "74556D46BF8676AA45DEEE21AF608E96B0DBE88334BE75ABA8DE6FD2070F4A8E",
+    "longFlightCaptureScriptSha256": "EFE91D315DDEDF555AF9F4BE852D40FAA16EF4FC7FE477BAAF0E8B8AFCC8C0CD",
+    "captures": [
+      { "mode": "volley", "frames": 1500, "projectileCsvSha256": "0064DAB2E84E903F148548ABE927C9E7E3883F424C5DC51046C3B303559DBCC9" },
+      { "mode": "bubble", "frames": 1500, "projectileCsvSha256": "1EF52204A43A9C6F3D2B44931A7D977532B33C2252ED6596E40ACF606436B2D5" },
+      { "mode": "volley-flight", "frames": 920, "projectileCsvSha256": "196BDE29DEE52D6147DAE2653070616B3D8EFC57B7F578DE348EC5E57BCD16EC" }
+    ],
+    "method": "Each run writes one parent attack command after the first gate. The long-flight probe also bypasses the projectile 13 camera and terrain rejections to sample homing. Motion and target selection still run in the original controller.",
+    "fixture": "XSharp.Tests/Fixtures/Enemies/sea-canthller-projectiles.csv",
+    "fixtureSha256Lf": "DC25D1AAB12610668D0CC692CB265539846B40FBC1C8107CBDAFE16CE550D0F1",
+    "initializations": 41,
+    "updates": 1678,
+    "homingUpdates": 314,
+    "comparison": "Position, signed speed, animation frame, script and remaining duration, plus heading, flight lifetime and initialized homing timer for projectile 13.",
+    "volleyLaunch": "Subtype 2 fires up to three projectiles at X offsets -10, -4, 3 and Y offset -15. It queues 13 after each allocation at 0393E5. Song-15/13 and Common/13 share the named clip and PCM hash 2F40C0F799254507C6EA7E281ACD1765D672C1AB602934C77ECC83C475DBDB06.",
+    "bubbleLaunch": "Subtype 6 starts script 0B on parent command 04. Its one-update event allocates projectile 12 at X+60 and the current Y. Launch inherits the parent velocity and has no local queue call.",
+    "runtimeSmoke": "An injected parent command 02 inside the imported DX9 stage exercises allocation, the dedicated projectile pose, the cached Song-15/13 voice and the moving volley after a save-state round trip."
+  },
   "integration": {
     "body": "The controller uses the native route, a separate serialized encounter with eight independently animated targets and native first-gate writes on the revision-matched imported stage. Waypoint and gate requests use the precached Song-15 bank.",
     "gateExtractor": "MegaEDXCore/MegaEDX/Mmx2SeaCanthllerGateMaps.cs",
@@ -105,7 +133,8 @@
   },
   "pending": [
     "The extended capture covers the first RNG branch and first gate. Later route actions, part damage thresholds and exit need independent live coverage.",
-    "The type 2A searchlight, player capture, projectile 12 and 13 behavior and child sound bindings still need integration.",
+    "The type 2A searchlight, player capture and their 73 and 2D sound bindings still need integration.",
+    "The projectile comparisons cover flight and animation. Exact weapon and player contact results, recycled projectile velocity words before the first movement tick, child destruction timing and SPC arbitration still need coverage.",
     "SPC channel arbitration and mixed output need verification separately from the recorded logic-frame requests."
   ]
 }

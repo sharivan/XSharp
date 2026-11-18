@@ -73,6 +73,22 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         return false;
     }
 
+    internal bool SpawnSeaCanthllerProjectile(SeaCanthllerEncounter encounter, bool volley, int subtype, Vector origin, Vector velocity)
+    {
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        var shot = Engine.Entities.Create<SeaCanthllerProjectile>().Target;
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("Projectile allocation changed during Sea Canthller's attack.");
+        shot.Origin = origin;
+        shot.Encounter = Engine.Entities.GetReferenceTo(encounter);
+        shot.Volley = volley;
+        shot.Subtype = subtype;
+        shot.LaunchVelocity = velocity;
+        shot.AssignNativeSlot(slot);
+        shot.Spawn();
+        return true;
+    }
+
     internal void QueueScriverFragments(Vector origin, Direction direction)
     {
         pendingFragments.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });

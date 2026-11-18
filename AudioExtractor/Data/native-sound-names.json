@@ -501,6 +501,13 @@
     "Evidence": "07D986;07DAEA"
   },
   {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 19,
+    "Name": "Enemy Projectile Launch",
+    "Evidence": "0393E5"
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 66,

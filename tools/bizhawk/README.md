@@ -198,3 +198,14 @@ Para isolar a aritmética do Cx4, passe `true` como terceiro argumento ao
 script. Esse modo altera o mailbox com vetores controlados a partir do
 quadro 750 e gera `angle.csv` e `polar.csv` nos pontos de acesso aos
 registradores do Cx4. Use a captura passiva para regenerar a fixture.
+
+Para registrar os projéteis, passe `false` como terceiro argumento e
+`"volley"`, `"bubble"` ou `"volley-flight"` como quarto argumento.
+Cada execução injeta um comando do corpo após a primeira comporta e
+grava `projectiles.csv`. Use 1.500 quadros em `volley` e `bubble` e
+920 em `volley-flight`. O último também libera os testes de borda e
+terreno do projétil 13 para capturar a fase de perseguição.
+
+```powershell
+python tools/parity/package_sea_canthller_capture.py C:/private/volley XSharp.Tests/Fixtures/Enemies/sea-canthller-projectiles.csv --projectiles C:/private/bubble C:/private/volley-flight
+```

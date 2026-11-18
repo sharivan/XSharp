@@ -1379,6 +1379,22 @@
       ]
     },
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 19,
+      "name": "Enemy Projectile Launch",
+      "calls": [
+        {
+          "address": "0393E5",
+          "target": "00851E",
+          "spanStart": "0393D5",
+          "bytes": "E90F009D08009E0200E2209E0100A913221E8500EE591F80",
+          "sha256": "571D692CA12286CD08747F7FFC8BF933E093A024D04D09BBD8D2900671696C80"
+        }
+      ]
+    },
+    {
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",

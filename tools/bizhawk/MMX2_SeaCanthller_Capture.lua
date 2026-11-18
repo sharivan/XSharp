@@ -1,6 +1,6 @@
 -- Observe the Sea Canthller and its linked actors in Mega Man X2 USA on BSNESv115+.
 -- Pass an existing private output directory. Start from power-on.
-local root, frames, geometry = ...
+local root, frames, geometry, combat = ...
 frames = frames or 1800
 assert(root, "Expected a private output directory")
 local status = assert(io.open(root .. "/boot.txt", "w"))
@@ -120,6 +120,13 @@ local function main()
   local maps = assert(io.open(root .. "/maps.csv", "w"))
   maps:write("frame,tick,x,y,map\n")
   local hooks = {}
+  local shots
+  if combat then
+    assert(combat == "passive" or combat == "volley" or combat == "bubble" or combat == "volley-flight",
+      "Unexpected combat probe")
+    shots = assert(io.open(root .. "/projectiles.csv", "w"))
+    shots:write("frame,tick,slot,id,kind,phase,state,step,x,y,vx,vy,frameId,script,remaining,flags,render,life,heading,turn,steeringTimer,playerX,playerY,camX,camY\n")
+  end
   for _, pc in ipairs({0x07D762, 0x07D806, 0x07D860, 0x07D890, 0x07D8EA,
                        0x07D986, 0x07DA0A, 0x07DAEA, 0x07DB49, 0x07DB57,
                        0x03925D, 0x0392F2, 0x0393E5}) do
@@ -132,8 +139,26 @@ local function main()
         r16(slot + 0x35), r16(slot + 0x39), r16(0x1F53), r16(0x1F55)))
     end, pc, "Sea Canthller dispatch", "System Bus")
   end
+  if combat == "volley-flight" then
+    -- Keep the volley in flight long enough to observe the homing phase.
+    -- Override only the camera and map rejection results, leaving motion,
+    -- the player's inputs, contact and the lifetime counter intact.
+    hooks[#hooks + 1] = event.on_bus_exec(function()
+      emu.setregister("P", emu.getregister("P") & 0xFE)
+    end, 0x03DE0D, "Sea Canthller controlled projectile bounds", "System Bus")
+    hooks[#hooks + 1] = event.on_bus_exec(function()
+      emu.setregister("A", emu.getregister("A") & 0xFF00)
+    end, 0x03DE1B, "Sea Canthller controlled projectile terrain", "System Bus")
+  end
+  local combatCommand = ({volley = 2, bubble = 4, ["volley-flight"] = 2})[combat]
+  local forcedCombat = false
   hooks[#hooks + 1] = event.on_bus_exec(function()
     local slot = emu.getregister("D")
+    if combatCommand and not forcedCombat and r16(slot + 0x35) == 0x0D then
+      w8(slot + 0x3B, combatCommand)
+      forcedCombat = true
+      mark("Controlled combat", emu.framecount() + 1, combatCommand)
+    end
     input:write(string.format("%d,%d,%d,%d,%d\n", emu.framecount() + 1, r8(0x9CC),
       r16(0x9DD), r8(slot + 0x3B), r8(slot + 0x3C)))
   end, 0x07D80E, "Sea Canthller body inputs", "System Bus")
@@ -180,6 +205,18 @@ local function main()
           r16(slot + 0x39), r8(slot + 0x3F), r8(slot + 0x11), r16(0x1E5D), r16(0x1E60)}, ",") .. "\n")
       end
     end
+    if shots then
+      for slot = 0x1318, 0x14D8, 0x40 do
+        local id = r8(slot + 0x0A)
+        if r8(slot) ~= 0 and (id == 0x12 or id == 0x13) then
+          shots:write(table.concat({emu.framecount(), r8(0x9CC), slot, id, r8(slot + 0x0B),
+            r8(slot + 1), r8(slot + 2), r8(slot + 3), r24(slot + 4), r24(slot + 7),
+            r16(slot + 0x1A), r16(slot + 0x1C), r8(slot + 0x17) & 127, r16(slot + 0x14), r8(slot + 0x13),
+            r8(slot + 0x0F), r8(slot + 0x0E), r8(slot + 0x3D), r8(slot + 0x39),
+            r8(slot + 0x3C), r8(slot + 0x37), r16(0x9DD), r16(0x9E0), r16(0x1E5D), r16(0x1E60)}, ",") .. "\n")
+        end
+      end
+    end
   end
   for _, hook in ipairs(hooks) do event.unregisterbyid(hook) end
   if calibration then calibration.close() end
@@ -187,6 +224,8 @@ local function main()
   trace:close()
   input:close()
   maps:close()
+  if shots then shots:close() end
+  assert(not combatCommand or forcedCombat, "Controlled command did not run")
   assert(observedParent and observedChildren, "Capture did not activate the complete actor")
   mark("Complete", emu.framecount(), frames)
 end

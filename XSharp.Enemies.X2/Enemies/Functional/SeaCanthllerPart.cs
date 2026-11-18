@@ -23,11 +23,16 @@ internal sealed class SeaCanthllerPart : Enemy
         new(12, 14, -1, -46, 5, 15, 15),
         new(72, 13, -1, 11, 15, 16, 19)
     ];
+    private static readonly Vector[] ExplosionOffsets = // $06:CCF0
+    [
+        (46, 0), (10, 6), (7, -12), (-26, -12), (-42, -1), (15, 12), (50, 7), (-12, 20)
+    ];
 
     private readonly NativeSpriteAnimation animation = new();
     internal EntityReference<SeaCanthller> Body { get; set; } = null!;
     internal int Part { get; set; }
     private bool broken;
+    private bool preparingBubble;
 
     protected override void OnCreate()
     {
@@ -60,9 +65,34 @@ internal sealed class SeaCanthllerPart : Enemy
         }
         // $03:9487 copies the two integer coordinates from the parent slot.
         Origin = body.PixelOrigin;
+        if (!broken && body.ActiveEncounter is { } encounter)
+            UpdateAttack(encounter);
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xFF0000, art.Read);
         SetCurrentAnimationByName("Original", animation.Frame);
+    }
+
+    private void UpdateAttack(SeaCanthllerEncounter encounter)
+    {
+        if (Part == 2 && encounter.Route.Attack == 2)
+            encounter.LaunchVolley(Origin); // $03:9384
+        if (Part != 6) return;
+        if (!preparingBubble)
+        {
+            if (encounter.Route.Attack != 4) return;
+            preparingBubble = true;
+            SetAnimation(11); // $03:9413
+            return;
+        }
+        if ((animation.Flags & 128) != 0)
+        {
+            encounter.Route.Attack = 0;
+            preparingBubble = false;
+            SetAnimation(14);
+            return;
+        }
+        if ((animation.Flags & 0x7F) != 0)
+            encounter.LaunchBubble(Origin);
     }
 
     protected override bool OnBreak()
@@ -70,7 +100,7 @@ internal sealed class SeaCanthllerPart : Enemy
         if (broken) return false;
         broken = true;
         Body.Target?.LosePart();
-        OnExplode();
+        X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin + ExplosionOffsets[Part]);
         int selector = Pieces[Part].Broken;
         if (selector < 0) Kill();
         else

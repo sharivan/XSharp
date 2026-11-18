@@ -51,7 +51,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
             foreach (var type in new[] { typeof(XSharp.Enemies.X2.SeaCanthllerPart),
-                         typeof(XSharp.Enemies.X2.SeaCanthllerEncounter), typeof(XSharp.Enemies.X2.X2ActorDispatcher) })
+                         typeof(XSharp.Enemies.X2.SeaCanthllerEncounter), typeof(XSharp.Enemies.X2.SeaCanthllerProjectile),
+                         typeof(XSharp.Enemies.X2.X2ActorDispatcher) })
                 actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         }
         var names=Get<Dictionary<string,int>>("spriteSheetsByName");
@@ -115,6 +116,66 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         EnemyShot shot = engine.Entities.Create<EnemyShot>();
         var error = Assert.Throws<InvalidOperationException>(() => shot.Configure(owner));
         Assert.Contains("no projectile frames", error.Message);
+    }
+
+    [Fact]
+    public void SeaCanthllerPartsSpawnTheirOwnProjectilePosesAndQueueEachVolleyShot()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.SeaCanthller));
+        var body = (XSharp.Enemies.X2.SeaCanthller)Spawn(typeof(XSharp.Enemies.X2.SeaCanthller));
+        body.PreThink();
+        body.DoFrame();
+        body.PostThink();
+        CompleteSpawns();
+        var dispatcher = engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().SingleOrDefault() ??
+            X2EnemyFactories.EnsureDispatcher(engine);
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+        var encounter = body.ActiveEncounter!;
+        var parts = engine.Entities.OfType<XSharp.Enemies.X2.SeaCanthllerPart>().ToArray();
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+
+        encounter.Route.Attack = 2;
+        var turret = parts.Single(part => part.Part == 2);
+        turret.PreThink();
+        turret.DoFrame();
+        turret.PostThink();
+        CompleteSpawns();
+        var shots = engine.Entities.OfType<XSharp.Enemies.X2.SeaCanthllerProjectile>().OrderBy(shot => shot.Subtype).ToArray();
+        Assert.Equal(3, shots.Length);
+        Assert.Equal(new[] { -10, -4, 3 }, shots.Select(shot => (shot.Origin.X - turret.Origin.X).Floor()));
+        Assert.All(shots, shot =>
+        {
+            Assert.Equal(turret.Origin.Y - 15, shot.Origin.Y);
+            Assert.Equal(29, shot.CurrentAnimation.CurrentFrame);
+            Assert.Equal(1, (int)shot.ContactDamage);
+        });
+        Assert.Equal(3, requests.Count);
+        Assert.All(requests, request =>
+        {
+            Assert.Equal(0x13, request.Command);
+            Assert.Equal("Song-15", request.Context);
+            Assert.Equal(engine.FrameCounter, request.Frame);
+        });
+        Assert.Equal(0, encounter.Route.Attack);
+
+        encounter.Route.Attack = 4;
+        var launcher = parts.Single(part => part.Part == 6);
+        for (int update = 0; update < 180 && encounter.Route.Attack != 0; update++)
+        {
+            launcher.PreThink();
+            launcher.DoFrame();
+            launcher.PostThink();
+            CompleteSpawns();
+        }
+        var bubbles = engine.Entities.OfType<XSharp.Enemies.X2.SeaCanthllerProjectile>().Where(shot => !shot.Volley).ToArray();
+        var bubble = Assert.Single(bubbles);
+        Assert.Equal(launcher.Origin + (60, 0), bubble.Origin);
+        Assert.Equal(16, bubble.CurrentAnimation.CurrentFrame);
+        Assert.Equal(4, (int)bubble.ContactDamage);
+        Assert.Equal(0, encounter.Route.Attack);
+        Assert.Equal(3, requests.Count);
     }
     private Player Target()
     {

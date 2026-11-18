@@ -57,12 +57,50 @@ def package(root, destination):
     return len(result)
 
 
+def package_projectiles(roots, destination):
+    fields = ("frame", "id", "kind", "x", "y", "vx", "vy", "frameId", "script", "remaining",
+              "flags", "life", "heading", "steeringTimer", "playerX", "playerY", "state")
+    count = 0
+    with destination.open("w", encoding="utf-8", newline="") as target:
+        writer = csv.writer(target, lineterminator="\n")
+        writer.writerow(("track", "initialize", *fields))
+        track = 0
+        for root in roots:
+            slots = {}
+            ticks = {}
+            for shot in records(root, "projectiles.csv"):
+                slot = shot["slot"]
+                if shot["phase"] != "2":
+                    slots.pop(slot, None)
+                    continue
+                initialize = slot not in slots
+                if initialize:
+                    track += 1
+                    slots[slot] = track
+                elif ticks[slot] == shot["tick"]:
+                    continue
+                ticks[slot] = shot["tick"]
+                row = [int(shot[field]) for field in fields]
+                row[5] = signed16(row[5])
+                row[6] = -signed16(row[6])
+                writer.writerow((slots[slot], int(initialize), *row))
+                count += 1
+    if not count:
+        raise ValueError("The captures did not contain initialized projectiles")
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--projectiles", type=Path, nargs="*", metavar="ADDITIONAL_CAPTURE",
+                        help="Package projectile motion instead of the body.")
     args = parser.parse_args()
-    print(f"Packaged {package(args.capture, args.output)} original body updates.")
+    if args.projectiles is not None:
+        print(f"Packaged {package_projectiles([args.capture, *args.projectiles], args.output)} projectile updates.")
+    else:
+        print(f"Packaged {package(args.capture, args.output)} original body updates.")
 
 
 if __name__ == "__main__":

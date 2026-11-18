@@ -22,7 +22,7 @@ public sealed class SeaCanthller : ContentEnemy
     // The companion entity owns the saved encounter and its part references.
     // Keep this body's binary layout readable by saves of the earlier actor.
     [NotSerializable] private SeaCanthllerEncounter? encounter;
-    private SeaCanthllerEncounter? ActiveEncounter => encounter ??= Engine.Entities.OfType<SeaCanthllerEncounter>()
+    internal SeaCanthllerEncounter? ActiveEncounter => encounter ??= Engine.Entities.OfType<SeaCanthllerEncounter>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
     [Precache]
@@ -31,6 +31,7 @@ public sealed class SeaCanthller : ContentEnemy
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<SeaCanthllerEncounter>();
         Engine.PrecacheEntityAssets<SeaCanthllerPart>();
+        Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
     }
@@ -90,6 +91,9 @@ internal sealed class SeaCanthllerEncounter : Entity
     internal int Age { get; private set; }
     private bool partsSpawned;
     private bool applyNativeMaps;
+    private int volleyCount;
+
+    private static readonly int[] VolleyX = [-10, -4, 3]; // $06:CCEA
 
     internal void Initialize(SeaCanthller body)
     {
@@ -169,4 +173,23 @@ internal sealed class SeaCanthllerEncounter : Entity
             reference.Target?.Kill();
         Kill();
     }
+
+    internal void LaunchVolley(Vector origin)
+    {
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        while (volleyCount < VolleyX.Length && dispatcher.SpawnSeaCanthllerProjectile(this, true, volleyCount,
+            origin + (VolleyX[volleyCount], -15), Vector.NULL_VECTOR))
+        {
+            volleyCount++;
+            Engine.PlayNativeSound(OriginalGame.X2, 0x13, "Sea Canthller projectile launch",
+                typeof(SeaCanthllerPart).FullName, "Song-15");
+        }
+        Route.Attack = 0;
+    }
+
+    internal void LaunchBubble(Vector origin)
+        => X2EnemyFactories.EnsureDispatcher(Engine).SpawnSeaCanthllerProjectile(this, false, 0,
+            origin + (60, 0), Route.Velocity);
+
+    internal void ReleaseVolley() => volleyCount--;
 }
