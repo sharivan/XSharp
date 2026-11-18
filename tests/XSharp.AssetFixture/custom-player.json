@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "kind": "player",
+  "base": "x1",
+  "name": "fixture-equipment",
+  "physics": "x1",
+  "buster": "Profiles/X1/buster.json",
+  "commonAudio": "Profiles/X1/common-audio.json",
+  "spriteSheet": "X",
+  "normalPalette": "x1NormalPalette",
+  "armor": "Profiles/Fixture/custom-bundle-armor.json",
+  "pauseMenu": "Profiles/Fixture/custom-pause.json",
+  "weapons": [
+    "Profiles/Fixture/custom-weapon.json"
+  ]
+}

@@ -68,6 +68,12 @@ internal static class Program
 
         try
         {
+            const string assetPackageOption = "--asset-package=";
+            const string profileAssetOption = "--player-profile-asset=";
+            string[] assetPackages = args.Where(arg => arg.StartsWith(assetPackageOption, StringComparison.OrdinalIgnoreCase))
+                .Select(arg => Path.GetFullPath(arg[assetPackageOption.Length..], callerDirectory)).ToArray();
+            string profileArgument = args.FirstOrDefault(arg => arg.StartsWith(profileAssetOption, StringComparison.OrdinalIgnoreCase));
+            string playerProfileAsset = profileArgument?[profileAssetOption.Length..];
             string renderer = args.FirstOrDefault(argument => argument.StartsWith("--renderer=", StringComparison.OrdinalIgnoreCase))?[11..]
                 ?? Environment.GetEnvironmentVariable("XSHARP_RENDERER") ?? "dx9";
             Type engineType = renderer.ToLowerInvariant() switch
@@ -76,6 +82,13 @@ internal static class Program
                 "dx11" => typeof(DX11Engine),
                 "opengl" => typeof(OpenGLEngine),
                 _ => throw new ArgumentException($"Unknown renderer '{renderer}'. Expected dx9, dx11 or opengl.")
+            };
+            Action<BaseEngine> configure = engine =>
+            {
+                foreach (string package in assetPackages)
+                    engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));
+                if (playerProfileAsset != null)
+                    engine.ApplyPlayerProfileAsset(playerProfileAsset);
             };
             BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]
             {
@@ -88,7 +101,7 @@ internal static class Program
                 new XSharp.Gameplay.X2.X2GameplayModule(),
 #endif
                 new XSharp.Bosses.X1.X1BossesModule()
-            }, manager);
+            }, manager, configure);
             BaseEngine.Run();
         }
 #if !DEBUG

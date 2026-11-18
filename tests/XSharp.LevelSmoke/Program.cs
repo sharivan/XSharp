@@ -2,6 +2,7 @@ using System.Dynamic;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
@@ -31,16 +32,28 @@ internal static class Program
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
             string[] assetAssemblies=args.Where(a=>a.StartsWith("--asset-package=")).Select(a=>Path.GetFullPath(a[16..])).ToArray();
+            const string profileOption = "--player-profile-asset=";
+            string? profileAsset = args.FirstOrDefault(a => a.StartsWith(profileOption))?[profileOption.Length..];
+            bool pauseEquipment = args.Contains("--pause-equipment");
+            bool packagedEquipment = pauseEquipment && profileAsset != null;
             Action<BaseEngine> configure=host=>
             {
-                if (args.Contains("--pause-equipment"))
+                foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
+                if (packagedEquipment)
+                {
+                    host.ApplyPlayerProfileAsset(profileAsset!, weapon => weapon.Id == "fixture" ? new(
+                        player => { player.ShootLemon(); return true; },
+                        engine => engine.PrecacheEntityAssets<BusterLemon>())
+                        : throw new ArgumentException($"The equipment smoke does not bind '{weapon.Id}'."));
+                }
+                else if (profileAsset != null)
+                    host.ApplyPlayerProfileAsset(profileAsset);
+
+                if (pauseEquipment && !packagedEquipment)
                 {
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
                     host.RegisterSpecialWeapon(new("spark", "Spark", 5, 2), _ => true);
                 }
-                foreach(string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
-                if(args.FirstOrDefault(a=>a.StartsWith("--player-profile-asset=")) is {} profileAsset)
-                    host.PlayerProfile=host.LoadPlayerProfileAsset(profileAsset["--player-profile-asset=".Length..]);
             };
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
             {
@@ -55,7 +68,7 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);
-            if (args.Contains("--pause-equipment")) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath);
+            if (pauseEquipment) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath, packagedEquipment);
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
             if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
             if (args.Contains("--jelly-seeker-native-audio")) return JellySeekerAudioSmoke.Run(engine);
@@ -751,9 +764,17 @@ internal static class Program
         return 0;
     }
 
-    private static int CheckPauseEquipment(ScriptedLevelEngine engine, string? capturePath)
+    private static int CheckPauseEquipment(ScriptedLevelEngine engine, string? capturePath, bool packaged)
     {
-        if (!engine.TryUnlockWeapon("spark")) throw new InvalidOperationException("Weapon was not unlocked.");
+        string weaponId = packaged ? "fixture" : "spark";
+        int capacity = packaged ? 9 : 5;
+        int afterShot = capacity - 2;
+        if (packaged &&
+            (engine.PlayerProfile.Name != "fixture-equipment" || engine.PauseMenu?.Title != "Fixture equipment" ||
+             engine.PlayerArmor.CanDash(engine.PlayerArmorParts) || !engine.TryGrantArmor(ArmorParts.Legs) ||
+             !engine.PlayerArmor.CanDash(engine.PlayerArmorParts)))
+            throw new InvalidOperationException("Packaged armor rules or menu presentation were not applied.");
+        if (!engine.TryUnlockWeapon(weaponId)) throw new InvalidOperationException("Weapon was not unlocked.");
         engine.Input = XSharp.Engine.Keys.START;
         BaseEngine.RunSingleFrame();
         if (!engine.Paused) throw new InvalidOperationException("Start did not open equipment.");
@@ -763,7 +784,7 @@ internal static class Program
         engine.Input = XSharp.Engine.Keys.DOWN;
         BaseEngine.RunSingleFrame();
         BaseEngine.RunSingleFrame(); // Holding Down must not move again.
-        if (engine.SelectedSpecialWeapon?.Id != "spark" || engine.FrameCounter != frame ||
+        if (engine.SelectedSpecialWeapon?.Id != weaponId || engine.FrameCounter != frame ||
             engine.RNG.Value != rng || engine.Player.Origin != position)
             throw new InvalidOperationException("Menu navigation advanced simulation or lost selection.");
         if (capturePath != null)
@@ -777,26 +798,29 @@ internal static class Program
         if (engine.Paused) throw new InvalidOperationException("Start did not resume play.");
         engine.Input = XSharp.Engine.Keys.SHOT;
         BaseEngine.RunSingleFrame();
-        if (engine.GetWeaponEnergy("spark") != 3)
+        if (engine.GetWeaponEnergy(weaponId) != afterShot ||
+            (packaged && !engine.Entities.OfType<BusterLemon>().Any()))
             throw new InvalidOperationException("Selected weapon did not fire through player input.");
         engine.Player.ReloadAmmo(5);
         using var state = new MemoryStream();
         using (var writer = new BinaryWriter(state, System.Text.Encoding.UTF8, leaveOpen: true))
             engine.Serialize(writer);
         for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
-        if (engine.GetWeaponEnergy("spark") != 5 || engine.Freezing)
+        if (engine.GetWeaponEnergy(weaponId) != capacity || engine.Freezing)
             throw new InvalidOperationException("Ammo recovery did not finish at the weapon capacity.");
 
         state.Position = 0;
         using (var reader = new BinaryReader(state, System.Text.Encoding.UTF8, leaveOpen: true))
             engine.Deserialize(reader);
-        if (!engine.Freezing || engine.SelectedSpecialWeapon?.Id != "spark" || engine.GetWeaponEnergy("spark") != 3)
+        if (!engine.Freezing || engine.SelectedSpecialWeapon?.Id != weaponId ||
+            engine.GetWeaponEnergy(weaponId) != afterShot ||
+            (packaged && engine.PlayerArmorParts != ArmorParts.Legs))
             throw new InvalidOperationException("Save state failed to restore the active refill.");
         for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
-        if (engine.Freezing || engine.GetWeaponEnergy("spark") != 5)
+        if (engine.Freezing || engine.GetWeaponEnergy(weaponId) != capacity)
             throw new InvalidOperationException("Restored refill diverged from the original update sequence.");
-        Console.WriteLine(JsonSerializer.Serialize(new { pauseEquipment = true, simulationFrozen = true, pressedEdgeOnly = true,
-            weapon = engine.SelectedSpecialWeapon?.Id, ammo = engine.GetWeaponEnergy("spark"), refillStateRoundTrip = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new { pauseEquipment = true, packaged, simulationFrozen = true, pressedEdgeOnly = true,
+            weapon = engine.SelectedSpecialWeapon?.Id, ammo = engine.GetWeaponEnergy(weaponId), refillStateRoundTrip = true }));
         return 0;
     }
 

@@ -114,6 +114,9 @@ audio profile names alongside the existing physics name.
 
 See [asset assemblies](profile-asset-assemblies.md) for packaging profile data
 and mounting resources before level loading.
+Call `ApplyPlayerProfileAsset` during host configuration to select any
+equipment and menu described by that package, together with the base player
+settings. A host can still set individual profiles afterward.
 
 The common audio profile also selects collection sounds independently of the
 stage. The default custom profile follows the stage for these actions. Custom

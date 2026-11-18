@@ -49,5 +49,15 @@
     "passed": 96,
     "skippedOptionalExtractedMp3": 1,
     "nativeCollectionAndWaveOutEnabled": true
+  },
+  "equipmentBundle": {
+    "assetFixtureHasNoGameplayTypes": true,
+    "invalidBindingPreservesPreviousConfiguration": true,
+    "dx9Stage": "Chill Penguin",
+    "packagedArmorUnlockRestored": true,
+    "packagedWeaponFiredAndConsumedEnergy": true,
+    "packagedMenuHeldSimulation": true,
+    "packagedRefillStateRoundTrip": true,
+    "standaloneEquipmentConfigurationStillWorks": true
   }
 }

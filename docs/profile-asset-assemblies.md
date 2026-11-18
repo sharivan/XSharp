@@ -15,10 +15,30 @@ profile. This example assumes the host already references the X2 asset project.
 Action<BaseEngine> configure = engine =>
 {
     engine.RegisterAssetAssembly(System.Reflection.Assembly.Load("XSharp.Assets.X2"));
-    engine.PlayerProfile = engine.LoadPlayerProfileAsset("Profiles/X2/player.json");
+    engine.ApplyPlayerProfileAsset("Profiles/X2/player.json");
 };
 BaseEngine.Initialize(hostType, initializers, modules, gameManager, configure);
 ```
+
+The desktop demo and level sandbox also accept repeated
+`--asset-package=<local-assembly-path>` arguments and a
+`--player-profile-asset=<logical-resource-path>` argument. Relative assembly
+paths resolve from the directory that launched the host.
+
+The player descriptor can include an `armor` path, a `pauseMenu` path and a
+`weapons` array of special-weapon descriptor paths. Omitted sections retain
+the host configuration. JSON null resets armor to its defaults or disables the
+menu. When a bundle lists weapons, call `ApplyPlayerProfileAsset` from the host
+configuration callback and supply a `SpecialWeaponController` resolver. The
+resolver matches descriptors to the host's firing and precache callbacks.
+Missing bindings, repeated weapon IDs and collisions with existing registrations
+are detected before settings are applied. The asset assemblies contain only
+data. The stock launcher selects bundles that require no host-specific weapon
+bindings.
+
+Use `LoadPlayerProfileAsset` to inspect or select only the movement, buster,
+audio and visual profile. It does not apply the equipment. At runtime the
+game manager still owns equipment grants and ammo, and save states restore them.
 
 Custom assemblies can use the same logical resource paths. Use
 `OpenAssetForPrecache` for descriptors and palette data and

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "kind": "armor",
+  "dashRequiresLegs": true,
+  "bodyDamagePercent": 75
+}

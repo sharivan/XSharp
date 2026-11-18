@@ -23,6 +23,8 @@ public abstract partial class BaseEngine
         if (!string.IsNullOrWhiteSpace(audio)) CommonAudio = CommonAudioProfile.FromName(audio);
         string physics = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
         if (!string.IsNullOrWhiteSpace(physics)) PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
+        if (Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") == "1")
+            PauseMenu = LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
     }
 
     /// <summary>Applies the bundle before loading a level. The host may subsequently override

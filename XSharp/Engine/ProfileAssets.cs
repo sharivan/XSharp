@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine.Content;
@@ -91,7 +93,54 @@ public abstract partial class BaseEngine
     public PlayerProfile LoadPlayerProfileAsset(string path)
     {
         using var document = ReadProfileAsset(path, "player");
+        return ReadPlayerProfile(document.RootElement);
+    }
+
+    /// <summary>Configures a player bundle and its optional equipment before level loading.
+    /// The host supplies controllers for the weapon definitions named by the bundle.</summary>
+    public void ApplyPlayerProfileAsset(string path, Func<SpecialWeaponDefinition, SpecialWeaponController> resolveWeapon = null)
+    {
+        RequireAssetPrecache(path);
+        using var document = ReadProfileAsset(path, "player");
         var root = document.RootElement;
+        var player = ReadPlayerProfile(root);
+        var armor = root.TryGetProperty("armor", out var armorAsset)
+            ? armorAsset.ValueKind == JsonValueKind.Null ? ArmorProfile.Default : LoadArmorProfileAsset(armorAsset.GetString())
+            : null;
+        bool hasMenu = root.TryGetProperty("pauseMenu", out var menuAsset);
+        var menu = hasMenu && menuAsset.ValueKind != JsonValueKind.Null
+            ? LoadPauseMenuAsset(menuAsset.GetString()) : null;
+        var definitions = root.TryGetProperty("weapons", out var weaponAssets)
+            ? weaponAssets.EnumerateArray().Select(asset => LoadSpecialWeaponAsset(asset.GetString())).ToArray()
+            : [];
+
+        // Resolve the whole bundle before changing host or session state.
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var definition in definitions)
+        {
+            if (!ids.Add(definition.Id))
+                throw new InvalidDataException($"Duplicate weapon '{definition.Id}' in player profile.");
+            if (specialWeapons.ContainsKey(definition.Id))
+                throw new InvalidOperationException($"Weapon '{definition.Id}' is already registered.");
+        }
+
+        var controllers = definitions.Select(definition =>
+        {
+            var binding = resolveWeapon?.Invoke(definition);
+            if (binding?.Fire == null)
+                throw new InvalidOperationException($"No firing controller was supplied for weapon '{definition.Id}'.");
+            return binding;
+        }).ToArray();
+
+        PlayerProfile = player;
+        if (armor != null) PlayerArmor = armor;
+        if (hasMenu) PauseMenu = menu;
+        for (int i = 0; i < definitions.Length; i++)
+            RegisterSpecialWeapon(definitions[i], controllers[i].Fire, controllers[i].Precache);
+    }
+
+    private PlayerProfile ReadPlayerProfile(JsonElement root)
+    {
         var profile = XSharp.Engine.Players.PlayerProfile.FromName(root.GetProperty("base").GetString()) with
         {
             Name = root.GetProperty("name").GetString(),

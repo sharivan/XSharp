@@ -1,4 +1,5 @@
 using System;
+using XSharp.Engine.Entities;
 
 namespace XSharp.Engine.Players;
 
@@ -12,3 +13,6 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
             throw new ArgumentException("Invalid special weapon definition.");
     }
 }
+
+/// <summary>Gameplay callbacks supplied by the host for a weapon from a resource package.</summary>
+public sealed record SpecialWeaponController(Func<Player, bool> Fire, Action<BaseEngine> Precache = null);

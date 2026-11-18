@@ -89,6 +89,42 @@ public sealed partial class ManifestIntegrationTests
     }
 
     [Fact]
+    public void EquipmentBundleValidatesControllerBindingsBeforeApplyingAnySettings()
+    {
+        const string bundle = "Profiles/Fixture/custom-player.json";
+        engine.RegisterAssetAssembly(Assembly.Load("XSharp.AssetFixture"));
+        engine.PlayerProfile = PlayerProfile.X3;
+        var oldMenu = new PauseMenuProfile { Title = "Previous" };
+        engine.PauseMenu = oldMenu;
+
+        Assert.Throws<InvalidOperationException>(() => engine.ApplyPlayerProfileAsset(bundle));
+        Assert.Same(PlayerProfile.X3, engine.PlayerProfile);
+        Assert.Same(ArmorProfile.Default, engine.PlayerArmor);
+        Assert.Same(oldMenu, engine.PauseMenu);
+        Assert.Equal("fixture-equipment", engine.LoadPlayerProfileAsset(bundle).Name);
+        Assert.Same(PlayerProfile.X3, engine.PlayerProfile);
+
+        var supplied = new List<SpecialWeaponDefinition>();
+        engine.ApplyPlayerProfileAsset(bundle, definition =>
+        {
+            supplied.Add(definition);
+            return new SpecialWeaponController(_ => true);
+        });
+        Assert.Equal("fixture-equipment", engine.PlayerProfile.Name);
+        Assert.Equal(PlayerPhysicsProfile.MegaManX, engine.PlayerPhysics);
+        Assert.True(engine.PlayerArmor.DashRequiresLegs);
+        Assert.Equal(75, engine.PlayerArmor.BodyDamagePercent);
+        Assert.Equal("Fixture equipment", engine.PauseMenu.Title);
+        var weapon = Assert.Single(supplied);
+        Assert.Equal(9, weapon.EnergyCapacity);
+        Assert.Equal(2, weapon.ShotCost);
+
+        engine.PauseMenu = oldMenu;
+        Assert.Throws<InvalidOperationException>(() => engine.ApplyPlayerProfileAsset(bundle, _ => new(_ => true)));
+        Assert.Same(oldMenu, engine.PauseMenu);
+    }
+
+    [Fact]
     public void NativeManifestLoopsAndThreeAudioFormatsLoadFromAnAssemblyWithoutLooseAssets()
     {
         string root=Path.Combine(Path.GetTempPath(),"xsharp-absent-assets-"+Guid.NewGuid().ToString("N"));

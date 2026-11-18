@@ -901,8 +901,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     protected virtual void Initialize(dynamic initializers)
     {
         ConfigurePlayerProfileEnvironment();
-        if (PauseMenu == null && Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") == "1")
-            PauseMenu = LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
         RNG = new RNG();
 
         Entities = new EntityFactory();
