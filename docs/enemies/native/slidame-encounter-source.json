@@ -95,6 +95,18 @@
       "length": 27,
       "sha256": "BD6739ABF174D3AF7AB46D7E69CF22995BF5E9A78ABE585439B1095FE36FA834",
       "purpose": "Shared Common 23 explosion helper"
+    },
+    {
+      "address": "06BF3D",
+      "length": 300,
+      "sha256": "BB33B7CFDD3AB78CBE1FF06165196474A69ABB40017E829E1A07BBECDAB965C5",
+      "purpose": "Side field placement tables"
+    },
+    {
+      "address": "2FA647",
+      "length": 157,
+      "sha256": "0E1F53EDA57665AED82C068EBA0C46EB921110C2343067DDBF104454B838EC12",
+      "purpose": "Slidame attachment, side-device and trail animation table"
     }
   ],
   "placements": [
@@ -174,17 +186,19 @@
     },
     {
       "command": "71",
-      "context": "stage-dependent",
+      "context": "Song-19",
       "queueCall": "01B31A",
       "queueTarget": "00851E",
-      "gate": "Side device 06 in phase 06, DP+37 bit 0 clear, update byte 09CC divisible by 16, and stage index 1FAD zero."
+      "gate": "Side device 06 in phase 06, DP+37 bit 0 clear, update byte 09CC divisible by 16, and stage index 1FAD zero.",
+      "pcmSha256": "21B11B9AC0E08F844EA6363F07922321DC69E17276E216C1EA8362543558FB20"
     },
     {
       "command": "72",
-      "context": "stage-dependent",
+      "context": "Song-29",
       "queueCall": "01B322",
       "queueTarget": "00851E",
-      "gate": "Same side-device gate as 71 with a nonzero stage index."
+      "gate": "Same side-device gate as 71 with a nonzero stage index.",
+      "pcmSha256": "21B11B9AC0E08F844EA6363F07922321DC69E17276E216C1EA8362543558FB20"
     },
     {
       "command": "23",
@@ -194,19 +208,19 @@
       "gate": "Small object 07 owner remains alive and the owner's teardown counter matches the small object's generation byte. Side and body have additional calls to the shared 08E0F0 helper."
     }
   ],
-  "adapter": "The five native placements use a strictly gated vertical approach. The adapter keeps their native relative rise distances available for authored levels, rounds the start coordinates to pixels and holds the body at the anchor with the stored rise velocity until the linked controller is implemented.",
+  "adapter": "The five variants rise to their relative anchors. The two side devices lay independent trail segments, stop at collision 3B and wait until both devices are ready. On retract the moving fields report closure to the body. Audio uses the prepared original game banks. Body drift starts on the update after both devices finish.",
   "pending": [
-    "Body visual and combat geometry, stage globals, attachment effect 03/05 and the two 06 side-device lifecycles.",
-    "Effects and projectile collision, post-arrival damage, drift and stage transitions.",
-    "Cue hookup and audibility verification in the corresponding level sound contexts.",
-    "Live original-versus-engine trace for the linked controller and stage 09."
+    "Body attachments 03/05, encounter damage and damage teardown, and stage singleton behavior.",
+    "Field stage-map changes and X collision/pushback routine.",
+    "Original encounter pool ordering, camera-dependent stage transitions and stage 09 live trace.",
+    "Acoustic comparison to original SPC mixing."
   ],
   "runtimeObservation": {
     "emulator": "BizHawk 2.11 / BSNESv115+",
     "emulatorSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
     "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
-    "harnessLfSha256": "2B76D2F3CBF53D6FCA5D622C76A170822533A7723117DE4CAB98C5BC68410FE7",
-    "actorTraceLfSha256": "59E9BD9C897DDEEFB65FD8BA0BA64A29F2DC7C06D63D0A024B9CA22A04E5E76B",
+    "harnessLfSha256": "09F1C1A08EDA8B6D3D4CC46143AA62B8140E133FD0AD150477481E6CE2C6CDA2",
+    "actorTraceLfSha256": "0042130856642BFCE6D9C8A061B34E948A7376AD781A0A221D8C00ABBE82A101",
     "queueTraceLfSha256": "B7CB71A517EEBB3BE175D7293F15F8E8F818AA362970A95FE1E6FDA895F92629",
     "setup": "Boot to stage 00, reload checkpoint 1, move X to the encounter and hold X at (6455,688) before each sample update. Leave enemy updates and banks under original control. Sound output is muted.",
     "coordinates": "Positions are 24-bit integers with eight fractional bits. Original signed 8.8 VY is upward-positive.",
@@ -331,6 +345,20 @@
       "firstFrame": 2189,
       "lastFrame": 2196
     },
-    "limits": "Private Intro trace with forced player positioning. Queue observation only; no evidence for emitted PCM or stage 09 runtime."
+    "limits": "Private Intro trace with forced player positioning. Queue observation only; no evidence for emitted PCM or stage 09 runtime.",
+    "nativeFieldSlots": [
+      "1518",
+      "1548",
+      "1578",
+      "15A8",
+      "15D8",
+      "1608"
+    ],
+    "mapTrace": {
+      "traceLfSha256": "E5AEE200F13B0ABC332F69F0CE682273DFFE8E8A528013848D1254AE863773EC",
+      "queueSite": "2AA8C4",
+      "writes": 459,
+      "scope": "Foreground map writes emitted by the controlled Intro encounter."
+    }
   }
 }

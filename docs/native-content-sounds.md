@@ -125,7 +125,7 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 `python tools/Export-NativeSoundEvidence.py` reproduces source spans from the
 supported local ROM revisions and verifies every recorded address is a call to the
 correct game's native sound queue. The catalog currently has 95 command/context
-identities, 133 unique verified call sites and 144 command/call references; 94 identities have named audible clips.
+identities, 135 unique verified call sites and 146 command/call references; 95 physical clips have semantic names.
 
 ## Remaining audit
 
@@ -544,8 +544,14 @@ actor or stage state before an engine cue can be assigned:
   BizHawk Intro capture verified all 105 body movement updates, including
   the snap to `(6528,410)` with the upward velocity still stored. The two
   side devices issued 16 requests for 71 in eight pairs, and the body
-  issued 5D on every update from frame 2189 through 2196. The XSharp approach
-  is implemented. Cue playback depends on the linked controller.
+  issued 5D on every update from frame 2189 through 2196. The XSharp side
+  devices use the terrain probe, paired 40-update wait and field closure
+  handshake. The headless integration matches the measured Intro movement/
+  cue updates and checks the stage 09 context selection. Song-19/71 and
+  Song-29/72 resolve to the same named clip and sidecar manifest. The asset
+  verifier decoded and checked all 211 X2 audio files and 4,276 references. The
+  capture verifies queue requests. Background SPC arbitration and the
+  original field's map writes and collision response remain open.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

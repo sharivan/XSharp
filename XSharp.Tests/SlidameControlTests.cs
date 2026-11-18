@@ -1,3 +1,8 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -68,12 +73,83 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(cues);
     }
 
-    private Slidame SpawnSlidame(ushort subtype)
+    [Theory]
+    [InlineData(0, 0x71, "Song-19")]
+    [InlineData(9, 0x72, "Song-29")]
+    public void SlidameSidesFollowTerrainAndQueueTheFieldCues(ushort stage, byte command, string context)
     {
+        Set("currentLevel", stage);
+        Floor();
+        var body = SpawnSlidame(0, new Vector(256, 688));
+        var player = Target();
+        player.Origin = (183, 688);
+        engine.World.ForegroundLayout.AddMap((160, 400), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((336, 400), CollisionData.SOLID);
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+
+        for (int tick = 51; tick <= 365; tick++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+            AdvanceSlidameEncounter(body);
+            // The reference encounter started at x=6528, this fixture at x=256.
+            var devices = engine.Entities.OfType<Sprite>()
+                .Where(entity => entity.Alive && entity.GetType().Name == "SlidameSideDevice")
+                .OrderBy(entity => (double)entity.Origin.X).ToArray();
+            if (tick == 156) Assert.Equal(new Vector[] { (240, 415), (270, 415) }, devices.Select(d => d.Origin));
+            if (tick == 190 || tick == 230)
+                Assert.Equal(new Vector[] { (174, 415), (336, 415) }, devices.Select(d => d.Origin));
+            if (tick == 364)
+                Assert.Equal(new Vector[] { (240.5, 415), (269.5, 415) }, devices.Select(d => d.Origin));
+        }
+
+        var movement = requests.Where(r => r.Command == command).ToArray();
+        Assert.Equal(16, movement.Length);
+        Assert.All(movement, request => Assert.Equal(context, request.Context));
+        Assert.Equal(Enumerable.Range(0, 8).SelectMany(i => Enumerable.Repeat(240L + 16L * i, 2)),
+            movement.Select(request => request.Frame));
+        var closure = requests.Where(r => r.Command == 0x5D).ToArray();
+        Assert.Equal(Enumerable.Range(358, 8).Select(tick => (long)tick), closure.Select(request => request.Frame));
+        Assert.All(closure, request => Assert.Equal("Common", request.Context));
+        Assert.Equal(new Vector(256, 410), body.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, body.RequestedPhysicsOrigin - body.Origin);
+    }
+
+    private void AdvanceSlidameEncounter(Slidame body)
+    {
+        var actors = engine.Entities.Where(entity => entity.Alive && !entity.MarkedToRemove &&
+            entity.GetType().Name.StartsWith("Slidame", StringComparison.Ordinal))
+            .OrderBy(entity => entity.UpdateAfterCamera).ThenBy(entity => entity.ControllerPriority).ToArray();
+        foreach (var actor in actors)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+        }
+        foreach (var entity in engine.Entities.Where(entity => entity.Spawning).ToArray())
+        {
+            if (entity is Sprite sprite) sprite.CreateResources();
+            entity.NotifySpawn();
+            entity.PostSpawn();
+        }
+    }
+
+    private void PrepareSlidameParts()
+    {
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (var type in typeof(Slidame).Assembly.GetTypes()
+            .Where(type => type.Name.StartsWith("Slidame", StringComparison.Ordinal) && typeof(Entity).IsAssignableFrom(type))
+            .Append(typeof(SnesObjectPoolController)))
+            actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+    }
+
+    private Slidame SpawnSlidame(ushort subtype, Vector? origin = null)
+    {
+        PrepareSlidameParts();
         Prepare(typeof(Slidame));
         Slidame body = engine.Entities.Create<Slidame>(new
         {
-            Origin = new Vector(100.5, 700.5), Subtype = subtype,
+            Origin = origin ?? new Vector(100.5, 700.5), Subtype = subtype,
         });
         body.Spawn();
         body.CreateResources();

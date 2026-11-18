@@ -129,8 +129,9 @@ assert(loadfile([[C:/path/to/tools/bizhawk/MMX2_Slidame_Capture.lua]]))([[C:/pri
 ```
 
 O script recarrega o checkpoint 1 e posiciona X perto do encontro. Os
-arquivos `frames.csv` e `queues.csv` registram o estado dos atores e as
-chamadas de áudio. Ao final, `boot.txt` registra `Complete`. O
+arquivos `frames.csv`, `queues.csv` e `maps.csv` registram o estado dos
+atores, as chamadas de áudio e as escritas de mapa. Ao final, `boot.txt`
+registra `Complete`. O
 [registro da investigação](../../docs/enemies/native/slidame-encounter-source.json)
 contém os hashes e as contagens de atualizações observadas. A captura usa
 som silenciado.

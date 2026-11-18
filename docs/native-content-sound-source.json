@@ -1884,6 +1884,38 @@
           "sha256": "49A134BDADDAA47D7A6819FCBFC27C2EB88E201CA24831629B2A8494E99CE05B"
         }
       ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-19",
+      "command": 113,
+      "name": "Slidame Field Movement",
+      "calls": [
+        {
+          "address": "01B31A",
+          "target": "00851E",
+          "spanStart": "01B30A",
+          "bytes": "D01AADCC09290FD013ADAD1FD008A971221E85008006A972",
+          "sha256": "6CE6ECF754BA76005D172ABEDA9D021374FFF1DB375A0B70F9339F60B0F791E5"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-29",
+      "command": 114,
+      "name": "Slidame Field Movement",
+      "calls": [
+        {
+          "address": "01B322",
+          "target": "00851E",
+          "spanStart": "01B312",
+          "bytes": "13ADAD1FD008A971221E85008006A972221E8500A503F015",
+          "sha256": "4F7E89E692658006F0F65DD903B2838DE45BC3D673074BE642CD27CDBE6658FC"
+        }
+      ]
     }
   ]
 }

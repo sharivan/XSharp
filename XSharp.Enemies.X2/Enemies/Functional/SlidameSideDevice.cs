@@ -1,0 +1,309 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>X2 large actor 06. The two devices lay a trail, wait for each
+/// other, then retract and release their linked field effects.</summary>
+internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
+{
+    private enum Phase { Outward, Waiting, Inward, Finished }
+    private const int PauseUpdates = 40;
+    private const int TrailInterval = 4;
+    private const int RetractInterval = 16;
+    private const int TrailCapacity = 40;
+    private const int FieldCapacity = 16;
+
+    public EntityReference<Slidame> Body { get; set; }
+    public bool Right { get; set; }
+    public override EnemyDefinition Definition => Slidame.Data;
+    public override int ControllerPriority => (Body?.Target?.ControllerPriority ?? 0) + 1;
+
+    private Phase phase;
+    private int timer;
+    private int initialReturnTimer;
+    private bool allocationStopped;
+    private List<EntityReference<SlidameField>> fields = [];
+
+    internal int Generation { get; private set; }
+    internal bool Waiting => phase == Phase.Waiting;
+    internal bool Returning => phase == Phase.Inward;
+    internal bool Finished => phase == Phase.Finished;
+    internal bool FieldStopped { get; private set; }
+    internal short ReturnSpeed => (short)(Right ? -0x80 : 0x80);
+
+    [Precache] internal static void Precache() { }
+
+    protected override void InitializeOriginalControl()
+    {
+        phase = Phase.Outward;
+        timer = TrailInterval - 1;
+        Generation = 0;
+        FieldStopped = allocationStopped = false;
+        fields.Clear();
+        Health = 1;
+        ContactDamage = 0;
+        Invincible = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
+        Direction = Right ? Direction.RIGHT : Direction.LEFT;
+        SetOriginalAnimation(5);
+    }
+
+    protected override void ThinkOriginalControl()
+    {
+        if (Body?.Target is not { Alive: true, EncounterActive: true } body)
+        {
+            Kill();
+            return;
+        }
+
+        switch (phase)
+        {
+            case Phase.Outward:
+                SlideOutward();
+                break;
+            case Phase.Waiting:
+                if (body.SidesReady && --timer == 0)
+                {
+                    phase = Phase.Inward;
+                    timer = initialReturnTimer;
+                    SetOriginalAnimation(7);
+                    Velocity = (FixedSingle.FromSubpixels(ReturnSpeed), 0);
+                    if (!allocationStopped) ReleaseFields(body);
+                }
+                break;
+            case Phase.Inward:
+                SlideInward();
+                break;
+        }
+
+        AdvanceOriginalAnimation();
+    }
+
+    private void SlideOutward()
+    {
+        short speed = (short)(Right ? 0x200 : -0x200);
+        bool solid = CollisionAt(PixelOrigin) == (byte)CollisionData.SOLID;
+        if (!solid && ++timer == TrailInterval)
+        {
+            if (SpawnTrail())
+                timer = 0;
+            else
+                solid = allocationStopped = true;
+        }
+        if (!solid)
+        {
+            MoveOriginal(speed, 0);
+            return;
+        }
+
+        // $01:B260 retains the subphase for the first retract interval.
+        initialReturnTimer = (timer + 1) * TrailInterval + 1;
+        timer = PauseUpdates;
+        phase = Phase.Waiting;
+        SetOriginalAnimation(6);
+    }
+
+    private bool SpawnTrail()
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) return false;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 0x20, TrailCapacity).Pool;
+        if (!pool.HasFree) return false;
+        SlidameTrail trail = Engine.Entities.Create<SlidameTrail>();
+        if (!pool.TryAllocate(trail.Index, out var slot))
+            throw new InvalidOperationException("The checked Slidame trail slot became unavailable.");
+        trail.Owner = Engine.Entities.GetReferenceTo(this);
+        trail.Generation = ++Generation;
+        trail.Origin = slot.ApplyFractions(PixelOrigin + (Right ? -6 : 8, 0));
+        trail.Spawn();
+        return true;
+    }
+
+    private void SlideInward()
+    {
+        byte update = Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault()?.CurrentLogicCounter
+            ?? unchecked((byte)Engine.FrameCounter);
+        if (!FieldStopped && !allocationStopped && (update & 15) == 0)
+        {
+            bool intro = Engine.CurrentStage == 0;
+            PlayNativeSound(intro ? (byte)0x71 : (byte)0x72, "Slidame field movement",
+                context: intro ? "Song-19" : "Song-29");
+        }
+
+        if (Generation == 0)
+        {
+            phase = Phase.Finished;
+            SetOriginalAnimation(6);
+            return;
+        }
+
+        if (--timer == 0)
+        {
+            Generation--;
+            timer = RetractInterval;
+        }
+        MoveOriginal(ReturnSpeed, 0);
+    }
+
+    // $06:BF3D supplies the initial segment positions for each side/variant.
+    private static readonly (int X, int Y)[][] FieldOffsets =
+    [
+        [(0, 8), (16, 136), (16, 280)], [(0, 8), (-16, 136), (-16, 280)],
+        [(0, 16), (16, 112), (16, 240), (16, 368)], [(0, 16), (-16, 112), (-16, 240), (-16, 368)],
+        [(0, 24), (16, 120), (32, 248), (32, 344), (16, 440)], [(0, 24), (-16, 120), (0, 248), (0, 344), (-16, 440)],
+        [(0, 24), (32, 88), (32, 184), (32, 312), (32, 440)], [(0, 24), (-32, 88), (-32, 184), (-32, 312), (-32, 440)],
+        [(0, 56), (-16, 184), (-16, 280), (0, 376), (16, 472)], [(0, 24), (-32, 88), (-48, 184), (-48, 280), (-32, 376), (-16, 472)]
+    ];
+
+    // $06:BF25 offsets the shared stopping line for three side variants.
+    private static readonly int[] TargetOffsets = [0, 0, 0, 0, 16, 0, 0, 0, 0, -32];
+
+    private void ReleaseFields(Slidame body)
+    {
+        int index = body.Variant * 2 + (Right ? 1 : 0);
+        int halfTile = Right ? 8 : -8;
+        int targetX = body.Origin.X.Floor() + TargetOffsets[index] + halfTile;
+        foreach ((int x, int y) in FieldOffsets[index])
+        {
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) break;
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 0x30, FieldCapacity).Pool;
+            if (!pool.HasFree) break;
+            var field = Engine.Entities.Create<SlidameField>();
+            if (!pool.TryAllocate(field.Target.Index, out var slot))
+                throw new InvalidOperationException("The checked Slidame field slot became unavailable.");
+            int gridX = (Origin.X.Floor() + x + (Right ? 0 : 15)) & ~15;
+            field.Target.Origin = slot.ApplyFractions(new Vector(gridX, Origin.Y.Floor() + y));
+            field.Target.Owner = Engine.Entities.GetReferenceTo(this);
+            field.Target.StartOffset = halfTile;
+            field.Target.EndX = targetX;
+            field.Target.Spawn();
+            fields.Add(field);
+        }
+    }
+
+    internal bool AdvanceFields()
+    {
+        bool signaled = false;
+        foreach (var reference in fields)
+        {
+            if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
+            if (field.Step(FieldStopped, ReturnSpeed))
+            {
+                FieldStopped = true;
+                signaled = true;
+            }
+        }
+        return signaled;
+    }
+
+    internal void ClearFieldStop() => FieldStopped = false;
+}
+
+/// <summary>Small object 07. Only the segment with the current generation moves.</summary>
+internal sealed class SlidameTrail : OriginalAnimatedEnemy
+{
+    public EntityReference<SlidameSideDevice> Owner { get; set; }
+    public int Generation { get; set; }
+    public override EnemyDefinition Definition => Slidame.Data;
+    public override bool UpdateAfterCamera => true;
+    private bool waiting;
+    private bool returning;
+
+    [Precache] internal static void Precache() { }
+
+    protected override void InitializeOriginalControl()
+    {
+        waiting = returning = false;
+        ContactDamage = 0;
+        Invincible = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+        var owner = Owner.Target;
+        Direction = owner.Direction;
+        SetOriginalAnimation(8);
+        MoveOriginal((short)(owner.Right ? 0x200 : -0x200), 0);
+    }
+
+    protected override void ThinkOriginalControl()
+    {
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner || owner.Finished)
+        {
+            Kill();
+            return;
+        }
+        if (owner.Waiting) waiting = true;
+        if (owner.Returning && !returning)
+        {
+            waiting = true;
+            returning = true;
+            SetOriginalAnimation(9);
+            return;
+        }
+        if (returning)
+        {
+            if (owner.Generation < Generation) { Kill(); return; }
+            if (owner.Generation == Generation) MoveOriginal(owner.ReturnSpeed, 0);
+        }
+        else if (!waiting && owner.Generation == Generation)
+            MoveOriginal((short)(owner.Right ? 0x200 : -0x200), 0);
+        else
+            waiting = true;
+        AdvanceOriginalAnimation();
+    }
+
+    protected override void OnDeath()
+    {
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 0x20, 40).Pool.Release(Index, Origin);
+        base.OnDeath();
+    }
+}
+
+/// <summary>Large effect 03 position and stop handshake. The native tile uploads
+/// and pushback use this moving boundary but are represented separately.</summary>
+internal sealed class SlidameField : Entity
+{
+    public EntityReference<SlidameSideDevice> Owner { get; set; }
+    public int StartOffset { get; set; }
+    public int EndX { get; set; }
+    private bool initialized;
+    private bool stopped;
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckTouchingEntities = false;
+    }
+
+    protected override void OnThink()
+    {
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false }) Kill();
+    }
+
+    internal bool Step(bool sideStopped, short returnSpeed)
+    {
+        if (!initialized)
+        {
+            Origin += (StartOffset, 0);
+            initialized = true;
+        }
+        if (!stopped && !sideStopped) Origin += (FixedSingle.FromSubpixels(returnSpeed), 0);
+        stopped |= Origin.X.Floor() == EndX;
+        return stopped || sideStopped;
+    }
+
+    protected override void OnDeath()
+    {
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 0x30, 16).Pool.Release(Index, Origin);
+        base.OnDeath();
+    }
+}

@@ -48,12 +48,17 @@ local function main()
   local rows=assert(io.open(root.."/frames.csv","w"))
   rows:write("frame,tick,x,y,camera_x,camera_y,slot,id,subtype,phase,substate,object_x,object_y,vx,vy,dp37,dp33,dp1e,encounter_state,dp3e\n")
   local cues=assert(io.open(root.."/queues.csv","w")); cues:write("frame,tick,pc,slot,command\n")
+  local maps=assert(io.open(root.."/maps.csv","w")); maps:write("frame,tick,x,y,map\n")
   local hooks={}
   for _, pc in ipairs({0x01AF8E,0x01B31A,0x01B322,0x01E95D,0x08E0F3}) do
     hooks[#hooks+1]=event.on_bus_exec(function()
       cues:write(string.format("%d,%d,%06X,%04X,%02X\n",emu.framecount()+1,r8(0x9CC),pc,emu.getregister("D"),emu.getregister("A")%256))
     end,pc,"Slidame queue observer","System Bus")
   end
+  hooks[#hooks+1]=event.on_bus_exec(function()
+    maps:write(string.format("%d,%d,%d,%d,%d\n",emu.framecount()+1,r8(0x9CC),
+      r16(0),r16(2),emu.getregister("A")%65536))
+  end,0x2AA8C4,"Slidame placed map writes","System Bus")
   local function record(slot)
     if r8(slot)==0 then return end
     local typ=r8(slot+0x0A)
@@ -73,12 +78,12 @@ local function main()
     w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)
     frame()
     for slot=0x0D18,0x1098,0x40 do record(slot) end
-    for slot=0x1518,0x17D8,0x40 do record(slot) end
+    for slot=0x1518,0x17E8,0x30 do record(slot) end
     for slot=0x1818,0x1CF8,0x20 do record(slot) end
     if i%60==0 then rows:flush();cues:flush() end
   end
   for _, id in ipairs(hooks) do event.unregisterbyid(id) end
-  rows:close();cues:close()
+  rows:close();cues:close();maps:close()
   mark("Complete",emu.framecount(),r16(0x1E5D),r16(0x1E60))
 end
 local ok,e=xpcall(main,debug.traceback)

@@ -126,7 +126,7 @@ entity factory; they are not additional original object-event IDs.
 | Scrambler | `0A` | Stationary / Horizontal |
 | SeaCanthller | `29` | Swim / Aimed |
 | SkyFarmer | `21` | Wave / Spawn |
-| Slidame | `04` | Native proximity gate and rise to subtype anchor; linked side devices pending |
+| Slidame | `04` | Rise to subtype anchor, paired side devices and field cue timing; placed map effects pending |
 | SoleSolar | `1A` | Wave / Aimed |
 | Tiranos | `3F` | Patrol / Spread |
 | TubamailS | `57` | Fly / Aimed |

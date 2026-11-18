@@ -1,3 +1,6 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Math.Fixed;
@@ -13,19 +16,44 @@ public sealed class Slidame : ContentEnemy
     private static readonly int[] RiseDistance = [278, 406, 462, 462, 558];
     private static readonly FixedSingle RiseSpeed = FixedSingle.FromSubpixels(0x02A0);
 
-    private enum Phase { Waiting, Rising, AtAnchor }
+    private enum Phase { Waiting, Rising, AtAnchor, Departing }
+
+    // $06:BB59, indexed by (the next random byte & $3C) / 4.
+    private static readonly (short X, short Up)[] Drift =
+    [
+        (0, 672), (336, 580), (474, 474), (580, 336),
+        (0, 672), (336, 580), (474, 474), (580, 336),
+        (-672, 0), (-580, 336), (-474, 474), (-336, 580),
+        (-672, 0), (-580, 336), (-474, 474), (-336, 580)
+    ];
 
     private Phase phase;
     private int controllerAge;
     private FixedSingle anchorY;
+    private long departureFrame;
+    private bool restoreOffscreenCull;
+    private EntityReference<SlidameSideDevice>? left;
+    private EntityReference<SlidameSideDevice>? right;
+    internal bool SidesReady { get; private set; }
+    internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
+    internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
 
     public static EnemyDefinition Data { get; } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
-            Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true));
+            Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true),
+        nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override int ControllerAge => controllerAge;
 
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<SlidameSideDevice>();
+        Engine.PrecacheEntityAssets<SlidameTrail>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-19");
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-29");
+    }
 
     protected override void OnPostSpawn()
     {
@@ -34,8 +62,10 @@ public sealed class Slidame : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         phase = Phase.Waiting;
         controllerAge = 0;
-        int variant = Subtype < RiseDistance.Length ? Subtype : 0;
-        anchorY = (Origin.Y.Floor() - RiseDistance[variant]) & ~1;
+        anchorY = (Origin.Y.Floor() - RiseDistance[Variant]) & ~1;
+        left = right = null;
+        SidesReady = false;
+        restoreOffscreenCull = false;
     }
 
     protected override void UpdateController()
@@ -47,13 +77,26 @@ public sealed class Slidame : ContentEnemy
             return;
         }
 
-        if (phase != Phase.Waiting || Engine.Player is not { Alive: true, Dying: false } player)
+        if (phase == Phase.AtAnchor)
+        {
+            AdvanceEncounter();
+            return;
+        }
+        if (phase == Phase.Departing)
+        {
+            if (!InDepartureWindow()) Kill();
+            return;
+        }
+        if (Engine.Player is not { Alive: true, Dying: false } player)
             return;
 
         // $01:AEFA checks strict integer-coordinate bounds and arms the next update.
         Vector delta = player.PixelOrigin - PixelOrigin;
         if (delta.X.Abs >= 96 || delta.Y.Abs >= 64) return;
         phase = Phase.Rising;
+        // The encounter can rise above the ordinary sprite culling area.
+        restoreOffscreenCull = KillOnOffscreen;
+        KillOnOffscreen = false;
         CurrentAnimationName = "Move";
     }
 
@@ -67,10 +110,65 @@ public sealed class Slidame : ContentEnemy
         Origin = (Origin.X.Floor(), anchorY);
         phase = Phase.AtAnchor;
         CurrentAnimationName = "Idle";
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2) { Kill(); return; }
+        left = SpawnSide(false);
+        right = SpawnSide(true);
+    }
+
+    protected override void OnDeath()
+    {
+        if (restoreOffscreenCull) KillOnOffscreen = true;
+        base.OnDeath();
+    }
+
+    private EntityReference<SlidameSideDevice> SpawnSide(bool isRight)
+    {
+        var side = Engine.Entities.Create<SlidameSideDevice>();
+        side.Target.Body = Engine.Entities.GetReferenceTo(this);
+        side.Target.Right = isRight;
+        side.Target.Origin = Origin + (isRight ? 14 : -16, 5);
+        side.Target.Spawn();
+        return side;
+    }
+
+    private void AdvanceEncounter()
+    {
+        if (left?.Target is not { Alive: true, MarkedToRemove: false } a ||
+            right?.Target is not { Alive: true, MarkedToRemove: false } b)
+            return;
+
+        // Large effect 03 updates before the body and its side devices.
+        bool leftSignaled = a.AdvanceFields();
+        bool rightSignaled = b.AdvanceFields();
+        if (leftSignaled && rightSignaled)
+            PlayNativeSound(0x5D, "Slidame field closure");
+
+        if (a.FieldStopped != b.FieldStopped)
+        {
+            a.ClearFieldStop();
+            b.ClearFieldStop();
+        }
+
+        SidesReady |= a.Waiting && b.Waiting;
+        if (a.Finished && b.Finished)
+        {
+            var drift = Drift[(Engine.RNG.NextValue() & 0x3C) >> 2];
+            Velocity = (FixedSingle.FromSubpixels(drift.X), FixedSingle.FromSubpixels(-drift.Up));
+            departureFrame = Engine.FrameCounter;
+            phase = Phase.Departing;
+        }
+    }
+
+    private bool InDepartureWindow()
+    {
+        if (Engine.Camera == null) return true;
+        Vector relative = Origin - (Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        return relative.X >= -64 && relative.X < 320 && relative.Y >= -64 && relative.Y < 288;
     }
 
     // Phase 06 does not call the motion helper. The 8.8 rise velocity is still
     // stored and later consulted by the stage departure path.
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
-        => phase == Phase.AtAnchor ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
+        => phase == Phase.AtAnchor || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureFrame
+            ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
 }

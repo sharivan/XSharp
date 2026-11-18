@@ -736,6 +736,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-71-slidame-field-movement.flac",
+      "originalManifest": "X2/Sfx/Clips/012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-71-slidame-field-movement.flac.clip.json",
+      "sha256": "BA86328F5B82CFA399BB4158CE94119A8F0D00D8DCA29B59D396013E6BDE3FD6",
+      "pcmSha256": "21B11B9AC0E08F844EA6363F07922321DC69E17276E216C1EA8362543558FB20",
+      "deduplicationKey": "012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac",
       "renamedFile": "X2/Sfx/Clips/x2-74-jelly-seeker-electric-discharge.flac",
       "originalManifest": "X2/Sfx/Clips/23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac.clip.json",

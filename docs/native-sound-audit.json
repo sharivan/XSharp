@@ -1692,6 +1692,18 @@
           "length": 27,
           "sha256": "BD6739ABF174D3AF7AB46D7E69CF22995BF5E9A78ABE585439B1095FE36FA834",
           "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "06BF3D",
+          "length": 300,
+          "sha256": "BB33B7CFDD3AB78CBE1FF06165196474A69ABB40017E829E1A07BBECDAB965C5",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
+        },
+        {
+          "address": "2FA647",
+          "length": 157,
+          "sha256": "0E1F53EDA57665AED82C068EBA0C46EB921110C2343067DDBF104454B838EC12",
+          "source": "docs/enemies/native/slidame-encounter-source.json"
         }
       ],
       "queueCandidates": [
@@ -1703,12 +1715,24 @@
         {
           "address": "01B31A",
           "target": "00851E",
-          "catalogMappings": []
+          "catalogMappings": [
+            {
+              "command": 113,
+              "context": "Song-19",
+              "name": "Slidame Field Movement"
+            }
+          ]
         },
         {
           "address": "01B322",
           "target": "00851E",
-          "catalogMappings": []
+          "catalogMappings": [
+            {
+              "command": 114,
+              "context": "Song-29",
+              "name": "Slidame Field Movement"
+            }
+          ]
         },
         {
           "address": "01E95D",

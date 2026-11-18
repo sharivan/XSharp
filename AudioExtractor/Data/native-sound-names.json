@@ -681,5 +681,19 @@
     "Command": 46,
     "Name": "Trapper Alarm",
     "Evidence": "05BE79"
+  },
+  {
+    "Game": "X2",
+    "Context": "Song-19",
+    "Command": 113,
+    "Name": "Slidame Field Movement",
+    "Evidence": "01B31A"
+  },
+  {
+    "Game": "X2",
+    "Context": "Song-29",
+    "Command": 114,
+    "Name": "Slidame Field Movement",
+    "Evidence": "01B322"
   }
 ]
