@@ -70,15 +70,21 @@ internal partial class LevelSelectionDialog : Form
             Filter = "XSharp levels (*.xlevel)|*.xlevel",
             CheckFileExists = true
         };
-        if (browse.ShowDialog(this) != DialogResult.OK) return;
+        if (browse.ShowDialog(this) == DialogResult.OK)
+            OpenPackage(browse.FileName);
+    }
+
+    internal void OpenPackage(string path)
+    {
+        if (catalog == null) return;
         try
         {
-            var level = catalog.AddFile(browse.FileName);
+            var level = catalog.AddFile(path);
             gameBox.SelectedItem = level.Game;
             GameChanged(gameBox, EventArgs.Empty);
             levelBox.SelectedItem = level;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
         {
             statusLabel.Text = exception.Message;
         }

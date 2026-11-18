@@ -65,7 +65,7 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
             if (File.Exists(currentPath))
             {
                 try { catalog.AddFile(currentPath!); }
-                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+                catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
                 {
                     status = exception.Message;
                 }

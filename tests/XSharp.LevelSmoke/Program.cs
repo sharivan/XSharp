@@ -18,6 +18,9 @@ internal static class Program
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
                 ? Path.GetFullPath(capture[10..]) : null;
+            const string sandboxOption = "--sandbox-level-selector=";
+            string? sandboxAssets = args.FirstOrDefault(a => a.StartsWith(sandboxOption)) is { } sandbox
+                ? Path.GetFullPath(sandbox[sandboxOption.Length..]) : null;
             // Share a host's existing asset tree instead of copying regenerated audio into tests.
             Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
@@ -67,9 +70,7 @@ internal static class Program
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
-            const string sandboxOption = "--sandbox-level-selector=";
-            if (args.FirstOrDefault(argument => argument.StartsWith(sandboxOption)) is { } sandbox)
-                return SandboxSelectionSmoke.Run(form, engine, sandbox[sandboxOption.Length..]);
+            if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);
             if (pauseEquipment) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath, packagedEquipment);
             if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);

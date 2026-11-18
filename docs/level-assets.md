@@ -112,8 +112,12 @@ sandbox session context. Stop demo playback or recording before switching.
 The Direct3D9 selector smoke dispatches the native system-menu command and
 F8 to the runtime window. It verifies all 41 installed catalog entries,
 external package metadata, cross-game loading, checkpoint reloads, session
-preservation and cancellation. An invalid checkpoint leaves the running
-level and player instance in place.
+preservation and cancellation. An invalid checkpoint or a malformed external
+package leaves the running level in place and displays an error in the selector.
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel 0 --sandbox-level-selector=XSharp.LevelSandbox/Assets/Levels
+```
 
 Both retain `--renderer=dx9|dx11|opengl`; renderer implementation/runtime limits
 are independent of this format. The hidden-window DX9 integration runner also

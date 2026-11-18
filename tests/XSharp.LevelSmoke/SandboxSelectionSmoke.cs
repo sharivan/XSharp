@@ -27,6 +27,7 @@ internal static class SandboxSelectionSmoke
             var levels = Control<ComboBox>(dialog, "levelBox");
             Require(levels.SelectedItem is SandboxLevel stage && previous.Id == $"file:{stage.Path}",
                 "The selector did not reflect the running level.");
+            TestInvalidPackage(dialog);
             dialog.DialogResult = DialogResult.Cancel;
         });
         Require(engine.CurrentLevelDefinition == previous && engine.CurrentCheckpoint == previousCheckpoint &&
@@ -61,8 +62,27 @@ internal static class SandboxSelectionSmoke
             "A rejected checkpoint changed the running level.");
         Console.WriteLine(JsonSerializer.Serialize(new { levelSelector = true, installedLevels = 41, externalPackage = true,
             cancelledWithoutAdvancing = true, switchedGames = true, switchedCheckpoints = true,
-            sessionPreserved = true, invalidSelectionKeptLevel = true }));
+            sessionPreserved = true, invalidSelectionKeptLevel = true, invalidPackageReported = true }));
         return 0;
+    }
+
+    private static void TestInvalidPackage(LevelSelectionDialog dialog)
+    {
+        var levels = Control<ComboBox>(dialog, "levelBox");
+        var selected = levels.SelectedItem;
+        string path = Path.Combine(Path.GetTempPath(), $"xsharp-invalid-level-{Guid.NewGuid():N}.xlevel");
+        try
+        {
+            File.WriteAllText(path, "Invalid level archive");
+            dialog.OpenPackage(path);
+            Require(dialog.DialogResult == DialogResult.None && levels.SelectedItem == selected &&
+                Control<Label>(dialog, "statusLabel").Text.Length > 0,
+                "Opening an invalid package must report an error and preserve the current selection.");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     private static void TestExternalPackage(SandboxLevelCatalog catalog)
