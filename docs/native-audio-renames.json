@@ -756,6 +756,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-5D-sea-canthller-gate-movement.flac",
+      "originalManifest": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-5D-sea-canthller-gate-movement.flac.clip.json",
+      "sha256": "F9982693211FEAE027BE66B7E4087D9019B591EE7A75DFE24EC7D98C0FE4D070",
+      "pcmSha256": "C0174BCAF43B465A801BDFA77C19CDAB48FD985EA3BB82138E9C98A5A683012F",
+      "deduplicationKey": "a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac",
       "renamedFile": "X2/Sfx/Clips/x2-5E-sole-solar-primary-beam.flac",
       "originalManifest": "X2/Sfx/Clips/e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac.clip.json",
@@ -773,6 +783,16 @@
       "sha256": "16A7E054BD104B52F3BE7EE1E08804DD0C0BE2C2BEBBBFBBCFE21A84FD0AFA65",
       "pcmSha256": "DD10CF8F755A817B84DB614E402DE3D93333231239F30B25327D37177DD2E1D6",
       "deduplicationKey": "25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/addd657c7b7b5e8fd69a326a8ab79840eaaa7dfb84e969333dd6764e52db5c99.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-70-sea-canthller-movement.flac",
+      "originalManifest": "X2/Sfx/Clips/addd657c7b7b5e8fd69a326a8ab79840eaaa7dfb84e969333dd6764e52db5c99.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-70-sea-canthller-movement.flac.clip.json",
+      "sha256": "3EB009D3F913B1CD196E41628D27AA42B2D4927099347E146B33E7EA1C1A32D7",
+      "pcmSha256": "A0AEB54AB53324F4956E123525355A4F897603E43B96DABB6C12EE61F579C992",
+      "deduplicationKey": "addd657c7b7b5e8fd69a326a8ab79840eaaa7dfb84e969333dd6764e52db5c99"
     },
     {
       "game": "X2",

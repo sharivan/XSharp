@@ -1,0 +1,290 @@
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>The body route and encounter timing from X2 USA bank 07 and the stage 03 command stream.</summary>
+[Serializable]
+internal sealed class SeaCanthllerRoute
+{
+    private enum Operation { Waypoint, MoveGate, Skip, Branch, Jump, Park }
+    private enum Phase { Traveling, Sinking, RestoringGate, Finished }
+    private enum StepPhase { Prepare, Active, FinishAction }
+    private readonly record struct Command(int Next, Operation Operation, int First = 0, int Second = 0);
+    internal readonly record struct GateMove(int Selector, int X, int Y);
+    internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, bool Burst = false);
+
+    // $06:CB7D. Offsets are kept as source addresses relative to the table,
+    // because the original branches and the speed/teardown gates use the cursor.
+    private static readonly Dictionary<int, Command> Commands = new()
+    {
+        [0x00] = new(0x05, Operation.Waypoint, 192, 1200),
+        [0x05] = new(0x08, Operation.MoveGate, 0, 7),
+        [0x08] = new(0x0D, Operation.Waypoint, 576, 1152),
+        [0x0D] = new(0, Operation.Branch, 0x12, 0x33),
+        [0x12] = new(0x17, Operation.Waypoint, 768, 1088),
+        [0x17] = new(0x1C, Operation.Waypoint, 832, 1024),
+        [0x1C] = new(0x21, Operation.Waypoint, 896, 1024),
+        [0x21] = new(0x26, Operation.Waypoint, 960, 1088),
+        [0x26] = new(0x2B, Operation.Waypoint, 1008, 1152),
+        [0x2B] = new(0x30, Operation.Waypoint, 1008, 1296),
+        [0x30] = new(0x3D, Operation.Jump),
+        [0x33] = new(0x38, Operation.Waypoint, 752, 1216),
+        [0x38] = new(0x3D, Operation.Waypoint, 1008, 1296),
+        [0x3D] = new(0x40, Operation.MoveGate, 1, 13),
+        [0x40] = new(0x45, Operation.Waypoint, 1072, 1456),
+        [0x45] = new(0x48, Operation.Skip),
+        [0x48] = new(0, Operation.Branch, 0x4D, 0x55),
+        [0x4D] = new(0x52, Operation.Waypoint, 1440, 1728),
+        [0x52] = new(0x5F, Operation.Jump),
+        [0x55] = new(0x5A, Operation.Waypoint, 1328, 1824),
+        [0x5A] = new(0x5F, Operation.Waypoint, 1440, 1720),
+        [0x5F] = new(0x62, Operation.Skip),
+        [0x62] = new(0x67, Operation.Waypoint, 1584, 1696),
+        [0x67] = new(0x6A, Operation.Skip),
+        [0x6A] = new(0x6F, Operation.Waypoint, 1856, 1584),
+        [0x6F] = new(0, Operation.Branch, 0x74, 0x86),
+        [0x74] = new(0x79, Operation.Waypoint, 1920, 1536),
+        [0x79] = new(0x7E, Operation.Waypoint, 2048, 1504),
+        [0x7E] = new(0x83, Operation.Waypoint, 2176, 1536),
+        [0x83] = new(0x95, Operation.Jump),
+        [0x86] = new(0x8B, Operation.Waypoint, 1952, 1600),
+        [0x8B] = new(0x90, Operation.Waypoint, 2048, 1568),
+        [0x90] = new(0x95, Operation.Waypoint, 2112, 1600),
+        [0x95] = new(0x9A, Operation.Waypoint, 2432, 1648),
+        [0x9A] = new(0, Operation.Branch, 0xA4, 0x9F),
+        [0x9F] = new(0xA4, Operation.Waypoint, 2496, 1696),
+        [0xA4] = new(0xA9, Operation.Waypoint, 2816, 1504),
+        [0xA9] = new(0, Operation.Branch, 0xB8, 0xAE),
+        [0xAE] = new(0xB3, Operation.Waypoint, 2880, 1360),
+        [0xB3] = new(0xB8, Operation.Waypoint, 2816, 1280),
+        [0xB8] = new(0xBD, Operation.Waypoint, 2816, 1168),
+        [0xBD] = new(0xC2, Operation.Waypoint, 2944, 1120),
+        [0xC2] = new(0xC7, Operation.Waypoint, 2944, 912),
+        [0xC7] = new(0xCC, Operation.Waypoint, 3072, 848),
+        [0xCC] = new(0xD1, Operation.Waypoint, 3200, 848),
+        [0xD1] = new(0xD6, Operation.Waypoint, 3232, 832),
+        [0xD6] = new(0xDB, Operation.Waypoint, 3232, 688),
+        [0xDB] = new(0xDB, Operation.Park)
+    };
+    // $06:CB36. The first 16 choices apply when X is at least 65 pixels behind.
+    private static readonly byte[][] Attacks =
+    [
+        [4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0],
+        [4, 4, 4, 4, 4, 4, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0],
+        [6, 6, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0]
+    ];
+    private static readonly Vector Placement = (384, 1216);
+
+    private Phase phase;
+    private StepPhase step;
+    private Operation operation;
+    private Vector target;
+    private Vector offset;
+    private int heading;
+    private int magnitude;
+    private int timer;
+    private int gateSelector;
+    private int gateCursor;
+    private int attackCooldown;
+    internal Vector Origin { get; private set; }
+    internal Vector Velocity { get; private set; }
+    internal int Cursor { get; private set; }
+    internal int Heading => heading;
+    internal int NextMagnitude => magnitude;
+    internal int AttackCooldown => attackCooldown;
+    internal byte Attack { get; set; }
+    internal bool PastLastFork => Cursor >= 0xB8;
+    internal bool Removed => phase == Phase.Finished;
+
+    internal void Reset(Vector placement)
+    {
+        phase = Phase.Traveling;
+        step = StepPhase.Prepare;
+        offset = placement - Placement;
+        Origin = offset + (128, 1200);
+        target = Origin;
+        Velocity = Vector.NULL_VECTOR;
+        Cursor = 0;
+        operation = Operation.Waypoint;
+        magnitude = 0x200;
+        heading = timer = gateSelector = gateCursor = attackCooldown = 0;
+        Attack = 0;
+    }
+
+    private void PrepareAt(int address)
+    {
+        Cursor = address;
+        operation = Commands[address].Operation;
+        step = StepPhase.Prepare;
+    }
+
+    internal Update Advance(int playerX, bool onSoundTick, Func<ushort> draw, bool broken)
+    {
+        if (phase != Phase.Traveling) return AdvanceExit();
+        if (broken)
+        {
+            // $07:D833 transitions without displacement. Exit setup begins on the next update.
+            phase = Phase.Sinking;
+            step = StepPhase.Prepare;
+            return default;
+        }
+
+        UpdateAttack(playerX, draw);
+        var command = Commands[Cursor];
+        Update result = default;
+        switch (operation)
+        {
+            case Operation.Waypoint:
+                result = AdvanceWaypoint(command, onSoundTick);
+                break;
+            case Operation.MoveGate:
+                result = MoveGate(command);
+                break;
+            case Operation.Skip:
+            case Operation.Jump:
+                PrepareAt(command.Next);
+                break;
+            case Operation.Branch:
+                PrepareAt((draw() & 15) < 6 ? command.First : command.Second);
+                break;
+            case Operation.Park:
+                Velocity = Vector.NULL_VECTOR;
+                Attack = 0x80;
+                break;
+        }
+        // $07:DB87 selects the magnitude for the next geometry call before
+        // $00:D9AF integrates this update's already calculated velocity.
+        magnitude = Magnitude(Origin.X.Floor() - playerX);
+        Origin += Velocity;
+        return result;
+    }
+
+    private Update AdvanceWaypoint(Command command, bool onSoundTick)
+    {
+        if (step == StepPhase.Prepare)
+        {
+            target = offset + (command.First, command.Second);
+            Cursor = command.Next;
+            step = StepPhase.Active;
+            Velocity = X2Cx4Geometry.Velocity(heading, magnitude);
+            return default;
+        }
+
+        int dx = target.X.Floor() - Origin.X.Floor();
+        int up = Origin.Y.Floor() - target.Y.Floor();
+        if (System.Math.Abs(dx) < 16 && System.Math.Abs(up) < 16)
+            PrepareAt(Cursor);
+        else
+        {
+            heading += 4 * System.Math.Sign(X2Cx4Geometry.Heading(dx, up) - heading);
+            Velocity = X2Cx4Geometry.Velocity(heading, magnitude);
+        }
+        return onSoundTick ? new(Sound: 0x70) : default;
+    }
+
+    private Update MoveGate(Command command)
+    {
+        Attack = 0;
+        if (step == StepPhase.Prepare)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            gateSelector = command.First;
+            gateCursor = command.Second;
+            Cursor = command.Next;
+            timer = 4;
+            step = StepPhase.Active;
+            return default;
+        }
+        if (--timer != 0) return default;
+        if (step == StepPhase.FinishAction)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            if (gateSelector == 2)
+            {
+                operation = Operation.Park;
+                step = StepPhase.Prepare;
+            }
+            else PrepareAt(Cursor);
+            return default;
+        }
+
+        var write = Gate(gateSelector, gateCursor--);
+        timer = 4;
+        if (gateCursor < 0)
+        {
+            (int X, int Y, int Duration) motion = gateSelector switch
+            {
+                0 => (256, 0, 192),
+                1 => (0, 256, 80),
+                _ => (0, -256, 80)
+            };
+            Velocity = (FixedSingle.FromSubpixels(motion.X), FixedSingle.FromSubpixels(motion.Y));
+            timer = motion.Duration;
+            step = StepPhase.FinishAction;
+        }
+        return new(Sound: 0x5D, Gate: write);
+    }
+
+    private Update AdvanceExit()
+    {
+        if (phase == Phase.Finished) return default;
+        if (phase == Phase.RestoringGate)
+        {
+            if (--timer != 0) return default;
+            var write = Gate(1, gateCursor--);
+            timer = 4;
+            if (gateCursor < 0) phase = Phase.Finished;
+            return new(Sound: 0x5D, Gate: write);
+        }
+        if (step == StepPhase.Prepare)
+        {
+            step = StepPhase.Active;
+            timer = 240;
+            return default;
+        }
+
+        var downwardSpeed = Velocity.Y + FixedSingle.FromSubpixels(4);
+        Origin += (Velocity.X, downwardSpeed);
+        Velocity = (Velocity.X, FixedSingle.Min(downwardSpeed, 2));
+        if (--timer != 0) return default;
+        if (Cursor <= 0x3D)
+        {
+            phase = Phase.RestoringGate;
+            timer = 60;
+            gateCursor = 13;
+        }
+        else phase = Phase.Finished;
+        return new(Burst: true, Gate: phase == Phase.Finished ? Gate(1, 13) : null);
+    }
+
+    private static GateMove Gate(int selector, int cursor)
+    {
+        int pixels = (cursor * 16) & 255;
+        return selector == 0 ? new(0, 0, pixels) : new(selector * 2, pixels, 0);
+    }
+
+    private int Magnitude(int relativeX) => PastLastFork ? 0x100 : relativeX switch
+    {
+        >= 512 or < -256 => 0x300,
+        >= 256 => 0x20,
+        >= 32 => 0x80,
+        < -32 => 0x180,
+        _ => 0x100
+    };
+
+    private void UpdateAttack(int playerX, Func<ushort> draw)
+    {
+        if (Attack != 0) return;
+        if (attackCooldown > 0)
+        {
+            attackCooldown--;
+            return;
+        }
+        int playerDistance = playerX - Origin.X.Floor();
+        int region = playerDistance < -64 ? 0 : playerDistance >= 64 ? 2 : 1;
+        Attack = Attacks[region][draw() & 15];
+        if (Attack == 0) attackCooldown = 40;
+    }
+}

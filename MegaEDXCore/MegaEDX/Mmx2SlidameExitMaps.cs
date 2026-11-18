@@ -34,7 +34,7 @@ public static class Mmx2SlidameExitMaps
         return programs;
     }
 
-    private static Mmx2SlidameMapWrite[] DecodeGroup(ReadOnlySpan<byte> rom, int stage, int selector, int x, int y)
+    internal static Mmx2SlidameMapWrite[] DecodeGroup(ReadOnlySpan<byte> rom, int stage, int selector, int x, int y)
     {
         int directory = StageRecipes + Word(rom, StageRecipes + stage * 2);
         int recipe = 0x040000 | Word(rom, directory + selector * 2);

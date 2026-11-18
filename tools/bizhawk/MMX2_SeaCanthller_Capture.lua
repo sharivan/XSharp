@@ -1,6 +1,6 @@
 -- Observe the Sea Canthller and its linked actors in Mega Man X2 USA on BSNESv115+.
 -- Pass an existing private output directory. Start from power-on.
-local root, frames = ...
+local root, frames, geometry = ...
 frames = frames or 1800
 assert(root, "Expected a private output directory")
 local status = assert(io.open(root .. "/boot.txt", "w"))
@@ -22,6 +22,84 @@ local function frame(start)
     A = false, B = false, X = false, Y = false, L = false, R = false, Select = false}, 1)
   emu.frameadvance()
 end
+
+local function captureGeometry(hooks)
+  local vectors = assert(io.open(root .. "/polar.csv", "w"))
+  local angles = assert(io.open(root .. "/angle.csv", "w"))
+  vectors:write("frame,controlled,angle,magnitude,vx,vy\n")
+  angles:write("frame,controlled,x,y,angle\n")
+  local controlled, polarIndex, angleIndex = false, 0, 0
+  local direction, magnitude, vx, dx, dy
+  local savedX, savedY, savedAngle, savedMagnitude
+  local magnitudes = {0x20, 0x80, 0x100, 0x180, 0x200, 0x300, 0x4000, 0x7FFF}
+  local function hook(pc, callback)
+    hooks[#hooks + 1] = event.on_bus_exec(function()
+      local slot = emu.getregister("D")
+      callback(slot, emu.getregister("A") & 0xFFFF)
+    end, pc, "Sea Canthller geometry", "System Bus")
+  end
+  -- Read the CPU's stores and loads at the Cx4 boundary. The debugger's
+  -- System Bus reads of the coprocessor registers do not expose these values.
+  hook(0x07D8D0, function(slot)
+    if not controlled then return end
+    local x = ({256, 512, -256, -512})[math.floor(angleIndex / 512) % 4 + 1]
+    local y = angleIndex % 512 - 256
+    savedX, savedY = r16(slot + 5), r16(slot + 8)
+    w16(slot + 5, (r16(0x1F53) - x) & 0xFFFF)
+    w16(slot + 8, (r16(0x1F55) + y) & 0xFFFF)
+  end)
+  local function signed(n) return n >= 0x8000 and n - 0x10000 or n end
+  hook(0x07D8D8, function(_, a) dx = signed(a) end)
+  hook(0x07D8E1, function(_, a) dy = signed(a) end)
+  hook(0x07D8F3, function(slot, a)
+    if controlled then
+      w16(slot + 5, savedX)
+      w16(slot + 8, savedY)
+    end
+    angles:write(string.format("%d,%d,%d,%d,%d\n",
+      emu.framecount() + 1, controlled and 1 or 0, dx, dy, a & 0x1FF))
+    angleIndex = angleIndex + 1
+  end)
+  hook(0x07DB57, function(slot)
+    if not controlled then return end
+    savedAngle, savedMagnitude = r16(slot + 0x39), r16(slot + 0x37)
+    w16(slot + 0x39, (polarIndex % 128) * 4)
+    w16(slot + 0x37, magnitudes[math.floor(polarIndex / 128) % #magnitudes + 1])
+  end)
+  hook(0x07DB61, function(_, a) direction = a end)
+  hook(0x07DB66, function(_, a) magnitude = a end)
+  hook(0x07DB7E, function(_, a) vx = signed(a) end)
+  hook(0x07DB83, function(slot, a)
+    if controlled then
+      w16(slot + 0x39, savedAngle)
+      w16(slot + 0x37, savedMagnitude)
+    end
+    vectors:write(string.format("%d,%d,%d,%d,%d,%d\n",
+      emu.framecount() + 1, controlled and 1 or 0, direction, magnitude, vx, signed(a)))
+    polarIndex = polarIndex + 1
+  end)
+  return {
+    beforeFrame = function(i)
+      if i == 750 then
+        controlled, polarIndex, angleIndex = true, 0, 0
+        mark("Controlled geometry", emu.framecount() + 1)
+      end
+      if not controlled then return end
+      for slot = 0xD18, 0x1098, 0x40 do
+        if r8(slot) ~= 0 and r8(slot + 0x0A) == 0x29 then
+          w24(slot + 4, 128 * 256)
+          w24(slot + 7, 1200 * 256)
+          return
+        end
+      end
+    end,
+    close = function()
+      vectors:close()
+      angles:close()
+    end
+  }
+end
+
 local function main()
   assert(gameinfo.getromhash():upper() == "637079014421563283CDED6AEAA0604597B2E33C", "Unexpected ROM revision")
   client.SetSoundOn(false)
@@ -37,9 +115,14 @@ local function main()
   ticks:write("frame,tick,slot,id,phase,substate,step,x,y,vx,vy,w33,w35,w37,w39,hp,flags,camX,camY\n")
   local trace = assert(io.open(root .. "/dispatch.csv", "w"))
   trace:write("frame,tick,pc,slot,dbr,a,x,y,phase,substate,step,route,angle,targetX,targetY\n")
+  local input = assert(io.open(root .. "/body-input.csv", "w"))
+  input:write("frame,tick,playerX,attack,cooldown\n")
+  local maps = assert(io.open(root .. "/maps.csv", "w"))
+  maps:write("frame,tick,x,y,map\n")
   local hooks = {}
   for _, pc in ipairs({0x07D762, 0x07D806, 0x07D860, 0x07D890, 0x07D8EA,
-                       0x07D986, 0x07DAEA, 0x07DB57}) do
+                       0x07D986, 0x07DA0A, 0x07DAEA, 0x07DB49, 0x07DB57,
+                       0x03925D, 0x0392F2, 0x0393E5}) do
     hooks[#hooks + 1] = event.on_bus_exec(function()
       local registers = emu.getregisters()
       local slot = registers.D or emu.getregister("D")
@@ -49,6 +132,16 @@ local function main()
         r16(slot + 0x35), r16(slot + 0x39), r16(0x1F53), r16(0x1F55)))
     end, pc, "Sea Canthller dispatch", "System Bus")
   end
+  hooks[#hooks + 1] = event.on_bus_exec(function()
+    local slot = emu.getregister("D")
+    input:write(string.format("%d,%d,%d,%d,%d\n", emu.framecount() + 1, r8(0x9CC),
+      r16(0x9DD), r8(slot + 0x3B), r8(slot + 0x3C)))
+  end, 0x07D80E, "Sea Canthller body inputs", "System Bus")
+  hooks[#hooks + 1] = event.on_bus_exec(function()
+    maps:write(string.format("%d,%d,%d,%d,%d\n", emu.framecount() + 1, r8(0x9CC),
+      r16(0), r16(2), emu.getregister("A") & 0xFFFF))
+  end, 0x2AA8C4, "Sea Canthller map writes", "System Bus")
+  local calibration = geometry and captureGeometry(hooks)
 
   -- Use normal checkpoint setup to load the stage, graphics and SPC banks.
   w8(0x1FAD, 3)
@@ -74,6 +167,7 @@ local function main()
       w16(0x9F4, 0)
       w8(0xA03, 0x78)
     end
+    if calibration then calibration.beforeFrame(i) end
     frame()
     for slot = 0xD18, 0x1098, 0x40 do
       local id = r8(slot + 0x0A)
@@ -88,8 +182,11 @@ local function main()
     end
   end
   for _, hook in ipairs(hooks) do event.unregisterbyid(hook) end
+  if calibration then calibration.close() end
   ticks:close()
   trace:close()
+  input:close()
+  maps:close()
   assert(observedParent and observedChildren, "Capture did not activate the complete actor")
   mark("Complete", emu.framecount(), frames)
 end

@@ -1340,6 +1340,45 @@
       ]
     },
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 112,
+      "name": "Sea Canthller Movement",
+      "calls": [
+        {
+          "address": "07D890",
+          "target": "00851E",
+          "spanStart": "07D880",
+          "bytes": "57DBA902850360ADCC092907D006A970221E8500C220A505",
+          "sha256": "A39BE112143C4E164AC784B47B92B989FB01000EE747C69FC184B2F211B871C5"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-15",
+      "command": 93,
+      "name": "Sea Canthller Gate Movement",
+      "calls": [
+        {
+          "address": "07D986",
+          "target": "00851E",
+          "spanStart": "07D976",
+          "bytes": "00A000008C2C00E2100A2211A82AA95D221E8500A9048533",
+          "sha256": "CFD3B8A43C7EBCFE03EAA3D83E02DCFAC49932A6ACA2833F31341DD8FB043530"
+        },
+        {
+          "address": "07DAEA",
+          "target": "00851E",
+          "spanStart": "07DADA",
+          "bytes": "8D2C009C2E00E220A9022211A82AA95D221E8500A9048533",
+          "sha256": "C8A1D0D4904280D973865AEDF3B03BD067268EF4DA9CF92AA0DEC5F233B7E5AB"
+        }
+      ]
+    },
+    {
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",

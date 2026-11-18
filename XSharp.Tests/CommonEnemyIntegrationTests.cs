@@ -47,6 +47,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        if (actorType == typeof(XSharp.Enemies.X2.SeaCanthller))
+        {
+            var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+            foreach (var type in new[] { typeof(XSharp.Enemies.X2.SeaCanthllerPart),
+                         typeof(XSharp.Enemies.X2.SeaCanthllerEncounter), typeof(XSharp.Enemies.X2.X2ActorDispatcher) })
+                actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        }
         var names=Get<Dictionary<string,int>>("spriteSheetsByName");
         if (!names.ContainsKey(definition.Key))
         {
@@ -382,7 +389,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var d=Prepare(type); var enemy=Spawn(type);
         if(d.Profile.Health<2) return;
         var before=enemy.Health;enemy.Hurt(enemy,1);
-        Assert.Equal(before-(enemy.ReflectShots?0:1),enemy.Health);
+        Assert.Equal(before-(enemy.AcceptShots?1:0),enemy.Health);
     }
 
     [Theory]
@@ -536,7 +543,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         CompleteSpawns();
         for(int frame=0;frame<240;frame++)
         {
-            foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e is ContentEnemy or EnemyShot && e.Alive && !e.MarkedToRemove).ToArray())
+            foreach(var sprite in engine.Entities.OfType<Sprite>().Where(e=>e is ContentEnemy or EnemyShot or XSharp.Enemies.X2.SeaCanthllerPart && e.Alive && !e.MarkedToRemove).ToArray())
             {sprite.PreThink();sprite.DoFrame();sprite.PostThink();Assert.NotNull(sprite.CurrentAnimation);}
             CompleteSpawns();
         }

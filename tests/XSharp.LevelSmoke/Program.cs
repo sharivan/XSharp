@@ -70,6 +70,7 @@ internal static class Program
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);

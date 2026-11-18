@@ -87,8 +87,10 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-gas-pipe-flame-pulse.flac` |
 | X2 | `c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac` | `x2-39-morgun-flame-shot.flac` |
 | X2 | `4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac` | `x2-3B-disk-boy-disk-throw.flac` |
+| X2 | `a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac` | `x2-5D-sea-canthller-gate-movement.flac` |
 | X2 | `e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac` | `x2-5E-sole-solar-primary-beam.flac` |
 | X2 | `25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac` | `x2-5F-gas-pipe-ignition.flac` |
+| X2 | `addd657c7b7b5e8fd69a326a8ab79840eaaa7dfb84e969333dd6764e52db5c99.flac` | `x2-70-sea-canthller-movement.flac` |
 | X2 | `012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801.flac` | `x2-71-slidame-field-movement.flac` |
 | X2 | `23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac` | `x2-74-jelly-seeker-electric-discharge.flac` |
 | X2 | `c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac` | `x2-7C-blecker-projectile-shot.flac` |
@@ -114,4 +116,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 101 renamed audio files and 101 renamed individual manifests.
+Current inventory: 103 renamed audio files and 103 renamed individual manifests.

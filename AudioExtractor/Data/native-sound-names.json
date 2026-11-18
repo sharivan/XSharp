@@ -487,6 +487,20 @@
     "Evidence": "2AC6E7"
   },
   {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 112,
+    "Name": "Sea Canthller Movement",
+    "Evidence": "07D890"
+  },
+  {
+    "Game": "X2",
+    "Context": "Song-15",
+    "Command": 93,
+    "Name": "Sea Canthller Gate Movement",
+    "Evidence": "07D986;07DAEA"
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 66,

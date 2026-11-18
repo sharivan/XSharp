@@ -16,10 +16,16 @@
     { "address": "07D918", "length": 209, "sha256": "BA0A9817AD96B572A29CB177D79083C2775DE250F6609CF8AEFF1B6C9A0B5B19", "purpose": "timed route action, native helper and 5D queue gate" },
     { "address": "07DA00", "length": 64, "sha256": "BA22498430E3761010E84962926E5C157804F22599BE321879287F575A341478", "purpose": "random and unconditional jumps in the route stream" },
     { "address": "07DA54", "length": 191, "sha256": "4F1AA64A7B9E6E4ACCCA521F048028BFDEDE8DFBF43A99B76298012BFF34D612", "purpose": "exit controller and secondary 5D gate" },
-    { "address": "07DB57", "length": 48, "sha256": "C1283EA8321BDFE159B4482394E984B0DB07680A38CF2B2B705C66196BB27103", "purpose": "angle and magnitude to velocity through the WRAM Cx4 helper" }
+    { "address": "07DB57", "length": 48, "sha256": "C1283EA8321BDFE159B4482394E984B0DB07680A38CF2B2B705C66196BB27103", "purpose": "angle and magnitude to velocity through the WRAM Cx4 helper" },
+    { "address": "06CC5A", "length": 64, "sha256": "5555EB15E91522DA010ED4BFC8C2FFA0EF62D79BC2EEE31CB7BC80A6BA4F126E", "purpose": "linked type 2A initial HP, animation and dispatch selectors" },
+    { "address": "0396F4", "length": 58, "sha256": "6186DC24F2363542153135FBC9E27030B12867020337BD6A07FC2C224E386786", "purpose": "part loss, parent counter decrement and effect" },
+    { "address": "04DE84", "length": 12, "sha256": "5E7210D23548A00CDBE4779F5EEEC9952599B20ECD520D281489D688617D615E", "purpose": "six stage 03 map recipe offsets" },
+    { "address": "04E290", "length": 54, "sha256": "9F13C188FB4EA40F5E98ADDD893838E5DEEEFB76A357B5957281D4434F77BC98", "purpose": "stage 03 gate open and restore map recipes" },
+    { "address": "028400", "length": 512, "sha256": "70ABE518D67F10DA108A5A0E714255C1FE843F40D055EE8A1D172DB4752CECC4", "purpose": "Cx4 PB 02, velocity conversion at PC 10 and heading at PC 1F" },
+    { "address": "029200", "length": 512, "sha256": "D8034BC583D0DD0ADF067D98346E1C4AC45C971BEA6689FB42D400B3926F19CF", "purpose": "Cx4 PB 09 trigonometric helpers" }
   ],
   "observed": [
-    "The type 29 parent is placed by stage 03 at (384, 1216), then initializes its own origin to (128, 1200) and HP to 6. It allocates eight actor-pool children with ID 2A and subtypes 7 through 0. Each receives the parent's direct-page slot address in its word 33.",
+    "The type 29 parent is placed by stage 03 at (384, 1216), then initializes its own origin to (128, 1200) and its remaining-part counter at offset 3F to 6. It allocates eight actor-pool children with ID 2A and subtypes 7 through 0. Each receives the parent's direct-page slot address in its word 33.",
     "The actor follows a script. Opcode 00 reads a five-byte waypoint command. The target becomes eligible for advancing after both integer-coordinate differences are strictly below 16. Steering uses the angle calculation at 7E2683 and increments or decrements the current angle by four toward its target.",
     "Opcode 02 reads a timed action. Opcode 04 advances past its three-byte record. Opcode 06 selects one of two 16-bit route offsets depending on whether the native RNG low nibble is below six. Opcode 08 jumps directly to a 16-bit route offset. Route offsets and targets observed at runtime identify data bank 06.",
     "The route movement call at 07D890 queues 70 only when 09CC & 7 is zero. Call 07D986 queues 5D after 2AA811 in the timed action. Code 07DAEA queues another 5D after the same helper during teardown. Both are located in the native parent controller and separate from the linked actor behavior."
@@ -28,6 +34,7 @@
     "emulator": "BizHawk 2.11 / BSNESv115+",
     "emulatorSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
     "captureScript": "tools/bizhawk/MMX2_SeaCanthller_Capture.lua",
+    "captureScriptRevision": "b56f65d",
     "captureScriptSha256": "6E46AEB1F45251FBE85E232F13939D4E37E90DF2A907E5543BFAC8EB241A5B5D",
     "method": "Boot from power-on, request stage 03/checkpoint 1 through the native reload, and move only X toward the placement during the first 48 frames. There are no actor or ROM writes and sound output is muted.",
     "checkpointFrame": 2134,
@@ -56,9 +63,49 @@
     "lastSampleFrame": 3934,
     "lastParentRouteOffset": 56
   },
+  "bodyReplay": {
+    "captureScriptSha256": "9227F07D1D54989EE6D4FE2B1BCEE771A63EF240F07D186E120684288BFC2148",
+    "checkpointFrame": 2134,
+    "lastFrame": 4534,
+    "hostFrames": 2400,
+    "bodyUpdates": 2348,
+    "captureFiles": {
+      "actors.csv": "8BF488079FF376EB2CDB430B3A6C43B725D65324B677FBCC10997C1708A6BAE5",
+      "body-input.csv": "D9659CEE1A3F2E4416A0973EF59502FE48185125FAAB9692D2D07A7C186FD974",
+      "dispatch.csv": "26FC2694BCDD16E2108BF6EC41D4B8CE4D565315A24F0D9058CB6EF8BEDD39B2",
+      "maps.csv": "772F4F9D26AB03439E2FB2AB7E79DE5319AF96F429BECF2CA33F7CD706BB6FE8"
+    },
+    "fixture": "XSharp.Tests/Fixtures/Enemies/sea-canthller-body.csv",
+    "fixtureSha256Lf": "8C5245C5398C57740B17413E4D6D42458C4F769E545538B61ECB4C5DF410B2F8",
+    "fixtureTool": "tools/parity/package_sea_canthller_capture.py",
+    "fields": "24.8 positions, signed velocities, 9-bit heading, next magnitude, route cursor, sound requests and gate writes",
+    "inputs": "Captured logic counter, player X, part attack flags, cooldown and the results of the body's RNG calls",
+    "soundCalls": { "70": 265, "5D": 8, "context": "Song-15" },
+    "firstGate": { "selector": 0, "map": 4, "x": 296, "startY": 1272, "endY": 1160, "stepY": -16 },
+    "childSoundSites": [
+      { "address": "0392F2", "command": "2D", "count": 24 },
+      { "address": "0393E5", "command": "13", "count": 15 },
+      { "address": "03925D", "command": "73", "count": 2 }
+    ]
+  },
+  "cx4Geometry": {
+    "method": "The controlled probe writes test vectors to the WRAM mailbox immediately before the game's Cx4 call and reads the inputs and output words at the 65816 port access sites.",
+    "headingSamples": 1024,
+    "velocitySamples": 768,
+    "angleCsvSha256": "A86EBA6502C475AF9083C1B6F813C66B7C033E2C7383775878E840E267CF5F16",
+    "polarCsvSha256": "0AAA4B5D24FA0D2155A49646AB97A97D5E9C6E7C2162461CFECEB81CB2AF579B",
+    "arithmetic": "Integer length, strict restoring division, arcsine, quadrant folding, signed Q16 coefficients and separately truncated projected velocity. The engine reverses native Y velocity to match its coordinate convention.",
+    "instructionReference": "https://github.com/mstan/snesrecomp/blob/93fc677/runner/src/snes/cx4.c"
+  },
+  "integration": {
+    "body": "The controller uses the native route, a separate serialized encounter with eight independently animated targets and native first-gate writes on the revision-matched imported stage. Waypoint and gate requests use the precached Song-15 bank.",
+    "gateExtractor": "MegaEDXCore/MegaEDX/Mmx2SeaCanthllerGateMaps.cs",
+    "runtimeSmoke": "tests/XSharp.LevelSmoke/SeaCanthllerSmoke.cs checks eight poses, the first gate, the cached native sound, and advancing 24 frames from a restored save.",
+    "oldSaves": "The body keeps its serialized fields unchanged. Earlier saves without a linked encounter retain their previously serialized body and resume its fallback controller."
+  },
   "pending": [
-    "The capture covers the first RNG branch and the first timed helper. Later route actions, child combat, damage and teardown still need live observation.",
-    "The source-bank audio comparison for 70 is in native-audio-repeat-research.md. This muted capture records queue entry and cadence. Mixed SPC audio arbitration and subsequent bank switches are separate checks.",
-    "The XSharp actor still uses the functional swimming approximation. The body route, type 2A children, and encounter audio still need engine integration."
+    "The extended capture covers the first RNG branch and first gate. Later route actions, part damage thresholds and exit need independent live coverage.",
+    "The type 2A searchlight, player capture, projectile 12 and 13 behavior and child sound bindings still need integration.",
+    "SPC channel arbitration and mixed output need verification separately from the recorded logic-frame requests."
   ]
 }

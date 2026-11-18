@@ -733,9 +733,9 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/29-sea-canthller",
       "Entry": "07D762",
-      "Status": "pending native translation",
+      "Status": "body route and linked sprites translated; part attacks pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "2348 body updates matched with recorded external inputs; later gates, combat and teardown pending"
     },
     {
       "Game": "X2",

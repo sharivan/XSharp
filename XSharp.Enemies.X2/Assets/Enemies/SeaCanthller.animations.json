@@ -1,0 +1,33 @@
+{
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "AssemblyId": 53,
+  "Table": 3132345,
+  "Entries": [
+    3132399,
+    3132404,
+    3132409,
+    3132414,
+    3132419,
+    3132424,
+    3132429,
+    3132434,
+    3132439,
+    3132444,
+    3132449,
+    3132463,
+    3132483,
+    3132497,
+    3132502,
+    3132507
+  ],
+  "Segments": [
+    {
+      "Address": 3132345,
+      "Bytes": "NgA7AEAARQBKAE8AVABZAF4AYwBoAHYAigCYAJ0AogA="
+    },
+    {
+      "Address": 3132399,
+      "Bytes": "EIAA/f8QgAH9/xCAAv3/EIAD/f8QgAT9/xCABf3/EIAG/f8QgAf9/xCACP3/EIAJ/f8gAAogAAsgAAwggAv0/yAADSAADjAADwEBDzAADyCADu7/CAAQCAARCAAQCIAS9P8QgBP9/xCADf3/EIAL/f8="
+    }
+  ]
+}

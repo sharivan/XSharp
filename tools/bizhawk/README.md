@@ -176,13 +176,25 @@ e um diretório de saída já existente. Passe por `--lua` um arquivo que
 invoque a captura a partir do power-on.
 
 ```lua
-assert(loadfile([[C:/path/to/tools/bizhawk/MMX2_SeaCanthller_Capture.lua]]))([[C:/private/sea-canthller-capture]], 1800)
+assert(loadfile([[C:/path/to/tools/bizhawk/MMX2_SeaCanthller_Capture.lua]]))([[C:/private/sea-canthller-capture]], 2400)
 ```
 
 O script usa a recarga nativa do checkpoint 1 da fase 03 e aproxima X da
 colocação durante os primeiros 48 quadros. `actors.csv` acompanha posições,
 velocidades e fases do corpo e dos oito filhos. `dispatch.csv` registra as
 entradas de controlador e as chamadas de áudio com o contador lógico.
+`body-input.csv` registra X, contador e comandos dos segmentos antes da
+atualização do corpo. `maps.csv` registra as escritas da comporta.
 `boot.txt` termina com `Complete` quando a captura encontra corpo e filhos.
 O [registro de origem](../../docs/enemies/native/sea-canthller-source.json)
-documenta os resultados, hashes e limites dessa primeira captura.
+documenta os resultados, hashes e limites das capturas. Para regenerar a
+fixture do corpo a partir da captura passiva, execute na raiz do repositório
+
+```powershell
+python tools/parity/package_sea_canthller_capture.py C:/private/sea-canthller-capture XSharp.Tests/Fixtures/Enemies/sea-canthller-body.csv
+```
+
+Para isolar a aritmética do Cx4, passe `true` como terceiro argumento ao
+script. Esse modo altera o mailbox com vetores controlados a partir do
+quadro 750 e gera `angle.csv` e `polar.csv` nos pontos de acesso aos
+registradores do Cx4. Use a captura passiva para regenerar a fixture.
