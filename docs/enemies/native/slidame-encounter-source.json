@@ -194,11 +194,143 @@
       "gate": "Small object 07 owner remains alive and the owner's teardown counter matches the small object's generation byte. Side and body have additional calls to the shared 08E0F0 helper."
     }
   ],
-  "adapter": "The five native placements use a strictly gated vertical approach. The adapter keeps their native relative rise distances available for authored levels, rounds the start coordinates to pixels and leaves the body at the anchor until the linked controller is implemented.",
+  "adapter": "The five native placements use a strictly gated vertical approach. The adapter keeps their native relative rise distances available for authored levels, rounds the start coordinates to pixels and holds the body at the anchor with the stored rise velocity until the linked controller is implemented.",
   "pending": [
     "Body visual and combat geometry, stage globals, attachment effect 03/05 and the two 06 side-device lifecycles.",
     "Effects and projectile collision, post-arrival damage, drift and stage transitions.",
     "Cue hookup and audibility verification in the corresponding level sound contexts.",
-    "Live original-versus-engine trace for the complete encounter."
-  ]
+    "Live original-versus-engine trace for the linked controller and stage 09."
+  ],
+  "runtimeObservation": {
+    "emulator": "BizHawk 2.11 / BSNESv115+",
+    "emulatorSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "harness": "tools/bizhawk/MMX2_Slidame_Capture.lua",
+    "harnessLfSha256": "2B76D2F3CBF53D6FCA5D622C76A170822533A7723117DE4CAB98C5BC68410FE7",
+    "actorTraceLfSha256": "59E9BD9C897DDEEFB65FD8BA0BA64A29F2DC7C06D63D0A024B9CA22A04E5E76B",
+    "queueTraceLfSha256": "B7CB71A517EEBB3BE175D7293F15F8E8F818AA362970A95FE1E6FDA895F92629",
+    "setup": "Boot to stage 00, reload checkpoint 1, move X to the encounter and hold X at (6455,688) before each sample update. Leave enemy updates and banks under original control. Sound output is muted.",
+    "coordinates": "Positions are 24-bit integers with eight fractional bits. Original signed 8.8 VY is upward-positive.",
+    "body": {
+      "slot": "0D18",
+      "activationFrame": 1877,
+      "anchorFrame": 1982,
+      "verifiedRisingSteps": 105,
+      "anchorRaw": [
+        1671168,
+        104960
+      ],
+      "retainedUpwardSpeedRaw": 672,
+      "departureSelectedFrame": 2196
+    },
+    "sideDeviceTransitions": {
+      "0D58": [
+        {
+          "frame": 1982,
+          "phase": "00",
+          "xRaw": 1667072,
+          "yRaw": 106240
+        },
+        {
+          "frame": 1983,
+          "phase": "02",
+          "xRaw": 1666560,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2016,
+          "phase": "04",
+          "xRaw": 1650176,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2056,
+          "phase": "06",
+          "xRaw": 1650176,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2195,
+          "phase": "08",
+          "xRaw": 1667200,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2196,
+          "phase": "0C",
+          "xRaw": 1667200,
+          "yRaw": 106240
+        }
+      ],
+      "0D98": [
+        {
+          "frame": 1982,
+          "phase": "00",
+          "xRaw": 1674752,
+          "yRaw": 106240
+        },
+        {
+          "frame": 1983,
+          "phase": "02",
+          "xRaw": 1675264,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2016,
+          "phase": "04",
+          "xRaw": 1691648,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2056,
+          "phase": "06",
+          "xRaw": 1691648,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2195,
+          "phase": "08",
+          "xRaw": 1674624,
+          "yRaw": 106240
+        },
+        {
+          "frame": 2196,
+          "phase": "0C",
+          "xRaw": 1674624,
+          "yRaw": 106240
+        }
+      ]
+    },
+    "sideCue71": {
+      "queueSite": "01B31A",
+      "requests": 16,
+      "frames": [
+        2067,
+        2083,
+        2101,
+        2117,
+        2134,
+        2150,
+        2167,
+        2183
+      ],
+      "updates": [
+        240,
+        0,
+        16,
+        32,
+        48,
+        64,
+        80,
+        96
+      ],
+      "requestsPerFrame": 2
+    },
+    "bodyCue5D": {
+      "queueSite": "01AF8E",
+      "requests": 8,
+      "firstFrame": 2189,
+      "lastFrame": 2196
+    },
+    "limits": "Private Intro trace with forced player positioning. Queue observation only; no evidence for emitted PCM or stage 09 runtime."
+  }
 }

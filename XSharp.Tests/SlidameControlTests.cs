@@ -59,9 +59,12 @@ public partial class CommonEnemyIntegrationTests
 
         TickSlidame(body);
         Assert.Equal(new Vector(100, targetY), body.Origin);
-        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
-        TickSlidame(body);
-        Assert.Equal(new Vector(100, targetY), body.Origin);
+        for (int frame = 0; frame < 3; frame++)
+        {
+            Assert.Equal(new Vector(0, -step), body.Velocity);
+            TickSlidame(body);
+            Assert.Equal(new Vector(100, targetY), body.Origin);
+        }
         Assert.Empty(cues);
     }
 

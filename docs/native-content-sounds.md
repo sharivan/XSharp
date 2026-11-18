@@ -540,8 +540,12 @@ actor or stage state before an engine cue can be assigned:
   `40` and `80` on the body at `$01:D819`. The body consumes the combined
   `C0` in phase 06 and requests Common 5D at `$01:AF8E`. While a side
   device is emitting with its stop bit clear, the original requests 71
-  on stage 00 or 72 elsewhere on each sixteenth global update. The body
-  approach is implemented. Cue playback depends on the linked controller.
+  on stage 00 or 72 elsewhere on each sixteenth global update. A controlled
+  BizHawk Intro capture verified all 105 body movement updates, including
+  the snap to `(6528,410)` with the upward velocity still stored. The two
+  side devices issued 16 requests for 71 in eight pairs, and the body
+  issued 5D on every update from frame 2189 through 2196. The XSharp approach
+  is implemented. Cue playback depends on the linked controller.
 - **X2 Sea Canthller** requests 70 at `$07:D890` when the global update is a
   multiple of eight during one path phase. It requests 5D at `$07:D986` and
   `$07:DAEA` after a shared encounter helper. Command 70 resolves to distinct

@@ -65,8 +65,12 @@ public sealed class Slidame : ContentEnemy
 
         // $01:AF6B clears both fractional bytes after the post-motion tolerance check.
         Origin = (Origin.X.Floor(), anchorY);
-        Velocity = Vector.NULL_VECTOR;
         phase = Phase.AtAnchor;
         CurrentAnimationName = "Idle";
     }
+
+    // Phase 06 does not call the motion helper. The 8.8 rise velocity is still
+    // stored and later consulted by the stage departure path.
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+        => phase == Phase.AtAnchor ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
 }

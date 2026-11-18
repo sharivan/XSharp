@@ -1,0 +1,87 @@
+-- Capture Slidame in a private Mega Man X2 USA session on BSNESv115+.
+-- Pass an existing output directory as the script argument. Start from power-on.
+-- The setup reloads Intro checkpoint 1 and moves X directly to the encounter.
+-- Only player state is forced during sampling. The actor code runs in the ROM.
+local root = assert(..., "Expected a private output directory")
+local log = assert(io.open(root.."/boot.txt","w"))
+local function mark(...)
+  log:write(table.concat({...}," ").."\n"); log:flush()
+end
+local function r8(a) return memory.read_u8(a,"WRAM") end
+local function r16(a) return memory.read_u16_le(a,"WRAM") end
+local function r24(a) return memory.read_u24_le(a,"WRAM") end
+local function w8(a,v) memory.write_u8(a,v,"WRAM") end
+local function w16(a,v) memory.write_u16_le(a,v,"WRAM") end
+local function w24(a,v) memory.write_u24_le(a,v,"WRAM") end
+local function frame(pad)
+  local defaults={Up=false,Down=false,Left=false,Right=false,A=false,B=false,X=false,Y=false,L=false,R=false,Start=false,Select=false}
+  for k,v in pairs(pad or {}) do defaults[k]=v end
+  joypad.set(defaults,1)
+  emu.frameadvance()
+end
+local function active()
+  return r8(0xD1)==4 and r8(0xD2)==4 and r8(0x9D9)==2 and r8(0x1FAD)==0
+end
+local function main()
+  assert(gameinfo.getromhash():upper()=="637079014421563283CDED6AEAA0604597B2E33C")
+  client.SetSoundOn(false)
+  client.unpause()
+  for i=1,1800 do
+    frame({Start=i%120<4})
+    if active() then break end
+  end
+  assert(active(),"intro boot")
+  mark("Intro",emu.framecount(),r16(0x9DD),r16(0x9E0))
+  w8(0x1FB4,1);w8(0x1FB3,2);w8(0xD2,6);w8(0xD6,1)
+  for _=1,900 do frame(); if active() then break end end
+  assert(active(),"intro checkpoint reload")
+  mark("Checkpoint",emu.framecount(),r16(0x9DD),r16(0x9E0),r16(0x1E5D),r16(0x1E60))
+  for _=1,240 do
+    local x=r16(0x9DD)
+    if x>=6455 then break end
+    w24(0x9DC,math.min(6455,x+15)*256)
+    w24(0x9DF,688*256)
+    w16(0x9F2,0); w16(0x9F4,0);w8(0xA03,0x78)
+    frame()
+  end
+  mark("At encounter",emu.framecount(),r16(0x9DD),r16(0x9E0),r16(0x1E5D),r16(0x1E60))
+  local rows=assert(io.open(root.."/frames.csv","w"))
+  rows:write("frame,tick,x,y,camera_x,camera_y,slot,id,subtype,phase,substate,object_x,object_y,vx,vy,dp37,dp33,dp1e,encounter_state,dp3e\n")
+  local cues=assert(io.open(root.."/queues.csv","w")); cues:write("frame,tick,pc,slot,command\n")
+  local hooks={}
+  for _, pc in ipairs({0x01AF8E,0x01B31A,0x01B322,0x01E95D,0x08E0F3}) do
+    hooks[#hooks+1]=event.on_bus_exec(function()
+      cues:write(string.format("%d,%d,%06X,%04X,%02X\n",emu.framecount()+1,r8(0x9CC),pc,emu.getregister("D"),emu.getregister("A")%256))
+    end,pc,"Slidame queue observer","System Bus")
+  end
+  local function record(slot)
+    if r8(slot)==0 then return end
+    local typ=r8(slot+0x0A)
+    if slot<0x10D8 and typ~=4 and typ~=6 then return end
+    if slot>=0x1518 and slot<0x1818 and typ~=3 then return end
+    if slot>=0x1818 and typ~=3 and typ~=5 and typ~=7 then return end
+    -- Small object slots have only 0x20 bytes. Keep large-only fields blank.
+    local large = slot < 0x1818
+    local row={emu.framecount(),r8(0x9CC),r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),
+      slot,typ,r8(slot+0x0B),r8(slot+1),r8(slot+2),r24(slot+4),r24(slot+7),
+      r16(slot+0x1A),r16(slot+0x1C),large and r8(slot+0x37) or "",large and r16(slot+0x33) or "",
+      r8(slot+0x1E),r8(0x1F5E),large and r8(slot+0x3E) or ""}
+    rows:write(table.concat(row,",").."\n")
+  end
+  for i=1,530 do
+    w24(0x9DC,6455*256);w24(0x9DF,688*256)
+    w16(0x9F2,0);w16(0x9F4,0);w8(0xA03,0x78)
+    frame()
+    for slot=0x0D18,0x1098,0x40 do record(slot) end
+    for slot=0x1518,0x17D8,0x40 do record(slot) end
+    for slot=0x1818,0x1CF8,0x20 do record(slot) end
+    if i%60==0 then rows:flush();cues:flush() end
+  end
+  for _, id in ipairs(hooks) do event.unregisterbyid(id) end
+  rows:close();cues:close()
+  mark("Complete",emu.framecount(),r16(0x1E5D),r16(0x1E60))
+end
+local ok,e=xpcall(main,debug.traceback)
+if not ok then mark("ERROR",e) end
+log:close()
+client.exit()

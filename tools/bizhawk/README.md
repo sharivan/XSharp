@@ -114,3 +114,23 @@ amostras e escopo. O baseline do BSNESv115+ ficou abaixo de 60 fps nessa
 configuracao GDI privada mesmo sem o script. Esses valores demonstram a remocao
 do gargalo do Lua e a compatibilidade funcional; nao garantem uma taxa absoluta
 em todos os computadores, fases ou backends.
+
+## Captura do Slidame
+
+`MMX2_Slidame_Capture.lua` captura o encontro da fase introdutória no BizHawk
+2.11 com BSNESv115+ e a ROM X2 USA indicada acima. Use uma configuração
+privada e diretórios próprios para gravação, conforme o
+[procedimento de captura](../../docs/physics-movies.md). Inicie a ROM do
+zero e passe por `--lua` um script que chama a captura com um diretório de
+saída já existente.
+
+```lua
+assert(loadfile([[C:/path/to/tools/bizhawk/MMX2_Slidame_Capture.lua]]))([[C:/private/slidame-capture]])
+```
+
+O script recarrega o checkpoint 1 e posiciona X perto do encontro. Os
+arquivos `frames.csv` e `queues.csv` registram o estado dos atores e as
+chamadas de áudio. Ao final, `boot.txt` registra `Complete`. O
+[registro da investigação](../../docs/enemies/native/slidame-encounter-source.json)
+contém os hashes e as contagens de atualizações observadas. A captura usa
+som silenciado.
