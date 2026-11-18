@@ -96,6 +96,8 @@ internal sealed class SeaCanthllerRoute
     internal int AttackCooldown => attackCooldown;
     internal byte Attack { get; set; }
     internal bool PastLastFork => Cursor >= 0xB8;
+    internal bool SearchlightInhibited => PastLastFork || phase != Phase.Traveling;
+    internal Vector PlacementOffset => offset;
     internal bool Removed => phase == Phase.Finished;
 
     internal void Reset(Vector placement)

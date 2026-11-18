@@ -52,6 +52,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
             foreach (var type in new[] { typeof(XSharp.Enemies.X2.SeaCanthllerPart),
                          typeof(XSharp.Enemies.X2.SeaCanthllerEncounter), typeof(XSharp.Enemies.X2.SeaCanthllerProjectile),
+                         typeof(XSharp.Enemies.X2.SeaCanthllerSearchlight),
                          typeof(XSharp.Enemies.X2.X2ActorDispatcher) })
                 actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         }

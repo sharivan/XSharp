@@ -33,6 +33,8 @@ internal sealed class SeaCanthllerPart : Enemy
     internal int Part { get; set; }
     private bool broken;
     private bool preparingBubble;
+    [XSharp.Serialization.NotSerializable]
+    private SeaCanthllerSearchlight? searchlight;
 
     protected override void OnCreate()
     {
@@ -74,6 +76,18 @@ internal sealed class SeaCanthllerPart : Enemy
 
     private void UpdateAttack(SeaCanthllerEncounter encounter)
     {
+        if (Part == 1)
+        {
+            var light = FindSearchlight();
+            if (light == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+            {
+                light = Engine.Entities.Create<SeaCanthllerSearchlight>().Target;
+                light.Part = Engine.Entities.GetReferenceTo(this);
+                light.Spawn();
+                searchlight = light;
+            }
+            light?.Advance(this, encounter);
+        }
         if (Part == 2 && encounter.Route.Attack == 2)
             encounter.LaunchVolley(Origin); // $03:9384
         if (Part != 6) return;
@@ -99,6 +113,7 @@ internal sealed class SeaCanthllerPart : Enemy
     {
         if (broken) return false;
         broken = true;
+        FindSearchlight()?.Stop();
         Body.Target?.LosePart();
         X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin + ExplosionOffsets[Part]);
         int selector = Pieces[Part].Broken;
@@ -111,6 +126,18 @@ internal sealed class SeaCanthllerPart : Enemy
         }
         return false;
     }
+
+    protected override void OnDeath()
+    {
+        FindSearchlight()?.Stop();
+        searchlight = null;
+        base.OnDeath();
+    }
+
+    private SeaCanthllerSearchlight? FindSearchlight() => Part == 1
+        ? searchlight ??= Engine.Entities.OfType<SeaCanthllerSearchlight>()
+            .FirstOrDefault(light => light.Part.Target == this && !light.MarkedToRemove)
+        : null;
 
     protected override Box GetHitbox()
     {

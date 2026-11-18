@@ -142,7 +142,7 @@
     "traceRows": 4933,
     "traceRowsSha256LfWithoutHeader": "9A53800DA75B6AB2AE90718FFB66B2B26E98C1CC3DB482311CA7A3AFCF62CD0C",
     "unchangedBaselineStreams": ["actors.csv", "body-input.csv", "dispatch.csv", "maps.csv"],
-    "sweep": "Subtype 1 rotates with a signed step and reverses at the 20 and E0 thresholds. A living part can sweep with parent command 00. The aim is relative to (bodyX + 23, bodyY + 24), with a wide capture gate and a narrow damage gate.",
+    "sweep": "Subtype 1 rotates with a signed step and reverses at the 20 and E0 thresholds. A living part can sweep with parent command 00. The aim is relative to (bodyX + 23, bodyY + 21), with a wide capture gate and a narrow damage gate. The screen window uses (bodyX + 23, bodyY + 24).",
     "blockedPlayerRegions": [[768, 1152, 1216, 1344], [2112, 2240, 1152, 1664], [2688, 2944, 1152, 1280]],
     "regionBounds": "[minimum X, exclusive maximum X, minimum Y, exclusive maximum Y]",
     "capture": { "pc": "039267", "frame": 2390, "tick": 28, "xHealth": 16 },
@@ -158,9 +158,21 @@
     "rendering": "The original fills two Cx4 scanline windows and rotates their HDMA buffers on odd/even logic ticks. The capture records window flags and blend control. Per-scanline output and interrupted release still need live validation.",
     "ppuReference": "https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/ppu/window.cpp"
   },
+  "searchlightReplay": {
+    "fixture": "XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv",
+    "fixtureSha256Lf": "E3AD900AE807BC5EE671C4AFBCD5BF8753E36A230B3DF3B3C15802FCC8440588",
+    "captureFramesPerMode": 540,
+    "modes": [
+      { "mode": "beam-visual", "updates": 491, "inputSha256": "E9BE045C578F52DF29EDA67143C5426FA4B7F25DBB05186A0BBFF74147D102C1" },
+      { "mode": "beam-motion", "updates": 485, "inputSha256": "B961B31BBC07FF1604C4E36142B47C7BB503A5F1ACAA7351455D17D39DE7A4E7" }
+    ],
+    "method": "The motion probe holds Left for 64 host frames after acquisition. X responds while the beam is active. The replay supplies native player position, hurt state, camera and encounter phase at each executed update.",
+    "comparison": "Controller phase, sweep angle, angular step, Song-15 sound requests, damage-call decisions, parent command changes and number of RNG draws.",
+    "rendering": "XSharp draws a scanline-based mask behind the HUD with the wide sweep and narrow damage beam. This uses an alpha overlay. The original color math, alternating effects and exact scanline edges remain open."
+  },
   "pending": [
     "The extended capture covers the first RNG branch and first gate. Later route actions, part damage thresholds and exit need independent live coverage.",
-    "The type 2A searchlight, player capture and their 73 and 2D sound bindings still need integration.",
+    "The searchlight controller and sound bindings are integrated. Exact PPU color math, interrupted release and X's physical response to beam damage still need end-to-end parity coverage.",
     "The projectile comparisons cover flight and animation. Exact weapon and player contact results, recycled projectile velocity words before the first movement tick, child destruction timing and SPC arbitration still need coverage.",
     "SPC channel arbitration and mixed output need verification separately from the recorded logic-frame requests."
   ]

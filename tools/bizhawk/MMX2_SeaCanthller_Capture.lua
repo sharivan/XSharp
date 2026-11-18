@@ -17,8 +17,8 @@ local function w24(a, value) memory.write_u24_le(a, value, "WRAM") end
 local function active(stage)
   return r8(0xD1) == 4 and r8(0xD2) == 4 and r8(0x9D9) == 2 and r8(0x1FAD) == stage
 end
-local function frame(start)
-  joypad.set({Start = start == true, Up = false, Down = false, Left = false, Right = false,
+local function frame(start, left)
+  joypad.set({Start = start == true, Up = false, Down = false, Left = left == true, Right = false,
     A = false, B = false, X = false, Y = false, L = false, R = false, Select = false}, 1)
   emu.frameadvance()
 end
@@ -120,8 +120,10 @@ local function main()
   local maps = assert(io.open(root .. "/maps.csv", "w"))
   maps:write("frame,tick,x,y,map\n")
   local hooks = {}
-  local shots, beam
-  if combat == "beam" then
+  local shots, beam, beamInputs, windows, beamStart
+  local beamVisual = combat == "beam-visual"
+  local beamMove = combat == "beam-motion"
+  if combat == "beam" or beamVisual or beamMove then
     beam = assert(io.open(root .. "/searchlight.csv", "w"))
     beam:write("frame,tick,pc,slot,step,angleWord,blend,command,partX,partY,playerX,playerY,playerVX,playerVY,player26,playerHealth,player0A62,window0,window1,windowMix,aim\n")
     for _, pc in ipairs({0x0391F9, 0x039233, 0x03925D, 0x039261, 0x039267, 0x0392B1,
@@ -129,11 +131,51 @@ local function main()
       hooks[#hooks + 1] = event.on_bus_exec(function()
         local slot = emu.getregister("D")
         local parent = r16(slot + 0x33)
+        if pc == 0x039267 and not beamStart then
+          beamStart = emu.framecount() + 1
+          mark("Searchlight acquired", beamStart)
+        end
         beam:write(table.concat({emu.framecount() + 1, r8(0x9CC), string.format("%06X", pc),
           slot, r8(slot + 3), r16(slot + 0x1E), r8(0xC5), r8(parent + 0x3B), r16(slot + 5), r16(slot + 8),
           r24(0x9DC), r24(0x9DF), r16(0x9F2), r16(0x9F4), r8(0x9FE), r8(0x9FF), r8(0xA62),
           r8(0x8ED), r8(0x8F4), r8(0x1FAB), r16(0x7F86)}, ",") .. "\n")
       end, pc, "Sea Canthller searchlight", "System Bus")
+    end
+    if beamVisual or beamMove then
+      beamInputs = assert(io.open(root .. "/searchlight-inputs.csv", "w"))
+      beamInputs:write("frame,tick,step,angleWord,bounces,x,y,playerX,playerY,camX,camY,health,hurt,command,disabled,teardown\n")
+      for _, pc in ipairs({0x0391BF, 0x0391F9, 0x0392B1, 0x039375}) do
+        hooks[#hooks + 1] = event.on_bus_exec(function()
+          local slot = emu.getregister("D")
+          beamInputs:write(table.concat({emu.framecount() + 1, r8(0x9CC), r8(slot + 3), r16(slot + 0x1E),
+            r8(slot + 0x37), r16(slot + 5), r16(slot + 8), r16(0x9DD), r16(0x9E0),
+            r16(0x1E5D), r16(0x1E60), r8(0x9FF), r8(0xA62), r8(r16(slot + 0x33) + 0x3B),
+            r8(0x1F5D), r8(0x1F5A)}, ",") .. "\n")
+        end, pc, "Sea Canthller searchlight inputs", "System Bus")
+      end
+    end
+    if beamVisual then
+      windows = assert(io.open(root .. "/searchlight-windows.csv", "w"))
+      windows:write("frame,tick,camX,camY,sourceX,sourceY,leftAngle,rightAngle,width,blend,red,green,blue,left,right\n")
+      local function edge(address)
+        local bytes = memory.read_bytes_as_array(address, 225, "WRAM")
+        local first = bytes[0] ~= nil and 0 or 1
+        local hex = {}
+        for row = 1, 225 do hex[row] = string.format("%02X", bytes[first + row - 1]) end
+        return table.concat(hex)
+      end
+      hooks[#hooks + 1] = event.on_bus_exec(function()
+        local tick = r8(0x9CC)
+        local slot = emu.getregister("D")
+        local narrow = r8(slot + 3) == 4
+        local angle = r8(slot + 0x1F) - 128
+        local spread = narrow and 0 or 16
+        local address = (tick & 1) == 0 and 0x1E000 or 0x1E200
+        windows:write(table.concat({emu.framecount() + 1, tick,
+          r16(0x1E5D), r16(0x1E60), r16(slot + 5) + 23, r16(slot + 8) + 24,
+          angle - spread, angle + spread, narrow and 256 or 0,
+          r8(0xC5), r8(0xCB), r8(0xCC), r8(0xCD), edge(address), edge(address + 0x100)}, ",") .. "\n")
+      end, 0x0396C7, "Sea Canthller Cx4 window output", "System Bus")
     end
   elseif combat then
     assert(combat == "passive" or combat == "volley" or combat == "bubble" or combat == "volley-flight",
@@ -207,7 +249,11 @@ local function main()
       w8(0xA03, 0x78)
     end
     if calibration then calibration.beforeFrame(i) end
-    frame()
+    local moved = beamMove and beamStart and emu.framecount() >= beamStart and emu.framecount() < beamStart + 64
+    frame(false, moved)
+    if beamVisual and (i == 228 or i == 257 or i == 296 or i == 471) then
+      client.screenshot(root .. "/frame-" .. emu.framecount() .. ".png")
+    end
     for slot = 0xD18, 0x1098, 0x40 do
       local id = r8(slot + 0x0A)
       if r8(slot) ~= 0 and (id == 0x29 or id == 0x2A) then
@@ -240,6 +286,8 @@ local function main()
   maps:close()
   if shots then shots:close() end
   if beam then beam:close() end
+  if beamInputs then beamInputs:close() end
+  if windows then windows:close() end
   assert(not combatCommand or forcedCombat, "Controlled command did not run")
   assert(observedParent and observedChildren, "Capture did not activate the complete actor")
   mark("Complete", emu.framecount(), frames)

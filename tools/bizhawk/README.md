@@ -214,3 +214,12 @@ Use `"beam"` como quarto argumento para registrar a busca, a captura, o
 dano e a liberação no arquivo `searchlight.csv`. Com 2.400 quadros, esse
 modo reproduziu os quatro arquivos da captura passiva com os mesmos hashes.
 Ele acrescenta apenas observação nas rotinas de busca e captura.
+
+Os modos `"beam-visual"` e `"beam-motion"` também gravam as entradas do
+controlador. O primeiro registra as janelas do Cx4 e quatro imagens de
+referência. O segundo pressiona Esquerda pelos 64 quadros posteriores à
+captura. Grave 540 quadros por modo para regenerar a fixture do holofote.
+
+```powershell
+python tools/parity/package_sea_canthller_capture.py C:/private/beam-visual XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv --searchlight C:/private/beam-motion
+```

@@ -733,12 +733,13 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/29-sea-canthller",
       "Entry": "07D762",
-      "Status": "body route and linked projectile attacks translated; searchlight pending",
+      "Status": "body route, projectile attacks and searchlight translated; full encounter parity pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "VerifiedScopes": [
         "2348 body updates matched with recorded external inputs",
-        "1678 projectile flight updates matched, including 314 homing updates"
+        "1678 projectile flight updates matched, including 314 homing updates",
+        "976 searchlight updates matched with recorded external inputs"
       ]
     },
     {

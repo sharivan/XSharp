@@ -32,6 +32,7 @@ public sealed class SeaCanthller : ContentEnemy
         Engine.PrecacheEntityAssets<SeaCanthllerEncounter>();
         Engine.PrecacheEntityAssets<SeaCanthllerPart>();
         Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
+        Engine.PrecacheEntityAssets<SeaCanthllerSearchlight>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
     }

@@ -623,7 +623,9 @@ actor or stage state before an engine cue can be assigned:
   searchlight capture identifies Song-15/73 as **Sea Canthller Searchlight
   Sweep** and Song-15/2D as **Sea Canthller Searchlight Capture**. The
   2 and 24 queue calls respectively follow the original 128- and 8-tick
-  gates. The controller bindings remain open. See the
+  gates over that observation. The XSharp controller requests both
+  cues from the precached Song-15 bank and reproduces the timing in
+  the two searchlight fixtures. See the
   [isolated SPC bank comparison](native-audio-repeat-research.md).
 - **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
   flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that

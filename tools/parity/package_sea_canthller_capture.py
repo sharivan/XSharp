@@ -96,8 +96,26 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--projectiles", type=Path, nargs="*", metavar="ADDITIONAL_CAPTURE",
                         help="Package projectile motion instead of the body.")
+    parser.add_argument("--searchlight", type=Path, nargs="*", metavar="ADDITIONAL_CAPTURE",
+                        help="Package searchlight transitions and effects instead of the body.")
     args = parser.parse_args()
-    if args.projectiles is not None:
+    if args.searchlight is not None:
+        fields = ("frame", "tick", "step", "angleWord", "bounces", "x", "y", "playerX", "playerY",
+                  "camX", "camY", "health", "hurt", "command", "disabled", "teardown")
+        with args.output.open("w", encoding="utf-8", newline="") as target:
+            writer = csv.writer(target, lineterminator="\n")
+            writer.writerow(("capture", *fields, "sound", "hit", "nextCommand", "draws"))
+            for case, root in enumerate([args.capture, *args.searchlight]):
+                events = defaultdict(set)
+                for event in records(root, "searchlight.csv"):
+                    events[event["frame"]].add(event["pc"])
+                for sample in records(root, "searchlight-inputs.csv"):
+                    sites = events[sample["frame"]]
+                    sound = 0x73 if "03925D" in sites else 0x2D if "0392F2" in sites else 0
+                    command = 0x40 if "039267" in sites else 0 if "03934B" in sites else -1
+                    writer.writerow((case, *(sample[field] for field in fields), sound, int("03933B" in sites),
+                                     command, int("039331" in sites)))
+    elif args.projectiles is not None:
         print(f"Packaged {package_projectiles([args.capture, *args.projectiles], args.output)} projectile updates.")
     else:
         print(f"Packaged {package(args.capture, args.output)} original body updates.")
