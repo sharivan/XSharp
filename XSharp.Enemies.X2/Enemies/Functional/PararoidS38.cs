@@ -28,6 +28,9 @@ public sealed class PararoidS38 : ContentEnemy
     [NotSerializable] private PararoidS38Assembly? assembly;
     [NotSerializable] private PararoidS38Arena? arena;
     [NotSerializable] private PararoidS38Junk? junk;
+    [NotSerializable] private PararoidS38SecondEncounter? second;
+    internal PararoidS38SecondEncounter? Second => second ??= Engine.Entities.OfType<PararoidS38SecondEncounter>()
+        .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38Assembly? Assembly => assembly ??= Engine.Entities.OfType<PararoidS38Assembly>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38Arena? Arena => arena ??= Engine.Entities.OfType<PararoidS38Arena>()
@@ -35,7 +38,7 @@ public sealed class PararoidS38 : ContentEnemy
     internal PararoidS38Junk? Junk => junk ??= Engine.Entities.OfType<PararoidS38Junk>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
-    protected override EnemyProfile SelectProfile() => Assembly == null ? Data.Profile : AssembledProfile;
+    protected override EnemyProfile SelectProfile() => Assembly == null && Second == null ? Data.Profile : AssembledProfile;
 
     [Precache]
     internal static void Precache()
@@ -44,6 +47,7 @@ public sealed class PararoidS38 : ContentEnemy
         Engine.PrecacheEntityAssets<PararoidS38Assembly>();
         Engine.PrecacheEntityAssets<PararoidS38Arena>();
         Engine.PrecacheEntityAssets<PararoidS38Junk>();
+        Engine.PrecacheEntityAssets<PararoidS38SecondEncounter>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
@@ -58,15 +62,24 @@ public sealed class PararoidS38 : ContentEnemy
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        if (Subtype != 0 || PixelOrigin != (2976, 352) ||
+        if (!((Subtype == 0 && PixelOrigin == (2976, 352)) || (Subtype == 1 && PixelOrigin == (4000, 1888))) ||
             Engine.CurrentLevelPackage is not { Game: OriginalGame.X2, Stage: 1 } package ||
             !package.Entries["level.json"].TryGetProperty("sourceSha1", out var revision) ||
             !string.Equals(revision.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
             return;
 
-        assembly = Engine.Entities.Create<PararoidS38Assembly>().Target;
-        assembly.Initialize(this);
-        assembly.Spawn();
+        if (Subtype == 1)
+        {
+            second = Engine.Entities.Create<PararoidS38SecondEncounter>().Target;
+            second.Initialize(this);
+            second.Spawn();
+        }
+        else
+        {
+            assembly = Engine.Entities.Create<PararoidS38Assembly>().Target;
+            assembly.Initialize(this);
+            assembly.Spawn();
+        }
         RefreshProfile();
         Health = AssembledProfile.Health;
         ContactDamage = AssembledProfile.Damage;
@@ -81,6 +94,11 @@ public sealed class PararoidS38 : ContentEnemy
         if (Arena is { Defeating: true } ending)
         {
             ending.AdvanceDefeat(this);
+            return;
+        }
+        if (Second is { } secondEncounter)
+        {
+            secondEncounter.Advance(this);
             return;
         }
         if (Assembly is not { } active)
@@ -157,6 +175,43 @@ public sealed class PararoidS38 : ContentEnemy
         Invincible = false;
     }
 
+    internal void AdvanceSecondEncounter(Vector placement, ref bool started)
+    {
+        if (!started)
+        {
+            if (Engine.Player is not { Alive: true, Dying: false } player || player.PixelOrigin.X <= placement.X - 128)
+                return;
+            if (Arena == null)
+            {
+                arena = Engine.Entities.Create<PararoidS38Arena>().Target;
+                arena.Initialize(this);
+                arena.Spawn();
+                arena.RequestLock(player, placement);
+            }
+            if (Engine.Camera.Left != placement.X - 160) return;
+            // $01:C440 releases X and creates type 14/02 in this update.
+            Origin = placement + (32, 144);
+            Velocity = Vector.NULL_VECTOR;
+            Visible = true;
+            Animating = false;
+            SetCurrentAnimationByName("Original", 50);
+            Arena!.ReleasePlayer();
+            junk = Engine.Entities.Create<PararoidS38Junk>().Target;
+            junk.Initialize(this, placement);
+            junk.Spawn();
+            started = true;
+            return;
+        }
+        if (Arena is { CombatReady: false } attaching)
+        {
+            attaching.AdvanceAttachment(this, placement);
+            Junk!.Advance(this, presentAssembledBody: false);
+            if (attaching.CombatReady) EnableCombat();
+            return;
+        }
+        Junk!.Advance(this, presentAssembledBody: true);
+    }
+
     internal void PlayJunkCue(byte command) => PlayNativeSound(command, command switch
     {
         0x31 => "Old Robot takeoff",
@@ -169,7 +224,7 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void DoPhysics()
     {
-        if (Junk != null) return;
+        if (Junk != null || Second != null) return;
         if (Arena is { } activeArena &&
             (!activeArena.CombatReady || activeArena.Defeating || activeArena.CombatReadyFrame == Engine.FrameCounter))
             return;
@@ -202,8 +257,33 @@ public sealed class PararoidS38 : ContentEnemy
         arena = null;
         Assembly?.Kill();
         assembly = null;
+        Second?.Kill();
+        second = null;
         base.OnDeath();
     }
+}
+
+internal sealed class PararoidS38SecondEncounter : Entity
+{
+    internal EntityReference<PararoidS38> Body { get; private set; } = null!;
+    private Vector placement;
+    private bool started;
+
+    internal void Initialize(PararoidS38 body)
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+        placement = body.Origin;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    internal void Advance(PararoidS38 body) => body.AdvanceSecondEncounter(placement, ref started);
 }
 
 internal sealed class PararoidS38Assembly : Entity

@@ -29,7 +29,6 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
         Action.Shoot, Action.Select, Action.Wait, Action.Select
     ];
 
-    private const int Gravity = 64; // Normal difficulty, $06:C3CF.
     private Phase phase;
     private Action action;
     private int step;
@@ -51,7 +50,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
     internal bool Fighting => phase == Phase.Fighting;
 
     internal byte Advance(int playerX, int cameraY, byte tick, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
-        Func<bool> fire)
+        Func<bool> fire, int gravity = 64)
     {
         switch (phase)
         {
@@ -80,7 +79,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
         }
         if (action is Action.Wait or Action.Shoot)
             return WaitOrFire(fire);
-        return Jump(playerX, draw, collisionAt);
+        return Jump(playerX, draw, collisionAt, gravity);
     }
 
     private void Emerge(int cameraY, byte tick, Func<Vector, CollisionData> collisionAt)
@@ -114,7 +113,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
         shake = -shake;
     }
 
-    private byte Jump(int playerX, Func<ushort> draw, Func<Vector, CollisionData> collisionAt)
+    private byte Jump(int playerX, Func<ushort> draw, Func<Vector, CollisionData> collisionAt, int gravity)
     {
         bool longJump = action == Action.LongJump;
         int fall = longJump ? 8 : 6;
@@ -133,7 +132,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
                 break;
             case 4:
                 Pose = 6;
-                Direction risingContact = Move(collisionAt);
+                Direction risingContact = Move(collisionAt, gravity);
                 if ((risingContact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
                 if ((risingContact & Direction.UP) != 0) upward = 0;
                 if (upward < 0 || (risingContact & Direction.UP) != 0)
@@ -146,15 +145,15 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
                 Face(playerX - Origin.X.Floor());
                 if (--timer == 0)
                 {
-                    upward = Gravity;
-                    horizontal = Gravity * Facing.GetHorizontalSignal();
+                    upward = gravity;
+                    horizontal = gravity * Facing.GetHorizontalSignal();
                     step = fall;
                 }
                 break;
             case var value when value == fall:
                 Pose = 8;
-                if (longJump) horizontal += Gravity * Facing.GetHorizontalSignal();
-                Direction fallingContact = Move(collisionAt);
+                if (longJump) horizontal += gravity * Facing.GetHorizontalSignal();
+                Direction fallingContact = Move(collisionAt, gravity);
                 if ((fallingContact & Direction.DOWN) != 0)
                 {
                     step = fall + 2;
@@ -194,9 +193,10 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
         timer = 16;
     }
 
-    private Direction Move(Func<Vector, CollisionData> collisionAt)
+    private Direction Move(Func<Vector, CollisionData> collisionAt, int gravity)
     {
-        upward -= Gravity;
+        // $04:85C9 loads $06:C3CF[$1F53] on each combat update.
+        upward -= gravity;
         var before = Origin.RoundToFloor();
         Vector desired = Origin + Velocity;
         var next = desired.RoundToFloor();

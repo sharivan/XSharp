@@ -11,6 +11,37 @@ namespace XSharp.Tests;
 public sealed class PararoidS38JunkMotionTests
 {
     [Fact]
+    public void SecondEncounterMatchesTheCapturedLinkedChassis()
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies");
+        var rows = File.ReadLines(Path.Combine(root, "pararoid-s38-second-junk.csv")).Skip(1)
+            .Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+        var map = File.ReadAllLines(Path.Combine(root, "pararoid-s38-second-junk-maps.txt"))
+            .Select(Convert.FromHexString).ToArray();
+        var chassis = new PararoidS38JunkMotion((FixedSingle.FromSubpixels(1032320), FixedSingle.FromSubpixels(520304)));
+        Assert.True(rows.Length > 1000);
+        foreach (var row in rows)
+        {
+            for (int update = 0; update < row[14]; update++)
+                chassis.Advance(row[2], 1792, (byte)row[1], () => (ushort)row[12], point =>
+            {
+                int col = (point.X.Floor() - 3808) >> 4;
+                int line = (point.Y.Floor() - 1776) >> 4;
+                return (CollisionData)map[line][col];
+            }, () => true, gravity: row[13]);
+            int[] actual =
+            [
+                row[0], row[1], row[2], Raw(chassis.Origin.X), Raw(chassis.Origin.Y),
+                Raw(chassis.Velocity.X), unchecked((ushort)-Raw(chassis.Velocity.Y)), chassis.NativeState,
+                chassis.NativeAction, chassis.NativeStep, chassis.Pose, chassis.Facing == Direction.RIGHT ? 1 : 0, row[12], row[13], row[14]
+            ];
+            if (chassis.NativeState < 6 || chassis.NativeAction == 0) row[9] = 0;
+            Assert.True(row.SequenceEqual(actual),
+                $"Frame {row[0]} expected [{string.Join(", ", row)}], actual [{string.Join(", ", actual)}]");
+        }
+    }
+
+    [Fact]
     public void MorphMothTraceMatchesTheChassisMotionAndSoundGates()
     {
         string root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies");

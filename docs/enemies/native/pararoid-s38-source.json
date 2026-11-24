@@ -598,5 +598,62 @@
       "screenshotSha256": "4073240B0C83ACF3C5D0E0CDDFDA27B2EDE56C76ABD517678981F7D273103083",
       "traceSha256": "EFA3BE0554BC31E16AB28D90F1C328ABF35C319D135C5FA4C7D66AA5A88B38E2"
     }
+  },
+  "secondEncounter": {
+    "placement": {
+      "stage": 1,
+      "checkpoint": 3,
+      "subtype": 1,
+      "x": 4000,
+      "y": 1888
+    },
+    "route": "Load the genuine Stage Select state from native Continue, press Up and Start, reload checkpoint 3 through MMX2_StageRoute, wait 95 frames, walk left to the ladder at X 3377..3391, descend until Y >= 1864, then move right into the room.",
+    "controllerSources": {
+      "01:C440": "Add (32,144), zero velocity, release player input, choose action 8 step 4 with delay 1.",
+      "01:C638": "Decrement the delay and allocate type 14 subtype 2 with its parent link.",
+      "04:8338": "Subtype 0 and subtype 2 both dispatch to 04:8340.",
+      "04:8381": "Subtype 0 adds (46,92) and clears facing bit 6. Subtype 2 keeps the parent coordinates and facing.",
+      "04:85C9": "Each combat update loads the gravity byte from 06:C3CF indexed by WRAM 1F53. Table bytes are 40,20,80. Meaning and producer of this global index remain to be established.",
+      "2F:AD46": "The landing animation extends to 2F:AD59. Complete metadata now covers its end marker before the next selector at 2F:AD5A."
+    },
+    "capture": {
+      "core": "BSNESv115+",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "bodySha256": "B27E524FD428223887E5EFA018481D718929677C515B7B1066D0F41CCA8D8A89",
+      "linkedSha256": "230F31E5C0A48AE7580A60CD6F90785BC046EFBCA77BCFA47B94E5F0265EBE23",
+      "gravityProbeSha256": "A527160B2DFA402D533FAC661A9F5D94A0E5B85777BF33B64A95AAA728C1EA96",
+      "activeStateSha256": "7AAB743E740239FC5065BD0242723BE89931AB4C0240F78D4EB22D5C4304D8ED",
+      "finalScreenshotSha256": "D5CA1A47CB3A9630793175E3C4CDCB450C9858AE0386EA2D3D0CBED31F0F64E5",
+      "fixture": "XSharp.Tests/Fixtures/Enemies/pararoid-s38-second-junk.csv",
+      "fixtureSha256": "4B23D012F508564BCBD36BDD32CAED8ED787A65825A8A9D0F1AD70A49417C847",
+      "mapFixture": "XSharp.Tests/Fixtures/Enemies/pararoid-s38-second-junk-maps.txt",
+      "mapBounds": [
+        3808,
+        1776,
+        4144,
+        2048
+      ],
+      "mapSource": "Foreground map collision fields from the imported X2/01.xlevel package.",
+      "rows": 1250,
+      "advancedRows": 1241,
+      "heldRows": 9,
+      "fixtureMethod": "Exclude the allocation row at 18396. Preserve the native 24.8 origin, signed velocity bit patterns, state, action, step, pose and direction. Supply player X and observed RNG as model inputs. Replay the saved native arena to probe 04:85D1 for gravity. The index uses 0 then 2 then 0, giving gravity 64 then 128 then 64. Tag nine unchanged combat-controller rows using the original linked trace coordinates, velocity, state, action, step, timer, script start, pose and facing. These held rows do not call the model. This tests the actor with external scheduling and gravity inputs.",
+      "frameRange": [
+        18397,
+        19646
+      ]
+    },
+    "runtime": "The imported revision-pinned subtype-1 placement creates a serializable second-encounter sidecar, locks its arena, releases X immediately at camera alignment, creates the linked chassis at placement plus (32,144), and uses the existing attachment, combat sounds and defeat controller. The regular XSharp path uses gravity 64.",
+    "validation": [
+      "Nine focused Pararoid tests passed, including the earlier 1336-row first encounter trace and this 1250-row second encounter trace.",
+      "DX9 LevelSmoke on imported X2 stage 01 passed both arena entries and save-state restoration, the original opening sound gates, linked movement, cached combat sounds and first-room defeat.",
+      "28 device-free Lua checks passed, including upper route, ladder alignment, persistent lower route and unsupported checkpoint validation.",
+      "Full XSharp.Tests suite: 2360 passed and the same 31 failing test names as the preceding 2359-pass baseline. No additional failure was introduced."
+    ],
+    "pending": [
+      "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
+      "Validate detachable scrap-part damage, the chassis-to-free-body transition, and the remaining native body action schedule.",
+      "Validate full multi-part rendering, hitstop and RNG scheduling against a complete native encounter replay."
+    ]
   }
 }

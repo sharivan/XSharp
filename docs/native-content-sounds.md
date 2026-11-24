@@ -644,6 +644,16 @@ actor or stage state before an engine cue can be assigned:
   these requests at relative logic updates 0, 72, 145 and 218. XSharp
   precaches Song-12 before the encounter and uses these event gates.
   The subtype-0 defeat calls the generic blast helper at `$01:C9AD`.
+
+    The second placement, subtype 1 at (4000,1888), releases X at camera
+    alignment and creates linked type 14/02 underground at (4032,2032).
+    It skips the subtype-0 assembly pulse and transformation burst.
+    Both linked chassis variants dispatch to `$04:8340` and share the
+    movement, takeoff, landing and projectile sound gates. The second
+    encounter now uses that controller. Its 1,250-frame model fixture
+    supplies the original player, RNG, gravity and held-update inputs.
+    Runtime gravity defaults to 64. The changing `$1F53` gravity index
+    and detached-body actions still require integration and validation.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

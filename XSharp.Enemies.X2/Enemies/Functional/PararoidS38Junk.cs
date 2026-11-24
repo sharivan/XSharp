@@ -17,7 +17,7 @@ internal sealed class PararoidS38Junk : Entity
     internal void Initialize(PararoidS38 body, Vector placement)
     {
         Body = Engine.Entities.GetReferenceTo(body);
-        Motion = new(placement.RoundToFloor() + (46, 92));
+        Motion = new(placement.RoundToFloor() + (body.Subtype == 1 ? (32, 144) : (46, 92)));
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
         animation.Set(scripts.Table, 0x1B, scripts.Read);
     }

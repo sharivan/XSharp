@@ -88,10 +88,51 @@ internal static class PararoidS38Smoke
         defeatState.Position = 0;
         using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
         Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
+        CheckSecondEncounter();
         Console.WriteLine("Pararoid S-38 opening, arena, linked movement, attack audio and defeat replay passed.");
         return 0;
 
         PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
+
+        void CheckSecondEncounter()
+        {
+            engine.Camera.FocusOn = null!;
+            engine.Camera.NoConstraints = true;
+            engine.Camera.StopMoving();
+            engine.Camera.LeftTop = (3830, 1792);
+            engine.Player.Origin = (3873, 1967);
+            int previousRequests = requests.Count;
+            for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+            Require(Body().Subtype == 1 && Body().Health == 36 && engine.Player.InputLocked,
+                "The second placement did not reserve its arena while waiting for the camera.");
+            engine.Camera.NoConstraints = false;
+            engine.Camera.FocusOn = engine.Player;
+            for (int i = 0; i < 100 && engine.Player.InputLocked; i++) BaseEngine.RunSingleFrame();
+            Require(!engine.Player.InputLocked && Body().Origin == (4032, 2032) && Body().Invincible,
+                "The second opening did not release X at its native underground attachment position.");
+            Require(requests.Count == previousRequests, "The second opening reused subtype-0 transformation sounds.");
+
+            using var secondState = new MemoryStream();
+            using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            var positions = ObserveSecondEncounter();
+            Require(positions.Any(p => p.X != 4032 || p.Y != 2032) && !Body().Invincible,
+                "The second linked chassis did not emerge and expose the body.");
+            secondState.Position = 0;
+            using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            Require(ObserveSecondEncounter().SequenceEqual(positions),
+                "The second encounter motion diverged after restoring its sidecar.");
+        }
+
+        XSharp.Math.Fixed.Geometry.Vector[] ObserveSecondEncounter()
+        {
+            var positions = new List<XSharp.Math.Fixed.Geometry.Vector>();
+            for (int i = 0; i < 850; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                positions.Add(Body().Origin);
+            }
+            return positions.ToArray();
+        }
 
         NativeSoundRequest[] EndDefeat()
         {

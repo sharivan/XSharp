@@ -2,6 +2,7 @@ local out, checkpoint, probe, stageSelectState, menuMoves = ...
 local script = debug.getinfo(1,"S").source:sub(2)
 local folder = assert(script:match("^(.*[/\\])"),"Load the capture with its full path")
 local route = assert(loadfile(folder.."MMX2_StageRoute.lua"))()
+local approach = assert(loadfile(folder.."MMX2_PararoidS38_Approach.lua"))().new(checkpoint)
 local status=assert(io.open(out.."/boot.txt","w"))
 local trace=assert(io.open(out.."/trace.csv","w"))
 local frames=assert(io.open(out.."/frames.csv","w"))
@@ -34,7 +35,7 @@ local function log(file, frame, pc, slot, a)
   csv(file,frame,r8(0x9CC),pc,slot,r8(slot+0x0A),r8(slot+0x0B),r8(slot+1),r8(slot+2),r8(slot+3),r24(slot+4),r24(slot+7),
     r16(slot+0x1A),r16(slot+0x1C),r8(slot+0x27),r8(slot+0x0F),r8(slot+0x11),r8(slot+0x33),r8(slot+0x36),r8(slot+0x39),
     r8(slot+0x3B),r16(slot+0x3C),r8(slot+0x13),r16(slot+0x14),r8(slot+0x17),
-    r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),a)
+    r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),a,r8(slot+0x1E),r8(0x1F53))
 end
 
 local function captureArena()
@@ -89,7 +90,8 @@ local function main()
   client.unpause()
   route.selectStage(stageSelectState,1,menuMoves,recordEntry)
   route.reloadCheckpoint(1,checkpoint,recordEntry)
-  local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a\n"
+  if checkpoint==3 then for _=1,95 do route.step() end end
+  local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a,gravity,gravityIndex\n"
   trace:write(head) frames:write(head)
   local sites={0x01C31A,0x01C395,0x01C3DF,0x01C422,0x01C823,0x01C834,0x01C866,0x01C870,0x01C8AD,0x01C96F,0x01C981}
   if probe=="arena-exit" then
@@ -103,16 +105,16 @@ local function main()
   end
   csv(status,"Checkpoint",emu.framecount(),r16(0x9DD),r16(0x9E0))
   status:flush()
-  for i=1,750 do
+  local approachFrame=0
+  for i=1,2400 do
+    approachFrame=i-1
     local slot=findBody()
     if slot~=0 and r8(slot+1)>=2 then
       recordEntry("Actor")
       break
     end
-    assert(i<750,"The normal-input approach did not reach the Pararoid")
-    local x=r16(0x9DD)
-    -- Walk beneath the hanging barrier at X=2800 from checkpoint 1.
-    step(false,checkpoint==1 and x<2890,checkpoint==3 and x>3860,false,i%22<10)
+    assert(i<2400,"The normal-input approach did not reach the Pararoid")
+    route.step(approach(i,r16(0x9DD),r16(0x9E0)))
   end
   if probe=="arena-exit" then
     captureArena()
@@ -141,9 +143,7 @@ local function main()
         end
       end
     end
-    local right=checkpoint==1 and x<2880
-    local left=checkpoint==3 and x>3860
-    step(false,right,left,(right or left) and i%58<24,i%22<10)
+    route.step(approach(approachFrame+i,x,y))
   end
   csv(status,"Complete",emu.framecount(),count)
 end
