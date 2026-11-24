@@ -654,6 +654,285 @@
       "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
       "Validate detachable scrap-part damage, the chassis-to-free-body transition, and the remaining native body action schedule.",
       "Validate full multi-part rendering, hitstop and RNG scheduling against a complete native encounter replay."
-    ]
+    ],
+    "detachmentProbe": {
+      "setup": "Reload the private native active-arena state produced by Stage Select, checkpoint 3 and normal inputs. Release all buttons. At relative update 419, OR bit 0 into the linked type-14 actor byte 39 to isolate the destruction handshake. This bypasses part damage and its explosion.",
+      "rawTraceSha256": "B672A8F3D0730F6D52093352DCDBA9B75321BFD6AFF6EF8952482F3F4B6C8B2D",
+      "scriptSha256": "3F56C0BEB2E4F5179E5E61737C872A70B674EDDBA132BCB3E1A6E4F5B0870DDF",
+      "stateSha256": "7AAB743E740239FC5065BD0242723BE89931AB4C0240F78D4EB22D5C4304D8ED",
+      "rows": 1000,
+      "observations": [
+        "The attached-body gate increments while the injected child destruction bit remains set. Separation happens at gate E0, not immediately upon the first bit.",
+        "The native action is 0E for one sample, then action 04 step 00. 01:C918 restores saved body HP, small-body collision, animation selector 18, and clears the attachment gate.",
+        "After separation the body reaches native action 02, action 04 and action 06 jump paths. HP bytes with bit 7 set are transient hurt markers, not extra health.",
+        "This controlled probe establishes a transition to reproduce. It does not verify the natural projectile-to-part damage path."
+      ],
+      "milestones": [
+        {
+          "relativeFrame": 418,
+          "frame": 18814,
+          "action": 8,
+          "step": 6,
+          "gate": 0,
+          "attachmentStep": 4,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1028480,
+            477520
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 419,
+          "frame": 18815,
+          "action": 8,
+          "step": 6,
+          "gate": 0,
+          "attachmentStep": 4,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1028480,
+            477520
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 420,
+          "frame": 18816,
+          "action": 8,
+          "step": 6,
+          "gate": 1,
+          "attachmentStep": 4,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1028480,
+            477520
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 642,
+          "frame": 19038,
+          "action": 8,
+          "step": 6,
+          "gate": 223,
+          "attachmentStep": 4,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1004416,
+            502096
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 643,
+          "frame": 19039,
+          "action": 14,
+          "step": 0,
+          "gate": 224,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1004416,
+            502096
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 644,
+          "frame": 19040,
+          "action": 4,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 36,
+          "origin24_8": [
+            1004416,
+            502096
+          ],
+          "velocity16": [
+            0,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 645,
+          "frame": 19041,
+          "action": 4,
+          "step": 2,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 161,
+          "origin24_8": [
+            1004416,
+            502096
+          ],
+          "velocity16": [
+            65216,
+            1280
+          ]
+        },
+        {
+          "relativeFrame": 655,
+          "frame": 19051,
+          "action": 4,
+          "step": 2,
+          "gate": 0,
+          "attachmentStep": 4,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            1004096,
+            500864
+          ],
+          "velocity16": [
+            65216,
+            1232
+          ]
+        },
+        {
+          "relativeFrame": 681,
+          "frame": 19077,
+          "action": 4,
+          "step": 4,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            995776,
+            485680
+          ],
+          "velocity16": [
+            65216,
+            0
+          ]
+        },
+        {
+          "relativeFrame": 711,
+          "frame": 19107,
+          "action": 4,
+          "step": 6,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            988672,
+            506464
+          ],
+          "velocity16": [
+            0,
+            64096
+          ]
+        },
+        {
+          "relativeFrame": 727,
+          "frame": 19123,
+          "action": 0,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            988672,
+            506464
+          ],
+          "velocity16": [
+            0,
+            64096
+          ]
+        },
+        {
+          "relativeFrame": 728,
+          "frame": 19124,
+          "action": 2,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            988672,
+            506464
+          ],
+          "velocity16": [
+            0,
+            64096
+          ]
+        },
+        {
+          "relativeFrame": 797,
+          "frame": 19193,
+          "action": 2,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            1001920,
+            506400
+          ],
+          "velocity16": [
+            320,
+            64528
+          ]
+        },
+        {
+          "relativeFrame": 866,
+          "frame": 19262,
+          "action": 4,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            988736,
+            506592
+          ],
+          "velocity16": [
+            0,
+            64528
+          ]
+        },
+        {
+          "relativeFrame": 946,
+          "frame": 19342,
+          "action": 6,
+          "step": 0,
+          "gate": 0,
+          "attachmentStep": 0,
+          "hpAndHurtFlag": 24,
+          "origin24_8": [
+            1005696,
+            506512
+          ],
+          "velocity16": [
+            320,
+            64288
+          ]
+        }
+      ],
+      "nativeSources": [
+        "01:C6D2",
+        "01:C918",
+        "01:C4EF",
+        "01:C48F",
+        "01:C4B8",
+        "01:C526"
+      ],
+      "implementationStatus": "Pending free-body controller and detachable-part damage integration."
+    }
   }
 }
