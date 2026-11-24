@@ -11,10 +11,11 @@ internal static class PararoidS38Smoke
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 1 &&
             engine.HasNativeSoundAssets(OriginalGame.X2, "Song-12"),
             "Use the imported X2 stage 01 and installed Song-12 assets.");
+        var previousBounds = engine.CameraConstraintsBox;
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
         engine.Camera.StopMoving();
-        engine.Camera.LeftTop = (2816, 256);
+        engine.Camera.LeftTop = (2806, 256);
         engine.Player.NoClip = true;
         engine.Player.Origin = (2890, 351);
 
@@ -23,9 +24,17 @@ internal static class PararoidS38Smoke
         {
             if (request.Source == typeof(PararoidS38).FullName) requests.Add(request);
         };
+        for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+        Require(requests.Count == 0 && engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256) &&
+            engine.CameraConstraintsBox.Width == engine.Camera.Width && engine.CameraConstraintsBox.Height == engine.Camera.Height,
+            "The activation gate did not reserve the arena while waiting for the camera.");
+        engine.NoCameraConstraints = false;
+        engine.Camera.NoConstraints = false;
+        engine.Camera.FocusOn = engine.Player;
         for (int i = 0; i < 50 && requests.Count == 0; i++) BaseEngine.RunSingleFrame();
         Require(requests is [{ Command: 0x75, Context: "Song-12" }] && IsCachedVoicePlaying(0x75),
             "The first pulse did not start a cached Song-12 voice.");
+        Require(engine.Camera.LeftTop == (2816, 256), "Normal camera following did not reach the arena anchor.");
 
         using var state = new MemoryStream();
         using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
@@ -37,8 +46,53 @@ internal static class PararoidS38Smoke
         state.Position = 0;
         using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
         Require(Finish().SequenceEqual(expected), "The opening cues diverged after restoring the assembly.");
-        Console.WriteLine("Pararoid S-38 opening, precached voices and save-state replay passed.");
+
+        for (int i = 0; i < 60; i++) BaseEngine.RunSingleFrame();
+        Require(!engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256),
+            "The handoff must release the player while retaining the arena.");
+        var attached = Body();
+        BaseEngine.RunSingleFrame();
+        Require(attached.Invincible && attached.Origin == (3022.75, 444.25) &&
+            attached.CurrentAnimation.CurrentFrame == 71, "The body did not attach at the linked actor's coordinates.");
+        for (int i = 0; i < 11; i++) BaseEngine.RunSingleFrame();
+        Require(attached.Invincible && attached.CurrentAnimation.CurrentFrame == 72,
+            "The assembly pose finished before its script's last marker.");
+        BaseEngine.RunSingleFrame();
+        Require(!attached.Invincible && attached.CurrentAnimation.CurrentFrame == 73,
+            "The assembly end marker did not expose the damageable body.");
+
+        attached.Health = 0;
+        int firstBlast = requests.Count;
+        for (int i = 0; i < 100; i++) BaseEngine.RunSingleFrame();
+        using var defeatState = new MemoryStream();
+        using (var writer = new BinaryWriter(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        var expectedEnding = EndDefeat();
+        var blasts = requests.Skip(firstBlast).ToArray();
+        Require(blasts.Length is 11 or 12 && blasts.All(r => r.Context == "Common" && r.Command is 0x23 or 0x26) &&
+            blasts.Zip(blasts.Skip(1)).All(pair => pair.Second.Frame - pair.First.Frame == 16),
+            "The defeat cues did not follow the native 16-update gate.");
+        defeatState.Position = 0;
+        using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
+        Console.WriteLine("Pararoid S-38 opening, arena, attachment, defeat cues and save-state replay passed.");
         return 0;
+
+        PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
+
+        NativeSoundRequest[] EndDefeat()
+        {
+            int first = requests.Count;
+            for (int i = 0; i < 79; i++) BaseEngine.RunSingleFrame();
+            Require(Body().Health == 0 && engine.CameraConstraintsBox.Width == engine.Camera.Width,
+                "The arena opened before the 180th defeat update.");
+            BaseEngine.RunSingleFrame();
+            var bounds = engine.CameraConstraintsBox;
+            Require(!engine.Entities.OfType<PararoidS38>().Any(actor => actor.Alive) &&
+                bounds.Left == 2816 && bounds.Right == previousBounds.Right &&
+                bounds.Top == previousBounds.Top && bounds.Bottom == previousBounds.Bottom,
+                "Defeat did not restore the three saved camera edges on the final update.");
+            return requests.Skip(first).ToArray();
+        }
 
         NativeSoundRequest[] Finish()
         {
@@ -46,7 +100,7 @@ internal static class PararoidS38Smoke
             for (int i = 0; i < 218; i++) BaseEngine.RunSingleFrame();
             Require(IsCachedVoicePlaying(0x2C), "The transformation burst did not use its cached voice.");
             for (int i = 0; i < 59; i++) BaseEngine.RunSingleFrame();
-            var body = engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
+            var body = Body();
             Require(body.Origin == (3017.75, 443.25),
                 $"The imported solid map did not stop the body at the recorded position: {body.Origin}.");
             return requests.Skip(first).ToArray();

@@ -85,6 +85,36 @@
       "length": 2,
       "sha256": "9E82BB955651B8B2F97E1AFC08A225DE7B7B57A40AB49D4D773C64A73ED86FCE",
       "purpose": "First two stage-to-song entries"
+    },
+    {
+      "address": "01C682",
+      "length": 65,
+      "sha256": "7C8AF386D7BDA88FEEEA81F0872562F83B5368CA3E8687BDCDD172489CE1B60C",
+      "purpose": "Attachment animation, protected state and damageable transition"
+    },
+    {
+      "address": "04834B",
+      "length": 87,
+      "sha256": "E950055111EA98E1A42A2E884B651AA69F76953088308DBE9BEA2DB6128FBA20",
+      "purpose": "Type 14/00 initialization offsets the parent placement by (46,92)"
+    },
+    {
+      "address": "01C98A",
+      "length": 79,
+      "sha256": "6FABF9C0896AB66274780FDE842DC06DE2C78EBE1DD990E5926CB886015AC3D1",
+      "purpose": "180-update teardown, three restored camera bounds and group-1 pickup call"
+    },
+    {
+      "address": "08E10B",
+      "length": 92,
+      "sha256": "D313A7442156639B365417AC5FED732F0166AD286DA50204BEA6FB5D17D63F7A",
+      "purpose": "Shared 16-update blast command and coordinate draws"
+    },
+    {
+      "address": "2FAD18",
+      "length": 16,
+      "sha256": "3F3263140A30CEB9751D82D4C6B6D22A62E65BD72641C60D98314C1F0360A747",
+      "purpose": "Attachment and stationary junk-mounted animation scripts"
     }
   ],
   "observed": [
@@ -134,15 +164,209 @@
       }
     ],
     "captureScript": "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
-    "captureScriptLfSha256": "9A92D90F5D39DD5AD6B0DCAB3A0B4D9644229C01E190AD02F6CBDF2CC91FA124"
+    "captureScriptLfSha256": "9A92D90F5D39DD5AD6B0DCAB3A0B4D9644229C01E190AD02F6CBDF2CC91FA124",
+    "captureScriptRevision": "58890ac"
   },
   "engine": {
-    "scope": "First opening in the revision-matched imported stage. The existing approximation handles subtype 1. Functional hopping combat starts at the handoff.",
+    "scope": "Revision-matched subtype 0 opening, initial attachment, arena bounds and teardown cadence. Functional hopping combat follows attachment.",
     "pending": [
-      "Native camera lock and restoration",
       "Assembly debris and contact",
-      "Linked junk actor 14/00, its combat and cleanup",
+      "Linked actor 14/00 movement and combat after the attachment",
+      "Defeat visual motion and native group-1 pickup allocation",
       "Subtype 1 runtime validation and controller"
+    ]
+  },
+  "arenaProbe": {
+    "mode": "arena-exit",
+    "scope": "Controlled native checkpoint entry. Forces defeat state 04/00 at frame 2775; damage itself is outside the capture.",
+    "files": {
+      "arena.csv": "00AFB3F6FE4CBF1E1B87AD157AD1DC0E1742435EF14205A4AAE35B03F0E394E0",
+      "trace.csv": "F491467C15EEC2659DA0474B87B9D481F41BC6834601411798C85D66DEF39EA2"
+    },
+    "originalScriptSha256": "5F91F1AD222719C26840ACF5CA7D6AEC116FD1776C68E5F228823C48C3A56A9A",
+    "updatedCaptureScriptLfSha256": "C0D2A6017339F13A998D2C08FB7465CB4475E0080F01605447BCD9C858AE13C2",
+    "cameraSnapshots": [
+      {
+        "frame": 2192,
+        "tick": 94,
+        "left": 2806,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 1,
+        "phase": 0,
+        "substate": 4,
+        "timer": 0,
+        "hp": 0,
+        "actorPresent": true
+      },
+      {
+        "frame": 2197,
+        "tick": 99,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 1,
+        "phase": 0,
+        "substate": 4,
+        "timer": 0,
+        "hp": 0,
+        "actorPresent": true
+      },
+      {
+        "frame": 2198,
+        "tick": 100,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 1,
+        "phase": 2,
+        "substate": 12,
+        "timer": 0,
+        "hp": 36,
+        "actorPresent": true
+      },
+      {
+        "frame": 2535,
+        "tick": 181,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 0,
+        "phase": 2,
+        "substate": 12,
+        "timer": 0,
+        "hp": 36,
+        "actorPresent": true
+      },
+      {
+        "frame": 2775,
+        "tick": 165,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 0,
+        "phase": 4,
+        "substate": 0,
+        "timer": 0,
+        "hp": 0,
+        "actorPresent": true
+      },
+      {
+        "frame": 2776,
+        "tick": 166,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 0,
+        "phase": 4,
+        "substate": 2,
+        "timer": 179,
+        "hp": 0,
+        "actorPresent": true
+      },
+      {
+        "frame": 2954,
+        "tick": 88,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 2816,
+        "minY": 256,
+        "maxY": 256,
+        "input": 0,
+        "phase": 4,
+        "substate": 2,
+        "timer": 1,
+        "hp": 0,
+        "actorPresent": true
+      },
+      {
+        "frame": 2955,
+        "tick": 89,
+        "left": 2816,
+        "top": 256,
+        "minX": 2816,
+        "maxX": 3312,
+        "minY": 256,
+        "maxY": 256,
+        "input": 0,
+        "actorPresent": false
+      }
+    ],
+    "soundEvents": [
+      {
+        "frame": 2786,
+        "tick": 176,
+        "command": "23"
+      },
+      {
+        "frame": 2802,
+        "tick": 192,
+        "command": "26"
+      },
+      {
+        "frame": 2818,
+        "tick": 208,
+        "command": "23"
+      },
+      {
+        "frame": 2834,
+        "tick": 224,
+        "command": "26"
+      },
+      {
+        "frame": 2850,
+        "tick": 240,
+        "command": "23"
+      },
+      {
+        "frame": 2866,
+        "tick": 0,
+        "command": "23"
+      },
+      {
+        "frame": 2882,
+        "tick": 16,
+        "command": "26"
+      },
+      {
+        "frame": 2898,
+        "tick": 32,
+        "command": "23"
+      },
+      {
+        "frame": 2914,
+        "tick": 48,
+        "command": "23"
+      },
+      {
+        "frame": 2930,
+        "tick": 64,
+        "command": "26"
+      },
+      {
+        "frame": 2946,
+        "tick": 80,
+        "command": "23"
+      }
     ]
   }
 }

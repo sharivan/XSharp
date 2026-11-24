@@ -49,4 +49,29 @@ public sealed class PararoidS38OpeningTests
         Assert.Equal(0x75, opening.Advance(2849, 2816, NoTerrain));
         Assert.Equal(PararoidS38OpeningPhase.Assembling, opening.Phase);
     }
+
+    [Fact]
+    public void DefeatEffectOnlyDrawsRandomValuesOnTheSixteenUpdateGate()
+    {
+        static ushort UnexpectedDraw() => throw new InvalidOperationException("An off-gate update consumed RNG.");
+        for (int tick = 0; tick < 256; tick++)
+        {
+            if ((tick & 15) == 0) continue;
+            var update = PararoidS38Arena.DefeatEffect((3000, 440), (byte)tick, UnexpectedDraw);
+            Assert.Equal(0, update.Sound);
+            Assert.Null(update.Flash);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0x23)]
+    [InlineData(1, 0x26)]
+    public void DefeatEffectDrawsCueBeforeTheTwoIndependentOffsets(ushort firstDraw, byte expectedCue)
+    {
+        var values = new Queue<ushort>([firstDraw, 0x10, 0x0020]);
+        var update = PararoidS38Arena.DefeatEffect((3000.75, 440.25), 16, values.Dequeue);
+        Assert.Equal(expectedCue, update.Sound);
+        Assert.Equal(new Vector(3012, 440), update.Flash);
+        Assert.Empty(values);
+    }
 }

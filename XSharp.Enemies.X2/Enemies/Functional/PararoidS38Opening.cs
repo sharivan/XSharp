@@ -21,6 +21,7 @@ internal sealed class PararoidS38Opening(Vector placement)
     private int settlingUpdates;
 
     internal PararoidS38OpeningPhase Phase { get; private set; }
+    internal Vector Placement => placement;
     internal Vector Origin { get; private set; } = placement;
     internal Vector Velocity => Phase == PararoidS38OpeningPhase.Waiting ? Vector.NULL_VECTOR :
         (FixedSingle.FromSubpixels(FlightSpeed), FixedSingle.FromSubpixels(-upwardSpeed));

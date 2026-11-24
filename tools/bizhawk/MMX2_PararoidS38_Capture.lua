@@ -1,4 +1,4 @@
-local out, checkpoint = ...
+local out, checkpoint, probe = ...
 local status=assert(io.open(out.."/boot.txt","w"))
 local trace=assert(io.open(out.."/trace.csv","w"))
 local frames=assert(io.open(out.."/frames.csv","w"))
@@ -21,6 +21,36 @@ local function log(file, frame, pc, slot, a)
     r8(slot+0x3B),r16(slot+0x3C),r8(slot+0x13),r16(slot+0x14),r8(slot+0x17),
     r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),a)
 end
+
+local function captureArena()
+  local arena=assert(io.open(out.."/arena.csv","w"))
+  csv(arena,"frame,tick,left,top,minX,maxX,minY,maxY,input,slot,phase,substate,timer,hp")
+  local handoff,defeat=nil,nil
+  local function findBody()
+    for slot=0xD18,0x1098,0x40 do
+      if r8(slot)~=0 and r8(slot+0x0A)==0x12 then return slot end
+    end
+    return 0
+  end
+  for _=1,1050 do
+    local slot=findBody()
+    local frame=emu.framecount()
+    if slot~=0 and r8(slot+3)==10 and not handoff then handoff=frame end
+    if handoff and frame==handoff+240 and slot~=0 then
+      -- Isolate teardown from the native weapon damage table.
+      w8(slot+1,4) w8(slot+2,0) w8(slot+0x27,0)
+      defeat=frame
+      csv(status,"ForcedDeath",frame,slot)
+    end
+    csv(arena,frame,r8(0x9CC),r16(0x1E5D),r16(0x1E60),r16(0x1E6E),r16(0x1E70),
+      r16(0x1E78),r16(0x1E7E),r8(0x0A08),slot,r8(slot+1),r8(slot+2),r8(slot+0x2C),r8(slot+0x27))
+    step(false,false,false,false,false)
+    if defeat and frame>defeat+195 then break end
+  end
+  arena:close()
+  csv(status,"Complete",emu.framecount(),findBody())
+end
+
 local function main()
   assert(gameinfo.getromhash():upper()=="637079014421563283CDED6AEAA0604597B2E33C")
   client.SetSoundOn(false)
@@ -39,7 +69,11 @@ local function main()
   assert(level(1))
   local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a\n"
   trace:write(head) frames:write(head)
-  for _,site in ipairs({0x01C31A,0x01C395,0x01C3DF,0x01C422,0x01C823,0x01C834,0x01C866,0x01C870,0x01C8AD,0x01C96F,0x01C981}) do
+  local sites={0x01C31A,0x01C395,0x01C3DF,0x01C422,0x01C823,0x01C834,0x01C866,0x01C870,0x01C8AD,0x01C96F,0x01C981}
+  if probe=="arena-exit" then
+    for _,site in ipairs({0x01C9B7,0x01C9D4,0x00851E}) do table.insert(sites,site) end
+  end
+  for _,site in ipairs(sites) do
     event.on_bus_exec(function()
       local slot=emu.getregister("D")
       if r8(slot+0x0A)==0x12 then log(trace,emu.framecount()+1,string.format("%06X",site),slot,emu.getregister("A") & 255) end
@@ -61,6 +95,10 @@ local function main()
       w24(0x9DF,(1550+i*7)*256)
       step(false,false,false,false,false)
     end
+  end
+  if probe=="arena-exit" then
+    captureArena()
+    return
   end
   local count=0
   local first=nil

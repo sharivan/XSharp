@@ -643,6 +643,9 @@ actor or stage state before an engine cue can be assigned:
   transformation burst (2C) at `$01:C8AD`. A Morph Moth capture observes
   these requests at relative logic updates 0, 72, 145 and 218. XSharp
   precaches Song-12 before the encounter and uses these event gates.
+  The subtype-0 defeat calls the generic blast helper at `$01:C9AD`.
+  On logic ticks divisible by 16 it requests Common/23 or Common/26 based
+  on one RNG draw, then draws both flash coordinates independently.
 - **X3 Mine Tortoise** calls the shared 23 helper and queues a second 23 at
   `$07:CD82`. The dispatch table at `$07:CBC2` places this routine in active
   substate `0A`. The separate removal path starts at `$07:D000`.

@@ -26,7 +26,10 @@ public sealed class PararoidS38 : ContentEnemy
 
     // A separate entity preserves the body layout for older save states.
     [NotSerializable] private PararoidS38Assembly? assembly;
+    [NotSerializable] private PararoidS38Arena? arena;
     internal PararoidS38Assembly? Assembly => assembly ??= Engine.Entities.OfType<PararoidS38Assembly>()
+        .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
+    internal PararoidS38Arena? Arena => arena ??= Engine.Entities.OfType<PararoidS38Arena>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
     protected override EnemyProfile SelectProfile() => Assembly == null ? Data.Profile : AssembledProfile;
@@ -36,6 +39,8 @@ public sealed class PararoidS38 : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<PararoidS38Assembly>();
+        Engine.PrecacheEntityAssets<PararoidS38Arena>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
     }
 
@@ -68,14 +73,44 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void UpdateController()
     {
-        if (Assembly is not { } active || active.Opening.Phase == PararoidS38OpeningPhase.Handoff)
+        if (Arena is { Defeating: true } ending)
+        {
+            ending.AdvanceDefeat(this);
+            return;
+        }
+        if (Assembly is not { } active)
         {
             base.UpdateController();
             return;
         }
 
         var opening = active.Opening;
-        byte cue = opening.Advance(Engine.Player?.PixelOrigin.X, Engine.Camera.Left, CollisionAt);
+        if (opening.Phase == PararoidS38OpeningPhase.Handoff)
+        {
+            if (Arena is { CombatReady: false } attaching)
+            {
+                attaching.AdvanceAttachment(this, opening.Placement);
+                if (attaching.CombatReady) EnableCombat();
+                return;
+            }
+            if (!Animating)
+            {
+                SetCurrentAnimationByName("Idle", 0);
+                Animating = true;
+            }
+            base.UpdateController();
+            return;
+        }
+        var entrant = Engine.Player is { Alive: true, Dying: false } player ? player : null;
+        if (opening.Phase == PararoidS38OpeningPhase.Waiting && Arena == null &&
+            entrant != null && entrant.PixelOrigin.X > opening.Placement.X - 128)
+        {
+            arena = Engine.Entities.Create<PararoidS38Arena>().Target;
+            arena.Initialize(this);
+            arena.Spawn();
+            arena.RequestLock(entrant, opening.Placement);
+        }
+        byte cue = opening.Advance(entrant?.PixelOrigin.X, Engine.Camera.Left, CollisionAt);
         if (opening.Phase == PararoidS38OpeningPhase.Waiting) return;
 
         Origin = opening.Origin;
@@ -89,13 +124,21 @@ public sealed class PararoidS38 : ContentEnemy
                 SoundContext);
 
         if (opening.Phase != PararoidS38OpeningPhase.Handoff) return;
+        if (Arena is { } started)
+        {
+            started.ReleasePlayer();
+            return;
+        }
+        EnableCombat(); // Older saves can already be past the arena request.
+    }
+
+    private void EnableCombat()
+    {
         // The linked 14/00 actor remains a separate port. Resume functional
-        // combat after the measured opening so the encounter can be cleared.
+        // combat after the measured attachment so the encounter can be cleared.
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = true;
         Invincible = false;
-        Animating = true;
-        SetCurrentAnimationByName("Idle", 0);
     }
 
     private CollisionData CollisionAt(Vector point) =>
@@ -103,12 +146,34 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void DoPhysics()
     {
+        if (Arena is { } activeArena &&
+            (!activeArena.CombatReady || activeArena.Defeating || activeArena.CombatReadyFrame == Engine.FrameCounter))
+            return;
         if (Assembly is not { } active || active.Opening.Phase == PararoidS38OpeningPhase.Handoff)
             base.DoPhysics();
     }
 
+    protected override bool OnBreak()
+    {
+        if (Arena is not { CombatReady: true } active) return base.OnBreak();
+        if (active.Defeating) return false;
+        active.BeginDefeat();
+        Invincible = true;
+        CheckTouchingEntities = false;
+        Velocity = Vector.NULL_VECTOR;
+        Visible = false;
+        if (Health != 0) Health = 0;
+        return false;
+    }
+
     protected override void OnDeath()
     {
+        if (Arena is { } active)
+        {
+            active.RestoreBounds(cleared: false);
+            active.Kill();
+        }
+        arena = null;
         Assembly?.Kill();
         assembly = null;
         base.OnDeath();

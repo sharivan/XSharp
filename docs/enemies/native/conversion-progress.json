@@ -642,7 +642,7 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/12-pararoid-s-38",
       "Entry": "01C31A",
-      "Status": "subtype 0 opening translated",
+      "Status": "subtype 0 opening, attachment and arena lifecycle translated",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "PartialRuntimeEvidence": "pararoid-s38-source.json"

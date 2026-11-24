@@ -47,9 +47,16 @@ limit the capture to logic and audio request evidence. In `frames.csv`, select
 ID 18 decimal, subtype zero and frames 2198 through 2535. In `trace.csv`, join
 the accumulator from PCs `01C866`, `01C870` and `01C8AD` to those frames.
 
-The imported stage smoke test checks the cue timings, decoded voices from
-the stage precache, landing on the imported map and a save-state round trip.
-The linked junk actor and camera lifecycle remain open.
+Pass `"arena-exit"` as the third argument to record the arena bounds and
+effect requests. That mode enters the native defeat state directly 240
+updates after the opening handoff. It isolates the teardown from weapon
+damage and allows the 180-update cleanup to be measured independently.
+
+The imported-stage smoke test checks the cue timings, decoded voices from
+the stage precache, landing on the imported map, the first attachment poses,
+and the bounds before and after defeat. It restores save states in the
+opening and the defeat sequence. The linked junk actor, defeat debris
+motion and final pickup remain open.
 
 ## Reproducible translation
 
