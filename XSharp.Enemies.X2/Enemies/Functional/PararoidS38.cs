@@ -29,6 +29,9 @@ public sealed class PararoidS38 : ContentEnemy
     [NotSerializable] private PararoidS38Arena? arena;
     [NotSerializable] private PararoidS38Junk? junk;
     [NotSerializable] private PararoidS38SecondEncounter? second;
+    [NotSerializable] private PararoidS38Armor? armor;
+    internal PararoidS38Armor? Armor => armor ??= Engine.Entities.OfType<PararoidS38Armor>()
+        .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38SecondEncounter? Second => second ??= Engine.Entities.OfType<PararoidS38SecondEncounter>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38Assembly? Assembly => assembly ??= Engine.Entities.OfType<PararoidS38Assembly>()
@@ -38,7 +41,7 @@ public sealed class PararoidS38 : ContentEnemy
     internal PararoidS38Junk? Junk => junk ??= Engine.Entities.OfType<PararoidS38Junk>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
-    protected override EnemyProfile SelectProfile() => Assembly == null && Second == null ? Data.Profile : AssembledProfile;
+    protected override EnemyProfile SelectProfile() => Assembly == null && Second == null && Armor == null ? Data.Profile : AssembledProfile;
 
     [Precache]
     internal static void Precache()
@@ -48,9 +51,11 @@ public sealed class PararoidS38 : ContentEnemy
         Engine.PrecacheEntityAssets<PararoidS38Arena>();
         Engine.PrecacheEntityAssets<PararoidS38Junk>();
         Engine.PrecacheEntityAssets<PararoidS38SecondEncounter>();
+        Engine.PrecacheEntityAssets<PararoidS38Armor>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Common");
     }
 
     protected override void OnCreate()
@@ -94,6 +99,14 @@ public sealed class PararoidS38 : ContentEnemy
         if (Arena is { Defeating: true } ending)
         {
             ending.AdvanceDefeat(this);
+            return;
+        }
+        // Saves from before the independent receiver already contain a fighting chassis.
+        if (Armor == null && Junk != null && Arena is { CombatReady: true }) EnableCombat();
+        Armor?.Advance();
+        if (Armor is { Detached: true })
+        {
+            base.UpdateController();
             return;
         }
         if (Second is { } secondEncounter)
@@ -169,10 +182,32 @@ public sealed class PararoidS38 : ContentEnemy
 
     private void EnableCombat()
     {
+        if (Armor == null)
+        {
+            armor = Engine.Entities.Create<PararoidS38Armor>().Target;
+            armor.Initialize(this);
+            armor.Spawn();
+        }
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = Junk == null;
-        CheckTouchingEntities = true;
+        CheckTouchingEntities = false;
+        Invincible = true;
+    }
+
+    internal void DetachArmor()
+    {
+        Junk?.Kill();
+        junk = null;
+        Assembly?.Kill();
+        assembly = null;
+        Second?.Kill();
+        second = null;
         Invincible = false;
+        CheckTouchingEntities = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
+        Velocity = Vector.NULL_VECTOR;
+        SetCurrentAnimationByName("Idle", 0);
+        Animating = true;
     }
 
     internal void AdvanceSecondEncounter(Vector placement, ref bool started)
@@ -247,6 +282,8 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void OnDeath()
     {
+        Armor?.Kill();
+        armor = null;
         Junk?.Kill();
         junk = null;
         if (Arena is { } active)

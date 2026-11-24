@@ -652,8 +652,9 @@
     ],
     "pending": [
       "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
-      "Validate detachable scrap-part damage, the chassis-to-free-body transition, and the remaining native body action schedule.",
-      "Validate full multi-part rendering, hitstop and RNG scheduling against a complete native encounter replay."
+      "Translate the free-body jump/action schedule, native collision-shape changes and reassembly after action 8.",
+      "Implement the remaining separately destructible scrap parts and validate their weapon damage tables.",
+      "Validate independent part rendering/flash, hitstop and RNG scheduling against a complete native encounter replay."
     ],
     "detachmentProbe": {
       "setup": "Reload the private native active-arena state produced by Stage Select, checkpoint 3 and normal inputs. Release all buttons. At relative update 419, OR bit 0 into the linked type-14 actor byte 39 to isolate the destruction handshake. This bypasses part damage and its explosion.",
@@ -933,6 +934,85 @@
         "01:C526"
       ],
       "implementationStatus": "Pending free-body controller and detachable-part damage integration."
+    },
+    "freeBodyCapture": {
+      "rows": 2000,
+      "firstDetachedRow": 644,
+      "rawTraceSha256": "7C7E6968728ACFA9DD652862CC8BEB3C7583884069234D4A80D5B8B4DA58A654",
+      "scriptSha256": "A26F9E1AE9C51D5B4B3DB20B6D345920414510505156E5294A4A30E509861406",
+      "setup": "Repeat detachmentProbe from its native active arena, extending to 2000 samples. Also record facing, RNG, player XY, collision contact, native tick, action script and cursor. Release all buttons throughout.",
+      "observedActions": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "jumpSources": {
+        "01:C4C5": "Action 2 sets horizontal speed +/-0140, upward 0400, selector 0D and gravity 30.",
+        "01:C4FC": "Action 4 uses upward 0500 with the same horizontal speed, animation and gravity.",
+        "01:C531": "Action 6 starts like action 4, then follows the separate C55B ground/exit sequence.",
+        "01:C7B5": "Rising waits for animation bit 6 before movement. It checks the room boundary at a signed 64-pixel lookahead and changes collision shape at the marker.",
+        "01:C745": "Falling integrates gravity and collision, sets selector 0E on landing, and advances animation additionally while airborne.",
+        "01:C789": "Landing waits for animation bit 7 before advancing the action script and setting selector 18.",
+        "01:C48F": "Action selection faces the player, consumes RNG, indexes C36A with its high-byte low nibble, then selects from C37A."
+      },
+      "status": "Full original free-body action translation remains pending. The engine still uses its existing Hop brain after the new damage/separation lifecycle.",
+      "trace": "docs/enemies/native/captures/pararoid-s38-free-body.csv",
+      "captureScript": "tools/bizhawk/MMX2_PararoidS38_Capture.lua (checkpoint 3, detach mode)",
+      "stageSelectProbe": {
+        "script": "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+        "checkpoint": 3,
+        "probe": "detach",
+        "menuMoves": [
+          "Up"
+        ],
+        "rows": 2000,
+        "framesSha256": "5C2B3C707056BFBBFED5E12D12190E47101E004B67168AABD9CAD4079B8EDE38",
+        "traceSha256": "8E354225DBEAC461A811266F32827B334EFE603C91DD25F43F77D9A3EAA3C6CA",
+        "bootSha256": "C5BC091B191436F3B6821DFE3442732B41018BB120596321E15D569AD5B6D984",
+        "finalScreenshotSha256": "930980C2CF1124E6E3310A59D786D4836AFCE31C380135618171B58B24E76757",
+        "lastStage": 1,
+        "lastCheckpoint": 3,
+        "observedBodyActions": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          14
+        ],
+        "lastPlayer": [
+          3861,
+          1903
+        ],
+        "lastCamera": [
+          3840,
+          1792
+        ],
+        "result": "Completed through the genuine Stage Select route, normal checkpoint reload, normal-input ladder approach and the controlled linked-destruction flag. Final scene remained the Morph Moth room with coherent tile palettes."
+      }
+    },
+    "armorDamageReceiver": {
+      "sources": {
+        "04:8A13": "Initialize the linked type 14/04 damage receiver with 30 HP and contact damage 2.",
+        "06:C3C5": "Collision center (-1,-13), half-width 14 and half-height 22.",
+        "04:8A68": "Run generic explosion helper, then queue Common 24 and signal linked destruction.",
+        "01:C6D2": "Observe the child destruction bit and increment the parent gate.",
+        "01:C918": "Restore the saved body HP when releasing the body."
+      },
+      "runtime": "A separate Enemy receives armor hits through the normal weapon collision/damage API. The assembled parent ignores damage and retains its 36 HP. A serialized 224-update counter releases the body, retaining its arena. Common assets are precached before the stage encounter.",
+      "pending": "Additional independently destructible scrap parts, native part rendering/flash, free-body jump action scripts and reassembly still require implementation.",
+      "validation": [
+        "DX9 LevelSmoke hit the independent 30-HP receiver using a live buster projectile, preserving the body at 36 HP.",
+        "The normal damage/explosion path emitted Common 20,23,24 in that order.",
+        "The body remained attached for 223 updates and detached on update 224. Restoring a save taken after armor destruction reproduced this boundary.",
+        "The focused nine Pararoid tests passed. The full suite retained the same 31 failing names, with 2360 passing tests.",
+        "The destroyed receiver clears its contact damage and collision box while the detachment counter is pending.",
+        "A simulated legacy live fight without the receiver rebuilt it through the deferred entity spawn path.",
+        "Final rebuilt LevelSmoke completed both encounters, independent damage, destruction audio, legacy receiver reconstruction, zero-HP collision removal and save-state detachment replay."
+      ],
+      "legacyState": "On the first update of an older live fight that has a linked chassis and a combat-ready arena, create the missing receiver and restore the assembled parent damage gate. Existing controller layouts are retained."
     }
   }
 }

@@ -22,7 +22,8 @@ internal static class PararoidS38Smoke
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Source == typeof(PararoidS38).FullName) requests.Add(request);
+            if (request.Source == typeof(PararoidS38).FullName || request.Source?.EndsWith(".PararoidS38Armor") == true)
+                requests.Add(request);
         };
         for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
         Require(requests.Count == 0 && engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256) &&
@@ -58,7 +59,7 @@ internal static class PararoidS38Smoke
         Require(attached.Invincible && attached.CurrentAnimation.CurrentFrame == 72,
             "The assembly pose finished before its script's last marker.");
         BaseEngine.RunSingleFrame();
-        Require(!attached.Invincible && attached.CurrentAnimation.CurrentFrame == 73,
+        Require(attached.Invincible && attached.CurrentAnimation.CurrentFrame == 73,
             "The assembly end marker did not expose the damageable body.");
 
         int firstCombatCue = requests.Count;
@@ -89,7 +90,7 @@ internal static class PararoidS38Smoke
         using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
         Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
         CheckSecondEncounter();
-        Console.WriteLine("Pararoid S-38 opening, arena, linked movement, attack audio and defeat replay passed.");
+        Console.WriteLine("Pararoid S-38 opening, arena, linked movement, armor damage, audio, detachment and replay passed.");
         return 0;
 
         PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
@@ -115,12 +116,65 @@ internal static class PararoidS38Smoke
             using var secondState = new MemoryStream();
             using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
             var positions = ObserveSecondEncounter();
-            Require(positions.Any(p => p.X != 4032 || p.Y != 2032) && !Body().Invincible,
+            Require(positions.Any(p => p.X != 4032 || p.Y != 2032) && Body().Invincible,
                 "The second linked chassis did not emerge and expose the body.");
             secondState.Position = 0;
             using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
             Require(ObserveSecondEncounter().SequenceEqual(positions),
                 "The second encounter motion diverged after restoring its sidecar.");
+            // Reproduce an older save's live chassis with no independent receiver.
+            var oldReceiver = engine.Entities.Single(actor => actor.Alive && actor.GetType().Name == "PararoidS38Armor");
+            oldReceiver.Kill();
+            typeof(PararoidS38).GetField("armor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(Body(), null);
+            for (int i = 0; i < 2; i++) BaseEngine.RunSingleFrame(); // Finish the deferred spawn.
+            Require(engine.Entities.Any(actor => actor.Alive && !actor.MarkedToRemove &&
+                actor.GetType().Name == "PararoidS38Armor"), "A legacy fighting chassis did not acquire its missing damage receiver.");
+            CheckArmorDamage();
+        }
+
+        void CheckArmorDamage()
+        {
+            var body = Body();
+            var receiver = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Enemy>()
+                .Single(actor => actor.Alive && actor.GetType().Name == "PararoidS38Armor");
+            Require(receiver.Health == 30 && body.Health == 36 && receiver.Hitbox.Width == 28 && receiver.Hitbox.Height == 44,
+                "The chassis did not retain its separate native HP and hitbox.");
+            int firstCue = requests.Count;
+            engine.Player.ShootLemon();
+            BaseEngine.RunSingleFrame();
+            var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterLemon>().Single(actor => actor.Alive);
+            shot.Origin = receiver.Origin + (0, -13);
+            shot.Velocity = XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
+            BaseEngine.RunSingleFrame();
+            Require(receiver.Health < 30 && receiver.Health > 0 && body.Health == 36,
+                "A live buster shot did not damage the independent armor receiver.");
+            shot.Kill();
+            engine.Player.Hurt(receiver, receiver.Health);
+            Require(receiver.Health == 0 && receiver.ContactDamage == 0 && receiver.Hitbox.Width == 0 &&
+                body.Health == 36 && body.Invincible,
+                "Destroying the armor changed the saved body HP.");
+            Require(requests.Skip(firstCue).Any(r => r is { Command: 0x24, Context: "Common" }),
+                "Armor destruction did not queue its native 24 sound.");
+            Require(requests.Skip(firstCue).Where(r => r.Context == "Common").Select(r => r.Command)
+                .SequenceEqual(new byte[] { 0x20, 0x23, 0x24 }),
+                "Damage and destruction did not use the native 20,23,24 sound ordering.");
+            using var armorState = new MemoryStream();
+            using (var writer = new BinaryWriter(armorState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            CheckDetachment();
+            armorState.Position = 0;
+            using (var reader = new BinaryReader(armorState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            CheckDetachment();
+        }
+
+        void CheckDetachment()
+        {
+            for (int i = 0; i < 223; i++) BaseEngine.RunSingleFrame();
+            Require(Body().Invincible, "The body detached before gate E0.");
+            BaseEngine.RunSingleFrame();
+            Require(!Body().Invincible && Body().Health == 36 &&
+                !engine.Entities.Any(actor => actor.Alive && actor.GetType().Name == "PararoidS38Junk"),
+                "The E0 gate did not remove the linked chassis and expose the saved body.");
         }
 
         XSharp.Math.Fixed.Geometry.Vector[] ObserveSecondEncounter()

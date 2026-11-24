@@ -250,3 +250,21 @@ For controlled early or terminal destruction, pass `"exit-early"` or
 `"exit-late"` as the fourth argument to the checkpoint script. The probe
 clears the body health at cursor 0D or at the final park and records
 `lifecycle.csv` plus the map writes.
+
+### Pararoid S-38 detachment capture
+
+Use an X2 USA save taken on the initialized native Stage Select screen.
+Supply the directional inputs from that save's menu cursor to Morph Moth.
+For the Bubble Crab Continue save used in this investigation, the input is Up.
+
+```lua
+assert(loadfile("C:/XSharp/tools/bizhawk/MMX2_PararoidS38_Capture.lua"))(
+  "C:/private/pararoid-detach", 3, "detach", "C:/private/stage-select.State", {"Up"})
+```
+
+The script selects the stage, reloads checkpoint 3, and reaches the room
+through the left ladder using controller inputs. At sample 420 of the
+encounter, it sets the linked chassis destruction flag to isolate the
+parent handshake. It records 2,000 body samples in `frames.csv`, execution
+observations in `trace.csv`, and the final `DetachedBody.png` screenshot.
+The natural weapon damage path is exercised by the XSharp LevelSmoke test.

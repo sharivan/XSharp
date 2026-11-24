@@ -35,7 +35,28 @@ local function log(file, frame, pc, slot, a)
   csv(file,frame,r8(0x9CC),pc,slot,r8(slot+0x0A),r8(slot+0x0B),r8(slot+1),r8(slot+2),r8(slot+3),r24(slot+4),r24(slot+7),
     r16(slot+0x1A),r16(slot+0x1C),r8(slot+0x27),r8(slot+0x0F),r8(slot+0x11),r8(slot+0x33),r8(slot+0x36),r8(slot+0x39),
     r8(slot+0x3B),r16(slot+0x3C),r8(slot+0x13),r16(slot+0x14),r8(slot+0x17),
-    r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),a,r8(slot+0x1E),r8(0x1F53))
+    r24(0x9DC),r24(0x9DF),r16(0x1E5D),r16(0x1E60),a,r8(slot+0x1E),r8(0x1F53),r16(0x9D6))
+end
+
+local function captureDetachment()
+  assert(checkpoint==3,"Use checkpoint 3 for the controlled detachment probe")
+  for i=1,2000 do
+    local slot=findBody()
+    assert(slot~=0,"The Pararoid disappeared during the detachment probe")
+    if i==420 then
+      local child=r16(slot+0x3C)
+      assert(child>=0xD18 and child<=0x1098 and r8(child+0x0A)==0x14,
+        "Expected the linked native chassis")
+      -- Isolate the destruction handshake after loading and approaching normally.
+      -- Natural part damage and its explosion must be checked separately.
+      w8(child+0x39,r8(child+0x39)|1)
+      csv(status,"ForcedLinkedDestruction",emu.framecount(),child)
+    end
+    log(frames,emu.framecount(),"-",slot,0)
+    route.step()
+    if i%120==0 then frames:flush() trace:flush() end
+  end
+  recordEntry("DetachedBody")
 end
 
 local function captureArena()
@@ -91,12 +112,13 @@ local function main()
   route.selectStage(stageSelectState,1,menuMoves,recordEntry)
   route.reloadCheckpoint(1,checkpoint,recordEntry)
   if checkpoint==3 then for _=1,95 do route.step() end end
-  local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a,gravity,gravityIndex\n"
+  local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a,gravity,gravityIndex,rng\n"
   trace:write(head) frames:write(head)
   local sites={0x01C31A,0x01C395,0x01C3DF,0x01C422,0x01C823,0x01C834,0x01C866,0x01C870,0x01C8AD,0x01C96F,0x01C981}
   if probe=="arena-exit" then
     for _,site in ipairs({0x01C9B7,0x01C9D4,0x00851E}) do table.insert(sites,site) end
   end
+  if probe=="detach" then table.insert(sites,0x01C918) end
   for _,site in ipairs(sites) do
     event.on_bus_exec(function()
       local slot=emu.getregister("D")
@@ -115,6 +137,10 @@ local function main()
     end
     assert(i<2400,"The normal-input approach did not reach the Pararoid")
     route.step(approach(i,r16(0x9DD),r16(0x9E0)))
+  end
+  if probe=="detach" then
+    captureDetachment()
+    return
   end
   if probe=="arena-exit" then
     captureArena()
