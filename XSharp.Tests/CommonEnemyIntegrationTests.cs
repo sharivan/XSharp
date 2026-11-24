@@ -496,6 +496,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
             return;
         }
+        if (enemy is XSharp.Enemies.X2.SeaCanthller seaCanthller)
+        {
+            seaCanthller.Health = 0;
+            Assert.True(seaCanthller.Alive && !seaCanthller.MarkedToRemove);
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            return;
+        }
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
         Assert.Single(engine.Entities.OfType<ExplosionEffect>());

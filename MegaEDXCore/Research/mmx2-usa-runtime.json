@@ -10,7 +10,8 @@
     "tools/parity/capture_bizhawk_movie.py",
     "tools/bizhawk/MMX2_Debug_BizHawk.lua",
     "docs/physics-stag-calibration.md",
-    "docs/physics-camera-bound-transitions.md"
+    "docs/physics-camera-bound-transitions.md",
+    "docs/enemies/native/sea-canthller-source.json"
   ],
   "symbols": [
     {

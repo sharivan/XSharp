@@ -9,11 +9,13 @@ namespace XSharp.Enemies.X2;
 internal sealed class SeaCanthllerRoute
 {
     private enum Operation { Waypoint, MoveGate, Skip, Branch, Jump, Park }
-    private enum Phase { Traveling, Sinking, RestoringGate, Finished }
+    private enum Phase { Traveling, Sinking, RestoringGate, Finished, FinalGate }
     private enum StepPhase { Prepare, Active, FinishAction }
     private readonly record struct Command(int Next, Operation Operation, int First = 0, int Second = 0);
     internal readonly record struct GateMove(int Selector, int X, int Y);
-    internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, bool Burst = false);
+    internal readonly record struct HealthDrop(Vector Origin, bool Large);
+    internal readonly record struct Update(byte Sound = 0, GateMove? Gate = null, Vector? Trail = null,
+        IReadOnlyList<HealthDrop>? Drops = null);
 
     // $06:CB7D. Offsets are kept as source addresses relative to the table,
     // because the original branches and the speed/teardown gates use the cursor.
@@ -122,9 +124,9 @@ internal sealed class SeaCanthllerRoute
         step = StepPhase.Prepare;
     }
 
-    internal Update Advance(int playerX, bool onSoundTick, Func<ushort> draw, bool broken)
+    internal Update Advance(int playerX, int logicCounter, Func<ushort> draw, bool broken)
     {
-        if (phase != Phase.Traveling) return AdvanceExit();
+        if (phase != Phase.Traveling) return AdvanceExit(logicCounter, draw);
         if (broken)
         {
             // $07:D833 transitions without displacement. Exit setup begins on the next update.
@@ -139,7 +141,7 @@ internal sealed class SeaCanthllerRoute
         switch (operation)
         {
             case Operation.Waypoint:
-                result = AdvanceWaypoint(command, onSoundTick);
+                result = AdvanceWaypoint(command, (logicCounter & 7) == 0);
                 break;
             case Operation.MoveGate:
                 result = MoveGate(command);
@@ -229,15 +231,21 @@ internal sealed class SeaCanthllerRoute
         return new(Sound: 0x5D, Gate: write);
     }
 
-    private Update AdvanceExit()
+    private Update AdvanceExit(int logicCounter, Func<ushort> draw)
     {
         if (phase == Phase.Finished) return default;
+        if (phase == Phase.FinalGate)
+        {
+            // $07:DAFC issues a final silent write before releasing the body slot.
+            phase = Phase.Finished;
+            return new(Gate: Gate(1, 13));
+        }
         if (phase == Phase.RestoringGate)
         {
             if (--timer != 0) return default;
             var write = Gate(1, gateCursor--);
             timer = 4;
-            if (gateCursor < 0) phase = Phase.Finished;
+            if (gateCursor < 0) phase = Phase.FinalGate;
             return new(Sound: 0x5D, Gate: write);
         }
         if (step == StepPhase.Prepare)
@@ -250,15 +258,36 @@ internal sealed class SeaCanthllerRoute
         var downwardSpeed = Velocity.Y + FixedSingle.FromSubpixels(4);
         Origin += (Velocity.X, downwardSpeed);
         Velocity = (Velocity.X, FixedSingle.Min(downwardSpeed, 2));
-        if (--timer != 0) return default;
+        if (--timer != 0)
+        {
+            // $08:E10B selects a cue before the independent two-draw effect.
+            byte sound = 0;
+            if ((logicCounter & 15) == 0)
+                sound = (draw() & 1) == 0 ? (byte)0x23 : (byte)0x26;
+            Vector? trail = (logicCounter & 7) == 0
+                ? Origin.RoundToFloor() + new Vector(draw() & 0x3C, draw() & 0x0C)
+                : null;
+            return new(Sound: sound, Trail: trail);
+        }
         if (Cursor <= 0x3D)
         {
             phase = Phase.RestoringGate;
             timer = 60;
             gateCursor = 13;
         }
-        else phase = Phase.Finished;
-        return new(Burst: true, Gate: phase == Phase.Finished ? Gate(1, 13) : null);
+        else phase = Phase.FinalGate;
+        // $07:DC0B selects four potential drops with table group 5.
+        // Each attempt draws both coordinates before the selection, even for a miss.
+        var drops = new List<HealthDrop>(4);
+        var baseOrigin = Origin.RoundToFloor();
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            var origin = baseOrigin + new Vector((draw() & 0x3F) - 32, (draw() & 0x1F) - 16);
+            int selection = draw() & 0xFF;
+            if (selection >= 220)
+                drops.Add(new(origin, selection < 244));
+        }
+        return new(Drops: drops);
     }
 
     private static GateMove Gate(int selector, int cursor)

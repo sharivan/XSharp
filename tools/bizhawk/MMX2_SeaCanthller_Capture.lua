@@ -121,6 +121,32 @@ local function main()
   maps:write("frame,tick,x,y,map\n")
   local hooks = {}
   local shots, beam, beamInputs, windows, beamStart
+  local routeProbe = combat == "exit-early" or combat == "exit-late"
+  local lifecycle, destroyed
+  if routeProbe then
+    lifecycle = assert(io.open(root .. "/lifecycle.csv", "w"))
+    lifecycle:write("frame,tick,pc,slot,vx,vy,x,y,phase,state,step,cursor,countdown,life,playerX,attack,cooldown,rng,a,tempX,tempY\n")
+    for _, pc in ipairs({0x07D80E, 0x07DA54, 0x07DA9E, 0x07DAA2, 0x07DB0F, 0x07DC0B,
+                         0x08E11F, 0x08E161, 0x08E00A}) do
+      hooks[#hooks + 1] = event.on_bus_exec(function()
+        local slot = emu.getregister("D")
+        if r8(slot + 0x0A) ~= 0x29 then return end
+        local cursor = r16(slot + 0x35)
+        local early = combat == "exit-early" and cursor == 0x0D
+        local late = combat == "exit-late" and cursor == 0xDB and r8(slot + 2) == 0x0A
+        if pc == 0x07D80E and not destroyed and (early or late) then
+          w8(slot + 0x3F, 0)
+          destroyed = emu.framecount() + 1
+          mark("Controlled destruction", destroyed, cursor)
+        end
+        lifecycle:write(table.concat({emu.framecount() + 1, r8(0x9CC), string.format("%06X", pc), slot,
+          r16(slot + 0x1A), r16(slot + 0x1C), r24(slot + 4), r24(slot + 7), r8(slot + 1),
+          r8(slot + 2), r8(slot + 3), cursor, r8(slot + 0x33), r8(slot + 0x3F),
+          r16(0x9DD), r8(slot + 0x3B), r8(slot + 0x3C), r16(0x9D6),
+          emu.getregister("A") & 255, r16(0), r16(2)}, ",") .. "\n")
+      end, pc, "Sea Canthller lifecycle", "System Bus")
+    end
+  end
   local beamVisual = combat == "beam-visual"
   local beamMove = combat == "beam-motion"
   if combat == "beam" or beamVisual or beamMove then
@@ -177,7 +203,7 @@ local function main()
           r8(0xC5), r8(0xCB), r8(0xCC), r8(0xCD), edge(address), edge(address + 0x100)}, ",") .. "\n")
       end, 0x0396C7, "Sea Canthller Cx4 window output", "System Bus")
     end
-  elseif combat then
+  elseif combat and not routeProbe then
     assert(combat == "passive" or combat == "volley" or combat == "bubble" or combat == "volley-flight",
       "Unexpected combat probe")
     shots = assert(io.open(root .. "/projectiles.csv", "w"))
@@ -247,6 +273,19 @@ local function main()
       w16(0x9F2, 0)
       w16(0x9F4, 0)
       w8(0xA03, 0x78)
+    elseif routeProbe and not destroyed then
+      -- Controlled traversal keeps X near the body so the original controller
+      -- can reach later waypoints without a timed stage playthrough.
+      for slot = 0xD18, 0x1098, 0x40 do
+        if r8(slot) ~= 0 and r8(slot + 0x0A) == 0x29 then
+          w24(0x9DC, (r16(slot + 5) + 20) * 256)
+          w24(0x9DF, (r16(slot + 8) + 28) * 256)
+          w16(0x9F2, 0)
+          w16(0x9F4, 0)
+          w8(0xA03, 0x78)
+          break
+        end
+      end
     end
     if calibration then calibration.beforeFrame(i) end
     local moved = beamMove and beamStart and emu.framecount() >= beamStart and emu.framecount() < beamStart + 64
@@ -288,6 +327,8 @@ local function main()
   if beam then beam:close() end
   if beamInputs then beamInputs:close() end
   if windows then windows:close() end
+  if lifecycle then lifecycle:close() end
+  assert(not routeProbe or destroyed, "The route did not reach the requested destruction point")
   assert(not combatCommand or forcedCombat, "Controlled command did not run")
   assert(observedParent and observedChildren, "Capture did not activate the complete actor")
   mark("Complete", emu.framecount(), frames)

@@ -90,6 +90,45 @@ def package_projectiles(roots, destination):
     return count
 
 
+def package_exit(root, destination):
+    scene = {row["frame"]: row for row in records(root, "scene.csv")}
+    events = defaultdict(list)
+    for row in records(root, "calls.csv"):
+        events[row["frame"]].append(row)
+
+    def motion(row):
+        return (row["bodyX"], row["bodyY"], signed16(row["bodyVX"]), -signed16(row["bodyVY"]))
+
+    count = 0
+    with destination.open("w", encoding="utf-8", newline="") as target:
+        writer = csv.writer(target, lineterminator="\n")
+        writer.writerow(("frame", "tick", "rng", "cursor", "startX", "startY", "startVX", "startVY",
+                         "x", "y", "vx", "vy", "sound", "trailX", "trailY",
+                         "mapX", "mapY", "map", "removed", "dropAttempts", "drops"))
+        for frame, calls in events.items():
+            update = next((row for row in calls if row["pc"] == "07DA54"), None)
+            if update is None:
+                continue
+            sound = next((row["accumulator"] for row in calls if row["pc"] in {"08E11F", "07DAEA"}), 0)
+            trail = next((row for row in calls if row["pc"] == "08E161"), {})
+            gate = next((row for row in calls if row["role"] == "map"), {})
+            attempts = [row for row in calls if row["pc"] == "08E00A"]
+            drops = ";".join(
+                f'{int(row["bodyX"]) >> 8}:{int(row["bodyY"]) >> 8}:{int(row["indexX"]) == 6:d}'
+                for row in attempts if int(row["indexX"]) in (6, 8)
+            )
+            removed = scene[frame]["bodySlot"] == "0"
+            writer.writerow((frame, update["logic"], update["rng"], update["cursor"], *motion(update),
+                             *motion(update if removed else scene[frame]), sound,
+                             trail.get("param0", -1), trail.get("param2", -1),
+                             gate.get("param0", -1), gate.get("param2", -1), gate.get("accumulator", -1),
+                             int(removed), len(attempts), drops))
+            count += 1
+    if not count:
+        raise ValueError("The movie did not reach the Sea Canthller destruction routine")
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
@@ -98,6 +137,7 @@ def main():
                         help="Package projectile motion instead of the body.")
     parser.add_argument("--searchlight", type=Path, nargs="*", metavar="ADDITIONAL_CAPTURE",
                         help="Package searchlight transitions and effects instead of the body.")
+    parser.add_argument("--exit", action="store_true", help="Package the movie's destruction and final gate.")
     args = parser.parse_args()
     if args.searchlight is not None:
         fields = ("frame", "tick", "step", "angleWord", "bounces", "x", "y", "playerX", "playerY",
@@ -117,6 +157,8 @@ def main():
                                      command, int("039331" in sites)))
     elif args.projectiles is not None:
         print(f"Packaged {package_projectiles([args.capture, *args.projectiles], args.output)} projectile updates.")
+    elif args.exit:
+        print(f"Packaged {package_exit(args.capture, args.output)} exit updates.")
     else:
         print(f"Packaged {package(args.capture, args.output)} original body updates.")
 

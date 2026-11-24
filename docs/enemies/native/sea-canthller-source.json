@@ -16,6 +16,10 @@
     { "address": "07D918", "length": 209, "sha256": "BA0A9817AD96B572A29CB177D79083C2775DE250F6609CF8AEFF1B6C9A0B5B19", "purpose": "timed route action, native helper and 5D queue gate" },
     { "address": "07DA00", "length": 64, "sha256": "BA22498430E3761010E84962926E5C157804F22599BE321879287F575A341478", "purpose": "random and unconditional jumps in the route stream" },
     { "address": "07DA54", "length": 191, "sha256": "4F1AA64A7B9E6E4ACCCA521F048028BFDEDE8DFBF43A99B76298012BFF34D612", "purpose": "exit controller and secondary 5D gate" },
+    { "address": "07DC0B", "length": 79, "sha256": "1E907D058729D62690BED5382C40D6B9C7A188B1E2F7332EF1FFF46704ED1383", "purpose": "four group 5 health drop attempts" },
+    { "address": "08E10B", "length": 92, "sha256": "D313A7442156639B365417AC5FED732F0166AD286DA50204BEA6FB5D17D63F7A", "purpose": "separate randomized exit effect sound and visual cadence" },
+    { "address": "08DFF5", "length": 40, "sha256": "3B63EE67437EC946EB4D5DD2DD851651A7934D53DC388CEB237C510E75FB9C1E", "purpose": "weighted pickup selection and dispatch table" },
+    { "address": "06B094", "length": 31, "sha256": "D4229F61915A66344E25AB0F87AA3EB2E2AC3199A1CB58E63093C88AA94470A8", "purpose": "two exit cues and pickup weights through group 5" },
     { "address": "07DB57", "length": 48, "sha256": "C1283EA8321BDFE159B4482394E984B0DB07680A38CF2B2B705C66196BB27103", "purpose": "angle and magnitude to velocity through the WRAM Cx4 helper" },
     { "address": "06CC5A", "length": 64, "sha256": "5555EB15E91522DA010ED4BFC8C2FFA0EF62D79BC2EEE31CB7BC80A6BA4F126E", "purpose": "linked type 2A initial HP, animation and dispatch selectors" },
     { "address": "0396F4", "length": 58, "sha256": "6186DC24F2363542153135FBC9E27030B12867020337BD6A07FC2C224E386786", "purpose": "part loss, parent counter decrement and effect" },
@@ -170,8 +174,54 @@
     "comparison": "Controller phase, sweep angle, angular step, Song-15 sound requests, damage-call decisions, parent command changes and number of RNG draws.",
     "rendering": "XSharp draws a scanline-based mask behind the HUD with the wide sweep and narrow damage beam. This uses an alpha overlay. The original color math, alternating effects and exact scanline edges remain open."
   },
+  "movieAndExit": {
+    "movie": "Sea Canthller.bk2",
+    "movieSha256": "936DC62DA8E1347C2027E780DF267169F19B6C1EEE2DC83CDF547EB203AC1795",
+    "method": "BizHawk 2.11/BSNESv115+ starts from the movie's embedded stage 03 save at X 432, Y 775. The audit follows all 6086 recorded inputs and reads WRAM, CPU call sites, CGRAM and VRAM. No input replacement, WRAM writes or save reloads occur. Source movie hash was checked after playback.",
+    "captureScript": "tools/bizhawk/MMX2_SeaCanthller_MovieAudit.lua",
+    "captureScriptSha256Lf": "A8A88F1E6AC16265DC6788E2096050B8B0F8497307C82914D9417AA9E72D6E92",
+    "captureFiles": {
+      "scene.csv": "1D54BACD9FC537F0137414C8F80D44CB57A4DAFFECE51EEF80967EAE37A18223",
+      "calls.csv": "99F195932606A4E6248B25431DF758AD51868AAF0EFDF340B7798395EDAB65E9",
+      "snapshots.csv": "3EBA23F30CBB73B6B8EC99A791B64489E92AA8A00B65C6447E124829272907F7"
+    },
+    "visualEvidence": "Frames 0, 122 and 229 show the descent and palette changes. At frame 431 the camera is (272,1135), the actor and foreground are coherent and the searchlight acquires X. The forced checkpoint bootstrap of previous probes produced visible corruption even when player movement after loading came from the controller. Use this movie for native scene/color references.",
+    "firstBodyFrame": 202,
+    "firstGate": { "map": 4, "firstFrame": 242, "lastFrame": 274, "sound": "Song-15/5D", "writes": 8 },
+    "secondGate": { "map": 6, "firstFrame": 1913, "lastFrame": 1965, "sound": "Song-15/5D", "writes": 14 },
+    "destruction": {
+      "healthZeroFrame": 5205,
+      "stateChangeFrame": 5206,
+      "firstExitFrame": 5207,
+      "lastExitFrame": 5448,
+      "routeCursor": 169,
+      "trailSoundRequests": { "Common/23": 5, "Common/26": 9 },
+      "trailEffectAttempts": 29,
+      "dropAttempts": 4,
+      "dropsSelected": 0,
+      "finalGate": { "frame": 5448, "x": 1112, "y": 1352, "map": 6, "sound": null }
+    },
+    "controlledEarlyExit": {
+      "method": "Force only the body health to zero at the first branch (cursor 0D). The earlier forced checkpoint bootstrap is valid here for logic and queue/map commands.",
+      "destroyFrame": 2400,
+      "sinkHelperUpdates": 239,
+      "trailSoundRequests": 15,
+      "trailEffectAttempts": 30,
+      "dropAttempts": 4,
+      "firstRestorationFrame": 2701,
+      "lastSoundedRestorationFrame": 2753,
+      "finalGateFrame": 2754,
+      "lifecycleSha256": "2768C5359A8231DD78D2B0F7BDA10ED8EDA759723E431DBE1CAAA579381378B9",
+      "mapsSha256": "840D5D095FD0B0CD75FBD1177C003A92E01E271B20F53D8614B7D206B5288484"
+    },
+    "fixture": "XSharp.Tests/Fixtures/Enemies/sea-canthller-exit.csv",
+    "fixtureSha256Lf": "2487D9397502320686854A669D81376B5804E61B6D651A9736C6793A37E721D9",
+    "fixtureTool": "tools/parity/package_sea_canthller_capture.py --exit",
+    "comparison": "All 242 natural exit updates match body position, velocity, cue ID, explosion-attempt positions, selected drops, gate and removal. Seed the body at the transition and use the observed start-of-update RNG because other stage actors contribute draws.",
+    "dx9Smoke": "Prematurely destroy six linked pieces on imported stage 03, observe cached Common/26, and save at the first of 14 sounded gate writes. The remaining 13 requests and final gate maps agree after loading the save; the final state retires the body and all remaining pieces."
+  },
   "pending": [
-    "The extended capture covers the first RNG branch and first gate. Later route actions, part damage thresholds and exit need independent live coverage.",
+    "The complete stage route, linked-part combat and the accuracy of the shared native drop slot pool still need engine-side comparison.",
     "The searchlight controller and sound bindings are integrated. Exact PPU color math, interrupted release and X's physical response to beam damage still need end-to-end parity coverage.",
     "The projectile comparisons cover flight and animation. Exact weapon and player contact results, recycled projectile velocity words before the first movement tick, child destruction timing and SPC arbitration still need coverage.",
     "SPC channel arbitration and mixed output need verification separately from the recorded logic-frame requests."

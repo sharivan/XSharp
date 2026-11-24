@@ -223,3 +223,30 @@ captura. Grave 540 quadros por modo para regenerar a fixture do holofote.
 ```powershell
 python tools/parity/package_sea_canthller_capture.py C:/private/beam-visual XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv --searchlight C:/private/beam-motion
 ```
+
+### Movie capture with the native scene transition
+
+Load the original X2 USA movie in BizHawk before starting
+`MMX2_SeaCanthller_MovieAudit.lua`. Use a private output directory and
+pass the exact number of input rows. For the recorded 6,086-input movie
+the wrapper looks like this:
+
+```lua
+assert(loadfile("C:/XSharp/tools/bizhawk/MMX2_SeaCanthller_MovieAudit.lua"))("C:/private/sea-canthller-movie", 6086)
+```
+
+The script reads the recorded timeline and saves `scene.csv`, `calls.csv`
+and `snapshots.csv` with selected screenshots. Frame 0 is the movie's
+initial save and frame N follows input N-1. Keep the movie, screenshots
+and emulator state in the private workspace. The original checkpoint
+bootstrap above is suitable for controlled logic calls. The movie supplies
+the visual reference because it preserves the streamed tiles and palettes.
+
+```powershell
+python tools/parity/package_sea_canthller_capture.py C:/private/sea-canthller-movie XSharp.Tests/Fixtures/Enemies/sea-canthller-exit.csv --exit
+```
+
+For controlled early or terminal destruction, pass `"exit-early"` or
+`"exit-late"` as the fourth argument to the checkpoint script. The probe
+clears the body health at cursor 0D or at the final park and records
+`lifecycle.csv` plus the map writes.

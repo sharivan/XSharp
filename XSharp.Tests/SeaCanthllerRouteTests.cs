@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using XSharp.Engine;
 using XSharp.Enemies.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.MegaEDX;
 using Xunit;
 
@@ -22,6 +25,103 @@ public sealed class SeaCanthllerRouteTests
         }
         Assert.Equal("2AE818D7F7489D6685F447921C6842FEFC6869BB082839C86BEDE137AFD1824B",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
+
+    [Fact]
+    public void BodyExitMatchesEveryDestructionUpdateOfTheUnmodifiedMovie()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies", "sea-canthller-exit.csv");
+        var rng = new RNG();
+        var route = new SeaCanthllerRoute();
+        int updates = 0, sounds = 0, effects = 0, gateWrites = 0;
+        foreach (string line in File.ReadLines(path).Skip(1))
+        {
+            string[] fields = line.Split(',');
+            int[] values = fields.Take(20).Select(s => int.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            int frame = values[0];
+            if (updates == 0)
+                BeginExit(route, values[3], FromSubpixels(values[4], values[5]), FromSubpixels(values[6], values[7]));
+
+            rng.UpdateSeed((ushort)values[2]);
+            int draws = 0;
+            var result = route.Advance(0, values[1], () =>
+            {
+                draws++;
+                return rng.NextValue();
+            }, broken: true);
+
+            var expected = (FromSubpixels(values[8], values[9]), FromSubpixels(values[10], values[11]));
+            Assert.True(expected == (route.Origin, route.Velocity), $"Body motion at movie frame {frame}.");
+            Assert.Equal(values[12], result.Sound);
+            Assert.Equal(values[13] < 0 ? (Vector?)null : (new Vector(values[13], values[14])), result.Trail);
+            Assert.Equal(values[17] < 0 ? (SeaCanthllerRoute.GateMove?)null : new(2, values[15] - 904, values[16] - 1352), result.Gate);
+            Assert.Equal(values[18] == 1, route.Removed);
+            Assert.Equal((values[12] == 0 ? 0 : 1) + (values[13] < 0 ? 0 : 2) + 3 * values[19], draws);
+            SeaCanthllerRoute.HealthDrop[] drops = fields[20].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(field =>
+            {
+                string[] parts = field.Split(':');
+                return new SeaCanthllerRoute.HealthDrop(new Vector(int.Parse(parts[0]), int.Parse(parts[1])), parts[2] == "1");
+            }).ToArray();
+            Assert.Equal(drops, result.Drops ?? []);
+            if (result.Sound != 0) sounds++;
+            if (result.Trail != null) effects++;
+            if (result.Gate != null) gateWrites++;
+            updates++;
+        }
+        Assert.Equal((242, 14, 29, 1), (updates, sounds, effects, gateWrites));
+    }
+
+    [Fact]
+    public void EarlyExitRollsHealthDropsAndRestoresTheSecondGateBeforeRemoval()
+    {
+        var route = new SeaCanthllerRoute();
+        BeginExit(route, 0x0D, (400, 1200), Vector.NULL_VECTOR);
+        int tick = 0;
+        // Setup and 239 trail updates precede the final motion update.
+        for (; tick < 240; tick++)
+            route.Advance(0, tick, () => 0, broken: true);
+
+        var rng = new Queue<ushort>([0, 0, 219, 63, 31, 220, 2, 16, 243, 32, 0, 244]);
+        var result = route.Advance(0, tick++, rng.Dequeue, broken: true);
+        Vector origin = route.Origin.RoundToFloor();
+        Assert.Empty(rng);
+        Assert.Equal([
+            new SeaCanthllerRoute.HealthDrop(origin + (31, 15), Large: true),
+            new SeaCanthllerRoute.HealthDrop(origin + (-30, 0), Large: true),
+            new SeaCanthllerRoute.HealthDrop(origin + (0, -16), Large: false),
+        ], result.Drops);
+        Assert.Null(result.Gate);
+        Assert.False(route.Removed);
+
+        // The measured early exit waits 60 updates, writes 14 strips every
+        // four updates with 5D, then makes a separate silent final write.
+        for (int offset = 1; offset <= 113; offset++)
+        {
+            result = route.Advance(0, tick++, () => throw new InvalidOperationException("Unexpected RNG draw."), broken: true);
+            if (offset >= 60 && offset <= 112 && (offset - 60) % 4 == 0)
+            {
+                Assert.Equal(0x5D, result.Sound);
+                Assert.Equal(new SeaCanthllerRoute.GateMove(2, (13 - (offset - 60) / 4) * 16, 0), result.Gate);
+            }
+            else
+            {
+                Assert.Equal(0, result.Sound);
+                Assert.Equal(offset == 113 ? new SeaCanthllerRoute.GateMove(2, 208, 0) : (SeaCanthllerRoute.GateMove?)null, result.Gate);
+            }
+            Assert.Equal(offset == 113, route.Removed);
+        }
+    }
+
+    private static Vector FromSubpixels(int x, int y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+
+    private static void BeginExit(SeaCanthllerRoute route, int cursor, Vector origin, Vector velocity)
+    {
+        route.Reset((384, 1216));
+        // Seed only the state at the destruction boundary, independently of earlier stage and actor scheduling.
+        typeof(SeaCanthllerRoute).GetProperty(nameof(SeaCanthllerRoute.Cursor), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(route, cursor);
+        typeof(SeaCanthllerRoute).GetProperty(nameof(SeaCanthllerRoute.Origin), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(route, origin);
+        typeof(SeaCanthllerRoute).GetProperty(nameof(SeaCanthllerRoute.Velocity), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(route, velocity);
+        route.Advance(0, 0, () => throw new InvalidOperationException("Unexpected RNG draw."), broken: true);
     }
 
     [Fact]
@@ -56,7 +156,7 @@ public sealed class SeaCanthllerRouteTests
             // inputs in the original dispatcher between body updates.
             route.Attack = (byte)values[3];
             int rand = 5;
-            var update = route.Advance(values[2], (values[1] & 7) == 0, () =>
+            var update = route.Advance(values[2], values[1], () =>
             {
                 Assert.True(rand <= 6 && values[rand] >= 0, $"Unexpected RNG draw at {bodyFrame}.");
                 return (ushort)values[rand++];

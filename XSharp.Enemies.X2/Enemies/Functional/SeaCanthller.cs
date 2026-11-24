@@ -2,7 +2,9 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Enemies.Common;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -34,6 +36,8 @@ public sealed class SeaCanthller : ContentEnemy
         Engine.PrecacheEntityAssets<SeaCanthllerProjectile>();
         Engine.PrecacheEntityAssets<SeaCanthllerSearchlight>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<BigHealthRecover>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
     }
 
@@ -69,6 +73,10 @@ public sealed class SeaCanthller : ContentEnemy
     {
         if (ActiveEncounter == null) base.DoPhysics();
     }
+
+    // The body health is a count of intact parts. The encounter owns the
+    // sinking and final removal after the last part brings the count to zero.
+    protected override bool OnBreak() => false;
 
     protected override void OnDeath()
     {
@@ -134,21 +142,31 @@ internal sealed class SeaCanthllerEncounter : Entity
         }
 
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
-        var update = Route.Advance(playerX, (dispatcher.CurrentLogicCounter & 7) == 0, Engine.RNG.NextValue, broken);
+        var update = Route.Advance(playerX, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue, broken);
         if (applyNativeMaps && update.Gate is { } gate) MoveGate(gate);
-        if (update.Sound != 0)
-            Engine.PlayNativeSound(OriginalGame.X2, update.Sound,
-                update.Sound == 0x70 ? "Sea Canthller movement" : "Sea Canthller gate movement",
-                typeof(SeaCanthller).FullName, "Song-15");
-        if (update.Burst)
+        switch (update.Sound)
         {
-            // $07:DC0B consumes two draws for each of the four destruction effects.
-            for (int i = 0; i < 4; i++)
-            {
-                int dx = (Engine.RNG.NextValue() & 63) - 32;
-                int dy = (Engine.RNG.NextValue() & 31) - 16;
-                dispatcher.SpawnExplosion(Route.Origin + (dx, dy));
-            }
+            case 0x23:
+                if (!Engine.PlayCommonSound(CommonAudioAction.EnemyExplosion, OriginalGame.X2, "Enemy explosion", typeof(SeaCanthller).FullName))
+                    Engine.PlaySound(2, "Enemy Die (1)");
+                break;
+            case 0x26:
+                Engine.PlayNativeSound(OriginalGame.X2, 0x26, "Heavy Blast B", typeof(SeaCanthller).FullName);
+                break;
+            case 0x70:
+            case 0x5D:
+                Engine.PlayNativeSound(OriginalGame.X2, update.Sound,
+                    update.Sound == 0x70 ? "Sea Canthller movement" : "Sea Canthller gate movement",
+                    typeof(SeaCanthller).FullName, "Song-15");
+                break;
+        }
+        if (update.Trail is { } trail) dispatcher.SpawnSilentExplosion(trail);
+        if (update.Drops == null) return;
+        foreach (var drop in update.Drops)
+        {
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES) break;
+            if (drop.Large) Engine.DropBigHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+            else Engine.DropSmallHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
         }
     }
 
@@ -170,8 +188,12 @@ internal sealed class SeaCanthllerEncounter : Entity
 
     internal void RemoveParts()
     {
-        foreach (var reference in parts)
-            reference.Target?.Kill();
+        // A broken part's slot can be reused by an effect or a health drop
+        // before the sink ends. Resolve the slot without a typed cast.
+        foreach (EntityReference reference in parts)
+            if (reference.Target is SeaCanthllerPart part && part.Body.Target == Body.Target)
+                part.Kill();
+        parts.Clear();
         Kill();
     }
 

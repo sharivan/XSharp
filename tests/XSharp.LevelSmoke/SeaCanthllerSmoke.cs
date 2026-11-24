@@ -61,9 +61,68 @@ internal static class SeaCanthllerSmoke
         for (int i = 0; i < 24; i++) BaseEngine.RunSingleFrame();
         Require(Snapshot(engine).SequenceEqual(expected), "The body or linked parts diverged after restoring the moving encounter.");
         CheckVolley(engine);
+        CheckEarlyExit(engine, requests);
         Console.WriteLine(JsonSerializer.Serialize(new { seaCanthller = true, parts = parts.Length,
-            nativeGate = true, cachedAudio = true, saveRoundTrip = true, cachedVolley = true, projectileSaveRoundTrip = true }));
+            nativeGate = true, cachedAudio = true, saveRoundTrip = true, cachedVolley = true, projectileSaveRoundTrip = true,
+            earlyExit = true, cachedSinkingAudio = true, exitSaveRoundTrip = true }));
         return 0;
+    }
+
+    private static void CheckEarlyExit(BaseEngine engine, List<NativeSoundRequest> requests)
+    {
+        var body = engine.Entities.OfType<SeaCanthller>().Single(entity => entity.Alive);
+        engine.Player.MakeInvincible();
+        int start = requests.Count;
+        foreach (var part in Parts(engine).Take(6))
+            part.Health = 0;
+        Require(body.Health == 0 && body.Alive && !body.MarkedToRemove,
+            "The final part bypassed the encounter's destruction controller.");
+        int frames = 0;
+        bool heardAlternate = false;
+        while (!requests.Skip(start).Any(request => request.Command == 0x5D) && frames++ < 320)
+        {
+            int before = requests.Count;
+            BaseEngine.RunSingleFrame();
+            if (!heardAlternate && requests.Skip(before).Any(request => request.Command == 0x26))
+                heardAlternate = new[] { 4, 6, 7 }.Any(index => engine.GetSoundChannelByIndex(index).Stream.Source?.Names
+                    .Contains("Native/X2/Common/26") == true);
+        }
+
+        var sinking = requests.Skip(start).Where(request => request.Command is 0x23 or 0x26).ToArray();
+        Require(sinking.Length is 14 or 15 && sinking.All(request => request.Context == "Common") &&
+            sinking.Zip(sinking.Skip(1)).All(pair => pair.Second.Frame - pair.First.Frame == 16),
+            $"Unexpected sinking cues after {frames} frames: " +
+            string.Join(", ", requests.Skip(start).Select(request => $"{request.Frame}/{request.Context}/{request.Command:X2}")));
+        Require(heardAlternate, "The alternate sinking cue did not start a cached voice.");
+        Require(requests.Skip(start).Count(request => request.Command == 0x5D) == 1,
+            "The early exit did not reach the first gate restoration.");
+
+        using var state = new MemoryStream();
+        using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        int checkpoint = requests.Count;
+
+        (long[] Frames, int[] Maps) Finish()
+        {
+            for (int frame = 0; frame < 55; frame++) BaseEngine.RunSingleFrame();
+            Require(!engine.Entities.OfType<SeaCanthller>().Any(candidate => candidate.Alive) && Parts(engine).Length == 0,
+                "The body and linked parts did not retire after the final gate update.");
+            var maps = Enumerable.Range(0, 14).Select(index =>
+                engine.World.ForegroundLayout.GetMapFrom((904 + index * 16, 1352)).ID).ToArray();
+            Require(maps.All(map => map == engine.ResolveLevelMap("ForegroundTilemap", 6).ID),
+                "The early exit did not complete the second gate strip.");
+            return (requests.Skip(checkpoint).Where(request => request.Command == 0x5D).Select(request => request.Frame).ToArray(), maps);
+        }
+
+        var expected = Finish();
+        Require(expected.Frames.Length == 13 &&
+            expected.Frames.Zip(expected.Frames.Skip(1)).All(pair => pair.Second - pair.First == 4),
+            "The second gate did not complete its thirteen remaining sounded updates.");
+        state.Position = 0;
+        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        checkpoint = requests.Count;
+        var restored = Finish();
+        Require(expected.Frames.SequenceEqual(restored.Frames) && expected.Maps.SequenceEqual(restored.Maps),
+            "The remaining exit requests or gate maps diverged after a save-state restore.");
     }
 
     private static void CheckVolley(BaseEngine engine)

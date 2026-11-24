@@ -615,8 +615,9 @@ actor or stage state before an engine cue can be assigned:
   updates during waypoint movement. The first gate action queued
   Song-15/5D eight times at `$07:D986`, four logic updates apart. The
   body replay matches those requests and the eight map writes over
-  2,348 updates with captured external inputs. The teardown 5D at
-  `$07:DAEA` has source coverage. The turret queues Song-15/13 at
+  2,348 updates with captured external inputs. The unmodified Sea Canthller
+  movie confirms 14 later gate-movement requests, followed by an independent
+  sinking sequence. The turret queues Song-15/13 at
   `$03:93E5` after each successful allocation. It shares the cached
   **Enemy Projectile Launch** clip with Common/13. The bubble launch
   uses the part animation event and runs without a local cue. The
@@ -627,6 +628,15 @@ actor or stage state before an engine cue can be assigned:
   cues from the precached Song-15 bank and reproduces the timing in
   the two searchlight fixtures. See the
   [isolated SPC bank comparison](native-audio-repeat-research.md).
+  During sinking, `$08:E11F` selects Common/23 (enemy explosion) or
+  Common/26 (Heavy Blast B) every sixteenth global update. The visual
+  effect at `$08:E161` is attempted every eighth update without another
+  cue. The movie has 14 sound requests and 29 visual attempts. The body
+  makes four health-drop attempts at `$07:DC0B`; the observed movie
+  selects no drops. A destroyed body at route cursor 3D or earlier waits
+  60 updates before 14 sounded gate writes at `$07:DAEA`, one every four
+  updates. Either destruction path ends with a silent map-6 write at
+  (1112,1352) on the following update.
 - **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
   flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that
   queues 2C at `$01:C8AD`. Command 75 also depends on the active overlay.
