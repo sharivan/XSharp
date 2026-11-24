@@ -1394,10 +1394,19 @@ public abstract class Sprite : Entity, IRenderable
     private void MoveY(SpriteCollider collider, Vector delta)
     {
         var deltaY = delta.YVector;
+        var previousBottom = collider.Box.Bottom;
         var lastUpCollider = collider.UpCollider;
         var lastDownCollider = collider.DownCollider;
         collider.Translate(deltaY);
         Vector requestedOrigin = collider.Box.Origin;
+
+        if (deltaY.Y > 0 && collider.TryAlignToSolidSpriteSurface(previousBottom - STEP_SIZE, collider.Box.Bottom))
+        {
+            // Solid sprites can move by fractions of a pixel. Land on their
+            // actual surface so later carry updates keep the same foot offset.
+            OnVerticalCollision(collider, requestedOrigin, Direction.DOWN);
+            return;
+        }
 
         var union = deltaY.Y > 0 ? lastDownCollider | collider.DownCollider : lastUpCollider | collider.UpCollider;
 

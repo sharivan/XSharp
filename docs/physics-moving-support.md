@@ -33,3 +33,9 @@ against the previous production source. The full 24-case support suite covers
 pre-input carry, variable jump release and contact eligibility changes; 307
 selected player/ladder/ride-armor/Axe Max regressions passed. No render/audio
 device or ROM is needed to run the regression tests.
+
+## Wire Sponge Probe8201U
+
+In a controlled LevelSandbox trace X initially landed on the moving Probe8201U at update 5. Across 385 observations from that point, the earlier build lost grounded contact in 65 updates. The distance from X's feet to the support top ranged from 0.53125 pixels of penetration to a 3.0625-pixel gap. The solid-sprite collider now resolves downward contact against the actual fixed-point top and keeps it during close floor adjustment. The same trace reports zero separation and grounded contact for all 385 observations after the first landing.
+
+For the original comparison, BizHawk played the USA X2 Basic Movements movie into Wire Sponge. X was repositioned near the platforms after the scene streamed in, then placed above a Probe8201U of the same type. From the first idle update, all 252 observations had a constant 40-pixel difference between the integer origin Y coordinates of the rider and the support. The original and XSharp captures used different instances of the same platform family. The trace comparison establishes the stable support behavior at the tested approach. The headless regression checks fractional motion while the platform rises and falls, with both update orders.

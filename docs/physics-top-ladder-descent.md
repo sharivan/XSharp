@@ -32,3 +32,9 @@ RNG still first differs at frame 1, and original/engine entity identities and cl
 ## Shooting pose cancellation on entry
 
 X2 `$08:B2D5` clears player byte 50 when top descent initializes. In the original trace, a shot at 2678 still has pose timer 12 at the descent request on 2682; initialization clears it on 2683 (the common decrement leaves FF). Ordinary downward ladder motion therefore begins with the completed descent on 2692. Keeping the previous shooting pose active in XSharp held ladder motion until 2695. Initialization now clears only the shooting pose/timer, preserving the projectile and charge ownership. A 16-state recorded regression checks the complete transition, movement and cancellation.
+
+## Down beside a ladder top
+
+The LevelSandbox Wire Sponge replay (SHA-256 `4AB236A3EEB7A24297C100FEC40EA2911FB16757766A8A25696702B0E1327BAD`) holds Down on input rows 151–194 (zero-based). X stands at X 5530.7890625, Y 303.5625. One side of the foot probe reaches the top ladder tile at X 5536–5551, but X's center is in the adjacent solid tile. The old request aligned X to 5528.7890625 in that solid column, then dropped him once the ordinary ladder controller checked the map.
+
+BizHawk playback of the USA X2 Gap Jumps movie reaches the same platform on frame 2083. Placing X at the adjacent column in that already-loaded scene and holding Down for 44 updates left X stationary throughout. Unmodified playback from that point takes the valid descent: the center is over the top ladder tile, and the following update centers X at 5544.796875. The XSharp original-timing controller now tests the one-pixel column directly below X's center at request time. Replaying all 327 inputs of the LevelSandbox recording keeps X stationary through all 44 Down inputs. The headless regression covers both the adjacent solid column and a valid center, including fractional X retention.

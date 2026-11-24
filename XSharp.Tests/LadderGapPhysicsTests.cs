@@ -1673,6 +1673,40 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
+    [InlineData(58, false)]
+    [InlineData(67, true)]
+    public void X2TopLadderDescentRequiresThePlayersOwnMapColumn(int x, bool entersLadder)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var layout = engine.World.ForegroundLayout;
+        layout.AddMap((64, 320), CollisionData.TOP_LADDER);
+        for (int y = 336; y <= 384; y += 16)
+            layout.AddMap((64, y), CollisionData.LADDER);
+        var fraction = FixedSingle.FromSubpixels(202);
+        player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
+        player.Origin = (x + fraction, player.Origin.Y);
+        Vector before = player.Origin;
+
+        Assert.True(player.LandedOnTopLadder);
+        player.Tick(Keys.DOWN, animate: true);
+        Assert.Equal(entersLadder, player.TopLadderDescending);
+        for (int tick = 0; tick < 20; tick++) player.Tick(Keys.DOWN, animate: true);
+
+        if (entersLadder)
+        {
+            Assert.True(player.OnLadderOnly);
+            Assert.Equal(72 + fraction, player.Origin.X);
+            Assert.True(player.Origin.Y > before.Y + 24);
+        }
+        else
+        {
+            Assert.True(player.Standing);
+            Assert.Equal(before, player.Origin);
+        }
+    }
+
+    [Theory]
     [InlineData(false, false)] [InlineData(true, false)]
     [InlineData(false, true)] [InlineData(true, true)]
     public void X2WalkingReleaseStopsOnItsInputFrameAndRetainsSpeedUntilTheNextIdleUpdate(bool left, bool preparing)

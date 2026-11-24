@@ -122,4 +122,33 @@ public sealed partial class LadderGapPhysicsTests
         support.MoveSupport((3, -1));
         Assert.Equal(before, player.Origin);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2RiderKeepsItsOffsetOnAnOscillatingFractionalSupport(bool platformFirst)
+    {
+        var (player, support) = PrepareMovingSupport("x2");
+        player.Origin -= (0, 4);
+        int firstContact = -1;
+        for (int tick = 0; tick < 256; tick++)
+        {
+            int direction = tick < 128 ? -1 : 1;
+            int speed = System.Math.Min(256, (tick % 128 + 1) * 4);
+            Vector delta = (0, FixedSingle.FromSubpixels(direction * speed));
+            if (!platformFirst)
+                player.Tick(Keys.NONE);
+            support.PreThink();
+            support.Observe(player);
+            support.MoveSupport(delta);
+            if (platformFirst)
+                player.Tick(Keys.NONE);
+            if (firstContact < 0 && player.Landed && player.Hitbox.Bottom == support.Hitbox.Top)
+                firstContact = tick;
+            if (firstContact >= 0)
+                Assert.True(player.Landed && player.Hitbox.Bottom == support.Hitbox.Top,
+                    $"Update {tick}, platform-first {platformFirst}, feet {(double)player.Hitbox.Bottom}, surface {(double)support.Hitbox.Top}.");
+        }
+        Assert.InRange(firstContact, 0, 7);
+    }
 }

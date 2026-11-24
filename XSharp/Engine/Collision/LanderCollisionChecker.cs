@@ -1,5 +1,6 @@
 ﻿using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Engine.Entities;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Collision;
@@ -13,6 +14,29 @@ public class LanderCollisionChecker : PixelCollisionChecker
     {
         leftChecker = new PixelCollisionChecker();
         rightChecker = new PixelCollisionChecker();
+    }
+
+    internal bool TryGetSolidSpriteSurface(Box rider, FixedSingle firstY, FixedSingle lastY, out FixedSingle surfaceY)
+    {
+        surfaceY = lastY;
+        var sweptFeet = new Box(rider.Left, firstY - STEP_SIZE, rider.Width, lastY - firstY + 2 * STEP_SIZE);
+        resultSet.Clear();
+        Engine.partition.Query(resultSet, sweptFeet);
+        bool found = false;
+        foreach (var entity in resultSet)
+        {
+            if (entity is not Sprite { Alive: true, MarkedToRemove: false } sprite ||
+                !sprite.CollisionData.IsSolidBlock() || IgnoreSprites.Contains(sprite))
+                continue;
+
+            var support = sprite.Hitbox;
+            if (support.Right <= rider.Left || support.Left >= rider.Right || support.Top < firstY || support.Top > surfaceY)
+                continue;
+
+            surfaceY = support.Top;
+            found = true;
+        }
+        return found;
     }
 
     // TODO : In the future, refactor this to make it simpler and more effective at the same time.

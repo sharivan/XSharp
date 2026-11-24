@@ -479,6 +479,10 @@ public class SpriteCollider
 
     public bool AdjustOnTheFloor(FixedSingle maxDistance, CollisionFlags ignore = CollisionFlags.NONE)
     {
+        var contactDistance = FixedSingle.Min(STEP_SIZE, maxDistance);
+        if (ignore == CollisionFlags.NONE && TryAlignToSolidSpriteSurface(Box.Bottom - contactDistance, Box.Bottom + contactDistance))
+            return true;
+
         var lastOrigin = downCollisionChecker.TestBox.Origin;
 
         downCollisionChecker.IgnoreFlags = ignore;
@@ -489,6 +493,16 @@ public class SpriteCollider
             Box += delta;
 
         return contact;
+    }
+
+    internal bool TryAlignToSolidSpriteSurface(FixedSingle firstY, FixedSingle lastY)
+    {
+        if (checkCollisionWithWorld || !checkCollisionWithSolidSprites ||
+            !downCollisionChecker.TryGetSolidSpriteSurface(Box, firstY, lastY, out var surfaceY))
+            return false;
+
+        Translate((0, surfaceY - Box.Bottom));
+        return true;
     }
 
     public bool AdjustOnTheLadder()

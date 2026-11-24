@@ -1926,7 +1926,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                             // Native walking has no Down ladder probe. A walking
                             // release requests idle first; idle tests Down next tick.
                             else if ((!Physics.UseOriginalLadderTiming || originalIdleLadderControl && Landed) &&
-                                LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing)
+                                LandedOnTopLadder && !TopLadderDescending && !TopLadderClimbing &&
+                                (!Physics.UseOriginalLadderTiming || IsCenteredOnTopLadder()))
                             {
                                 Velocity = Vector.NULL_VECTOR;
 
@@ -2573,6 +2574,15 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         mountOrigin = Origin;
         return false;
+    }
+
+    private bool IsCenteredOnTopLadder()
+    {
+        // The descent controller aligns X within its current map cell. A top
+        // rung touched only by the side of the foot box cannot be that cell.
+        var floor = WorldCollider.DownCollider.RoundOriginToFloor();
+        var probe = new Box(Origin.X.Floor(), floor.Bottom, STEP_SIZE, STEP_SIZE);
+        return Engine.World.GetCollisionFlags(probe, CollisionFlags.NONE, CheckCollisionWithWorld, false, this).IsTopLadder();
     }
 
     private bool ReleaseUnsupportedLadder()
