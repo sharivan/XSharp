@@ -642,9 +642,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/12-pararoid-s-38",
       "Entry": "01C31A",
-      "Status": "pending native translation",
+      "Status": "subtype 0 opening translated",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "PartialRuntimeEvidence": "pararoid-s38-source.json"
     },
     {
       "Game": "X2",

@@ -522,6 +522,13 @@
     "Evidence": "0392F2"
   },
   {
+    "Game": "X2",
+    "Context": "Song-12",
+    "Command": 117,
+    "Name": "Pararoid S-38 Assembly Pulse",
+    "Evidence": "01C866;01C870"
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 66,

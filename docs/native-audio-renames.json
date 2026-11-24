@@ -836,6 +836,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/644254102a5f5969e1c729c86f668af274229f5f86cd79951b13ad0fcd194069.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-75-pararoid-s-38-assembly-pulse.flac",
+      "originalManifest": "X2/Sfx/Clips/644254102a5f5969e1c729c86f668af274229f5f86cd79951b13ad0fcd194069.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-75-pararoid-s-38-assembly-pulse.flac.clip.json",
+      "sha256": "144B4E92A205D560BA58A4696B2F305B71F09412D0D33ED90DF06A8387C89B02",
+      "pcmSha256": "3311E297291D5F33319E7C097248F07276EF8CAA9D049B4813DDAAB3442AE91C",
+      "deduplicationKey": "644254102a5f5969e1c729c86f668af274229f5f86cd79951b13ad0fcd194069"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac",
       "renamedFile": "X2/Sfx/Clips/x2-7C-blecker-projectile-shot.flac",
       "originalManifest": "X2/Sfx/Clips/c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac.clip.json",

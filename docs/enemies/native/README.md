@@ -30,6 +30,27 @@ screen/palette controller. All 104 original batch entries remain in the ledger
 so the invalid association is recorded rather than silently counted as complete. These
 counts do not certify complete ports, complete helper coverage or native parity.
 
+## Pararoid S-38 opening
+
+The [source record](pararoid-s38-source.json) pins the Morph Moth subtype-0
+placement and the 338-update comparison. To repeat the controlled capture,
+start the USA ROM from power-on in a private BizHawk session. Pass an existing
+output directory and checkpoint 1 to the capture script using a Lua wrapper:
+
+```lua
+assert(loadfile("C:/path/to/XSharp/tools/bizhawk/MMX2_PararoidS38_Capture.lua"))("C:/path/to/output", 1)
+```
+
+The wrapper enters the stage through the native checkpoint loader, then
+relocates X near the encounter. Palette differences in this controlled run
+limit the capture to logic and audio request evidence. In `frames.csv`, select
+ID 18 decimal, subtype zero and frames 2198 through 2535. In `trace.csv`, join
+the accumulator from PCs `01C866`, `01C870` and `01C8AD` to those frames.
+
+The imported stage smoke test checks the cue timings, decoded voices from
+the stage precache, landing on the imported map and a save-state round trip.
+The linked junk actor and camera lifecycle remain open.
+
 ## Reproducible translation
 
 `EnemyExtractor --transpile` translates an explicitly reviewed procedure graph

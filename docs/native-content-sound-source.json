@@ -1427,6 +1427,29 @@
       ]
     },
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Song-12",
+      "command": 117,
+      "name": "Pararoid S-38 Assembly Pulse",
+      "calls": [
+        {
+          "address": "01C866",
+          "target": "00851E",
+          "spanStart": "01C856",
+          "bytes": "A9018533A9132290C608E603E603A975221E8500240F5006",
+          "sha256": "DEDC5C76B17BFE82F37B94B49A9EC06F71F7A64C49B6980A6431B18F19EC1501"
+        },
+        {
+          "address": "01C870",
+          "target": "00851E",
+          "spanStart": "01C860",
+          "bytes": "E603E603A975221E8500240F5006A975221E8500240F1051",
+          "sha256": "7C2D799E6E7D344D03425D66C43259AEFDC7B555A64B8EAE5F8902E232D815C7"
+        }
+      ]
+    },
+    {
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",

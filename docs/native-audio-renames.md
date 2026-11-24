@@ -95,6 +95,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `012b74125cc8368fe1bcbdc11867486e71a42a0239a4bfbdbb372814c1329801.flac` | `x2-71-slidame-field-movement.flac` |
 | X2 | `e9530b5dc94d7adb67bbb0cfc2fa52280fa091465fb74145d7b396cc61076835.flac` | `x2-73-sea-canthller-searchlight-sweep.flac` |
 | X2 | `23f6b4ce96a18c84906339b113b906d3ce5a4fda27970a09f05adc8a2441546c.flac` | `x2-74-jelly-seeker-electric-discharge.flac` |
+| X2 | `644254102a5f5969e1c729c86f668af274229f5f86cd79951b13ad0fcd194069.flac` | `x2-75-pararoid-s-38-assembly-pulse.flac` |
 | X2 | `c6f049b210c327368bb0232464d0a74dfab1a1f1d5a943a99e4d184c988f95d4.flac` | `x2-7C-blecker-projectile-shot.flac` |
 | X3 | `ecc162984fa45a642c375576f5ae17da9472c911e83ec56b2a5b9a47998ff3c6.flac` | `x3-01-light-projectile-launch.flac` |
 | X3 | `04320fd6ab99a256a81a7f127f1f9495d07221e907d362ed00c90d97b6f3558b.flac` | `x3-04-buster-semi-charged-shot.flac` |
@@ -118,4 +119,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 105 renamed audio files and 105 renamed individual manifests.
+Current inventory: 106 renamed audio files and 106 renamed individual manifests.

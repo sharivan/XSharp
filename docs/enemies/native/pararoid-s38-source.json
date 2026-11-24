@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "PararoidS38",
+  "eventId": 18,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/12-pararoid-s-38",
+  "placements": [
+    {
+      "stage": 1,
+      "subtype": 0,
+      "x": 2976,
+      "y": 352
+    },
+    {
+      "stage": 1,
+      "subtype": 1,
+      "x": 4000,
+      "y": 1888
+    }
+  ],
+  "spans": [
+    {
+      "address": "01C31A",
+      "length": 26,
+      "sha256": "254BB8921FC226D35495397321E56BAC73D29E47CBB8CC4668BB98F2BDCF80FE",
+      "purpose": "Type 12 entry dispatch"
+    },
+    {
+      "address": "01C36C",
+      "length": 41,
+      "sha256": "1C8696F4A676E525D740635BF6E513F99F391465E4AC8EF6946D37834A056373",
+      "purpose": "Allocation and reference to linked type 14 actor"
+    },
+    {
+      "address": "01C395",
+      "length": 171,
+      "sha256": "A7DBB4C367E7749AB383B6CE5A626478FDF67DF9C8C4666CD4ACEDE1A64A9307",
+      "purpose": "Player and camera gates; subtype 0 encounter setup"
+    },
+    {
+      "address": "01C440",
+      "length": 63,
+      "sha256": "D97266F012B300FAC2BF81C965EE2463342945EB3F55EE0B81876E000BCE7E0B",
+      "purpose": "Subtype 1 setup and shared animation update"
+    },
+    {
+      "address": "01C666",
+      "length": 22,
+      "sha256": "CB27BD0A90DE2C35DDEB75181EECCA262F504F271DA6A82414D7951D3186C921",
+      "purpose": "Linked actor integer-coordinate handoff"
+    },
+    {
+      "address": "01C834",
+      "length": 154,
+      "sha256": "A6EEC709D44062F28C3D99814331C47D456D60A46F7212E48AAFFCF18FFBB519",
+      "purpose": "Assembly, the two animation event bits and three sound call sites"
+    },
+    {
+      "address": "01C8CE",
+      "length": 74,
+      "sha256": "98E5DCA7D6BBED8847D2045A75E5915ABBBD33E0B198326F586E9593C9251D2A",
+      "purpose": "Rise, map-probed fall and 60-update settle"
+    },
+    {
+      "address": "08CB60",
+      "length": 85,
+      "sha256": "9452F08B1AF66776E445FEFF25DE75FC734B33877F773B44E9FC67BE2BE057A0",
+      "purpose": "Integer collision probe with signed actor offsets"
+    },
+    {
+      "address": "2FAC6E",
+      "length": 20,
+      "sha256": "A84B65DC65BC708AE63EF4067B5941E2C8D2F791CDA4181E311A0B2F9CCE8B43",
+      "purpose": "Flight animation script"
+    },
+    {
+      "address": "2FACAA",
+      "length": 20,
+      "sha256": "3FD7060A433FD48F087C6B0CCEE5772F0C7F1FCF8FF5419EE5B133C396803B2A",
+      "purpose": "Assembly animation script"
+    },
+    {
+      "address": "86883A",
+      "length": 2,
+      "sha256": "9E82BB955651B8B2F97E1AFC08A225DE7B7B57A40AB49D4D773C64A73ED86FCE",
+      "purpose": "First two stage-to-song entries"
+    }
+  ],
+  "observed": [
+    "Subtype 0 allocates the linked type 14/00 actor before waiting for player X > placement X - 128. The camera target is the placement minus (160,96). The opening faces right.",
+    "Subtype 0 starts 32 pixels left of the placement, storing horizontal speed 0x140, upward speed 0x400 and gravity 0x30 in units of 1/256 pixel. HP is 36. The stationary animation advances twice per logic update.",
+    "The first pulse starts on activation. Bit 6 of the animation requests two more pulses. Bit 7 switches to the rise script, calls the debris helper and queues the burst.",
+    "The rising actor applies gravity before motion and clears its vertical speed at the apex. Falling stops at collision code 3B from the point probe. The 60-update settle leaves its recorded flight speeds in storage.",
+    "At the next substate 0A update, the parent copies the integer X and Y from type 14/00 while retaining its own subpixels."
+  ],
+  "runtime": {
+    "emulator": "BizHawk 2.11",
+    "setup": "Native stage load at Morph Moth checkpoint 1 followed by controlled player relocation. The original actor controller and collision dispatch run during the capture. This relocation caused palette artifacts.",
+    "fixture": "XSharp.Tests/Fixtures/Enemies/pararoid-s38-opening.csv",
+    "fixtureSha256": "33B15BCC32EF40C39025FE32554F58F3613B1AB997D7B0E6DD02C548171B5603",
+    "firstFrame": 2198,
+    "lastFrame": 2535,
+    "logicUpdates": 338,
+    "captureFiles": {
+      "route.lua": "FD5B81A301810630BE3E014F372DB4F8423AFFC8F4F1FAEB46018CAAA2E1F5D1",
+      "frames.csv": "B7524160DBC28B6AF148BFCDE4146C546B6F876EB801B68D69C119D538489E30",
+      "trace.csv": "67874B00023681EBC0E86D75AC0DF602605920E64F76D77DF21C91613173B59C"
+    },
+    "cues": [
+      {
+        "update": 0,
+        "call": "01C866",
+        "context": "Song-12",
+        "command": "75"
+      },
+      {
+        "update": 72,
+        "call": "01C870",
+        "context": "Song-12",
+        "command": "75"
+      },
+      {
+        "update": 145,
+        "call": "01C870",
+        "context": "Song-12",
+        "command": "75"
+      },
+      {
+        "update": 218,
+        "call": "01C8AD",
+        "context": "Song-12",
+        "command": "2C"
+      }
+    ],
+    "captureScript": "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+    "captureScriptLfSha256": "9A92D90F5D39DD5AD6B0DCAB3A0B4D9644229C01E190AD02F6CBDF2CC91FA124"
+  },
+  "engine": {
+    "scope": "First opening in the revision-matched imported stage. The existing approximation handles subtype 1. Functional hopping combat starts at the handoff.",
+    "pending": [
+      "Native camera lock and restoration",
+      "Assembly debris and contact",
+      "Linked junk actor 14/00, its combat and cleanup",
+      "Subtype 1 runtime validation and controller"
+    ]
+  }
+}

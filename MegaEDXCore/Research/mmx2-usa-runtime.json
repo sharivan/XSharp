@@ -11,7 +11,8 @@
     "tools/bizhawk/MMX2_Debug_BizHawk.lua",
     "docs/physics-stag-calibration.md",
     "docs/physics-camera-bound-transitions.md",
-    "docs/enemies/native/sea-canthller-source.json"
+    "docs/enemies/native/sea-canthller-source.json",
+    "docs/enemies/native/pararoid-s38-source.json"
   ],
   "symbols": [
     {

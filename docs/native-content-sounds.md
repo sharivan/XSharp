@@ -637,9 +637,12 @@ actor or stage state before an engine cue can be assigned:
   60 updates before 14 sounded gate writes at `$07:DAEA`, one every four
   updates. Either destruction path ends with a silent map-6 write at
   (1112,1352) on the following update.
-- **X2 Pararoid S-38** queues 75 at `$01:C866` and again at `$01:C870` when
-  flag `$0F` bit 6 is set. Bit 7 separately gates the later helper path that
-  queues 2C at `$01:C8AD`. Command 75 also depends on the active overlay.
+- **X2 [Pararoid S-38](enemies/native/pararoid-s38-source.json)** plays the
+  Song-12 assembly pulse (75) on startup at `$01:C866`, then on the
+  animation's bit-6 events at `$01:C870`. The bit-7 event plays the shared
+  transformation burst (2C) at `$01:C8AD`. A Morph Moth capture observes
+  these requests at relative logic updates 0, 72, 145 and 218. XSharp
+  precaches Song-12 before the encounter and uses these event gates.
 - **X3 Mine Tortoise** calls the shared 23 helper and queues a second 23 at
   `$07:CD82`. The dispatch table at `$07:CBC2` places this routine in active
   substate `0A`. The separate removal path starts at `$07:D000`.

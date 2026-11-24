@@ -1,0 +1,22 @@
+{
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "Table": 3124041,
+  "Segments": [
+    {
+      "Address": 3124067,
+      "Bytes": "JQE="
+    },
+    {
+      "Address": 3124079,
+      "Bytes": "YQE="
+    },
+    {
+      "Address": 3124334,
+      "Bytes": "AwAtAwAuAwAvA0AwEAAxAYAx/f8="
+    },
+    {
+      "Address": 3124394,
+      "Bytes": "kAA5AUA5kAA6AkA6kAA7AYA7/f8="
+    }
+  ]
+}
