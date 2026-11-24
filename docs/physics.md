@@ -133,3 +133,10 @@ The X2 native landing policy uses its own serialized `LandingDuration` countdown
 
 Moving objects: see [support transport and jump detachment](physics-moving-support.md)
 for the shared elevator/log repair, source evidence and validation limits.
+
+At a ramp beside a water-surface tile, the lower collision probes can combine
+the slope flag with a water-surface modifier. The collider now retains the
+contact triangle whenever it classifies the floor as a slope and clears the
+triangle on exit. Previously the movement controller received an empty
+triangle in this case and divided by its zero horizontal length. The headless
+player regression walks toward a ramp from either side of the tile boundary.

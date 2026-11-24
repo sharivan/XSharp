@@ -317,8 +317,9 @@ public class SpriteCollider
     private void UpdateFlags()
     {
         DownMaskFlags = downCollisionChecker.ComputeLandedState();
-        if (DownMaskFlags == CollisionFlags.SLOPE)
-            LandedSlope = downCollisionChecker.SlopeTriangle;
+        // A neighboring collision can add modifier bits to a valid slope.
+        // Keep the geometry in sync with the same test used by movement.
+        LandedSlope = LandedOnSlope ? downCollisionChecker.SlopeTriangle : RightTriangle.EMPTY;
 
         UpMaskFlags = upCollisionChecker.GetTouchingFlags(Direction.UP);
         LeftMaskFlags = leftCollisionChecker.GetTouchingFlags(Direction.LEFT);
