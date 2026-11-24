@@ -210,12 +210,11 @@
     "captureScriptRevision": "58890ac"
   },
   "engine": {
-    "scope": "Revision-matched subtype 0 opening, attachment, chassis motion, jump and launch audio, scrap projectile and teardown cadence.",
+    "scope": "Both revision-matched encounters, attachment, linked chassis motion and audio, separate center damage, detached action scripts, reassembly and teardown cadence.",
     "pending": [
-      "Chassis component actors and their visual/combat reactions",
-      "Original projectile poses and hit tables",
-      "Assembly and defeat debris motion, final native pickup",
-      "Subtype 1 runtime validation and controller"
+      "Additional chassis component actors and their visual/combat reactions",
+      "Remaining projectile poses and weapon damage tables",
+      "Assembly, exit and defeat debris visuals, native pool-full behavior, final native pickup"
     ]
   },
   "arenaProbe": {
@@ -652,9 +651,9 @@
     ],
     "pending": [
       "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
-      "Translate the free-body jump/action schedule, native collision-shape changes and reassembly after action 8.",
       "Implement the remaining separately destructible scrap parts and validate their weapon damage tables.",
-      "Validate independent part rendering/flash, hitstop and RNG scheduling against a complete native encounter replay."
+      "Implement the three exit-debris actors and model failed native allocations when validating RNG under pool pressure.",
+      "Validate independent part rendering/flash, hitstop and global RNG scheduling against a complete native encounter replay."
     ],
     "detachmentProbe": {
       "setup": "Reload the private native active-arena state produced by Stage Select, checkpoint 3 and normal inputs. Release all buttons. At relative update 419, OR bit 0 into the linked type-14 actor byte 39 to isolate the destruction handshake. This bypasses part damage and its explosion.",
@@ -933,7 +932,7 @@
         "01:C4B8",
         "01:C526"
       ],
-      "implementationStatus": "Pending free-body controller and detachable-part damage integration."
+      "implementationStatus": "Independent central damage receiver and native detached-body actions are implemented. Additional parts and their visual reactions remain pending."
     },
     "freeBodyCapture": {
       "rows": 2000,
@@ -957,7 +956,7 @@
         "01:C789": "Landing waits for animation bit 7 before advancing the action script and setting selector 18.",
         "01:C48F": "Action selection faces the player, consumes RNG, indexes C36A with its high-byte low nibble, then selects from C37A."
       },
-      "status": "Full original free-body action translation remains pending. The engine still uses its existing Hop brain after the new damage/separation lifecycle.",
+      "status": "The detached controller is translated and used by the engine, including short/high jumps, the exit flight, wait action, descent, reassembly request and native animation/collision gates.",
       "trace": "docs/enemies/native/captures/pararoid-s38-free-body.csv",
       "captureScript": "tools/bizhawk/MMX2_PararoidS38_Capture.lua (checkpoint 3, detach mode)",
       "stageSelectProbe": {
@@ -991,7 +990,52 @@
           1792
         ],
         "result": "Completed through the genuine Stage Select route, normal checkpoint reload, normal-input ladder approach and the controlled linked-destruction flag. Final scene remained the Morph Moth room with coherent tile palettes."
-      }
+      },
+      "rngTrace": "docs/enemies/native/captures/pararoid-s38-free-body-rng.csv",
+      "rngTraceSha256": "B689BAF243A3387B5B09C9F4EE5A6BE2BB93B12E7F37D422D45E71D546CBEFB7",
+      "rngSites": {
+        "01:C4A8": "16-bit result consumed to choose an action script using the high-byte low nibble.",
+        "01:C595": "Exit-flight choice uses the low two bits.",
+        "01:C9ED": "First full RNG result for each of the three exit debris allocations.",
+        "01:CA23": "Second full RNG result for each exit debris allocation.",
+        "01:C627": "Reassembly delay choice uses bits 1..2."
+      },
+      "modelParity": {
+        "rows": 551,
+        "frameRange": [
+          19041,
+          19591
+        ],
+        "fields": [
+          "position 24.8",
+          "velocity bit patterns",
+          "action",
+          "step",
+          "animation gate",
+          "animation address",
+          "animation timer",
+          "pose",
+          "animation flags",
+          "facing",
+          "script",
+          "cursor"
+        ],
+        "inputs": "Captured player X, static imported collision grid, fixed room camera, and per-call native RNG results. Each actor RNG request must consume one captured result, and every supplied result must be consumed.",
+        "additionalTest": "The wait action holds its position for 40 updates and consumes no RNG. Restart preserves the action script and cursor.",
+        "limits": "This establishes the sampled detached-controller state sequence with supplied environmental inputs. Global RNG, native object allocation failures and full-room audiovisual parity remain outside this comparison."
+      },
+      "rngCaptureVerification": {
+        "framesSha256": "5C2B3C707056BFBBFED5E12D12190E47101E004B67168AABD9CAD4079B8EDE38",
+        "drawsSha256": "B689BAF243A3387B5B09C9F4EE5A6BE2BB93B12E7F37D422D45E71D546CBEFB7",
+        "rows": 2000,
+        "comparison": "All 2000 samples match the preserved native body trace for position, velocity, state, action, gate, HP/flash bits, animation fields, direction, RNG, tick and cursor. Entry followed Stage Select, checkpoint 3 and normal-input ladder traversal."
+      },
+      "validation": [
+        "11 focused Pararoid tests passed, including 551 detached-controller frames and the 40-update wait action.",
+        "Full XSharp.Tests run: 2362 passed, the same 31 failing test names as the preceding 2360-pass baseline.",
+        "DX9 LevelSmoke passed both encounters, independent armor damage/audio, corrected release timing, detached jumps, reassembly to a fresh 30-HP center, and save-state replay during reassembly.",
+        "28 Lua tool tests passed. The capture script compiled and completed the Stage Select/checkpoint/ladder detachment route, reproducing all 2000 preserved native samples."
+      ]
     },
     "armorDamageReceiver": {
       "sources": {
@@ -1001,16 +1045,17 @@
         "01:C6D2": "Observe the child destruction bit and increment the parent gate.",
         "01:C918": "Restore the saved body HP when releasing the body."
       },
-      "runtime": "A separate Enemy receives armor hits through the normal weapon collision/damage API. The assembled parent ignores damage and retains its 36 HP. A serialized 224-update counter releases the body, retaining its arena. Common assets are precached before the stage encounter.",
-      "pending": "Additional independently destructible scrap parts, native part rendering/flash, free-body jump action scripts and reassembly still require implementation.",
+      "runtime": "A separate Enemy receives armor hits through normal weapon collision/damage. The assembled parent retains its saved body HP. Gate E0 is reached after 224 updates, dispatching action 0E. The following update releases the body at 01:C918, using its original animation and detached controller. Reassembly creates a new linked chassis and 30-HP center.",
+      "pending": "Additional independently destructible scrap parts, native part rendering/flash, native allocation failures and debris visuals require implementation.",
       "validation": [
         "DX9 LevelSmoke hit the independent 30-HP receiver using a live buster projectile, preserving the body at 36 HP.",
         "The normal damage/explosion path emitted Common 20,23,24 in that order.",
-        "The body remained attached for 223 updates and detached on update 224. Restoring a save taken after armor destruction reproduced this boundary.",
+        "The body remains attached at gate E0 after update 224. Action 0E releases it on update 225. Restoring a save taken after armor destruction reproduces this boundary.",
         "The focused nine Pararoid tests passed. The full suite retained the same 31 failing names, with 2360 passing tests.",
         "The destroyed receiver clears its contact damage and collision box while the detachment counter is pending.",
         "A simulated legacy live fight without the receiver rebuilt it through the deferred entity spawn path.",
-        "Final rebuilt LevelSmoke completed both encounters, independent damage, destruction audio, legacy receiver reconstruction, zero-HP collision removal and save-state detachment replay."
+        "Final rebuilt LevelSmoke completed both encounters, independent damage, destruction audio, legacy receiver reconstruction, zero-HP collision removal and save-state detachment replay.",
+        "LevelSmoke observes native detached jumps and descent, a newly assembled 30-HP center, and identical chassis positions after restoring a save during reassembly."
       ],
       "legacyState": "On the first update of an older live fight that has a linked chassis and a combat-ready arena, create the missing receiver and restore the assembled parent damage gate. Existing controller layouts are retained."
     }

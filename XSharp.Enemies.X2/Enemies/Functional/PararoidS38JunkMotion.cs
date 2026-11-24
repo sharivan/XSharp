@@ -8,7 +8,7 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>The movement and sound gates of the linked type 14/00 chassis.</summary>
 [Serializable]
-internal sealed class PararoidS38JunkMotion(Vector origin)
+internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Direction.LEFT)
 {
     private enum Phase : byte { Parked, Waking = 2, Emerging = 4, Fighting = 6 }
     private enum Action : byte { Select = 2, ShortJump = 4, LongJump = 6, TrackJump = 8, BackJump = 10, Shoot = 12, Wait = 14 }
@@ -42,7 +42,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin)
 
     internal Vector Origin { get; private set; } = origin;
     internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
-    internal Direction Facing { get; private set; } = Direction.LEFT;
+    internal Direction Facing { get; private set; } = facing;
     internal int Pose { get; private set; } = 2;
     internal int NativeState => (int)phase;
     internal int NativeAction => phase == Phase.Emerging ? emergence : (int)action;

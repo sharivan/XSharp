@@ -653,17 +653,22 @@ actor or stage state before an engine cue can be assigned:
     encounter now uses that controller. Its 1,250-frame model fixture
     supplies the original player, RNG, gravity and held-update inputs.
     Runtime gravity defaults to 64. The changing `$1F53` gravity index
-    and detached-body actions still require integration and validation.
+    still requires integration and validation.
 
     The native type 14/04 center now has its own 30-HP damage receiver,
     using the collision box at `$06:C3C5`. Normal buster collision damages
     that receiver while the parent retains its saved 36 HP. Its destruction
     uses the common explosion helper (23), followed by 24 at `$04:8A6E`.
     The parent waits for gate E0 before releasing the body. LevelSmoke
-    checks a live buster hit, the 20/23/24 ordering, the 224-update boundary
-    and restoration during that wait. The released body currently resumes
-    the engine's existing Hop brain. Its native action schedule, additional
-    scrap parts and independent part rendering remain pending.
+    checks a live buster hit, the 20/23/24 ordering, gate E0 at update 224
+    and the release on update 225, including restoration during that wait.
+    The released body runs its translated jump, animation, exit, wait and
+    descent actions. A 551-frame comparison checks positions, velocities,
+    facing, action scripts and animation state using native per-call RNG
+    observations. Reassembly produces a new linked chassis and damage
+    receiver, with save-state replay covered by LevelSmoke. Additional
+    scrap parts, exit-debris visuals and independent part rendering remain
+    pending. Global RNG and failed native allocations require further audit.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

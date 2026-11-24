@@ -14,10 +14,11 @@ internal sealed class PararoidS38Junk : Entity
     private readonly NativeSpriteAnimation animation = new();
     private int previousPose = 2;
 
-    internal void Initialize(PararoidS38 body, Vector placement)
+    internal void Initialize(PararoidS38 body, Vector placement, bool rebuilding = false)
     {
         Body = Engine.Entities.GetReferenceTo(body);
-        Motion = new(placement.RoundToFloor() + (body.Subtype == 1 ? (32, 144) : (46, 92)));
+        Motion = new(rebuilding ? placement : placement.RoundToFloor() + (body.Subtype == 1 ? (32, 144) : (46, 92)),
+            rebuilding ? body.Direction : Direction.LEFT);
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
         animation.Set(scripts.Table, 0x1B, scripts.Read);
     }

@@ -267,4 +267,6 @@ through the left ladder using controller inputs. At sample 420 of the
 encounter, it sets the linked chassis destruction flag to isolate the
 parent handshake. It records 2,000 body samples in `frames.csv`, execution
 observations in `trace.csv`, and the final `DetachedBody.png` screenshot.
+`draws.csv` records the full RNG result at each detached-body consumption
+site, including both calls for each exit-debris allocation.
 The natural weapon damage path is exercised by the XSharp LevelSmoke test.

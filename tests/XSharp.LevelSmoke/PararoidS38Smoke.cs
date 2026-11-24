@@ -90,7 +90,7 @@ internal static class PararoidS38Smoke
         using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
         Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
         CheckSecondEncounter();
-        Console.WriteLine("Pararoid S-38 opening, arena, linked movement, armor damage, audio, detachment and replay passed.");
+        Console.WriteLine("Pararoid S-38 opening, arena, armor damage, audio, native jumps, reassembly and replay passed.");
         return 0;
 
         PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
@@ -165,12 +165,45 @@ internal static class PararoidS38Smoke
             armorState.Position = 0;
             using (var reader = new BinaryReader(armorState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
             CheckDetachment();
+            CheckReassembly();
+        }
+
+        void CheckReassembly()
+        {
+            bool sawJump = false;
+            for (int i = 0; i < 4000 && !Body().Invincible; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                sawJump |= Body().Velocity.Y < 0;
+            }
+            Require(sawJump && Body().Invincible && Body().PixelOrigin.Y > engine.Camera.Top + 256,
+                "The free body did not jump and descend into its native reassembly path.");
+            using var rebuildState = new MemoryStream();
+            using (var writer = new BinaryWriter(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            var expected = FinishReassembly();
+            rebuildState.Position = 0;
+            using (var reader = new BinaryReader(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            Require(FinishReassembly().SequenceEqual(expected), "The new linked chassis diverged after restoring reassembly.");
+        }
+
+        XSharp.Math.Fixed.Geometry.Vector[] FinishReassembly()
+        {
+            var positions = new List<XSharp.Math.Fixed.Geometry.Vector>();
+            for (int i = 0; i < 60; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                positions.Add(Body().Origin);
+            }
+            Require(engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Enemy>().Any(actor => actor.Alive &&
+                actor.GetType().Name == "PararoidS38Armor" && actor.Health == 30),
+                "Reassembly did not create a new native 30-HP armor receiver.");
+            return positions.ToArray();
         }
 
         void CheckDetachment()
         {
-            for (int i = 0; i < 223; i++) BaseEngine.RunSingleFrame();
-            Require(Body().Invincible, "The body detached before gate E0.");
+            for (int i = 0; i < 224; i++) BaseEngine.RunSingleFrame();
+            Require(Body().Invincible, "Gate E0 must dispatch the release for the next update.");
             BaseEngine.RunSingleFrame();
             Require(!Body().Invincible && Body().Health == 36 &&
                 !engine.Entities.Any(actor => actor.Alive && actor.GetType().Name == "PararoidS38Junk"),

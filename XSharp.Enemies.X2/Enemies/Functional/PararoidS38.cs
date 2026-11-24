@@ -30,6 +30,9 @@ public sealed class PararoidS38 : ContentEnemy
     [NotSerializable] private PararoidS38Junk? junk;
     [NotSerializable] private PararoidS38SecondEncounter? second;
     [NotSerializable] private PararoidS38Armor? armor;
+    [NotSerializable] private PararoidS38Free? free;
+    internal PararoidS38Free? Free => free ??= Engine.Entities.OfType<PararoidS38Free>()
+        .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38Armor? Armor => armor ??= Engine.Entities.OfType<PararoidS38Armor>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38SecondEncounter? Second => second ??= Engine.Entities.OfType<PararoidS38SecondEncounter>()
@@ -52,6 +55,7 @@ public sealed class PararoidS38 : ContentEnemy
         Engine.PrecacheEntityAssets<PararoidS38Junk>();
         Engine.PrecacheEntityAssets<PararoidS38SecondEncounter>();
         Engine.PrecacheEntityAssets<PararoidS38Armor>();
+        Engine.PrecacheEntityAssets<PararoidS38Free>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
@@ -106,7 +110,20 @@ public sealed class PararoidS38 : ContentEnemy
         Armor?.Advance();
         if (Armor is { Detached: true })
         {
-            base.UpdateController();
+            // A pre-controller save can already contain a detached armor receiver.
+            if (Free == null) StartFreeController();
+            Free!.Advance(this);
+            return;
+        }
+        if (Free != null && Junk is { } rebuilt)
+        {
+            if (Arena is { CombatReady: false } attaching)
+            {
+                attaching.AdvanceAttachment(this, Origin);
+                rebuilt.Advance(this, presentAssembledBody: false);
+                if (attaching.CombatReady) EnableCombat();
+            }
+            else rebuilt.Advance(this, presentAssembledBody: true);
             return;
         }
         if (Second is { } secondEncounter)
@@ -206,8 +223,34 @@ public sealed class PararoidS38 : ContentEnemy
         CheckTouchingEntities = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
         Velocity = Vector.NULL_VECTOR;
-        SetCurrentAnimationByName("Idle", 0);
-        Animating = true;
+        StartFreeController();
+    }
+
+    private void StartFreeController()
+    {
+        if (Free == null)
+        {
+            free = Engine.Entities.Create<PararoidS38Free>().Target;
+            free.Initialize(this);
+            free.Spawn();
+        }
+        else Free.Restart(this);
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        SetCurrentAnimationByName("Original", Free!.Motion.Animation.Frame);
+        Animating = false;
+    }
+
+    internal void RebuildArmor()
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        Armor?.Kill();
+        armor = null;
+        Invincible = true;
+        CheckTouchingEntities = false;
+        Arena!.RestartAttachment();
+        junk = Engine.Entities.Create<PararoidS38Junk>().Target;
+        junk.Initialize(this, Origin, rebuilding: true);
+        junk.Spawn();
     }
 
     internal void AdvanceSecondEncounter(Vector placement, ref bool started)
@@ -257,9 +300,18 @@ public sealed class PararoidS38 : ContentEnemy
     private CollisionData CollisionAt(Vector point) =>
         Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
 
+    protected override Box GetHitbox()
+    {
+        if (Armor is not { Detached: true } || Free is not { } detached) return base.GetHitbox();
+        var motion = detached.Motion;
+        if (motion.Action == 8 || motion.Action == 6 && motion.Step == 4 && motion.Gate != 0)
+            return new(-11, -13, 22, 26);
+        return new(4 * Direction.GetHorizontalSignal() - 9, -5, 18, 10);
+    }
+
     protected override void DoPhysics()
     {
-        if (Junk != null || Second != null) return;
+        if (Free != null || Junk != null || Second != null) return;
         if (Arena is { } activeArena &&
             (!activeArena.CombatReady || activeArena.Defeating || activeArena.CombatReadyFrame == Engine.FrameCounter))
             return;
@@ -282,6 +334,8 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void OnDeath()
     {
+        Free?.Kill();
+        free = null;
         Armor?.Kill();
         armor = null;
         Junk?.Kill();

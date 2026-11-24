@@ -54,6 +54,13 @@ internal sealed class PararoidS38Arena : Entity
         lockedPlayer = null;
     }
 
+    internal void RestartAttachment()
+    {
+        CombatReadyFrame = -1;
+        var scripts = PararoidS38.Data.Art.OriginalAnimation;
+        attachment.Set(scripts.Table, 0x1A, scripts.Read);
+    }
+
     internal void AdvanceAttachment(PararoidS38 body, Vector placement)
     {
         var scripts = PararoidS38.Data.Art.OriginalAnimation;

@@ -54,7 +54,7 @@ internal sealed class PararoidS38Armor : Enemy
     protected override bool OnBreak()
     {
         if (detachmentRemaining != 0 || Detached) return false;
-        detachmentRemaining = 224;
+        detachmentRemaining = 225;
         destroyedFrame = Engine.FrameCounter;
         CheckTouchingEntities = false;
         ContactDamage = 0;
@@ -68,7 +68,8 @@ internal sealed class PararoidS38Armor : Enemy
     {
         Origin = Body.Target.Origin;
         if (detachmentRemaining == 0 || Engine.FrameCounter == destroyedFrame) return;
-        // The parent increments $33 on each linked destruction flag, reaching E0.
+        // Gate E0 dispatches action 0E after 224 updates. $01:C918 releases
+        // the body on the following controller update.
         if (--detachmentRemaining != 0) return;
         Detached = true;
         Body.Target.DetachArmor();

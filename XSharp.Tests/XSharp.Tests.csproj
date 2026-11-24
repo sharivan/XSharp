@@ -30,6 +30,8 @@
     <None Update="Fixtures/X1/*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/Enemies/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/x1-creeper.json" Link="Fixtures/Enemies/x1-creeper.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/captures/pararoid-s38-free-body.csv" Link="Fixtures/Enemies/pararoid-s38-free-body.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/captures/pararoid-s38-free-body-rng.csv" Link="Fixtures/Enemies/pararoid-s38-free-body-rng.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/conversion-progress.json" Link="Fixtures/Enemies/conversion-progress.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs" Link="Fixtures/Enemies/CreeperCode.g.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
