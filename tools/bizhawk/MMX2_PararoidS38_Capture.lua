@@ -1,4 +1,7 @@
-local out, checkpoint, probe = ...
+local out, checkpoint, probe, stageSelectState, menuMoves = ...
+local script = debug.getinfo(1,"S").source:sub(2)
+local folder = assert(script:match("^(.*[/\\])"),"Load the capture with its full path")
+local route = assert(loadfile(folder.."MMX2_StageRoute.lua"))()
 local status=assert(io.open(out.."/boot.txt","w"))
 local trace=assert(io.open(out.."/trace.csv","w"))
 local frames=assert(io.open(out.."/frames.csv","w"))
@@ -9,11 +12,23 @@ local function r8(a) return memory.read_u8(a,"WRAM") end
 local function r16(a) return memory.read_u16_le(a,"WRAM") end
 local function r24(a) return memory.read_u24_le(a,"WRAM") end
 local function w8(a,v) memory.write_u8(a,v,"WRAM") end
-local function w24(a,v) memory.write_u24_le(a,v,"WRAM") end
-local function level(n) return r8(0xD1)==4 and r8(0xD2)==4 and r8(0x9D9)==2 and r8(0x1FAD)==n end
 local function step(start, right, left, jump, shot)
   joypad.set({Start=start,Right=right,Left=left,B=jump,Y=shot},1)
   emu.frameadvance()
+end
+
+local function recordEntry(label)
+  csv(status,label,emu.framecount(),r8(0x1FAD),r8(0x1FB4),r16(0x9DD),r16(0x9E0),
+    r16(0x1E5D),r16(0x1E60),memory.hash_region(0,0x100,"CGRAM"))
+  status:flush()
+  client.screenshot(out.."/"..label..".png")
+end
+
+local function findBody()
+  for slot=0xD18,0x1098,0x40 do
+    if r8(slot)~=0 and r8(slot+0x0A)==0x12 then return slot end
+  end
+  return 0
 end
 local function log(file, frame, pc, slot, a)
   csv(file,frame,r8(0x9CC),pc,slot,r8(slot+0x0A),r8(slot+0x0B),r8(slot+1),r8(slot+2),r8(slot+3),r24(slot+4),r24(slot+7),
@@ -26,12 +41,6 @@ local function captureArena()
   local arena=assert(io.open(out.."/arena.csv","w"))
   csv(arena,"frame,tick,left,top,minX,maxX,minY,maxY,input,slot,phase,substate,timer,hp")
   local handoff,defeat=nil,nil
-  local function findBody()
-    for slot=0xD18,0x1098,0x40 do
-      if r8(slot)~=0 and r8(slot+0x0A)==0x12 then return slot end
-    end
-    return 0
-  end
   for _=1,1050 do
     local slot=findBody()
     local frame=emu.framecount()
@@ -59,7 +68,7 @@ local function captureCombat()
     event.on_bus_exec(function() cue=emu.getregister("A")&255 end,site,"Old robot command","System Bus")
   end
   for i=1,1680 do
-    local body=0xD18
+    local body=findBody()
     local child=r16(body+0x3C)
     if r8(body+0x0A)==0x12 and child>=0xD18 and child<=0x1098 and r8(child+0x0A)==0x14 then
       csv(combat,emu.framecount(),r8(0x9CC),r16(0x9DD),r16(0x9E0),r16(0x1E60),r24(child+4),r24(child+7),
@@ -76,21 +85,10 @@ local function captureCombat()
 end
 
 local function main()
-  assert(gameinfo.getromhash():upper()=="637079014421563283CDED6AEAA0604597B2E33C")
   client.SetSoundOn(false)
   client.unpause()
-  for i=1,1800 do
-    step(i%120<4,false,false,false,false)
-    if level(0) then break end
-  end
-  assert(level(0))
-  for _=1,504 do step(false,false,false,false,false) end
-  w8(0x1FAD,1) w8(0x1FB4,checkpoint) w8(0x1FB3,2) w8(0xD2,6) w8(0xD6,1)
-  for _=1,900 do
-    step(false,false,false,false,false)
-    if level(1) then break end
-  end
-  assert(level(1))
+  route.selectStage(stageSelectState,1,menuMoves,recordEntry)
+  route.reloadCheckpoint(1,checkpoint,recordEntry)
   local head="frame,tick,pc,slot,id,subtype,phase,state,substate,x,y,vx,vy,hp,flags,render,gate,timer,hop,schedule,link,animTimer,animScript,pose,playerX,playerY,camX,camY,a\n"
   trace:write(head) frames:write(head)
   local sites={0x01C31A,0x01C395,0x01C3DF,0x01C422,0x01C823,0x01C834,0x01C866,0x01C870,0x01C8AD,0x01C96F,0x01C981}
@@ -105,20 +103,16 @@ local function main()
   end
   csv(status,"Checkpoint",emu.framecount(),r16(0x9DD),r16(0x9E0))
   status:flush()
-  if checkpoint==1 then
-    for i=1,60 do
-      w24(0x9DC,2890*256)
-      w24(0x9DF,351*256)
-      step(false,false,false,false,false)
+  for i=1,750 do
+    local slot=findBody()
+    if slot~=0 and r8(slot+1)>=2 then
+      recordEntry("Actor")
+      break
     end
-  end
-  if checkpoint==3 then
-    -- Controlled approach to the second placement behind the vertical passage.
-    for i=1,45 do
-      w24(0x9DC,3864*256)
-      w24(0x9DF,(1550+i*7)*256)
-      step(false,false,false,false,false)
-    end
+    assert(i<750,"The normal-input approach did not reach the Pararoid")
+    local x=r16(0x9DD)
+    -- Walk beneath the hanging barrier at X=2800 from checkpoint 1.
+    step(false,checkpoint==1 and x<2890,checkpoint==3 and x>3860,false,i%22<10)
   end
   if probe=="arena-exit" then
     captureArena()

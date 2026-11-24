@@ -493,6 +493,110 @@
         "command": "31"
       }
     ],
-    "scope": "Controlled checkpoint approach. The comparison supplies captured player coordinates and random choices. The engine samples actual level collision maps. The passive trace covers emergence, four jumps, and jump audio, with separate tests for the projectile allocation gate."
+    "scope": "Controlled checkpoint approach. The comparison supplies captured player coordinates and random choices. The engine samples actual level collision maps. The passive trace covers emergence, four jumps, and jump audio, with separate tests for the projectile allocation gate.",
+    "captureScriptRevision": "3146715"
+  },
+  "stageEntryVerification": {
+    "core": "BizHawk 2.11 / BSNESv115+",
+    "source": "Private Stage Select save state obtained through the native game-over and Continue screens of a Bubble Crab session.",
+    "stageSelectStateSha256": "87C8D13CD8E7A7C6ECDC02E7C0E9CA89C38A357EB5704CF6E62D8CD6A8AE1F4C",
+    "inputs": [
+      "Up",
+      "Start"
+    ],
+    "checkpoint": 1,
+    "approach": "Right and shot input with no jump beneath the hanging barrier.",
+    "script": "tools/bizhawk/MMX2_PararoidS38_Capture.lua",
+    "stages": [
+      {
+        "label": "StageSelect",
+        "frame": 15544,
+        "stage": 3,
+        "checkpoint": 0,
+        "player": [
+          0,
+          0
+        ],
+        "camera": [
+          0,
+          0
+        ],
+        "backgroundCgramSha256": "1AF16C1172E546AF298A9D1C73CE0FD2F40FB97B80F3BD93C94B46E012555E8D",
+        "screenshotSha256": "4890E06028B5CEC89ADF53D6F02F2C6F0495A176E9CD0EB063D2BB6A69667E19"
+      },
+      {
+        "label": "StageReady",
+        "frame": 16496,
+        "stage": 1,
+        "checkpoint": 0,
+        "player": [
+          128,
+          480
+        ],
+        "camera": [
+          0,
+          512
+        ],
+        "backgroundCgramSha256": "1BA7A41B9B4F4266C19CD77E5C544413BA4FDBD6F10C95252D5AA55E8F430717",
+        "screenshotSha256": "5E6BA78F6997D2BA5E45D4573B4455649B3B2951AEB516ADC2E5C5AE6014374C"
+      },
+      {
+        "label": "CheckpointReady",
+        "frame": 16827,
+        "stage": 1,
+        "checkpoint": 1,
+        "player": [
+          2688,
+          256
+        ],
+        "camera": [
+          2560,
+          256
+        ],
+        "backgroundCgramSha256": "F02E1A8298BBD11826B32ADD8875077D4AE2B31037DA1B433E1594C763C3888C",
+        "screenshotSha256": "790822AEDA4F60684FDEB3CBE2A3C7A10420CBBB5867F90516269AC6A3DCF537"
+      },
+      {
+        "label": "Actor",
+        "frame": 17021,
+        "stage": 1,
+        "checkpoint": 1,
+        "player": [
+          2850,
+          431
+        ],
+        "camera": [
+          2816,
+          256
+        ],
+        "backgroundCgramSha256": "F02E1A8298BBD11826B32ADD8875077D4AE2B31037DA1B433E1594C763C3888C",
+        "screenshotSha256": "C928DB5C345F4A1AF466346A323FEC2C05F1C4AB09C7AEE65E48CFC2BFE4B1A7"
+      }
+    ],
+    "combatTraceSha256": "BC91D25CD417653C16C67F9F86CC9971D66047BEE35DC0843A090304EEBB6BB3",
+    "combatCueCounts": {
+      "31": 8,
+      "32": 8
+    },
+    "observation": "CheckpointReady and Actor share the background CGRAM hash. The wall and floor tiles in the actor screenshot have coherent palettes, unlike the earlier direct WRAM relocation.",
+    "sameStageCheckpointChain": {
+      "checkpoints": [
+        0,
+        1,
+        3
+      ],
+      "preservedLives": 2,
+      "lastPlayer": [
+        4224,
+        1536
+      ],
+      "lastCamera": [
+        4096,
+        1536
+      ],
+      "lastBackgroundCgramSha256": "DE2BB722673E4A7BA3CF56B0AF23FB821A9DC278130990FAED97A136FAE87093",
+      "screenshotSha256": "4073240B0C83ACF3C5D0E0CDDFDA27B2EDE56C76ABD517678981F7D273103083",
+      "traceSha256": "EFA3BE0554BC31E16AB28D90F1C328ABF35C319D135C5FA4C7D66AA5A88B38E2"
+    }
   }
 }

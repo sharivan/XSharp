@@ -33,19 +33,28 @@ counts do not certify complete ports, complete helper coverage or native parity.
 ## Pararoid S-38 opening
 
 The [source record](pararoid-s38-source.json) pins the Morph Moth subtype-0
-placement and the 338-update comparison. To repeat the controlled capture,
-start the USA ROM from power-on in a private BizHawk session. Pass an existing
-output directory and checkpoint 1 to the capture script using a Lua wrapper:
+placement and the 338-update comparison. For new captures, use a save state
+made in the original USA Stage Select menu and an existing output directory.
+The directions depend on the initial cursor. With Bubble Crab highlighted,
+`Up` selects Morph Moth when the script presses Start.
 
 ```lua
-assert(loadfile("C:/path/to/XSharp/tools/bizhawk/MMX2_PararoidS38_Capture.lua"))("C:/path/to/output", 1)
+local capture = assert(loadfile("C:/path/to/XSharp/tools/bizhawk/MMX2_PararoidS38_Capture.lua"))
+capture("C:/path/to/output", 1, "combat", "C:/path/to/stage-select.State", {"Up"})
 ```
 
-The wrapper enters the stage through the native checkpoint loader, then
-relocates X near the encounter. Palette differences in this controlled run
-limit the capture to logic and audio request evidence. In `frames.csv`, select
-ID 18 decimal, subtype zero and frames 2198 through 2535. In `trace.csv`, join
-the accumulator from PCs `01C866`, `01C870` and `01C8AD` to those frames.
+The capture confirms the stage with gamepad input, waits through the original
+preview and stage startup, then reloads the checkpoint within the same stage.
+Normal gamepad input takes X beneath the hanging barrier into the encounter.
+`boot.txt` records the background CGRAM hash for Stage Select, stage entry,
+checkpoint and the first actor update. Each marker also writes a PNG.
+This follows the [Capcom manual's Stage Select controls](https://www.vgmuseum.com/mrp/manual-mmx2.htm).
+
+The prior controller fixtures used a forced approach and are evidence for
+logic and audio requests. Their source record pins the historical script
+revision. For the 338-update fixture, use ID 18 decimal, subtype zero and
+frames 2198 through 2535 from the historical `frames.csv`. Join the
+accumulator at `01C866`, `01C870` and `01C8AD` in `trace.csv`.
 
 Pass `"arena-exit"` as the third argument to record the arena bounds and
 effect requests. That mode enters the native defeat state directly 240
