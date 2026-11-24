@@ -59,6 +59,12 @@ internal static class Program
         string levelPath = levelArg != null ? Path.GetFullPath(levelArg, callerDirectory) : Path.Combine(levelAssets, game, $"{stage:D2}.xlevel");
         var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath);
         XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level) { InitialCheckpoint = checkpoint };
+        const string armorOption = "--armor=";
+        const string armorProfileOption = "--armor-profile-asset=";
+        string armorPartsArgument = args.FirstOrDefault(arg => arg.StartsWith(armorOption, StringComparison.OrdinalIgnoreCase));
+        string armorProfileArgument = args.FirstOrDefault(arg => arg.StartsWith(armorProfileOption, StringComparison.OrdinalIgnoreCase));
+        if (armorPartsArgument != null)
+            manager.Context.Armor = LevelSandbox.SandboxArmorOptions.ParseParts(armorPartsArgument[armorOption.Length..]);
         form.Text = $"XSharp Level Sandbox - {(levelArg == null ? game + "/" + stage.ToString("D2") : Path.GetFileNameWithoutExtension(levelPath))} - checkpoint {checkpoint}";
 #else
         XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.DemoGameManager("XSharp.PenguinDemo", new XSharp.Demo.PenguinLevel());
@@ -90,6 +96,10 @@ internal static class Program
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));
                 if (playerProfileAsset != null)
                     engine.ApplyPlayerProfileAsset(playerProfileAsset);
+#if LEVEL_SANDBOX
+                if (armorProfileArgument != null)
+                    engine.PlayerArmor = engine.LoadArmorProfileAsset(armorProfileArgument[armorProfileOption.Length..]);
+#endif
             };
             BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]
             {

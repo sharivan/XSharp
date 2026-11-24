@@ -109,6 +109,30 @@ the current level and checkpoint selected. Cancelling returns to the
 current simulation frame, and loading another stage keeps the existing
 sandbox session context. Stop demo playback or recording before switching.
 
+To test armor, start LevelSandbox with `--armor=none`, `--armor=all` or a
+comma-separated list of `helmet`, `body`, `arms` and `legs`. The launch
+value initializes the session inventory. F8 level changes keep that
+inventory, and loading a save state restores the inventory in the save.
+Set `XSHARP_PAUSE_MENU=1` to view the equipped parts in the pause menu.
+
+```powershell
+$env:XSHARP_PAUSE_MENU = '1'
+dotnet run --project XSharp.LevelSandbox -- --game=X1 --stage=1 --armor=legs,body
+```
+
+The selected armor profile controls the effects of those parts. For example,
+the existing test asset package provides an armor profile that requires the
+leg parts for dash and reduces damage taken with the body parts. Use the
+same command with `--armor=none` to compare behavior.
+
+```powershell
+dotnet build tests/XSharp.AssetFixture -c Release
+dotnet run --project XSharp.LevelSandbox -- --game=X1 --stage=1 --armor=legs,body --asset-package=tests/XSharp.AssetFixture/bin/Release/net9.0/XSharp.AssetFixture.dll --armor-profile-asset=Profiles/Fixture/custom-bundle-armor.json
+```
+
+`--armor-profile-asset` reads the specified logical resource from the
+mounted content. It overrides armor rules from `--player-profile-asset`.
+
 The Direct3D9 selector smoke dispatches the native system-menu command and
 F8 to the runtime window. It verifies all 41 installed catalog entries,
 external package metadata, cross-game loading, checkpoint reloads, session
