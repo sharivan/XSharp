@@ -185,7 +185,8 @@
       "calls.csv": "99F195932606A4E6248B25431DF758AD51868AAF0EFDF340B7798395EDAB65E9",
       "snapshots.csv": "3EBA23F30CBB73B6B8EC99A791B64489E92AA8A00B65C6447E124829272907F7"
     },
-    "visualEvidence": "Frames 0, 122 and 229 show the descent and palette changes. At frame 431 the camera is (272,1135), the actor and foreground are coherent and the searchlight acquires X. The forced checkpoint bootstrap of previous probes produced visible corruption even when player movement after loading came from the controller. Use this movie for native scene/color references.",
+    "visualEvidence": "Frames 0, 122 and 229 show the descent and palette changes. At frame 431 the camera is (272,1135), the right-facing actor and foreground are coherent and the searchlight acquires X. The forced checkpoint bootstrap of previous probes produced visible corruption even when player movement after loading came from the controller. Use this movie for native scene/color references.",
+    "spawnFacing": "Body initialization at $07:D776 sets bit 6 in $11 without reading the subtype or player position. All eight children start with the horizontal flip in the actor trace. The renderer mirrors the imported part frames around their shared pivot. The stage 03 DX9 capture and the eight-part draw-box regression cover this correction.",
     "firstBodyFrame": 202,
     "firstGate": { "map": 4, "firstFrame": 242, "lastFrame": 274, "sound": "Song-15/5D", "writes": 8 },
     "secondGate": { "map": 6, "firstFrame": 1913, "lastFrame": 1965, "sound": "Song-15/5D", "writes": 14 },

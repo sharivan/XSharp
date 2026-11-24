@@ -4640,7 +4640,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         HoverPlatform entity = Entities.Create<HoverPlatform>(new
         {
             Origin = origin,
-            Direction = (subid & 0x8) != 0 ? Direction.LEFT : Direction.RIGHT,
+            // X1 $87:97C6 tests the sign of the loaded subtype byte.
+            DefaultDirection = (subid & 0x80) != 0 ? Direction.LEFT : Direction.RIGHT,
             HasTurnCannon = true
         });
 

@@ -71,7 +71,7 @@ internal sealed class SeaCanthllerPart : Enemy
             UpdateAttack(encounter);
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xFF0000, art.Read);
-        SetCurrentAnimationByName("Original", animation.Frame);
+        ApplyPose();
     }
 
     private void UpdateAttack(SeaCanthllerEncounter encounter)
@@ -152,7 +152,15 @@ internal sealed class SeaCanthllerPart : Enemy
     {
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Set(art.Table, selector, art.Read);
+        ApplyPose();
+    }
+
+    private void ApplyPose()
+    {
         SetCurrentAnimationByName("Original", animation.Frame);
+        // Native parts set the horizontal flip bit. The loaded frame
+        // assembly faces left, while collision offsets use the right-facing body.
+        CurrentAnimation.Mirrored = true;
         Animating = false;
     }
 }

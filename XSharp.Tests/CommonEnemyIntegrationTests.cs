@@ -137,6 +137,17 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
 
+        // All eight assemblies share the pivot and the original fixed facing.
+        Assert.Equal(Direction.RIGHT, body.Direction);
+        Assert.All(parts, part =>
+        {
+            Assert.Equal(Direction.RIGHT, part.Direction);
+            var pose = part.CurrentAnimation;
+            Assert.True(pose.Mirrored);
+            Assert.Equal((pose.DrawOrigin + pose.CurrentFrameBoundingBox).Mirror(pose.DrawOrigin), pose.DrawBox);
+        });
+        Assert.Equal(32, (parts.Single(part => part.Part == 4).Hitbox.Center.X - body.PixelOrigin.X).Floor());
+
         encounter.Route.Attack = 2;
         var turret = parts.Single(part => part.Part == 2);
         turret.PreThink();

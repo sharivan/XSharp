@@ -39,7 +39,10 @@ public sealed class Trapper : ContentEnemy
 
     protected override void OnSpawn()
     {
+        SpawnFacedToPlayer = false;
         base.OnSpawn();
+        // $05:BDE1 copies subtype bit 7 into the vertical flip.
+        UpsideDown = (Subtype & 0x80) != 0;
         controllerAge = scanPhase = 0;
         remaining = Scan[0].Updates;
         closed = AlarmTriggered = false;

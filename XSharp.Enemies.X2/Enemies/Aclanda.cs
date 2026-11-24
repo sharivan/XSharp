@@ -77,7 +77,11 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         base.OnSpawn();
         Origin = nativeSlot.ApplyFractions(Origin);
         DefaultDirection = Direction.LEFT;
-        if (!IsHead) Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
+        // The native body copies its facing flags to the new head at $29:AEDF.
+        if (IsHead)
+            Direction = BodyOwner?.Direction ?? DefaultDirection;
+        else
+            Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
         Health = IsHead ? 24 : 48; ContactDamage = IsHead ? 2 : 4;
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         pendingDeath = false; checkingWeapons = false; OriginalDropKind = 0;
@@ -90,7 +94,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             {
                 Aclanda child = Engine.Entities.Create<Aclanda>(new
                 {
-                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()), Subtype = (byte)2, BodyOwner = this, Direction
+                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()), Subtype = (byte)2, BodyOwner = this
                 });
                 if (dispatcher.AllocateEnemySlot(child)) child.Spawn();
             }
