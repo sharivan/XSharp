@@ -1,0 +1,76 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>Linked chassis state, separate from the damageable Pararoid body and its save layout.</summary>
+internal sealed class PararoidS38Junk : Entity
+{
+    internal EntityReference<PararoidS38> Body { get; private set; } = null!;
+    internal PararoidS38JunkMotion Motion { get; private set; } = null!;
+    private readonly NativeSpriteAnimation animation = new();
+    private int previousPose = 2;
+
+    internal void Initialize(PararoidS38 body, Vector placement)
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+        Motion = new(placement.RoundToFloor() + (46, 92));
+        var scripts = PararoidS38.Data.Art.OriginalAnimation;
+        animation.Set(scripts.Table, 0x1B, scripts.Read);
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    internal void Advance(PararoidS38 body, bool presentAssembledBody)
+    {
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        var previousOrigin = Motion.Origin;
+        bool previouslyFighting = Motion.Fighting;
+        int playerX = Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor();
+        byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
+            Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
+        if (cue != 0) body.PlayJunkCue(cue);
+        if (!presentAssembledBody) return;
+
+        // While emerging, the parent samples the chassis before it updates.
+        // In combat, the chassis writes the new integer coordinates back.
+        body.Origin = (previouslyFighting ? Motion.Origin : previousOrigin).RoundToFloor() +
+            (body.Origin - body.PixelOrigin);
+        body.Velocity = Motion.Velocity;
+        body.Direction = Motion.Facing;
+        UpdateBodyPose(body);
+    }
+
+    private void UpdateBodyPose(PararoidS38 body)
+    {
+        var scripts = PararoidS38.Data.Art.OriginalAnimation;
+        if (previousPose != Motion.Pose)
+        {
+            previousPose = Motion.Pose;
+            int selector = previousPose switch
+            {
+                2 => 0x1B,
+                4 => 0x1D,
+                6 => 0x1E,
+                10 => 0x1F,
+                _ => 0
+            };
+            if (selector != 0) animation.Set(scripts.Table, selector, scripts.Read);
+        }
+        animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
+        body.SetCurrentAnimationByName("Original", animation.Frame);
+    }
+
+    private static CollisionData CollisionAt(Vector point) =>
+        Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+}

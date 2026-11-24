@@ -646,6 +646,10 @@ actor or stage state before an engine cue can be assigned:
   The subtype-0 defeat calls the generic blast helper at `$01:C9AD`.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
+  The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff
+  preparation, Song-12/32 upon hitting the floor, and Song-12/13 after
+  successfully claiming a slot for projectile type 06. Song-12 and Common
+  refer to the same three decoded clips.
 - **X3 Mine Tortoise** calls the shared 23 helper and queues a second 23 at
   `$07:CD82`. The dispatch table at `$07:CBC2` places this routine in active
   substate `0A`. The separate removal path starts at `$07:D000`.

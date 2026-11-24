@@ -1,0 +1,273 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>The movement and sound gates of the linked type 14/00 chassis.</summary>
+[Serializable]
+internal sealed class PararoidS38JunkMotion(Vector origin)
+{
+    private enum Phase : byte { Parked, Waking = 2, Emerging = 4, Fighting = 6 }
+    private enum Action : byte { Select = 2, ShortJump = 4, LongJump = 6, TrackJump = 8, BackJump = 10, Shoot = 12, Wait = 14 }
+
+    // $06:C3D2 and $06:C3EA. The first table selects a script start,
+    // and the final Select entry in each script chooses the next script.
+    private static readonly byte[] Openers =
+    [
+        0, 0, 7, 7, 7, 13, 13, 17,
+        0, 4, 7, 15, 15, 9, 13, 17,
+        0, 0, 4, 15, 9, 11, 11, 17
+    ];
+    private static readonly Action[] Actions =
+    [
+        Action.ShortJump, Action.ShortJump, Action.LongJump, Action.Select,
+        Action.TrackJump, Action.BackJump, Action.Select, Action.ShortJump, Action.Select,
+        Action.LongJump, Action.Select, Action.TrackJump, Action.Select, Action.BackJump, Action.Select,
+        Action.Shoot, Action.Select, Action.Wait, Action.Select
+    ];
+
+    private const int Gravity = 64; // Normal difficulty, $06:C3CF.
+    private Phase phase;
+    private Action action;
+    private int step;
+    private int timer;
+    private int script;
+    private int scriptStep;
+    private int horizontal;
+    private int upward;
+    private int shake = 2;
+    private int emergence;
+
+    internal Vector Origin { get; private set; } = origin;
+    internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+    internal Direction Facing { get; private set; } = Direction.LEFT;
+    internal int Pose { get; private set; } = 2;
+    internal int NativeState => (int)phase;
+    internal int NativeAction => phase == Phase.Emerging ? emergence : (int)action;
+    internal int NativeStep => step;
+    internal bool Fighting => phase == Phase.Fighting;
+
+    internal byte Advance(int playerX, int cameraY, byte tick, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
+        Func<bool> fire)
+    {
+        switch (phase)
+        {
+            case Phase.Parked:
+                phase = Phase.Waking;
+                timer = 60;
+                return 0;
+            case Phase.Waking:
+                if (--timer == 0) phase = Phase.Emerging;
+                return 0;
+            case Phase.Emerging:
+                Emerge(cameraY, tick, collisionAt);
+                return 0;
+        }
+
+        if (action is 0 or Action.Select)
+        {
+            int distance = playerX - Origin.X.Floor();
+            Face(distance);
+            int unsignedDistance = System.Math.Abs(distance);
+            int band = unsignedDistance < 48 ? 0 : unsignedDistance < 104 ? 8 : 16;
+            script = Openers[band + (draw() & 7)];
+            scriptStep = 0;
+            action = Actions[script];
+            return 0;
+        }
+        if (action is Action.Wait or Action.Shoot)
+            return WaitOrFire(fire);
+        return Jump(playerX, draw, collisionAt);
+    }
+
+    private void Emerge(int cameraY, byte tick, Func<Vector, CollisionData> collisionAt)
+    {
+        if (emergence == 0)
+        {
+            emergence = 2;
+            upward = 0x80;
+            timer = 128;
+        }
+        switch (emergence)
+        {
+            case 2:
+                if (--timer == 0) emergence = 4;
+                break;
+            case 4:
+                Origin += Velocity;
+                if (Origin.Y.Floor() + 1 - cameraY < 226) emergence = 6;
+                break;
+            case 6:
+                Origin += Velocity;
+                var point = Origin.RoundToFloor();
+                if (collisionAt(point + (0, -2)) == CollisionData.NONE && collisionAt(point + (5, 41)) == CollisionData.NONE)
+                {
+                    phase = Phase.Fighting;
+                }
+                break;
+        }
+        if ((tick & 4) != 0) return;
+        Origin += (shake, 0);
+        shake = -shake;
+    }
+
+    private byte Jump(int playerX, Func<ushort> draw, Func<Vector, CollisionData> collisionAt)
+    {
+        bool longJump = action == Action.LongJump;
+        int fall = longJump ? 8 : 6;
+        switch (step)
+        {
+            case 0:
+                PrepareJump(playerX);
+                break;
+            case 2:
+                Pose = 4;
+                if (--timer == 0)
+                {
+                    step = 4;
+                    return 0x31;
+                }
+                break;
+            case 4:
+                Pose = 6;
+                Direction risingContact = Move(collisionAt);
+                if ((risingContact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
+                if ((risingContact & Direction.UP) != 0) upward = 0;
+                if (upward < 0 || (risingContact & Direction.UP) != 0)
+                {
+                    step = 6;
+                    timer = 16;
+                }
+                break;
+            case 6 when longJump:
+                Face(playerX - Origin.X.Floor());
+                if (--timer == 0)
+                {
+                    upward = Gravity;
+                    horizontal = Gravity * Facing.GetHorizontalSignal();
+                    step = fall;
+                }
+                break;
+            case var value when value == fall:
+                Pose = 8;
+                if (longJump) horizontal += Gravity * Facing.GetHorizontalSignal();
+                Direction fallingContact = Move(collisionAt);
+                if ((fallingContact & Direction.DOWN) != 0)
+                {
+                    step = fall + 2;
+                    timer = 64;
+                    return 0x32;
+                }
+                if ((fallingContact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
+                break;
+            case 10 when longJump:
+                _ = draw(); // $04:8821 selects a linked scrap-part reaction independently of the jump.
+                step = 12;
+                break;
+            case var value when value == fall + 2 + (longJump ? 2 : 0):
+                Pose = 10;
+                if (--timer == 0) step += 2;
+                break;
+            default:
+                NextAction();
+                break;
+        }
+        return 0;
+    }
+
+    private void PrepareJump(int playerX)
+    {
+        int direction = Facing.GetHorizontalSignal();
+        int distance = playerX - Origin.X.Floor();
+        (horizontal, upward) = action switch
+        {
+            Action.LongJump => (272 * direction, 1940),
+            Action.TrackJump => ((distance - (distance >= 0 ? 54 : -54)) * 8, 1024),
+            Action.BackJump => (-320 * direction, 1312),
+            _ => (140 * direction, 1312)
+        };
+        if (action == Action.ShortJump) Pose = 2;
+        step = 2;
+        timer = 16;
+    }
+
+    private Direction Move(Func<Vector, CollisionData> collisionAt)
+    {
+        upward -= Gravity;
+        var before = Origin.RoundToFloor();
+        Vector desired = Origin + Velocity;
+        var next = desired.RoundToFloor();
+        var fraction = desired - next;
+        int x = next.X.Floor(), y = next.Y.Floor();
+        int xSign = (next.X - before.X).Signal;
+        int ySign = upward > 0 ? -1 : 1;
+        int center = 4 * Facing.GetHorizontalSignal();
+        const int halfWidth = 16;
+        const int halfHeight = 41;
+        Direction contact = Direction.NONE;
+
+        if (xSign != 0)
+        {
+            // The native box probes center and the two ends on the moving edge.
+            int edge = center + xSign * halfWidth;
+            int oldEdge = before.X.Floor() + edge;
+            int newEdge = x + edge;
+            if (EnteredSolid(oldEdge, newEdge, y) || EnteredSolid(oldEdge, newEdge, y - halfHeight) ||
+                EnteredSolid(oldEdge, newEdge, y + halfHeight))
+            {
+                x = BeforeBoundary(newEdge, xSign) - edge;
+                contact |= xSign < 0 ? Direction.LEFT : Direction.RIGHT;
+            }
+        }
+
+        int foot = y + ySign * halfHeight;
+        int centerX = x + center;
+        if (Solid(centerX, foot) || Solid(centerX - halfWidth, foot) || Solid(centerX + halfWidth, foot))
+        {
+            y = BeforeBoundary(foot, ySign) - ySign * halfHeight;
+            contact |= ySign < 0 ? Direction.UP : Direction.DOWN;
+        }
+
+        // $08:CD5E corrects the integer coordinate and leaves its fraction in place.
+        Origin = new Vector(x, y) + fraction;
+        return contact;
+
+        bool Solid(int px, int py) => collisionAt((px, py)).IsSolidBlock();
+        bool EnteredSolid(int previousX, int nextX, int py) => !Solid(previousX, py) && Solid(nextX, py);
+    }
+
+    private static int BeforeBoundary(int point, int sign) => (point & ~15) + (sign < 0 ? 16 : -1);
+
+    private byte WaitOrFire(Func<bool> fire)
+    {
+        if (step == 0)
+        {
+            step = 2;
+            if (action == Action.Shoot)
+            {
+                bool launched = fire();
+                timer = launched ? 60 : 1;
+                return launched ? (byte)0x13 : (byte)0;
+            }
+            Pose = 2;
+            timer = 39; // The initial update advances the native 40-update timer.
+        }
+        else if (step == 2)
+        {
+            if (--timer == 0) step = 4;
+        }
+        else NextAction();
+        return 0;
+    }
+
+    private void NextAction()
+    {
+        action = Actions[script + ++scriptStep];
+        step = 0;
+    }
+
+    private void Face(int distance) => Facing = distance >= 0 ? Direction.RIGHT : Direction.LEFT;
+}

@@ -115,6 +115,48 @@
       "length": 16,
       "sha256": "3F3263140A30CEB9751D82D4C6B6D22A62E65BD72641C60D98314C1F0360A747",
       "purpose": "Attachment and stationary junk-mounted animation scripts"
+    },
+    {
+      "address": "048516",
+      "length": 179,
+      "sha256": "EEB50BF4647C14465169A3ADB7E9AB92497CC8A93124CD4BE54D2B347068910A",
+      "purpose": "Chassis wake delay, shaking and emergence"
+    },
+    {
+      "address": "048607",
+      "length": 91,
+      "sha256": "938A976F9E43598E6C7A17F9C54E61E202104356D46116BB548C1DCDD58CF91D",
+      "purpose": "Facing, distance band and RNG-selected script"
+    },
+    {
+      "address": "06C3CF",
+      "length": 46,
+      "sha256": "FC05FCFE864983EBDD3181B77512A344762E1B31EF5DBF916C6F21BE93311440",
+      "purpose": "Gravity choices, script selection and actions"
+    },
+    {
+      "address": "048674",
+      "length": 213,
+      "sha256": "CC6D67118E58CD0B3DAAACAB0285985C1D6F03EFB30835DFF06AAE1625825F0D",
+      "purpose": "Four jump preparations and velocity parameters"
+    },
+    {
+      "address": "048749",
+      "length": 266,
+      "sha256": "1ABE8216547146424A271BA989CB5AF738989511D122DBBA29E812D98CC0452C",
+      "purpose": "Takeoff and landing cue gates, apex wait and landing reactions"
+    },
+    {
+      "address": "0488CF",
+      "length": 84,
+      "sha256": "F2309F2E431FBA72836623F3C83B797A58DDE4CA708441D2BC45986B76EE3B60",
+      "purpose": "Projectile type 06 allocation and successful cue"
+    },
+    {
+      "address": "04CD15",
+      "length": 252,
+      "sha256": "DB1E83E35D2F081F671B4EC1950A5FD25EAC4CB770AD841FB7CB1AD28A04E210",
+      "purpose": "Scrap shot initialization, straight flight and bounce"
     }
   ],
   "observed": [
@@ -168,11 +210,11 @@
     "captureScriptRevision": "58890ac"
   },
   "engine": {
-    "scope": "Revision-matched subtype 0 opening, initial attachment, arena bounds and teardown cadence. Functional hopping combat follows attachment.",
+    "scope": "Revision-matched subtype 0 opening, attachment, chassis motion, jump and launch audio, scrap projectile and teardown cadence.",
     "pending": [
-      "Assembly debris and contact",
-      "Linked actor 14/00 movement and combat after the attachment",
-      "Defeat visual motion and native group-1 pickup allocation",
+      "Chassis component actors and their visual/combat reactions",
+      "Original projectile poses and hit tables",
+      "Assembly and defeat debris motion, final native pickup",
       "Subtype 1 runtime validation and controller"
     ]
   },
@@ -367,6 +409,90 @@
         "tick": 80,
         "command": "23"
       }
-    ]
+    ],
+    "captureScriptRevision": "fb4303b"
+  },
+  "combatProbe": {
+    "mode": "combat",
+    "firstFrame": 2536,
+    "lastFrame": 3871,
+    "logicUpdates": 1336,
+    "captureSha256": "A7F0D6DC4BBFB01EF471DA8F01374A300FB0BE4BCFA3CB4E62477836DEFD80D4",
+    "captureOriginalScriptSha256": "D583C643C00C55293A7BDCB82A5F2AE05115FD8664EC69ECF13E5B553B245554",
+    "fixtureSha256": {
+      "pararoid-s38-junk.csv": "11D50A63EFC44DFDD6138DF17217A6B63E20718EFB93BDC75C2A792BDC16E52B",
+      "pararoid-s38-junk-maps.txt": "48A1CB4986C42F9E21780AB9648B6B2B85067987499B7DC8EA16CDE33022520B"
+    },
+    "observedCues": [
+      {
+        "frame": 2817,
+        "command": "31"
+      },
+      {
+        "frame": 2873,
+        "command": "32"
+      },
+      {
+        "frame": 2999,
+        "command": "31"
+      },
+      {
+        "frame": 3040,
+        "command": "32"
+      },
+      {
+        "frame": 3123,
+        "command": "31"
+      },
+      {
+        "frame": 3155,
+        "command": "32"
+      },
+      {
+        "frame": 3237,
+        "command": "31"
+      },
+      {
+        "frame": 3278,
+        "command": "32"
+      },
+      {
+        "frame": 3361,
+        "command": "31"
+      },
+      {
+        "frame": 3402,
+        "command": "32"
+      },
+      {
+        "frame": 3484,
+        "command": "31"
+      },
+      {
+        "frame": 3525,
+        "command": "32"
+      },
+      {
+        "frame": 3607,
+        "command": "31"
+      },
+      {
+        "frame": 3663,
+        "command": "32"
+      },
+      {
+        "frame": 3747,
+        "command": "31"
+      },
+      {
+        "frame": 3788,
+        "command": "32"
+      },
+      {
+        "frame": 3871,
+        "command": "31"
+      }
+    ],
+    "scope": "Controlled checkpoint approach. The comparison supplies captured player coordinates and random choices. The engine samples actual level collision maps. The passive trace covers emergence, four jumps, and jump audio, with separate tests for the projectile allocation gate."
   }
 }

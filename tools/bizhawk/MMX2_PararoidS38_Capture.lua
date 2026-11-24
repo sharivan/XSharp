@@ -51,6 +51,30 @@ local function captureArena()
   csv(status,"Complete",emu.framecount(),findBody())
 end
 
+local function captureCombat()
+  local combat=assert(io.open(out.."/combat.csv","w"))
+  csv(combat,"frame,tick,playerX,playerY,camY,x,y,vx,vy,bodyState,action,step,time,proc,n,pose,dir,g,contact,seed,cue")
+  local cue=0
+  for _,site in ipairs({0x048754,0x04880C,0x04890B}) do
+    event.on_bus_exec(function() cue=emu.getregister("A")&255 end,site,"Old robot command","System Bus")
+  end
+  for i=1,1680 do
+    local body=0xD18
+    local child=r16(body+0x3C)
+    if r8(body+0x0A)==0x12 and child>=0xD18 and child<=0x1098 and r8(child+0x0A)==0x14 then
+      csv(combat,emu.framecount(),r8(0x9CC),r16(0x9DD),r16(0x9E0),r16(0x1E60),r24(child+4),r24(child+7),
+        r16(child+0x1A),r16(child+0x1C),r8(child+2),r8(child+3),r8(child+0x27),r8(child+0x18),
+        r8(child+0x35),r8(child+0x36),r8(child+0x37),r8(child+0x11),r8(child+0x1E),r8(child+0x2B),r16(0x09D6),cue)
+    end
+    cue=0
+    local x=r24(0x9DC)/256
+    step(false,x<2880,false,x<2880 and i%58<24,i%22<10)
+    if i%120==0 then combat:flush() end
+  end
+  combat:close()
+  csv(status,"Complete",emu.framecount())
+end
+
 local function main()
   assert(gameinfo.getromhash():upper()=="637079014421563283CDED6AEAA0604597B2E33C")
   client.SetSoundOn(false)
@@ -98,6 +122,10 @@ local function main()
   end
   if probe=="arena-exit" then
     captureArena()
+    return
+  end
+  if probe=="combat" then
+    captureCombat()
     return
   end
   local count=0

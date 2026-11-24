@@ -57,6 +57,19 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
 
+    internal bool SpawnPararoidScrap(Vector origin, Direction facing)
+    {
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        PararoidS38Scrap shot = Engine.Entities.Create<PararoidS38Scrap>();
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("The checked Pararoid projectile slot became unavailable.");
+        shot.Origin = origin.RoundToFloor();
+        shot.LaunchFacing = facing;
+        shot.AssignSlot(slot);
+        shot.Spawn();
+        return true;
+    }
+
     internal bool SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
     {
         if (!projectileSlots.HasFree) return false;

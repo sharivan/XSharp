@@ -55,8 +55,16 @@ damage and allows the 180-update cleanup to be measured independently.
 The imported-stage smoke test checks the cue timings, decoded voices from
 the stage precache, landing on the imported map, the first attachment poses,
 and the bounds before and after defeat. It restores save states in the
-opening and the defeat sequence. The linked junk actor, defeat debris
-motion and final pickup remain open.
+opening and the defeat sequence.
+
+Use `"combat"` as the third argument for the linked type 14/00 chassis.
+The headless comparison runs the emergence and the four jumps over 1,336
+updates from `combat.csv`. It supplies the recorded player position and RNG
+word at decision time, and uses a collision window taken from the imported
+stage. It compares the chassis position, velocity, facing, action, pose
+request and sound commands. The shot branch has separate tests for a free
+and full projectile pool. The component actors inside the chassis, full
+projectile presentation, defeat debris motion and final pickup remain open.
 
 ## Reproducible translation
 

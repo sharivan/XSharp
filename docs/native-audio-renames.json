@@ -716,6 +716,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/6467b97d4d034fa2bb4e42a746fc4dc49317981b296b7c77e6fbc11fc85a6fbd.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-31-old-robot-takeoff.flac",
+      "originalManifest": "X2/Sfx/Clips/6467b97d4d034fa2bb4e42a746fc4dc49317981b296b7c77e6fbc11fc85a6fbd.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-31-old-robot-takeoff.flac.clip.json",
+      "sha256": "87EC8121E37F03C494B3B1600507A748A7F7287CCEEC2CF2DC181A41057C4256",
+      "pcmSha256": "7FE19E1F7C1E2DECB1200F32E07F8DA56BF5BEDBF678C8B6B1684E2AF71AECE4",
+      "deduplicationKey": "6467b97d4d034fa2bb4e42a746fc4dc49317981b296b7c77e6fbc11fc85a6fbd"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/78dadb775bd19758d3586aa4aed96bc1ed14fe1a405a12903c42c574d9bc6487.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-32-old-robot-landing.flac",
+      "originalManifest": "X2/Sfx/Clips/78dadb775bd19758d3586aa4aed96bc1ed14fe1a405a12903c42c574d9bc6487.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-32-old-robot-landing.flac.clip.json",
+      "sha256": "C16C2D47EA877183C6989D9391D60D125DCC9662F9FFC73E555E3AAC05581585",
+      "pcmSha256": "0CDD7240086138FADACBADCBEE9D3D67AB0260C6BF7F660E403BA230E9A8E8FC",
+      "deduplicationKey": "78dadb775bd19758d3586aa4aed96bc1ed14fe1a405a12903c42c574d9bc6487"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac",
       "renamedFile": "X2/Sfx/Clips/x2-33-blecker-landing-impact.flac",
       "originalManifest": "X2/Sfx/Clips/8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac.clip.json",

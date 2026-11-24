@@ -83,6 +83,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `d058e8b4f7c506ff289bd3592b127d050a31a2f542f0e6c5ec5f6c73bcd610a7.flac` | `x2-2E-projectile-release-and-reflection.flac` |
 | X2 | `af79c446f75d5adeb7cc3ba22ffcca130ce49d01ee9334379427b17d87c6fc35.flac` | `x2-2F-refleczer-beam-shot.flac` |
 | X2 | `5df9d0431faf9be32c486e3822ab82e4e8109ad3e8dbe236301985e8118d0673.flac` | `x2-30-tubamail-generator-preparation.flac` |
+| X2 | `6467b97d4d034fa2bb4e42a746fc4dc49317981b296b7c77e6fbc11fc85a6fbd.flac` | `x2-31-old-robot-takeoff.flac` |
+| X2 | `78dadb775bd19758d3586aa4aed96bc1ed14fe1a405a12903c42c574d9bc6487.flac` | `x2-32-old-robot-landing.flac` |
 | X2 | `8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac` | `x2-33-blecker-landing-impact.flac` |
 | X2 | `dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac` | `x2-34-ride-armor-punch-impact.flac` |
 | X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-gas-pipe-flame-pulse.flac` |
@@ -119,4 +121,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 106 renamed audio files and 106 renamed individual manifests.
+Current inventory: 108 renamed audio files and 108 renamed individual manifests.

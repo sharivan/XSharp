@@ -61,6 +61,20 @@ internal static class PararoidS38Smoke
         Require(!attached.Invincible && attached.CurrentAnimation.CurrentFrame == 73,
             "The assembly end marker did not expose the damageable body.");
 
+        int firstCombatCue = requests.Count;
+        bool takeoffVoice = false, landingVoice = false;
+        for (int i = 0; i < 850 && !landingVoice; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            takeoffVoice |= IsCachedVoicePlaying(0x31);
+            landingVoice |= IsCachedVoicePlaying(0x32);
+        }
+        var combatCues = requests.Skip(firstCombatCue).ToArray();
+        Require(takeoffVoice && landingVoice &&
+            combatCues.Any(r => r is { Command: 0x31, Context: "Song-12" }) &&
+            combatCues.Any(r => r is { Command: 0x32, Context: "Song-12" }),
+            "The linked chassis did not play cached native takeoff and landing voices.");
+
         attached.Health = 0;
         int firstBlast = requests.Count;
         for (int i = 0; i < 100; i++) BaseEngine.RunSingleFrame();
@@ -74,7 +88,7 @@ internal static class PararoidS38Smoke
         defeatState.Position = 0;
         using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
         Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
-        Console.WriteLine("Pararoid S-38 opening, arena, attachment, defeat cues and save-state replay passed.");
+        Console.WriteLine("Pararoid S-38 opening, arena, linked movement, attack audio and defeat replay passed.");
         return 0;
 
         PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);

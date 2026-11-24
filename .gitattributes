@@ -10,6 +10,8 @@
 # Native CSV byte preservation is configured in docs/parity/.gitattributes.
 /docs/parity/gap-second-wall-slide-instructions.txt text eol=lf
 /XSharp.Tests/Fixtures/Enemies/pararoid-s38-opening.csv text eol=lf
+/XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv text eol=lf
+/XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk-maps.txt text eol=lf
 /tools/bizhawk/MMX2_PararoidS38_Capture.lua text eol=lf
 
 ###############################################################################

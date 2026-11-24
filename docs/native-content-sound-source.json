@@ -449,6 +449,13 @@
           "spanStart": "07B16F",
           "bytes": "690C009D0500A900049D1A00E230A913221E8500E63EA906",
           "sha256": "CA20F91ABC413A16DF758D32E799F2EDCA439422888514C676E9E6B3DDD99B2D"
+        },
+        {
+          "address": "04890B",
+          "target": "00851E",
+          "spanStart": "0488FB",
+          "bytes": "C220A5059D0500A5089D0800E220A913221E8500A93C8518",
+          "sha256": "3EA9E80CA84C2C4F80FD56BF57AC3B008B50C452E47F0ADB26D54B05C2A4F9FD"
         }
       ]
     },
@@ -1446,6 +1453,38 @@
           "spanStart": "01C860",
           "bytes": "E603E603A975221E8500240F5006A975221E8500240F1051",
           "sha256": "7C2D799E6E7D344D03425D66C43259AEFDC7B555A64B8EAE5F8902E232D815C7"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 49,
+      "name": "Old Robot Takeoff",
+      "calls": [
+        {
+          "address": "048754",
+          "target": "00851E",
+          "spanStart": "048744",
+          "bytes": "E627E62760A90420428BC618D00AA931221E8500E627E627",
+          "sha256": "81B7CCE8208F159F05074FA2701A071CCD0DBAAC948DED59DB430E273A37162C"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 50,
+      "name": "Old Robot Landing",
+      "calls": [
+        {
+          "address": "04880C",
+          "target": "00851E",
+          "spanStart": "0487FC",
+          "bytes": "A00122B2DF08A9408518E627E627A932221E850060A90A20",
+          "sha256": "B0ACCF623E3B3445FA973AA81D65BD1EC34DDBC5F98A44464217A1C8B60993A0"
         }
       ]
     },

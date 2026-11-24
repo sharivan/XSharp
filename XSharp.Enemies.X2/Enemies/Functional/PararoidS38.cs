@@ -27,9 +27,12 @@ public sealed class PararoidS38 : ContentEnemy
     // A separate entity preserves the body layout for older save states.
     [NotSerializable] private PararoidS38Assembly? assembly;
     [NotSerializable] private PararoidS38Arena? arena;
+    [NotSerializable] private PararoidS38Junk? junk;
     internal PararoidS38Assembly? Assembly => assembly ??= Engine.Entities.OfType<PararoidS38Assembly>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
     internal PararoidS38Arena? Arena => arena ??= Engine.Entities.OfType<PararoidS38Arena>()
+        .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
+    internal PararoidS38Junk? Junk => junk ??= Engine.Entities.OfType<PararoidS38Junk>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
     protected override EnemyProfile SelectProfile() => Assembly == null ? Data.Profile : AssembledProfile;
@@ -40,6 +43,8 @@ public sealed class PararoidS38 : ContentEnemy
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<PararoidS38Assembly>();
         Engine.PrecacheEntityAssets<PararoidS38Arena>();
+        Engine.PrecacheEntityAssets<PararoidS38Junk>();
+        Engine.PrecacheEntityAssets<PararoidS38Scrap>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
     }
@@ -90,7 +95,19 @@ public sealed class PararoidS38 : ContentEnemy
             if (Arena is { CombatReady: false } attaching)
             {
                 attaching.AdvanceAttachment(this, opening.Placement);
+                if (Junk == null)
+                {
+                    junk = Engine.Entities.Create<PararoidS38Junk>().Target;
+                    junk.Initialize(this, opening.Placement);
+                    junk.Spawn();
+                }
+                Junk!.Advance(this, presentAssembledBody: false);
                 if (attaching.CombatReady) EnableCombat();
+                return;
+            }
+            if (Junk is { } activeJunk)
+            {
+                activeJunk.Advance(this, presentAssembledBody: true);
                 return;
             }
             if (!Animating)
@@ -134,18 +151,25 @@ public sealed class PararoidS38 : ContentEnemy
 
     private void EnableCombat()
     {
-        // The linked 14/00 actor remains a separate port. Resume functional
-        // combat after the measured attachment so the encounter can be cleared.
         Velocity = Vector.NULL_VECTOR;
-        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = Junk == null;
+        CheckTouchingEntities = true;
         Invincible = false;
     }
+
+    internal void PlayJunkCue(byte command) => PlayNativeSound(command, command switch
+    {
+        0x31 => "Old Robot takeoff",
+        0x32 => "Old Robot landing",
+        _ => "Enemy projectile launch"
+    }, SoundContext);
 
     private CollisionData CollisionAt(Vector point) =>
         Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
 
     protected override void DoPhysics()
     {
+        if (Junk != null) return;
         if (Arena is { } activeArena &&
             (!activeArena.CombatReady || activeArena.Defeating || activeArena.CombatReadyFrame == Engine.FrameCounter))
             return;
@@ -168,6 +192,8 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void OnDeath()
     {
+        Junk?.Kill();
+        junk = null;
         if (Arena is { } active)
         {
             active.RestoreBounds(cleared: false);
