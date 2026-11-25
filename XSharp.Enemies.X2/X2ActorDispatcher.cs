@@ -25,6 +25,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     private X2EventScanner scanner = new();
     private ContentObjectSlotPool enemySlots = null!;
     private ContentObjectSlotPool projectileSlots = null!;
+    [XSharp.Serialization.NotSerializable] private bool poolsPreparedBeforeSpawn;
     private byte initialLogicCounter;
     private long initialLogicFrame;
     private List<FragmentRequest> pendingFragments = [];
@@ -37,8 +38,12 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         base.OnSpawn();
         KillOnOffscreen = false; CheckTouchingEntities = false;
         scanner = new();
-        enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
-        projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
+        if(!poolsPreparedBeforeSpawn)
+        {
+            enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
+            projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
+        }
+        poolsPreparedBeforeSpawn=false;
         initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
     }
@@ -59,7 +64,45 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal void ReleaseEnemySlot(Sprite actor) => enemySlots.Release(actor.Index, actor.Origin);
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
+    private void PrepareEarlyPools()
+    {
+        if(enemySlots!=null)return;
+        enemySlots=new(0xD18,64,15,Engine.UseOriginalObjectSlots);
+        projectileSlots=new(0x1318,64,8,Engine.UseOriginalObjectSlots);
+        poolsPreparedBeforeSpawn=true;
+    }
+    internal bool AllocateLinkedEnemy(Sprite actor,out SnesObjectSlot slot)
+    {PrepareEarlyPools();return enemySlots.TryAllocate(actor.Index,out slot);}
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
+    internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
+    {
+        if(!enemySlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return null;
+        var shield=Engine.Entities.Create<DiskBoyShield>().Target;
+        if(!enemySlots.TryAllocate(shield.Index,out var slot))throw new InvalidOperationException("Disk Boy shield allocation changed.");
+        shield.Initialize(owner,slot);shield.Spawn();return shield;
+    }
+    internal bool SpawnDiskBoyProjectile(DiskBoy08 body)
+    {
+        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return false;
+        var shot=Engine.Entities.Create<DiskBoyProjectile>().Target;
+        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Disk Boy disk allocation changed.");
+        shot.Initialize(body.NativeControl,slot);shot.Spawn();return true;
+    }
+    internal void SpawnDiskBoyFragments(Vector origin,Direction facing)
+    {
+        // $05:8CA4 walks D5F0 backwards. Each successful allocation draws its
+        // flip now; the small-object phase later consumes two velocity draws.
+        byte[] parts=[0x7E,0x7E,0x7D,0x7D,0x7C,0x7C,0x7B,0x7B,0x7A];
+        var pool=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        foreach(byte subtype in parts)
+        {
+            if(!pool.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)continue;
+            var fragment=Engine.Entities.Create<DiskBoyFragment>().Target;
+            if(!pool.TryAllocate(fragment.Index,out var slot))throw new InvalidOperationException("Disk Boy fragment allocation changed.");
+            Direction flip=(Engine.RNG.NextValue()&64)!=0?facing.Oposite():facing;
+            fragment.Initialize(origin,flip,subtype,slot);fragment.Spawn();
+        }
+    }
 
     internal bool SpawnGarakutaPiece(GarakutaRobot owner,GarakutaRobotControl control,byte subtype)
     {

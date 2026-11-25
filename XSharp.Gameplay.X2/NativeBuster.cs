@@ -8,12 +8,15 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Engine adapter for X2's native buster controller. Visual projection is kept separate from motion.</summary>
-public sealed class NativeBuster : Weapon
+public sealed class NativeBuster : Weapon, INativeWeaponAttack
 {
     private X2BusterControl control = new();
     private SnesObjectSlot slot;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public byte WeaponId { get; set; }
+    public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X2;
+    public byte NativeWeaponIndex => WeaponId;
+    public bool UsesOriginalWeaponDamage => Engine.PlayerBuster.SourceGame == WeaponGame;
     public XSharp.Engine.Content.PlayerWeaponKind BusterKind => WeaponId switch
     {
         0 or 6 => XSharp.Engine.Content.PlayerWeaponKind.Lemon,
@@ -62,6 +65,8 @@ public sealed class NativeBuster : Weapon
         SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name)); Animating = false;
     }
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    public override void Reflect()
+    {if(control.Reflect()){Damage=0;PlayReflectionSound();}}
     protected override Box GetHitbox() => control.Hitbox;
     protected override void DoPhysics() { }
     protected override void OnHit(Enemy enemy, FixedSingle damage)

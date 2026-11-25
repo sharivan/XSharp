@@ -199,7 +199,8 @@ public partial class CommonEnemyIntegrationTests
             typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
             var request = Assert.Single(requests);
             Assert.Equal(command, request.Command); Assert.Equal(context, request.Context);
-            Assert.Equal(exhausted ? 0 : 1, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.Equal(exhausted ? 0 : 1,type==typeof(XSharp.Enemies.X2.DiskBoy08)
+                ?engine.Entities.OfType<XSharp.Enemies.X2.DiskBoyProjectile>().Count():engine.Entities.OfType<EnemyShot>().Count());
         }
         finally { count.SetValue(engine.Entities, previous); }
     }
@@ -213,6 +214,15 @@ public partial class CommonEnemyIntegrationTests
         Prepare(type); Floor(); Target(); var actor = Spawn(type); actor.KillOnOffscreen = false;
         var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         Assert.False(actor.Landed);
+        if(actor is XSharp.Enemies.X2.DiskBoy08)
+        {
+            engine.RNG.UpdateSeed(RNG.INITIAL_SEED);
+            for(int tick=0;tick<1000&&!requests.Any(r=>r.Command==9);tick++)
+            {actor.PreThink();actor.DoFrame();actor.PostThink();}
+            Assert.Single(requests,r=>r.Command==9);
+            for(int tick=0;tick<5;tick++){actor.PreThink();actor.DoFrame();actor.PostThink();}
+            Assert.Single(requests,r=>r.Command==9);return;
+        }
         if (actor.UsesGenericController)
         {
             var origin=actor.Origin;

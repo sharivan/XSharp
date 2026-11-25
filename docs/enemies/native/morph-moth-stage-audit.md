@@ -12,7 +12,7 @@ remaining miniboss fidelity work.
 | [Hanged Reploid](hanged-reploid-source.json) | 15 | Sway, warning, proximity release, silent initial fall, three-hop loop, native animation and 08/09 cues | Infection/aggressive branch, support/head/body receivers, chain allocation and native collision/weapon/drop services |
 | [Pararoid V-1](pararoid-v1-source.json) | 8 | Four vertical arcs, half-pixel tracking, 25-update five-pixel charge, interrupted-arc restoration, native animation; removes invented player input lock | Native encounter trace, external carry at the borderline attack gate, culling, weapon/drop/effect services |
 | [Pararoid R-5](pararoid-r5-source.json) | 19 | Native fall/jumps, subtype facing, pose attachment, forced-action pulses and escape; initial HP 5 and gravity 48/256 | Full terrain/overlap, weapon/drop services, custom-player attachment poses and native multiple-parasite mask order |
-| [Disk Boy 08](disk-boy-source.json) | 6 | Initial HP 16; retains reviewed throw/landing sound bindings | Native action choice, shield and animation scheduling, actual disk controller and return path |
+| [Disk Boy 08](disk-boy-source.json) | 6 | Native decision/wait/throw/hop, separate shield return/reassembly, own disc and nine fragments, damage/reflection and cues; DX9 replay passes | Exact native firing/protection context, special weapon opcodes, drop/collision/lag and global scheduling |
 | [Cannon Driver](cannon-driver-source.json) | 1 | Subtype 0 starts at 10 HP; active subtypes 1/2 at 40 HP; contact damage 2 | Intro activation, independently scheduled heavy/light weapons and their projectiles, effects and full encounter trace |
 | [Garakuta Robot](garakuta-robot-source.json) | 8 | Pursuit, 6/6/10-HP layers, returning pieces, debris and shared X2 damage/death sounds translated | Native terrain/weapon/drop/pool adapters and full-stage parity remain |
 
@@ -69,3 +69,14 @@ the native dispatch, damage regions and animation events. Ordinary-input BizHawk
 fixtures retain 733 active body and 570 active projectile records. See
 [hanged-reploid-validation.md](hanged-reploid-validation.md) for supplied contexts,
 checks and the remaining native adapters. Generic actors remain idle until review.
+
+## Disk Boy integration
+
+The body, shield and disc controls are enabled after their native-context fixtures
+and actual DX9 encounter passed. The engine check covers player-shot reflection,
+shield break/return, own disc poses, hop/landing, death fragments, cleanup,
+unchanged precache and 180-update state/RNG/cue replay. The current suite has
+2,497 passes, 24 skips and the same 25 existing failures. See
+[disk-boy-validation.md](disk-boy-validation.md) for remaining host adapters.
+Cannon Driver remains idle pending its own control review and passes the imported
+stage idle check for 240 updates.

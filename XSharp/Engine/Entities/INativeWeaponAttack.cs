@@ -7,4 +7,6 @@ public interface INativeWeaponAttack
 {
     OriginalGame WeaponGame { get; }
     byte NativeWeaponIndex { get; }
+    /// <summary>Custom weapon profiles may retain their configured damage instead of native table entries.</summary>
+    bool UsesOriginalWeaponDamage => true;
 }

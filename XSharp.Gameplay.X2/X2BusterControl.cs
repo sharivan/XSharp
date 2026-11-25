@@ -19,7 +19,8 @@ public sealed class X2BusterControl
     public bool Alive => alive;
     public bool CanDamage => alive && canDamage;
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
-    public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), 0);
+    public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
+        (id is 0 or 6) && !canDamage && routine==2 ? impact.Y : 0);
     public Vector ImpactPoint => impact;
     public X2BusterState OriginalState => new(id, routine, state, substate, pose, CanDamage,
         initializedAnimation ? animation.Remaining : (byte)0, initializedAnimation ? animation.Flags : (byte)0,
@@ -89,14 +90,25 @@ public sealed class X2BusterControl
         canDamage = false;
         impact = contact;
     }
+    /// <summary>Normal-shot reflection enters native routine 4; the following update initializes its motion.</summary>
+    public bool Reflect()
+    {
+        if(id is not (0 or 6)||!CanDamage)return false;
+        canDamage=false;routine=4;return true;
+    }
     public void Step(Vector player, int cameraX, int cameraY)
     {
         if (!alive) return;
         if (id is 0 or 6)
         {
             if (routine is 6 or 8) { alive = false; return; }
-            short movingVx = unchecked((short)(vx + (id == 0 ? (right ? 64 : -64) : 0)));
+            if(routine==4)
+            {
+                vx=unchecked((short)-vx);impact=(0,-3);routine=2;return;
+            }
+            short movingVx = unchecked((short)(vx + (id == 0 && canDamage ? (right ? 64 : -64) : 0)));
             Move(movingVx);
+            if(!canDamage)y=Wrap(y+(impact.Y.RawValue>>8));
             vx = (short)System.Math.Clamp((int)movingVx, -1536, 1536);
             if (!InBounds(cameraX, cameraY)) { alive = false; return; }
             animation.Advance(); return;

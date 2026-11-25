@@ -8,6 +8,18 @@ namespace XSharp.Tests;
 
 public sealed class X2BusterControlTests
 {
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void NormalReflectionInitializesReversedVelocityThenMovesUpwardWithoutAcceleration(bool right)
+    {
+        var model=new X2BusterControl();model.Initialize(0,0,right,(128,100));
+        model.Step((128,100),0,0);var before=model.Origin;var vx=model.Velocity.X;
+        Assert.True(model.Reflect());Assert.False(model.CanDamage);Assert.False(model.Reflect());
+        model.Step((128,100),0,0);
+        Assert.Equal(before,model.Origin);Assert.Equal(-vx,model.Velocity.X);Assert.Equal((FixedSingle)(-3),model.Velocity.Y);
+        model.Step((128,100),0,0);
+        Assert.Equal(before+new Vector(-vx,-3),model.Origin);Assert.Equal(-vx,model.Velocity.X);
+    }
     private static Vector Position(int x, int y) => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     [Fact]
     public void NativeFlightMatchesIndependentOriginalMovieStates()

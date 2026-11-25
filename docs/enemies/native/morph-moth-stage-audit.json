@@ -84,9 +84,9 @@
       "entry": "058C1F",
       "sourcePacket": "x2/49-disk-boy-08",
       "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
-      "status": "native body, shield and disk models match captures; engine remains idle pending linked adapters and runtime validation",
+      "status": "native body/shield/disk/fragments integrated; native-context fixtures and DX9 lifecycle/replay passed; complete parity pending",
       "sourceReview": "disk-boy-source.json",
-      "runtimePolicy": "Idle until native control review"
+      "runtimePolicy": "Reviewed actor-specific controller enabled"
     }
   ],
   "nextOrder": [
@@ -116,10 +116,10 @@
       "Hanged Reploid explicit torso/head weapon receivers, native fragments and head projectile/impact, cached cues and 180-update replay"
     ],
     "fullSuite": {
-      "passed": 2492,
+      "passed": 2497,
       "skipped": 24,
       "failed": 25,
-      "comparison": "Exactly the same preceding 25 failure names; no added failures."
+      "comparison": "Same preceding 25 failure names; no added failures."
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {
@@ -134,7 +134,7 @@
       "rngDraws": 5,
       "throwCues": 3,
       "landingCues": 2,
-      "runtime": "Not activated: linked shield/projectile controls pending"
+      "runtime": "Reviewed linked body/shield/projectile controller activated; DX9 lifecycle passed"
     },
     "diskBoyComponents": {
       "nativeModelTests": 5,
@@ -142,7 +142,15 @@
       "openingShield": 702,
       "coupledBodyShieldBreak": 702,
       "disk": 300,
-      "engineActivation": "pending; stays idle"
+      "engineActivation": "Passed real DX9 encounter with 180-update saved-state RNG/cue replay"
     }
+  },
+  "diskBoyIntegration": {
+    "passed": 2497,
+    "skipped": 24,
+    "failed": 25,
+    "comparison": "Same preceding 25 failures",
+    "dx9": "Shield reception/return, own disc, hop/landing, fragments, cleanup, precache and 180-update RNG/state replay passed",
+    "review": "disk-boy-validation.md"
   }
 }

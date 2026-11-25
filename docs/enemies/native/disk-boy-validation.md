@@ -1,8 +1,8 @@
-# Disk Boy 08 native body translation
+# Disk Boy 08 native control and engine integration
 
-The current milestone implements the device-independent body machine at
-`$05:8C79..8E52`. The engine actor intentionally remains idle until its separate
-shield and projectile controls are integrated and validated.
+The device-independent body machine at `$05:8C79..8E52`, separate shield and
+projectile now run through linked engine entities. This actor has completed its
+own control review and no longer uses the idle-only generic controller.
 
 The native body has no horizontal patrol. It faces X during initialization and
 chooses between waiting, throwing and a vertical hop. Choices use horizontal
@@ -32,8 +32,8 @@ Breaking it queues common command 3E and changes body byte 36. It must not be
 replaced with a generic shield-while-idle rule. Projectile 20 initially travels
 at four pixels/update, passes X, slows while rising, pauses and then aims at the
 current player. It does not home to its owner. Its lifetime and cleanup own body
-byte 38. These linked controls, original death fragments and weapon/drop tables
-are the next integration work.
+byte 38. The engine bridge implements these linked controls, original death
+fragments and the ordinary weapon responses. Native drops remain an adapter.
 
 The source hashes, exact capture counts and remaining boundaries are retained in
 [disk-boy-source.json](disk-boy-source.json). All sixteen group 7D animation
@@ -54,6 +54,35 @@ The disk model matches 300 active records from three distinct native allocations
 including pass, horizontal brake/rise, thirty-update pause and aimed flight. It
 reuses the integer NativeAim32 helper and embedded original X2 heading/velocity
 tables. The initial disc uses its own animation selectors; it is not an owner
-sprite and does not return to the owner. Entity-pool allocation, damage handling,
-cleanup, engine draw timing and a complete runtime encounter still require
-integration. DiskBoy08 therefore remains idle in the game at this milestone.
+sprite and does not return to the owner. These fixture results establish model
+equivalence under supplied contexts, independently of the engine integration below.
+
+## Engine integration
+
+The imported Morph Moth DX9 check exercises actual player shots: normal fire
+reflects from the separate shield (2A), charged fire breaks it (3E), and the
+shield returns and reattaches without a generic explosion. The body remains at
+16 HP during shield reception. Ordinary X2 weapon indices use body row 01 at
+`06:F40A` and shield row 0C at `06:F5D1`. Custom buster profiles retain their own
+configured damage. Shield geometry is mirrored once, with offset hitbox tests
+for both spawn directions. Reflection of a normal native projectile follows
+`01:862C..8649`: reverse horizontal speed, set upward speed 3, disable damage and
+acceleration, then resume motion on the following update.
+
+The runtime check covers its own disc frames 22/23, vertical hop and landing,
+nine fragments from frames 25..29, a single native explosion, linked cleanup,
+unchanged sound cache and a 180-update saved-state replay of body/shield/disc,
+RNG and cues. Fragment allocation consumes nine flip draws before the later
+small-object phase consumes eighteen velocity draws. Broken shield poses use
+frames 16..20; frame 21 is the attached shield. Headless and DX9 checks reject
+body poses or oversized art in the shield entity. The extra humanoid visible
+behind X in the encounter screenshot is the independently placed Hanged Reploid,
+not a second body emitted by the shield. `$12` selects native draw-list priority;
+its zero value does not select a different sprite encoding.
+
+The complete suite reports 2,497 passed, 24 skipped and the same 25 existing
+failing names as the previous milestone. The suite is not green. Exact native
+player firing/protection context, global scheduling/lag/collision equivalence,
+special-weapon response opcodes and drop allocation remain outside the claim.
+The host currently adapts `1F1E` from newly spawned player weapons and `A07` from
+player invincibility. The adapters do not establish complete encounter parity.

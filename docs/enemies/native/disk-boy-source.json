@@ -5,7 +5,7 @@
   "eventId": 73,
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "entry": "058C1F",
-  "status": "Body, shield break/return and disk motion translated and native-context fixtures pass; engine actor remains idle until adapters are integrated.",
+  "status": "Reviewed body, separate shield/disk and original fragments integrated; native-context fixtures and DX9 lifecycle/replay pass; complete parity pending.",
   "spans": [
     {
       "address": "058C2C",
@@ -90,6 +90,36 @@
       "length": 7,
       "sha256": "26B5EC57C747D3DB2765542395B4107E7189D45BDC9A31655863C92B88593D7E",
       "purpose": "Shield reception row 0C: ordinary shot reflected, semi/full/dash accepted"
+    },
+    {
+      "address": "02C125",
+      "length": 102,
+      "sha256": "C38F05EE822FBB0922914DEA2671D54C4E326AAE9A9956A12F83D378BB40F638",
+      "purpose": "Fragment factory: allocate then consume random flip before deferred initialization"
+    },
+    {
+      "address": "06ED20",
+      "length": 20,
+      "sha256": "265CD144D310CF10B340833C5071A7C4BEBBB7B6CBC097048C134184244A0A48",
+      "purpose": "Fragment subtype 7A..7E graphics/group/animation descriptors"
+    },
+    {
+      "address": "01862C",
+      "length": 30,
+      "sha256": "83AAE3C185E53DFBABA90FF9FE28C90EFC729A81C0B7DE55EB1809D405AB8D30",
+      "purpose": "Normal buster reflection reverses horizontal speed and resumes upward next update"
+    },
+    {
+      "address": "06F40A",
+      "length": 38,
+      "sha256": "E7B49A8B4D53D585AC9B3A72614EF1D6BD86D4AF218CB22A1598C6050F411CEF",
+      "purpose": "Disk Boy body weapon response row 01"
+    },
+    {
+      "address": "00D88F",
+      "length": 76,
+      "sha256": "27ABA72BB6C3E1E4C3B4564380AB92B0011F637F657E469B1878A7F323D8BEF5",
+      "purpose": "Draw-list priority table and handlers; priority zero is not a direct-tile mode"
     }
   ],
   "body": {
@@ -189,14 +219,14 @@
       "Solid collision grid extracted from imported X2/01.xlevel"
     ],
     "boundary": "Conditional body fixture equivalence, not global RNG, shield-break, projectile controller or complete stage parity.",
-    "runtime": "Not enabled: DiskBoy08 remains idle until native linked adapters are integrated and actual DX9 damage/cleanup/replay checks pass.",
+    "runtime": "DX9 passed actual X2 buster reflection/charged shield break/return, own disc art, hop/landing, nine death fragments, cleanup, precache and 180-update state/RNG/cue replay.",
     "fullSuite": {
-      "passed": 2492,
+      "passed": 2497,
       "skipped": 24,
       "failed": 25,
-      "comparison": "Exactly the same preceding 25 failure names; no added failures."
+      "comparison": "Exactly the same 25 preceding failure names; no added failures."
     },
-    "sourceSpansMatched": 14,
+    "sourceSpansMatched": 19,
     "soundNaming": "Common/3E Disk Boy Shield Break is confirmed at native frame 17316. Clip/clip.json and command/cache references renamed together; source name map retained.",
     "components": {
       "openingShieldRecords": 702,
@@ -213,14 +243,13 @@
         "Accepted charged-hit update for the shield",
         "Imported solid terrain"
       ],
-      "boundary": "Coupled body/shield and separate projectile fixture parity; engine linking, collision/damage adapters, native scheduling and global RNG remain pending."
+      "boundary": "Coupled native-context model fixtures and engine lifecycle validation; exact host context bytes, global scheduling/lag/collision and whole-stage parity remain pending."
     }
   },
   "pending": [
-    "Engine integration of native body, shield and disk models with weapon receivers and owner cleanup; current runtime remains idle",
-    "Original death fragment factory and native weapon/drop tables",
-    "Verified host adapters for both decision context bytes",
-    "Native collision/lag/pool behavior and complete actor parity"
+    "Exact host adapters for both decision context bytes (currently new player weapon pulse / player invincibility)",
+    "Native special-weapon response opcodes and drops (ordinary buster rows are integrated)",
+    "Global RNG, collision, lag, pool ordering and complete actor parity"
   ],
   "captures": [
     {

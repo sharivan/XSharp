@@ -47,6 +47,16 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        if (actorType == typeof(XSharp.Enemies.X2.DiskBoy08))
+        {
+            var actions=Get<Dictionary<string,PrecacheAction>>("precacheActions");
+            foreach(var type in new[]{typeof(XSharp.Enemies.X2.DiskBoyControl),typeof(XSharp.Enemies.X2.DiskBoyShield),
+                typeof(XSharp.Enemies.X2.DiskBoyProjectile),typeof(XSharp.Enemies.X2.DiskBoyFragment)})
+                actions[type.AssemblyQualifiedName!]=new PrecacheAction(type){Called=true};
+            PrepareSlidameDestruction();
+            Get<Dictionary<string,int>>("precachedSoundsByName")["Small Hit"]=0;
+            Get<Dictionary<string,int>>("precachedSoundsByName")["Enemy Helmet Hit"]=0;
+        }
         if (actorType == typeof(XSharp.Enemies.X2.HangedReploid))
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
@@ -547,7 +557,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
-        if (enemy is XSharp.Enemies.X2.HangedReploid)
+        if (enemy is XSharp.Enemies.X2.HangedReploid or XSharp.Enemies.X2.DiskBoy08)
         {
             Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
             Assert.Empty(engine.Entities.OfType<ExplosionEffect>()); return;
@@ -1048,9 +1058,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     {
         Prepare(typeof(XSharp.Enemies.X2.DiskBoy08)); var actor = Spawn(typeof(XSharp.Enemies.X2.DiskBoy08));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
-        shot.NotifySpawn(); shot.PostSpawn();
-        Assert.True(shot.Returning);
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.DiskBoyProjectile>());
+        shot.CreateResources();shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal((FixedSingle)(-4),shot.Velocity.X);
         for (int frame = 0; frame < 12; frame++)
         {
             Assert.Equal((FixedSingle)32, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);

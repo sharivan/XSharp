@@ -29,7 +29,6 @@
     "XSharp.Enemies.X2.ChopRegister",
     "XSharp.Enemies.X2.CrashRoader",
     "XSharp.Enemies.X2.CroakerHopper",
-    "XSharp.Enemies.X2.DiskBoy08",
     "XSharp.Enemies.X2.Fishern",
     "XSharp.Enemies.X2.Installer",
     "XSharp.Enemies.X2.MechaArm",
@@ -78,7 +77,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 67,
+    "idleActorCount": 66,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -91,7 +90,7 @@
       "No player input capture",
       "No action audio requests"
     ],
-    "dx9": "Passed imported Morph Moth: Disk Boy stays idle 240 updates with no automatic shots/action cues, while reviewed Hanged Reploid keeps updating.",
+    "dx9": "Passed imported Morph Moth: Cannon Driver remains idle for 240 updates without generic shots/action cues; Disk Boy now owns a reviewed linked native control.",
     "fullSuite": {
       "passed": 2466,
       "skipped": 24,
