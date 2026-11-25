@@ -438,3 +438,47 @@ combined selected suite has 120 passes with the pinned ROM; the full suite has
 2,564 passes, 25 skips and the same preceding 25 failure names. The DX9 smoke
 build has no warnings or errors. The smoke scene preparation is shared with
 the introductory-piece check without changing that check's behavior.
+
+
+## Heavy projectile runtime receiver and removal
+
+`CannonDriverHeavyProjectile` connects projectile01 to its own Original frame17,
+retained slot fractions/timer/terrain offsets and simulation-owned motion. The
+source initializer sets one HP and four contact damage. Its flight collider at
+06:DDEC has center(0,1), half extents(6,5), while CB5C samples integer origin plus
+retained bytes29/2A, not that collider center. Both offsets were zero in all 113
+observed terrain queries. Terrain is sampled after horizontal movement; animation
+then precedes ordered weapon, player and camera checks. Accepted weapon/contact
+returns skip drawing and the remaining receivers for that update.
+
+Class14 selects the row at 06:F68F through 06:F3CC. Normal and dash buster reflect
+(response80); semi/full charge each deal one damage. A lethal hit zeroes HP without
+requesting nonlethal feedback20 or performing generic enemy death/drop handling.
+The following explosion initializer changes contact damage to two, uses the
+30x30 collider at 06:DDF6, disables weapon damage, allocates the visual through
+E0BE, then queues23. The adapter preserves this allocation-before-cue ordering.
+It reuses the existing shared explosion art; its exact original pixels remain a
+separate graphics audit. Projectile removal decrements the shared owner count
+once and releases its projectile slot, retaining its timer and horizontal velocity.
+
+`MMX2_CannonDriver_HeavyReceiverCapture.lua` follows the native bike-intro entry,
+without stage/position/camera/palette writes. Three naturally fired projectiles
+provide 125 initialized records and 962 helper observations. The fixture verifies
+all position/state/timer/animation fields, contact damage, explosion collider,
+helper invocation order and draw requests using recorded receiver/allocation
+returns as explicit contexts. This is conditional replay, not independent proof
+of the engine's world collision or complete original-game scheduling.
+
+The isolated DX9 check passes in unlimited and original-slot modes: own art and
+flight, allocation-gated firing smoke, normal-shot reflection, semi-charge death,
+four-to-two contact/hitbox change, cleanup, native eight-projectile cap, retained
+slot reuse, unchanged sound cache and 75-update owner-count/effect/audio/RNG
+snapshot replay. The default engine permits nine allocations in the same cap
+check. Controlled placement is used only in this isolated engine component test.
+
+The selected suite passes126 cases with the pinned X2 ROM. The full suite has
+2,587 passes, eight skips and the exact preceding25 failure names. Enabling the
+ROM also runs17 source checks previously skipped in the earlier baseline, in
+addition to six new cases. The DX9 build has zero warnings/errors. The body
+remains idle; light-projectile/ambient/scene/terrain/death/drop bridges and a
+complete coupled Cannon Driver replay still require integration and validation.

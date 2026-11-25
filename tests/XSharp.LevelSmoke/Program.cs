@@ -82,6 +82,7 @@ internal static class Program
             if (args.Contains("--disk-boy")) return DiskBoySmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-fragments")) return CannonDriverFragmentSmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-trail")) return CannonDriverTrailSmoke.Run(engine,capturePath);
+            if (args.Contains("--cannon-driver-heavy")) return CannonDriverHeavySmoke.Run(engine,capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);

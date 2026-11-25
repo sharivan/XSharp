@@ -16,7 +16,10 @@ public sealed class CannonDriver : ContentEnemy
     protected override EnemyProfile SelectProfile() => Subtype is 1 or 2
         ? Data.Profile with { Health = 40 } : Data.Profile;
     [Precache] internal static void Precache()
-    {EnemyDefinition.Precache(Data);Engine.PrecacheEntityAssets<CannonDriverFragment>();Engine.PrecacheEntityAssets<CannonDriverTrail>();}
+    {
+        EnemyDefinition.Precache(Data);Engine.PrecacheEntityAssets<CannonDriverFragment>();Engine.PrecacheEntityAssets<CannonDriverTrail>();
+        Engine.PrecacheEntityAssets<CannonDriverHeavyProjectile>();Engine.PrecacheEntityAssets<X2EnemyExplosion>();Engine.PrecacheEntityAssets<X2ActorDispatcher>();
+    }
     [NotSerializable] private bool heavyCueQueued;
     protected override void Fire(Vector target)
     {

@@ -103,3 +103,11 @@ Game, and the health-drop decoder matches all 256 controlled RNG outcomes. Its
 eight introductory pieces match 547 native records and pass isolated DX9,
 precache, cleanup and snapshot tests in unlimited/native-slot modes. The body
 remains idle pending the complete projectile/effect/terrain/receiver bridge.
+
+
+Cannon Driver heavy-projectile component: native receiver class14 and its normal/
+dash reflection, one-HP charged-shot death, flight/explosion contact4/2 and
+colliders are now integrated. Three intro projectiles match125 conditional native
+records; DX9 unlimited/native-slot runs pass lifecycle, capacity/reuse, cache and
+75-update owner/audio/RNG saved-state replay. The main body remains idle pending
+the remaining bridge. See cannon-driver-validation.md for source and limits.

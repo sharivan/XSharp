@@ -9,7 +9,7 @@ internal readonly record struct CannonDriverLaunch(byte Id, Vector Origin, short
 
 /// <summary>Active subtypes 1/2: $03:8EC6..8FBD. The intro and engine bridge are separate review work.</summary>
 [XSharp.Serialization.Serializable]
-internal sealed class CannonDriverBodyMotion
+internal sealed class CannonDriverBodyMotion : ICannonDriverProjectileOwner
 {
     internal Vector Origin { get; private set; }
     internal Direction Facing { get; private set; }
@@ -90,6 +90,7 @@ internal sealed class CannonDriverBodyMotion
         else if(id==2)LightCount=unchecked((byte)(LightCount-1));
         else throw new ArgumentOutOfRangeException(nameof(id));
     }
+    void ICannonDriverProjectileOwner.ReleaseProjectile(byte id)=>ReleaseProjectile(id);
     private void Set(int selector)
     {var data=CannonDriver.Data.Art.OriginalAnimation;Animation.Set(data.Table,selector,data.Read);}
 }

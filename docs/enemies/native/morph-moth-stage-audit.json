@@ -150,6 +150,18 @@
       "conditionalNativeFixture": "Recorded allocation and cleanup contexts; native camera/resource route; controlled S-38 teardown",
       "engineActivation": "Pending; remains idle",
       "review": "cannon-driver-validation.md"
+    },
+    "cannonDriverHeavyComponent": {
+      "sourceRecords": 125,
+      "helperRecords": 962,
+      "focusedPassed": 126,
+      "fullSuite": {
+        "passed": 2587,
+        "skipped": 8,
+        "failed": 25,
+        "comparison": "Pinned X2 ROM enabled 17 previously skipped source checks; exactly the same 25 failure names as the previous baseline."
+      },
+      "dx9": "Unlimited/native modes pass own art, source reflection/damage/contact, explosion, slots/reuse, cache and 75-update snapshot replay. Body still idle."
     }
   },
   "diskBoyIntegration": {

@@ -91,6 +91,27 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         effect.Initialize(origin,facing,slot);effect.Spawn();return true;
     }
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
+    internal bool SpawnCannonDriverHeavy(CannonDriverLaunch launch,Direction facing,ICannonDriverProjectileOwner? owner)
+    {
+        if(launch.Id!=1)throw new ArgumentOutOfRangeException(nameof(launch));
+        PrepareEarlyPools();
+        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
+        var shot=Engine.Entities.Create<CannonDriverHeavyProjectile>().Target;
+        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Cannon Driver heavy allocation changed.");
+        byte timer=0;sbyte x=0,y=0;
+        if(projectileSlots.UsesNativeSlots)
+        {
+            timer=projectileSlots.ReadRetainedByte(shot.Index,0x39);
+            x=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x29));
+            y=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x2A));
+        }
+        shot.Initialize(launch,facing,slot,owner,timer,x,y);shot.Spawn();return true;
+    }
+    internal void StoreCannonDriverHeavyRetained(Sprite actor,CannonDriverHeavyMotion motion)
+    {
+        projectileSlots.WriteRetainedByte(actor.Index,0x39,motion.Timer);
+        projectileSlots.WriteRetainedWord(actor.Index,0x1A,unchecked((ushort)motion.Horizontal));
+    }
     internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
     {
         if(!enemySlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return null;

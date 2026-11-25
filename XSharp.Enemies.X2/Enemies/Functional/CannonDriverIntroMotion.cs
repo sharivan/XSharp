@@ -6,7 +6,7 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>Subtype 0, $03:8D9C..8EC5. Scene activation and native terrain are host inputs.</summary>
 [XSharp.Serialization.Serializable]
-internal sealed class CannonDriverIntroMotion
+internal sealed class CannonDriverIntroMotion : ICannonDriverProjectileOwner
 {
     internal Vector Origin { get; private set; }
     internal byte Step { get; private set; }
@@ -70,6 +70,8 @@ internal sealed class CannonDriverIntroMotion
     }
 
     internal void ReleaseHeavyProjectile()=>HeavyCount=unchecked((byte)(HeavyCount-1));
+    void ICannonDriverProjectileOwner.ReleaseProjectile(byte id)
+    {if(id!=1)throw new ArgumentOutOfRangeException(nameof(id));ReleaseHeavyProjectile();}
     private void Set(int selector)
     {var data=CannonDriver.Data.Art.OriginalAnimation;Animation.Set(data.Table,selector,data.Read);}
 }

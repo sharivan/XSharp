@@ -167,6 +167,30 @@
       "length": 5,
       "sha256": "14427051CEF9EC2EF877FC86BE0483E2AB90E3848346D1A1226255D75DADBB3F",
       "purpose": "Small type0D trampoline to01EC32"
+    },
+    {
+      "address": "06DDEC",
+      "length": 20,
+      "sha256": "599238C639E173AD63A69835A04C068F243FDA812F9187DB9AEE0AC6AEC4D9BB",
+      "purpose": "Heavy projectile flight/terrain and explosion contact descriptors"
+    },
+    {
+      "address": "06F3CC",
+      "length": 2,
+      "sha256": "54B131319013CC574AE5CEE1D8C1AFE26FCEE9F2BF1D15AEB30F082ACD154988",
+      "purpose": "Damage class 14 offset from F3A4"
+    },
+    {
+      "address": "06F68F",
+      "length": 38,
+      "sha256": "0F3F049FA4B229CF4E858EEB6DC3D72E80A5596A3FE9D981CCFDCE63FF126BDC",
+      "purpose": "Heavy projectile weapon response row: normal/dash reflect, semi/full one damage"
+    },
+    {
+      "address": "08DA9B",
+      "length": 222,
+      "sha256": "4532C7E62835035BAF2D46A5610D895656ED40427EEC84D2EFDD626B24B7154F",
+      "purpose": "Native damage receiver table dispatch, lethal handling and reflection sound 2A"
     }
   ],
   "corrected": {
@@ -241,7 +265,7 @@
     "combinedSelectedPassed": 120
   },
   "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
-  "status": "Body/selectors/projectile/intro/destruction/drop models match conditional native fixtures; native introductory piece adapter validated in DX9; engine body remains idle pending the complete bridge.",
+  "status": "Conditional native models plus intro pieces, firing smoke and heavy projectile adapters validated; main body remains idle pending complete engine bridge.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -714,5 +738,40 @@
     "behavior": "Fixed initial origin/fractions; no owner-following, motion or sound; check end marker before advancing; 21 draw updates, then routine4/no draw, then cleanup",
     "runtime": "Own 8..17px firing-smoke art, actor-phase allocation and after-camera initialization, silence, unchanged cache and snapshot replay passed DX9 in unlimited/native-slot modes",
     "boundary": "Conditional native fixture and isolated engine component, not complete heavy projectile or body/runtime parity."
+  },
+  "heavyReceiverFixture": {
+    "lifetimes": 3,
+    "initializedRecords": 125,
+    "helperRecords": 962,
+    "contactDamage": {
+      "flight": 4,
+      "explosion": 2
+    },
+    "colliders": {
+      "flight": "06DDEC",
+      "explosion": "06DDF6"
+    },
+    "terrainOffsetsObserved": [
+      0,
+      0
+    ],
+    "weaponRow": "06F68F",
+    "damageClass": 20,
+    "normalAndDashBuster": "reflect",
+    "semiAndFullChargeDamage": 1,
+    "sourceScriptLfSha256": "D8971A974CE6002B01F91EBE75D210C215AA95E19333A0B0416003C47EC61D5C",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-heavy-receivers.csv",
+        "sha256": "6379E13D0485721344DFB7DAC25E1975256891C65C359ACD9288990B153C69AD"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-heavy-receiver-actors.csv",
+        "sha256": "D6C790FAA0C66A73A0B45EA3F757FE59B6AA4905F576E75DB5327B0A531242DD"
+      }
+    ],
+    "runtime": "Heavy entity/factory uses its own frame17, retained fractions/timer/terrain offsets, movement before terrain, animation before ordered weapon/player/cull checks, 4-to-2 contact damage, explosion collider, native owner-count cleanup and optional eight-slot capacity. Unlimited/native-slot DX9 checks passed art, source reflection/lethal damage, contact, cache and 75-update owner/audio/RNG snapshot replay.",
+    "boundary": "Recorded helper returns/initial fields are contexts, not a complete game simulation. Main body remains idle; light/ambient/intro/death/body bridge and full paired replay remain pending. Existing shared explosion pixels are reused and remain an independent audit."
   }
 }

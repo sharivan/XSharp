@@ -46,4 +46,25 @@ public sealed class CannonDriverHeavyMotionTests
         Assert.Equal(4,shot.Routine);Assert.False(shot.RequestsExplosion);
         shot.Advance(()=>false);Assert.True(shot.Finished);
     }
+
+    [Fact]
+    public void HostQueriesObserveMovedPositionAndNativeShortCircuitOrder()
+    {
+        var shot=new CannonDriverHeavyMotion((100,200),640);shot.Advance(()=>true);
+        var calls=new List<string>();
+        shot.Advance(()=>throw new InvalidOperationException(),p=>
+        {Assert.Equal(new Vector(102.5,200),p);calls.Add("terrain");return 0;},
+        ()=>{calls.Add("weapon");return true;},()=>throw new InvalidOperationException("Contact after accepted weapon hit."),
+        ()=>throw new InvalidOperationException("Cull after accepted weapon hit."));
+        Assert.Equal(new[]{"terrain","weapon"},calls);Assert.False(shot.RequestsDraw);
+        Assert.Equal(4,shot.State);Assert.Equal(4,shot.ContactDamage);Assert.False(shot.ExplosionInitialized);
+        shot.Advance(()=>false,_=>throw new InvalidOperationException(),()=>false,()=>false,()=>false,p=>
+        {Assert.Equal(new Vector(102,208),p);Assert.True(shot.ExplosionInitialized);calls.Add("explosion");});
+        Assert.True(shot.RequestsExplosion);Assert.True(shot.RequestsDraw);Assert.Equal(2,shot.ContactDamage);
+    }
+
+    [Theory]
+    [InlineData(0,0x80)] [InlineData(6,0x80)] [InlineData(1,1)] [InlineData(3,1)]
+    public void HeavyReceiverRetainsItsOwnWeaponResponseRatherThanTheOrdinaryBodyDamage(int index,int expected)
+        =>Assert.Equal(expected,CannonDriver.Data.Art.OriginalAnimation.Read(0x06F68F+index,true));
 }
