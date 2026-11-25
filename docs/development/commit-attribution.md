@@ -31,6 +31,12 @@ the subscription from Git configuration or the selected model. Confirm it when
 starting a new chat if that chat does not already establish it. Keep the confirmed
 category for subsequent commits until the user reports an account change.
 
+The user resumed this chat through their GPT Business account after the pause
+recorded by XSharp commit `630e71f` (and HunterBaseStudio commit `8b22f2e`). New
+commits after that resumption use `Codex-Account: business`. The historical
+personal-account trailers remain unchanged; resuming work on earlier code does
+not retroactively change the account used for the earlier commits.
+
 Do not change global or repository `user.name` / `user.email` to implement this
 policy: those settings also affect commits the user creates manually. Preserve
 existing coauthors and avoid duplicate trailers. Non-fast-forward merge commits
