@@ -164,15 +164,16 @@
     "runtimeMetadataSha256": "03222E67A4914C7C145B9CDFA478570A00D615B1B04F93084B142AE0EB8C61F2"
   },
   "validation": {
-    "status": "work in progress; paused at user request before complete DX9 validation",
+    "status": "controller milestone validated by native-context fixtures and complete DX9 integration; full actor parity remains unverified",
     "focused": "51 passed, including seven Garakuta motion/debris checks and the existing shared-debris regressions",
     "fullSuite": {
-      "passed": 2385,
+      "passed": 2392,
       "skipped": 24,
       "failed": 31,
-      "comparison": "Failure names exactly match xsharp-morph-moth-review-full.log; this run predates the seventh focused check."
+      "comparison": "All 31 failure names exactly match xsharp-morph-moth-review-full.log. No added or removed failures."
     },
-    "build": "Latest production and DX9 smoke build passed with zero warnings/errors.",
-    "dx9Smoke": "Not fully passing. Real damage cues, layered HP, debris art, linked-part poses and 180-frame save-state comparison were reached. Last executed version stopped on an overly specific post-replay layer assertion; the assertion was revised to observe reconstruction and allow a subsequent repair cycle, compiled, but has not been rerun. Do not treat the proposed test correction as verified."
+    "build": "Resumed DX9 build passed; existing CS0067 Sprite.MoveEvent warning remains.",
+    "dx9Smoke": "Passed: real buster nonlethal cue, layered HP, original part frame selection, protected return/rebuild, cleanup, damage after reconstruction, terminal death, destruction cue count, cached-audio count and 180-update body/part/RNG state replay. This is engine replay determinism, not global native stage RNG parity.",
+    "diagnosticFix": "FixedSingle.TryFormat no longer throws from interpolated diagnostics; six formatting regressions passed. The prior post-replay assertion was revised and executed successfully without changing production reconstruction."
   }
 }

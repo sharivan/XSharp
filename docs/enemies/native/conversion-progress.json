@@ -550,10 +550,11 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/16-garakuta-robot",
       "Entry": "07A3D5",
-      "Status": "ROM-derived pursuit, layers, returning pieces and debris implemented; final DX9 validation pending",
+      "Status": "ROM-derived pursuit, layers, returning pieces and debris integrated; native engine adapters remain",
       "Recipe": "garakuta-robot-source.json",
-      "NativeRuntimeParity": "Controller fixtures match supplied native contexts; complete actor parity not verified",
-      "SourceReview": "garakuta-robot-source.json"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "garakuta-robot-source.json",
+      "ControllerValidation": "1548 unbroken body records, 312 combat body updates and 71 piece records match supplied native contexts; DX9 damage/rebuild/precache and 180-frame replay passed"
     },
     {
       "Game": "X2",

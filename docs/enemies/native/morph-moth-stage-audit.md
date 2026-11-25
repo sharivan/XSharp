@@ -14,7 +14,7 @@ remaining miniboss fidelity work.
 | [Pararoid R-5](pararoid-r5-source.json) | 19 | Native fall/jumps, subtype facing, pose attachment, forced-action pulses and escape; initial HP 5 and gravity 48/256 | Full terrain/overlap, weapon/drop services, custom-player attachment poses and native multiple-parasite mask order |
 | [Disk Boy 08](disk-boy-source.json) | 6 | Initial HP 16; retains reviewed throw/landing sound bindings | Native action choice, shield and animation scheduling, actual disk controller and return path |
 | [Cannon Driver](cannon-driver-source.json) | 1 | Subtype 0 starts at 10 HP; active subtypes 1/2 at 40 HP; contact damage 2 | Intro activation, independently scheduled heavy/light weapons and their projectiles, effects and full encounter trace |
-| [Garakuta Robot](garakuta-robot-source.json) | 8 | Pursuit, 6/6/10-HP layers, returning pieces, debris and shared X2 damage/death sounds translated | Complete the DX9 integration smoke; native terrain/weapon/drop/pool adapters remain |
+| [Garakuta Robot](garakuta-robot-source.json) | 8 | Pursuit, 6/6/10-HP layers, returning pieces, debris and shared X2 damage/death sounds translated | Native terrain/weapon/drop/pool adapters and full-stage parity remain |
 
 ## Evidence and limits
 
@@ -49,11 +49,15 @@ these changes adds a runtime ROM dependency. The research records are also
 copied to HunterBaseStudio `docs/research` for future reuse; this is documentation
 synchronization, not an implemented editor integration.
 
-## Garakuta work preserved before pause
+## Garakuta controller integration
 
-The controller and native combat evidence are now implemented. The latest focused
-run passed 51 checks; the complete suite reported 2,385 passed, 24 skipped and the
-same 31 baseline failures. The final DX9 smoke is **not yet passing in full**.
-See [garakuta-robot-validation.md](garakuta-robot-validation.md) for the exact
-resume point and evidence boundaries. Earlier paragraphs above describe the
-previous completed R-5 milestone.
+The resumed complete DX9 smoke passes damage cues, layered destruction, original
+part frame selection, return/rebuild, cleanup, terminal death, audio precache and
+180-update state replay including the engine RNG. The seven controller/debris
+checks and existing shared-debris checks pass (51 tests). Native fixtures match
+1,548 unbroken body records, 312 combat body updates and 71 piece records using
+supplied original contexts. These are not complete actor or stage parity claims.
+See [garakuta-robot-validation.md](garakuta-robot-validation.md) for the integration
+scope and the assertion/diagnostic issues resolved on resumption. Earlier suite
+counts above describe the previous R-5 milestone; the latest result is retained
+in the machine-readable stage audit.

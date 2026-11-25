@@ -70,7 +70,7 @@
       "entry": "07A3D5",
       "sourcePacket": "x2/16-garakuta-robot",
       "sourceCodeSha256": "BE96CD104731050445CC751C4E0EE3EBF7A690C4A80896180E0FC71BE2208212",
-      "status": "pursuit, layered damage, returning pieces and debris translated; final runtime validation pending",
+      "status": "pursuit, layered damage, returning pieces and debris translated; complete DX9 lifecycle/replay passed; native adapters remain",
       "sourceReview": "garakuta-robot-source.json"
     },
     {
@@ -88,34 +88,41 @@
     }
   ],
   "nextOrder": [
-    "GarakutaRobot",
     "DiskBoy08",
     "CannonDriver",
     "HangedReploid",
     "PararoidV1",
-    "PararoidR5"
+    "PararoidR5",
+    "GarakutaRobot"
   ],
   "policy": "One actor at a time, starting with the common host/parasite interactions; source packets already extracted for all six. Do not wait for complete miniboss parity to audit this stage.",
   "validation": {
-    "sourceSpans": "32 pinned LoROM spans; the eight R-5 spans, including the new pose table and floor-tolerance branch, were rehashed and matched.",
+    "sourceSpans": "41 pinned LoROM source/data spans rehashed against the original X2 USA ROM and matched.",
     "focused": {
       "PararoidV1": 8,
       "PararoidR5": 16,
       "DiskBoy08": 11,
-      "CannonDriver": 14
+      "CannonDriver": 14,
+      "GarakutaRobot": 7
     },
     "dx9Smoke": [
       "Hanged Reploid imported stage, cached cues and 180-frame state replay",
       "Pararoid V-1 imported resources, flight/charge and 180-frame state replay",
-      "Pararoid R-5 capture, physical-input escape and 180-frame replay"
+      "Pararoid R-5 capture, physical-input escape and 180-frame replay",
+      "Garakuta Robot damage, original part frame selection, protected return/rebuild, terminal death, precache and 180-update body/part/RNG replay"
     ],
     "fullSuite": {
-      "passed": 2379,
+      "passed": 2392,
       "skipped": 24,
       "failed": 31,
-      "comparison": "All 31 failure names match the pre-existing baseline."
+      "comparison": "All 31 failure names exactly match xsharp-morph-moth-review-full.log. No added or removed failures."
     },
     "completeActorParity": "Not certified for any of these six actors.",
-    "garakutaWorkInProgress": "51 focused checks passed; 1548 unbroken body records, 312 combat body updates and 71 initialized/active piece records match supplied native contexts. Complete DX9 smoke remains pending; see garakuta-robot-validation.md."
+    "garakutaNativeContextChecks": {
+      "unbrokenBodyRecords": 1548,
+      "combatBodyUpdates": 312,
+      "pieceRecords": 71,
+      "completeActorParity": "not certified"
+    }
   }
 }
