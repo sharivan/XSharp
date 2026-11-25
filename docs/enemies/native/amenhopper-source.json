@@ -11,7 +11,7 @@
       "address": "82AAD0",
       "length": 833,
       "sha256": "98866B71E3E61AA7EF7FDD0892B938CCE6A4FA769A69E4E293756597B2BD606D",
-      "purpose": "Complete Amenhopper dispatch, fall/water/ground/jump controls, facing and bubble helpers"
+      "purpose": "Complete Amenhopper dispatch, fall/water/ground/jump controls, facing and projectile helpers"
     },
     {
       "address": "828174",
@@ -20,10 +20,10 @@
       "purpose": "Gravity, signed horizontal drag and24-bit XY integration helpers"
     },
     {
-      "address": "86CB6D",
-      "length": 10,
-      "sha256": "2B19F46A1BC309D4A99516017E68638F841F8FBF72348D315CFF3373882EFAC6",
-      "purpose": "Native damage and movement collider records"
+      "address": "86CB6A",
+      "length": 5,
+      "sha256": "55401F47387E5B7EA567493BF7B7C53B2B480AD5F0AEF2AA9A54B4800C444B2B",
+      "purpose": "Actual pinned initializer collision descriptor: F0 F0 13 05 00"
     },
     {
       "address": "84A37F",
@@ -56,10 +56,10 @@
   "sourceModel": {
     "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperMotion.cs",
     "states": {
-      "0": "Initialize HP2/contact2, anchorX, bubble clock60, native colliderCB6D, selector4",
+      "0": "Initialize HP2/contact2, anchorX, projectile clock60, native colliderCB6A, selector4",
       "2": "Fall, floor/water entry and landing animation",
       "4": "Water surface alignment, preparatory animation and decelerating runs",
-      "6": "Grounded wait: first1 update, subsequent120; bubble attempt at remaining40",
+      "6": "Grounded wait: first1 update, subsequent120; projectile attempt at remaining40",
       "8": "Jump preparation, six-pixel rise, fixed native launch and return to fall"
     },
     "waterMotion": {
@@ -67,7 +67,7 @@
       "deceleration": 28,
       "duration": 40,
       "unobstructedTravel": 85.3125,
-      "bubbleClock": 60,
+      "dropClock": 60,
       "anchorDistance": 128,
       "wallProbeX": 26,
       "wallProbeY": -32,
@@ -79,13 +79,13 @@
       "gravity": 64,
       "aiming": "Native fixed launch constants, no oblique target solver is invoked."
     },
-    "bubble": "Draw RNG before allocator. Attempt projectile-pool0C only when low5 bits<11, at current integer origin before terrain resolution. Allocation failure still consumes that RNG.",
+    "projectile": "Draw RNG before allocator. Attempt projectile-pool0C only when low5 bits<11, at current integer origin before terrain resolution. Allocation failure still consumes that RNG.",
     "splash": "On terrain0D/0E entry, attempt small-pool0C/sub1. Actor surface alignment includes waterOffset1F2D; child receives aligned surface before that offset.",
     "terrainInputs": "Resolved origin/contact/below tile/optional airborne state remain explicit; not an implementation of native8491BE.",
     "boundary": "Headless source adaptation only, no original runtime capture or live actor bridge yet. The live actor stays generic-idle."
   },
   "audioReview": {
-    "directActionQueues": "No direct queue calls in reviewed body span. Does not establish silence of unreviewed bubble/splash handlers.",
+    "directActionQueues": "No direct queue calls in reviewed body span. Does not establish silence of unreviewed projectile/splash handlers.",
     "commonDeath": {
       "helper": "84A4AB",
       "command": 35,
@@ -94,7 +94,7 @@
     },
     "drop": "LDA1/JSL84A37F selects drop row1; must not be interpreted as audio command1.",
     "pending": [
-      "Follow small-pool0C/sub1 and projectile-pool0C effects, including their sound helpers",
+      "Follow pool1928 type0C/sub1 and pool1428 type0C effects, including their sound helpers",
       "Native stage2 route, body/effect/queue capture",
       "Live terrain/object-slot/damage/drop/effect adapters and paired replay"
     ]
@@ -105,7 +105,142 @@
     "selectedPassed": 121,
     "sourceRomEnabled": true,
     "audioWorklistCases": 6,
-    "scopedAuditIdempotent": true
+    "scopedAuditIdempotent": true,
+    "actorCasesWithNativeFixture": 16,
+    "withCannonDriverAndInventoryPassed": 122
   },
-  "auditStatus": "Headless five-state body source adapted; common death23 already mapped. Native bubble/splash handlers and runtime queues remain pending; no general silence claim."
+  "auditStatus": "Headless five-state body source adapted; common death23 already mapped. Native projectile/splash handlers and runtime queues remain pending; no general silence claim.",
+  "stageRoute": {
+    "script": "tools/bizhawk/MMX1_StageRoute.lua",
+    "sourceScriptLfSha256": "D3B5EE34CC88B8890DEF7F39D7F346D4FE4D5B9E1E2581263943F74287F8A2DC",
+    "freshNativeBootVerified": true,
+    "guardSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "spans": [
+      {
+        "address": "809539",
+        "length": 38,
+        "sha256": "F83E09F895DA75D9A821A09EF24A311514D997CCB7C6B84F6B1D81B2E21C5F98",
+        "purpose": "Original introductory completion decision enters the native Stage Select"
+      },
+      {
+        "address": "80BCCF",
+        "length": 38,
+        "sha256": "70BAF74CA182296C6B9D23C0602C16CB8A21970D1321B306016AD34019869E09",
+        "purpose": "Native Stage Select setup and state dispatch"
+      }
+    ],
+    "controlledSetup": {
+      "frame": 903,
+      "pc": "809539",
+      "address": "001F9B",
+      "before": 0,
+      "value": 1,
+      "reason": "Use the original introductory-completion branch to initialize Stage Select, then original menu actions to select stage2."
+    },
+    "menuReady": {
+      "D1": 2,
+      "D2": 0,
+      "D3": 1,
+      "stateAddress": "001E49",
+      "stateValue": 4,
+      "cursorAddress": "001E65"
+    },
+    "stageReady": {
+      "D1": 2,
+      "D2": 4,
+      "D3": 4,
+      "playerRoutineAddress": "000BA9",
+      "playerRoutine": 2,
+      "healthAddress": "000BCF",
+      "extraNativeFrames": 150
+    },
+    "path": "Native menu direction inputs and same-ROM menu snapshots, then Start/B confirmation. No stage, cursor, player XY, camera or palette writes.",
+    "captureConfiguration": {
+      "FrameSkip": 0,
+      "AutoMinimizeSkipping": false
+    },
+    "boundary": "Controlled progression flag is documented; this is not a no-cheat introductory-stage playthrough. Native Stage Select, stage loader, checkpoint0, resources and spawn execute normally.",
+    "revisionWarning": "User X1 movies use Rev1 C65216760BA99178100A10D98457CF11496C2097 with512-byte copier header. Its body/drop/explosion bytes differ; no savestate was transferred to the449A... ROM."
+  },
+  "groundFixture": {
+    "script": "tools/bizhawk/MMX1_Amenhopper_Capture.lua",
+    "sourceScriptLfSha256": "5EA286AD8BB92634BB5A6F9B656A4DB1FFA207396567707B77A9873988D56715",
+    "records": 1800,
+    "slot": 3752,
+    "bankRegister": 134,
+    "firstFrame": 2307,
+    "lastFrame": 4106,
+    "terrainInputReturns": 349,
+    "parentRngReturns": 9,
+    "projectileAllocationAttempts": 6,
+    "successfulAllocations": 6,
+    "projectileSlots": [
+      5160
+    ],
+    "projectileEntry": "828D97",
+    "childEntryRows": 254,
+    "childModes": {
+      "0": 6,
+      "6": 248
+    },
+    "nativeExplosionCues": 6,
+    "explosionCommand": 35,
+    "phases": "Native initialization, fall/land, grounded wait and fixed jumps; water controls are not exercised.",
+    "approach": "Normal Right/B inputs from natively loaded stage2 checkpoint0; stop movement when the first body executes. Hold player C13 invulnerability60 and restore the prior byte at end. No position/stage/camera/palette/actor-state writes.",
+    "modelContext": "Native terrain origin/contact/below/airborne responses, playerX, waterOffset, RNG return words and allocation results are supplied. Query origins/velocities and all body/animation outputs are checked independently.",
+    "instrumentationCheck": "First500 actor data rows are identical to the preceding minimal-observer approach capture.",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-actors.csv",
+        "sha256": "D882FBBF6C17DF720CCBA27DC4F02A3D74D93BBFCCC7C65F25C22429A8C1C231"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-contexts.csv",
+        "sha256": "B7C180B9D261860749094EF1CED942C120A2874F1E103F753FEEF6EA6830FCEB"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-terrain-inputs.csv",
+        "sha256": "8CF7BD310BEE8AE8BC01552E38B9E89D17C337086C7C7BE8E7333C0709D67D29"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-terrain-results.csv",
+        "sha256": "4DB8D00D6ACC79AA79570B876F857A7C2B30592C59EB6ADA4FCA889A80736BF8"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-random.csv",
+        "sha256": "F8418831C51A44C99B3D53B1A150304BEBE19EFBF56EBF14FBBECB9A1FC3446A"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-allocations.csv",
+        "sha256": "1EEF83F3A790BCA6A0E14066B673261DC37F6AC942BEFBB7D0B1778AC9B50A7F"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-child-entries.csv",
+        "sha256": "203FE684C4C85F788384560348FC8097C98F549DECA9847050EC6B57A092464A"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-cues.csv",
+        "sha256": "F9D144AEC0A5F75A2D5011573389CAC4BDC73B8A0B061909F2B75BE7D791B411"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-ground-transit.csv",
+        "sha256": "414D7120EB14EED124522E9F374FB795BFD7FEC53009D0B24528DF539D6C8FBA"
+      }
+    ],
+    "validation": {
+      "actorSelectedPassed": 16,
+      "withCannonDriverAndInventoryPassed": 122,
+      "fullPassed": 2640,
+      "fullSkipped": 0,
+      "fullFailed": 25,
+      "sameFailureNamesAsPrevious": true,
+      "bothPinnedRomVariablesEnabled": true
+    },
+    "boundary": "Conditional body-model equivalence, not engine terrain, global RNG, complete child lifecycle, render/audio playback or whole-stage parity. Live actor remains generic-idle."
+  },
+  "corrections": [
+    "Fresh449A... initializer at82AB2D usesCB6A, notCB6D from the historical disassembly guide. The source hash and a semantic pointer assertion now pin86CB6A/F0 F0 13 05 00.",
+    "The periodic child is a separate damaging/destructible projectile, not a harmless visual bubble. Model/test identifiers now say DropClock/projectile. Native pool1428/type0C executes828D97; small pool1928/type0C/sub1 remains a different handler."
+  ]
 }

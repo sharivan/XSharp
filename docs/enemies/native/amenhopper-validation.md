@@ -15,7 +15,7 @@ cover23. No audio file or manifest needs another rename for that finding.
 
 The body model ports82:AB0F..AE10:
 
-- Initialize HP/contact2, anchorX, bubble clock60 and colliderCB6D; set selector4.
+- Initialize HP/contact2, anchorX, projectile clock60 and colliderCB6A; set selector4.
 - Fall with gravity64, then resolve terrain, then clamp upward to-2048. Floor
   bit4 and water tiles0D/0E enter different landing-animation branches.
 - Water alignment uses((integerY+7)&FFF0)+waterOffset-7 and preserves the Y
@@ -28,11 +28,11 @@ The body model ports82:AB0F..AE10:
   a solid result reverses facing/velocity. These are conditional native terrain
   inputs, not a general solid-block heuristic supplied by the model.
 - Ground landing waits one update before the first jump and120 after later
-  landings. At remaining40 it attempts a bubble. Jump setup uses signed320/256,
+  landings. At remaining40 it attempts a projectile. Jump setup uses signed320/256,
   upward1057/256 and gravity64. Animation completion shifts Y up six pixels;
   physical flight then returns to the fall initializer after upward becomes
   negative. That initializer resets upward before its next gravity update.
-- In surface-running steps, decrement the bubble clock after moving, before
+- In surface-running steps, decrement the projectile clock after moving, before
   terrain resolution. Every60 such steps, draw RNG and compare low5 bits<11;
   only then attempt projectile-pool0C. Failure still consumes that random word.
   Splash uses the other native pool0C/sub1. Neither effect is represented as a
@@ -76,3 +76,50 @@ Python audit cases pass, and two scoped real-ROM generations are byte-identical
 after newline normalization. The119-entry worklist has57 actors with source
 spans and53 queue references. This worklist remains a research inventory, not
 a runtime-coverage percentage.
+
+
+## Native Stage Select and grounded reference
+
+The original USA revision is now reached from a fresh boot through a reviewed
+setup in MMX1_StageRoute. At native decision809539, set only introductory
+completion byte1F9B from0 to1 once. The original branch then initializes Stage
+Select through80BCCF. Menu directions/confirmation are native inputs; snapshots
+used to explore cursor moves belong to this same ROM. Native gameplay readiness
+requires D1/D2/D3=2/4/4, player routine2 and positive health, followed by150 more
+native updates. The stage2 forest screenshots were inspected after this normal
+loader path. No menu cursor, stage, player XY, camera or palette byte is written.
+This controlled progression setup is not an unmodified intro playthrough.
+
+The user's X1 movies target USA Rev1 C652... (512-byte copier header); the pinned
+extractor ROM is USA449A.... Body/drop/explosion source spans differ even where
+animation data matches. No movie/savestate was reused across revisions.
+
+From stage2 checkpoint0, ordinary Right/B inputs reach the first Amenhopper.
+Stop when it first executes, hold only the reviewed player invulnerability
+counterC13 at60 (restored afterward), and capture1,800 body updates. The model
+matches mode/step, positions, signed velocities, gravity/drag, waits/drop clock,
+anchor/jump/airborne fields and all animation fields at every update. It also
+checks349 terrain query origins/velocities,9 random return words and6 successful
+child allocations. These terrain responses and allocator/RNG outcomes remain
+external inputs; complete engine or global RNG parity is not implied. The
+first500 data rows are unchanged from a minimal-observer run, despite the extra
+callbacks. All16 actor tests pass, as do122 selected actor/inventory checks.
+
+This run records254 entries for the six children allocated in1428, confirming
+native type0C dispatch828D97. Each initializes into waiting state6 on this ground
+context and eventually queues common explosion23; six cues were observed. This
+is not a harmless bubble effect: the handler initializes1HP/contact damage1 and
+has its own destruction path. DropClock/projectile terminology replaces the
+provisional bubble label. A separate water-entry0C/sub1 uses pool1928 and still
+requires independent review. Ground references do not cover the water states.
+
+The historical disassembly guide's collider constantCB6D was also corrected:
+the actual449A... initializer containsCB6A at82AB2D. Its descriptor is
+F0 F0 13 05 00 at86CB6A. The fixture now pins those five bytes and the initializer
+operand explicitly; merely hashing an unrelated span would not establish this
+semantic relationship. All further adaptations use fresh pinned-ROM decoding.
+
+Final grounded milestone validation:122 selected checks pass. With both pinned
+X1/X2 ROM variables enabled, the full suite has2,640 passes, zero skips and the
+exact same25 failure names as the preceding full baseline. The previously
+skipped source checks now run and pass; no new failure name was introduced.

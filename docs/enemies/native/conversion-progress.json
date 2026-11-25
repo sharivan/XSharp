@@ -14,7 +14,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "amenhopper-source.json",
-      "FocusedValidation": "14 headless initialization, water/land/jump, bubble order/failure, anchor, wall threshold and serialization cases; no native runtime equivalence claim"
+      "FocusedValidation": "14 headless initialization, water/land/jump, projectile order/failure, anchor, wall threshold and serialization cases; no native runtime equivalence claim",
+      "NativeGroundFixture": "1800 body/animation updates;349 terrain contexts;9 RNG returns;6 successful child allocations. Original Stage Select and normal Right/B approach. Conditional model equivalence; live actor remains idle."
     },
     {
       "Game": "X1",

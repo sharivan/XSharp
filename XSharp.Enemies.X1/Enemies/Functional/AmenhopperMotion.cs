@@ -25,7 +25,7 @@ internal sealed class AmenhopperMotion
     internal byte Gravity { get; private set; }
     internal byte Drag { get; private set; }
     internal byte Wait { get; private set; }
-    internal byte BubbleClock { get; private set; } = 60;
+    internal byte DropClock { get; private set; } = 60;
     internal bool JumpedFromLand { get; private set; }
     internal bool Airborne { get; private set; }
     internal bool InitializesHealthAndCollider { get; private set; }
@@ -37,7 +37,7 @@ internal sealed class AmenhopperMotion
     internal void Advance(ushort playerX, byte waterOffset,
         Func<AmenhopperTerrainQuery, AmenhopperTerrainResult> resolve,
         Func<Vector, byte> terrain, Func<ushort> random,
-        Func<Vector, bool> splash, Func<Vector, bool> bubble)
+        Func<Vector, bool> splash, Func<Vector, bool> projectile)
     {
         InitializesHealthAndCollider = false;
         switch (Mode)
@@ -49,7 +49,7 @@ internal sealed class AmenhopperMotion
             case 6:
                 Animate();
                 if (--Wait == 0) { Face(playerX); Mode = 8; JumpedFromLand = true; }
-                else if (Wait == 40) Bubble();
+                else if (Wait == 40) DropProjectile();
                 break;
             case 8: Jump(); break;
             default: throw new InvalidOperationException("Invalid Amenhopper native mode.");
@@ -97,7 +97,7 @@ internal sealed class AmenhopperMotion
             }
             if (Step is not (4 or 6)) throw new InvalidOperationException("Invalid Amenhopper water step.");
             Animate(); var previous = Integrate(Step == 4 ? Drag : -Drag);
-            if (--BubbleClock == 0) { BubbleClock = 60; Bubble(); }
+            if (--DropClock == 0) { DropClock = 60; DropProjectile(); }
             // ADE2 runs after movement but before the native terrain service.
             var contact = Resolve(previous).Result;
             bool left = Step == 4;
@@ -151,7 +151,7 @@ internal sealed class AmenhopperMotion
             Origin = result.Origin; Airborne = result.Airborne ?? Airborne; return (previous, result);
         }
         AmenhopperTerrainResult Move(int accelerationX) => Resolve(Integrate(accelerationX)).Result;
-        void Bubble() { if ((random() & 31) < 11) bubble(Origin.RoundToFloor()); }
+        void DropProjectile() { if ((random() & 31) < 11) projectile(Origin.RoundToFloor()); }
     }
 
     private int SnapWater(byte offset)

@@ -19,7 +19,9 @@ public sealed class AmenhopperSourceTests
         var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
         using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies/amenhopper-source.json")));
         Assert.Equal(doc.RootElement.GetProperty("romSha1").GetString(),rom.Sha1);
-        foreach(var span in doc.RootElement.GetProperty("spans").EnumerateArray())
+        Assert.Equal(0xCB6A,rom.Number(0x82AB2E,2));
+        foreach(var span in doc.RootElement.GetProperty("spans").EnumerateArray()
+            .Concat(doc.RootElement.GetProperty("stageRoute").GetProperty("spans").EnumerateArray()))
         {
             byte[] bytes=rom.Read(Convert.ToInt32(span.GetProperty("address").GetString(),16),span.GetProperty("length").GetInt32());
             Assert.Equal(span.GetProperty("sha256").GetString(),Convert.ToHexString(SHA256.HashData(bytes)));

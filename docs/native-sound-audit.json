@@ -20,9 +20,9 @@
           "source": "docs/enemies/native/amenhopper-source.json"
         },
         {
-          "address": "86CB6D",
-          "length": 10,
-          "sha256": "2B19F46A1BC309D4A99516017E68638F841F8FBF72348D315CFF3373882EFAC6",
+          "address": "86CB6A",
+          "length": 5,
+          "sha256": "55401F47387E5B7EA567493BF7B7C53B2B480AD5F0AEF2AA9A54B4800C444B2B",
           "source": "docs/enemies/native/amenhopper-source.json"
         },
         {
@@ -51,7 +51,7 @@
           ]
         }
       ],
-      "reviewStatus": "Headless five-state body source adapted; common death23 already mapped. Native bubble/splash handlers and runtime queues remain pending; no general silence claim.",
+      "reviewStatus": "Headless five-state body source adapted; common death23 already mapped. Native projectile/splash handlers and runtime queues remain pending; no general silence claim.",
       "eventId": 32,
       "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json",
       "semanticReview": "docs/enemies/native/amenhopper-source.json"

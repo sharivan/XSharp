@@ -14,14 +14,14 @@ public sealed class AmenhopperMotionTests
         internal ushort PlayerX=1000;
         internal byte Contact, Below, Obstacle, WaterOffset;
         internal ushort Random=31;
-        internal List<Vector> Splashes=[],Bubbles=[];
+        internal List<Vector> Splashes=[],Projectiles=[];
         internal List<string> Order=[];
         internal int RandomCalls;
         internal void Step() => Body.Advance(PlayerX,WaterOffset,q=>
         {
             Order.Add("terrain");return new(q.Moved,Contact,Below,Contact==4?false:null);
         },_=>Obstacle,()=>{Order.Add("rng");RandomCalls++;return Random;},p=>
-        {Splashes.Add(p);return false;},p=>{Order.Add("bubble");Bubbles.Add(p);return false;});
+        {Splashes.Add(p);return false;},p=>{Order.Add("projectile");Projectiles.Add(p);return false;});
         internal void Until(Func<bool> done)
         {for(int i=0;i<500&&!done();i++)Step();Assert.True(done());}
         internal void Ground()
@@ -40,7 +40,7 @@ public sealed class AmenhopperMotionTests
         r.Step();Assert.False(r.Body.InitializesHealthAndCollider);Assert.Equal(-64,r.Body.Upward);
         Assert.Equal(64,r.Body.Gravity);Assert.True(r.Body.Airborne);Assert.Equal(new Vector(100.5,200.5),r.Body.Origin);
         for(int i=0;i<50;i++)r.Step();Assert.Equal(-2048,r.Body.Upward);
-        Assert.Empty(r.Splashes);Assert.Empty(r.Bubbles);Assert.Equal(0,r.RandomCalls);
+        Assert.Empty(r.Splashes);Assert.Empty(r.Projectiles);Assert.Equal(0,r.RandomCalls);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class AmenhopperMotionTests
         Vector origin=r.Body.Origin;r.Step();Assert.Equal(1092,r.Body.Horizontal);
         Assert.Equal(origin+(1092.0/256,0),r.Body.Origin);
         for(int i=1;i<40;i++)r.Step();
-        Assert.Equal(0,r.Body.Horizontal);Assert.Equal(0,r.Body.Step);Assert.Equal(20,r.Body.BubbleClock);
+        Assert.Equal(0,r.Body.Horizontal);Assert.Equal(0,r.Body.Step);Assert.Equal(20,r.Body.DropClock);
         Assert.Equal(origin+(85.3125,0),r.Body.Origin);
     }
 
@@ -81,12 +81,12 @@ public sealed class AmenhopperMotionTests
     [InlineData(10,1)]
     [InlineData(11,0)]
     [InlineData(31,0)]
-    public void BubbleRngPrecedesAllocationAndTerrainAndClockResetsOnFailure(ushort random,int effects)
+    public void ProjectileRngPrecedesAllocationAndTerrainAndClockResetsOnFailure(ushort random,int effects)
     {
         var r=new Rig{Random=random};r.Water();
-        r.Until(()=>r.Body.BubbleClock==1);r.Order.Clear();r.Step();
-        Assert.Equal(60,r.Body.BubbleClock);Assert.Equal(1,r.RandomCalls);Assert.Equal(effects,r.Bubbles.Count);
-        Assert.Equal(effects==1?new[]{"rng","bubble","terrain"}:new[]{"rng","terrain"},r.Order);
+        r.Until(()=>r.Body.DropClock==1);r.Order.Clear();r.Step();
+        Assert.Equal(60,r.Body.DropClock);Assert.Equal(1,r.RandomCalls);Assert.Equal(effects,r.Projectiles.Count);
+        Assert.Equal(effects==1?new[]{"rng","projectile","terrain"}:new[]{"rng","terrain"},r.Order);
     }
 
     [Theory]
@@ -126,11 +126,11 @@ public sealed class AmenhopperMotionTests
         serializer.WriteObject(a.Body);buffer.Position=0;var b=new Rig{Body=(AmenhopperMotion)serializer.ReadObject()};
         for(int i=0;i<250;i++)
         {
-            a.Step();b.Step();Assert.Equal((a.Body.Origin,a.Body.Mode,a.Body.Step,a.Body.Horizontal,a.Body.Upward,a.Body.AnchorX,a.Body.BubbleClock,a.Body.Facing),
-                (b.Body.Origin,b.Body.Mode,b.Body.Step,b.Body.Horizontal,b.Body.Upward,b.Body.AnchorX,b.Body.BubbleClock,b.Body.Facing));
+            a.Step();b.Step();Assert.Equal((a.Body.Origin,a.Body.Mode,a.Body.Step,a.Body.Horizontal,a.Body.Upward,a.Body.AnchorX,a.Body.DropClock,a.Body.Facing),
+                (b.Body.Origin,b.Body.Mode,b.Body.Step,b.Body.Horizontal,b.Body.Upward,b.Body.AnchorX,b.Body.DropClock,b.Body.Facing));
             Assert.Equal((a.Body.Animation.ScriptAddress,a.Body.Animation.Remaining,a.Body.Animation.Flags,a.Body.Animation.Frame),
                 (b.Body.Animation.ScriptAddress,b.Body.Animation.Remaining,b.Body.Animation.Flags,b.Body.Animation.Frame));
         }
-        Assert.Equal(a.RandomCalls,b.RandomCalls);Assert.Equal(a.Bubbles,b.Bubbles);
+        Assert.Equal(a.RandomCalls,b.RandomCalls);Assert.Equal(a.Projectiles,b.Projectiles);
     }
 }
