@@ -461,6 +461,30 @@
       "length": 9,
       "sha256": "EDDABFA0BA501BF76834387041559C4BBAA71D421164160A489CDC122D1CF854",
       "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "06C2B0",
+      "length": 10,
+      "sha256": "65A6D0ACF1656DAD065BEC6EC33D4865E3B721A114E1EC5B76C779CA2A7B419C",
+      "purpose": "Introductory damage and movement boxes: F4 F0 10 10 00 twice"
+    },
+    {
+      "address": "08CD5E",
+      "length": 238,
+      "sha256": "D86D32ACEB5A9CCD926B648F999C17032A2D9E8D3AAAB3D551686987DC8D8F61",
+      "purpose": "Terrain entry, integer-Y direction selection and ordered head/floor probe setup"
+    },
+    {
+      "address": "08D14E",
+      "length": 284,
+      "sha256": "509C70FA2C87E031875B1670F9DA417DFE34459410C03E55A74A06233AC3D191",
+      "purpose": "Floor tolerance query, dispatch table and flat-solid D242 fraction-preserving correction"
+    },
+    {
+      "address": "08CB6F",
+      "length": 94,
+      "sha256": "BF67EA590FF343495151A8C5A12D239AC713FED908FF70D2C406C2BC88527C7D",
+      "purpose": "Native tile lookup and within-tile X/Y+1 coordinates"
     }
   ],
   "corrected": {
@@ -1178,5 +1202,55 @@
       "name": "Vehicle Breakup"
     },
     "boundary": "Intro bike/specific level-scene publisher is not implemented; do not replace it with a player-distance heuristic."
+  },
+  "introFloorFixture": {
+    "script": "tools/bizhawk/MMX2_CannonDriver_IntroCapture.lua",
+    "sourceScriptLfSha256": "918E14568B808299A0A7A45F24A9E37F9B468943B21CE39251EF2C3FB236769A",
+    "capturePath": "Native New Game and introductory bike, no stage/position/camera/palette writes; protect player A43=60 and restore, Y input after700 updates.",
+    "freshBoot": true,
+    "existingIntroFixtureIdentical": true,
+    "inputRows": 24,
+    "terrainProbes": 142,
+    "horizontalProbes": 72,
+    "ceilingProbes": 21,
+    "floorProbes": 49,
+    "floorReturns": 24,
+    "landings": 1,
+    "movementBox": {
+      "address": "06C2B5",
+      "centerX": -12,
+      "centerY": -16,
+      "halfWidth": 16,
+      "halfHeight": 16,
+      "inset": 0
+    },
+    "floorTolerance": 4,
+    "floorOrder": [
+      "center",
+      "left",
+      "right"
+    ],
+    "observedTerrain": [
+      0,
+      59
+    ],
+    "landing": {
+      "frame": 1757,
+      "x": 4144,
+      "y": 671
+    },
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-floor-inputs.csv",
+        "sha256": "83C340858E2EF1AC18A13353A17CA79DE09DF8D5CEC7DC93979CC38385916555"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-floor-probes.csv",
+        "sha256": "186763BD57398E4141DA4AD3413E160365CC133FDBE39CBF91A29818D1D2D9D2"
+      }
+    ],
+    "scope": "CannonDriverIntroFloor implements only empty/flat-solid floor dispatch after the horizontal phase. Unsupported geometry is explicit; it is not wired into live actors or advertised as a complete terrain service. The440-update control fixture now computes floor correction from recorded tile queries rather than injecting native resolved Y. Full intro scene/bike and horizontal/ceiling collision bridges remain pending.",
+    "selectedPassed": 161
   }
 }

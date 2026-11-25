@@ -14,6 +14,9 @@ public sealed partial class CannonDriverNativeCaptureTests
         var rows=Read("intro-actors").Where(r=>r["mode"]==2||r["mode"]==4&&r["state"]==0).ToArray();var first=rows[0];int slot=first["slot"];
         var contexts=Read("intro-contexts").ToDictionary(r=>r["frame"]);
         var floors=Read("intro-floors").ToDictionary(r=>r["frame"]);
+        var floorInputs=Read("intro-floor-inputs").ToDictionary(r=>r["frame"]);
+        var floorProbes=Read("intro-floor-probes").Where(r=>r["phase"]==3).GroupBy(r=>r["frame"])
+            .ToDictionary(g=>g.Key,g=>g.ToArray());
         var events=Read("intro-events").GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
         var allocations=Read("intro-allocations").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
         var cleanup=Read("intro-cleanup").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
@@ -42,9 +45,21 @@ public sealed partial class CannonDriverNativeCaptureTests
                 {var e=Take(4);Assert.Equal(e["x"],p.X.Floor());Assert.Equal(e["y"],p.Y.Floor());ambient++;},p=>
                 {var e=Take(8);Assert.Equal(e["x"],p.X.Floor());Assert.Equal(e["y"],p.Y.Floor());Take(9);bursts++;},p=>
                 {
-                    var floor=floors[frame];Assert.Equal(floor["x"],p.X.RawValue>>8);
-                    if((floor["contact"]&4)!=0)return FixedSingle.FromSubpixels(floor["y"]);
-                    Assert.Equal(floor["y"],p.Y.RawValue>>8);return null;
+                    var input=floorInputs[frame];var floor=floors[frame];
+                    Assert.Equal(0xC2B0,input["collider"]);
+                    Assert.Equal(new[]{244,240,16,16,0},new[]{input["centerX"],input["centerY"],input["halfWidth"],input["halfHeight"],input["inset"]});
+                    Assert.Equal(input["x"],p.X.RawValue>>8);Assert.Equal(input["y"],p.Y.RawValue>>8);
+                    var probes=new Queue<Dictionary<string,int>>(floorProbes.GetValueOrDefault(frame,[]));
+                    var resolved=CannonDriverIntroFloor.Resolve((input["previousX"],input["previousY"]),p,
+                        unchecked((short)input["upward"]),(input["flags"]&64)!=0,input["airborne"]!=0,sample=>
+                        {
+                            Assert.NotEmpty(probes);var probe=probes.Dequeue();
+                            Assert.Equal(probe["x"],sample.X.Floor());Assert.Equal(probe["y"],sample.Y.Floor());
+                            return (byte)probe["terrain"];
+                        });
+                    Assert.Empty(probes);Assert.Equal((floor["contact"]&4)!=0,resolved.HasValue);
+                    Assert.Equal(floor["x"],p.X.RawValue>>8);
+                    Assert.Equal(floor["y"],(resolved??p.Y).RawValue>>8);return resolved;
                 },s=>
                 {Assert.NotEmpty(expectedShots);var e=expectedShots.Dequeue();Assert.Equal(1,s.Id);if(e["success"]!=0)shots++;return e["success"]!=0;},actualCues.Add);
                 if(body.RequestsShake){Assert.Equal(30,Take(11)["value"]);shakes++;}

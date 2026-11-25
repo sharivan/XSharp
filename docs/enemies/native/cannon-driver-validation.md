@@ -685,3 +685,47 @@ the preceding25 failure names. The Python comparator has three passing cases;
 the naming idempotence check passes. The DX9 build has no warnings/errors and
 both ambient component modes pass. These results do not certify the unimplemented
 intro-bike game sequence or the remaining intro-body floor/scene bridge.
+
+
+## Introductory flat-floor queries, fresh native boot
+
+The extended IntroCapture script now logs the input to08:CD5E, the terrain
+probe phase and each08:CBC9 tile lookup result. A fresh native New Game capture
+produced the same617 body rows,440 control contexts,455 effect/RNG events,
+24 resolved-floor rows, three shot allocation/releases and21 cue rows as the
+accepted introductory fixture. No actor position, stage, camera, palette or
+scene byte was written. Only the existing player protection and recorded Y
+inputs were used. The first diagnostic run read the collider through System
+Bus and returned zeros; that descriptor diagnostic was rejected. The accepted
+script reads the pinned LoROM descriptor through CARTROM.
+
+The movement descriptor is the second five-byte box at06:C2B5, identical to the
+damage box atC2B0: F4 F0 10 10 00 (center-12,-16; half-width/height16; inset0).
+There are24 entry inputs and142 ordered terrain queries:72 horizontal,21
+ceiling and49 floor. The falling body samples center, left and right; a hit
+short-circuits the remaining probes. At1757 the first floor probe(4132,675)
+returns3B, resolving origin(4144,671). All other queried terrain is00.
+
+08:CD8D chooses floor versus ceiling from signed integer Y displacement first,
+falling back to upward velocity only when integer Y is unchanged. CDF6 uses a
+four-pixel tolerance while field2F is zero. D242 subtracts tile-local Y+1 and
+preserves the subpixel fraction in byte07. The headless CannonDriverIntroFloor
+component ports that reviewed00/3B floor path, including facing, probe order,
+early termination, tolerance, masked collision type and fractional Y. Its API
+explicitly rejects unreviewed shapes rather than classifying ramps as flat
+blocks. It is not called by a live actor yet and is not a complete terrain
+service or a replacement for engine physics.
+
+The existing440-update introductory control comparison now computes landing
+from the recorded tile-query context using this component, then independently
+checks the native returned Y/contact. It no longer supplies the native resolved
+Y as the model's landing answer. Nine additional cases cover order/early exit,
+mirrored center, tolerance, fractions, integer-displacement priority and
+unsupported shapes. Horizontal/ceiling collision and the bike/scene publisher
+remain separate pending parts of the introductory runtime bridge. Subtype0
+continues to obey the idle policy until that bridge is validated.
+
+The selected Cannon Driver/Morph Moth/common-audio/inventory checks pass161
+cases with the pinned X2 ROM enabled. No new full-suite run was needed for this
+headless component milestone; the preceding full-suite baseline remains the
+previously recorded2,597 passes, eight skips and25 unrelated failure names.

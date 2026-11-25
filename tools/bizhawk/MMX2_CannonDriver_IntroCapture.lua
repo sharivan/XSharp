@@ -6,11 +6,15 @@ assert(not movie.isloaded())
 local function r(a)return memory.read_u8(a,"WRAM")end
 local function w(a)return memory.read_u16_le(a,"WRAM")end
 local function t(a)return memory.read_u24_le(a,"WRAM")end
+local function rom(a)return memory.read_u8((a>>16&127)*32768+(a&32767),"CARTROM")end
 local function open(name,header)local f=assert(io.open(out.."/"..name..".csv","w"))f:write(header.."\n")return f end
 local actors=open("actors","frame,slot,mode,state,step,x,y,vx,upward,gravity,hp,timer,heavyCount,heavyTimer,anim,remaining,pose,flags,facing,tick,scene")
 local events=open("events","frame,slot,kind,value,x,y")
 local contexts=open("contexts","frame,slot,tick,scene")
 local floors=open("floors","frame,slot,x,y,contact")
+local floorInputs=open("floor-inputs","frame,slot,x,y,previousX,previousY,upward,flags,airborne,collider,centerX,centerY,halfWidth,halfHeight,inset")
+local floorProbes=open("floor-probes","frame,slot,phase,x,y,terrain")
+local floorActor,floorPhase=nil,0
 local allocations=open("allocations","frame,owner,id,success")
 local cleanup=open("cleanup","frame,slot,owner,id")
 local cues=open("cues","frame,slot,id,command")
@@ -36,7 +40,23 @@ event.on_bus_exec(function()
 end,0x038D9C,"Cannon intro input context","System Bus")
 event.on_bus_exec(function()
  local d=emu.getregister("D") if body(d) then floors:write(table.concat({emu.framecount()+1,d,t(d+4),t(d+7),r(d+0x2B)},",").."\n")end
+ floorActor=nil
 end,0x038E44,"Cannon intro floor return","System Bus")
+event.on_bus_exec(function()
+ local d=emu.getregister("D") if not body(d) then return end
+ floorActor=d floorPhase=0 local collider=w(d+0x20)
+ floorInputs:write(table.concat({emu.framecount()+1,d,t(d+4),t(d+7),w(d+0x22),w(d+0x24),w(d+0x1C),r(d+0x11),r(d+0x2F),collider,
+  rom(0x060000+collider+5),rom(0x060000+collider+6),rom(0x060000+collider+7),rom(0x060000+collider+8),rom(0x060000+collider+9)},",").."\n")
+ floorInputs:flush()
+end,0x08CD5E,"Cannon intro terrain input","System Bus")
+for _,entry in ipairs({{0x08CEB5,1},{0x08D00E,2},{0x08D14E,3}})do
+ local site,phase=entry[1],entry[2]
+ event.on_bus_exec(function()if floorActor then floorPhase=phase end end,site,"Cannon terrain phase "..phase,"System Bus")
+end
+event.on_bus_exec(function()
+ if not floorActor then return end
+ floorProbes:write(table.concat({emu.framecount()+1,floorActor,floorPhase,w(0),w(2),emu.getregister("A")&255},",").."\n")floorProbes:flush()
+end,0x08CBC9,"Cannon intro terrain query result","System Bus")
 event.on_bus_exec(function()
  local d=emu.getregister("D") if body(d) then allocations:write(table.concat({emu.framecount()+1,d,1,(emu.getregister("P")&2)~=0 and 1 or 0},",").."\n")end
 end,0x038E87,"Cannon intro heavy allocation","System Bus")
@@ -75,5 +95,5 @@ for i=1,1000 do
  if i%120==0 then actors:flush()events:flush()contexts:flush()floors:flush()allocations:flush()cleanup:flush()cues:flush()end
 end
 memory.write_u8(0xA43,oldInvulnerability,"WRAM")
-actors:close()events:close()contexts:close()floors:close()allocations:close()cleanup:close()cues:close()
+actors:close()events:close()contexts:close()floors:close()floorInputs:close()floorProbes:close()allocations:close()cleanup:close()cues:close()
 client.screenshot(out.."/final.png")assert(records>0,"Did not reach native introductory Cannon Driver")client.exit()
