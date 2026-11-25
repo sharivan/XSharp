@@ -681,6 +681,11 @@ actor or stage state before an engine cue can be assigned:
     request audio or RNG. A 1,156-sample comparison covers both lifetimes
     across destruction and reassembly. These decorative adapters do not
     complete the remaining contact/damage components or the full composition.
+    The central receiver now has a separate group-23 visual. It replays the
+    extracted frame scripts and keeps damage/audio in the existing receiver,
+    avoiding duplicate hit or destruction sounds. Its resource 1F uses
+    per-frame transfers into the C000 object tile bank. The source record
+    documents the matching WRAM/VRAM bytes and 776 sampled controller states.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

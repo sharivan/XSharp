@@ -6,7 +6,8 @@ namespace XSharp.Tools.Enemies;
 
 public sealed record RuntimeArtRequest(string Name, string Packet, string Sheet, int[] Idle, int[] Move,
     int[] Attack, int[] Shot, int[] Hitbox, int TileBias = 0, int ContextLevel = -1, int ContextLoadSet = -1, int[]? TransparentTiles = null,
-    int AssemblyId = -1, int GraphicsId = -1, int PaletteIndex = -1, int X1DynamicTileTable = -1);
+    int AssemblyId = -1, int GraphicsId = -1, int PaletteIndex = -1, int X1DynamicTileTable = -1,
+    int X2DynamicTileTable = -1);
 
 /// <summary>Exports reviewed assembly selections into host-independent embedded content.
 /// This step intentionally does not infer an animation or translate recovered machine code.</summary>
@@ -22,6 +23,8 @@ public static class RuntimeArtExporter
         var prepared = new List<(string Name, string Image, RgbaCanvas? Canvas, object Art)>();
         foreach (var r in recipes)
         {
+            if (r.X1DynamicTileTable >= 0 && r.X2DynamicTileTable >= 0)
+                throw new InvalidDataException("Select one original game's dynamic tile layout.");
             if (!Regex.IsMatch(r.Name, "^[A-Za-z_][A-Za-z0-9_]*$") ||
                 !Regex.IsMatch(r.Sheet, "^sprites-[a-z0-9-]+$"))
                 throw new InvalidDataException("Invalid runtime resource name.");
@@ -44,7 +47,7 @@ public static class RuntimeArtExporter
             SheetFrame[]? composed = null;
             int resolvedLevel = -1, resolvedLoad = -1;
             if (r.TileBias != 0 || r.ContextLevel >= 0 || r.ContextLevel == -2 || r.TransparentTiles is { Length: > 0 } ||
-                r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0 || r.X1DynamicTileTable >= 0)
+                r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0 || r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0)
             {
                 if (rom == null || rom.Profile.Game != m.GetProperty("game").GetString() ||
                     !rom.Sha1.Equals(m.GetProperty("rom_sha1").GetString(), StringComparison.OrdinalIgnoreCase))
@@ -56,7 +59,8 @@ public static class RuntimeArtExporter
                 var original = r.AssemblyId >= 0 ? SpriteExtractor.Frames(rom, r.AssemblyId).Frames.ToArray() :
                     JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet,"assembly.json")),
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-                var (tiles, level, load) = r.X1DynamicTileTable >= 0 ? (Array.Empty<byte[]>(), -1, -1) : ResolveTiles(rom, m, r, original, packet);
+                var (tiles, level, load) = r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0
+                    ? (Array.Empty<byte[]>(), -1, -1) : ResolveTiles(rom, m, r, original, packet);
                 resolvedLevel = level; resolvedLoad = load;
                 bool gray=r.Sheet=="sprites-diagnostic-grayscale";
                 int[][] rgba=r.PaletteIndex >= 0 ? OriginalPalette(rom, r.PaletteIndex) : gray ? Enumerable.Range(0,16).Select(i=>new[]{i*16,i*16,i*16,i==0?0:255}).ToArray() :
@@ -65,6 +69,8 @@ public static class RuntimeArtExporter
                 var colors = rgba.Select(c => new Rgba((byte)c[0], (byte)c[1], (byte)c[2], (byte)c[3])).ToArray();
                 var result = r.X1DynamicTileTable >= 0
                     ? SpriteExtractor.ComposeSheet(original, frame => X1DynamicSpriteTiles.ForFrame(rom, r.X1DynamicTileTable, frame), colors)
+                    : r.X2DynamicTileTable >= 0 ? SpriteExtractor.ComposeSheet(original, frame => X2DynamicSpriteTiles.ForFrame(rom,
+                        r.GraphicsId >= 0 ? r.GraphicsId : m.GetProperty("graphics_id").GetInt32(), r.X2DynamicTileTable, frame), colors)
                     : SpriteExtractor.ComposeSheet(original, tiles, colors);
                 canvas=result.Canvas; composed=result.Frames.ToArray();
             }
@@ -89,7 +95,7 @@ public static class RuntimeArtExporter
             prepared.Add((r.Name, image, canvas, new
             {
                 Game = m.GetProperty("game").GetString(), EventId = m.GetProperty("event_id").GetInt32(),
-                RomSha1 = m.GetProperty("rom_sha1").GetString(), SourcePacket = r.Packet, r.TileBias, r.ContextLevel, r.ContextLoadSet, r.TransparentTiles, r.AssemblyId, r.GraphicsId, r.PaletteIndex, r.X1DynamicTileTable, ResolvedContextLevel = resolvedLevel, ResolvedContextLoadSet = resolvedLoad,
+                RomSha1 = m.GetProperty("rom_sha1").GetString(), SourcePacket = r.Packet, r.TileBias, r.ContextLevel, r.ContextLoadSet, r.TransparentTiles, r.AssemblyId, r.GraphicsId, r.PaletteIndex, r.X1DynamicTileTable, r.X2DynamicTileTable, ResolvedContextLevel = resolvedLevel, ResolvedContextLoadSet = resolvedLoad,
                 Fidelity = diagnostic ? "Original geometry; diagnostic palette; approximate animation" : "Original geometry and palette; approximate animation" + (r.TransparentTiles is { Length: > 0 } ? "; explicitly transparent unloaded tile padding" : ""),
                 Diagnostics = m.GetProperty("diagnostics").EnumerateArray().Select(d => d.GetString()).ToArray(),
                 Palette = palette, Frames = frames, r.Idle, r.Move, r.Attack, r.Shot, r.Hitbox

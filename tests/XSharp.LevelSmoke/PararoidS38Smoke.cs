@@ -258,9 +258,10 @@ internal static class PararoidS38Smoke
                 BaseEngine.RunSingleFrame();
                 positions.Add(Body().Origin);
                 var pieces = engine.Entities.OfType<XSharp.Engine.Entities.Sprite>()
-                    .Where(actor => actor.Alive && !actor.MarkedToRemove && actor.GetType().Name == "PararoidS38Part")
+                    .Where(actor => actor.Alive && !actor.MarkedToRemove &&
+                        actor.GetType().Name is "PararoidS38Part" or "PararoidS38CenterVisual")
                     .OrderBy(actor => actor.Index).ToArray();
-                if (i > 2) Require(pieces.Length == 2, "The decorative chassis pieces were not created.");
+                if (i > 2) Require(pieces.Length == 3, "The decorative and central chassis pieces were not created.");
                 foreach (var piece in pieces)
                 {
                     Require(!piece.CheckTouchingEntities && piece.CurrentAnimation.CurrentFrame < 41,

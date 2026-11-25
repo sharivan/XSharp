@@ -20,6 +20,16 @@ public sealed class RuntimeArtExporterTests : IDisposable
         WriteRecipe("x1/01-test",0);
     }
     private void WriteRecipe(string packet,int frame) => File.WriteAllText(Recipe,JsonSerializer.Serialize(new[]{new RuntimeArtRequest("TestEnemy",packet,"sprites-diagnostic-grayscale",[frame],[frame],[frame],[],[-4,-4,4,4])}));
+    [Fact]
+    public void RejectsMixedOriginalGameDynamicLayoutsBeforeCreatingOutput()
+    {
+        var request = new RuntimeArtRequest("TestEnemy", "x1/01-test", "sprites-diagnostic-grayscale",
+            [0], [0], [0], [], [-4,-4,4,4], X1DynamicTileTable: 0x85A800, X2DynamicTileTable: 0x05A800);
+        File.WriteAllText(Recipe, JsonSerializer.Serialize(new[] { request }));
+        string output = Path.Combine(root, "out");
+        Assert.Throws<InvalidDataException>(() => RuntimeArtExporter.Export(root, Recipe, output));
+        Assert.False(Directory.Exists(output));
+    }
     [Fact] public void ExportsNativeGeometryAndMatchingDiagnosticPalette()
     {
         string output=Path.Combine(root,"out");Assert.Equal(1,RuntimeArtExporter.Export(root,Recipe,output));

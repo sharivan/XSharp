@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "PararoidS38CenterVisual",
+    "Packet": "x2/14-object-14",
+    "Sheet": "sprites-0030",
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -1,
+      -1,
+      1,
+      1
+    ],
+    "AssemblyId": 35,
+    "GraphicsId": 31,
+    "PaletteIndex": 48,
+    "X2DynamicTileTable": 369955
+  }
+]

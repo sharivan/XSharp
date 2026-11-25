@@ -69,7 +69,8 @@ local function captureDetachment()
           r8(actor+0x16),r8(actor+0x18),r16(actor+0x14),r8(actor+0x13),r8(actor+0x17),r8(actor+0x0F),
           r8(actor+0x11),r8(actor+0x37),r16(actor+0x33),r8(0x1CD90),
           r16(0x1CD91),r16(0x1CD93),r16(0x1CD95),r16(0x1CD97),
-          r16(0x1CD99),r16(0x1CD9B),r16(0x1CD9D),r16(0x1CD9F))
+          r16(0x1CD99),r16(0x1CD9B),r16(0x1CD9D),r16(0x1CD9F),
+          r8(actor+0x10),r16(actor+0x31),r16(0x18000+r8(actor+0x10)*2))
       end
     end
     route.step()
@@ -148,7 +149,7 @@ local function main()
     particles=assert(io.open(out.."/particles.csv","w"))
     csv(particles,"frame,slot,mode,subtype,x,y,vx,vy,gravity,counter,animGroup,tileBase,anim,timer,pose,flags,render,visible,camX,camY")
     components=assert(io.open(out.."/components.csv","w"))
-    csv(components,"frame,tick,slot,id,subtype,mode,state,step,x,y,hp,damage,animGroup,tileBase,anim,timer,pose,flags,render,flash,parent,historyIndex,history0X,history0Y,history1X,history1Y,history2X,history2Y,history3X,history3Y")
+    csv(components,"frame,tick,slot,id,subtype,mode,state,step,x,y,hp,damage,animGroup,tileBase,anim,timer,pose,flags,render,flash,parent,historyIndex,history0X,history0Y,history1X,history1Y,history2X,history2Y,history3X,history3Y,resource,transferTable,resourceBase")
     draws=assert(io.open(out.."/draws.csv","w"))
     csv(draws,"frame,pc,value")
     for _,site in ipairs({0x01C4A8,0x01C595,0x01C627,0x01C9ED,0x01CA23}) do

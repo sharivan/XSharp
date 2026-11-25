@@ -242,3 +242,18 @@ from compressed graphics ID 00. See [the reviewed source](../docs/objects/x1-rid
 Static frame export replays preceding descriptors in canonical forward frame
 order: punch frames 4/5 retain frame 3's tiles, rather than reverting to idle.
 This helper is not an arbitrary animation-history/VRAM emulator.
+
+X2 decompressed object frame uploads can use `X2DynamicTileTable` in a runtime
+art recipe. `X2DynamicSpriteTiles.ForFrame` reads the reviewed bank-05 descriptor
+format used by `$08:C9B8`, applies uploads from a decompressed graphics resource,
+and retains preceding uploads for zero-descriptor frames. This helper currently
+models the reviewed page-zero layout, independently of the engine or emulator.
+It rejects source banks other than 7F and partial-tile transfers.
+Static export replays descriptors in canonical forward frame order. It does not
+emulate arbitrary animation history, DMA timing or unrelated VRAM producers.
+The [Pararoid center recipe](../docs/enemies/native/recipes/pararoid-s38-center-art.json)
+uses resource 1F, group 23, palette 0030 and table `05:A523`. Extract packet ID 14
+first, then pass its packet root, this recipe and the same pinned X2 ROM to the
+runtime art export command. The center's object tile bank begins at byte C000;
+the nearby decorative components use E000. The [source record](../docs/enemies/native/pararoid-s38-source.json)
+retains the observed WRAM/VRAM bindings and transfer hashes.

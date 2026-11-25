@@ -210,7 +210,7 @@
     "captureScriptRevision": "58890ac"
   },
   "engine": {
-    "scope": "Both revision-matched encounters, attachment, linked chassis motion and audio, separate center damage, detached action scripts, reassembly and teardown cadence. Shared-pool type-2B exit debris with native trajectories and rendering.",
+    "scope": "Both revision-matched encounters, attachment, linked chassis motion and audio, separate center damage, detached action scripts, reassembly and teardown cadence. Shared-pool type-2B exit debris with native trajectories and rendering. Decorative type-15/02,/04 components and central group-23 presentation use extracted native animation and graphics.",
     "pending": [
       "Additional chassis component actors and their visual/combat reactions",
       "Remaining projectile poses and weapon damage tables",
@@ -1361,5 +1361,69 @@
     ],
     "remaining": "The other type-15 components, hit/contact adapters, native enemy-slot allocation/fractions, destruction details and complete composition are pending. The runtime initializes new decorative pieces with zero fractions in the general engine path; optional original-slot allocation still requires integration.",
     "allocation": "Reserve room for the owner and both Sprite entities before creation. Original enemy-slot capacity/order and recycled fractions remain pending; this does not claim native slot pressure parity."
+  },
+  "centralVisual": {
+    "status": "Separate group-23 central art and animation are integrated with the existing independent armor damage receiver.",
+    "controller": "04:8A84..8AD1 selects animations 4/1/2/(retain)/3 for chassis poses 2/4/6/8/10, dispatching the change on the following update. Integer position follows the current chassis, not its position history. This matters during destruction, when the chassis moves while its ring stops updating.",
+    "graphics": {
+      "animationGroup": "23",
+      "resource": "1F",
+      "transferTable": "05:A523",
+      "compressedResourceBytes": 1152,
+      "initialFrame": 0,
+      "objectTileBaseByte": "C000",
+      "paletteIndex": "0030",
+      "resourceDestinationWord": "8000",
+      "loaderSemantics": "Destination 8000 caches the decompressed object resource without a static VRAM upload. The frame-transfer helper at 08:C9B8 uses object fields 10 (resource), 31 (table), 17 (frame) and 18 (tile page), adding the cached resource base from 7F:8000[resource*2].",
+      "comparisonWithDecorativeParts": "Decorative type-15 parts set bit 0 in render flags, selecting the E000 object tile bank. The center clears it and uses C000. Group 23 sprite offsets must not be resolved against the decorative linear graphics stream.",
+      "transfers": [
+        {
+          "sourceOffset": "0000",
+          "vramByte": "C900",
+          "bytes": 256,
+          "sha256": "DAE6350179617BE5C5FA2282093152536D11EAD0BAC5E75957DA958311E342DD"
+        },
+        {
+          "sourceOffset": "0100",
+          "vramByte": "CA00",
+          "bytes": 512,
+          "sha256": "DB9AA3DA48302850A5D8667FE058AA077AAF453DCB8F551EEFB0D36A8919B421"
+        },
+        {
+          "sourceOffset": "0300",
+          "vramByte": "CC00",
+          "bytes": 384,
+          "sha256": "440BCC987FE278BFDA53542F8986BFD4CF19703AB9B800A232F444377AA9DB0C"
+        }
+      ],
+      "verification": "All 1152 decoded resource bytes match WRAM 7F:0000 and all three transfer destinations match the native VRAM snapshot byte for byte. Decoded tiles 72..107 match captured pixel-index SHA256 FFA092C98E3AF4BFA0A3D277AF56D39D0C2D68D1A2842210565A38E01ED784F4.",
+      "extractorApi": "X2DynamicSpriteTiles.ForFrame(rom,0x1F,0x05A523,frame) replays bank-05 descriptors from the decompressed resource, retaining zero-descriptor frames. It requires no engine, emulator or device.",
+      "recipe": "docs/enemies/native/recipes/pararoid-s38-center-art.json",
+      "assetHashes": {
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38CenterVisual.animations.json": "2A7E8270D6E6EBA696738930D3D05EB3D54598B1F5BDF63D42E932E6F33BF77A",
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38CenterVisual.json": "B6DFBD77DFB2400451F7648CB554D7F03D8770D3A67F3811638239D1CC9CDDD9",
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38CenterVisual.png": "DABBD5C808960330676AE210103E9CFA36788591E2F9F591D2B23C1AFC833DEC"
+      }
+    },
+    "bindingCapture": {
+      "fixture": "docs/enemies/native/captures/pararoid-s38-center-binding.csv",
+      "rows": 400,
+      "frames": [
+        18396,
+        18795
+      ],
+      "sha256": "9D634485CC2CA933C2086045ED39B51B759C554F4BAE3D4156417280D22E1A1F",
+      "route": "Load the private active state produced through Stage Select, checkpoint 3 and normal input. Advance 400 video frames with Y released. No player, camera, palette or VRAM writes. The final scene shows the assembled native robot."
+    },
+    "validation": [
+      "The source controller comparison passes all 776 central-component samples across two lifetimes for position, state, animation address, timer, pose and flags. Inputs are captured parent position/pose, native logic tick, and initial component fractions.",
+      "The new extractor test covers decompressed uploads, zero-entry residency, later-frame overrides, invalid source bank and partial-tile rejection. EnemyExtractor.Tests: 73 passed after the mixed-game recipe rejection test.",
+      "A source-ROM test independently replays the central uploads and compares their decoded pixel hash with captured VRAM.",
+      "Full XSharp.Tests run: 2368 passed and the same 31 failing names as the preceding 2366-pass baseline.",
+      "DX9 LevelSmoke passed both rooms, independent armor damage/audio, native jumps, debris replay and reassembly. A save-state replay compared 850 frames of the central and decorative sprites. The rendered capture shows the central body with the separate decorative pieces.",
+      "The console regenerated the central PNG from the checked-in X2 dynamic runtime-art recipe and pinned packet/ROM; the PNG hash was unchanged."
+    ],
+    "runtime": "A separate serializable Sprite owns presentation, preserving the old armor receiver layout. It has no collision or audio/RNG requests. The existing receiver continues to handle weapon hits and native destruction cues. The central visual hides when that receiver reaches zero health and is removed with the chassis.",
+    "remaining": "Native hit flash, complete multipart composition, independent contact/damage rules, destruction motion and source enemy-slot scheduling remain under audit. This is not complete-encounter parity."
   }
 }

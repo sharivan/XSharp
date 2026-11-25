@@ -39,6 +39,15 @@ internal sealed class PararoidS38Components : Entity
             part.Sync();
         }
         previousPose = pose;
+        var center = Engine.Entities.OfType<PararoidS38CenterVisual>()
+            .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this);
+        if (center == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+        {
+            center = Engine.Entities.Create<PararoidS38CenterVisual>().Target;
+            center.Initialize(this, origin);
+            center.Spawn();
+        }
+        center?.Advance(origin, facing, pose);
     }
 
     protected override void OnSpawn()
@@ -57,6 +66,8 @@ internal sealed class PararoidS38Components : Entity
     protected override void OnDeath()
     {
         foreach (var piece in pieces) piece.Target.Kill();
+        foreach (var center in Engine.Entities.OfType<PararoidS38CenterVisual>()
+            .Where(actor => actor.Components.Target == this).ToArray()) center.Kill();
         base.OnDeath();
     }
 
