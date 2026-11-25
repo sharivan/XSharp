@@ -216,3 +216,45 @@ the future engine adapter's event/respawn policy.
 
 At this selector milestone, 38 selected cases pass with the pinned ROM. The full
 suite has 2,531 passes, 25 skips and exactly the same 25 preceding failure names.
+
+
+## Introductory subtype source model (native fixture pending)
+
+The placed subtype 0 is in introductory stage 00 (event index 4, X4096/Y644),
+not the Morph Moth placement used above. `03:8D9C..8EC5` is translated into a
+separate model; it must not accidentally run the stationary active control.
+Its state 2 waits for nonzero WRAM `1F53`. The natural producer and engine scene
+context for this signal remain pending; no distance-to-player heuristic is used.
+
+State 4 attempts eight small-object type 2B allocations with subtypes 8B..92
+in the same update. Failure does not stop subsequent attempts. It then sets
+horizontal/upward speed 512 and gravity 64, selects animation 1 and enters
+flight. Each flight update runs ambient then burst effects before applying
+`00:D98D` gravity-before-movement. Terrain floor resolution is a supplied host
+service, not certified XSharp physics. Landing zeroes motion, requests the
+`08:DFA9` shake (duration30, amplitude3, phase1), and starts a 120-update wait.
+
+The firing state waits 45 updates, maintains one live heavy projectile and
+uses muzzle (-32,-15), speed -640 and animation 2. Successful allocation emits
+24 and reloads 45. A failed attempt leaves the byte timer zero, so it wraps
+before retrying; one live projectile pauses the timer. Native cleanup reopens
+the live limit. The animation advances after control, including set/reset calls.
+
+Ambient helper `03:909E -> 03:B5C4` runs on tick&3==0 and allocates before
+consuming RNG, unlike the shared burst emitter. Its two coordinates use
+`integerOrigin - 26 + (random & 28)`. The effect is small type10/subtype14,
+state10, flags34, horizontal0/upward384. Do not replace its mask with a range
+or reorder RNG across the ambient/burst calls. The shared burst code is reused
+by the death model, whose native fixtures remain unchanged and passing.
+
+Six source-derived cases exercise activation, failed piece allocations,
+fractional flight, landing/wait/shake, live-shot limits and failed-shot timer
+wrap, plus both effect allocation/RNG orders. All 44 selected tests pass with
+the pinned ROM, including the added source spans. The full suite has 2,537
+passes, 25 skips and exactly the same preceding 25 failure names.
+
+These are source-derived checks. The introductory native-context capture,
+actual sprite pieces/terrain/effects, receivers/drops and DX9 lifecycle remain
+pending; Cannon Driver is still idle in the engine. The stage-00 capture must
+use native New Game initialization because that introduction is not selectable
+on the ordinary Maverick Stage Select screen.

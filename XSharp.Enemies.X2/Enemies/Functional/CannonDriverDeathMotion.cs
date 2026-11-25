@@ -23,19 +23,7 @@ internal sealed class CannonDriverDeathMotion
         if(State==0){Timer=175;FadeStep=16;Fade=0;State=2;return;}
         if(State==4){RequestsDrop=Finished=true;return;}
         if(State!=2)throw new InvalidOperationException("Invalid Cannon Driver destruction state.");
-        // Sound is selected before position draws; the two schedules are independent.
-        if((tick&15)==0)
-        {
-            var data=CannonDriver.Data.Art.OriginalAnimation;
-            sound((byte)data.Read(0x06B094+(random()&1),true));
-        }
-        if((tick&7)==0)
-        {
-            int x=Origin.X.Floor()-31+(random()&31),y=Origin.Y.Floor()-31+(random()&31);
-            // Allocation happens inside the callback after both RNG draws, even
-            // when the native small-object pool cannot allocate the effect.
-            effect((unchecked((short)x),unchecked((short)y)));
-        }
+        CannonDriverEffects.Burst(Origin,tick,random,effect,sound);
         if(--Timer==0){RequestsDrop=Finished=true;return;}
         int sum=Fade+FadeStep;Fade=unchecked((byte)sum);
         if(sum>255)FadeStep=unchecked((byte)(FadeStep+4));else RequestsDraw=true;

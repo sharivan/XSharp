@@ -89,6 +89,30 @@
       "length": 31,
       "sha256": "CCB5B3D5E3F0D551FC9F57D4C21A64D295AED652FD4519CAC2C13D619A41A4F7",
       "purpose": "Signed 8.8 horizontal movement into native 24-bit coordinate"
+    },
+    {
+      "address": "03B5C4",
+      "length": 95,
+      "sha256": "B33CA10FF5D5D133CD356BC571E305970DA2D459977F9E8E53D0CEEAB09AED82",
+      "purpose": "Intro ambient emitter: small-object allocation before RNG draws"
+    },
+    {
+      "address": "00D98D",
+      "length": 86,
+      "sha256": "2C565E3C2082B06C18C3D86C030F89D823A99886290655D14D1E54CA52BEB6F2",
+      "purpose": "Native gravity-before-movement signed 8.8 step"
+    },
+    {
+      "address": "08DFA9",
+      "length": 34,
+      "sha256": "B3277927E0B0697B704F26B8C4C3B8705A4E6385F353D84A44F8E760ABFD6AE6",
+      "purpose": "Landing camera-shake request A=30, amplitude3, phase1"
+    },
+    {
+      "address": "00DB4B",
+      "length": 28,
+      "sha256": "5C5A5E1CEC2B9D59B842E3FC95D6B37F7EA80EABA0AB5018494929C67D089750",
+      "purpose": "Active event-record clearing followed by object-slot cleanup"
     }
   ],
   "corrected": {
@@ -145,21 +169,21 @@
     "healthControls": "Heavy selectors 4/6 write HP40 every update; selector 2 writes HP40 only on its initialization. Later damage reception is a separate service."
   },
   "validation": {
-    "sourceDerivedModelTests": 28,
+    "sourceDerivedModelTests": 34,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
-      "Introductory subtype/controller, terrain/trail/effect engine integration (active selectors and both projectile fixtures completed)",
-      "Introductory subtype 0 activation, terrain and effects",
+      "Introductory native-context capture and activation producer/context; terrain/trail/effect engine integration",
+      "Introductory subtype 0 runtime activation, terrain, eight pieces and ambient effects",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2531,
+      "passed": 2537,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 38
+    "selectedPassed": 44
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
   "status": "Active body, explicit selector, heavy/light projectile and destruction models match native-context fixtures; engine actor remains idle pending introductory control and complete bridge.",
@@ -412,5 +436,16 @@
     ],
     "hashLineEndings": "LF",
     "boundary": "Explicit selector experiment with native helper-time target/clock, allocation and cleanup returns. No natural selector producer, damage receiver, engine physics or complete actor parity claim."
+  },
+  "introModel": {
+    "entry": "038D9C",
+    "scope": "Source-derived subtype 0 state machine; native-context fixture and engine adapters pending",
+    "activation": "Step2 waits for nonzero WRAM1F53; producer/context mapping not yet certified",
+    "pieces": "Step4 attempts eight small type2B/subtype8B..92 allocations in one update, including failures",
+    "flight": "Horizontal512, upward512, gravity64; gravity precedes 24-bit movement. Host provides terrain floor resolution. Ambient emitter precedes shared burst emitter.",
+    "landing": "Zero horizontal/upward/gravity, request camera shake with duration30/amplitude3/phase1, wait120 updates",
+    "weapon": "45-update initial/reload timer, exactly one live heavy shot, muzzle(-32,-15), vx-640, cue24 after successful allocation. Failed allocation leaves zero timer to wrap.",
+    "ambient": "03B5C4 tests tick&3, allocates before two RNG draws, masks28 and biases-26 on both axes; small type10/subtype14, state10, flags34, upward384",
+    "boundary": "Six source-derived tests, not native runtime equivalence. No intro controller is enabled in the engine."
   }
 }
