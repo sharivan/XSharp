@@ -41,6 +41,60 @@
       "length": 10,
       "sha256": "8194276B0AA836E4A507B5F8B53CFD0DA5326381104F339CC57F1154D4DBEB2A",
       "purpose": "Layer animation, health and recovery delays"
+    },
+    {
+      "address": "07A42D",
+      "length": 102,
+      "sha256": "A14FE7D9411B60AE0BCB1E6F097472A77A272E86B0A6A3066DA01E035CC67AD4",
+      "purpose": "Active body, damage, draw flicker and terminal branch; final layer skips debris"
+    },
+    {
+      "address": "07E509",
+      "length": 199,
+      "sha256": "A928548577FD96951C9963F4837F37BBE1E2D70AF735ED08D75DF98E798D4241",
+      "purpose": "Linked enemy-projectile 04 initialization, RNG, integer homing, arrival and removal"
+    },
+    {
+      "address": "00DB1C",
+      "length": 26,
+      "sha256": "9B3DD3BA27F94CC7A9BDC7117E5AAA7E7F4553B3C7A4198AF163B762E580F8E4",
+      "purpose": "Eight-slot projectile allocator"
+    },
+    {
+      "address": "06B04F",
+      "length": 64,
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "purpose": "32-direction octant lookup"
+    },
+    {
+      "address": "06F2A4",
+      "length": 128,
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+      "purpose": "32 signed velocity X/upward-Y pairs"
+    },
+    {
+      "address": "06DE1E",
+      "length": 48,
+      "sha256": "BE5403075BAFEEB576D650140D60A37E4C9D7B25E76B3D5E9F119D162305F374",
+      "purpose": "Piece collider table and four contact descriptors"
+    },
+    {
+      "address": "06EBD4",
+      "length": 16,
+      "sha256": "C66CAC51C62BA1197920E97EC09647FF3C9EA30B3E9D74C53EAF10A56677C33D",
+      "purpose": "Garakuta debris resource/group/animation records"
+    },
+    {
+      "address": "06EE38",
+      "length": 32,
+      "sha256": "9EF262759E3406DC29CBC3FE1827094E9FE601358DF4567C57BF9551C94C767C",
+      "purpose": "Shared random debris velocity tables"
+    },
+    {
+      "address": "01F068",
+      "length": 209,
+      "sha256": "3A384726A73761B0719E07D49344B40C272B0FC511DFE4C3A9EEDC2FC2A46A23",
+      "purpose": "Common ballistic fragment initialization, RNG and free flight"
     }
   ],
   "reviewed": {
@@ -59,17 +113,66 @@
       75,
       60
     ],
-    "pieces": "After a layer breaks, allocate two linked small-object type 04 components with subtype (layer-1)*2 + index. After both finish, remove them, decrement the layer index, restore HP/animation and recover for 90 updates.",
+    "pieces": "Enemy-projectile type 04, not small objects: shared eight-slot pool 1318..1518. Subtypes (layer-1)*2+index, one successful allocation per body update, failed allocation retries. Each piece initializes next update with one RNG draw, keeps slot fractions, adds signed low-byte offset to X and 64 to Y, then homes toward its owner with the native 32-direction table. Both arrival bytes are required to rebuild.",
     "damage": "The third layer destruction is terminal; previous layers do not use generic final death.",
-    "audio": "No explicit action cue in the reviewed body handlers. Shared destruction and the linked pieces still require separate source review."
+    "audio": "Observed nonlethal hit 20 hex and layer destruction 23 hex in the native combat capture. Body pursuit, linked-piece movement and reconstruction have no additional action cue in the reviewed handlers. Existing shared X2 native sound profiles supply both clips.",
+    "debris": "First two breaks call 07:A60E, emitting 40/39 or 42/41 decimal in that order. Shared type 2B small-object flight consumes two RNG draws per allocated fragment and uses owner group 1F static poses 9..12. The final third break skips the fragment helper, so unused layer-3 table records must not be emitted.",
+    "terrain": "Both layer contact descriptors share terrain center (1,-3), half extents (9,19), and four-pixel floor tolerance. Active native contact flags and all captured solid-grid pursuit positions match; slopes, special map types and camera culling are not certified."
   },
-  "boundary": "Source review only. Current generic Swim/Aimed controller, 12 HP and damage 2 are incompatible with the body-layer controller; replacing only total HP would also be wrong. Translate pursuit, layers and both linked pieces together, then remove invented aimed shots. No native parity certification.",
+  "boundary": "Translated body pursuit, layered damage/rebuild, four returning part poses, cosmetic layer fragments and shared hit/death cues. Native fixtures supply player/global-counter/terrain or accepted-hit/other-entity contexts: they are controller comparisons, not complete stage, weapon/drop, camera, allocation-order or global RNG parity. Generic engine drop handling, generic object lifecycle/streaming and solid-only terrain remain adapters. No complete actor 1:1 certification.",
   "nativeCapture": {
     "path": "docs/enemies/native/captures/garakuta-pursuit.csv",
     "sha256": "502D0E066890552AD6869EB4EA912C030698F4032796E08A6631CC65AD7D6068",
     "records": 1554,
     "initializedRecords": 1548,
     "observedInitializedHealth": 6,
-    "scope": "Unbroken pursuit body from the same Stage Select/checkpoint route as the R-5 reference. Does not cover destroyed layers, split pieces or regeneration."
+    "scope": "Three unbroken pursuit bodies: all 1548 mode-2 records match position, velocity, gravity, animation and facing with recorded player X, logic counter and the imported solid map; active contact flags match after the initializer replaces stale slot state. Native culling records are retained but not simulated in this fixture."
+  },
+  "nativeCombatCaptures": [
+    {
+      "path": "docs/enemies/native/captures/garakuta-combat.csv",
+      "sha256": "E020BA77DF18BA4FB227387AAA6359D8AB967870E7C9372C224959BFB7529ECD",
+      "records": 386,
+      "scope": "313 body and 73 projectile records. Body comparison covers 312 updates with supplied accepted lethal-hit and piece-arrival contexts. Piece comparison covers 71 initialized/active records with captured previous-owner positions and two actual RNG returns. Stale recycled slot velocities/contact at initialization are not treated as implemented state."
+    },
+    {
+      "path": "docs/enemies/native/captures/garakuta-combat-rng.csv",
+      "sha256": "8566DCF3A25767AA03D38C3F5B99BF2879DEE709DBA634A93E43A807DD5499AF",
+      "records": 2,
+      "scope": "Two observed piece-initialization RNG returns at 07:E528; not a global seed comparison."
+    },
+    {
+      "path": "docs/enemies/native/captures/garakuta-combat-cues.csv",
+      "sha256": "289477647F810620110225D2CA4F3D51D814F9AFB3D35E2CCBE9FB9893CF9D88",
+      "records": 10,
+      "scope": "Ten observed body requests: six nonlethal command 20 hex and four destruction command 23 hex."
+    },
+    {
+      "path": "docs/enemies/native/captures/garakuta-combat-world.csv",
+      "sha256": "28213A3BF1C672D195DFFF46E96173E557BE75106A8D9A1900FFB2A6FAAE198C",
+      "records": 1800,
+      "scope": "1800 normal-input route records: independent player/camera/stage/checkpoint context."
+    }
+  ],
+  "captureRecipe": "tools/bizhawk/MMX2_Garakuta_Capture.lua: pass an output directory and a native Stage Select state. Stage Select -> Morph Moth -> checkpoint 3 -> normal inputs; no arbitrary player/camera/palette writes.",
+  "animation": {
+    "group": 31,
+    "table": "2FB301",
+    "selectors": 8,
+    "poses": "Body selectors 2/3/1; linked pieces and debris selectors 4..7 -> static poses 9..12",
+    "runtimeMetadata": "XSharp.Enemies.X2/Assets/Enemies/GarakutaRobot.animations.json",
+    "runtimeMetadataSha256": "03222E67A4914C7C145B9CDFA478570A00D615B1B04F93084B142AE0EB8C61F2"
+  },
+  "validation": {
+    "status": "work in progress; paused at user request before complete DX9 validation",
+    "focused": "51 passed, including seven Garakuta motion/debris checks and the existing shared-debris regressions",
+    "fullSuite": {
+      "passed": 2385,
+      "skipped": 24,
+      "failed": 31,
+      "comparison": "Failure names exactly match xsharp-morph-moth-review-full.log; this run predates the seventh focused check."
+    },
+    "build": "Latest production and DX9 smoke build passed with zero warnings/errors.",
+    "dx9Smoke": "Not fully passing. Real damage cues, layered HP, debris art, linked-part poses and 180-frame save-state comparison were reached. Last executed version stopped on an overly specific post-replay layer assertion; the assertion was revised to observe reconstruction and allow a subsequent repair cycle, compiled, but has not been rerun. Do not treat the proposed test correction as verified."
   }
 }

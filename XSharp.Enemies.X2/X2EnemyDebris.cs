@@ -30,6 +30,7 @@ public sealed class X2EnemyDebris : Sprite
             (SpriteSheetName, PaletteName) = value switch
             {
                 6 or 7 => (Slidame.Data.Key, Slidame.Data.Key),
+                >= 39 and <= 42 => (GarakutaRobot.Data.Key, GarakutaRobot.Data.Key),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
             };

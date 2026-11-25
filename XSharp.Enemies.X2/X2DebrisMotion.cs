@@ -20,11 +20,17 @@ internal sealed class X2DebrisMotion
 
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
-        if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28)) throw new ArgumentOutOfRangeException(nameof(subtype));
+        if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42))
+            throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin; Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        if (subtype is 6 or 7)
+        if (subtype is >= 39 and <= 42)
+        {
+            Animation = new GarakutaDebrisAnimation();
+            Animation.Set((byte)(subtype - 35));
+        }
+        else if (subtype is 6 or 7)
         {
             // $06:EB50/EB54 use animation group 02 selectors 0A and 0B.
             Animation = new SlidameDebrisAnimation();
@@ -71,6 +77,18 @@ internal sealed class X2DebrisMotion
     // The engine's fixed point is signed. Sign-extend native 24-bit position
     // before converting so a particle just above Y=0 remains at a negative Y.
     private static FixedSingle Coordinate(int value) => FixedSingle.FromSubpixels(value << 8 >> 8);
+
+    [Serializable]
+    private sealed class GarakutaDebrisAnimation : X2AnimationCursor
+    {
+        // $06:EBD4..EBE3: graphics 1D, group 1F, selectors 4..7.
+        private static readonly X2AnimationScript[] Parts =
+        [
+            new(0xB33B, [new(1, 0x80, 9)], 0), new(0xB340, [new(1, 0x80, 10)], 0),
+            new(0xB345, [new(1, 0x80, 11)], 0), new(0xB34A, [new(1, 0x80, 12)], 0)
+        ];
+        protected override X2AnimationScript Script(byte id) => Parts[id - 4];
+    }
 
     [Serializable]
     private sealed class SlidameDebrisAnimation : X2AnimationCursor

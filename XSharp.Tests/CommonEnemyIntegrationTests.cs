@@ -47,6 +47,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        if (actorType == typeof(XSharp.Enemies.X2.GarakutaRobot))
+        {
+            var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+            foreach(var type in new[] { typeof(XSharp.Enemies.X2.GarakutaRobotControl), typeof(XSharp.Enemies.X2.GarakutaPiece) })
+                actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+            PrepareSlidameDestruction();
+        }
         if (actorType == typeof(XSharp.Enemies.X2.SeaCanthller))
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
@@ -513,6 +520,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(seaCanthller.Alive && !seaCanthller.MarkedToRemove);
             Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
             return;
+        }
+        if (enemy is XSharp.Enemies.X2.GarakutaRobot garakuta)
+        {
+            garakuta.Break();Assert.False(garakuta.MarkedToRemove);Assert.Equal(6,(int)garakuta.Health);
+            garakuta.Break();Assert.False(garakuta.MarkedToRemove);Assert.Equal(10,(int)garakuta.Health);
+            garakuta.Break();Assert.True(garakuta.MarkedToRemove);Assert.Equal(0,(int)garakuta.Health);
+            Assert.Equal(3,engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>().Count());
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>());return;
         }
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);

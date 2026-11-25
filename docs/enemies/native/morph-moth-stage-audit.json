@@ -70,7 +70,7 @@
       "entry": "07A3D5",
       "sourcePacket": "x2/16-garakuta-robot",
       "sourceCodeSha256": "BE96CD104731050445CC751C4E0EE3EBF7A690C4A80896180E0FC71BE2208212",
-      "status": "native pursuit/layer/split-piece handlers reviewed; translation pending",
+      "status": "pursuit, layered damage, returning pieces and debris translated; final runtime validation pending",
       "sourceReview": "garakuta-robot-source.json"
     },
     {
@@ -115,6 +115,7 @@
       "failed": 31,
       "comparison": "All 31 failure names match the pre-existing baseline."
     },
-    "completeActorParity": "Not certified for any of these six actors."
+    "completeActorParity": "Not certified for any of these six actors.",
+    "garakutaWorkInProgress": "51 focused checks passed; 1548 unbroken body records, 312 combat body updates and 71 initialized/active piece records match supplied native contexts. Complete DX9 smoke remains pending; see garakuta-robot-validation.md."
   }
 }

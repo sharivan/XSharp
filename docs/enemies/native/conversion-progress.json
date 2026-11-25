@@ -550,9 +550,9 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/16-garakuta-robot",
       "Entry": "07A3D5",
-      "Status": "native pursuit, layer and split-piece handlers reviewed; translation pending",
-      "Recipe": null,
-      "NativeRuntimeParity": "not verified",
+      "Status": "ROM-derived pursuit, layers, returning pieces and debris implemented; final DX9 validation pending",
+      "Recipe": "garakuta-robot-source.json",
+      "NativeRuntimeParity": "Controller fixtures match supplied native contexts; complete actor parity not verified",
       "SourceReview": "garakuta-robot-source.json"
     },
     {

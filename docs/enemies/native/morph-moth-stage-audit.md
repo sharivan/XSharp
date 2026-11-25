@@ -14,7 +14,7 @@ remaining miniboss fidelity work.
 | [Pararoid R-5](pararoid-r5-source.json) | 19 | Native fall/jumps, subtype facing, pose attachment, forced-action pulses and escape; initial HP 5 and gravity 48/256 | Full terrain/overlap, weapon/drop services, custom-player attachment poses and native multiple-parasite mask order |
 | [Disk Boy 08](disk-boy-source.json) | 6 | Initial HP 16; retains reviewed throw/landing sound bindings | Native action choice, shield and animation scheduling, actual disk controller and return path |
 | [Cannon Driver](cannon-driver-source.json) | 1 | Subtype 0 starts at 10 HP; active subtypes 1/2 at 40 HP; contact damage 2 | Intro activation, independently scheduled heavy/light weapons and their projectiles, effects and full encounter trace |
-| [Garakuta Robot](garakuta-robot-source.json) | 8 | Source review of pursuit, layers and both linked pieces; no behavior correction yet | Replace generic swim/aimed shots with pursuit and the complete 6/6/10-HP split/rebuild controller |
+| [Garakuta Robot](garakuta-robot-source.json) | 8 | Pursuit, 6/6/10-HP layers, returning pieces, debris and shared X2 damage/death sounds translated | Complete the DX9 integration smoke; native terrain/weapon/drop/pool adapters remain |
 
 ## Evidence and limits
 
@@ -48,3 +48,12 @@ Control/animation data is embedded in the optional X2 content assembly; none of
 these changes adds a runtime ROM dependency. The research records are also
 copied to HunterBaseStudio `docs/research` for future reuse; this is documentation
 synchronization, not an implemented editor integration.
+
+## Garakuta work preserved before pause
+
+The controller and native combat evidence are now implemented. The latest focused
+run passed 51 checks; the complete suite reported 2,385 passed, 24 skipped and the
+same 31 baseline failures. The final DX9 smoke is **not yet passing in full**.
+See [garakuta-robot-validation.md](garakuta-robot-validation.md) for the exact
+resume point and evidence boundaries. Earlier paragraphs above describe the
+previous completed R-5 milestone.

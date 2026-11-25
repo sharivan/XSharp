@@ -61,6 +61,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
 
+    internal bool SpawnGarakutaPiece(GarakutaRobot owner,GarakutaRobotControl control,byte subtype)
+    {
+        if(!projectileSlots.HasFree || Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
+        var piece=Engine.Entities.Create<GarakutaPiece>().Target;
+        if(!projectileSlots.TryAllocate(piece.Index,out var slot))
+            throw new InvalidOperationException("The checked Garakuta projectile slot became unavailable.");
+        piece.Initialize(owner,subtype,slot);control.SetPiece(subtype,piece);piece.Spawn();return true;
+    }
+
     internal bool SpawnPararoidScrap(Vector origin, Direction facing)
     {
         if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
@@ -125,6 +134,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal void QueueScriverFragments(Vector origin, Direction direction)
     {
         pendingFragments.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
+    }
+
+    internal void QueueGarakutaFragments(Vector origin, Direction direction, byte layer)
+    {
+        if (layer is < 1 or > 2) throw new ArgumentOutOfRangeException(nameof(layer));
+        // $07:A617 decrements the index before allocation: part 1 precedes part 0.
+        // The terminal third break skips this helper entirely ($07:A482).
+        pendingFragments.Add(new() { Origin=origin.RoundToFloor(), Direction=direction,
+            Subtypes=[(byte)(layer*2+0x26),(byte)(layer*2+0x25)] });
     }
 
     internal void QueueSlidameFragments(Vector origin, Direction direction, bool device, bool anchored = false)

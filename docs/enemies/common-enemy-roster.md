@@ -108,7 +108,7 @@ entity factory; they are not additional original object-event IDs.
 | CroakerHopper | `17` | Hop / None |
 | DiskBoy08 | `49` | Patrol / Returning |
 | Fishern | `19` | Swim / None |
-| GarakutaRobot | `16` | Swim / Aimed |
+| GarakutaRobot | `16` | ROM-derived pursuit / layered reconstruction; final runtime validation pending |
 | GasPipe | `30` | Stationary / Horizontal |
 | HangedReploid | `11` | Stationary / None |
 | Installer | `39` | Patrol / None |

@@ -1,0 +1,37 @@
+{
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "AssemblyId": 31,
+  "Table": 3126017,
+  "Entries": [
+    3126037,
+    3126042,
+    3126053,
+    3126064,
+    3126075,
+    3126080,
+    3126085,
+    3126090
+  ],
+  "Segments": [
+    {
+      "Address": 3126017,
+      "Bytes": "FAAZACQALwA6AD8ARABJAA=="
+    },
+    {
+      "Address": 3126037,
+      "Bytes": "AYAC/f8LAAAIAAEMgAL3/wsAAwgABAyABff/CwAGCAAHDIAI9/8BgAn9/wGACv3/AYAL/f8BgAz9/w=="
+    },
+    {
+      "Address": 438351,
+      "Bytes": "AAECAwQAAAAIBwYFBAAAABAPDg0MAAAACAkKCwwAAAAAHx4dHAAAABgZGhscAAAAEBESExQAAAAYFxYVFAAAAA=="
+    },
+    {
+      "Address": 455332,
+      "Bytes": "AAAAAnwA8AHkAMkBMwGZAWkBaQGZATMByQHkAPABfAAAAgAA8AGE/8kBHP+ZAc3+aQGX/jMBZ/7kADf+fAAQ/gAAAP6E/xD+HP83/s3+Z/6X/pf+Z/7N/jf+HP8Q/oT/AP4AABD+fAA3/uQAZ/4zAZf+aQHN/pkBHP/JAYT/8AE="
+    },
+    {
+      "Address": 450078,
+      "Bytes": "Jt4w3jreRN4C3wQEAALfBAQACPIGBwAI8gYHAALjBgYAAuMGBgAF8wYGAAXzBgYA"
+    }
+  ]
+}
