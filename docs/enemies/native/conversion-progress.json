@@ -15,7 +15,8 @@
       "NativeRuntimeParity": "not verified",
       "SourceReview": "amenhopper-source.json",
       "FocusedValidation": "14 headless initialization, water/land/jump, projectile order/failure, anchor, wall threshold and serialization cases; no native runtime equivalence claim",
-      "NativeGroundFixture": "1800 body/animation updates;349 terrain contexts;9 RNG returns;6 successful child allocations. Original Stage Select and normal Right/B approach. Conditional model equivalence; live actor remains idle."
+      "NativeGroundFixture": "1800 body/animation updates;349 terrain contexts;9 RNG returns;6 successful child allocations. Original Stage Select and normal Right/B approach. Conditional model equivalence; live actor remains idle.",
+      "NativeProjectileFixture": "Independent type0C model and selector6;6 ground lifecycles/254 updates,248 alive outputs,6 removals,6 RNG returns,744 receiver callbacks and6 cues. Source flight/water/weapon/cull native fixtures and live bridge pending."
     },
     {
       "Game": "X1",

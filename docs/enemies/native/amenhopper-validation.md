@@ -123,3 +123,51 @@ Final grounded milestone validation:122 selected checks pass. With both pinned
 X1/X2 ROM variables enabled, the full suite has2,640 passes, zero skips and the
 exact same25 failure names as the preceding full baseline. The previously
 skipped source checks now run and pass; no new failure name was introduced.
+
+
+## Independent projectile controls and native ground fuses
+
+The pool1428/type0C object at828D97 has its own initializer, movement, health,
+contact damage, receivers and removal. Its seventh animation selector6 is now
+extracted alongside body selectors0..5. It uses the actual projectile frames,
+not a generic shot animation made from the parent's body. The live actor and
+projectile remain disabled while their adapters are completed.
+
+Initializer8DCD temporarily selects graphics identity20 for the common setup,
+then restores type0C, assigns HP/contact1, selector6, colliderC129 and gravity64,
+stores integer anchorY, and draws one random word. Table86C13D selects24,48,80,
+128. Initial terrain contact enters routine6, clears that contact and leaves
+the selected byte as a stationary fuse. Only initialization can enter that
+waiting routine: later airborne terrain contacts explode immediately.
+
+Air routine2 subtracts gravity before movement and resolves terrain, then caps
+upward at-1024. It does not animate. Water0D/0E switches to routine4/gravity32;
+subsequent water updates move, animate, resolve terrain, cap at-512 and check
+depth. Depth helper8E64 runs in M8 and compares the low byte of integerY-anchorY,
+including wrap. The receiver order is terrain/depth/fuse, player, weapon/drop,
+then draw. Damage supplies its own drop-row result; expiry/player/terrain do
+not request that drop. Leaving the native draw window removes silently.
+Explosion helper84A4AB requests23 before allocating its common visual effect.
+
+The read-only ProjectileCapture observer wraps the existing grounded reference.
+Its six lifecycles have254 native control inputs,248 alive outputs, six cleanup
+outputs, six initializer random words, six terrain input/returns,744 ordered
+receiver returns and six23 cues. The model matches each input/output and each
+receiver call/short-circuit, including fuse length, fractional origin, velocity,
+anchor, animation and removal. All1,800 parent body rows remain identical after
+adding these callbacks. Each child first executes one update after allocation;
+that delay is part of the future engine bridge.
+
+Twelve projectile unit cases additionally cover all four fuse choices, air to
+water transition, gravity/animation order, depth termination and eight-bit wrap,
+terrain/player/weapon short-circuits, drop ordering, silent culling and serialized
+water continuation. All29 actor checks pass with the pinned ROM enabled. The
+native fixture covers ground fuses, not airborne/water/weapon/culling behavior;
+those remaining branches must not be advertised as runtime-verified. The stage
+reference still supplies original terrain and receiver context, not XSharp
+world physics or a complete paired run.
+
+The final selected actor/inventory set passes135 checks, including the new
+source-table/initializer assertions. No additional full-suite run was needed
+for this isolated model milestone; the preceding full baseline remains the
+recorded2,640 passes/zero skips/25 unchanged failure names.

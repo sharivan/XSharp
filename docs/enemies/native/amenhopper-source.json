@@ -36,11 +36,29 @@
       "length": 27,
       "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
       "purpose": "Shared centered explosion requests source command23 before effect allocation"
+    },
+    {
+      "address": "828D97",
+      "length": 219,
+      "sha256": "557665A5641D4078F8BCE5E1B61FA67523A31FE0E32DE60AD97D49AF184F23EF",
+      "purpose": "Independent pool1428/type0C initializer, fall/water/fuse controls, ordered receivers, explosion/drop and cleanup"
+    },
+    {
+      "address": "86C129",
+      "length": 5,
+      "sha256": "3FB764CA9788D70F4285B02F6D51466F18C63DEFA8DB2B554FE8FBA3DB3B2709",
+      "purpose": "Projectile collision descriptor, referenced by828DEB"
+    },
+    {
+      "address": "86C13D",
+      "length": 4,
+      "sha256": "501FF0C8B6D66E6FC4CFCF6772F12849450CFCB60B23E025BAA2B6845F9074DD",
+      "purpose": "Random depth/fuse limits24,48,80,128"
     }
   ],
   "animation": {
     "assemblyId": 46,
-    "selectorCount": 6,
+    "selectorCount": 7,
     "table": "AFB9E4",
     "entries": [
       "AFB9F4",
@@ -48,10 +66,12 @@
       "AFBA04",
       "AFBA0C",
       "AFBA17",
-      "AFBA1F"
+      "AFBA1F",
+      "AFBA2A"
     ],
     "asset": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.animations.json",
-    "runtimeEnabled": false
+    "runtimeEnabled": false,
+    "selectors": "Body0..5; independent projectile6. Live actor remains idle."
   },
   "sourceModel": {
     "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperMotion.cs",
@@ -242,5 +262,79 @@
   "corrections": [
     "Fresh449A... initializer at82AB2D usesCB6A, notCB6D from the historical disassembly guide. The source hash and a semantic pointer assertion now pin86CB6A/F0 F0 13 05 00.",
     "The periodic child is a separate damaging/destructible projectile, not a harmless visual bubble. Model/test identifiers now say DropClock/projectile. Native pool1428/type0C executes828D97; small pool1928/type0C/sub1 remains a different handler."
-  ]
+  ],
+  "projectileModel": {
+    "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperProjectileMotion.cs",
+    "entry": "828D97",
+    "nativePoolBase": "1428",
+    "type": 12,
+    "hp": 1,
+    "contactDamage": 1,
+    "initializer": "Temporarily use graphics identity20 for common init, restore type0C, selector6, colliderC129, anchorY and gravity64; consume one RNG word to choose24/48/80/128.",
+    "groundInit": "A nonzero initial terrain contact switches to routine6 and clears contact. Later updates count down the selected byte without moving or animating.",
+    "air": "Subtract gravity64 before moving; terrain then cap upward at-1024, followed by eight-bit integer depth comparison. Animation does not advance.",
+    "water": "On terrain0D/0E, switch to routine4/gravity32. Its later updates move, animate, resolve terrain, cap at-512 and compare depth.",
+    "receivers": "Terrain/depth/fuse expiry short-circuits player, weapon/drop and draw; source weapon result selects a drop row before explosion. Failed draw removes silently.",
+    "sourceAudio": "Explosion helper84A4AB queues23 before allocating the visual effect. Model requests the helper; it does not open an audio device.",
+    "boundary": "Source model and conditional ground-fuse fixture; native flight/water, weapon/drop and outside-window branches still need native fixtures and live adapters."
+  },
+  "projectileFixture": {
+    "script": "tools/bizhawk/MMX1_Amenhopper_ProjectileCapture.lua",
+    "sourceScriptLfSha256": "46BEAEABF6B5B27B41054A54CF142C6C9A3FCEEB379AA1483D468EECD48CFC2E",
+    "controlScriptLfSha256": "5EA286AD8BB92634BB5A6F9B656A4DB1FFA207396567707B77A9873988D56715",
+    "lives": 6,
+    "inputUpdates": 254,
+    "aliveOutputs": 248,
+    "cleanupOutputs": 6,
+    "initializerRngReturns": 6,
+    "terrainInputReturns": 6,
+    "orderedReceiverReturns": 744,
+    "explosionCues": 6,
+    "command": 35,
+    "spawnDelay": "All six children first execute one native update after their parent allocation. A live bridge must preserve that scheduling.",
+    "nativeStates": "All six initialize on terrain into routine6; other source branches have unit coverage only.",
+    "parentInstrumentationCheck": "All1800 parent body rows remain identical after adding the child observer.",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-inputs.csv",
+        "sha256": "5E32C88B42CF62B78463F15641A2A2F014720E78E3B0B495C1A089BBEA5AAFA5"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectiles.csv",
+        "sha256": "E3C0A457C81BF51156BCEFAFB14BB560F80AB31952D0CAEB70DB703B4102C31E"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-cleanup.csv",
+        "sha256": "1A13F6F191CF1DE20DB3012C4FB4B0D3FE21509B525B0FBE01AB11542D0EF741"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-random.csv",
+        "sha256": "39E06ABF46E632886531259E77F08910FA54549B154D086FFC908E30E5268631"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-terrain-inputs.csv",
+        "sha256": "341AFAA06BDF9275BFAE71F62E1B262C9D7369B4C23D927406FD2F4DCFAB6F35"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-terrain-results.csv",
+        "sha256": "45893C807002F5D271426853AA8ADCF27B1A745696E473A4244BB9CC156C9FC0"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-services.csv",
+        "sha256": "DE0B12DA8EF76A7EBF7FFB578C49FB72A53C024816F3F87D1C90A028B35DDE92"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-projectile-cues.csv",
+        "sha256": "0815B3AD6E7C5AFF873FBC76D66660296CF6E818DE3182F7EFDB8AB928244DB7"
+      }
+    ],
+    "validation": {
+      "actorCasesPassed": 29,
+      "projectileUnitCases": 12,
+      "projectileNativeFixtureCases": 1,
+      "withCannonDriverAndInventoryPassed": 135
+    },
+    "boundary": "Recorded terrain/receiver/draw outcomes remain supplied contexts. This does not certify runtime engine collision, complete original RNG, sprite compositing, audio playback or paired-stage parity. The live parent and child are not enabled."
+  }
 }

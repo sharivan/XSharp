@@ -36,6 +36,24 @@
           "length": 27,
           "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
           "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "828D97",
+          "length": 219,
+          "sha256": "557665A5641D4078F8BCE5E1B61FA67523A31FE0E32DE60AD97D49AF184F23EF",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "86C129",
+          "length": 5,
+          "sha256": "3FB764CA9788D70F4285B02F6D51466F18C63DEFA8DB2B554FE8FBA3DB3B2709",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "86C13D",
+          "length": 4,
+          "sha256": "501FF0C8B6D66E6FC4CFCF6772F12849450CFCB60B23E025BAA2B6845F9074DD",
+          "source": "docs/enemies/native/amenhopper-source.json"
         }
       ],
       "queueCandidates": [

@@ -20,6 +20,8 @@ public sealed class AmenhopperSourceTests
         using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies/amenhopper-source.json")));
         Assert.Equal(doc.RootElement.GetProperty("romSha1").GetString(),rom.Sha1);
         Assert.Equal(0xCB6A,rom.Number(0x82AB2E,2));
+        Assert.Equal(0xC129,rom.Number(0x828DEC,2));
+        Assert.Equal(new byte[]{24,48,80,128},rom.Read(0x86C13D,4));
         foreach(var span in doc.RootElement.GetProperty("spans").EnumerateArray()
             .Concat(doc.RootElement.GetProperty("stageRoute").GetProperty("spans").EnumerateArray()))
         {
