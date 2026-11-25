@@ -162,6 +162,18 @@
         "comparison": "Pinned X2 ROM enabled 17 previously skipped source checks; exactly the same 25 failure names as the previous baseline."
       },
       "dx9": "Unlimited/native modes pass own art, source reflection/damage/contact, explosion, slots/reuse, cache and 75-update snapshot replay. Body still idle."
+    },
+    "cannonDriverLightComponent": {
+      "conditionalNativeRecords": 2555,
+      "helperAimReturns": 1883,
+      "focusedPassed": 128,
+      "fullSuite": {
+        "passed": 2589,
+        "skipped": 8,
+        "failed": 25,
+        "comparison": "Exactly the preceding25 failure names, with the pinned X2 ROM enabled."
+      },
+      "dx9": "Unlimited/native modes pass steering, source slot reuse, ignored player shots, contact2, impact/wait, owner cleanup, cache and180-update snapshot replay. Body still idle."
     }
   },
   "diskBoyIntegration": {

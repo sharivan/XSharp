@@ -488,7 +488,8 @@
       "SourceReview": "cannon-driver-source.json",
       "NativeDeathFixture": "176 body records; 55 RNG returns; 22 effect attempts; 11 sounds; 126 draws; final drop request. Initial fields/RNG are supplied contexts; runtime bridge pending.",
       "NativePieceAdapter": "Eight pieces; 547 native model records; actual DX9/cache/cleanup/120-update snapshot tests in unlimited and native-slot modes.",
-      "NativeHeavyAdapter": "125 native intro records plus original receiver tables; actual DX9 source reflection/lethal damage, flight/explosion contact, slot capacity/reuse, cache and 75-update owner/audio/RNG state replay passed in unlimited/native modes. Body remains idle."
+      "NativeHeavyAdapter": "125 native intro records plus original receiver tables; actual DX9 source reflection/lethal damage, flight/explosion contact, slot capacity/reuse, cache and 75-update owner/audio/RNG state replay passed in unlimited/native modes. Body remains idle.",
+      "NativeLightAdapter": "Original quarter-heading steering, no weapon receiver, two-damage contact and deferred20-update removal; actual DX9 source-slot reuse/cache and 180-update owner/audio/RNG snapshot replay passed in unlimited/native modes. Body remains idle."
     },
     {
       "Game": "X2",

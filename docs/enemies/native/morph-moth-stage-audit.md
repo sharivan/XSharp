@@ -111,3 +111,11 @@ colliders are now integrated. Three intro projectiles match125 conditional nativ
 records; DX9 unlimited/native-slot runs pass lifecycle, capacity/reuse, cache and
 75-update owner/audio/RNG saved-state replay. The main body remains idle pending
 the remaining bridge. See cannon-driver-validation.md for source and limits.
+
+
+Cannon Driver light-projectile component: the quarter-heading controller now has
+an engine adapter with no player-weapon receiver, contact2, deferred impact and
+20-update hidden slot retention. The existing2,555 conditional native records
+also verify helper invocation order. DX9 unlimited/native-slot tests pass source
+slot reuse, cache and180-update owner/audio/RNG state replay. The body remains
+idle; this does not enable light firing in ordinary native subtype1/2.

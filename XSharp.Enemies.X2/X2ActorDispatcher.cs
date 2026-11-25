@@ -112,6 +112,30 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         projectileSlots.WriteRetainedByte(actor.Index,0x39,motion.Timer);
         projectileSlots.WriteRetainedWord(actor.Index,0x1A,unchecked((ushort)motion.Horizontal));
     }
+    internal bool SpawnCannonDriverLight(CannonDriverLaunch launch,Direction facing,ICannonDriverProjectileOwner? owner)
+    {
+        if(launch.Id!=2)throw new ArgumentOutOfRangeException(nameof(launch));
+        PrepareEarlyPools();
+        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
+        var shot=Engine.Entities.Create<CannonDriverLightProjectile>().Target;
+        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Cannon Driver light allocation changed.");
+        short vx=0,up=0;sbyte x=0,y=0;
+        if(projectileSlots.UsesNativeSlots)
+        {
+            vx=unchecked((short)projectileSlots.ReadRetainedWord(shot.Index,0x1A));
+            up=unchecked((short)projectileSlots.ReadRetainedWord(shot.Index,0x1C));
+            x=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x29));
+            y=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x2A));
+        }
+        shot.Initialize(launch,facing,slot,owner,vx,up,x,y);shot.Spawn();return true;
+    }
+    internal void StoreCannonDriverLightRetained(Sprite actor,CannonDriverLightMotion motion)
+    {
+        projectileSlots.WriteRetainedWord(actor.Index,0x1A,unchecked((ushort)(motion.Velocity.X.RawValue>>8)));
+        projectileSlots.WriteRetainedWord(actor.Index,0x1C,unchecked((ushort)-(motion.Velocity.Y.RawValue>>8)));
+        projectileSlots.WriteRetainedWord(actor.Index,0x39,motion.Heading);
+        projectileSlots.WriteRetainedByte(actor.Index,0x3D,motion.Counter);
+    }
     internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
     {
         if(!enemySlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return null;

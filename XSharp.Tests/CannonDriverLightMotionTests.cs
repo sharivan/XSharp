@@ -66,4 +66,28 @@ public sealed class CannonDriverLightMotionTests
             Assert.Equal(shot.Routine,restored.Routine);Assert.Equal(shot.Step,restored.Step);Assert.Equal(shot.Finished,restored.Finished);
         }
     }
+
+    [Fact]
+    public void EarlyCullSkipsAimTerrainContactAndDraw()
+    {
+        var shot=new CannonDriverLightMotion((100,200));
+        shot.Advance(()=>throw new InvalidOperationException("Aim after early cull."),()=>true,
+            _=>throw new InvalidOperationException(),()=>throw new InvalidOperationException());
+        Assert.Equal(4,shot.Step);Assert.False(shot.RequestsDraw);Assert.Equal(128,shot.Counter);
+    }
+
+    [Fact]
+    public void TerrainQueriesMovedOriginAndSkipsPlayerAndCountdownOnImpact()
+    {
+        var shot=new CannonDriverLightMotion((100.5,200.25));var calls=new List<string>();
+        shot.Advance(()=>{calls.Add("aim");return new(100,250);},()=>{calls.Add("cull");return false;},p=>
+        {
+            calls.Add("terrain");Assert.Equal(new Vector(100.5,202.25),p);return 1;
+        },()=>throw new InvalidOperationException("Player receiver after terrain impact."));
+        Assert.Equal(new[]{"cull","aim","terrain"},calls);Assert.False(shot.RequestsDraw);Assert.Equal(128,shot.Counter);
+        shot.Advance(()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),
+            _=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),p=>
+            {Assert.Equal(20,shot.Counter);Assert.True(shot.RequestsEffect);Assert.Equal(new Vector(100.5,202.25),p);});
+        Assert.Equal(20,shot.Counter);Assert.False(shot.RequestsDraw);
+    }
 }

@@ -43,7 +43,12 @@ public sealed partial class CannonDriverNativeCaptureTests
                             (ushort)player.X.Floor(),(ushort)player.Y.Floor(),i=>(byte)data.Read(0x06B04F+i,true)));aims++;
                     }
                     bool Flag(int service)=>input.TryGetValue(service,out var result)&&result["value"]!=0;
-                    shot.Advance(player,Flag(9),Flag(7),Flag(8));
+                    var queried=new HashSet<int>();
+                    byte Query(int service)
+                    {Assert.True(input.ContainsKey(service));Assert.True(queried.Add(service));return(byte)input[service]["value"];}
+                    shot.Advance(()=>{queried.Add(6);return player;},()=>Query(9)!=0,_=>Query(7),()=>Query(8)!=0);
+                    foreach(int service in new[]{6,7,8,9})Assert.Equal(input.ContainsKey(service),queried.Contains(service));
+                    Assert.Equal(input.ContainsKey(8)&&!Flag(8)&&shot.Lifetime!=0,shot.RequestsDraw);
                 }
                 Assert.Equal(effects.Contains((frame,slot)),shot.RequestsEffect);if(shot.RequestsEffect)explosions++;
                 int timer=shot.Routine==4&&shot.Step==2?shot.EffectTimer:shot.Lifetime;

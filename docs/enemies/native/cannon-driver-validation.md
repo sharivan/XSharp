@@ -482,3 +482,38 @@ ROM also runs17 source checks previously skipped in the earlier baseline, in
 addition to six new cases. The DX9 build has zero warnings/errors. The body
 remains idle; light-projectile/ambient/scene/terrain/death/drop bridges and a
 complete coupled Cannon Driver replay still require integration and validation.
+
+
+## Light projectile runtime pursuit and delayed release
+
+`CannonDriverLightProjectile` now uses the original quarter-heading steering and
+velocity table with its own frozen frame17. The initializer at04:CC41 sets HP255,
+contact2, heading1000, lifetime128 and the descriptor06:DE00: center(0,1), half
+extents(6,5). It deliberately leaves velocity words1A/1C until steering writes
+them. The native slot adapter imports those retained words/fractions and terrain
+offsets; ordinary unlimited content starts fresh. Cleanup retains velocity,
+heading39/3A and the final3D counter before returning the slot.
+
+The source has no weapon receiver. Player shots pass through without damage,
+reflection or a hit cue. The active controller culls before sampling the player,
+then steers/moves before querying terrain, contact and lifetime. Any nonzero
+terrain response, accepted player contact or exhausted lifetime enters the
+hidden impact phase. It emits one common23 explosion on the next update, waits
+20 updates while still owning the slot/count, then decrements the owner's light
+count once. Early camera removal skips the explosion. No default subtype1/2
+light attack is invented; their middle selectors remain native no-ops.
+
+The existing32-projectile/2,555-record native fixture now also checks precisely
+which aim/terrain/player/cull callbacks execute, preserving the short circuits
+and draw requests. Its explicit selector4 injection is a controlled source probe,
+not evidence that the default actor naturally fires that weapon. Two additional
+headless cases check early-cull isolation and movement-before-terrain timing.
+
+DX9 unlimited/native-slot checks pass frame17/steering, deliberately seeded
+retained fractions/velocity, ignored player buster shots, contact2, one explosion,
+the full hidden20-update wait, silent early cull, owner cleanup, unchanged cache
+and180-update owner/audio/RNG saved-state replay. These are isolated component
+checks, not full stage/actor parity. The selected suite has128 passes; the full
+suite has2,589 passes, eight skips and exactly the preceding25 failure names.
+The DX9 build has no warnings/errors. Main-body/ambient/intro/terrain/death/drop
+integration and complete coupled replay remain pending.

@@ -19,6 +19,7 @@ public sealed class CannonDriver : ContentEnemy
     {
         EnemyDefinition.Precache(Data);Engine.PrecacheEntityAssets<CannonDriverFragment>();Engine.PrecacheEntityAssets<CannonDriverTrail>();
         Engine.PrecacheEntityAssets<CannonDriverHeavyProjectile>();Engine.PrecacheEntityAssets<X2EnemyExplosion>();Engine.PrecacheEntityAssets<X2ActorDispatcher>();
+        Engine.PrecacheEntityAssets<CannonDriverLightProjectile>();
     }
     [NotSerializable] private bool heavyCueQueued;
     protected override void Fire(Vector target)
