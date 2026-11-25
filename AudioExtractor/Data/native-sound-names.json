@@ -1,5 +1,12 @@
 [
   {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 65,
+    "Name": "Hanged Reploid Projectile Impact",
+    "Evidence": "02D7FA;02D7FC;hanged-reploid-head-cues.csv"
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 9,

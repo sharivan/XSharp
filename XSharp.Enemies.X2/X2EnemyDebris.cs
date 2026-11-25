@@ -31,6 +31,7 @@ public sealed class X2EnemyDebris : Sprite
             {
                 6 or 7 => (Slidame.Data.Key, Slidame.Data.Key),
                 >= 39 and <= 42 => (GarakutaRobot.Data.Key, GarakutaRobot.Data.Key),
+                >= 0x94 and <= 0x98 => (HangedReploid.Data.Key, HangedReploid.Data.Key),
                 >= 22 => ("Aclanda", "aclandaPalette"),
                 _ => ("Scriver", "scriverPalette")
             };

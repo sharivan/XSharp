@@ -7,7 +7,12 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Uninfected hanging/release/three-hop cycle, $01:BE4F..C08C.</summary>
+internal enum HangedReploidHitZone : byte { None, Support, Head, Body }
+
+[Flags]
+internal enum HangedReploidEvents : byte { None = 0, Explosion = 1, Fragments = 2, Shot = 4, Destroy = 8 }
+
+/// <summary>Hanging, dismemberment, surviving head and three-hop cycle, $01:BE4F..C26F.</summary>
 [Serializable]
 internal sealed class HangedReploidMotion
 {
@@ -15,6 +20,9 @@ internal sealed class HangedReploidMotion
     private short horizontal, upward;
     private byte hop, wait;
     private bool alerted;
+    private HangedReploidHitZone pendingHit;
+    internal HangedReploidEvents Events { get; private set; }
+    internal Vector ExplosionOrigin { get; private set; }
     internal Vector Origin { get; private set; }
     internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
     internal byte State { get; private set; }
@@ -26,6 +34,14 @@ internal sealed class HangedReploidMotion
     internal Direction Facing { get; private set; } = Direction.LEFT;
     internal NativeSpriteAnimation Animation { get; } = new();
     internal bool Released => State == 4;
+    internal bool HeadOnly => State == 8;
+    internal bool BodyOnly => State == 6;
+
+    internal void QueueHit(HangedReploidHitZone zone)
+    {
+        if (zone != HangedReploidHitZone.None && (pendingHit == HangedReploidHitZone.None || zone < pendingHit))
+            pendingHit = zone;
+    }
 
     internal HangedReploidMotion(Vector origin)
     {
@@ -43,6 +59,7 @@ internal sealed class HangedReploidMotion
     internal byte Advance(int playerX, Func<Vector, CollisionData> collisionAt, int gravity = 64)
     {
         Age++;
+        Events = HangedReploidEvents.None;
         byte cue = 0;
         if (State == 0) State = 2;
         else if (State == 2)
@@ -53,6 +70,13 @@ internal sealed class HangedReploidMotion
             int distance = System.Math.Abs(playerX - Origin.X.Floor());
             if (distance < 16) Release();
             else if (distance < 64 && !alerted) { alerted = true; Set(2); }
+            if (State == 2)
+            {
+                // $01:BE45 dispatches 6 to C08D and 8 to C0EE, in that order.
+                if (pendingHit == HangedReploidHitZone.Support) Release();
+                else if (pendingHit == HangedReploidHitZone.Head) { State = 6; Step = 0; Health = 0; }
+                else if (pendingHit == HangedReploidHitZone.Body) { State = 8; Step = 0; Health = 0; }
+            }
         }
         else if (State == 4)
         {
@@ -95,10 +119,62 @@ internal sealed class HangedReploidMotion
                     break;
             }
         }
+        else if (State == 8) AdvanceHead(playerX, collisionAt, gravity);
+        else if (State == 6)
+        {
+            if (Step == 0)
+            {
+                Explode(Origin); Set(19); horizontal = upward = 0; Health = 1; Step = 2;
+            }
+            else if (pendingHit == HangedReploidHitZone.Body)
+            { Explode(Origin); Events |= HangedReploidEvents.Fragments | HangedReploidEvents.Destroy; }
+            else
+            {
+                Move(gravity);
+                if ((Resolve(collisionAt) & Direction.DOWN) != 0)
+                { Explode(Origin); Events |= HangedReploidEvents.Fragments | HangedReploidEvents.Destroy; }
+            }
+        }
+        pendingHit = HangedReploidHitZone.None;
         var scripts = HangedReploid.Data.Art.OriginalAnimation;
         Animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
         return cue;
     }
+
+    private void AdvanceHead(int playerX, Func<Vector, CollisionData> collisionAt, int gravity)
+    {
+        switch (Step)
+        {
+            case 0: Explode(Origin + (0, 12)); horizontal = 0; Health = 1; Step = 2; break;
+            case 2: Events |= HangedReploidEvents.Fragments; Set(7); wait = 40; Step = 4; break;
+            case 4: if ((Animation.Flags & 128) != 0) { Set(6); Step = 6; } break;
+            case 6:
+                if (pendingHit == HangedReploidHitZone.Head) { DestroyHead(); break; }
+                Facing = playerX > Origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
+                if (System.Math.Abs(playerX - Origin.X.Floor()) < 48) { Set(8); Step = 8; }
+                break;
+            case 8:
+                if (pendingHit == HangedReploidHitZone.Head) { DestroyHead(); break; }
+                if ((Animation.Flags & 128) != 0) { Set(6); Step = 6; }
+                else if ((Animation.Flags & 64) != 0) Events |= HangedReploidEvents.Shot;
+                break;
+            case 10:
+                if ((Resolve(collisionAt, head: true) & Direction.DOWN) != 0) Step = 12;
+                else Move(gravity);
+                break;
+            case 12: DestroyHead(); break;
+        }
+        // The original polls these after the state handler, including setup updates.
+        if (Step < 10 && pendingHit == HangedReploidHitZone.Support)
+        { horizontal = upward = 0; Step = 10; }
+        else if (pendingHit == HangedReploidHitZone.Head) Step = 12;
+    }
+
+    private void Explode(Vector origin)
+    { Events |= HangedReploidEvents.Explosion; ExplosionOrigin = origin; }
+
+    private void DestroyHead()
+    { Explode(Origin); Events |= HangedReploidEvents.Destroy; }
 
     private void Move(int gravity)
     {
@@ -106,16 +182,16 @@ internal sealed class HangedReploidMotion
         Origin += Velocity;
     }
 
-    private Direction Resolve(Func<Vector, CollisionData> collisionAt)
+    private Direction Resolve(Func<Vector, CollisionData> collisionAt, bool head = false)
     {
         // $06:C2FE: center (0,0), half-width 5, half-height 16.
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         var fraction = Origin - Origin.RoundToFloor();
         Direction contact = Direction.NONE;
         // $08:CDE4/D14E adds the default four-pixel floor probe tolerance.
-        int foot = y + 20;
+        int foot = y + (head ? -4 : 20);
         if (upward <= 0 && (Solid(x - 5, foot) || Solid(x, foot) || Solid(x + 5, foot)))
-        { y = (foot & ~15) - 17; contact |= Direction.DOWN; }
+        { y = (foot & ~15) + (head ? 7 : -17); contact |= Direction.DOWN; }
         int sign = horizontal > 0 ? 1 : -1;
         int edge = x + sign * 5;
         if (horizontal != 0 && (Solid(edge, y - 14) || Solid(edge, y) || Solid(edge, y + 14)))

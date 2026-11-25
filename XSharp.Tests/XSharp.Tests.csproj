@@ -37,6 +37,7 @@
     <None Include="../docs/enemies/native/captures/pararoid-s38-components.csv" Link="Fixtures/Enemies/pararoid-s38-components.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/hanged-reploid-opening.csv" Link="Fixtures/Enemies/hanged-reploid-opening.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/hanged-reploid-opening-cues.csv" Link="Fixtures/Enemies/hanged-reploid-opening-cues.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/captures/hanged-reploid-head-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/pararoid-r5-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/garakuta-pursuit.csv" Link="Fixtures/Enemies/garakuta-pursuit.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/garakuta-combat*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

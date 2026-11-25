@@ -77,6 +77,7 @@ internal static class Program
             if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
             if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine, capturePath);
             if (args.Contains("--hanged-reploid")) return HangedReploidSmoke.Run(engine, capturePath);
+            if (args.Contains("--hanged-head")) return HangedReploidHeadSmoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);

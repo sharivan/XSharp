@@ -58,7 +58,7 @@
       "entry": "01BDE2",
       "sourcePacket": "x2/11-hanged-reploid",
       "sourceCodeSha256": "2EC461EAD54EC8A262F5FC5D469729FCACE90BEF077DC2C3B123411A8C0666FC",
-      "status": "normal uninfected controller translated; remaining reactions pending",
+      "status": "native damage zones, surviving head/red diagonal shot, body fragments and intact hop loop translated; full native adapters pending",
       "sourceReview": "hanged-reploid-source.json"
     },
     {
@@ -90,7 +90,6 @@
     }
   ],
   "nextOrder": [
-    "HangedReploid",
     "DiskBoy08",
     "CannonDriver",
     "PararoidV1",
@@ -105,27 +104,21 @@
       "PararoidR5": 16,
       "DiskBoy08": 11,
       "CannonDriver": 14,
-      "GarakutaRobot": 7
+      "GarakutaRobot": 7,
+      "HangedReploid": 9
     },
     "dx9Smoke": [
       "Hanged Reploid imported stage, cached cues and 180-frame state replay",
       "Pararoid V-1 imported resources, flight/charge and 180-frame state replay",
       "Pararoid R-5 capture, physical-input escape and 180-frame replay",
-      "Garakuta Robot damage, original part frame selection, protected return/rebuild, terminal death, precache and 180-update body/part/RNG replay"
+      "Garakuta Robot damage, original part frame selection, protected return/rebuild, terminal death, precache and 180-update body/part/RNG replay",
+      "Hanged Reploid explicit torso/head weapon receivers, native fragments and head projectile/impact, cached cues and 180-update replay"
     ],
     "fullSuite": {
-      "passed": 2466,
+      "passed": 2472,
       "skipped": 24,
       "failed": 25,
-      "comparison": "All remaining failures are present in the preceding 31-failure baseline after normalizing the two renamed policy tests. Six obsolete generic-controller failure cases no longer apply. No added failures.",
-      "removedGenericFailures": [
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X2.RideroidG))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X3.Helit))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X2.RideroidG))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X3.Helit))"
-      ]
+      "comparison": "Exactly the same 25 failing test names as the generic-idle baseline; no added failures."
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {

@@ -70,6 +70,19 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         piece.Initialize(owner,subtype,slot);control.SetPiece(subtype,piece);piece.Spawn();return true;
     }
 
+    internal bool SpawnHangedReploidProjectile(Vector origin, Direction facing)
+    {
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        var shot = Engine.Entities.Create<HangedReploidProjectile>().Target;
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("The checked Hanged Reploid projectile slot became unavailable.");
+        shot.Initialize(origin, facing, slot); shot.Spawn(); return true;
+    }
+
+    internal void QueueHangedReploidFragments(Vector origin, Direction direction)
+        => pendingFragments.Add(new() { Origin = origin.RoundToFloor(), Direction = direction,
+            Subtypes = [0x98, 0x97, 0x96, 0x95, 0x94] });
+
     internal bool SpawnPararoidScrap(Vector origin, Direction facing)
     {
         if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;

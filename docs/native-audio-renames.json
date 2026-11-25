@@ -786,6 +786,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-41-hanged-reploid-projectile-impact.flac",
+      "originalManifest": "X2/Sfx/Clips/d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-41-hanged-reploid-projectile-impact.flac.clip.json",
+      "sha256": "4B736864EA4AAEBE697B78E8D6D57C6DBAB54F5677AEA0447F01C108A92FC65D",
+      "pcmSha256": "24FD307E80DD841B0F849D3C4A0474E0207FDB75BA4E0D114C9C1362E7658E2F",
+      "deduplicationKey": "d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac",
       "renamedFile": "X2/Sfx/Clips/x2-5D-sea-canthller-gate-movement.flac",
       "originalManifest": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac.clip.json",

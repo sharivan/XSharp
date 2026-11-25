@@ -10,7 +10,7 @@ using XSharp.Engine.Entities.Weapons;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Native uninfected hanging, release and three-hop cycle. Parasite reactions remain under review.</summary>
+/// <summary>Native hanging, damage zones, surviving head and release/three-hop cycle.</summary>
 public sealed class HangedReploid : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(HangedReploid), new(EnemyMotion.Stationary, EnemyAttack.None,
@@ -21,12 +21,18 @@ public sealed class HangedReploid : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<HangedReploidControl>();
+        Engine.PrecacheEntityAssets<HangedReploidProjectile>();
+        Engine.PrecacheEntityAssets<X2ActorDispatcher>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<X2EnemyDebris>();
     }
     private bool released;
     [NotSerializable] private HangedReploidControl? control;
     private HangedReploidControl? Control => control ??= Engine.Entities.OfType<HangedReploidControl>()
         .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Body.Target == this);
     public bool Released => released;
+    public bool HeadOnly => Control?.Motion.HeadOnly == true;
+    public bool BodyOnly => Control?.Motion.BodyOnly == true;
     public override int ControllerAge => Control?.Motion.Age ?? 0;
     protected override void OnCreate()
     {
@@ -39,6 +45,7 @@ public sealed class HangedReploid : ContentEnemy
         released = false; control = null; base.OnSpawn();
         Direction = Direction.LEFT;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        X2EnemyFactories.EnsureDispatcher(Engine);
         Velocity = Vector.NULL_VECTOR; Animating = false;
         SetCurrentAnimationByName("Original", EnsureControl().Motion.Animation.Frame);
     }
@@ -57,21 +64,60 @@ public sealed class HangedReploid : ContentEnemy
             point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
         Origin = motion.Origin; Velocity = motion.Velocity; Direction = motion.Facing;
         released = motion.Released;
-        if (motion.Health != previousHealth) Health = motion.Health;
+        // Native zero HP is a one-update dismemberment marker, not final death.
+        if (motion.Health != previousHealth && motion.Health > 0) Health = motion.Health;
         SetCurrentAnimationByName("Original", motion.Animation.Frame); Animating = false;
         if (cue != 0) PlayNativeSound(cue, cue == 8 ? "Hanged Reploid jump" : "Hanged Reploid landing");
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        if (motion.Events.HasFlag(HangedReploidEvents.Explosion)) dispatcher.SpawnExplosion(motion.ExplosionOrigin);
+        if (motion.Events.HasFlag(HangedReploidEvents.Fragments)) dispatcher.QueueHangedReploidFragments(Origin, Direction);
+        if (motion.Events.HasFlag(HangedReploidEvents.Shot)) dispatcher.SpawnHangedReploidProjectile(Origin, Direction);
+        if (motion.Events.HasFlag(HangedReploidEvents.Destroy))
+        {
+            // The branch already requested its native explosion. Do not run the
+            // generic Break path and produce a second explosion/drop transaction.
+            Health = 0; Break();
+        }
+    }
+    protected override void OnExplode()
+    {
+        if (Control?.Motion.Events.HasFlag(HangedReploidEvents.Destroy) != true)
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        var motion = EnsureControl().Motion;
+        var zone = SelectHitZone(attacker.Hitbox, Origin, motion.State, motion.Step);
+        if (!released && attacker is Weapon && zone == HangedReploidHitZone.None) return false;
         bool accepted = base.OnTakeDamage(attacker, ref damage);
         if (accepted && !released && damage > 0 && attacker is Weapon)
         {
-            // Weapon-zone reactions still require separate support/head/body receivers.
-            EnsureControl().Motion.Release(); released = true; damage = 0; return false;
+            motion.QueueHit(zone); damage = 0; return false;
         }
         return accepted;
     }
     public override FixedSingle GetGravity() => released ? FixedSingle.FromSubpixels(64) : 0;
-    protected override Box GetHitbox() => released ? new(-5,-16,10,32) : new(-5,-8,10,24);
+    internal static readonly Box SupportBox = new(-6,-49,12,30);
+    internal static readonly Box HeadBox = new(-5,-18,10,10);
+    internal static readonly Box BodyBox = new(-5,-8,10,24);
+    internal static HangedReploidHitZone SelectHitZone(Box weapon, Vector origin, byte state, byte step)
+    {
+        bool Touch(Box box) => weapon.RoundOriginToFloor().IsOverlaping((origin + box).RoundOriginToFloor());
+        if (state is 0 or 2)
+            return Touch(SupportBox) ? HangedReploidHitZone.Support : Touch(HeadBox) ? HangedReploidHitZone.Head
+                : Touch(BodyBox) ? HangedReploidHitZone.Body : HangedReploidHitZone.None;
+        if (state == 8)
+            return step < 10 && Touch(SupportBox) ? HangedReploidHitZone.Support
+                : Touch(HeadBox) ? HangedReploidHitZone.Head : HangedReploidHitZone.None;
+        return state == 6 && Touch(BodyBox) ? HangedReploidHitZone.Body : HangedReploidHitZone.None;
+    }
+    protected override void OnContactDamage(Player player)
+    {
+        Box contact = HeadOnly ? HeadBox : released ? new(-5,-16,10,32) : BodyOnly ? BodyBox : new(-5,-16,10,32);
+        if ((Origin + contact).RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
+            base.OnContactDamage(player);
+    }
+    protected override Box GetHitbox() => released ? new(-5,-16,10,32) : BodyOnly ? BodyBox
+        : HeadOnly && Control!.Motion.Step >= 10 ? HeadBox : new(-6,-49,12,65);
     protected override void DoPhysics() { }
 }

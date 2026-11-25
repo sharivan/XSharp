@@ -47,6 +47,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        if (actorType == typeof(XSharp.Enemies.X2.HangedReploid))
+        {
+            var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+            actions[typeof(XSharp.Enemies.X2.HangedReploidProjectile).AssemblyQualifiedName!] =
+                new PrecacheAction(typeof(XSharp.Enemies.X2.HangedReploidProjectile)) { Called = true };
+            PrepareSlidameDestruction();
+        }
         if (actorType == typeof(XSharp.Enemies.X2.GarakutaRobot))
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
@@ -540,6 +547,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
+        if (enemy is XSharp.Enemies.X2.HangedReploid)
+        {
+            Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>()); return;
+        }
         Assert.Single(engine.Entities.OfType<ExplosionEffect>());
         if(!enemy.UsesGenericController && d.Profile.DeathChildType is {} childType)
         {

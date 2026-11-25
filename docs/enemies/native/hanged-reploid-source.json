@@ -35,10 +35,40 @@
       "length": 25,
       "sha256": "001AA5D799DFB16645E9ABE2935E9F3F7A29CC2A5D57A33BCBA90976E4E9A055",
       "purpose": "Default floor probe tolerance"
+    },
+    {
+      "address": "01BE45",
+      "length": 10,
+      "sha256": "46B7322FBB86B5A1DD085EF1B9A36A75F730393748817C7681F6E1DD3C870909",
+      "purpose": "Ordered state dispatch: 6=headless body C08D, 8=surviving head C0EE"
+    },
+    {
+      "address": "01C08D",
+      "length": 483,
+      "sha256": "7A6C576BC54E6F5A9E46A98D508CC668FF6E80246357216947305BF3BEC50C23",
+      "purpose": "Head/body loss, head facing, animation-triggered projectile allocation and destruction"
+    },
+    {
+      "address": "01C298",
+      "length": 94,
+      "sha256": "038BF3406CFCEA437FD3CE8519F2601A159BCCD3FECD3DE6D57B4E60A39C2855",
+      "purpose": "Ordered damage-zone selection, chain removal and five fragment allocations"
+    },
+    {
+      "address": "02D74F",
+      "length": 204,
+      "sha256": "A24C251BBD07807CACE22E848D742DC35942C67C9832AA755B7E400B3376587A",
+      "purpose": "Projectile 03 initialization, flight, terrain burst, command 41 and cleanup"
+    },
+    {
+      "address": "06EB88",
+      "length": 20,
+      "sha256": "2D4309B9178D54E6F2D3F493DA93C0C52838A64C4F93249591FFBDA8B8216F02",
+      "purpose": "Masked fragment subtypes 94..98: graphics 11, animation group 0D, selectors 0C/0D/0E/10/11"
     }
   ],
   "controller": {
-    "scope": "Uninfected hanging, proximity release, initial fall and normal three-hop loop; not the complete actor.",
+    "scope": "Intact hanging, ordered support/head/body weapon zones, proximity release, normal three-hop loop, headless body fall and surviving-head attack; full native adapters remain pending.",
     "initialHealth": 1,
     "releasedHealth": 8,
     "swayOffsets": [
@@ -81,7 +111,72 @@
         "address": "01C02D",
         "bank": "Common"
       }
-    ]
+    ],
+    "damageZones": [
+      {
+        "selector": 0,
+        "descriptor": "06C2E0",
+        "box": [
+          -6,
+          -49,
+          12,
+          30
+        ],
+        "reaction": "Detach intact actor; detach surviving head when still suspended"
+      },
+      {
+        "selector": 2,
+        "descriptor": "06C2EA",
+        "box": [
+          -5,
+          -18,
+          10,
+          10
+        ],
+        "reaction": "Destroy head and release remaining body; destroy surviving head"
+      },
+      {
+        "selector": 4,
+        "descriptor": "06C2F4",
+        "box": [
+          -5,
+          -8,
+          10,
+          24
+        ],
+        "reaction": "Destroy torso, leave one-HP suspended head in state 8"
+      }
+    ],
+    "headAttack": {
+      "state": 8,
+      "entry": "01C0EE",
+      "distanceExclusive": 48,
+      "selectors": [
+        7,
+        6,
+        8
+      ],
+      "projectile": "03",
+      "velocitySubpixels": [
+        256,
+        512
+      ],
+      "direction": "Horizontal sign faces X when the watching state executes; not a continuous aiming vector",
+      "spawnOffset": [
+        5,
+        -5
+      ],
+      "burstSelector": 10,
+      "impactCommand": 65,
+      "launchSound": null,
+      "fragmentSubtypes": [
+        152,
+        151,
+        150,
+        149,
+        148
+      ]
+    }
   },
   "validation": {
     "captureScript": "../../../tools/bizhawk/MMX2_HangedReploid_Capture.lua",
@@ -109,19 +204,51 @@
     ],
     "boundary": "All compared records match for this uninfected opening capture. This is not full level, RNG, camera, entity-pool or complete actor parity.",
     "headless": "Three focused tests pass; complete suite 2374 passed and 31 existing failures.",
-    "runtime": "DX9 imported Morph Moth smoke passes hanging/alert silence, release, cached 08/09 audio, normal hop sequence and 180-frame state replay."
+    "runtime": "DX9 imported Morph Moth smoke passes hanging/alert silence, release, cached 08/09 audio, normal hop sequence and 180-frame state replay.",
+    "headCapture": {
+      "script": "tools/bizhawk/MMX2_HangedReploid_DamageCapture.lua",
+      "route": "Stage Select -> Morph Moth checkpoint zero -> normal Right/B traversal -> one Y press -> normal approach; no actor/camera/palette writes.",
+      "bodyRecords": 733,
+      "projectileRecords": 570,
+      "projectileSpawns": 12,
+      "impactCues": 12,
+      "bodyComparedFields": [
+        "position",
+        "velocity",
+        "state",
+        "step",
+        "HP",
+        "animation pointer/timer/frame/flags",
+        "facing"
+      ],
+      "projectileComparedFields": [
+        "position",
+        "state",
+        "animation pointer/timer/frame/flags"
+      ],
+      "suppliedContexts": [
+        "captured controller cadence",
+        "captured player X",
+        "accepted native torso hit result",
+        "native flat-floor contact update for projectile fixtures"
+      ],
+      "boundary": "Fixture equivalence is conditional on supplied contexts; not full-stage collision, weapon, slot, camera or RNG parity."
+    },
+    "headRuntime": "Passed DX9 imported Morph Moth: explicit real-weapon torso/head receivers, five native fragment sprites, leftward red shot (-1,+2), cached 41 impact, single 23 final explosion, no new audio cache entries and 180-update save-state body/projectile/RNG/cue replay. Not an ordinary-input paired-stage proof."
   },
   "pending": [
     "Separate chain/support entity and native allocation failure/retry",
-    "Distinct support/head/body weapon receivers and native weapon damage/drop tables",
-    "Pararoid infection and aggressive projectile branch $01:C0EE..C26F",
     "Slope, water and region-specific gravity modifiers; full native collision resolver",
-    "Native entity-pool and lag cadence; complete actor and level parity"
+    "Native entity-pool and lag cadence; complete actor and level parity",
+    "Complete native weapon-index damage/drop tables, per-weapon zone scheduling and native collision edge cases"
   ],
   "adapterNotes": [
-    "The engine weapon adapter still simplifies an accepted hanging weapon hit into release. This is explicitly partial, not a native damage-zone translation.",
     "The ordinary uninfected loop does not fire projectiles. Generic spread shots have been removed.",
-    "Motion state is serialized in a linked controller entity to preserve the older actor field layout."
+    "Motion state is serialized in a linked controller entity to preserve the older actor field layout.",
+    "The earlier infection label for C0EE was incorrect. Native dispatch and an ordinary-input body-shot capture confirm the surviving-head branch.",
+    "Weapon overlap is routed through the engine notification path and queued to the actor update. Native per-weapon slot scheduling and special reaction entries are not fully reproduced.",
+    "Projectile collision uses imported solid tiles and flat-floor snapping; native slope/region helper parity is not established.",
+    "Transient native zero HP marks dismemberment; the engine entity remains alive until the surviving part is initialized."
   ],
   "captures": [
     {
@@ -135,6 +262,18 @@
     {
       "path": "XSharp.Tests/Fixtures/Enemies/hanged-reploid-maps.txt",
       "sha256": "B01D788E1B90A4342ABD573FC9B71E98631DEAA6823FDA8D3A2FCB9A40C2DAB2"
+    },
+    {
+      "path": "docs/enemies/native/captures/hanged-reploid-head-actors.csv",
+      "sha256": "34DD08DD6BC8901CE5EAA57BA786700FD3D83F1B4A587F9C3F82DF97477CACEE"
+    },
+    {
+      "path": "docs/enemies/native/captures/hanged-reploid-head-zones.csv",
+      "sha256": "21D4516FD4AC4D20BF7DAC513672A74FDBDC6BE9FC71F1BCCBB5D3CFD7800119"
+    },
+    {
+      "path": "docs/enemies/native/captures/hanged-reploid-head-cues.csv",
+      "sha256": "473065284439F05DF5852FE6958E4AC362E1C62ABF4BF3FA75D6529C82992C70"
     }
   ]
 }

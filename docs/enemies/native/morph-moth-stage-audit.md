@@ -61,3 +61,11 @@ See [garakuta-robot-validation.md](garakuta-robot-validation.md) for the integra
 scope and the assertion/diagnostic issues resolved on resumption. Earlier suite
 counts above describe the previous R-5 milestone; the latest result is retained
 in the machine-readable stage audit.
+
+## Hanged Reploid damage zones
+
+The surviving-head branch and red diagonal projectile are now translated from
+the native dispatch, damage regions and animation events. Ordinary-input BizHawk
+fixtures retain 733 active body and 570 active projectile records. See
+[hanged-reploid-validation.md](hanged-reploid-validation.md) for supplied contexts,
+checks and the remaining native adapters. Generic actors remain idle until review.
