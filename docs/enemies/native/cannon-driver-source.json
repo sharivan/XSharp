@@ -173,17 +173,17 @@
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
-      "Introductory native-context capture and activation producer/context; terrain/trail/effect engine integration",
+      "Scene activation producer/engine context and terrain/trail/effect engine integration (intro native-context fixture completed)",
       "Introductory subtype 0 runtime activation, terrain, eight pieces and ambient effects",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2537,
+      "passed": 2538,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 44
+    "selectedPassed": 45
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
   "status": "Active body, explicit selector, heavy/light projectile and destruction models match native-context fixtures; engine actor remains idle pending introductory control and complete bridge.",
@@ -439,13 +439,77 @@
   },
   "introModel": {
     "entry": "038D9C",
-    "scope": "Source-derived subtype 0 state machine; native-context fixture and engine adapters pending",
+    "scope": "Source-derived subtype 0 state machine with conditional native-context fixture; engine adapters pending",
     "activation": "Step2 waits for nonzero WRAM1F53; producer/context mapping not yet certified",
     "pieces": "Step4 attempts eight small type2B/subtype8B..92 allocations in one update, including failures",
     "flight": "Horizontal512, upward512, gravity64; gravity precedes 24-bit movement. Host provides terrain floor resolution. Ambient emitter precedes shared burst emitter.",
     "landing": "Zero horizontal/upward/gravity, request camera shake with duration30/amplitude3/phase1, wait120 updates",
     "weapon": "45-update initial/reload timer, exactly one live heavy shot, muzzle(-32,-15), vx-640, cue24 after successful allocation. Failed allocation leaves zero timer to wrap.",
     "ambient": "03B5C4 tests tick&3, allocates before two RNG draws, masks28 and biases-26 on both axes; small type10/subtype14, state10, flags34, upward384",
-    "boundary": "Six source-derived tests, not native runtime equivalence. No intro controller is enabled in the engine."
+    "boundary": "Six source-derived tests and 441 compared native control records. No intro controller is enabled in the engine."
+  },
+  "introFixture": {
+    "activeRecords": 440,
+    "lethalTransitionRecords": 1,
+    "comparedControlRecords": 441,
+    "contexts": 440,
+    "floorReturns": 24,
+    "pieceAttempts": 8,
+    "ambientAllocations": 108,
+    "burstAllocations": 3,
+    "rngDraws": 224,
+    "heavyAllocations": 3,
+    "landingShakes": 1,
+    "sourceScriptLfSha256": "628B67632BC03FAB4243C903B2384759640101AA01C51302A1ECE186EF75C1DC",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-actors.csv",
+        "sha256": "C0551870B7C8269729FBBB5BBEEC9FAF6E0FC6DB1923086CD752A9A64E546538"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-allocations.csv",
+        "sha256": "461457D5D9A0C6254366EEFE1D045F44B13845118BBB33E2EEA521F2B9C9D45C"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-cleanup.csv",
+        "sha256": "B0C92821ACE54A8947D06BE0AC2197B40FE2B92DACAB1B962565927F88FE2A05"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-contexts.csv",
+        "sha256": "C934B534FF1D84E71C0FEA948B20A67EA3D77144C28A49C582B77922F837D393"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-cues.csv",
+        "sha256": "F7BCDC9A22CEA3559892DBFBEE37C90F09FBAC9F7B47078C6751353ACDBFD0BE"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-events.csv",
+        "sha256": "60D81C6371D41082B3970138E00DBD88F16E9B803A2EB0235780440F861FF740"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-floors.csv",
+        "sha256": "3289A36E7BA9020AC33C13F2D514326EF34DD0460BE265C6209FA7180A99BBF4"
+      }
+    ],
+    "route": "Fresh ROM boot, native Start taps to New Game, native bike sequence to stage00 Cannon Driver. No stage, checkpoint, player-position, camera, palette or no-clip writes.",
+    "controlledWrites": [
+      "Player invulnerability timer A43 held60 during 1000-update observation and restored; original Y input pulses begin after700 updates"
+    ],
+    "referenceEquivalence": "All seven fixture files are LF-byte-identical when repeated from fresh boot instead of the saved native bike-intro state.",
+    "events": {
+      "1": "Ambient allocator success",
+      "2": "Ambient X RNG return",
+      "3": "Ambient Y RNG return",
+      "4": "Ambient effect configured integer coordinates",
+      "5": "Burst sound RNG return",
+      "6": "Burst X RNG return",
+      "7": "Burst Y RNG return",
+      "8": "Burst effect request",
+      "9": "Burst allocator success",
+      "10": "Intro piece allocator success and requested subtype",
+      "11": "Landing shake duration"
+    },
+    "boundary": "Original scene value, RNG return words, allocator/cleanup results and terrain floor resolution are supplied contexts. No engine terrain, actual effect/piece art, damage/drop reception, global RNG or whole-stage equivalence is certified."
   }
 }

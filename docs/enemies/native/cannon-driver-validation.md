@@ -258,3 +258,36 @@ actual sprite pieces/terrain/effects, receivers/drops and DX9 lifecycle remain
 pending; Cannon Driver is still idle in the engine. The stage-00 capture must
 use native New Game initialization because that introduction is not selectable
 on the ordinary Maverick Stage Select screen.
+
+
+## Introductory native fixture and fresh-boot reproduction
+
+`MMX2_CannonDriver_IntroCapture.lua` now supports a fresh ROM boot with no state
+argument. It drives native Start taps into New Game and lets the original bike
+sequence approach the actor. Stage 00 cannot be selected on the Maverick menu.
+An optional state argument accepts a snapshot already taken during that native
+bike sequence. Neither route writes stage, checkpoint, position, camera or
+palette state and neither uses no clip. The only controlled memory write is X's
+saved invulnerability timer, held at 60 during the observation and restored.
+Native Y button pulses start after 700 observation updates to exercise defeat.
+
+The original scene byte becomes 4 before the intro leaves its waiting state;
+its producer and game-manager mapping remain unreviewed. The fixture compares
+440 active body records plus the lethal update's control fields (441 total).
+Intro control still runs on that final update before the separate damage
+receiver changes the routine. Its 440 helper-time scene/clock contexts, 24
+terrain returns, eight piece attempts, 108 ambient allocations, three burst
+allocations, 224 RNG returns, three heavy allocations/cues and one landing
+shake all match the model. Every observed allocation succeeds in this trace;
+allocation-failure paths remain the separate source-derived test cases.
+
+All seven recorded CSVs are LF-byte-identical on a second run beginning from
+fresh boot, compared with the initial native-bike-state run. This checks the
+capture procedure's reproducibility. RNG returns, terrain floor resolution,
+allocation outcomes and owner-cleanup calls remain supplied contexts. It does
+not certify engine collision, global RNG parity, actual piece/effect pixels,
+receiver/drop semantics or complete stage scheduling. The actor remains idle
+until its complete engine bridge is ready.
+
+At this fixture milestone 45 selected cases pass with the pinned ROM. The full
+suite has 2,538 passes, 25 skips and exactly the same preceding 25 failure names.
