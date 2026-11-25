@@ -359,3 +359,49 @@ The actor's runtime adapter itself remains pending.
 At the retained-slot API milestone, the combined focused suite has 63 passes and
 one ROM-dependent skip. The full suite has 2,551 passes, 25 skips and the same
 preceding 25 failure names.
+
+
+## Eight introductory pieces: shared motion and engine component
+
+The native factory creates type2B/subtypes8B..92. `01:F068` masks the subtype
+with 7F to index four-byte records at `06:EB64`; their group is 0B and selectors
+are [6,7,8,10,11,12,13,13], using frames [18,19,20,22,23,24,25,25]. The high
+subtype bit enables the original two velocity RNG draws and gravity48. The
+factory itself does not consume a flip RNG draw; initialization belongs to the
+later small-object phase. The introductory factory clears the optional floor
+bounce word, so these pieces follow the shared unbounded free-flight branch.
+
+The new observational fixture retains 547 initialized records across all eight
+pieces, their initial RNG seeds, helper-time cameras and eight offscreen cleanup
+updates. The shared motion matches every position/velocity, byte counter, script
+pointer/countdown/flags/frame and cached slot-parity phase request, consuming
+exactly two generator steps at initialization per piece. F134 requests D859
+before its tighter OAM draw window; this trace distinguishes a phase request
+from final visible pixels. Camera/initialization seeds are supplied contexts,
+not per-frame motion corrections or proof of global RNG scheduling.
+
+`CannonDriverFragment` uses its own original assembly frames from the parent's
+prepared sheet. Its factory reserves the small slot immediately and defers its
+initializer until the after-camera phase. It applies retained fractions, uses
+simulation-owned motion, releases its slot and records final retained velocity
+words. The source body's controller is still idle; adding its Original frame
+sequence and this callable fragment factory does not enable generic attacks.
+
+The ordinary unlimited-content mode draws every in-window piece; optional
+original object slots also apply the native alternating draw phase. This keeps
+the hardware-related slot nuance out of the ordinary configuration. The
+`--cannon-driver-fragments` DX9 component check runs with and without
+`--original-object-slots`: all eight own frames, visible output, native cleanup,
+unchanged sound cache and a 120-update saved-state replay of motion/frame/draw/RNG
+pass. In native mode it additionally checks the saved pool hash and final
+retained velocity words for every released piece via an independent pool copy.
+The component screenshot suppresses unrelated placed idle bodies behind the
+pieces. This is an isolated engine rendering/lifecycle check, not a whole-stage
+native gameplay comparison.
+
+The combined focused suite passes 116 cases with the pinned ROM. The full suite
+has 2,560 passes, 25 skips and exactly the same preceding 25 failure names; the
+nine new passes are eight piece fixtures and the Original frame-index art case.
+The DX9 smoke build reports no warnings or errors. Introductory scene activation,
+ambient effects, heavy/light runtime projectiles/trails, terrain/receivers/drop
+adapters and complete Cannon Driver replay remain pending.

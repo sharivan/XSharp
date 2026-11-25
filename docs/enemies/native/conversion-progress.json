@@ -482,11 +482,12 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0c-cannon-driver",
       "Entry": "038CF7",
-      "Status": "body and heavy/light controls match native-context captures; engine remains idle pending intro/remaining selectors/adapters/runtime validation",
+      "Status": "body/selectors/projectile/intro/destruction/drop models match conditional native fixtures; introductory pieces pass isolated DX9/replay; body remains idle pending complete engine bridge",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "cannon-driver-source.json",
-      "NativeDeathFixture": "176 body records; 55 RNG returns; 22 effect attempts; 11 sounds; 126 draws; final drop request. Initial fields/RNG are supplied contexts; runtime bridge pending."
+      "NativeDeathFixture": "176 body records; 55 RNG returns; 22 effect attempts; 11 sounds; 126 draws; final drop request. Initial fields/RNG are supplied contexts; runtime bridge pending.",
+      "NativePieceAdapter": "Eight pieces; 547 native model records; actual DX9/cache/cleanup/120-update snapshot tests in unlimited and native-slot modes."
     },
     {
       "Game": "X2",

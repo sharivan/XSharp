@@ -73,6 +73,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     }
     internal bool AllocateLinkedEnemy(Sprite actor,out SnesObjectSlot slot)
     {PrepareEarlyPools();return enemySlots.TryAllocate(actor.Index,out slot);}
+    internal bool SpawnCannonDriverFragment(Vector origin,Direction facing,byte subtype)
+    {
+        if(subtype is <0x8B or >0x92)throw new ArgumentOutOfRangeException(nameof(subtype));
+        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        if(!small.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
+        var fragment=Engine.Entities.Create<CannonDriverFragment>().Target;
+        if(!small.TryAllocate(fragment.Index,out var slot))throw new InvalidOperationException("Cannon Driver piece allocation changed.");
+        fragment.Initialize(origin,facing,subtype,slot);fragment.Spawn();return true;
+    }
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
     internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
     {

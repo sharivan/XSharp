@@ -97,3 +97,9 @@ not establish normal-input traversal, global RNG or complete stage/runtime
 parity. Cannon Driver remains idle until the introductory variant and complete
 engine bridge are reviewed. See [cannon-driver-validation.md](cannon-driver-validation.md)
 for the exact comparisons, hashes, control writes and remaining boundaries.
+
+The introductory subtype now also matches 441 control records from native New
+Game, and the health-drop decoder matches all 256 controlled RNG outcomes. Its
+eight introductory pieces match 547 native records and pass isolated DX9,
+precache, cleanup and snapshot tests in unlimited/native-slot modes. The body
+remains idle pending the complete projectile/effect/terrain/receiver bridge.

@@ -137,6 +137,18 @@
       "length": 5,
       "sha256": "BC97FEFD6C2156BE1B0B4FB813C41AF22615A0D971C9E972E4D7E484B451FDFC",
       "purpose": "Native miscellaneous item type02 trampoline to01D42A"
+    },
+    {
+      "address": "06EB64",
+      "length": 32,
+      "sha256": "69E450A0FFBAC711A894646D1806B88A1756798F8E19815B72420AF0BBB6CDFE",
+      "purpose": "Eight introductory debris records: graphics07/group0B/selectors6,7,8,10,11,12,13,13/priority02"
+    },
+    {
+      "address": "01F068",
+      "length": 209,
+      "sha256": "3A384726A73761B0719E07D49344B40C272B0FC511DFE4C3A9EEDC2FC2A46A23",
+      "purpose": "Shared debris initializer and flight including two velocity RNG draws and cached slot draw parity"
     }
   ],
   "corrected": {
@@ -198,19 +210,20 @@
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
       "Scene activation producer/engine context and terrain/trail/effect engine integration (intro native-context fixture completed)",
-      "Introductory subtype 0 runtime activation, terrain, eight pieces and ambient effects",
+      "Introductory scene activation producer/engine context, floor adapter and ambient effects (eight native pieces integrated/tested)",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2551,
+      "passed": 2560,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 55
+    "selectedPassed": 63,
+    "combinedSelectedPassed": 116
   },
-  "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
-  "status": "Active body, explicit selector, heavy/light projectile and destruction models match native-context fixtures; engine actor remains idle pending introductory control and complete bridge.",
+  "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
+  "status": "Body/selectors/projectile/intro/destruction/drop models match conditional native fixtures; native introductory piece adapter validated in DX9; engine body remains idle pending the complete bridge.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -605,5 +618,51 @@
     "policy": "Owned-slot byte/word access; lifecycle bytes0..3 allocator-owned; unlimited content rejects native retained fields; no serialized fields added",
     "selectedPassed": 63,
     "selectedSkipped": 1
+  },
+  "fragmentFixture": {
+    "parts": 8,
+    "initializedRecords": 547,
+    "cleanup": 8,
+    "rngDrawsPerPart": 2,
+    "selectors": [
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      13,
+      13
+    ],
+    "frames": [
+      18,
+      19,
+      20,
+      22,
+      23,
+      24,
+      25,
+      25
+    ],
+    "sourceScriptLfSha256": "4741EE819D419624A28831C58F62EC01D0B78E21E86C016B9F2FE54D1D5E8F0C",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-fragments.csv",
+        "sha256": "8C724DD371C7D2FE6A953CCF49A404048CAD59268E51A79CFFDD3843AAF0FA5E"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-fragment-cleanup.csv",
+        "sha256": "E10A94DE9AEE1FDD3B575EDAC6CF05FF3287B8B25FE0E95F1AAFC85DA1DA196A"
+      }
+    ],
+    "hashLineEndings": "LF",
+    "boundary": "Initialization seed and helper-time camera are supplied contexts. All recorded position/velocity/counter/animation/phase requests and offscreen cleanup match; no global RNG or full-stage equivalence is claimed.",
+    "runtime": "Factory, own original frames, precache, late small-object initialization, optional native slot parity, retained velocities on release and saved-state replay validated in DX9. Body control remains idle.",
+    "smokeModes": [
+      "Unlimited content: all in-window pieces draw",
+      "Original slots: native alternating phase and retained pool bytes"
+    ],
+    "smokeReplayUpdates": 120,
+    "smokeAudioCacheGrowth": false
   }
 }

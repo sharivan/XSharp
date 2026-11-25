@@ -42,6 +42,7 @@ internal static class Program
             bool packagedEquipment = pauseEquipment && profileAsset != null;
             Action<BaseEngine> configure=host=>
             {
+                if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
                 if (packagedEquipment)
                 {
@@ -79,6 +80,7 @@ internal static class Program
             if (args.Contains("--hanged-reploid")) return HangedReploidSmoke.Run(engine, capturePath);
             if (args.Contains("--hanged-head")) return HangedReploidHeadSmoke.Run(engine, capturePath);
             if (args.Contains("--disk-boy")) return DiskBoySmoke.Run(engine,capturePath);
+            if (args.Contains("--cannon-driver-fragments")) return CannonDriverFragmentSmoke.Run(engine,capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);

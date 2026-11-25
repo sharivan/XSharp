@@ -21,12 +21,17 @@ internal sealed class X2DebrisMotion
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
-            and not (>= 0x7A and <= 0x7E) and not (>= 0x94 and <= 0x98))
+            and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x98))
             throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin; Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
-        if (subtype is >= 0x7A and <= 0x7E)
+        if (subtype is >= 0x8B and <= 0x92)
+        {
+            Animation=new CannonDriverDebrisAnimation();
+            Animation.Set((byte)CannonDriver.Data.Art.OriginalAnimation.Read(0x06EB64+(subtype-0x8B)*4+2,true));
+        }
+        else if (subtype is >= 0x7A and <= 0x7E)
         {
             Animation=new DiskBoyDebrisAnimation();Animation.Set((byte)(subtype-0x6F));
         }
@@ -50,6 +55,17 @@ internal sealed class X2DebrisMotion
         {
             Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
             Animation.Set((byte)(subtype >= 22 ? subtype - 5 : subtype - 1));
+        }
+    }
+    [Serializable]
+    private sealed class CannonDriverDebrisAnimation : X2AnimationCursor
+    {
+        protected override X2AnimationScript Script(byte id)
+        {
+            var data=CannonDriver.Data.Art.OriginalAnimation;
+            int address=(data.Table&0xFF0000)|(ushort)(data.Table+data.Read(data.Table+id*2,false));
+            return new((ushort)address,[new((byte)data.Read(address,true),(byte)data.Read(address+1,true),
+                (byte)(data.Read(address+2,true)&127))],0);
         }
     }
     [Serializable]
@@ -104,6 +120,9 @@ internal sealed class X2DebrisMotion
     // D859 applies the tighter draw window after flight, independently of D813 removal.
     internal bool RequestsDraw(ushort slotAddress, int cameraX, int cameraY) =>
         ((Counter & 1) != (((slotAddress - 0x1818) >> 5) & 1)) &&
+        InsideDrawWindow(cameraX,cameraY);
+
+    internal bool InsideDrawWindow(int cameraX,int cameraY) =>
         unchecked((ushort)(Origin.X.Floor() - cameraX + 32)) < 320 &&
         unchecked((ushort)(Origin.Y.Floor() - cameraY + 16)) < 256;
 

@@ -31,7 +31,7 @@
       "entry": "038CF7",
       "sourcePacket": "x2/0c-cannon-driver",
       "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
-      "status": "Active body, explicit heavy/movement selectors, both projectile and destruction models match conditional native fixtures; introductory subtype and complete runtime bridge pending; actor remains idle.",
+      "status": "Body/selectors/heavy/light/destruction/intro/drop models match conditional native fixtures; introductory pieces passed DX9/snapshot validation; body remains idle pending complete engine bridge.",
       "sourceReview": "cannon-driver-source.json",
       "runtimePolicy": "Idle until native control review"
     },
