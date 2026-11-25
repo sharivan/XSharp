@@ -83,6 +83,12 @@
       "length": 2,
       "sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
       "purpose": "Shared emitter sound choices 23 and 26"
+    },
+    {
+      "address": "00D9E3",
+      "length": 31,
+      "sha256": "CCB5B3D5E3F0D551FC9F57D4C21A64D295AED652FD4519CAC2C13D619A41A4F7",
+      "purpose": "Signed 8.8 horizontal movement into native 24-bit coordinate"
     }
   ],
   "corrected": {
@@ -127,34 +133,36 @@
       "action": "Separate light weapon after successful allocation"
     }
   ],
-  "boundary": "Source-derived independent active body and projectile models are tested headlessly, but no Cannon Driver runtime controller is activated and no native frame equivalence is claimed. Existing subtype HP/contact correction is retained.",
+  "boundary": "Source-derived independent body/projectile/death models match the documented conditional native fixtures. Cannon Driver runtime control remains idle; these fixtures do not establish full actor or stage equivalence.",
   "bodyModel": {
-    "scope": "Active heavy subtypes 1/2 and explicit middle selector 4 light control; not scheduled by the engine actor",
+    "scope": "Active heavy selectors 2/4/6, middle 0/2/4/6 and movement 0/2; introductory heavy selector 0 remains separate; not scheduled by the engine actor.",
     "heavy": "Animation selector 0E, event bit 40 and event bit 01 choose upper/lower muzzle. Live limit 6, horizontal -640 subpixels/update, cue 24 only after allocation.",
     "light": "Middle selector at native byte 35, value 4, enables light fire. Ordinary subtype 1/2 values 0/2 are no-ops. Enabled control has live limit 3, initial delay 1 and subsequent delay 10; failed allocation wraps the zero byte timer; cue 01 only on allocation.",
     "facing": "Native initializer uses graphics/resource flags; direction byte 1E is independently zero in the stationary active subtypes. No face-X heuristic is added.",
     "lightProjectile": "Native heading word starts 1000, turns by 0040 per update using original Aim32 and velocity tables, lifetime 128, collision effect delayed 20 updates before owner cleanup.",
-    "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup."
+    "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup.",
+    "movement": "Selector 2 samples unsigned integer X every 64 native ticks, chooses signed 8.8 +/-256 velocity and updates facing/direction. Firing precedes this movement. Selector 0 does nothing.",
+    "healthControls": "Heavy selectors 4/6 write HP40 every update; selector 2 writes HP40 only on its initialization. Later damage reception is a separate service."
   },
   "validation": {
-    "sourceDerivedModelTests": 24,
+    "sourceDerivedModelTests": 28,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
-      "Remaining controller selectors and introductory subtype; controller/terrain/trail/effect engine integration (active body and both projectile fixtures completed)",
+      "Introductory subtype/controller, terrain/trail/effect engine integration (active selectors and both projectile fixtures completed)",
       "Introductory subtype 0 activation, terrain and effects",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2526,
+      "passed": 2531,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 33
+    "selectedPassed": 38
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
-  "status": "Body, heavy and explicitly selected light projectile models match native-context fixtures; engine actor remains idle pending remaining controls and complete bridge.",
+  "status": "Active body, explicit selector, heavy/light projectile and destruction models match native-context fixtures; engine actor remains idle pending introductory control and complete bridge.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -344,5 +352,65 @@
     },
     "referenceEquivalence": "All six prior ordinary capture files are LF-byte-identical, including player/camera, RNG and cues.",
     "boundary": "Initial recycled fields and captured RNG return words are supplied contexts. This certifies death control and request order, not global RNG equivalence, effect graphics/allocator, drop result or engine actor integration."
+  },
+  "selectorFixture": {
+    "activeBodyRecords": 901,
+    "pursuitContexts": 900,
+    "heavyAllocations": 13,
+    "controlledWrites": [
+      {
+        "frame": 18748,
+        "offset": "36",
+        "before": 0,
+        "after": 2
+      },
+      {
+        "frame": 18948,
+        "offset": "34",
+        "before": 2,
+        "after": 4
+      },
+      {
+        "frame": 19148,
+        "offset": "34",
+        "before": 4,
+        "after": 6
+      },
+      {
+        "frame": 19348,
+        "offset": "34",
+        "before": 6,
+        "after": 2
+      }
+    ],
+    "sourceScriptLfSha256": "D98FAF996346E928143408C6812797DDA0C1CB69C4870EE20BDDEBDB77F19CE0",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-actors.csv",
+        "sha256": "6791F99A4526C480E260FF6225FB6C6F48B624B7DC099CB2C575E51C689114D8"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-allocations.csv",
+        "sha256": "90971FD059E179FFB93674EBC13FD7F8E7D48B131B55C3F5CCCA760A1059ABB0"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-cleanup.csv",
+        "sha256": "291991A8EE646E0A2E75B1B013A814F736D24B8DC46B429A7A2CCAB7565CB8C0"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-cues.csv",
+        "sha256": "93D46DB0B041F8727EE4213645B910CD8CDAF44C8F5658D6269065558DC19D9A"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-probe.csv",
+        "sha256": "64B38B6D413C5038DDA3C3969D7B33CFB1E3891BF6C947E58EEC607F46632588"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-selectors-services.csv",
+        "sha256": "C39618998C8E841077D54E5ACE38C78853C17EBEF0E3594FFB8362A3E619B21F"
+      }
+    ],
+    "hashLineEndings": "LF",
+    "boundary": "Explicit selector experiment with native helper-time target/clock, allocation and cleanup returns. No natural selector producer, damage receiver, engine physics or complete actor parity claim."
   }
 }

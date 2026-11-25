@@ -31,7 +31,7 @@
       "entry": "038CF7",
       "sourcePacket": "x2/0c-cannon-driver",
       "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
-      "status": "active body model matches 917 native-context records and 23 heavy cues; standalone heavy/light projectile models tested; engine actor remains idle pending intro/adapters",
+      "status": "Active body, explicit heavy/movement selectors, both projectile and destruction models match conditional native fixtures; introductory subtype and complete runtime bridge pending; actor remains idle.",
       "sourceReview": "cannon-driver-source.json",
       "runtimePolicy": "Idle until native control review"
     },

@@ -81,13 +81,19 @@ unchanged precache and 180-update state/RNG/cue replay. The current suite has
 Cannon Driver remains idle pending its own control review and passes the imported
 stage idle check for 240 updates.
 
-## Cannon Driver active body fixture
+## Cannon Driver conditional native fixtures
 
 The standalone active body matches 917 native-context records and all 23 heavy
 allocations/cues after a corridor-preserving no-clip approach and complete S-38
-chassis/parts/head teardown. Heavy/light projectile models pass source-derived
-checks; their captured trajectories still need their own fixture/adapters. The
-ordinary subtypes do not enable the separate light-selector branch. Cannon
-Driver remains idle until the introductory variant and complete engine bridge
-are reviewed. See [cannon-driver-validation.md](cannon-driver-validation.md).
-The suite has 2,515 passes, 25 skips and the same 25 preceding failures.
+chassis/parts/head teardown. The heavy projectile matches 620 initialized
+records; the explicitly selected light branch matches 2,555 initialized records
+and the coupled body. Destruction matches 176 records and its RNG/effect/audio/
+draw requests. A separate heavy/movement-selector experiment matches 901 active
+body records and 13 successful heavy allocations/cues.
+
+The ordinary subtypes do not enable light fire or pursuit by default. These
+experiments use recorded helper contexts and explicit selector writes; they do
+not establish normal-input traversal, global RNG or complete stage/runtime
+parity. Cannon Driver remains idle until the introductory variant and complete
+engine bridge are reviewed. See [cannon-driver-validation.md](cannon-driver-validation.md)
+for the exact comparisons, hashes, control writes and remaining boundaries.

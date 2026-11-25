@@ -179,3 +179,40 @@ schedules, RNG ordering, the full fade and immediate offscreen removal.
 At this milestone the selected suite passes 33 tests with the pinned ROM. The
 full suite has 2,526 passes, 25 skips and exactly the same 25 failure names as
 the preceding light-projectile milestone.
+
+
+## Explicit alternate-heavy and pursuit selector fixture
+
+The `selectors` capture option writes movement byte 36 to 2 at frame 18748,
+then heavy byte 34 to 4, 6 and back to 2 at frames 18948, 19148 and 19348.
+These are controlled branch inputs, not evidence of the selectors' natural
+producer. The same initialized corridor/arena route and restored player
+invulnerability protection are used. The movement handler's own target and
+clock are observed at `03:8FC1`.
+
+Heavy entries 4/6 only write HP=40; their animation, middle and movement
+controls still run independently. Entry 2 resumes its previous heavy substate
+when selected again. Movement entry 2 retargets every 64 native ticks using
+unsigned integer X (equality selects left), retains direction between samples,
+and adds signed 8.8 velocity +/-256 to the 24-bit X coordinate each update.
+It changes the resource facing bit and the separate direction byte. Heavy
+fire runs before this retarget/movement, so its muzzle and velocity must use
+the preceding direction and position. Middle entry 4's light muzzle remains
+X-8 regardless of the separate heavy direction.
+
+The fixture compares 901 active body records, 900 movement helper contexts,
+13 successful heavy allocations/cues and all four selector writes. Position,
+velocity, separate direction/facing, heavy state/count/timer and native
+animation state are computed without frame corrections. HP at the end of a
+video frame is deliberately outside this control-only comparison: the later
+native damage receiver may already have reduced it and set its pending-hit
+bit. Source-derived tests separately verify the HP-write request.
+
+Removal services were also inspected: `00:DB4B` clears the byte at the native
+event-record pointer (when nonzero), then falls through `00:DB5C` to clear the
+slot's routine/state and animation flags. The subtype-0 destruction branch
+calls `DB5C` directly; active subtypes use `DB4B`. This distinction must survive
+the future engine adapter's event/respawn policy.
+
+At this selector milestone, 38 selected cases pass with the pinned ROM. The full
+suite has 2,531 passes, 25 skips and exactly the same 25 preceding failure names.

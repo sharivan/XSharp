@@ -2,7 +2,7 @@
 -- explicit evidence context; it must not be described as an ordinary-input route.
 local out,stageSelectState,checkpoint,debugTransit,probe=...
 checkpoint=checkpoint or 3
-assert(probe==nil or probe=="light","Expected no probe or the explicit light-selector probe")
+assert(probe==nil or probe=="light" or probe=="selectors","Expected no probe or an explicit light/selectors probe")
 assert(type(out)=="string" and type(stageSelectState)=="string","Supply output directory and Stage Select state")
 local folder=assert(debug.getinfo(1,"S").source:sub(2):match("^(.*[/\\])"))
 local route=assert(loadfile(folder.."MMX2_StageRoute.lua"))()
@@ -20,6 +20,10 @@ for _,entry in ipairs({{0x038F0E,1},{0x038F95,2}})do
 end
 local cleanup=assert(io.open(out.."/cleanup.csv","w")) cleanup:write("frame,slot,owner,id\n")
 local services=assert(io.open(out.."/services.csv","w")) services:write("frame,slot,service,value,px,py\n")
+event.on_bus_exec(function()
+ local d=emu.getregister("D")
+ services:write(table.concat({emu.framecount()+1,d,10,r(0x9CC),w(0x9DD),w(0x9E0)},",").."\n")
+end,0x038FC1,"Cannon pursuit context","System Bus")
 local probes=assert(io.open(out.."/probe.csv","w"))probes:write("frame,slot,offset,before,after\n")
 local death=assert(io.open(out.."/death.csv","w"))
 death:write("frame,slot,tick,state,x,y,timer,fade,step\n")
@@ -100,6 +104,8 @@ local defeatWait=0
 local arenaInvulnerability
 local probeApplied=false
 local probeInvulnerability
+local probeFrame
+local selectorPhase=0
 local transit=assert(io.open(out.."/transit.csv","w"))
 transit:write("frame,waypoint,noClip,arenaReady,defeated,parent,mode,state,step,hp\n")
 for i=1,3200 do
@@ -121,14 +127,30 @@ for i=1,3200 do
   end
  end
  if i%120==0 then death:flush()deathEvents:flush()end
- if probe=="light" then
+ if probe=="light" or probe=="selectors" then
   for d=0xD18,0x1098,64 do
    if not probeApplied and r(d)>0 and r(d+10)==12 and r(d+1)==2 and r(d+0x27)==40 and r(d+0x3D)>=2 then
-    probes:write(table.concat({emu.framecount(),d,0x35,r(d+0x35),4},",").."\n")
-    memory.write_u8(d+0x35,4,"WRAM")probeInvulnerability=r(0xA43)probeApplied=true
+    local offset,value=probe=="light" and 0x35 or 0x36,probe=="light" and 4 or 2
+    probes:write(table.concat({emu.framecount(),d,offset,r(d+offset),value},",").."\n")
+    memory.write_u8(d+offset,value,"WRAM")probeInvulnerability=r(0xA43)probeApplied=true probeFrame=emu.framecount()
    end
   end
-  if probeApplied then memory.write_u8(0xA43,60,"WRAM")end
+  if probeApplied then
+   memory.write_u8(0xA43,60,"WRAM")
+   if probe=="selectors" then
+    local age=emu.framecount()-probeFrame
+    local phase=age>=600 and 3 or age>=400 and 2 or age>=200 and 1 or 0
+    if phase>selectorPhase then
+     for d=0xD18,0x1098,64 do
+      if r(d)>0 and r(d+10)==12 and r(d+1)==2 then
+       local value=phase==1 and 4 or phase==2 and 6 or 2
+       probes:write(table.concat({emu.framecount(),d,0x34,r(d+0x34),value},",").."\n")
+       memory.write_u8(d+0x34,value,"WRAM")selectorPhase=phase break
+      end
+     end
+    end
+   end
+  end
  end
  local parent=0
  for d=0xD18,0x1098,64 do if r(d)>0 and r(d+10)==0x12 then parent=d break end end
