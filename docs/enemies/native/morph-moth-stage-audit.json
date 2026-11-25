@@ -18,7 +18,8 @@
       "entry": "01B449",
       "sourcePacket": "x2/0b-pararoid-r-5",
       "sourceCodeSha256": "C89C2764A0433CB94F5944226849696378ED0E84247C45DDA807444AB9B49314",
-      "status": "native controller review pending"
+      "status": "native initial HP and gravity corrected; jump and capture pending",
+      "sourceReview": "pararoid-r5-source.json"
     },
     {
       "name": "CannonDriver",

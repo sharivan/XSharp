@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "PararoidR5",
+  "eventId": 11,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/0b-pararoid-r-5",
+  "spans": [
+    {
+      "address": "01B4A5",
+      "length": 61,
+      "sha256": "99BA5A1374D844ABBFAA18947C770E63A621659C1D3AE4237F51078274306557",
+      "purpose": "Initial health 5, contact damage 2, gravity 48 and subtype flags"
+    },
+    {
+      "address": "01B55C",
+      "length": 193,
+      "sha256": "E84281A3F3385D0B3307AD7D9EBC9B2765EBC3D5937E12FA606437AA4920B229",
+      "purpose": "Face player, animation-gated jump, one RNG selection and ceiling collision"
+    },
+    {
+      "address": "01B61E",
+      "length": 282,
+      "sha256": "4C4EC8D2C02992717C5B21ECA4F2934B98E0C742B6F385022B5B2FAC7BB3D0AD",
+      "purpose": "Attachment to player pose and forced-input/escape handling"
+    },
+    {
+      "address": "01B87D",
+      "length": 101,
+      "sha256": "0853647EA6788F974F723CAB5C89CCC7FD3767991595A979BEC6F2D60EB01A81",
+      "purpose": "Player eligibility, capture overlap and RNG input selection"
+    },
+    {
+      "address": "06C1B7",
+      "length": 12,
+      "sha256": "95EA9A8D565E90BB26A61DCB98AE6CC95774604327A3FDCE747561B20DFDDC41",
+      "purpose": "Jump velocities and forced-input masks"
+    }
+  ],
+  "corrected": {
+    "initialHealth": 5,
+    "contactDamage": 2,
+    "initialGravitySubpixels": 48
+  },
+  "reviewedButPending": {
+    "jumpHorizontalSpeed": 320,
+    "jumpUpwardSpeeds": [
+      1008,
+      784
+    ],
+    "jumpRandomSelection": "$01:B5B9 calls RNG once and uses result & 2 to index $06:C1B7.",
+    "facing": "Initialization merges subtype into sprite flags; subsequent jump preparation faces current X. Do not make initial facing unconditionally face X.",
+    "capture": "$01:B61E attaches to native player pose using $06:C1C3/C1C4; $01:B710 forces input masks and escape count. Generic input lock for 40 ticks is an approximation and still requires replacement.",
+    "noExplicitActionAudio": "No action sound command in the actor handler reviewed here; generic hit/destruction helpers remain separate."
+  },
+  "boundary": "Only initial HP and gravity are corrected in this revision. Patrol/jump, parasite capture, subtype flags, native weapon/drops, collision and complete runtime parity remain pending; do not count this actor as a completed translation."
+}

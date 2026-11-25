@@ -632,9 +632,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0b-pararoid-r-5",
       "Entry": "01B449",
-      "Status": "pending native translation",
+      "Status": "native initial HP and gravity corrected; jump/capture translation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "pararoid-r5-source.json"
     },
     {
       "Game": "X2",
