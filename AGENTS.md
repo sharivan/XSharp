@@ -21,11 +21,17 @@ Replace `personal` with `business` when the user confirms that the work was done
 through their Business account. These are account categories, not email addresses
 or organization names. Preserve any other coauthor trailers.
 
-Use the account category confirmed by the user for the current chat. Confirmation
-continues to apply throughout that chat until the user says it changed. Do not
-infer the category from the model, Git identity, repository owner, or a previous
-chat. If a new chat has no confirmed category, ask before creating its first
-commit. Do not obtain or record authentication tokens or private account details.
+At each resumption and before creating commits, query the active Codex host's
+account metadata when available. In this desktop app,
+`mcp__codex_app.get_usage_limits` exposes `planType` in its rate-limit result.
+Use `business` for the recognized `team` / `business` plans and `personal` for
+recognized individual plans such as `free`, `go`, `plus` and `pro`. Never infer
+the category from quota percentages, the model, Git identity or repository owner.
+If the result is missing, conflicting or an unclassified plan, use an explicit
+confirmation from the current chat; ask only if neither source establishes the
+category. Do not assume a previous chat's account applies to a new chat.
+Do not read or store authentication tokens, account IDs, email addresses or other
+private account details for this purpose. Only the category belongs in commits.
 
 The user confirmed on 2026-11-25 that this existing chat and all its previous work
 up to the pause used their personal account. On resuming the same chat, the user
