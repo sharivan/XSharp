@@ -2,6 +2,13 @@
   {
     "Game": "X2",
     "Context": "Common",
+    "Command": 62,
+    "Name": "Disk Boy Shield Break",
+    "Evidence": "058EE9;058EEB"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
     "Command": 65,
     "Name": "Hanged Reploid Projectile Impact",
     "Evidence": "02D7FA;02D7FC;hanged-reploid-head-cues.csv"

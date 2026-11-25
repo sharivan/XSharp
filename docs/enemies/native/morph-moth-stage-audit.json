@@ -84,7 +84,7 @@
       "entry": "058C1F",
       "sourcePacket": "x2/49-disk-boy-08",
       "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
-      "status": "native initial HP corrected; controller and disk translation pending",
+      "status": "native body model matches 702 captured records; shield/projectile integration pending; engine actor remains idle",
       "sourceReview": "disk-boy-source.json",
       "runtimePolicy": "Idle until native control review"
     }
@@ -105,7 +105,8 @@
       "DiskBoy08": 11,
       "CannonDriver": 14,
       "GarakutaRobot": 7,
-      "HangedReploid": 9
+      "HangedReploid": 9,
+      "DiskBoyNativeBody": 2
     },
     "dx9Smoke": [
       "Hanged Reploid imported stage, cached cues and 180-frame state replay",
@@ -115,10 +116,10 @@
       "Hanged Reploid explicit torso/head weapon receivers, native fragments and head projectile/impact, cached cues and 180-update replay"
     ],
     "fullSuite": {
-      "passed": 2472,
+      "passed": 2489,
       "skipped": 24,
       "failed": 25,
-      "comparison": "Exactly the same 25 failing test names as the generic-idle baseline; no added failures."
+      "comparison": "Exactly the same 25 baseline failure names; source-context Disk Boy body tests pass, engine actor remains idle."
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {
@@ -127,6 +128,13 @@
       "pieceRecords": 71,
       "completeActorParity": "not certified"
     },
-    "genericIdlePolicy": "../generic-idle-policy.json; unreviewed controllers are idle, without disabling reviewed controls."
+    "genericIdlePolicy": "../generic-idle-policy.json; unreviewed controllers are idle, without disabling reviewed controls.",
+    "diskBoyBody": {
+      "activeRecords": 702,
+      "rngDraws": 5,
+      "throwCues": 3,
+      "landingCues": 2,
+      "runtime": "Not activated: linked shield/projectile controls pending"
+    }
   }
 }

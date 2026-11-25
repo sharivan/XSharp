@@ -786,6 +786,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-3E-disk-boy-shield-break.flac",
+      "originalManifest": "X2/Sfx/Clips/8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-3E-disk-boy-shield-break.flac.clip.json",
+      "sha256": "383F3B9106778B4483F04CEB068EB9404158401495DBD67E95CD714008F0ACC0",
+      "pcmSha256": "0BEEA27F8E6019DBA9A411E3BFBF27C92929F015E620F3FB9032B418AB966730",
+      "deduplicationKey": "8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac",
       "renamedFile": "X2/Sfx/Clips/x2-41-hanged-reploid-projectile-impact.flac",
       "originalManifest": "X2/Sfx/Clips/d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac.clip.json",

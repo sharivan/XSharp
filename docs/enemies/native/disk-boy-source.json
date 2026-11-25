@@ -4,7 +4,8 @@
   "actor": "DiskBoy08",
   "eventId": 73,
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
-  "sourcePacket": "x2/49-disk-boy-08",
+  "entry": "058C1F",
+  "status": "Body controller translated and native-context fixture passes; engine actor remains idle until separate shield/projectile integration is validated.",
   "spans": [
     {
       "address": "058C2C",
@@ -23,25 +24,196 @@
       "length": 110,
       "sha256": "74832BDED4D2FE9D87FAD9C10CE3FF4FDBC4BFD2DE3C4CA63E30AC6F7F5E9AAB",
       "purpose": "Disk cue before allocation and hop landing cue"
+    },
+    {
+      "address": "058C1F",
+      "length": 612,
+      "sha256": "1F82856DBD6AC5681589573BA6328273096B599EC048F40FC48325CFBA70C254",
+      "purpose": "Body initialization, nested state dispatch, wait/throw/hop and damage/destruction"
+    },
+    {
+      "address": "058E83",
+      "length": 376,
+      "sha256": "09B75DD3EEBB9FEFC675791D0F3A03C65BD10294F26C9943378C80AD3FF6F526",
+      "purpose": "Separate enemy 4A shield initialization, break, return and attachment"
+    },
+    {
+      "address": "058FFB",
+      "length": 398,
+      "sha256": "631234A4AC1476E48D103F7DFD304CCD374BE9A8B5B395A8B470C1FE1508FA5A",
+      "purpose": "Separate projectile 20 allocation, traversal, deceleration, aim and cleanup"
+    },
+    {
+      "address": "06D5D7",
+      "length": 54,
+      "sha256": "9E4B4379B15473A240C01353D04056C150D89A49F334840CC0C1C1C1EB99B9E9",
+      "purpose": "Body/shield/disc collision boxes, death fragment selectors and shield reattachment offsets"
+    },
+    {
+      "address": "08B05F",
+      "length": 20,
+      "sha256": "D9A2C110E92D4F8DF7D79A50F1218FCE0904B89F259717F9ECC5B0F78E2195B2",
+      "purpose": "Player weapon allocation writes emitted weapon ID plus one to 1F1E"
+    },
+    {
+      "address": "00CE8A",
+      "length": 8,
+      "sha256": "24616758903EE01F81F7EB49321C85549238672356BFC89945D06278EEF49119",
+      "purpose": "Logic counter update and per-update 1F1E pulse reset"
+    },
+    {
+      "address": "08DBAC",
+      "length": 23,
+      "sha256": "5EF8F9C5810585FF824FFA2E013DF68115454EC513483B7673F0265AD0AE4675",
+      "purpose": "A native player-hit service writes 8 to A07 and A08; raw context is not a charge counter"
     }
   ],
-  "corrected": {
+  "body": {
     "initialHealth": 16,
-    "contactDamage": 2
+    "contactDamage": 2,
+    "horizontalMotion": "None; facing selected once at native initialization.",
+    "distanceExclusive": 128,
+    "decisionBands": {
+      "0": "far: wait, no RNG draw",
+      "1": "near and 1F1E nonzero: low4<10 wait, <12 throw, else hop",
+      "2": "near, 1F1E zero and A07 nonzero: low4<2 wait, <6 throw, else hop",
+      "3": "near, both context bytes zero: low4<12 throw, else hop"
+    },
+    "wait": 60,
+    "waitInitialization": "Falls through and decrements to 59 in the same update.",
+    "hopUpwardSubpixels": 1287,
+    "gravitySubpixels": 64,
+    "animationAdvance": "Only the branches that explicitly call C673 advance scripts; do not advance a generic animation clock every update.",
+    "shieldFlags": {
+      "36": "condition: 1 attached/available, 0 broken, 80 returning acknowledgement",
+      "37": "held shield visibility/activity",
+      "38": "outstanding disk flag, cleared by its own projectile cleanup"
+    }
+  },
+  "components": {
+    "shield": {
+      "nativeEnemyId": 74,
+      "entry": "058E83",
+      "health": 1,
+      "weaponReceptionSelector": 12,
+      "breakCue": 62,
+      "breakEntry": "058EE9",
+      "return": "Separate gravity/overlap/owner animation handshake; not a generic frontal shield."
+    },
+    "disk": {
+      "projectileId": 32,
+      "entry": "058FFB",
+      "horizontalSubpixels": 1024,
+      "spawnOffset": [
+        36,
+        -10
+      ],
+      "lifetime": 100,
+      "behavior": "Pass X, decelerate horizontally while rising, wait 30, then aim toward the current player. Does not home back to its owner."
+    }
   },
   "sounds": [
     {
       "command": 59,
-      "context": "Common",
-      "address": "058DD7",
-      "action": "Disk throw; request precedes allocator including rejected allocation"
+      "address": "058DD5",
+      "action": "Disk throw before allocation; retained on allocation failure.",
+      "context": "Common"
     },
     {
       "command": 9,
-      "context": "Common",
-      "address": "058E35",
-      "action": "Hop landing"
+      "address": "058E33",
+      "action": "Landing after vertical hop.",
+      "context": "Common"
+    },
+    {
+      "command": 62,
+      "address": "058EE9",
+      "action": "Shield break, pending component runtime verification.",
+      "context": "Common"
+    },
+    {
+      "command": 35,
+      "address": "058CA0",
+      "action": "Final body death through shared explosion helper.",
+      "context": "Common"
     }
   ],
-  "boundary": "The initial HP correction and existing source-derived cue bindings do not replace the generic patrol/returning-shot AI. Native RNG thresholds, animation-gated attack, disk movement/return and shield logic, collision, weapon/drop tables and runtime parity remain pending."
+  "validation": {
+    "captureScript": "tools/bizhawk/MMX2_DiskBoy_Capture.lua",
+    "route": "Stage Select -> Morph Moth -> normal Right/B movement; no actor/camera/palette state writes.",
+    "activeBodyRecords": 702,
+    "activeShieldRecords": 702,
+    "activeDiskRecords": 300,
+    "bodyRngDraws": 5,
+    "bodyThrowCues": 3,
+    "bodyLandingCues": 2,
+    "bodyComparedFields": [
+      "position",
+      "velocity",
+      "state/step",
+      "animation address/timer/frame/flags",
+      "facing",
+      "distance band",
+      "wait counter",
+      "shield condition/visibility",
+      "sound command"
+    ],
+    "suppliedContexts": [
+      "Captured player X, 1F1E and A07 bytes",
+      "Five captured RNG returns; draw frames verified",
+      "Native update cadence",
+      "Solid collision grid extracted from imported X2/01.xlevel"
+    ],
+    "boundary": "Conditional body fixture equivalence, not global RNG, shield-break, projectile controller or complete stage parity.",
+    "runtime": "Not enabled: DiskBoy08 intentionally retains UsesGenericController=true and stays idle while linked shield/projectile integration is pending.",
+    "fullSuite": {
+      "passed": 2489,
+      "skipped": 24,
+      "failed": 25,
+      "comparison": "Exactly the preceding 25 failing test names; no added failures."
+    },
+    "sourceSpansMatched": 10,
+    "soundNaming": "Static queue site 058EEB identifies Common/3E as Disk Boy Shield Break; clip and clip.json renamed together without re-encoding. Runtime break cue capture pending."
+  },
+  "pending": [
+    "Native shield break/return model, runtime weapon receivers and owner cleanup",
+    "Native disk trajectories, aim helper, lifespan, slots and owner flag cleanup",
+    "Engine integration after linked controllers pass; current runtime remains idle",
+    "Original death fragment factory and native weapon/drop tables",
+    "Fully verified host adapters for both decision context bytes",
+    "Native collision/lag/pool behavior and complete actor parity"
+  ],
+  "captures": [
+    {
+      "path": "docs/enemies/native/captures/disk-boy-actors.csv",
+      "sha256": "264C69CA79433B185566D73B6C1C4899989E76367CFBEC86BEA7F400ED6E1A65"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-body.csv",
+      "sha256": "E5B1834743ACC5E98CB3FC438C5420D60FE747795FF5FD6BBD8853D7EB16DD7B"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-rng.csv",
+      "sha256": "9CE17B400B72578B6ACD2ACA11DFAA7EE865DA55597E5E6C49A8BC91469686EA"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-cues.csv",
+      "sha256": "AD771F9F935077A1EA2C7CA47928C093EDF8F41F95BD48DD7410017084171A32"
+    },
+    {
+      "path": "XSharp.Tests/Fixtures/Enemies/disk-boy-maps.txt",
+      "sha256": "F0377960FEC4C8E2FDD62AF3EADCB510FAC5F810BEEAED45CE30078D96B6535B",
+      "origin": [
+        640,
+        768
+      ],
+      "width": 10,
+      "height": 12
+    }
+  ],
+  "sourcePacket": "x2/49-disk-boy-08",
+  "corrected": {
+    "initialHealth": 16,
+    "contactDamage": 2
+  }
 }
