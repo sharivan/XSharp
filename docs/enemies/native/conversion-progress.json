@@ -482,9 +482,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0c-cannon-driver",
       "Entry": "038CF7",
-      "Status": "pending native translation",
+      "Status": "native subtype-specific health and contact damage corrected; multi-weapon controller pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "cannon-driver-source.json"
     },
     {
       "Game": "X2",
@@ -549,9 +550,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/16-garakuta-robot",
       "Entry": "07A3D5",
-      "Status": "pending native translation",
+      "Status": "native pursuit, layer and split-piece handlers reviewed; translation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "garakuta-robot-source.json"
     },
     {
       "Game": "X2",

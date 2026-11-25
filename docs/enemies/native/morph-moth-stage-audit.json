@@ -31,7 +31,8 @@
       "entry": "038CF7",
       "sourcePacket": "x2/0c-cannon-driver",
       "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
-      "status": "native controller review pending"
+      "status": "native subtype resistance/contact damage corrected; independent weapons pending",
+      "sourceReview": "cannon-driver-source.json"
     },
     {
       "name": "PararoidV1",
@@ -68,7 +69,8 @@
       "entry": "07A3D5",
       "sourcePacket": "x2/16-garakuta-robot",
       "sourceCodeSha256": "BE96CD104731050445CC751C4E0EE3EBF7A690C4A80896180E0FC71BE2208212",
-      "status": "native controller review pending"
+      "status": "native pursuit/layer/split-piece handlers reviewed; translation pending",
+      "sourceReview": "garakuta-robot-source.json"
     },
     {
       "name": "DiskBoy08",

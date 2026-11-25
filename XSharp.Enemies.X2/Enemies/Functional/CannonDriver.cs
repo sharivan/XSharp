@@ -9,8 +9,12 @@ namespace XSharp.Enemies.X2;
 /// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
 public sealed class CannonDriver : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(CannonDriver), new(EnemyMotion.Stationary, EnemyAttack.Spread, EnemyDefense.Normal, Health: 16, Damage: 4, Speed: 0, Range: 224, Period: 96, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Burst: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(CannonDriver), new(EnemyMotion.Stationary, EnemyAttack.Spread, EnemyDefense.Normal, Health: 10, Damage: 2, Speed: 0, Range: 224, Period: 96, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Burst: 3));
     public override EnemyDefinition Definition => Data;
+    // $06:C29D selects the three native controllers. The introductory subtype 0
+    // starts at $03:8DBC (10 HP); active subtypes 1/2 use $03:8ED6/8F71 (40 HP).
+    protected override EnemyProfile SelectProfile() => Subtype is 1 or 2
+        ? Data.Profile with { Health = 40 } : Data.Profile;
     [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
     [NotSerializable] private bool heavyCueQueued;
     protected override void Fire(Vector target)

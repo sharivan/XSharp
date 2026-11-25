@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "GarakutaRobot",
+  "eventId": 22,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/16-garakuta-robot",
+  "spans": [
+    {
+      "address": "07A3E0",
+      "length": 77,
+      "sha256": "3DCD803652ABB49B44A50257A8683D867652C9C568150D17A362AF3FD019EA33",
+      "purpose": "Initialize pursuit speed, gravity and first body layer"
+    },
+    {
+      "address": "07A493",
+      "length": 236,
+      "sha256": "3B3A29AFB6A562E7937F5009F0E86140A801C01C2BA52090EB2D655316F4C1DD",
+      "purpose": "Allocate two pieces and rebuild a body layer when both finish"
+    },
+    {
+      "address": "07A599",
+      "length": 67,
+      "sha256": "A162B6B7577ABC0EE4221EF2FD00570E968C1A4FA5D22C857469E99FD3F4B723",
+      "purpose": "Retarget X on global counter multiples of 64; half-pixel motion"
+    },
+    {
+      "address": "07A5DC",
+      "length": 50,
+      "sha256": "9DF6FDCAD7128979D440A3E586BFBA51879C705FE129F05FAD9494F6C45ED0BC",
+      "purpose": "Layer destruction changes HP, animation and rebuild delay"
+    },
+    {
+      "address": "07A60E",
+      "length": 69,
+      "sha256": "B81727A9C2EC976B9E3DFCDC8D9DDD88EB23741C2362266FFDD31268AD4204EB",
+      "purpose": "Cosmetic debris allocations"
+    },
+    {
+      "address": "06C49B",
+      "length": 10,
+      "sha256": "8194276B0AA836E4A507B5F8B53CFD0DA5326381104F339CC57F1154D4DBEB2A",
+      "purpose": "Layer animation, health and recovery delays"
+    }
+  ],
+  "reviewed": {
+    "initialHealth": 6,
+    "contactDamage": 1,
+    "gravitySubpixels": 64,
+    "horizontalSpeedSubpixels": 128,
+    "retarget": "Each global logic counter multiple of 64, not a home-centered swim.",
+    "layerHealth": [
+      6,
+      6,
+      10
+    ],
+    "layerRecoveryDelay": [
+      90,
+      75,
+      60
+    ],
+    "pieces": "After a layer breaks, allocate two linked small-object type 04 components with subtype (layer-1)*2 + index. After both finish, remove them, decrement the layer index, restore HP/animation and recover for 90 updates.",
+    "damage": "The third layer destruction is terminal; previous layers do not use generic final death.",
+    "audio": "No explicit action cue in the reviewed body handlers. Shared destruction and the linked pieces still require separate source review."
+  },
+  "boundary": "Source review only. Current generic Swim/Aimed controller, 12 HP and damage 2 are incompatible with the body-layer controller; replacing only total HP would also be wrong. Translate pursuit, layers and both linked pieces together, then remove invented aimed shots. No native parity certification."
+}

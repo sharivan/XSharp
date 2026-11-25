@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "CannonDriver",
+  "eventId": 12,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/0c-cannon-driver",
+  "spans": [
+    {
+      "address": "038D02",
+      "length": 71,
+      "sha256": "6E18A0518E58606ADF89C6DD75AAA1735137596769666A5B08586F2C89F08F84",
+      "purpose": "Subtype selects three controls; contact damage 2"
+    },
+    {
+      "address": "038DB2",
+      "length": 19,
+      "sha256": "9011CD53A014711ED7A1C7C035461F28715F9DE9EF132185238BA766171C7CFE",
+      "purpose": "Introductory component starts at 10 HP"
+    },
+    {
+      "address": "038ED0",
+      "length": 16,
+      "sha256": "5AE820DE550D730388A58B94B9A047737F473519A260A70BE9F8C6D91858A1C3",
+      "purpose": "Active heavy control sets 40 HP"
+    },
+    {
+      "address": "038F71",
+      "length": 10,
+      "sha256": "D2B64BAACBD06EFFC1259879762C8A04848203100438D55675E65E3BABE0938A",
+      "purpose": "Alternate control sets 40 HP"
+    },
+    {
+      "address": "06C29D",
+      "length": 9,
+      "sha256": "DEBFDBE6163DD6E586034A0E1313D5CEF6D9567DA796F9EED78537B122F917E7",
+      "purpose": "Native three-byte subtype selector records"
+    }
+  ],
+  "corrected": {
+    "contactDamage": 2,
+    "initialHealthBySubtype": {
+      "0": 10,
+      "1": 40,
+      "2": 40
+    },
+    "subtypeTable": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        0
+      ]
+    ]
+  },
+  "reviewedSounds": [
+    {
+      "command": 36,
+      "address": "038EC1",
+      "action": "Heavy weapon after successful allocation"
+    },
+    {
+      "command": 36,
+      "address": "038F6C",
+      "action": "Alternate heavy weapon after successful allocation"
+    },
+    {
+      "command": 1,
+      "address": "038FB9",
+      "action": "Separate light weapon after successful allocation"
+    }
+  ],
+  "boundary": "Only subtype-specific initial health and contact damage were corrected here. Existing heavy cue binding remains. Native intro activation, independent weapons, their timing, trajectories/graphics and light cue, hitboxes, destruction, culling, weapon/drop tables and runtime parity are pending."
+}
