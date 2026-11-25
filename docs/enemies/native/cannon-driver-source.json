@@ -485,6 +485,18 @@
       "length": 94,
       "sha256": "BF67EA590FF343495151A8C5A12D239AC713FED908FF70D2C406C2BC88527C7D",
       "purpose": "Native tile lookup and within-tile X/Y+1 coordinates"
+    },
+    {
+      "address": "08CE4C",
+      "length": 350,
+      "sha256": "0E37538B9D1174FD4B9E74FD1660D7EAC945D51B0390676F8487702C7F96D92C",
+      "purpose": "Horizontal probe order, dispatch and CF7D flat-wall correction"
+    },
+    {
+      "address": "08D00E",
+      "length": 227,
+      "sha256": "8D5BC73C88CDD1C7ADAA43715905135B1E1AAE7425A9F126C4EF6B9B95648A97",
+      "purpose": "Ceiling probe dispatch and D0DC flat-ceiling correction"
     }
   ],
   "corrected": {
@@ -1252,5 +1264,47 @@
     ],
     "scope": "CannonDriverIntroFloor implements only empty/flat-solid floor dispatch after the horizontal phase. Unsupported geometry is explicit; it is not wired into live actors or advertised as a complete terrain service. The440-update control fixture now computes floor correction from recorded tile queries rather than injecting native resolved Y. Full intro scene/bike and horizontal/ceiling collision bridges remain pending.",
     "selectedPassed": 161
+  },
+  "introTerrainFixture": {
+    "script": "tools/bizhawk/MMX2_CannonDriver_TerrainProbe.lua",
+    "sourceScriptLfSha256": "AFCCBF1A1CDE55C79DDE470CE1FEFDE73B7EF8BC0A0DED519235C9CD64188649",
+    "nativeContexts": "Native New Game/bike state followed without position/stage/camera/scene/palette writes to first flight and apex. Each branch restores the same native context.",
+    "controlledInput": "At08:CBC9, substitute A=3B for selected empty terrain-query returns. No actor state, positions, velocity, flags or collider is modified.",
+    "trials": 12,
+    "terrainQueries": 55,
+    "controlledReturns": 13,
+    "branches": [
+      "empty ascending",
+      "wall first/second/third probe",
+      "ceiling first/second/third probe",
+      "wall plus ceiling",
+      "floor first/second/third probe",
+      "wall plus floor"
+    ],
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-terrain-inputs.csv",
+        "sha256": "90DE5264ACB24120DFE84D3A9BD7DE5E2B0A9DED6FB8B8658863D219B31245B8"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-terrain-probes.csv",
+        "sha256": "221DE0CCD30FAA6B4670A16EC241E0A2562971F225F1CA75164F93D6F7D6F27A"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-intro-terrain-results.csv",
+        "sha256": "A32967C6B9BAF032A3D716358AC676E58B5ADF34EC79E21D0A725C7151DA7D8F"
+      }
+    ],
+    "runtimeModel": "AdvanceOnTerrain now applies the reviewed00/3B horizontal phase before ceiling/floor, then only floor bit4 starts landing. It adds no serialized fields and does not replace engine physics.",
+    "naturalReplay": "All142 natural terrain queries are checked in order, plus441 control-state records,224 RNG return words,108 ambient particles, eight pieces, three heavy shots and one landing shake.",
+    "boundary": "Conditional original-context branch equivalence, not natural paired stage/gameplay parity. Other geometry explicitly unsupported; introductory actor0 remains idle until scene/engine bridge is completed.",
+    "validation": {
+      "selectedPassed": 170,
+      "fullPassed": 2615,
+      "fullSkipped": 8,
+      "fullFailed": 25,
+      "sameFailureNamesAsPrevious": true
+    }
   }
 }

@@ -24,6 +24,21 @@ internal sealed class CannonDriverIntroMotion : ICannonDriverProjectileOwner
     internal CannonDriverIntroMotion(Vector origin)
     {Origin=origin;Set(0);}
 
+    /// <summary>Reviewed C2B0 terrain path; scene/allocator/RNG inputs remain external.</summary>
+    internal void AdvanceOnTerrain(byte tick,bool sceneActivated,Func<byte,bool> allocatePiece,
+        Func<bool> allocateAmbient,Func<ushort> random,Action<Vector> ambient,Action<Vector> burst,
+        Func<Vector,byte> terrain,Func<CannonDriverLaunch,bool> allocateShot,Action<byte> sound,
+        bool facingRight=false,bool airborne=false)
+    {
+        var previous=Origin;
+        Advance(tick,sceneActivated,allocatePiece,allocateAmbient,random,ambient,burst,moved=>
+        {
+            var result=CannonDriverIntroTerrain.Resolve(previous,moved,Upward,facingRight,airborne,terrain);
+            Origin=result.Origin;
+            return (result.Contact&4)!=0?Origin.Y:null;
+        },allocateShot,sound);
+    }
+
     internal void Advance(byte tick,bool sceneActivated,Func<byte,bool> allocatePiece,
         Func<bool> allocateAmbient,Func<ushort> random,Action<Vector> ambient,Action<Vector> burst,
         Func<Vector,FixedSingle?> floorOriginY,Func<CannonDriverLaunch,bool> allocateShot,Action<byte> sound)

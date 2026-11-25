@@ -729,3 +729,43 @@ The selected Cannon Driver/Morph Moth/common-audio/inventory checks pass161
 cases with the pinned X2 ROM enabled. No new full-suite run was needed for this
 headless component milestone; the preceding full-suite baseline remains the
 previously recorded2,597 passes, eight skips and25 unrelated failure names.
+
+
+## Introductory horizontal and ceiling branches
+
+CannonDriverIntroTerrain extends the reviewed flat path to the native horizontal
+phase (CE4C/CEB5/CF7D), followed by ceiling (D00E/D0DC) or floor. Horizontal probes
+sample center height, top, then bottom at the leading edge. A hit stops the
+remaining horizontal probes; subsequent vertical queries use the corrected X.
+CF7D uses tile-local X+1 and preserves byte04. Contact bit1 denotes a nonnegative
+horizontal offset; bit2 denotes a negative one. Ceiling probes use center,
+left, right and move below the tile through D0DC, preserving fractional Y and
+setting bit8. The introductory control itself reacts only to floor bit4;
+ceiling contact does not zero its upward velocity.
+
+AdvanceOnTerrain uses this resolver from the existing introductory state
+machine without adding serialized fields. The440-update fixture now checks all
+142 natural queries in order, including72 horizontal and21 ceiling queries,
+and still compares441 native control rows,224 RNG return words,108 ambient
+particles, eight fragments, three heavy shots and one landing shake.
+
+The separate TerrainProbe script follows the native bike state to first flight
+and apex. It restores each unmodified native context and replaces only selected
+terrain-query accumulator returns at08:CBC9 with3B. This is deliberately a
+controlled branch fixture, not a natural-stage replay. Twelve branches generate
+55 queries and13 substituted returns: empty ascent; first/second/third wall,
+ceiling and floor hits; wall+ceiling; wall+floor. Original returned terrain was00
+in every query. The model independently reproduces query positions/order,
+short-circuits, corrected subpixel coordinates and contact bits from the native
+results. No actor position, speed, flags, collider, player, stage, camera,
+palette or scene field is changed by this probe.
+
+Eight additional unit cases cover mirroring, both movement directions, wall
+correction before floor tests, ceiling early termination, combined contacts and
+integer-X no-movement. The complete component still only covers00/3B after the
+native collision mask; unsupported shapes remain explicit. The live actor and
+intro-bike scene producer are not activated by these model/API changes.
+
+Validation:170 selected checks pass. The full suite has2,615 passes, eight
+skips and the exact same25 failure names as the preceding ambient milestone.
+The source-span hashes are included in this ROM-enabled run.
