@@ -37,13 +37,24 @@ internal sealed class X2DebrisMotion
         }
     }
 
-    internal bool Step(int cameraX, int cameraY)
+    internal void InitializePararoid(Vector origin, byte subtype, short horizontal, short upward)
+    {
+        if (subtype is < 3 or > 5) throw new ArgumentOutOfRangeException(nameof(subtype));
+        Origin = origin;
+        Counter = 0;
+        VelocityX = horizontal;
+        VelocityY = upward;
+        Animation = new PararoidDebrisAnimation();
+        Animation.Set(subtype);
+    }
+
+    internal bool Step(int cameraX, int cameraY, int gravity = 48)
     {
         Counter = unchecked((byte)(Counter + 1));
         if (unchecked((ushort)(Origin.X.Floor() - cameraX + 64)) >= 384 ||
             unchecked((ushort)(Origin.Y.Floor() - cameraY + 64)) >= 352)
             return false;
-        VelocityY = unchecked((short)(VelocityY - 48));
+        VelocityY = unchecked((short)(VelocityY - gravity));
         Origin = new Vector(Coordinate((Origin.X.RawValue >> 8) + VelocityX),
             Coordinate((Origin.Y.RawValue >> 8) - VelocityY));
         Animation.Advance();
@@ -67,5 +78,14 @@ internal sealed class X2DebrisMotion
         private static readonly X2AnimationScript Body = new(0xA6CC, [new(1, 0x80, 26)], 0);
         private static readonly X2AnimationScript Side = new(0xA6D1, [new(1, 0x80, 27)], 0);
         protected override X2AnimationScript Script(byte id) => id == 10 ? Body : Side;
+    }
+
+    [Serializable]
+    private sealed class PararoidDebrisAnimation : X2AnimationCursor
+    {
+        private static readonly X2AnimationScript Small = new(0xAFFA, [new(16, 0x80, 47)], 0);
+        private static readonly X2AnimationScript Medium = new(0xAFFF, [new(16, 0x80, 48)], 0);
+        private static readonly X2AnimationScript Large = new(0xB004, [new(16, 0x80, 49)], 0);
+        protected override X2AnimationScript Script(byte id) => id switch { 3 => Small, 4 => Medium, _ => Large };
     }
 }

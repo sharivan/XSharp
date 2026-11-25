@@ -46,7 +46,8 @@ internal sealed class PararoidS38FreeMotion
         Animate();
     }
 
-    internal void Advance(int playerX, Vector camera, Func<ushort> draw, Func<Vector, CollisionData> collisionAt)
+    internal void Advance(int playerX, Vector camera, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
+        Func<Vector, bool>? spawnDebris = null)
     {
         if (Rebuild) return;
         switch (Action)
@@ -93,7 +94,7 @@ internal sealed class PararoidS38FreeMotion
                 Exit(camera, draw);
                 break;
             case 8:
-                Descend(camera, draw);
+                Descend(camera, draw, spawnDebris);
                 break;
             case 10:
                 if (Step == 0)
@@ -161,12 +162,21 @@ internal sealed class PararoidS38FreeMotion
         if (Origin.Y.Floor() > camera.Y + 192) Next();
     }
 
-    private void Descend(Vector camera, Func<ushort> draw)
+    private void Descend(Vector camera, Func<ushort> draw, Func<Vector, bool>? spawnDebris)
     {
         if (Step == 0)
         {
-            // $01:C9D9 draws two values for each of three allocated debris actors.
-            for (int i = 0; i < 6; i++) _ = draw();
+            for (int i = 0; i < 3; i++)
+            {
+                // $C9D9 allocates before drawing. Failed attempts still advance the action.
+                // Standalone trace replay assumes success when no content factory is supplied.
+                if (spawnDebris != null) spawnDebris(Origin);
+                else
+                {
+                    _ = draw();
+                    _ = draw();
+                }
+            }
             horizontal = 0;
             Step = 2;
         }

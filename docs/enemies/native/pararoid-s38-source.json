@@ -210,11 +210,11 @@
     "captureScriptRevision": "58890ac"
   },
   "engine": {
-    "scope": "Both revision-matched encounters, attachment, linked chassis motion and audio, separate center damage, detached action scripts, reassembly and teardown cadence.",
+    "scope": "Both revision-matched encounters, attachment, linked chassis motion and audio, separate center damage, detached action scripts, reassembly and teardown cadence. Shared-pool type-2B exit debris with native trajectories and rendering.",
     "pending": [
       "Additional chassis component actors and their visual/combat reactions",
       "Remaining projectile poses and weapon damage tables",
-      "Assembly, exit and defeat debris visuals, native pool-full behavior, final native pickup"
+      "Assembly and defeat debris visuals, final native pickup, and global allocation/RNG scheduling"
     ]
   },
   "arenaProbe": {
@@ -652,7 +652,7 @@
     "pending": [
       "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
       "Implement the remaining separately destructible scrap parts and validate their weapon damage tables.",
-      "Implement the three exit-debris actors and model failed native allocations when validating RNG under pool pressure.",
+      "Validate complete-encounter allocation pressure and global RNG scheduling across other actors.",
       "Validate independent part rendering/flash, hitstop and global RNG scheduling against a complete native encounter replay."
     ],
     "detachmentProbe": {
@@ -1046,7 +1046,7 @@
         "01:C918": "Restore the saved body HP when releasing the body."
       },
       "runtime": "A separate Enemy receives armor hits through normal weapon collision/damage. The assembled parent retains its saved body HP. Gate E0 is reached after 224 updates, dispatching action 0E. The following update releases the body at 01:C918, using its original animation and detached controller. Reassembly creates a new linked chassis and 30-HP center.",
-      "pending": "Additional independently destructible scrap parts, native part rendering/flash, native allocation failures and debris visuals require implementation.",
+      "pending": "Additional independently destructible scrap parts, native part rendering/flash, assembly/defeat debris visuals and complete-encounter allocation timing require implementation.",
       "validation": [
         "DX9 LevelSmoke hit the independent 30-HP receiver using a live buster projectile, preserving the body at 36 HP.",
         "The normal damage/explosion path emitted Common 20,23,24 in that order.",
@@ -1059,5 +1059,133 @@
       ],
       "legacyState": "On the first update of an older live fight that has a linked chassis and a combat-ready arena, create the missing receiver and restore the assembled parent damage gate. Existing controller layouts are retained."
     }
+  },
+  "exitDebris": {
+    "status": "Translated and integrated; complete-encounter scheduling remains unverified.",
+    "sources": {
+      "01:C5FF": "Three emitter attempts before the descent/reassembly action.",
+      "01:C9D9": "Try the shared small-object allocator first; return on failure before drawing RNG. Successful allocation draws a vector and a subtype.",
+      "00:DA97": "Forty 32-byte small-object slots at WRAM 1818..1CF8.",
+      "06:C437": "Eight records of signed horizontal speed, upward speed, horizontal origin offset and facing flags.",
+      "06:C42F": "Subtype selection table: 5,4,4,4,4,4,3,3.",
+      "06:EB44": "Subtype 3..5 initializer records use animation/render group 14, selectors 25/26/27 and priority 2.",
+      "01:F068": "Small-object initializer preserves the supplied velocities and gravity for these subtypes.",
+      "01:F10A": "Increment the byte counter; remove outside the camera-relative window before flight.",
+      "01:F11F": "Apply gravity 40 before integrating position, then advance the animation.",
+      "01:F127": "Alternate draw requests using small-slot parity and the tighter visibility window.",
+      "00:D45F": "Object field 16 selects the animation/render directory. Field 18 is the VRAM tile base, not a second sprite directory."
+    },
+    "vectors": {
+      "horizontal": [
+        -292,
+        -170,
+        -170,
+        -134,
+        134,
+        170,
+        170,
+        292
+      ],
+      "upward": [
+        918,
+        1176,
+        1176,
+        1386,
+        1386,
+        918,
+        918,
+        918
+      ],
+      "offsetX": [
+        -12,
+        -6,
+        -6,
+        -2,
+        2,
+        6,
+        6,
+        12
+      ],
+      "nativeFacingFlags": [
+        64,
+        64,
+        64,
+        64,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "sound": "No sound command occurs in the emitter or fragment initializer/flight path. Fragments remain silent.",
+    "graphics": {
+      "resource": "XSharp/Assets/Sprites/Enemies/X2/Pararoid S-38 & Old Robot.png",
+      "reuse": "The optional X2 assembly links the existing image as pararoid-debris.png; no duplicate image file is added.",
+      "nativePoses": [
+        47,
+        48,
+        49
+      ],
+      "nativeAnimationScripts": [
+        "AFFA",
+        "AFFF",
+        "B004"
+      ],
+      "duration": 16,
+      "crops": [
+        [
+          97,
+          138,
+          8,
+          8
+        ],
+        [
+          105,
+          131,
+          16,
+          16
+        ],
+        [
+          125,
+          132,
+          16,
+          16
+        ]
+      ],
+      "pivots": [
+        [
+          4,
+          4
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "verification": "Compared the existing regions with native VRAM/CGRAM: all visible pixels match at SNES 5-bit color precision, and transparent masks contain no additional opaque pixels."
+    },
+    "capture": {
+      "route": "Stage Select selection, same-stage checkpoint 3 reload and normal-input approach. Reload that valid active-arena state, then set the linked destruction bit at relative update 419 to isolate detachment. This bypasses weapon damage/explosion.",
+      "fixture": "docs/enemies/native/captures/pararoid-s38-debris.csv",
+      "sha256": "1F7658EF4CD8DBB7E09EFC0EE69152E18C2FF886E90DFB6E223E398D2D401699",
+      "rows": 1819,
+      "initializations": 35,
+      "bodyTrace": "The accompanying 2000-row body capture is byte-identical to the preserved native detachment trace. Camera columns come from the matching Stage Select replay, including room shake.",
+      "scheduling": "The flight test supplies observed native counter deltas (0..2 logic updates per sample). Repeated video samples are not treated as new logic updates. It does not validate native lag scheduling."
+    },
+    "runtime": "A serializable Sprite owns the shared pool slot, animation, flight and visibility state. It disables collision/touch/drops, releases the slot on removal, and uses the precached small-piece sheet. The bounded slot policy is optional, following UseOriginalObjectSlots.",
+    "validation": [
+      "All 1819 sampled positions, velocities, counters, animation addresses/timers/flags and draw requests match with supplied native initialization, camera and update cadence.",
+      "Headless factory test fills all 40 slots: failure creates no entity and consumes no RNG. Releasing slot 1878 permits a spawn with exactly two RNG draws and preserved X/Y fractions; removing the fragment releases the slot.",
+      "Full XSharp.Tests run: 2364 passed and the same 31 failing names as the preceding 2362-pass baseline.",
+      "28 Lua tool tests passed after adding particles.csv to the controlled detachment capture.",
+      "DX9 LevelSmoke passed both encounters, cached audio, independent armor damage, native jumps, exit debris and reassembly. A save taken with all three fragments active reproduced 20 subsequent rendered frames, including positions, velocities, visibility and poses. The rendered capture showed transparent small-piece crops without magenta rectangles.",
+      "The first graphical run found the old PNG was not embedded. The X2 content project now links that existing file as a resource; the repeated graphical run passed. No gameplay-time resource loading is introduced."
+    ],
+    "limits": "The fixture supplies native initial velocities/fractions and update cadence. It does not establish global RNG, all other small-object producers, native lag, or complete encounter parity."
   }
 }

@@ -57,6 +57,7 @@ public sealed class PararoidS38 : ContentEnemy
         Engine.PrecacheEntityAssets<PararoidS38Armor>();
         Engine.PrecacheEntityAssets<PararoidS38Free>();
         Engine.PrecacheEntityAssets<PararoidS38Scrap>();
+        Engine.PrecacheEntityAssets<PararoidS38Debris>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Common");

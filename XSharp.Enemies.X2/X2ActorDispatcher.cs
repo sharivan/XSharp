@@ -10,6 +10,10 @@ namespace XSharp.Enemies.X2;
 /// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
 public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 {
+    private static readonly short[] PararoidDebrisHorizontal = [-292, -170, -170, -134, 134, 170, 170, 292];
+    private static readonly short[] PararoidDebrisUpward = [918, 1176, 1176, 1386, 1386, 918, 918, 918];
+    private static readonly int[] PararoidDebrisOffsets = [-12, -6, -6, -2, 2, 6, 6, 12];
+    private static readonly byte[] PararoidDebrisSubtypes = [5, 4, 4, 4, 4, 4, 3, 3];
     [Serializable]
     private sealed class FragmentRequest
     {
@@ -67,6 +71,22 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         shot.LaunchFacing = facing;
         shot.AssignSlot(slot);
         shot.Spawn();
+        return true;
+    }
+
+    internal bool SpawnPararoidDebris(Vector origin)
+    {
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        var fragment = Engine.Entities.Create<PararoidS38Debris>().Target;
+        if (!small.TryAllocate(fragment.Index, out var slot))
+            throw new InvalidOperationException("Small object allocation changed during Pararoid debris creation.");
+        // $06:C437 has eight records of velocity X/Y, origin X offset and render flags.
+        int choice = Engine.RNG.NextValue() & 7;
+        byte subtype = PararoidDebrisSubtypes[Engine.RNG.NextValue() & 7];
+        fragment.Initialize(slot, origin.RoundToFloor() + (PararoidDebrisOffsets[choice], 0), subtype,
+            PararoidDebrisHorizontal[choice], PararoidDebrisUpward[choice], choice < 4 ? Direction.RIGHT : Direction.LEFT);
+        fragment.Spawn();
         return true;
     }
 

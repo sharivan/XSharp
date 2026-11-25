@@ -6,7 +6,7 @@ using XSharp.Enemies.X2;
 
 internal static class PararoidS38Smoke
 {
-    internal static int Run(BaseEngine engine)
+    internal static int Run(BaseEngine engine, string? capturePath = null)
     {
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 1 &&
             engine.HasNativeSoundAssets(OriginalGame.X2, "Song-12"),
@@ -170,13 +170,25 @@ internal static class PararoidS38Smoke
 
         void CheckReassembly()
         {
-            bool sawJump = false;
+            bool sawJump = false, sawDebris = false;
             for (int i = 0; i < 4000 && !Body().Invincible; i++)
             {
                 BaseEngine.RunSingleFrame();
                 sawJump |= Body().Velocity.Y < 0;
+                var fragments = engine.Entities.OfType<XSharp.Engine.Entities.Sprite>()
+                    .Where(actor => actor.Alive && actor.GetType().Name == "PararoidS38Debris").ToArray();
+                if (fragments.Length == 3 && !sawDebris)
+                {
+                    sawDebris = true;
+                    using var debrisState = new MemoryStream();
+                    using (var writer = new BinaryWriter(debrisState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+                    var expectedDebris = ObserveDebris();
+                    debrisState.Position = 0;
+                    using (var reader = new BinaryReader(debrisState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+                    Require(ObserveDebris().SequenceEqual(expectedDebris), "Exit debris diverged after state restoration.");
+                }
             }
-            Require(sawJump && Body().Invincible && Body().PixelOrigin.Y > engine.Camera.Top + 256,
+            Require(sawJump && sawDebris && Body().Invincible && Body().PixelOrigin.Y > engine.Camera.Top + 256,
                 "The free body did not jump and descend into its native reassembly path.");
             using var rebuildState = new MemoryStream();
             using (var writer = new BinaryWriter(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
@@ -184,6 +196,32 @@ internal static class PararoidS38Smoke
             rebuildState.Position = 0;
             using (var reader = new BinaryReader(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
             Require(FinishReassembly().SequenceEqual(expected), "The new linked chassis diverged after restoring reassembly.");
+        }
+
+        string[] ObserveDebris()
+        {
+            var trace = new List<string>();
+            bool captured = false;
+            for (int i = 0; i < 20; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                foreach (var fragment in engine.Entities.OfType<XSharp.Engine.Entities.Sprite>()
+                    .Where(actor => actor.Alive && actor.GetType().Name == "PararoidS38Debris").OrderBy(actor => actor.Index))
+                {
+                    Require(fragment.CurrentAnimation.CurrentFrame is >= 0 and <= 2,
+                        "Exit debris selected a whole-enemy frame.");
+                    trace.Add($"{i}:{fragment.Index}:{fragment.Origin}:{fragment.Velocity}:{fragment.Visible}:{fragment.CurrentAnimation.CurrentFrame}");
+                    if (capturePath != null && fragment.Visible && !captured)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
+                        using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                        SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
+                        captured = true;
+                    }
+                }
+            }
+            Require(trace.Count > 0, "Exit debris was not observed in flight.");
+            return trace.ToArray();
         }
 
         XSharp.Math.Fixed.Geometry.Vector[] FinishReassembly()

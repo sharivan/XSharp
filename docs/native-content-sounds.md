@@ -667,8 +667,14 @@ actor or stage state before an engine cue can be assigned:
     facing, action scripts and animation state using native per-call RNG
     observations. Reassembly produces a new linked chassis and damage
     receiver, with save-state replay covered by LevelSmoke. Additional
-    scrap parts, exit-debris visuals and independent part rendering remain
-    pending. Global RNG and failed native allocations require further audit.
+    scrap parts and independent part rendering remain pending. Exit emits
+    three silent type-2B fragments through the shared small-object pool.
+    `$01:C9D9` allocates before its two RNG draws; a full pool consumes none.
+    The fragment controller preserves supplied velocities, applies gravity 40
+    before motion and alternates drawing by native slot parity. A fixture
+    checks 1,819 samples with supplied native initialization, camera and
+    logic-update cadence. Global RNG and complete-encounter allocation
+    timing require further audit.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

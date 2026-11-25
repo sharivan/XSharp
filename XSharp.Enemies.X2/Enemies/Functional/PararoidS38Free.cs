@@ -39,7 +39,8 @@ internal sealed class PararoidS38Free : Entity
         if (Engine.FrameCounter == restartedFrame) return;
         Motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor(),
             Engine.Camera.LeftTop, Engine.RNG.NextValue, point =>
-                Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
+                Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE,
+            X2EnemyFactories.EnsureDispatcher(Engine).SpawnPararoidDebris);
         body.Origin = Motion.Origin;
         body.Velocity = Motion.Velocity;
         body.Direction = Motion.Facing;

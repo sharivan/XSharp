@@ -11,5 +11,7 @@
     <EmbeddedResource Include="Assets/Sprites/Enemies/X2/scriver.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X2/scriver-native.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X2/aclanda-native.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/X2/Pararoid S-38 &amp; Old Robot.png"
+                      Link="Assets/Sprites/Enemies/X2/pararoid-debris.png" />
   </ItemGroup>
 </Project>

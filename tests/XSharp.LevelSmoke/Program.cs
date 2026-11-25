@@ -74,7 +74,7 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
-            if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine);
+            if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine, capturePath);
             if (level.PrepareSubTanks)
                 return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);

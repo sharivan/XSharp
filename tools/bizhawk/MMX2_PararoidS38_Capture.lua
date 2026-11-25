@@ -6,7 +6,7 @@ local approach = assert(loadfile(folder.."MMX2_PararoidS38_Approach.lua"))().new
 local status=assert(io.open(out.."/boot.txt","w"))
 local trace=assert(io.open(out.."/trace.csv","w"))
 local frames=assert(io.open(out.."/frames.csv","w"))
-local draws
+local draws, particles
 local function csv(file,...)
   file:write(table.concat({...},",").."\n")
 end
@@ -54,11 +54,20 @@ local function captureDetachment()
       csv(status,"ForcedLinkedDestruction",emu.framecount(),child)
     end
     log(frames,emu.framecount(),"-",slot,0)
+    for small=0x1818,0x1CF8,0x20 do
+      if r8(small)~=0 and r8(small+0x0A)==0x2B then
+        csv(particles,emu.framecount(),small,r8(small),r8(small+0x0B),r24(small+4),r24(small+7),
+          r16(small+0x1A),r16(small+0x1C),r8(small+0x1E),r8(small+0x10),r8(small+0x16),r8(small+0x18),
+          r16(small+0x14),r8(small+0x13),r8(small+0x17),r8(small+0x0F),r8(small+0x11),r8(small+0x0E),
+          r16(0x1E5D),r16(0x1E60))
+      end
+    end
     route.step()
     if i%120==0 then
       frames:flush()
       trace:flush()
       draws:flush()
+      particles:flush()
     end
   end
   recordEntry("DetachedBody")
@@ -125,6 +134,8 @@ local function main()
   end
   if probe=="detach" then table.insert(sites,0x01C918) end
   if probe=="detach" then
+    particles=assert(io.open(out.."/particles.csv","w"))
+    csv(particles,"frame,slot,mode,subtype,x,y,vx,vy,gravity,counter,animGroup,tileBase,anim,timer,pose,flags,render,visible,camX,camY")
     draws=assert(io.open(out.."/draws.csv","w"))
     csv(draws,"frame,pc,value")
     for _,site in ipairs({0x01C4A8,0x01C595,0x01C627,0x01C9ED,0x01CA23}) do
@@ -191,4 +202,5 @@ local ok,err=xpcall(main,debug.traceback)
 if not ok then status:write("Error "..err.."\n") end
 status:close() trace:close() frames:close()
 if draws then draws:close() end
+if particles then particles:close() end
 client.exit()
