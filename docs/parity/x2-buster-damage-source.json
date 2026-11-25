@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "scope": "Default outgoing unarmored buster damage against common resistance rows, not universal damage against every receiver.",
+  "commonRowHex": "03050A08300405",
+  "weaponIndexes": {
+    "normal": 0,
+    "semiCharged": 1,
+    "upgradedChargedNotImplementedHere": 2,
+    "charged": 3,
+    "dashNormal": 6
+  },
+  "damage": {
+    "normal": 3,
+    "semiCharged": 5,
+    "charged": 8,
+    "dashNormal": 5
+  },
+  "sourceSpans": [
+    {
+      "address": "08DA9B",
+      "length": 158,
+      "sha256": "5B78E5FC65DAF8D4D4C3AA748439E907EC9D436F9CD62105E0883C7AE6115F60",
+      "bytesHex": "C2208E301FBD0A0029FF008D0000C90700D0047B9D3800A52829FF000AA8B9A4F3186D0000A8E2209C0500AD00008D2F1FA9018D0400A900EBB9A4F3100E8E0000297FAAFC79DBAE00008051D0039C0400AD2F1FC919F004C91AD006A934221E8500A527297F38F9A4F33021F01F8527A920221E8500A9089D01009E02009E0300BD0A00C90FF011FE3000800C6427A9FF8D0400A9069D0100A9800427A9",
+      "purpose": "Receiver $28 selects row pointer at F3A4; weapon $0A indexes the row; subtract selected byte from receiver HP."
+    },
+    {
+      "address": "06F3A4",
+      "length": 10,
+      "sha256": "91D561844DA1ECEF9E7F4555B23D60F0953F25C424F5A67F0BA13B69AD52D8F8",
+      "bytesHex": "B2006600FE0024012401",
+      "purpose": "Receiver selectors 0..4: rows F456, F40A, F4A2, F4C8, F4C8"
+    },
+    {
+      "address": "06F40A",
+      "length": 7,
+      "sha256": "C24812A5BA43DFA2E10E081E901E7CAD8188ED1A7412A336E824A71B09C314C6",
+      "bytesHex": "03050A08300405",
+      "purpose": "Common receiver 1 first seven weapon indexes"
+    },
+    {
+      "address": "06F4A2",
+      "length": 7,
+      "sha256": "C24812A5BA43DFA2E10E081E901E7CAD8188ED1A7412A336E824A71B09C314C6",
+      "bytesHex": "03050A08300405",
+      "purpose": "Common receiver 2 first seven weapon indexes"
+    },
+    {
+      "address": "06F4C8",
+      "length": 7,
+      "sha256": "C24812A5BA43DFA2E10E081E901E7CAD8188ED1A7412A336E824A71B09C314C6",
+      "bytesHex": "03050A08300405",
+      "purpose": "Common receivers 3/4 first seven weapon indexes"
+    }
+  ],
+  "implementation": {
+    "builtIn": "XSharp/Engine/Players/BusterProfile.cs",
+    "asset": "XSharp.Assets.X2/Profiles/buster.json",
+    "lemon": "XSharp/Engine/Entities/Weapons/BusterLemon.cs",
+    "optionalNative": "XSharp.Gameplay.X2/NativeBuster.cs",
+    "savedLayout": "No profile fields added; damage dispatch is a virtual method."
+  },
+  "boundaries": [
+    "Native damage depends on the receiving actor resistance selector, not only on the outgoing buster.",
+    "Special rows, immunity, reflection, boss damage and upgraded arm buster weapon 02 remain actor/equipment audit work. Existing receiver overrides are not replaced by a universal outgoing value.",
+    "The optional native projectile now follows the selected buster profile. Its previous hardcoded 3/5/8 values bypassed custom profiles.",
+    "This step changes damage, not charge timings, collision ordering or a complete stage parity claim."
+  ],
+  "validation": {
+    "newTestsPassed": 15,
+    "busterRelatedPassed": 96,
+    "fullSuite": {
+      "passed": 2487,
+      "skipped": 24,
+      "failed": 25,
+      "comparison": "Exactly the same 25 failing names as the preceding Hanged Reploid baseline."
+    },
+    "source": "Pinned ROM SHA1 and five source/data span SHA256 values rechecked and matched.",
+    "dx9": "Passed X2 imported-stage three shot cues, selected profile/art and save-state round trip, 132 cached sounds unchanged. Damage application is covered by headless real-weapon hit tests.",
+    "asset": "Actual engine profile loader reads the production JSON embedded into a tiny test package; no duplicate native audio package built."
+  }
+}

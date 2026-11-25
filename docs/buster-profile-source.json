@@ -95,5 +95,14 @@
     "Built-in profiles use the shared engine FSM, source sprite rectangles, configurable movement/damage/charge parameters. Full original animation timing, upgraded busters, native damage tables and projectile allocation phases remain separate parity work.",
     "The optional X2 gameplay controller retains its native motion protocol and now requests the source shot cue. It remains selected only when the matching X2 gameplay module/level controller exists.",
     "Charge sustain/stop commands are not shot commands: X1 03 and X2/X3 02 are sustained captures. X2/X3 03 is silent in isolation. Existing charging visual/audio controller is not replaced by those recordings here."
-  ]
+  ],
+  "damageReview": {
+    "game": "X2",
+    "source": "docs/parity/x2-buster-damage-source.json",
+    "normal": 3,
+    "semiCharged": 5,
+    "charged": 8,
+    "dashNormal": 5,
+    "boundary": "Default common outgoing row, not a replacement for receiver-specific resistance and boss tables."
+  }
 }

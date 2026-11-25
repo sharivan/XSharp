@@ -68,7 +68,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override FixedSingle GetBaseDamage()
     {
-        return DashLemon ? 2 * Profile.LemonDamage : Profile.LemonDamage;
+        return Profile.GetDamage(XSharp.Engine.Content.PlayerWeaponKind.Lemon, DashLemon);
     }
 
     protected override void OnSpawn()

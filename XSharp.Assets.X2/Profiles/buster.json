@@ -16,8 +16,8 @@
     "chargedSubpixels": 2048
   },
   "damage": {
-    "lemon": 1,
-    "semiCharged": 2,
-    "charged": 4
+    "lemon": 3,
+    "semiCharged": 5,
+    "charged": 8
   }
 }

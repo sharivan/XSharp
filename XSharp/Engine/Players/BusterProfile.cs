@@ -29,6 +29,14 @@ public abstract record BusterProfile
     public FixedSingle LemonDamage { get; init; } = Consts.LEMON_DAMAGE;
     public FixedSingle SemiChargedDamage { get; init; } = Consts.SEMI_CHARGED_DAMAGE;
     public FixedSingle ChargedDamage { get; init; } = Consts.CHARGED_DAMAGE;
+    /// <summary>Outgoing base damage; the receiving actor may apply its native resistance table.</summary>
+    public virtual FixedSingle GetDamage(PlayerWeaponKind kind, bool dash = false) => kind switch
+    {
+        PlayerWeaponKind.Lemon => dash ? 2 * LemonDamage : LemonDamage,
+        PlayerWeaponKind.SemiCharged => SemiChargedDamage,
+        PlayerWeaponKind.Charged => ChargedDamage,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
     public string Sequence(string name) => SpritePrefix + name;
     public virtual byte ShotCommand(PlayerWeaponKind kind) => kind switch
     {
@@ -72,8 +80,11 @@ public sealed record MegaManX2BusterProfile : BusterProfile
     public MegaManX2BusterProfile()
     {
         Name = "x2"; SourceGame = OriginalGame.X2; SpritePrefix = "X2/";
-        LemonDamage = 1; SemiChargedDamage = 2; ChargedDamage = 4;
+        // X2 $06:F4A2/F4C8, weapon indexes 00/01/03. Bosses use their own rows.
+        LemonDamage = 3; SemiChargedDamage = 5; ChargedDamage = 8;
     }
+    public override FixedSingle GetDamage(PlayerWeaponKind kind, bool dash = false)
+        => kind == PlayerWeaponKind.Lemon && dash ? 5 : base.GetDamage(kind, dash);
 }
 
 [Serializable]

@@ -14,6 +14,14 @@ public sealed class NativeBuster : Weapon
     private SnesObjectSlot slot;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public byte WeaponId { get; set; }
+    public XSharp.Engine.Content.PlayerWeaponKind BusterKind => WeaponId switch
+    {
+        0 or 6 => XSharp.Engine.Content.PlayerWeaponKind.Lemon,
+        1 => XSharp.Engine.Content.PlayerWeaponKind.SemiCharged,
+        3 => XSharp.Engine.Content.PlayerWeaponKind.Charged,
+        _ => throw new InvalidOperationException("Unsupported X2 buster weapon index.")
+    };
+    public bool IsDashBuster => WeaponId == 6;
     public bool FacingRight { get; set; }
     public byte PoseIndex { get; set; }
     public ushort NativeSlotAddress => slot.Address;
@@ -49,7 +57,7 @@ public sealed class NativeBuster : Weapon
     private void Sync()
     {
         Origin = control.Origin; Velocity = control.Velocity;
-        Damage = control.CanDamage ? WeaponId switch { 0 => 3, 1 or 6 => 5, _ => 8 } : 0;
+        Damage = control.CanDamage ? Engine.PlayerBuster.GetDamage(BusterKind, IsDashBuster) : 0;
         string name = WeaponId switch { 0 or 6 => "LemonShot", 1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot", _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot" };
         SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name)); Animating = false;
     }

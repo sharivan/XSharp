@@ -19,6 +19,19 @@ Action<BaseEngine> configure = engine =>
 BaseEngine.Initialize(hostType, initializers, modules, gameManager, configure);
 ```
 
+For X2, the ordinary outgoing damage is **3 / 5 / 8** for normal,
+semi-charged and charged shots. A normal shot created during dash deals **5**,
+not twice the normal 3. This comes from the original common receiver rows and
+weapon indexes 00, 01, 03 and 06. The packaged X2 profile and the optional native
+projectile factory use the same policy. Custom profiles retain their own damage
+and default double-damage dash rule; a custom subclass can override `GetDamage`.
+
+These outgoing values do not replace receiver resistance tables. A boss, an
+armored target or an immune part can have a different original result. Such
+receiver-specific tables remain part of each actor's audit. The upgraded arm
+buster uses another weapon index and is not implemented by this damage change.
+See [the pinned X2 source evidence](parity/x2-buster-damage-source.json).
+
 The types live in `XSharp.Engine.Players`. Environment selection is available as
 `XSHARP_BUSTER=x1|x2|x3|custom` and `XSHARP_COMMON_AUDIO=x1|x2|x3|custom`.
 Custom remains the default for both. Configuration after level precache throws,
