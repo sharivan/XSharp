@@ -18,9 +18,9 @@ internal sealed class CannonDriverHeavyMotion
     internal bool RequestsExplosion { get; private set; }
     internal Vector EffectOrigin=>Origin.RoundToFloor()+(0,8);
     internal NativeSpriteAnimation Animation { get; }=new();
-    internal CannonDriverHeavyMotion(Vector initial,short horizontal)
+    internal CannonDriverHeavyMotion(Vector initial,short horizontal,byte recycledTimer=0)
     {
-        Origin=initial;Horizontal=horizontal;
+        Origin=initial;Horizontal=horizontal;Timer=recycledTimer;
         var data=CannonDriver.Data.Art.OriginalAnimation;Animation.Set(data.Table,5,data.Read);
     }
     internal void Advance(Func<bool> allocateTrail,byte terrain=0,bool damaged=false,bool hitPlayer=false,bool outside=false)

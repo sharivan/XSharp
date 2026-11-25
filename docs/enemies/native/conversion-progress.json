@@ -482,7 +482,7 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0c-cannon-driver",
       "Entry": "038CF7",
-      "Status": "active body model matches 917 native-context frames; source-derived heavy/light projectile models tested; engine remains idle pending intro/adapters/runtime validation",
+      "Status": "body and heavy projectile match 917/620 native-context records; light source model tested; engine remains idle pending intro/adapters/runtime validation",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "cannon-driver-source.json"

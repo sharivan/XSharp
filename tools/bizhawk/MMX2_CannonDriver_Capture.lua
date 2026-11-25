@@ -18,6 +18,21 @@ for _,entry in ipairs({{0x038F0E,1},{0x038F95,2}})do
  event.on_bus_exec(function() allocations:write(table.concat({emu.framecount()+1,emu.getregister("D"),id,(emu.getregister("P")&2)~=0 and 1 or 0},",").."\n")end,site,"Cannon allocation "..id,"System Bus")
 end
 local cleanup=assert(io.open(out.."/cleanup.csv","w")) cleanup:write("frame,slot,owner,id\n")
+local services=assert(io.open(out.."/services.csv","w")) services:write("frame,slot,service,value\n")
+-- Observe helper returns at their callers. These are comparison inputs, not
+-- trajectory corrections inferred from the recorded resulting projectile state.
+for _,entry in ipairs({{0x02D6B0,1},{0x02D6F0,2},{0x02D682,3},{0x02D688,4},{0x02D68E,5}})do
+ local site,kind=entry[1],entry[2]
+ event.on_bus_exec(function()
+  local d=emu.getregister("D")
+  if d>=0x1318 and d<=0x14D8 and r(d+10)==1 then
+   local p=emu.getregister("P")
+   local value=kind==2 and (emu.getregister("A")&255) or
+    kind==1 and ((p&2)~=0 and 1 or 0) or kind==5 and ((p&1)~=0 and 1 or 0) or ((p&2)==0 and 1 or 0)
+   services:write(table.concat({emu.framecount()+1,d,kind,value},",").."\n")
+  end
+ end,site,"Cannon heavy helper "..kind,"System Bus")
+end
 for _,entry in ipairs({{0x02D744,1},{0x04CCFC,2}})do
  local site,id=entry[1],entry[2]
  event.on_bus_exec(function()local d=emu.getregister("D") cleanup:write(table.concat({emu.framecount()+1,d,w(d+0x37),id},",").."\n")end,site,"Cannon cleanup "..id,"System Bus")
@@ -66,7 +81,7 @@ for i=1,3200 do
    end
   end
  end
- if i%120==0 then actors:flush()cues:flush()world:flush()allocations:flush()cleanup:flush()end
+ if i%120==0 then actors:flush()cues:flush()world:flush()allocations:flush()cleanup:flush()services:flush()end
  if i==650 or i==1000 then client.screenshot(out.."/frame"..i..".png")end
  local x=w(0x9DD)
  local parent=0
@@ -130,7 +145,7 @@ for i=1,3200 do
   Y=(climbed and x<4500 or i>2400) and i%70<45})
  end
 end
-actors:close()cues:close()world:close()allocations:close()cleanup:close()transit:close()client.screenshot(out.."/final.png")
+actors:close()cues:close()world:close()allocations:close()cleanup:close()services:close()transit:close()client.screenshot(out.."/final.png")
 if debugTool then debugTool.shutdown()end
 assert(actorRecords>0,"Navigation did not reach Cannon Driver; this is not a parity capture")
 client.exit()

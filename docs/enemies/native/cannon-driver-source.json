@@ -125,24 +125,24 @@
     "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup."
   },
   "validation": {
-    "sourceDerivedModelTests": 17,
+    "sourceDerivedModelTests": 18,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
-      "Projectile fixture comparison and controller/terrain/trail/effect integration; active body fixture completed",
+      "Light projectile fixture; controller/terrain/trail/effect engine integration (active body and heavy control fixtures completed)",
       "Introductory subtype 0 activation, terrain and effects",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2515,
+      "passed": 2517,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 19
+    "selectedPassed": 21
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
-  "status": "Active body model matches 917 native-context records and 23 heavy allocations/cues; standalone heavy/light models pass source-derived tests. Engine actor remains idle pending full native bridge.",
+  "status": "Body and heavy projectile models match native-context fixtures; light model has source-derived tests; engine actor remains idle pending complete bridge.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -226,5 +226,26 @@
     "sha256": "3BA772D39213968334FF536F9C2BDADCA38E05605B1BA8C59056B97F6158A8E4",
     "reason": "Parent-only forced death left active parts; subsequent reused Cannon Driver slot changed from its placed origin to old encounter coordinates. Excluded from parity evidence; exact writer remains untraced.",
     "hashLineEndings": "LF"
+  },
+  "heavyProjectileFixture": {
+    "initializedRecords": 620,
+    "allocations": 23,
+    "explosionCues": 23,
+    "trailAllocations": 23,
+    "solidTerrainImpacts": 17,
+    "acceptedDamageReturns": 6,
+    "sourceScriptLfSha256": "A3431EA688C2F529B92D0EF6DF191C20C5903C182BFDF60DFBD516723493381A",
+    "path": "docs/enemies/native/captures/cannon-driver-heavy-services.csv",
+    "sha256": "0CD6994A53AA5CF4553025AEB5E1D1C28EA00FAB2B532E8AEF290E5051A33F4B",
+    "hashLineEndings": "LF",
+    "services": {
+      "1": "Trail allocator success (Z flag)",
+      "2": "Terrain collision byte",
+      "3": "Accepted damage (Z flag)",
+      "4": "Accepted player contact (Z flag)",
+      "5": "Offscreen culling (carry)"
+    },
+    "referenceEquivalence": "All six prior capture files are byte-identical, including player/camera, RNG and cues.",
+    "boundary": "Original helper returns plus initial slot fractions/unused timer are supplied contexts. No per-frame motion correction; engine collision, trail/effect graphics and full actor scheduling are not certified."
   }
 }

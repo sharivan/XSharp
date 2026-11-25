@@ -7,6 +7,14 @@ namespace XSharp.Tests;
 public sealed class CannonDriverHeavyMotionTests
 {
     [Fact]
+    public void RecycledTimerIsPreservedUntilTheTrailInitializerOwnsIt()
+    {
+        var shot=new CannonDriverHeavyMotion((100.5,200.25),-640,38);
+        shot.Advance(()=>false);Assert.Equal(38,shot.Timer);Assert.Equal(0,shot.State);
+        shot.Advance(()=>true);Assert.Equal(64,shot.Timer);Assert.Equal(2,shot.State);
+    }
+
+    [Fact]
     public void TrailAllocationMustSucceedBeforeTheSixtyFourUpdateHorizontalFlight()
     {
         var shot=new CannonDriverHeavyMotion((100.5,200.25),-640);

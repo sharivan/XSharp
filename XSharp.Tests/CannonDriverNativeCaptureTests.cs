@@ -43,6 +43,54 @@ public sealed class CannonDriverNativeCaptureTests
         Assert.Equal(917,rows.Length);Assert.Equal(23,shots);
     }
 
+    [Fact]
+    public void HeavyProjectilesMatchTheNativeHelperTraceThroughFlightImpactAndCleanup()
+    {
+        var lives=new List<List<Dictionary<string,int>>>();
+        foreach(var row in Read("actors").Where(r=>r["id"]==1))
+        {
+            if(row["mode"]==0)lives.Add([]);
+            Assert.NotEmpty(lives);lives[^1].Add(row);
+        }
+        var services=Read("heavy-services").GroupBy(r=>(r["frame"],r["slot"]))
+            .ToDictionary(g=>g.Key,g=>g.ToDictionary(r=>r["service"],r=>r["value"]));
+        var explosions=Read("cues").Where(r=>r["id"]==1&&r["command"]==0x23)
+            .Select(r=>(r["frame"],r["slot"])).ToHashSet();
+        var cleanup=Read("cleanup").Where(r=>r["id"]==1).Select(r=>(r["frame"],r["slot"])).ToHashSet();
+        int records=0,effects=0;
+        foreach(var life in lives)
+        {
+            var rows=life.Where(r=>r["mode"]!=0).ToArray();var first=rows[0];
+            var shot=new CannonDriverHeavyMotion((FixedSingle.FromSubpixels(first["x"]),FixedSingle.FromSubpixels(first["y"])),
+                unchecked((short)first["vx"]),(byte)first["f39"]);
+            int previous=first["tick"];
+            foreach(var row in rows)
+            {
+                int frame=row["frame"],slot=row["slot"],delta=unchecked((byte)(row["tick"]-previous));Assert.InRange(delta,0,1);
+                if(delta!=0)
+                {
+                    var input=services.GetValueOrDefault((frame,slot),[]);bool allocated=false;
+                    shot.Advance(()=>
+                    {
+                        Assert.True(input.ContainsKey(1),$"Unrecorded trail allocation at native frame {frame}.");
+                        allocated=true;return input[1]!=0;
+                    },(byte)input.GetValueOrDefault(2),input.GetValueOrDefault(3)!=0,input.GetValueOrDefault(4)!=0,input.GetValueOrDefault(5)!=0);
+                    Assert.Equal(input.ContainsKey(1),allocated);
+                }
+                Assert.Equal(explosions.Contains((frame,slot)),shot.RequestsExplosion);
+                if(shot.RequestsExplosion)effects++;
+                int[] want=[row["x"],row["y"],row["vx"],row["mode"],row["state"],row["step"],row["f39"],row["anim"],row["timer"],row["flags"],row["pose"]&127];
+                int[] actual=[shot.Origin.X.RawValue>>8,shot.Origin.Y.RawValue>>8,unchecked((ushort)shot.Horizontal),shot.Routine,shot.State,shot.Step,
+                    shot.Timer,shot.Animation.ScriptAddress,shot.Animation.Remaining,shot.Animation.Flags,shot.Animation.Frame];
+                Assert.True(want.SequenceEqual(actual),$"Projectile slot {slot}, native frame {frame}: expected [{string.Join(',',want)}], actual [{string.Join(',',actual)}]");
+                previous=row["tick"];records++;
+            }
+            Assert.Contains((rows[^1]["frame"]+1,rows[^1]["slot"]),cleanup);
+            shot.Advance(()=>throw new InvalidOperationException("Cleanup allocated another trail."));Assert.True(shot.Finished);
+        }
+        Assert.Equal(23,lives.Count);Assert.Equal(620,records);Assert.Equal(23,effects);
+    }
+
     private static Dictionary<string,int>[] Read(string name)
     {
         var lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies","cannon-driver-"+name+".csv"));

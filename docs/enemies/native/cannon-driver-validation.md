@@ -72,16 +72,41 @@ projectile records, plus allocation, cleanup, cue, player/camera and transit
 logs. The body model matches every one of those 917 body records: fixed-point
 position, heavy step/live count/timer, light selector/live count/timer and native
 animation pointer/countdown/flags/pose. All 23 successful heavy allocations and
-their 24 cues match their original updates, using the captured allocation
+their `24` sound commands match their original updates, using the captured allocation
 returns and earlier projectile cleanup calls. Hit and death cues remain in the
 source log but are outside this firing-model comparison. The captured damage
 sequence independently contains nonlethal HP reductions of 3 and 5; identification
 of the complete weapon receiver table remains separate from this model test.
 
-The engine actor remains idle. The retained projectile records are evidence for
-the next controller/terrain/trail integration, not a projectile parity test yet.
+The engine actor remains idle. Projectile engine/trail/effect integration remains
+pending; the subsequent heavy-projectile fixture is described below.
 This conditional fixture does not establish global RNG, normal-input traversal,
 graphics, damage/effect/drop adapters or whole-stage equivalence. The current
-suite has 2,515 passes, 25 skips and the same 25 preceding failures. Seventeen
+suite at this body milestone had 2,515 passes, 25 skips and the same 25 preceding failures. Seventeen
 source-derived model cases, the ROM span/animation verification and the native
 body fixture pass together (19 tests, with the local pinned ROM supplied).
+
+## Heavy projectile helper-return fixture
+
+An additional observational capture records the return flags/values at the
+callers of the trail allocator, terrain reader, damage receiver, player-contact
+service and offscreen check. Its six pre-existing capture files are byte-identical
+to the accepted body run, including the player/camera, RNG and cue records. The
+extra callbacks do not supply values to the game or change this reference run.
+
+The heavy model matches 620 initialized records from all 23 allocations, through
+horizontal flight, impact and cleanup. The trace contains 23 successful trail
+allocations, 17 solid-terrain impacts and six accepted damage returns. It matches
+the fixed-point coordinates, horizontal velocity, routine/state/step, timer and
+animation pointer/countdown/flags/pose, all 23 common `23` explosion requests and
+the following cleanup updates. Initial fractional coordinates and the unused
+recycled timer byte are imported once; there are no per-frame position fixes.
+The native initializer leaves byte 39 untouched until trail allocation succeeds,
+so its recycled value must not be replaced while allocation is pending.
+
+Helper returns are supplied inputs to this fixture. It therefore validates the
+projectile control with those native contexts, not XSharp terrain/weapon/contact
+service equivalence, trail/effect rendering, original slot scheduling or a complete
+runtime actor. Light-projectile and introductory-subtype work remains pending.
+The selected suite has 21 passes with the local pinned ROM; the complete suite
+has 2,517 passes, 25 skips and the same 25 preceding failures.
