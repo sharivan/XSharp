@@ -19,7 +19,8 @@ internal sealed class CannonDriverLightMotion
     internal byte EffectTimer { get; private set; }
     internal bool Finished { get; private set; }
     internal bool RequestsEffect { get; private set; }
-    internal CannonDriverLightMotion(Vector initial)=>Origin=initial;
+    internal CannonDriverLightMotion(Vector initial,short initialHorizontal=0,short initialUpward=0)
+    {Origin=initial;horizontal=initialHorizontal;upward=initialUpward;}
 
     internal void Advance(Vector player,bool outside=false,bool blocked=false,bool hitPlayer=false)
     {

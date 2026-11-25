@@ -8,6 +8,15 @@ namespace XSharp.Tests;
 public sealed class CannonDriverLightMotionTests
 {
     [Fact]
+    public void RecycledVelocityIsPreservedOnlyUntilTheFirstSteeringUpdate()
+    {
+        var shot=new CannonDriverLightMotion((100.5,200.25),2016,-800);
+        Assert.Equal(new Vector(7.875,3.125),shot.Velocity);
+        shot.Advance((100,250));Assert.Equal(new Vector(0,2),shot.Velocity);
+        Assert.Equal(new Vector(100.5,202.25),shot.Origin);
+    }
+
+    [Fact]
     public void LightProjectileStartsDownwardAndTurnsByOneQuarterHeadingPerUpdate()
     {
         var shot=new CannonDriverLightMotion((100.5,200.25));

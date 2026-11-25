@@ -1,7 +1,8 @@
 -- X2 USA: initialized Stage Select/checkpoint route. Optional debug transit is
 -- explicit evidence context; it must not be described as an ordinary-input route.
-local out,stageSelectState,checkpoint,debugTransit=...
+local out,stageSelectState,checkpoint,debugTransit,probe=...
 checkpoint=checkpoint or 3
+assert(probe==nil or probe=="light","Expected no probe or the explicit light-selector probe")
 assert(type(out)=="string" and type(stageSelectState)=="string","Supply output directory and Stage Select state")
 local folder=assert(debug.getinfo(1,"S").source:sub(2):match("^(.*[/\\])"))
 local route=assert(loadfile(folder.."MMX2_StageRoute.lua"))()
@@ -18,7 +19,8 @@ for _,entry in ipairs({{0x038F0E,1},{0x038F95,2}})do
  event.on_bus_exec(function() allocations:write(table.concat({emu.framecount()+1,emu.getregister("D"),id,(emu.getregister("P")&2)~=0 and 1 or 0},",").."\n")end,site,"Cannon allocation "..id,"System Bus")
 end
 local cleanup=assert(io.open(out.."/cleanup.csv","w")) cleanup:write("frame,slot,owner,id\n")
-local services=assert(io.open(out.."/services.csv","w")) services:write("frame,slot,service,value\n")
+local services=assert(io.open(out.."/services.csv","w")) services:write("frame,slot,service,value,px,py\n")
+local probes=assert(io.open(out.."/probe.csv","w"))probes:write("frame,slot,offset,before,after\n")
 -- Observe helper returns at their callers. These are comparison inputs, not
 -- trajectory corrections inferred from the recorded resulting projectile state.
 for _,entry in ipairs({{0x02D6B0,1},{0x02D6F0,2},{0x02D682,3},{0x02D688,4},{0x02D68E,5}})do
@@ -29,9 +31,21 @@ for _,entry in ipairs({{0x02D6B0,1},{0x02D6F0,2},{0x02D682,3},{0x02D688,4},{0x02
    local p=emu.getregister("P")
    local value=kind==2 and (emu.getregister("A")&255) or
     kind==1 and ((p&2)~=0 and 1 or 0) or kind==5 and ((p&1)~=0 and 1 or 0) or ((p&2)==0 and 1 or 0)
-   services:write(table.concat({emu.framecount()+1,d,kind,value},",").."\n")
+   services:write(table.concat({emu.framecount()+1,d,kind,value,w(0x9DD),w(0x9E0)},",").."\n")
   end
  end,site,"Cannon heavy helper "..kind,"System Bus")
+end
+for _,entry in ipairs({{0x04CC87,6},{0x04CCC0,7},{0x04CCC8,8},{0x04CC81,9}})do
+ local site,kind=entry[1],entry[2]
+ event.on_bus_exec(function()
+  local d=emu.getregister("D")
+  if d>=0x1318 and d<=0x14D8 and r(d+10)==2 then
+   local p=emu.getregister("P")
+   local value=(kind==6 or kind==7) and (emu.getregister("A")&255) or
+    kind==9 and ((p&1)~=0 and 1 or 0) or ((p&2)==0 and 1 or 0)
+   services:write(table.concat({emu.framecount()+1,d,kind,value,w(0x9DD),w(0x9E0)},",").."\n")
+  end
+ end,site,"Cannon light helper "..kind,"System Bus")
 end
 for _,entry in ipairs({{0x02D744,1},{0x04CCFC,2}})do
  local site,id=entry[1],entry[2]
@@ -69,6 +83,8 @@ local arenaDefeated=false
 local chassisRequested=false
 local defeatWait=0
 local arenaInvulnerability
+local probeApplied=false
+local probeInvulnerability
 local transit=assert(io.open(out.."/transit.csv","w"))
 transit:write("frame,waypoint,noClip,arenaReady,defeated,parent,mode,state,step,hp\n")
 for i=1,3200 do
@@ -84,6 +100,15 @@ for i=1,3200 do
  if i%120==0 then actors:flush()cues:flush()world:flush()allocations:flush()cleanup:flush()services:flush()end
  if i==650 or i==1000 then client.screenshot(out.."/frame"..i..".png")end
  local x=w(0x9DD)
+ if probe=="light" then
+  for d=0xD18,0x1098,64 do
+   if not probeApplied and r(d)>0 and r(d+10)==12 and r(d+1)==2 and r(d+0x27)==40 and r(d+0x3D)>=2 then
+    probes:write(table.concat({emu.framecount(),d,0x35,r(d+0x35),4},",").."\n")
+    memory.write_u8(d+0x35,4,"WRAM")probeInvulnerability=r(0xA43)probeApplied=true
+   end
+  end
+  if probeApplied then memory.write_u8(0xA43,60,"WRAM")end
+ end
  local parent=0
  for d=0xD18,0x1098,64 do if r(d)>0 and r(d+10)==0x12 then parent=d break end end
  transit:write(table.concat({emu.framecount(),waypoint,debugTool and debugTool.noClip and 1 or 0,arenaReady,arenaDefeated and 1 or 0,parent,parent>0 and r(parent+1) or 0,parent>0 and r(parent+2) or 0,parent>0 and r(parent+3) or 0,r(0x9FF)},",").."\n")
@@ -145,7 +170,8 @@ for i=1,3200 do
   Y=(climbed and x<4500 or i>2400) and i%70<45})
  end
 end
-actors:close()cues:close()world:close()allocations:close()cleanup:close()services:close()transit:close()client.screenshot(out.."/final.png")
+actors:close()cues:close()world:close()allocations:close()cleanup:close()services:close()probes:close()transit:close()client.screenshot(out.."/final.png")
+if probeInvulnerability then memory.write_u8(0xA43,probeInvulnerability,"WRAM")end
 if debugTool then debugTool.shutdown()end
 assert(actorRecords>0,"Navigation did not reach Cannon Driver; this is not a parity capture")
 client.exit()

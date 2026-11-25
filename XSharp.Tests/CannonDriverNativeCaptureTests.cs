@@ -5,24 +5,37 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class CannonDriverNativeCaptureTests
+public sealed partial class CannonDriverNativeCaptureTests
 {
     [Fact]
     public void ActiveBodyMatchesEveryAcceptedNativeFrameWithRecordedAllocationAndCleanupContexts()
+        =>CompareBodyCapture("",0);
+
+    [Fact]
+    public void HeavyAndLightBodyControlsMatchTheNativeSelectorProbeWithoutMixingTheirLiveCounts()
+        =>CompareBodyCapture("light-",32);
+
+    private static void CompareBodyCapture(string prefix,int expectedLightShots)
     {
-        var actors=Read("actors");var rows=actors.Where(r=>r["id"]==12&&r["mode"]==2).ToArray();
+        var actors=Read(prefix+"actors");var rows=actors.Where(r=>r["id"]==12&&r["mode"]==2).ToArray();
         var first=rows[0];int slot=first["slot"];
-        var allocations=Read("allocations").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
-        var cleanup=Read("cleanup").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        var allocations=Read(prefix+"allocations").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        var cleanup=Read(prefix+"cleanup").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        Dictionary<int,Dictionary<string,int>> probes=prefix.Length==0?[]:Read(prefix+"probe").ToDictionary(r=>r["frame"]+1);int applied=0;
         // Hit/death cues are retained in the capture but belong to the receiver/effect adapter,
         // not this body's active firing controller.
-        var nativeCues=Read("cues").Where(r=>r["slot"]==slot&&r["id"]==12&&r["command"]==0x24).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.Select(r=>(byte)r["command"]).ToArray());
+        var nativeCues=Read(prefix+"cues").Where(r=>r["slot"]==slot&&r["id"]==12&&r["command"] is 0x24 or 1).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.Select(r=>(byte)r["command"]).ToArray());
         var model=new CannonDriverBodyMotion((FixedSingle.FromSubpixels(first["x"]),FixedSingle.FromSubpixels(first["y"])),
             (first["facing"]&64)!=0?Direction.RIGHT:Direction.LEFT,(byte)first["subtype"]);
-        int previous=first["tick"],shots=0;
+        int previous=first["tick"],shots=0,lightShots=0;
         foreach(var row in rows)
         {
             int frame=row["frame"],delta=unchecked((byte)(row["tick"]-previous));Assert.InRange(delta,0,1);
+            if(probes.TryGetValue(frame,out var probe))
+            {
+                Assert.Equal(slot,probe["slot"]);Assert.Equal(0x35,probe["offset"]);Assert.Equal(probe["before"],model.LightSelector);
+                model.LightSelector=(byte)probe["after"];applied++;
+            }
             var expected=new Queue<Dictionary<string,int>>(allocations.GetValueOrDefault(frame,[]));var cues=new List<byte>();
             if(delta!=0)
             {
@@ -30,7 +43,7 @@ public sealed class CannonDriverNativeCaptureTests
                 model.Advance(shot=>
                 {
                     Assert.NotEmpty(expected);var allocation=expected.Dequeue();Assert.Equal(allocation["id"],shot.Id);
-                    if(allocation["success"]!=0)shots++;return allocation["success"]!=0;
+                    if(allocation["success"]!=0){if(shot.Id==1)shots++;else lightShots++;}return allocation["success"]!=0;
                 },cues.Add);
             }
             Assert.Empty(expected);Assert.Equal(nativeCues.GetValueOrDefault(frame,[]),cues);
@@ -40,7 +53,7 @@ public sealed class CannonDriverNativeCaptureTests
             Assert.True(want.SequenceEqual(actual),$"Native frame {frame}: expected [{string.Join(',',want)}], actual [{string.Join(',',actual)}]");
             previous=row["tick"];
         }
-        Assert.Equal(917,rows.Length);Assert.Equal(23,shots);
+        Assert.Equal(917,rows.Length);Assert.Equal(23,shots);Assert.Equal(expectedLightShots,lightShots);Assert.Equal(probes.Count,applied);
     }
 
     [Fact]

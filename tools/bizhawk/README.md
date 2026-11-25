@@ -21,6 +21,13 @@ esquerda e o corredor inferior da fase do Morph Moth, respeitando a arena do
 S-38 e os eventos intermediarios. Capturas sem o ator sao rejeitadas. Nao use a
 tentativa anterior em diagonal como referencia de paridade.
 
+O quinto argumento opcional `"light"` executa uma **sondagem controlada** do
+Cannon Driver: apos a inicializacao, muda o seletor nativo 35 de 0 para 4 e
+protege X durante a captura. A escrita e registrada em `probe.csv`; o valor de
+invulnerabilidade anterior e restaurado ao terminar. Isso isola uma variante do
+controlador e nao representa o comportamento padrao dos subtipos comuns. Os
+retornos dos helpers e a posicao de X no instante da mira ficam em `services.csv`.
+
 ## Controles interativos
 
 Abra `MMX2_Debug_BizHawk.lua` pelo **Tools > Lua Console** depois de carregar

@@ -107,6 +107,39 @@ so its recycled value must not be replaced while allocation is pending.
 Helper returns are supplied inputs to this fixture. It therefore validates the
 projectile control with those native contexts, not XSharp terrain/weapon/contact
 service equivalence, trail/effect rendering, original slot scheduling or a complete
-runtime actor. Light-projectile and introductory-subtype work remains pending.
+runtime actor. The subsequent light fixture is described below; introductory
+and complete engine work remains pending.
 The selected suite has 21 passes with the local pinned ROM; the complete suite
 has 2,517 passes, 25 skips and the same 25 preceding failures.
+
+## Explicit light-selector probe
+
+The ordinary subtypes keep middle selectors 0/2 and do not fire the light weapon.
+The separate `light` capture option changes only native byte 35 from 0 to 4 after
+the active subtype-1 body has initialized. The exact write at frame 18748 is
+retained in `cannon-driver-light-probe.csv`. The same validated corridor/arena
+route is used. A saved player invulnerability byte is held at 60 during this
+probe and restored afterward; this is a controlled branch experiment.
+
+All 32 light projectiles match 2,555 initialized native records, including 1,883
+Aim32 helper calls, heading accumulator, position/velocity, remaining lifetime,
+deferred impact effect, twenty-update effect timer and owner cleanup. All 32
+captured impacts return solid terrain and emit common 23. Player coordinates are
+read at the native aiming helper, not substituted from the end of the video
+frame. The native initializer preserves old velocity words until the first
+steering update; these are imported once with the initial slot fractions.
+Its own flight remains assembly frame 17 with the frozen three-update script
+countdown, rather than using body poses or advancing an unrelated animation.
+
+The coupled body check independently matches all 917 active records, all 23 heavy
+and 32 light successful allocations/cues and their order, plus the separate live
+counts and timers. It applies the single recorded selector write and uses native
+allocation/cleanup results. Position/state corrections are not injected.
+
+This does not identify the natural producer of the selector change, certify a
+normal default-subtype light attack, reproduce the engine collision services or
+complete the actor's runtime/graphics/drop/death adapters. Contact, offscreen and
+lifetime-expiry exits absent from this trace remain source-derived test cases.
+The selected suite passes 24 cases with the pinned local ROM; the full suite has
+2,520 passes, 25 skips and the same 25 preceding failures. Cannon Driver remains
+idle in the engine while the remaining actor work is reviewed.

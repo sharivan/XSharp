@@ -125,24 +125,24 @@
     "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup."
   },
   "validation": {
-    "sourceDerivedModelTests": 18,
+    "sourceDerivedModelTests": 19,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
-      "Light projectile fixture; controller/terrain/trail/effect engine integration (active body and heavy control fixtures completed)",
+      "Remaining controller selectors and introductory subtype; controller/terrain/trail/effect engine integration (active body and both projectile fixtures completed)",
       "Introductory subtype 0 activation, terrain and effects",
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2517,
+      "passed": 2520,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 21
+    "selectedPassed": 24
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
-  "status": "Body and heavy projectile models match native-context fixtures; light model has source-derived tests; engine actor remains idle pending complete bridge.",
+  "status": "Body, heavy and explicitly selected light projectile models match native-context fixtures; engine actor remains idle pending remaining controls and complete bridge.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -247,5 +247,58 @@
     },
     "referenceEquivalence": "All six prior capture files are byte-identical, including player/camera, RNG and cues.",
     "boundary": "Original helper returns plus initial slot fractions/unused timer are supplied contexts. No per-frame motion correction; engine collision, trail/effect graphics and full actor scheduling are not certified."
+  },
+  "lightProjectileFixture": {
+    "initializedRecords": 2555,
+    "allocations": 32,
+    "aimCalls": 1883,
+    "solidImpacts": 32,
+    "effectCues": 32,
+    "coupledBodyRecords": 917,
+    "coupledHeavyAllocations": 23,
+    "coupledLightAllocations": 32,
+    "sourceScriptLfSha256": "D0EAACE0B7327706AB19323156CFD8796254EA9F721AFB5EC6950752BF10849D",
+    "probe": {
+      "frame": 18748,
+      "ownerSlot": 3352,
+      "offset": "35",
+      "before": 0,
+      "after": 4
+    },
+    "controlledWrites": "Explicit one-time middle selector 4; hold player invulnerability at 60 during probe and restore original afterward. Same validated native corridor/arena route.",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-actors.csv",
+        "sha256": "546DAF2BDB4A4F6D86C4E51F32D14B8BF0093B273C8E956A0F6B3C39B72ACC7C"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-allocations.csv",
+        "sha256": "3192FDC6158EC4180B7E9E945586C119AF88E1C2386229851AC382CA43A1D06C"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-cleanup.csv",
+        "sha256": "18BBC5993009AF1F0E30E56B232D8E04BE046811ED261D82FEFAA183976AD266"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-cues.csv",
+        "sha256": "D8CEC97C9730F1D4D5A89DD63DFD233F7331998A0A06B77F0D3D0311A45FA94E"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-probe.csv",
+        "sha256": "7B0191F1BE3A360A4DEDEB7CCBD0D2361DB8B1A8C2317EC22A057846DD2C2260"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-light-services.csv",
+        "sha256": "22A276C7137B885D8DB6E50DA909525436CA4012442939FE64D1A572449F56C4"
+      }
+    ],
+    "hashLineEndings": "LF",
+    "services": {
+      "6": "Native Aim32 result with helper-time player coordinates",
+      "7": "Terrain collision byte",
+      "8": "Accepted player contact (Z flag)",
+      "9": "Offscreen culling (carry)"
+    },
+    "boundary": "Conditional light branch with recorded collision/helper-time target contexts. Natural selector producer, default-subtype light attacks, runtime physics/graphics/effects/death/drop adapters and complete actor parity are not certified."
   }
 }
