@@ -1,5 +1,28 @@
 # Controles de depuracao de Mega Man X2 no BizHawk
 
+## Percursos usados nas investigacoes
+
+Antes de investigar uma entidade, carregue o Stage Select, selecione a fase pelo
+fluxo original e so entao recarregue seu checkpoint. Termine o teleporte nativo
+antes de ativar o no clip. Use o no clip para percorrer os mesmos corredores,
+escadas, portas e transicoes do caminho normal. Nao transporte X em linha reta
+atraves das paredes: isso pode pular triggers de paletas, sprites, camera e outras
+acoes do mapa e invalidar a cena de referencia.
+
+Mantenha a camera e os carregadores nativos ativos. Quando um miniboss bloquear
+o percurso, pode ser usado dano instantaneo ou uma rotina de derrota ja
+investigada; deixe a sequencia original terminar e liberar a passagem. Registre
+no relatorio qualquer dano forcado, protecao do jogador e uso de no clip. Uma
+captura nessas condicoes e evidencia condicional da entidade, nao de um percurso
+com comandos normais, da fisica de X ou da paridade completa da fase.
+
+`MMX2_CannonDriver_Capture.lua` esta em desenvolvimento. A rota segue a escada
+esquerda e o corredor inferior da fase do Morph Moth, respeitando a arena do
+S-38 e os eventos intermediarios. Capturas sem o ator sao rejeitadas. Nao use a
+tentativa anterior em diagonal como referencia de paridade.
+
+## Controles interativos
+
 Abra `MMX2_Debug_BizHawk.lua` pelo **Tools > Lua Console** depois de carregar
 Mega Man X2 USA. A versao **0.3** suporta **BizHawk 2.11**, com os cores
 **BSNESv115+** e **Snes9x**. A ROM deve ter SHA-1

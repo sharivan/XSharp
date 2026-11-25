@@ -80,3 +80,14 @@ unchanged precache and 180-update state/RNG/cue replay. The current suite has
 [disk-boy-validation.md](disk-boy-validation.md) for remaining host adapters.
 Cannon Driver remains idle pending its own control review and passes the imported
 stage idle check for 240 updates.
+
+## Cannon Driver active body fixture
+
+The standalone active body matches 917 native-context records and all 23 heavy
+allocations/cues after a corridor-preserving no-clip approach and complete S-38
+chassis/parts/head teardown. Heavy/light projectile models pass source-derived
+checks; their captured trajectories still need their own fixture/adapters. The
+ordinary subtypes do not enable the separate light-selector branch. Cannon
+Driver remains idle until the introductory variant and complete engine bridge
+are reviewed. See [cannon-driver-validation.md](cannon-driver-validation.md).
+The suite has 2,515 passes, 25 skips and the same 25 preceding failures.

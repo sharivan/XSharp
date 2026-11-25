@@ -1,0 +1,41 @@
+using XSharp.Enemies.X2;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class CannonDriverHeavyMotionTests
+{
+    [Fact]
+    public void TrailAllocationMustSucceedBeforeTheSixtyFourUpdateHorizontalFlight()
+    {
+        var shot=new CannonDriverHeavyMotion((100.5,200.25),-640);
+        for(int i=0;i<4;i++)shot.Advance(()=>false);
+        Assert.Equal(new Vector(100.5,200.25),shot.Origin);Assert.Equal(0,shot.State);Assert.Equal(17,shot.Animation.Frame);
+        shot.Advance(()=>true);Assert.Equal(2,shot.State);Assert.Equal(64,shot.Timer);
+        for(int i=0;i<63;i++)shot.Advance(()=>throw new InvalidOperationException("Trail was allocated twice."));
+        Assert.Equal(new Vector(-57,200.25),shot.Origin);Assert.Equal(1,shot.Timer);Assert.False(shot.RequestsExplosion);
+        shot.Advance(()=>false);Assert.Equal(new Vector(-59.5,200.25),shot.Origin);Assert.Equal(4,shot.State);
+        Assert.False(shot.RequestsExplosion);
+        shot.Advance(()=>false);Assert.True(shot.RequestsExplosion);Assert.Equal(new Vector(-60,208),shot.EffectOrigin);
+        shot.Advance(()=>false);Assert.Equal(4,shot.Routine);Assert.False(shot.Finished);
+        shot.Advance(()=>false);Assert.True(shot.Finished);
+    }
+
+    [Theory]
+    [InlineData(0x32,false)] [InlineData(0x33,true)] [InlineData(0xFF,true)]
+    public void TerrainResponseUsesTheOriginalThreshold(byte terrain,bool impact)
+    {
+        var shot=new CannonDriverHeavyMotion((100,200),640);shot.Advance(()=>true);
+        shot.Advance(()=>false,terrain:terrain);Assert.Equal(impact?4:2,shot.State);
+        Assert.Equal(new Vector(102.5,200),shot.Origin);
+    }
+
+    [Fact]
+    public void OffscreenCleanupDoesNotRequestAnExplosion()
+    {
+        var shot=new CannonDriverHeavyMotion((100,200),-640);shot.Advance(()=>true,outside:true);
+        Assert.Equal(4,shot.Routine);Assert.False(shot.RequestsExplosion);
+        shot.Advance(()=>false);Assert.True(shot.Finished);
+    }
+}

@@ -35,6 +35,42 @@
       "length": 9,
       "sha256": "DEBFDBE6163DD6E586034A0E1313D5CEF6D9567DA796F9EED78537B122F917E7",
       "purpose": "Native three-byte subtype selector records"
+    },
+    {
+      "address": "038CF7",
+      "length": 974,
+      "sha256": "1347C09BA58689563B81CE86ABA3BABE81853FFD9B3D7BBF59F1BA7DA6818370",
+      "purpose": "Cannon Driver initialization, three selectors, active weapons, intro and destruction dispatch"
+    },
+    {
+      "address": "02D638",
+      "length": 278,
+      "sha256": "0795C0864775A716C32C96F693570FFB94503A12FCECA59E4572198CD01264A3",
+      "purpose": "Heavy projectile 01: trail allocation, horizontal flight, explosion and owner count release"
+    },
+    {
+      "address": "04CC36",
+      "length": 211,
+      "sha256": "6DB70F3288AD960E535BB09D7DBCFA40E66DB80B58592425AFB782C6B1D43FD6",
+      "purpose": "Light projectile 02: quarter-heading steering, collision, lifetime, effect and owner count release"
+    },
+    {
+      "address": "06B04F",
+      "length": 64,
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "purpose": "Native Aim32 octant lookup"
+    },
+    {
+      "address": "06F2A4",
+      "length": 128,
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+      "purpose": "Native light-projectile heading velocity pairs"
+    },
+    {
+      "address": "08E0BE",
+      "length": 76,
+      "sha256": "CEF629EB6A66FDF0F6ADAF692432E85B250D71E3D274B5E1CCF288C214BBC991",
+      "purpose": "Impact effect allocation and common 23 explosion command"
     }
   ],
   "corrected": {
@@ -79,5 +115,114 @@
       "action": "Separate light weapon after successful allocation"
     }
   ],
-  "boundary": "Only subtype-specific initial health and contact damage were corrected here. Existing heavy cue binding remains. Native intro activation, independent weapons, their timing, trajectories/graphics and light cue, hitboxes, destruction, culling, weapon/drop tables and runtime parity are pending."
+  "boundary": "Source-derived independent active body and projectile models are tested headlessly, but no Cannon Driver runtime controller is activated and no native frame equivalence is claimed. Existing subtype HP/contact correction is retained.",
+  "bodyModel": {
+    "scope": "Active heavy subtypes 1/2 and explicit middle selector 4 light control; not scheduled by the engine actor",
+    "heavy": "Animation selector 0E, event bit 40 and event bit 01 choose upper/lower muzzle. Live limit 6, horizontal -640 subpixels/update, cue 24 only after allocation.",
+    "light": "Middle selector at native byte 35, value 4, enables light fire. Ordinary subtype 1/2 values 0/2 are no-ops. Enabled control has live limit 3, initial delay 1 and subsequent delay 10; failed allocation wraps the zero byte timer; cue 01 only on allocation.",
+    "facing": "Native initializer uses graphics/resource flags; direction byte 1E is independently zero in the stationary active subtypes. No face-X heuristic is added.",
+    "lightProjectile": "Native heading word starts 1000, turns by 0040 per update using original Aim32 and velocity tables, lifetime 128, collision effect delayed 20 updates before owner cleanup.",
+    "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup."
+  },
+  "validation": {
+    "sourceDerivedModelTests": 17,
+    "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
+    "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
+    "pending": [
+      "Projectile fixture comparison and controller/terrain/trail/effect integration; active body fixture completed",
+      "Introductory subtype 0 activation, terrain and effects",
+      "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
+    ],
+    "fullSuite": {
+      "passed": 2515,
+      "skipped": 25,
+      "failed": 25,
+      "comparison": "Exactly the same preceding 25 failure names; no added failures."
+    },
+    "selectedPassed": 19
+  },
+  "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
+  "status": "Active body model matches 917 native-context records and 23 heavy allocations/cues; standalone heavy/light models pass source-derived tests. Engine actor remains idle pending full native bridge.",
+  "acceptedCapture": {
+    "bodyRecords": 917,
+    "projectileRecords": 643,
+    "heavyAllocations": 23,
+    "heavyCues": 23,
+    "routeWaypoints": [
+      [
+        4224,
+        1695
+      ],
+      [
+        3384,
+        1695
+      ],
+      [
+        3384,
+        1903
+      ],
+      [
+        3904,
+        1903
+      ],
+      [
+        4070,
+        1903
+      ],
+      [
+        4224,
+        1887
+      ],
+      [
+        4448,
+        1903
+      ],
+      [
+        4528,
+        1935
+      ],
+      [
+        4704,
+        1935
+      ]
+    ],
+    "controlledWrites": [
+      "Existing no-clip tool moves/protects X during corridor transit; native camera remains enabled",
+      "During the initialized arena, player invulnerability timer is held at 60 then restored",
+      "Request the linked type-14 chassis destruction via byte 39 bit 0",
+      "After all type-14/15 children disappear, request parent 04/00 defeat and let its native teardown release the arena"
+    ],
+    "sourceScriptSha256": "9B9186E7D7D09653F699D0EBADF39FBCA08D119DCA410F9B811222BC19D1F730",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-actors.csv",
+        "sha256": "767C6C49C1B0B066F7CB050FB64721931D966D6A4BA2F044444A3F7EFF6EC5F1"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-allocations.csv",
+        "sha256": "791F7056241BD55487ACA2C8813EA05FF66CAA2C19376C21AE1D8800B9DBC9F5"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-cleanup.csv",
+        "sha256": "2471AB7BDDC75830E551861B1BAB2BC35B057B380263D4802C9ACA6E47891DC7"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-cues.csv",
+        "sha256": "23C173C185FD484FD105D97A356E1E7ADC36786C881EFEED29EE9B10440C1D26"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-world.csv",
+        "sha256": "3F7797C8977E3B1A3D5EE1DCE6F59391EA2C81E2959FC3A5E9CDB6D0CD933CE1"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-transit.csv",
+        "sha256": "5471F8411D075AAAB668F924D8B9D406088455504CAF1176D0558CE80665BA56"
+      }
+    ]
+  },
+  "rejectedCapture": {
+    "path": "docs/enemies/native/captures/cannon-driver-rejected-parent-only.csv",
+    "sha256": "A29E94A0B2590E0EA279238624128588B8FD477E7F8ABA9CEE3CD14A044D6D2F",
+    "reason": "Parent-only forced death left active parts; subsequent reused Cannon Driver slot changed from its placed origin to old encounter coordinates. Excluded from parity evidence; exact writer remains untraced."
+  }
 }

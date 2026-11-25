@@ -31,7 +31,7 @@
       "entry": "038CF7",
       "sourcePacket": "x2/0c-cannon-driver",
       "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
-      "status": "native subtype resistance/contact damage corrected; independent weapons pending",
+      "status": "active body model matches 917 native-context records and 23 heavy cues; standalone heavy/light projectile models tested; engine actor remains idle pending intro/adapters",
       "sourceReview": "cannon-driver-source.json",
       "runtimePolicy": "Idle until native control review"
     },
@@ -116,10 +116,10 @@
       "Hanged Reploid explicit torso/head weapon receivers, native fragments and head projectile/impact, cached cues and 180-update replay"
     ],
     "fullSuite": {
-      "passed": 2497,
-      "skipped": 24,
+      "passed": 2515,
+      "skipped": 25,
       "failed": 25,
-      "comparison": "Same preceding 25 failure names; no added failures."
+      "comparison": "Exactly the preceding 25 failure names; no added failures."
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {
@@ -143,6 +143,13 @@
       "coupledBodyShieldBreak": 702,
       "disk": 300,
       "engineActivation": "Passed real DX9 encounter with 180-update saved-state RNG/cue replay"
+    },
+    "cannonDriverBody": {
+      "activeRecords": 917,
+      "heavyAllocations": 23,
+      "conditionalNativeFixture": "Recorded allocation and cleanup contexts; native camera/resource route; controlled S-38 teardown",
+      "engineActivation": "Pending; remains idle",
+      "review": "cannon-driver-validation.md"
     }
   },
   "diskBoyIntegration": {

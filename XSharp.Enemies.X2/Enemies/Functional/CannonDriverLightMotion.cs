@@ -1,0 +1,46 @@
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>Projectile 02 steering at $04:CC7D..CCDE. Collision service returns remain explicit inputs.</summary>
+[XSharp.Serialization.Serializable]
+internal sealed class CannonDriverLightMotion
+{
+    private ushort heading=0x1000;
+    private short horizontal,upward;
+    internal Vector Origin { get; private set; }
+    internal Vector Velocity=>(FixedSingle.FromSubpixels(horizontal),FixedSingle.FromSubpixels(-upward));
+    internal ushort Heading=>heading;
+    internal byte Lifetime { get; private set; }=128;
+    internal byte Routine { get; private set; }=2;
+    internal byte Step { get; private set; }
+    internal byte EffectTimer { get; private set; }
+    internal bool Finished { get; private set; }
+    internal bool RequestsEffect { get; private set; }
+    internal CannonDriverLightMotion(Vector initial)=>Origin=initial;
+
+    internal void Advance(Vector player,bool outside=false,bool blocked=false,bool hitPlayer=false)
+    {
+        RequestsEffect=false;if(Finished)return;
+        if(Routine==4)
+        {
+            if(Step==4){Finished=true;return;}
+            if(Step==0){EffectTimer=20;Step=2;RequestsEffect=true;return;}
+            if(--EffectTimer==0)Finished=true;
+            return;
+        }
+        if(outside){Routine=4;Step=4;return;}
+        var data=CannonDriver.Data.Art.OriginalAnimation;
+        byte aim=NativeAim32.Select((ushort)Origin.X.Floor(),(ushort)Origin.Y.Floor(),
+            (ushort)player.X.Floor(),(ushort)player.Y.Floor(),i=>(byte)data.Read(0x06B04F+i,true));
+        heading=unchecked((ushort)(heading+(((aim-(heading>>8))&16)==0?64:-64)));
+        int index=(heading>>8)&31;
+        horizontal=unchecked((short)data.Read(0x06F2A4+index*4,false));
+        upward=unchecked((short)data.Read(0x06F2A6+index*4,false));
+        Origin=(FixedSingle.FromRawValue(unchecked(((Origin.X.RawValue>>8)+horizontal)<<8)),
+            FixedSingle.FromRawValue(unchecked(((Origin.Y.RawValue>>8)-upward)<<8)));
+        if(blocked||hitPlayer||--Lifetime==0){Routine=4;Step=0;}
+    }
+}

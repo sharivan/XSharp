@@ -1,0 +1,87 @@
+# Cannon Driver source-derived controls
+
+The original controller at `03:8CF7` dispatches three independent byte selectors
+through tables `8D88`, `8D90` and `8D98`. Subtypes 1/2 start with the active heavy
+control and no-op middle/movement selectors. The light weapon is the middle
+selector value 4; ordinary subtype 1 uses 0 and subtype 2 uses 2. Do not enable
+light fire merely because the actor has an active heavy weapon. Subtype 0 has
+an introductory activation/fall/landing sequence and must not run the active
+model as a substitute. The engine actor remains idle until its complete bridge
+is reviewed and validated.
+
+The active heavy control (`03:8EC6..8F70`) uses animation selector 0E. Event bit
+40 requests a shot; bit 01 selects the lower muzzle at Y-9 instead of Y-21.
+The stationary direction byte 1E is zero, selecting X-30 and speed -640/256.
+This byte is separate from the resource-facing flag. At most six heavy shots
+are live at once. Their cleanup decrements the owner counter; six is not a
+lifetime shot limit. A failed allocation resets the heavy pose without emitting
+command 24. The light control (`03:8F7C..8FBD`) independently allows three live
+shots, initially after one update and then every ten updates, at X-8/Y-40.
+Failed light allocation leaves the zero byte timer to wrap through 255; retrying
+every update would differ from the native code. Successful allocation emits 01.
+
+Heavy projectile 01 (`02:D638`) first waits for its separate small-object trail
+to allocate. It then travels horizontally for 64 updates, or until the native
+terrain service returns a value of at least 33. Damage/contact also enters the
+deferred impact state. Its separate effect is placed at integer Y+8 and queues
+23. The owner count is released only during cleanup. Light projectile 02
+(`04:CC36`) begins with heading word 1000 and adjusts it by 0040 per update toward
+the native Aim32 result. Its actual velocity comes from `06:F2A4`, not a floating
+point homing approximation. It lives for 128 unobstructed updates. Accepted
+terrain/player contact requests a separate common 23 impact effect followed by
+20 updates before owner cleanup; offscreen cleanup skips the effect.
+
+Seventeen headless model cases cover both active subtypes, weapon independence,
+allocation failure, live limits and release, native muzzle offsets, fixed-point
+flight, heading steering, lifetime/impact/offscreen paths and serialized replay.
+An eighteenth ROM-enabled test verifies all eleven source/data span hashes and
+every embedded animation/table byte. No ROM is needed during normal engine play
+or the model tests.
+
+`MMX2_CannonDriver_Capture.lua` initializes Stage Select and the stage before
+loading its checkpoint. Its ordinary-input CP3 ladder/gallery route is still
+experimental; CP4's reverse route also failed to reach the placed actor. Empty
+actor captures are rejected. An explicit fourth argument can use the existing
+debug no-clip tool for transit after native initialization. Transit must follow
+the original corridors and ladder, then defeat the S-38 through its native
+teardown and cross the intermediate camera/resource events in order. The native
+camera remains enabled. A prior direct diagonal transit skipped these triggers
+and retained a pending pose bit while remaining at the first recovery pose.
+The animation service itself has no graphics-ready gate, so the cause of that
+stall is not established. The capture is rejected as parity evidence. Such a
+controlled capture is conditional actor evidence and must not be labeled ordinary-input route,
+player-physics, global-RNG, graphics or complete-stage parity.
+
+Remaining work includes subtype 0 and engine
+body/projectile/trail/effect adapters, native receivers/drops and DX9 lifecycle
+and saved-state checks. Source translation and extraction alone do not certify
+the actor as 1:1 or authorize activating its old generic attacks.
+
+## Accepted native body fixture
+
+The corrected corridor route completes the second S-38's chassis destruction
+before ending the head and waiting for arena release. Setting only the head's
+death routine in an earlier probe left chassis parts active; the next Cannon
+Driver allocation then changed from its placed origin to the old encounter's
+coordinates. Three explicitly rejected samples retain that failure separately.
+The observation is consistent with stale native owner-slot links; the exact
+offending instruction has not been traced in this milestone.
+
+The accepted capture retains 917 active Cannon Driver body records and 643
+projectile records, plus allocation, cleanup, cue, player/camera and transit
+logs. The body model matches every one of those 917 body records: fixed-point
+position, heavy step/live count/timer, light selector/live count/timer and native
+animation pointer/countdown/flags/pose. All 23 successful heavy allocations and
+their 24 cues match their original updates, using the captured allocation
+returns and earlier projectile cleanup calls. Hit and death cues remain in the
+source log but are outside this firing-model comparison. The captured damage
+sequence independently contains nonlethal HP reductions of 3 and 5; identification
+of the complete weapon receiver table remains separate from this model test.
+
+The engine actor remains idle. The retained projectile records are evidence for
+the next controller/terrain/trail integration, not a projectile parity test yet.
+This conditional fixture does not establish global RNG, normal-input traversal,
+graphics, damage/effect/drop adapters or whole-stage equivalence. The current
+suite has 2,515 passes, 25 skips and the same 25 preceding failures. Seventeen
+source-derived model cases, the ROM span/animation verification and the native
+body fixture pass together (19 tests, with the local pinned ROM supplied).
