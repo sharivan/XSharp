@@ -2189,6 +2189,22 @@
           "sha256": "FD574BCD151E54771B1D6961B454FDD511CE5DB1AA86046900A378F45887B4EE"
         }
       ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 41,
+      "name": "Vehicle Breakup",
+      "calls": [
+        {
+          "address": "2AF6C3",
+          "target": "00851E",
+          "spanStart": "2AF6C1",
+          "bytes": "A929221E8500",
+          "sha256": "DB3274BC153E6DC8854792A89FBC28C85F479D8B7F70C8BE0C59A42F61A82E94"
+        }
+      ]
     }
   ]
 }

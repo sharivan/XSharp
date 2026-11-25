@@ -77,6 +77,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
 | X2 | `bbc236a12dd7d3cf50e6ffb4ad9e39b40212cbf8716315da228de6678739d020.flac` | `x2-24-heavy-blast-a.flac` |
 | X2 | `d6af32858833ff38fd891aee758576001d8ee959139afee6a68dca3e3458c5b3.flac` | `x2-26-heavy-blast-b.flac` |
+| X2 | `00a2b7cd5f158f14a37e1fbefcb92803dd70646b62326857be71e4fe716ec630.flac` | `x2-29-vehicle-breakup.flac` |
 | X2 | `069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac` | `x2-2A-weapon-ricochet.flac` |
 | X2 | `56cabeb49588a3c315c48940489588ac92e1ef0a4af6227417fdebc1a1419a43.flac` | `x2-2C-transformation-burst.flac` |
 | X2 | `05fe168797e2be31a73952da461fd6b1e8a70d11852950f78a75c200ef92a6e0.flac` | `x2-2D-sea-canthller-searchlight-capture.flac` |
@@ -123,4 +124,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 110 renamed audio files and 110 renamed individual manifests.
+Current inventory: 111 renamed audio files and 111 renamed individual manifests.

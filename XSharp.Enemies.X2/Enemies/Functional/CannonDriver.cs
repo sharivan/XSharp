@@ -38,6 +38,7 @@ public sealed class CannonDriver : ContentEnemy
         Engine.PrecacheEntityAssets<CannonDriverHeavyProjectile>();Engine.PrecacheEntityAssets<X2EnemyExplosion>();Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<CannonDriverLightProjectile>();
         Engine.PrecacheEntityAssets<CannonDriverControl>();Engine.PrecacheEntityAssets<SmallHealthRecover>();Engine.PrecacheEntityAssets<BigHealthRecover>();
+        Engine.PrecacheEntityAssets<CannonDriverAmbient>();
     }
     protected override void OnCreate()
     {

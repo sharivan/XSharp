@@ -823,5 +823,12 @@
     "Command": 23,
     "Name": "Sub Tank Fully Charged",
     "Evidence": "01D885"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 41,
+    "Name": "Vehicle Breakup",
+    "Evidence": "2AF6C3"
   }
 ]

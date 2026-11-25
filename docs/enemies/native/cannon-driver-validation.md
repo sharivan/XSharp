@@ -587,3 +587,101 @@ semantics are reused and still need their own parity audit. Only documented slot
 fields are retained; no complete live WRAM mirror is claimed. Introductory scene
 activation, ambient particles/floor handling and a complete native paired replay
 remain pending, so this milestone does not certify full actor/stage equivalence.
+
+
+## Upward ambient smoke and the original intro-scene publisher
+
+The native introductory ambient particle is small type10/subtype14/state10.
+03:EAC3 selects descriptor06:E83F: graphics0A, group17, selector0 and priority0.
+State10 at03:EBC3 checks the existing end flag, then advances animation, moves
+upward at384 subpixels/update and requests D859. It has no camera-removal branch,
+owner-following, gravity, random draw or sound. The final draw update reaches the
+end marker; the following update releases the slot. This differs from the
+stationary type0D firing smoke's separate removal routine.
+
+CannonDriverAmbientMotion matches108 native lifetimes and all2,700 initialized
+records, including2,592 draw requests and108 removals. Every lifetime has one
+initializer plus24 movement/draw updates. Poses are3/4/5/6/7/31. Fresh New Game
+and the native bike-state entry produce byte-identical ambient traces. The
+runtime factory separates reservation from emission so the parent's B5C4 order
+remains allocation, RNG X/Y, configuration, rather than drawing RNG on failure.
+DX9 unlimited/native-slot checks pass own art/palette, initial draw suppression,
+upward movement, animation/end/removal, silence, retained velocity/slot reuse,
+precache and saved-state RNG/frame/draw replay. Intro0 itself remains idle until
+the remaining floor/scene bridge is ready.
+
+The graphics resource is global: it has no level-load-set entry in
+SpriteExtractor.ResourceContexts. Graphics0A is described at86:FA31; its stream
+at1A:CE80 decompresses to4,096 bytes, all of which match captured VRAM at byteD000.
+Group17's frame table is0D:8906. Composition uses tile bias128. Colors1..15 of
+captured OBJ palette2 match the original bytes at05:B220; entry0 is transparent.
+The original32 assemblies all compose without missing tiles, and selector0's
+scripts are retained in a separate animation sidecar.
+
+The independent screenshot diagnostic compares production PNG/JSON resources
+with40 native screenshots. It finds149 complete opaque RGB matches at SNES
+five-bit precision across poses3..7 (49/83/119/116/74 opaque pixels respectively).
+The report stores the native image hashes and source hashes. Its nearby-frame
+and vertical-offset search verifies graphic/color correspondence only: it does
+not establish video cadence, position, occlusion, full alpha or whole-screen
+parity. Pose31 falls below the eight-opaque-pixel cutoff. The reusable Python
+reader/comparator uses only the standard library; three tests cover all five
+PNG filters, indexed transparency and masked five-bit matching.
+
+Reproduce the source composition through the existing device-independent SDK:
+
+```csharp
+var rom = RomImage.Load(romPath);
+var frames = SpriteExtractor.Frames(rom, 0x17).Frames;
+int descriptor = rom.Profile.Graphics + 0x0A * 5;
+var decoded = GraphicsDecoder.Decompress(rom.Data.ToArray(),
+    rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + 5, 2), "x2");
+var palette = rom.Read(0x05B220, 32);
+var colors = Enumerable.Range(0, 16).Select(i =>
+{
+    int color = palette[i * 2] | palette[i * 2 + 1] << 8;
+    return new Rgba((byte)((color & 31) * 8), (byte)(((color >> 5) & 31) * 8),
+        (byte)(((color >> 10) & 31) * 8), (byte)(i == 0 ? 0 : 255));
+}).ToArray();
+var sheet = SpriteExtractor.ComposeSheet(frames,
+    GraphicsDecoder.Tiles4Bpp(decoded.Bytes), colors, tileBias: 128);
+PngWriter.Write(pngPath, sheet.Canvas.Width, sheet.Canvas.Height, sheet.Canvas.Pixels);
+var animation = NativeAnimationExtractor.Extract(rom, 0x17, 1);
+```
+
+Use MMX2_CannonDriver_IntroContextCapture.lua(output, optionalNativeBikeState,
+true) to capture source context and40 screenshots. Omitting the state follows
+native New Game; a supplied state must come from that same path. Then run:
+
+```text
+python tools/Compare-NativeSpritePixels.py --capture-dir <capture> --sheet XSharp.Enemies.X2/Assets/Enemies/CannonDriverAmbient.png --metadata XSharp.Enemies.X2/Assets/Enemies/CannonDriverAmbient.json --trace docs/enemies/native/captures/cannon-driver-ambient.csv --report <report.json>
+```
+
+The producer of shared scene byte1F53 was also traced natively. It is intro-bike
+small type14 (decimal20), not a map enemy. Subtypes0/1 clear the byte at2A:F5E3.
+Subtype0 detaches from player-following at integer player X0EA0, writes horizontal
+velocity0C00, and subsequently tests its own X against0FE0 at2A:F6AD. At native
+frame1731 its own X is4072 while X is3920;2A:F6B8 publishes4. The small-object
+phase follows the body controller, so Cannon Driver first observes4 at1732.
+A player-distance or camera-threshold substitute would change that ordering.
+The bike/game-scene producer remains unimplemented; this finding supplies its
+actual source dependency for the remaining introductory bridge.
+
+That breakup also queues29 at2A:F6C3. It is now identified as Vehicle Breakup.
+The naming tool renames the native clip and its matching individual manifest;
+encoded audio SHA256 is preserved, and reapplying the tool renames zero files.
+The original/new mapping now has111 records. This sound identification does not
+activate an unreviewed bike controller.
+
+The machine ledger's NativeRuntimeParity field remains exactly "not verified";
+component evidence belongs in separate fields. A full-suite check caught an
+incorrect descriptive value in that field from the preceding milestone, and it
+has been corrected without asserting complete original-game parity.
+
+
+The combined actor/profile/inventory suite now passes152 cases, including the
+corrected ledger status. The full suite has2,597 passes, eight skips and exactly
+the preceding25 failure names. The Python comparator has three passing cases;
+the naming idempotence check passes. The DX9 build has no warnings/errors and
+both ambient component modes pass. These results do not certify the unimplemented
+intro-bike game sequence or the remaining intro-body floor/scene bridge.

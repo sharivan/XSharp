@@ -221,6 +221,246 @@
       "length": 37,
       "sha256": "90D823A21D10F8A56DFF35E5CEA2D2405CF8D941F8B4D1A452CC5703872302F5",
       "purpose": "Large body draw window"
+    },
+    {
+      "address": "03EAC3",
+      "length": 64,
+      "sha256": "2B745923B9FBA4A9F440FD2866AAB3A014B7F47925E05D735DD3A52090396F02",
+      "purpose": "Generic small type10 resource/animation initializer"
+    },
+    {
+      "address": "03EBC3",
+      "length": 20,
+      "sha256": "8C449882D2B3BAE1F5B92F3D0A2D9F34C2B7C21EE2799CA5FCF6BCE939DE5292",
+      "purpose": "Ambient state10: end test, animation, upward movement and draw"
+    },
+    {
+      "address": "06E83F",
+      "length": 4,
+      "sha256": "F5D9E99C9CE67AECD177E6B555CFD7577D730F4C936D1B69212DAD49A14531D2",
+      "purpose": "Small type10 subtype14 record: gfx0A/group17/selector0/priority0"
+    },
+    {
+      "address": "05B220",
+      "length": 32,
+      "sha256": "3E59A9CAE341453C388F6748F87427764C956B09CBDCFC3489D3106B7A6486B5",
+      "purpose": "Native common OBJ palette2, matched to captured CGRAM colors1..15"
+    },
+    {
+      "address": "86FA31",
+      "length": 10,
+      "sha256": "042050BCCD2DBE45E38DE5AE403688E64E4EA0FB9807047211912AF1255B9FDB",
+      "purpose": "Graphics0A compressed pointer and decompressed extent"
+    },
+    {
+      "address": "1ACE80",
+      "length": 3022,
+      "sha256": "13B25D036F8CC65EC9F38210160B7C2E4CC30D032000EE1A134A71EF437993AD",
+      "purpose": "Common effect graphics0A stream, all4096 decompressed bytes match native VRAM atD000"
+    },
+    {
+      "address": "0D8906",
+      "length": 96,
+      "sha256": "19BEED06156DEB5008856FE811129E1E31112A53A68C2285D71070911695A62F",
+      "purpose": "Original group17 assembly-frame table"
+    },
+    {
+      "address": "2AF5BF",
+      "length": 347,
+      "sha256": "4C99F14EA08CF641CB7F3CF1A888B62CD6D193B4A7045A92D130588FAD1F4BF6",
+      "purpose": "Intro bike small type14: initialization, player-follow/detachment, own-position ready signal and initial breakup"
+    },
+    {
+      "address": "0DF07E",
+      "length": 17,
+      "sha256": "7F4BE336A48043584D1FA4A39E21EB2E4DE55615FD06F60956A1513688ABF2BA",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF08F",
+      "length": 17,
+      "sha256": "1787C44313CC43F731F40E1C568C132A7E3E91F528B5F662311DE66AD45957D8",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0A0",
+      "length": 17,
+      "sha256": "28F75F85927823DCAAB096D312713D74EA680A950093313B9CB65A8A3774BC9A",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0B1",
+      "length": 5,
+      "sha256": "1FF9E3B47F3CB5208C7E4642360B827ADD45725997DF5C791769004DCEB08833",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0B6",
+      "length": 5,
+      "sha256": "7D78209704059677F18A0563E5B1D7F9F499BBEEA8D7C8836EBD042ED4484AF0",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0BB",
+      "length": 5,
+      "sha256": "E816EF4E7526CD6A0ADF6D82F7D031B5857901C769C5EDE6059C5DD59B302211",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0C0",
+      "length": 5,
+      "sha256": "5A5C825801E44F1F2A3A8D8B08FDA0A133771B0AB336C943C4E10A77BA074901",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0C5",
+      "length": 5,
+      "sha256": "AA2C9BD552951513A91FAA55050DD070D77D94A203FCC5CBA2E6F2CD77BC50A5",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0CA",
+      "length": 17,
+      "sha256": "14F660865B59E33447BE7BDFDA55C04F2E1A49F0C0C9FB57A04267D38B8C792F",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0DB",
+      "length": 17,
+      "sha256": "0F4B98EC0916F304F30A150B3CEA7BD12ABC8413D00D26FB32EB1C367CDB3598",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF0EC",
+      "length": 25,
+      "sha256": "06902E6DCFAEFCB08CEA1070131EF06721F1F5595B4BCD81120CE489D02DB7D6",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF105",
+      "length": 25,
+      "sha256": "4BABA5D0808BCE0DFA83ED73755D2A6D635814D97316741CBA191AF2EAC9D689",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF11E",
+      "length": 25,
+      "sha256": "148017FE8C7174C98671C7D9A528DEEF9C16FAC899A2ABA9DDB4383D36257D15",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF137",
+      "length": 9,
+      "sha256": "CB1EDFF3F4AC654FE6DF291979FC590BCFA84CC062BD45C8DAB80E14962414EC",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF140",
+      "length": 9,
+      "sha256": "07A23847F6A7472007F5967F219BE4726A271FF2FEF476DF836B260CDE289DB1",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF149",
+      "length": 17,
+      "sha256": "ADA404814DE6C7294ADB2252266F762940DCE32D28102102C91C66FE16EC3C1A",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF15A",
+      "length": 25,
+      "sha256": "ABFA6BB3B3B454CC9F25E006D5162882D9CE5FF006C3691CF769AE02247B821D",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF173",
+      "length": 25,
+      "sha256": "59C81F806131DF629FF7ADC700C1715F763AC11B14ADD71488C5FFBB643D58D5",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF18C",
+      "length": 29,
+      "sha256": "9199A3FFB72F23F6E87E5324FEA822D3007A7DB45DECAF7EE21918D08E09D0F5",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF1A9",
+      "length": 25,
+      "sha256": "6F78AF54519FAD9D0CC122390E71ED1F46AFBFD2EEB8C6DB3D43036A591B7C0B",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF1C2",
+      "length": 9,
+      "sha256": "E8AFC213613D77483E4165C08F6067B2DFFF357CFF1AE4D1F86FCE4C26907223",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF1CB",
+      "length": 21,
+      "sha256": "11406E2CA80DA39780E99527C799B0D144678D666EFF0F764F093FD11A6BC00A",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF1E0",
+      "length": 45,
+      "sha256": "DFC895EADB60291A6453B280C49139FFAE0382804F956CC4E452F203330481BB",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF20D",
+      "length": 45,
+      "sha256": "4763A4F024F018E7C18197F42B4BA49F845C69B518C619ED17C21E9B31C59255",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF23A",
+      "length": 45,
+      "sha256": "CE1FF579B2F2181CCD3F2EC8C9338937DDC0F3BBE5151DC2E233BDC216BE029C",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF267",
+      "length": 45,
+      "sha256": "19BE3BA288851019C5257E3C9D83B77D3567197C0D6E92469CB23C2CDE909898",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF294",
+      "length": 45,
+      "sha256": "2D75CE9942173502C394C8CC5F672C1C26C9AC8CC295D13C740B447612D446D9",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF2C1",
+      "length": 5,
+      "sha256": "13C1D8A45AFE5E118DD64A49F12E7134209FB3E31FB3A072CF239C8DA43C3597",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF2C6",
+      "length": 5,
+      "sha256": "5F9B6E28639867F2FCD00C1E55F74D09DF4A71DD78352727C2E5CE5442B872F1",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF2CB",
+      "length": 5,
+      "sha256": "AD0DFD95469B7878E0805BCD3918C51ED05F863373250A55E5D1084CAB71A3CD",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF2D0",
+      "length": 5,
+      "sha256": "743B20EA09411D44D67EC1FA82A4F9EEF000D5EADFEA7A2F166C40224C2F579C",
+      "purpose": "Original common-effect group17 sprite assembly"
+    },
+    {
+      "address": "0DF2D5",
+      "length": 9,
+      "sha256": "EDDABFA0BA501BF76834387041559C4BBAA71D421164160A489CDC122D1CF854",
+      "purpose": "Original common-effect group17 sprite assembly"
     }
   ],
   "corrected": {
@@ -285,14 +525,15 @@
       "Complete native paired replay, global RNG/slot ordering, spawn/respawn/event state and shared explosion/drop physics/pixel parity"
     ],
     "fullSuite": {
-      "passed": 2595,
+      "passed": 2597,
       "skipped": 8,
       "failed": 25,
-      "comparison": "Pinned X2 ROM enabled; exactly the same preceding25 failure names."
+      "comparison": "Exactly the same preceding25 failure names after restoring the full-parity ledger field to its prescribed not-verified status."
     },
     "selectedPassed": 67,
     "combinedSelectedPassed": 120,
-    "activeAndProfileSelectedPassed": 148
+    "activeAndProfileSelectedPassed": 148,
+    "ambientAndInventorySelectedPassed": 152
   },
   "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
   "status": "Active subtypes1/2 now use native body/projectile/death/drop adapters; introductory subtype0 remains idle pending ambient/floor/scene integration.",
@@ -802,7 +1043,7 @@
       }
     ],
     "runtime": "Heavy entity/factory uses its own frame17, retained fractions/timer/terrain offsets, movement before terrain, animation before ordered weapon/player/cull checks, 4-to-2 contact damage, explosion collider, native owner-count cleanup and optional eight-slot capacity. Unlimited/native-slot DX9 checks passed art, source reflection/lethal damage, contact, cache and 75-update owner/audio/RNG snapshot replay.",
-    "boundary": "Recorded helper returns/initial fields are contexts, not a complete game simulation. Main body remains idle; light/ambient/intro/death/body bridge and full paired replay remain pending. Existing shared explosion pixels are reused and remain an independent audit."
+    "milestoneBoundary": "Recorded helper returns/initial fields are contexts, not a complete game simulation. Main body remains idle; light/ambient/intro/death/body bridge and full paired replay remain pending. Existing shared explosion pixels are reused and remain an independent audit."
   },
   "lightRuntimeAdapter": {
     "entry": "04CC36",
@@ -816,7 +1057,7 @@
     "helperOrder": "Early camera cull; Aim32 target sample; quarter-heading turn; native velocity table and XY movement; terrain; player; byte countdown; draw. Impact and early cull skip draw.",
     "retainedFields": "Native-mode initial fractions, 1A/1C velocity and 29/2A terrain offsets; cleanup retains final velocity, heading39/3A and counter3D. No live WRAM mirror is claimed.",
     "runtime": "DX9 unlimited/native-slot checks pass own frame17, steering, seeded retained fields, ignored buster shots, two-damage contact, one explosion, twenty-update hidden wait, silent early cull, owner release, precache and 180-update audio/RNG snapshot replay.",
-    "boundary": "Main body remains idle. Light firing is not enabled for ordinary native subtype1/2 unless the original middle selector is explicitly changed."
+    "milestoneBoundary": "Main body remains idle. Light firing is not enabled for ordinary native subtype1/2 unless the original middle selector is explicitly changed."
   },
   "activeRuntimeAdapter": {
     "subtypes": [
@@ -833,5 +1074,109 @@
     "snapshot": "Projectile owners are factory-referenced CannonDriverControl entities. A rejected value-model owner implementation diverged at replay update26: body count2 versus1 while projectile state/RNG matched. The entity-reference owner fixes the coupled replay.",
     "profiles": "Matching source audio banks preserve reviewed23/26 variants; cross-game common profiles resolve their own common cue and explicit per-action overrides still win.",
     "sourceFieldBoundary": "Only documented retained fields are mirrored on release; this is not a CPU/WRAM emulator. Existing shared explosion pixels, standard item motion/lifetimes and general placement respawn semantics are reused and still require their own parity audit."
+  },
+  "ambientFixture": {
+    "entry": "03EAC3",
+    "controller": "03EBC3",
+    "smallType": 16,
+    "subtype": 20,
+    "state": 16,
+    "lifetimes": 108,
+    "initializedRecords": 2700,
+    "drawRequests": 2592,
+    "cleanup": 108,
+    "animationGroup": 23,
+    "selector": 0,
+    "poses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      31
+    ],
+    "velocity": {
+      "horizontal": 0,
+      "upward": 384
+    },
+    "hashLineEndings": "LF",
+    "sourceScriptLfSha256": "ACB080594C05B747AC59D0018E7297806E88B851A825BFF6E4D62C472EFE6E3B",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-ambient.csv",
+        "sha256": "9874F37DDDE0FE73976E296FA99EEC1197F48245E8883A61FE94ACFD95A28A92"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-ambient-cleanup.csv",
+        "sha256": "6188B7D0A15018122747F89E89E4E2682522ABA77DF8142589758CE81DD2C110"
+      }
+    ],
+    "graphics": {
+      "graphicsId": 10,
+      "decodedBytes": 4096,
+      "nativeVramByteOffset": "D000",
+      "tileBias": 128,
+      "paletteAddress": "05B220",
+      "nativePaletteSlot": 2,
+      "paletteCgramMatch": "Colors1..15 match the original palette bytes; color0 is transparent.",
+      "nativeVramSha256": "8622D29EB57229FD2437810F25A5C6682A25F682863B4C4CBB58845C1208F5E7",
+      "nativeCgramPaletteSha256": "3E59A9CAE341453C388F6748F87427764C956B09CBDCFC3489D3106B7A6486B5"
+    },
+    "pixelCorrespondence": {
+      "report": "docs/enemies/native/captures/cannon-driver-ambient-pixels.json",
+      "nativeImages": 40,
+      "fullOpaqueRgb5Matches": 149,
+      "poses": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "scope": "Nearby frame and vertical-offset search establishes opaque asset colors/shape only, not cadence, position, occlusion, complete alpha or full-screen parity. Pose31 falls below the eight-opaque-pixel cutoff."
+    },
+    "runtime": "DX9 unlimited/native slots pass own art/palette, initial draw suppression, upward1.5 movement, lifetime/end phase, silence, slot reuse/retained velocity, precache and saved-state RNG/frame/draw replay.",
+    "boundary": "Introductory body0 remains idle pending floor/scene bridge. Independent component and explicit emitter contexts do not certify complete original-game scheduling.",
+    "validation": {
+      "selectedPassed": 152,
+      "pythonComparatorCases": 3,
+      "namingCases": 1,
+      "dx9BuildWarnings": 0,
+      "dx9BuildErrors": 0,
+      "nativeNaming": "One clip and matching manifest renamed Vehicle Breakup;111 path mappings; repeated naming pass renames0; encoded SHA256 preserved."
+    }
+  },
+  "introScenePublisher": {
+    "entry": "2AF5BF",
+    "smallType": 20,
+    "subtypesClearingScene": [
+      0,
+      1
+    ],
+    "clearAddress": "2AF5E3",
+    "publishAddress": "2AF6B8",
+    "publishedValue": 4,
+    "sourcePositionThreshold": 4064,
+    "comparison": "Publisher own integer X, not player position or camera proximity",
+    "nativePublication": {
+      "frame": 1731,
+      "ownX": 4072,
+      "ownY": 658,
+      "horizontal": 3072,
+      "playerX": 3920,
+      "playerY": 608,
+      "cameraX": 3912,
+      "cameraY": 512
+    },
+    "consumerFirstSeesFour": 1732,
+    "phase": "Publisher small-object phase follows the body controller; the body reads the signal on the next update.",
+    "fixture": "docs/enemies/native/captures/cannon-driver-intro-scene-publisher.csv",
+    "fixtureLfSha256": "7E5E0B2EF816E9FC4CA89F41B73D04B0B6D80029212DD54C341A9BF8D7D06D14",
+    "sound": {
+      "command": 41,
+      "address": "2AF6C3",
+      "name": "Vehicle Breakup"
+    },
+    "boundary": "Intro bike/specific level-scene publisher is not implemented; do not replace it with a player-distance heuristic."
   }
 }

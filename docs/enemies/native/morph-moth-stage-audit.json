@@ -185,6 +185,19 @@
       },
       "dx9": "Both subtypes in unlimited/native-slot mode: cannon/own projectiles, buster3/5/8,175-update death and separate cull/drop, cache and active/death owner/audio/RNG replay. Explicit intro0 stays idle.",
       "boundary": "Not complete actor/stage native parity."
+    },
+    "cannonDriverAmbient": {
+      "nativeRecords": 2700,
+      "lifetimes": 108,
+      "nativePixelMatches": 149,
+      "nativeImages": 40,
+      "selectedPassed": 152,
+      "fullSuite": {
+        "passed": 2597,
+        "skipped": 8,
+        "failed": 25
+      },
+      "dx9": "Unlimited/native component art/motion/silence/slot/cache/replay checks passed; introductory body0 still idle pending its floor/scene bridge."
     }
   },
   "diskBoyIntegration": {

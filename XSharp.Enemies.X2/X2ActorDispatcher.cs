@@ -92,6 +92,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         if(!small.TryAllocate(effect.Index,out var slot))throw new InvalidOperationException("Cannon Driver firing effect allocation changed.");
         effect.Initialize(origin,facing,slot);effect.Spawn();return true;
     }
+    /// <summary>B5C4 reserves before its caller draws RNG/configures position.</summary>
+    internal CannonDriverAmbient? ReserveCannonDriverAmbient()
+    {
+        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
+        if(!small.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return null;
+        var effect=Engine.Entities.Create<CannonDriverAmbient>().Target;
+        if(!small.TryAllocate(effect.Index,out var slot))throw new InvalidOperationException("Cannon Driver ambient allocation changed.");
+        effect.Reserve(slot);return effect;
+    }
     internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
     internal bool SpawnCannonDriverHeavy(CannonDriverLaunch launch,Direction facing,ICannonDriverProjectileOwner? owner)
     {

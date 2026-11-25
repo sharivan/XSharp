@@ -24,8 +24,10 @@ public sealed class CannonDriverSourceTests
             byte[] bytes=rom.Read(Convert.ToInt32(span.GetProperty("address").GetString(),16),span.GetProperty("length").GetInt32());
             Assert.Equal(span.GetProperty("sha256").GetString(),Convert.ToHexString(SHA256.HashData(bytes)));
         }
-        var animations=CannonDriver.Data.Art.OriginalAnimation;
-        Assert.Equal(rom.Sha1,animations.RomSha1);
-        foreach(var span in animations.Segments)Assert.Equal(rom.Read(span.Address,span.Bytes.Length),span.Bytes);
+        foreach(var animations in new[]{CannonDriver.Data.Art.OriginalAnimation,CannonDriverAmbient.Data.Art.OriginalAnimation})
+        {
+            Assert.Equal(rom.Sha1,animations.RomSha1);
+            foreach(var span in animations.Segments)Assert.Equal(rom.Read(span.Address,span.Bytes.Length),span.Bytes);
+        }
     }
 }

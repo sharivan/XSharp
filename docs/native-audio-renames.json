@@ -656,6 +656,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/00a2b7cd5f158f14a37e1fbefcb92803dd70646b62326857be71e4fe716ec630.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-29-vehicle-breakup.flac",
+      "originalManifest": "X2/Sfx/Clips/00a2b7cd5f158f14a37e1fbefcb92803dd70646b62326857be71e4fe716ec630.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-29-vehicle-breakup.flac.clip.json",
+      "sha256": "C0D009EC66AF69D305943196FAB2E47D4A707E0EA791E015537575664C628B02",
+      "pcmSha256": "51206EDA709D116DF34742564C03CB10E4491D34CC7BF51ED371D8E5D71DF280",
+      "deduplicationKey": "00a2b7cd5f158f14a37e1fbefcb92803dd70646b62326857be71e4fe716ec630"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac",
       "renamedFile": "X2/Sfx/Clips/x2-2A-weapon-ricochet.flac",
       "originalManifest": "X2/Sfx/Clips/069060482451b7e276ea52901a8e388df5964fc1fa2d6bbf4f060967a483dd53.flac.clip.json",

@@ -131,3 +131,11 @@ audio profiles retain source23/26 variants. Intro0 remains explicitly idle until
 its scene/floor/ambient bridge is complete. Current selected148/full2595-pass,
 8-skip/25-existing-failure results and parity boundaries are detailed in
 cannon-driver-validation.md.
+
+
+Cannon Driver ambient component:108 native lifetimes/2,700 records, global0A
+VRAM stream and OBJ palette2 identified;149 complete opaque RGB5 screenshot
+matches validate selected smoke graphics/colors. DX9 unlimited/native-slot
+lifecycle/cache/replay checks pass. The intro scene signal is published by the
+bike's own0FE0 position test, not player proximity; the original publisher/floor
+bridge remains pending and introductory subtype0 stays idle.
