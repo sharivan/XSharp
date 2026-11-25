@@ -192,37 +192,39 @@
       "Request the linked type-14 chassis destruction via byte 39 bit 0",
       "After all type-14/15 children disappear, request parent 04/00 defeat and let its native teardown release the arena"
     ],
-    "sourceScriptSha256": "9B9186E7D7D09653F699D0EBADF39FBCA08D119DCA410F9B811222BC19D1F730",
     "files": [
       {
         "path": "docs/enemies/native/captures/cannon-driver-actors.csv",
-        "sha256": "767C6C49C1B0B066F7CB050FB64721931D966D6A4BA2F044444A3F7EFF6EC5F1"
+        "sha256": "C75C84EC05F2B0CF272BC1497E7A9CDE4F6E6638A8E6037B7D8F92E346A5DBCF"
       },
       {
         "path": "docs/enemies/native/captures/cannon-driver-allocations.csv",
-        "sha256": "791F7056241BD55487ACA2C8813EA05FF66CAA2C19376C21AE1D8800B9DBC9F5"
+        "sha256": "22B98331E122FC843315682D08E9A6040F1E74A830DEDADA7383EC758455C643"
       },
       {
         "path": "docs/enemies/native/captures/cannon-driver-cleanup.csv",
-        "sha256": "2471AB7BDDC75830E551861B1BAB2BC35B057B380263D4802C9ACA6E47891DC7"
+        "sha256": "8B3AAB1949C2FE364FEDB8BAF26E989A26617A9742E628C93E70593D7CAE1E6C"
       },
       {
         "path": "docs/enemies/native/captures/cannon-driver-cues.csv",
-        "sha256": "23C173C185FD484FD105D97A356E1E7ADC36786C881EFEED29EE9B10440C1D26"
+        "sha256": "27BF66D58435BB20BEE8F5D1A6C0F8E195B893B473834DF81E4DC9D5801DDCE8"
       },
       {
         "path": "docs/enemies/native/captures/cannon-driver-world.csv",
-        "sha256": "3F7797C8977E3B1A3D5EE1DCE6F59391EA2C81E2959FC3A5E9CDB6D0CD933CE1"
+        "sha256": "82A2AB7926E2FC8D018D8C5B5371011D6260AE49324390CC4987087D55DFD795"
       },
       {
         "path": "docs/enemies/native/captures/cannon-driver-transit.csv",
-        "sha256": "5471F8411D075AAAB668F924D8B9D406088455504CAF1176D0558CE80665BA56"
+        "sha256": "2053CE6F77FDBC78ED0DC277528215EF9076639ACEFE8DBA1FB5796F04054B2C"
       }
-    ]
+    ],
+    "sourceScriptLfSha256": "9B9186E7D7D09653F699D0EBADF39FBCA08D119DCA410F9B811222BC19D1F730",
+    "hashLineEndings": "LF"
   },
   "rejectedCapture": {
     "path": "docs/enemies/native/captures/cannon-driver-rejected-parent-only.csv",
-    "sha256": "A29E94A0B2590E0EA279238624128588B8FD477E7F8ABA9CEE3CD14A044D6D2F",
-    "reason": "Parent-only forced death left active parts; subsequent reused Cannon Driver slot changed from its placed origin to old encounter coordinates. Excluded from parity evidence; exact writer remains untraced."
+    "sha256": "3BA772D39213968334FF536F9C2BDADCA38E05605B1BA8C59056B97F6158A8E4",
+    "reason": "Parent-only forced death left active parts; subsequent reused Cannon Driver slot changed from its placed origin to old encounter coordinates. Excluded from parity evidence; exact writer remains untraced.",
+    "hashLineEndings": "LF"
   }
 }
