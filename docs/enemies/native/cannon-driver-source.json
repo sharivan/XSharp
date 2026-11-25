@@ -113,6 +113,30 @@
       "length": 28,
       "sha256": "5C5A5E1CEC2B9D59B842E3FC95D6B37F7EA80EABA0AB5018494929C67D089750",
       "purpose": "Active event-record clearing followed by object-slot cleanup"
+    },
+    {
+      "address": "08DFF5",
+      "length": 172,
+      "sha256": "20319B685277003694D68DC429B8520BE0E5E98ED367B6FFB4ACA2B2A61026B9",
+      "purpose": "Drop probability service, indexed branch table and item allocation helpers"
+    },
+    {
+      "address": "06B0B6",
+      "length": 8,
+      "sha256": "A7519299B5ABFDEA201ACE45533CD6AA0E9573D74C88C3ABA5F19DDA565FC4F4",
+      "purpose": "Cannon Driver drop row4: 128 none, 88 small health, 40 big health"
+    },
+    {
+      "address": "01D619",
+      "length": 70,
+      "sha256": "7906874CF74E3096E74F5D1EEDDD07D83DACA08EC0F00DC178FAF71B6FDE181A",
+      "purpose": "Item type02 chooses 8 HP for subtype0 or 2 HP otherwise, heals at 4-update intervals and queues15"
+    },
+    {
+      "address": "00F5D6",
+      "length": 5,
+      "sha256": "BC97FEFD6C2156BE1B0B4FB813C41AF22615A0D971C9E972E4D7E484B451FDFC",
+      "purpose": "Native miscellaneous item type02 trampoline to01D42A"
     }
   ],
   "corrected": {
@@ -169,7 +193,7 @@
     "healthControls": "Heavy selectors 4/6 write HP40 every update; selector 2 writes HP40 only on its initialization. Later damage reception is a separate service."
   },
   "validation": {
-    "sourceDerivedModelTests": 34,
+    "sourceDerivedModelTests": 41,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
@@ -178,12 +202,12 @@
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2538,
+      "passed": 2548,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 45
+    "selectedPassed": 55
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
   "status": "Active body, explicit selector, heavy/light projectile and destruction models match native-context fixtures; engine actor remains idle pending introductory control and complete bridge.",
@@ -511,5 +535,65 @@
       "11": "Landing shake duration"
     },
     "boundary": "Original scene value, RNG return words, allocator/cleanup results and terrain floor resolution are supplied contexts. No engine terrain, actual effect/piece art, damage/drop reception, global RNG or whole-stage equivalence is certified."
+  },
+  "dropFixture": {
+    "row": 4,
+    "table": "06B0B6",
+    "weights": [
+      128,
+      88,
+      40,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "selection": {
+      "0": "No item",
+      "1": "Small health, native item02/subtype02, 2HP",
+      "2": "Big health, native item02/subtype00, 8HP"
+    },
+    "controlledBranches": 256,
+    "naturalRandom": 102,
+    "naturalSelection": 0,
+    "sourceScriptLfSha256": "EDC584F1E3037B403C9C8DB0447207F94FE280EBC24E5E6B5EFDE4642B3186AD",
+    "pickupScriptLfSha256": "299F3C085766B3A470E1B20C563611FE759FA84DABB10779AEBF08C730CE94DA",
+    "healthProbeStart": 1,
+    "healthProbeEnds": [
+      3,
+      9
+    ],
+    "healthFillCue": 21,
+    "healthFillCadence": 4,
+    "pickupCueCounts": [
+      2,
+      8
+    ],
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-drop-item-code.csv",
+        "sha256": "46A296CB59D7E99C3F7B5670871C4503FB09EF9A002D908C4CCC77F610AFDB19"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-drop-pickup-cues.csv",
+        "sha256": "ADA2EC0DF535B64E31C3847EA24EEA768345089151E9A412343C9341A7A8AD6F"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-drop-pickups.csv",
+        "sha256": "58975EBB7E8F4EF11221C7162C9301D29B69FC8FE0E5732DE9D27FC37D6AA657"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-drop-probes.csv",
+        "sha256": "3D99CBE541668E44FFF6BA1E693E1C3398CFD91D943AABBA6EB3265A5AF45071"
+      }
+    ],
+    "hashLineEndings": "LF",
+    "controlledWrites": [
+      "Original final-death state restored per branch; supplied seed at08DFF5 makes the untouched native RNG produce each byte0..255; no CPU register edits",
+      "Pickup probes initialize X HP1 and hold invulnerability60, then move with native Right input within the same initialized room"
+    ],
+    "boundary": "Original decoder and item classification/audio are observed; no engine item pool/physics, health-fill cadence or complete Cannon Driver drop adapter is certified.",
+    "observationCaution": "08DFFE is both the RNG return and the subtraction-loop head. Capture its first visit only. An earlier per-visit register substitution stalled/mis-selected decoder branches and is excluded."
   }
 }

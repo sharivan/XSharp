@@ -291,3 +291,45 @@ until its complete engine bridge is ready.
 
 At this fixture milestone 45 selected cases pass with the pinned ROM. The full
 suite has 2,538 passes, 25 skips and exactly the same preceding 25 failure names.
+
+
+## Drop decoder, concrete item type and collection audio
+
+The final death update calls `08:DFF5` with A=4. Its eight weights at
+`06:B0B6` are [128,88,40,0,0,0,0,0]. The dispatch table at `08:E00D`
+orders its first three branches as no item, type02/subtype02 and
+type02/subtype00. These are **small health (2 HP)** and **big health (8 HP)**,
+respectively. They are not weapon-energy drops and the numerical subtypes are
+not a small=0/big=1 size enum. The native type02 trampoline is `00:F5D6 ->
+01:D42A`; `01:D619..D65E` selects the amount and increments HP every four
+updates with fast-queue command 15. The existing X2 common collection profile
+already resolves HealthFill to 15.
+
+`MMX2_CannonDriver_DropProbe.lua` restores the same original state just before
+the final death update, supplies a seed at the drop service entry, and lets
+the original generator and probability decoder run untouched. All 256 byte
+outcomes match the independent selector: 128 no-item, 88 small-health and 40
+big-health branches. Both health branches allocate successfully in this
+restored pool context; no-item branches do not call the allocator. The separate
+natural run returns 102 and selects no item. No RNG register is overwritten.
+
+A capture hazard found during this work is recorded explicitly: `08:DFFE` is
+both the RNG return site and the subtraction loop head. The RNG result must
+be recorded only on its first visit. An earlier attempt that substituted A on
+every visit prevented normal subtraction/selection and is rejected; it is not
+evidence against the original decoder or the emulator.
+
+`MMX2_CannonDriver_DropPickupProbe.lua` loads the two resulting native drop
+states, initializes X to 1 HP, protects him and uses ordinary rightward input
+within the already initialized encounter room. Native collection ends at 3
+and 9 HP. The small/large cases emit exactly two/eight command15 requests at
+four-update intervals. The second pickup observer reproduces the earlier HP/
+position/item-count trace byte-for-byte while adding the fast sound queue.
+This confirms the item classification and native audio events. It does not
+certify XSharp's item physics, refill cadence, allocation or complete drop adapter.
+
+The code, tables and captures remain independent of visual/audio devices.
+Cannon Driver still remains idle until its complete runtime bridge is reviewed.
+
+At this drop milestone 55 selected tests pass with the pinned ROM. The full
+suite has 2,548 passes, 25 skips and exactly the same preceding 25 failure names.
