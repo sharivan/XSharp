@@ -202,7 +202,7 @@
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2548,
+      "passed": 2551,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
@@ -595,5 +595,15 @@
     ],
     "boundary": "Original decoder and item classification/audio are observed; no engine item pool/physics, health-fill cadence or complete Cannon Driver drop adapter is certified.",
     "observationCaution": "08DFFE is both the RNG return and the subtraction-loop head. Capture its first visit only. An earlier per-visit register substitution stalled/mis-selected decoder branches and is excluded."
+  },
+  "retainedSlotApi": {
+    "status": "Implemented/tested; actor integration pending",
+    "fields": [
+      "Heavy projectile unused timer39",
+      "Light projectile retained velocities1A/1C"
+    ],
+    "policy": "Owned-slot byte/word access; lifecycle bytes0..3 allocator-owned; unlimited content rejects native retained fields; no serialized fields added",
+    "selectedPassed": 63,
+    "selectedSkipped": 1
   }
 }

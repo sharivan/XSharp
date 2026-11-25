@@ -47,4 +47,12 @@ public sealed class ContentObjectSlotPool
         if (native == null) throw new InvalidOperationException("Source slot import requires original object-slot compatibility.");
         native.ImportInitialState(lowWram);
     }
+
+    // Ordinary content has fresh objects without native slot identities/reuse.
+    // Controllers must opt into these retained fields only in compatibility mode.
+    private SnesObjectSlotPool NativeMemory => native ?? throw new InvalidOperationException("Retained native fields require original object-slot compatibility.");
+    public byte ReadRetainedByte(int owner, int offset) => NativeMemory.ReadRetainedByte(owner, offset);
+    public ushort ReadRetainedWord(int owner, int offset) => NativeMemory.ReadRetainedWord(owner, offset);
+    public void WriteRetainedByte(int owner, int offset, byte value) => NativeMemory.WriteRetainedByte(owner, offset, value);
+    public void WriteRetainedWord(int owner, int offset, ushort value) => NativeMemory.WriteRetainedWord(owner, offset, value);
 }

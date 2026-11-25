@@ -333,3 +333,29 @@ Cannon Driver still remains idle until its complete runtime bridge is reviewed.
 
 At this drop milestone 55 selected tests pass with the pinned ROM. The full
 suite has 2,548 passes, 25 skips and exactly the same preceding 25 failure names.
+
+
+## Retained slot fields for the runtime bridge
+
+`SnesObjectSlotPool` now exposes owned-slot byte/word reads and writes for
+retained controller data. The first four lifecycle bytes remain allocator-owned,
+field accesses cannot cross slot boundaries, and released/unknown owners cannot
+access an allocation. Existing release behavior still clears animation flags and
+lifecycle fields while preserving velocities and unused timers. This carries
+only retained data, not a complete live CPU-object mirror.
+
+This is necessary for the heavy timer at byte39 and the light velocity words
+at 1A/1C, which the original projectile initializers leave untouched. The native
+fixture models already import those values once. The runtime bridge can now do
+the same from the optional original slot pool and write final retained values
+before release. Ordinary unlimited content has fresh identities and explicitly
+rejects this native-memory API. No serialized fields were added; the existing
+memory/ownership arrays carry these values through save restoration.
+
+Three added cases verify reused velocity/timer fields, cleared lifecycle/flags,
+slot bounds/ownership, saved-state retention and the unlimited-content boundary.
+The actor's runtime adapter itself remains pending.
+
+At the retained-slot API milestone, the combined focused suite has 63 passes and
+one ROM-dependent skip. The full suite has 2,551 passes, 25 skips and the same
+preceding 25 failure names.

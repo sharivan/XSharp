@@ -74,5 +74,34 @@ public sealed class SnesObjectSlotPool
         owners[index] = -1;
     }
 
+    /// <summary>Read retained object data for an owned slot. This is not a live CPU-object mirror.</summary>
+    public byte ReadRetainedByte(int owner, int offset) => memory[FieldOffset(owner, offset, 1)];
+    public ushort ReadRetainedWord(int owner, int offset) => Word(FieldOffset(owner, offset, 2));
+
+    /// <summary>Record fields left by a controller for the next native allocation.
+    /// The first four lifecycle bytes remain allocator-owned; Release clears them.</summary>
+    public void WriteRetainedByte(int owner, int offset, byte value)
+    {
+        int at = WritableFieldOffset(owner, offset, 1);
+        memory[at] = value;
+    }
+    public void WriteRetainedWord(int owner, int offset, ushort value)
+        => BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(WritableFieldOffset(owner, offset, 2)), value);
+
+    private int FieldOffset(int owner, int offset, int length)
+    {
+        if (owner < 0) throw new ArgumentOutOfRangeException(nameof(owner));
+        if (offset < 0 || offset > stride - length) throw new ArgumentOutOfRangeException(nameof(offset));
+        int index = Array.IndexOf(owners, owner);
+        if (index < 0) throw new InvalidOperationException("The actor does not own a native slot.");
+        return index * stride + offset;
+    }
+    private int WritableFieldOffset(int owner, int offset, int length)
+    {
+        int at = FieldOffset(owner, offset, length);
+        if (offset < 4) throw new ArgumentOutOfRangeException(nameof(offset), "Lifecycle bytes belong to the slot allocator.");
+        return at;
+    }
+
     private ushort Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(memory.AsSpan(offset));
 }
