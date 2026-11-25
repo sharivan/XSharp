@@ -7,6 +7,7 @@ namespace XSharp.Enemies.X2;
 /// <summary>Separate save-state owner for the native position ring and decorative pieces.</summary>
 internal sealed class PararoidS38Components : Entity
 {
+    private static readonly byte[] LimbSubtypes = [6, 8];
     internal EntityReference<PararoidS38Junk> Chassis { get; private set; } = null!;
     private Vector[] history = new Vector[4];
     private int cursor;
@@ -38,6 +39,26 @@ internal sealed class PararoidS38Components : Entity
             part.Direction = facing;
             part.Sync();
         }
+        var receiver = Chassis.Target.Body.Target.Armor;
+        foreach (byte subtype in LimbSubtypes)
+        {
+            var limb = Engine.Entities.OfType<PararoidS38Limb>()
+                .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this && actor.Motion.Subtype == subtype);
+            if (limb == null && Engine.Entities.Count < Consts.MAX_ENTITIES)
+            {
+                limb = Engine.Entities.Create<PararoidS38Limb>().Target;
+                limb.Components = Engine.Entities.GetReferenceTo(this);
+                limb.Motion = new(subtype, origin.RoundToFloor());
+                limb.Spawn();
+            }
+            if (limb != null)
+            {
+                limb.Motion.Advance(history[(cursor + 2) & 3], pose, pose != previousPose);
+                limb.Direction = facing;
+                limb.SetContactEnabled(receiver == null || receiver.Health > 0);
+                limb.Sync();
+            }
+        }
         previousPose = pose;
         var center = Engine.Entities.OfType<PararoidS38CenterVisual>()
             .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Components.Target == this);
@@ -66,6 +87,8 @@ internal sealed class PararoidS38Components : Entity
     protected override void OnDeath()
     {
         foreach (var piece in pieces) piece.Target.Kill();
+        foreach (var limb in Engine.Entities.OfType<PararoidS38Limb>()
+            .Where(actor => actor.Components.Target == this).ToArray()) limb.Kill();
         foreach (var center in Engine.Entities.OfType<PararoidS38CenterVisual>()
             .Where(actor => actor.Components.Target == this).ToArray()) center.Kill();
         base.OnDeath();

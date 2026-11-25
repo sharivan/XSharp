@@ -686,6 +686,12 @@ actor or stage state before an engine cue can be assigned:
     avoiding duplicate hit or destruction sounds. Its resource 1F uses
     per-frame transfers into the C000 object tile bank. The source record
     documents the matching WRAM/VRAM bytes and 776 sampled controller states.
+    Type 15/06 and 15/08 now follow two history entries behind the chassis,
+    use their own native animations and cause two HP of contact damage.
+    Their routines call D752 for player contact and omit D79A for weapons,
+    so shots pass through without hit/reflection audio. The attached actions
+    match 906 captured samples. Contact is disabled at armor destruction;
+    the native falling/detachment sequence still requires integration.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

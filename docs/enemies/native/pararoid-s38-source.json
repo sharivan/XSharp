@@ -1425,5 +1425,104 @@
     ],
     "runtime": "A separate serializable Sprite owns presentation, preserving the old armor receiver layout. It has no collision or audio/RNG requests. The existing receiver continues to handle weapon hits and native destruction cues. The central visual hides when that receiver reaches zero health and is removed with the chassis.",
     "remaining": "Native hit flash, complete multipart composition, independent contact/damage rules, destruction motion and source enemy-slot scheduling remain under audit. This is not complete-encounter parity."
+  },
+  "contactLimbs": {
+    "implementedSubtypes": [
+      "15/06",
+      "15/08"
+    ],
+    "spans": [
+      {
+        "address": "048DF2",
+        "length": 192,
+        "sha256": "273766A10B197AEB03A2489B6D2C330D47CA36A0FA4DAF95356F20E8F447394A",
+        "purpose": "Type 15/06 init, delayed following, contact-only dispatch and animation states"
+      },
+      {
+        "address": "048EB2",
+        "length": 192,
+        "sha256": "44308CEF15A4AB75DE0BB69E60B063839CFFBE13725F1036DBBF74F3014987A9",
+        "purpose": "Type 15/08 init, delayed following, contact-only dispatch and animation states"
+      },
+      {
+        "address": "06C411",
+        "length": 10,
+        "sha256": "A268DF3AFCB0777073364EE683C6E0A567AB3844DEB0144B10E78165033DF63C",
+        "purpose": "Subtype 06 contact box center and half sizes"
+      },
+      {
+        "address": "06C407",
+        "length": 10,
+        "sha256": "331EBF2481536A2429AB0C3E4B3B5A47840FC99463BBDC5C0BD781013E6C0A0C",
+        "purpose": "Subtype 08 contact box center and half sizes"
+      }
+    ],
+    "following": "Both use integer coordinates from (historyIndex-8)&0F and retain their own coordinate fractions. Pose changes dispatch an animation action on the following update.",
+    "selectors": {
+      "06": {
+        "initial": "1C",
+        "pose2": "1C",
+        "pose4": "13",
+        "pose6": "14",
+        "pose8": "retain",
+        "pose10": "15"
+      },
+      "08": {
+        "initial": "1D",
+        "pose2": "1D",
+        "pose4": "16",
+        "pose6": "17",
+        "pose8": "retain",
+        "pose10": "18"
+      }
+    },
+    "contact": {
+      "nativeHealthByte": 255,
+      "damage": 2,
+      "06": {
+        "center": [
+          22,
+          6
+        ],
+        "halfSize": [
+          7,
+          9
+        ]
+      },
+      "08": {
+        "center": [
+          -5,
+          14
+        ],
+        "halfSize": [
+          21,
+          25
+        ]
+      },
+      "weaponPolicy": "Attached controllers call player-contact helper 08:D752, but not weapon-damage helper 08:D79A. XSharp uses IgnoreShots without hit/reflect callbacks or enemy-hit audio. The pieces do not consume buster projectiles.",
+      "disabled": "The native contact call is skipped when the chassis destruction flag 39 is nonzero. The adapter disables contact when the independent armor receiver reaches zero HP and removes its active collision box."
+    },
+    "sound": "No additional sound/RNG requests in these attached controllers. Player damage continues through the existing player/common-audio profile.",
+    "runtime": "Separate Enemy entities share the already precached group-14 component sheet. They update after the parent, mirror their native contact boxes with facing, and are removed with the component owner. Additional entities do not change older component owner/cursor saved layouts. New instances can be reconstructed for older live chassis saves.",
+    "modelValidation": {
+      "samplesPerSubtype": 453,
+      "lifetimesPerSubtype": 2,
+      "fields": [
+        "24.8 position",
+        "state",
+        "animation address",
+        "timer",
+        "pose",
+        "flags"
+      ],
+      "inputs": "Captured delayed history entry, native chassis pose changes, observed logic tick and initial per-component fractions. No state correction after initialization.",
+      "result": "All 906 attached-phase observations pass."
+    },
+    "validation": [
+      "Two headless contact tests verify both native boxes, mirrored centers, two-HP player contact damage, unchanged 255-HP limbs under attacks, and removal of the contact box/damage when disabled.",
+      "Full XSharp.Tests: 2372 passed and the same 31 failing names as the preceding 2368-pass baseline.",
+      "DX9 LevelSmoke passed both encounters, independent armor damage/audio, detachment, debris replay and reassembly. It compared 850 frames after state restoration with all five component sprites, including the contact-only limb policy. Rendered capture inspected for complete small-piece crops and transparency; full native composition/ordering remains pending."
+    ],
+    "remaining": "Source phase-4 falling/removal and pair-detachment helpers 04:88AB/886D still require integration with the native chassis destruction/attack sequence. Native OAM ordering, original enemy-slot allocation and recycled fractions remain pending. The current runtime disables contact at armor destruction and removes these actors with the chassis; it does not claim the native falling phase."
   }
 }

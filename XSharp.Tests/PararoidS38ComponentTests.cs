@@ -1,6 +1,13 @@
 using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using Xunit;
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Enemies.Common;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Tests;
 
@@ -28,8 +35,10 @@ public sealed class PararoidS38ComponentTests
     [Theory]
     [InlineData(2)]
     [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(8)]
     [InlineData(0x84)]
-    public void DecorativeActionsMatchNativeComponents(byte subtype)
+    public void AttachedActionsMatchNativeComponents(byte subtype)
     {
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Enemies", "pararoid-s38-components.csv"))
             .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
@@ -49,7 +58,7 @@ public sealed class PararoidS38ComponentTests
                 previousTick = -1;
                 lifetimes++;
             }
-            int cursor = ((row[21] - (subtype == 0x84 ? 0 : 4)) & 15) / 4;
+            int cursor = ((row[21] - (subtype == 0x84 ? 0 : subtype >= 6 ? 8 : 4)) & 15) / 4;
             if (previousTick != row[1])
                 motion.Advance(subtype == 0x84 ? (parent[8] >> 8, parent[9] >> 8) :
                     (row[22 + cursor * 2], row[23 + cursor * 2]), (byte)pose, pose != previousPose);
@@ -63,7 +72,50 @@ public sealed class PararoidS38ComponentTests
             previousFrame = row[0];
             samples++;
         }
-        Assert.Equal(subtype == 0x84 ? 776 : 578, samples);
+        Assert.Equal(subtype == 0x84 ? 776 : subtype >= 6 ? 453 : 578, samples);
         Assert.Equal(2, lifetimes);
+    }
+}
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(6, 14, 18, 22, 6)]
+    [InlineData(8, 42, 50, -5, 14)]
+    public void PararoidLimbsIgnoreWeaponsButDealNativeContactDamage(byte subtype, int width, int height, int x, int y)
+    {
+        foreach (var type in new[] { typeof(PararoidS38Limb), typeof(PunchProbePlayer) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new PrecacheAction(type) { Called = true };
+        var definition = PararoidS38Part.Data;
+        var sheet = new MemorySheet();
+        EnemyDefinition.AddSequences(sheet, definition);
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")[definition.Key] = sheets.Count;
+        Get<Dictionary<string, int>>("precachedPalettesByName")[definition.Key] = 0;
+        sheets.Add(sheet);
+        var limb = engine.Entities.Create<PararoidS38Limb>().Target;
+        limb.Motion = new(subtype, (100, 100));
+        limb.Spawn(); limb.NotifySpawn(); limb.PostSpawn();
+        limb.Direction = Direction.LEFT;
+        Assert.Equal(width, limb.Hitbox.Width.Floor());
+        Assert.Equal(height, limb.Hitbox.Height.Floor());
+        Assert.Equal(new Vector(100 + x, 100 + y), limb.Hitbox.Center);
+        limb.Direction = Direction.RIGHT;
+        Assert.Equal(new Vector(100 - x, 100 + y), limb.Hitbox.Center);
+        var player = engine.Entities.Create<PunchProbePlayer>().Target;
+        player.Alive = true; player.Health = 32;
+        player.Hurt(limb, 20);
+        Assert.Equal(255, limb.Health.Floor());
+        Assert.True(limb.IgnoreShots);
+        var touch = typeof(Enemy).GetMethod("OnTouching", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        touch.Invoke(limb, new object[] { player });
+        Assert.Equal(2, player.LastDamage);
+        Assert.Equal(30, player.Health.Floor());
+        player.Invincible = false;
+        limb.SetContactEnabled(false);
+        touch.Invoke(limb, new object[] { player });
+        Assert.Equal(30, player.Health.Floor());
+        Assert.Equal(0, limb.Hitbox.Width.Floor());
     }
 }

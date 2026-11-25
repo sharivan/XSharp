@@ -259,14 +259,16 @@ internal static class PararoidS38Smoke
                 positions.Add(Body().Origin);
                 var pieces = engine.Entities.OfType<XSharp.Engine.Entities.Sprite>()
                     .Where(actor => actor.Alive && !actor.MarkedToRemove &&
-                        actor.GetType().Name is "PararoidS38Part" or "PararoidS38CenterVisual")
+                        actor.GetType().Name is "PararoidS38Part" or "PararoidS38CenterVisual" or "PararoidS38Limb")
                     .OrderBy(actor => actor.Index).ToArray();
-                if (i > 2) Require(pieces.Length == 3, "The decorative and central chassis pieces were not created.");
+                if (i > 2) Require(pieces.Length == 5, "The decorative, contact and central chassis pieces were not created.");
                 foreach (var piece in pieces)
                 {
-                    Require(!piece.CheckTouchingEntities && piece.CurrentAnimation.CurrentFrame < 41,
-                        "A decorative component used collision or an unresolved native pose.");
-                    components.Add($"{i}:{piece.Origin}:{piece.Direction}:{piece.CurrentAnimation.CurrentFrame}");
+                    bool limb = piece.GetType().Name == "PararoidS38Limb";
+                    Require(piece.CurrentAnimation.CurrentFrame < 41 && (limb ?
+                        piece is XSharp.Engine.Entities.Enemies.Enemy { IgnoreShots: true } enemy && enemy.ContactDamage == 2 :
+                        !piece.CheckTouchingEntities), "A component used the wrong contact policy or an unresolved native pose.");
+                    components.Add($"{i}:{piece.GetType().Name}:{piece.Origin}:{piece.Direction}:{piece.CurrentAnimation.CurrentFrame}:{piece.Visible}");
                 }
                 if (capturePath != null && i == 500)
                 {
