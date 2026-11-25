@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "stage": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "level": "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+  "commonEnemyPlacements": 57,
+  "scope": "Common enemies placed in Morph Moth, excluding Pararoid S-38, bosses and non-enemy events. Placement counts describe imported records, not simultaneous active actors.",
+  "actors": [
+    {
+      "name": "PararoidR5",
+      "eventId": 11,
+      "placements": 19,
+      "subtypes": [
+        0,
+        64
+      ],
+      "entry": "01B449",
+      "sourcePacket": "x2/0b-pararoid-r-5",
+      "sourceCodeSha256": "C89C2764A0433CB94F5944226849696378ED0E84247C45DDA807444AB9B49314",
+      "status": "native controller review pending"
+    },
+    {
+      "name": "CannonDriver",
+      "eventId": 12,
+      "placements": 1,
+      "subtypes": [
+        1
+      ],
+      "entry": "038CF7",
+      "sourcePacket": "x2/0c-cannon-driver",
+      "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
+      "status": "native controller review pending"
+    },
+    {
+      "name": "PararoidV1",
+      "eventId": 16,
+      "placements": 8,
+      "subtypes": [
+        0
+      ],
+      "entry": "01BBB2",
+      "sourcePacket": "x2/10-pararoid-v-1",
+      "sourceCodeSha256": "34AC2A392F047D4F788669D071E2F4AC8091E1919F083C16068DC0908FEE8370",
+      "status": "native controller review pending"
+    },
+    {
+      "name": "HangedReploid",
+      "eventId": 17,
+      "placements": 15,
+      "subtypes": [
+        0
+      ],
+      "entry": "01BDE2",
+      "sourcePacket": "x2/11-hanged-reploid",
+      "sourceCodeSha256": "2EC461EAD54EC8A262F5FC5D469729FCACE90BEF077DC2C3B123411A8C0666FC",
+      "status": "normal uninfected controller translated; remaining reactions pending"
+    },
+    {
+      "name": "GarakutaRobot",
+      "eventId": 22,
+      "placements": 8,
+      "subtypes": [
+        0
+      ],
+      "entry": "07A3D5",
+      "sourcePacket": "x2/16-garakuta-robot",
+      "sourceCodeSha256": "BE96CD104731050445CC751C4E0EE3EBF7A690C4A80896180E0FC71BE2208212",
+      "status": "native controller review pending"
+    },
+    {
+      "name": "DiskBoy08",
+      "eventId": 73,
+      "placements": 6,
+      "subtypes": [
+        0
+      ],
+      "entry": "058C1F",
+      "sourcePacket": "x2/49-disk-boy-08",
+      "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
+      "status": "native controller review pending"
+    }
+  ],
+  "nextOrder": [
+    "PararoidR5",
+    "PararoidV1",
+    "GarakutaRobot",
+    "DiskBoy08",
+    "CannonDriver"
+  ],
+  "policy": "One actor at a time, starting with the common host/parasite interactions; source packets already extracted for all six. Do not wait for complete miniboss parity to audit this stage."
+}

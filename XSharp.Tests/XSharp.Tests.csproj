@@ -34,6 +34,8 @@
     <None Include="../docs/enemies/native/captures/pararoid-s38-free-body-rng.csv" Link="Fixtures/Enemies/pararoid-s38-free-body-rng.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/pararoid-s38-debris.csv" Link="Fixtures/Enemies/pararoid-s38-debris.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/pararoid-s38-components.csv" Link="Fixtures/Enemies/pararoid-s38-components.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/captures/hanged-reploid-opening.csv" Link="Fixtures/Enemies/hanged-reploid-opening.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/captures/hanged-reploid-opening-cues.csv" Link="Fixtures/Enemies/hanged-reploid-opening-cues.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/conversion-progress.json" Link="Fixtures/Enemies/conversion-progress.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs" Link="Fixtures/Enemies/CreeperCode.g.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

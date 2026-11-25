@@ -241,17 +241,21 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void HangedReploidLandingIsSilentBeforeReleaseAndSoundsOnceAfterFalling()
+    public void HangedReploidInitialFallIsSilentThenNativeJumpAndLandingSoundOnce()
     {
         Prepare(typeof(XSharp.Enemies.X2.HangedReploid)); Floor(); Target();
         var actor = (XSharp.Enemies.X2.HangedReploid)Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
         var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         for (int tick = 0; tick < 10; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
         Assert.Empty(requests); Assert.False(actor.Released);
-        actor.Hurt(actor, 1);
-        Assert.True(actor.Released); requests.Clear();
-        for (int tick = 0; tick < 50 && !actor.Landed; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
-        Assert.True(actor.Landed);
+        engine.Player.Origin = actor.Origin;
+        for (int tick = 0; tick < 240 && !requests.Any(request => request.Command == 8); tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.True(actor.Released);
+        Assert.Equal(new byte[] {8}, requests.Select(request => request.Command).ToArray());
+        for (int tick = 0; tick < 60 && !requests.Any(request => request.Command == 9); tick++)
+        { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
+        Assert.Equal(new byte[] {8,9}, requests.Select(request => request.Command).ToArray());
         Assert.Single(requests, request => request.Action == "Hanged Reploid landing" && request.Command == 0x09);
         for (int tick = 0; tick < 5; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
         Assert.Single(requests, request => request.Action == "Hanged Reploid landing");

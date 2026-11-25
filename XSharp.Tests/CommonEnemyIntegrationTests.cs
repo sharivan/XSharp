@@ -524,13 +524,15 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
-    public void HangedReploidWaitsForDamageThenFallsAndCanFight()
+    public void HangedReploidSwaysThenReleasesWhenPlayerPassesUnderIt()
     {
         Prepare(typeof(XSharp.Enemies.X2.HangedReploid));Target();
         var enemy=(XSharp.Enemies.X2.HangedReploid)Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
         for(int i=0;i<40;i++){enemy.PreThink();enemy.DoFrame();enemy.PostThink();}
-        Assert.Equal(new Vector(100,100),enemy.Origin);Assert.False(enemy.Released);
-        enemy.Hurt(enemy,1);Assert.True(enemy.Released);Assert.True(enemy.Gravity>0);
+        Assert.InRange((double)enemy.Origin.X,99,101);Assert.Equal((FixedSingle)100,enemy.Origin.Y);Assert.False(enemy.Released);
+        engine.Player.Origin = enemy.Origin;
+        enemy.PreThink();enemy.DoFrame();enemy.PostThink();Assert.True(enemy.Released);Assert.True(enemy.Gravity>0);
+        enemy.PreThink();enemy.DoFrame();enemy.PostThink(); // Native release initializes velocity first.
         enemy.PreThink();enemy.DoFrame();enemy.PostThink();Assert.True(enemy.Origin.Y>100);
     }
     [Theory]

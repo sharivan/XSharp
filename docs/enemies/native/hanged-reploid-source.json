@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "HangedReploid",
+  "eventId": 17,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/11-hanged-reploid",
+  "spans": [
+    {
+      "address": "01BDED",
+      "length": 98,
+      "sha256": "504AE88EC9AB115079884B6A624B4BE51AE0085B0E8B9667134766276835020F",
+      "purpose": "Initialization and initial one HP"
+    },
+    {
+      "address": "01BE4F",
+      "length": 290,
+      "sha256": "EC00F017F47C5F26988EE3BC50EA145BA5D1DF8AF3CD4FE0BDF16E71FBE67C9D",
+      "purpose": "Chain allocation, sway and proximity release"
+    },
+    {
+      "address": "01BF71",
+      "length": 284,
+      "sha256": "8D775FC78D73A234132743DED7CC728AD3AF0DD2C02C7F83365D413765A7D901",
+      "purpose": "Uninfected release and three-hop cycle"
+    },
+    {
+      "address": "06C2D8",
+      "length": 69,
+      "sha256": "355F6BACD63038BC9642E789E24D48FB0B174C01EE9A894633E6B9E44DF9BDBC",
+      "purpose": "Collision descriptors, sway and hop tables"
+    },
+    {
+      "address": "08CDE4",
+      "length": 25,
+      "sha256": "001AA5D799DFB16645E9ABE2935E9F3F7A29CC2A5D57A33BCBA90976E4E9A055",
+      "purpose": "Default floor probe tolerance"
+    }
+  ],
+  "controller": {
+    "scope": "Uninfected hanging, proximity release, initial fall and normal three-hop loop; not the complete actor.",
+    "initialHealth": 1,
+    "releasedHealth": 8,
+    "swayOffsets": [
+      1,
+      0,
+      -1
+    ],
+    "warningDistanceExclusive": 64,
+    "releaseDistanceExclusive": 16,
+    "gravitySubpixels": 64,
+    "hops": [
+      {
+        "horizontalSubpixels": 384,
+        "upwardSubpixels": 512,
+        "wait": 0
+      },
+      {
+        "horizontalSubpixels": 384,
+        "upwardSubpixels": 512,
+        "wait": 0
+      },
+      {
+        "horizontalSubpixels": 768,
+        "upwardSubpixels": 896,
+        "wait": 120
+      }
+    ],
+    "direction": "Initially left; faces the current player at the beginning of each three-hop cycle.",
+    "floorProbe": "$06:C2FE defines half extents 5/16; $08:CDE4 and D14E add four pixels to the floor probe. Preserve subpixel fractions on integer collision snaps.",
+    "sounds": [
+      {
+        "command": 8,
+        "action": "Each takeoff after windup",
+        "address": "01C001",
+        "bank": "Common"
+      },
+      {
+        "command": 9,
+        "action": "Landing after a normal hop; initial release fall is silent",
+        "address": "01C02D",
+        "bank": "Common"
+      }
+    ]
+  },
+  "validation": {
+    "captureScript": "../../../tools/bizhawk/MMX2_HangedReploid_Capture.lua",
+    "route": "Load native Stage Select, press Up and Start for Morph Moth, approach through normal Right/B input; no scene/VRAM/palette/actor RAM writes.",
+    "capturedRecords": 1013,
+    "comparedFields": [
+      "position X/Y",
+      "velocity X/Y",
+      "state",
+      "step",
+      "health",
+      "animation address",
+      "animation timer",
+      "pose",
+      "animation flags",
+      "direction",
+      "hop index",
+      "wait",
+      "sound command"
+    ],
+    "suppliedInputs": [
+      "captured player X",
+      "captured native controller tick cadence",
+      "solid collision grid from imported X2/01.xlevel"
+    ],
+    "boundary": "All compared records match for this uninfected opening capture. This is not full level, RNG, camera, entity-pool or complete actor parity.",
+    "headless": "Three focused tests pass; complete suite 2374 passed and 31 existing failures.",
+    "runtime": "DX9 imported Morph Moth smoke passes hanging/alert silence, release, cached 08/09 audio, normal hop sequence and 180-frame state replay."
+  },
+  "pending": [
+    "Separate chain/support entity and native allocation failure/retry",
+    "Distinct support/head/body weapon receivers and native weapon damage/drop tables",
+    "Pararoid infection and aggressive projectile branch $01:C0EE..C26F",
+    "Slope, water and region-specific gravity modifiers; full native collision resolver",
+    "Native entity-pool and lag cadence; complete actor and level parity"
+  ],
+  "adapterNotes": [
+    "The engine weapon adapter still simplifies an accepted hanging weapon hit into release. This is explicitly partial, not a native damage-zone translation.",
+    "The ordinary uninfected loop does not fire projectiles. Generic spread shots have been removed.",
+    "Motion state is serialized in a linked controller entity to preserve the older actor field layout."
+  ],
+  "captures": [
+    {
+      "path": "docs/enemies/native/captures/hanged-reploid-opening.csv",
+      "sha256": "B96BF9AD400D85C48D1BA84C21FF3EEAC733638A42FEF8FB6B24E5CFCD115F65"
+    },
+    {
+      "path": "docs/enemies/native/captures/hanged-reploid-opening-cues.csv",
+      "sha256": "20A850E22DDAE9F05BD9DB653312A65CFD8D2E42CF6A3DD63BB43644355BBE43"
+    },
+    {
+      "path": "XSharp.Tests/Fixtures/Enemies/hanged-reploid-maps.txt",
+      "sha256": "B01D788E1B90A4342ABD573FC9B71E98631DEAA6823FDA8D3A2FCB9A40C2DAB2"
+    }
+  ]
+}

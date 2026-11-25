@@ -573,9 +573,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/11-hanged-reploid",
       "Entry": "01BDE2",
-      "Status": "pending native translation",
+      "Status": "ROM-derived uninfected sway, proximity release and three-hop loop; infection and damage zones pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "hanged-reploid-source.json"
     },
     {
       "Game": "X2",

@@ -89,9 +89,12 @@ Stereo positioning and native SPC voice arbitration are not yet replicated by th
 - Tiranos queues 13 after primary projectile 1C allocation and before its additional allocation
   ($03:CA14..CA47). The functional spread requests one cue per accepted volley, not one per
   visual projectile; allocator rejection is silent. Original firing cadence/spread remains pending.
-- Hanged Reploid queues 09 on bottom contact after release ($01:C018..C031); Compressor queues
-  3D on descent impact/shake ($83:E357..E36F). Generic body timing remains approximate. X2 09 is
-  named Enemy Landing because Disk Boy and Hanged Reploid share it.
+- Hanged Reploid queues Common 08 at normal-hop takeoff ($01:C001) and Common 09 on the
+  subsequent landing ($01:C02D). Its initial release fall is silent. The uninfected three-hop
+  loop and both cues match 1,013 records from the original; infection and weapon zones remain
+  pending. See [source evidence](enemies/native/hanged-reploid-source.json). Common 08 is shared
+  with X; Common 09 retains the Enemy Landing name shared with Disk Boy. Compressor queues
+  3D on descent impact/shake ($83:E357..E36F); its body timing remains approximate.
 - Explicit Road Attacker and Rideroid projectiles do not inherit neighboring destruction/damage
   commands. The reviewed Rideroid 21 allocation at $03:9BFA..9C25 has no shot cue; 0D/34 at
   $03:9899 belongs to damage feedback. These action checks do not prove the entire actor silent.

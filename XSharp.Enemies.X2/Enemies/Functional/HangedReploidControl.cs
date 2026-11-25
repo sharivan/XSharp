@@ -1,0 +1,27 @@
+using XSharp.Engine.Entities;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>Stores native controller state separately from the older actor's saved fields.</summary>
+internal sealed class HangedReploidControl : Entity
+{
+    internal EntityReference<HangedReploid> Body { get; private set; } = null!;
+    internal HangedReploidMotion Motion { get; private set; } = null!;
+    internal void Initialize(HangedReploid body, bool released)
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+        Motion = new(body.Origin);
+        if (released) Motion.Release();
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = false;
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Body.Target.Alive || Body.Target.MarkedToRemove) Kill();
+    }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+}
