@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "DiskBoy08",
+  "eventId": 73,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/49-disk-boy-08",
+  "spans": [
+    {
+      "address": "058C2C",
+      "length": 28,
+      "sha256": "8232D9735A596DB1E78D80530C13B81A2FCAC82B2BB598238BDFE8FDA60AF96E",
+      "purpose": "Initial health 16 and contact damage 2"
+    },
+    {
+      "address": "058CF2",
+      "length": 84,
+      "sha256": "FEC3BD0D1555149C19E550EE55871FEC3AC7232DD24B8CB9C20AAF1DE98B98D9",
+      "purpose": "Distance-dependent RNG action choice"
+    },
+    {
+      "address": "058DD5",
+      "length": 110,
+      "sha256": "74832BDED4D2FE9D87FAD9C10CE3FF4FDBC4BFD2DE3C4CA63E30AC6F7F5E9AAB",
+      "purpose": "Disk cue before allocation and hop landing cue"
+    }
+  ],
+  "corrected": {
+    "initialHealth": 16,
+    "contactDamage": 2
+  },
+  "sounds": [
+    {
+      "command": 59,
+      "context": "Common",
+      "address": "058DD7",
+      "action": "Disk throw; request precedes allocator including rejected allocation"
+    },
+    {
+      "command": 9,
+      "context": "Common",
+      "address": "058E35",
+      "action": "Hop landing"
+    }
+  ],
+  "boundary": "The initial HP correction and existing source-derived cue bindings do not replace the generic patrol/returning-shot AI. Native RNG thresholds, animation-gated attack, disk movement/return and shield logic, collision, weapon/drop tables and runtime parity remain pending."
+}

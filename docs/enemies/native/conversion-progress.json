@@ -526,9 +526,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/49-disk-boy-08",
       "Entry": "058C1F",
-      "Status": "pending native translation",
+      "Status": "native initial HP corrected and throw/landing cues bound; controller translation pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "disk-boy-source.json"
     },
     {
       "Game": "X2",

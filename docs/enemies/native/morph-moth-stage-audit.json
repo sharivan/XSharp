@@ -80,7 +80,8 @@
       "entry": "058C1F",
       "sourcePacket": "x2/49-disk-boy-08",
       "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
-      "status": "native controller review pending"
+      "status": "native initial HP corrected; controller and disk translation pending",
+      "sourceReview": "disk-boy-source.json"
     }
   ],
   "nextOrder": [
