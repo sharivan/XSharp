@@ -1,0 +1,43 @@
+# Morph Moth common-enemy audit
+
+This audit follows the imported X2 stage `01.xlevel`, pinned to USA ROM SHA-1
+`637079014421563283CDED6AEAA0604597B2E33C`. Its 57 common-enemy placements
+cover six actor types. Counts describe placement records, not the simultaneous
+native object population. Pararoid S-38, bosses, capsules and other event classes
+are outside this inventory. Work on the common enemies proceeds independently of
+remaining miniboss fidelity work.
+
+| Actor | Placements | Implemented correction | Remaining native work |
+| --- | ---: | --- | --- |
+| [Hanged Reploid](hanged-reploid-source.json) | 15 | Sway, warning, proximity release, silent initial fall, three-hop loop, native animation and 08/09 cues | Infection/aggressive branch, support/head/body receivers, chain allocation and native collision/weapon/drop services |
+| [Pararoid V-1](pararoid-v1-source.json) | 8 | Four vertical arcs, half-pixel tracking, 25-update five-pixel charge, interrupted-arc restoration, native animation; removes invented player input lock | Native encounter trace, external carry at the borderline attack gate, culling, weapon/drop/effect services |
+| [Pararoid R-5](pararoid-r5-source.json) | 19 | Initial HP 5 and gravity 48/256 | Native random jumps, subtype flags, attachment to player pose, forced input and escape controller |
+| [Disk Boy 08](disk-boy-source.json) | 6 | Initial HP 16; retains reviewed throw/landing sound bindings | Native action choice, shield and animation scheduling, actual disk controller and return path |
+| [Cannon Driver](cannon-driver-source.json) | 1 | Subtype 0 starts at 10 HP; active subtypes 1/2 at 40 HP; contact damage 2 | Intro activation, independently scheduled heavy/light weapons and their projectiles, effects and full encounter trace |
+| [Garakuta Robot](garakuta-robot-source.json) | 8 | Source review of pursuit, layers and both linked pieces; no behavior correction yet | Replace generic swim/aimed shots with pursuit and the complete 6/6/10-HP split/rebuild controller |
+
+## Evidence and limits
+
+The Hanged Reploid uninfected motion model matches all 1,013 captured native
+records for position, speed, state, health, animation and cues, using captured
+player X, native tick cadence and the imported solid map as inputs. It does not
+establish full actor, camera, RNG or stage parity.
+
+The Pararoid V-1 translation has eight source-derived motion/save-state checks.
+Both actors pass actual DX9 imported-stage smoke checks, including 180-frame
+save-state replay. The V-1 smoke exercises half-pixel flight and five-pixel
+charges. A native checkpoint-3 approach attempt never reached an active V-1 and
+is not treated as parity evidence.
+
+R-5, Disk Boy and Cannon Driver pass respectively 6, 11 and 14 selected engine
+integration checks. The complete current suite reports 2,362 passed, 24 skipped
+and 31 failures; all failure names match the pre-existing baseline. The suite is
+not green. Twenty-nine documented source spans were rehashed against the pinned
+ROM and matched. These checks do not certify any complete actor as 1:1.
+
+The machine-readable inventory, source hashes, pending order and validation
+boundary are in [morph-moth-stage-audit.json](morph-moth-stage-audit.json).
+Control/animation data is embedded in the optional X2 content assembly; none of
+these changes adds a runtime ROM dependency. The research records are also
+copied to HunterBaseStudio `docs/research` for future reuse; this is documentation
+synchronization, not an implemented editor integration.

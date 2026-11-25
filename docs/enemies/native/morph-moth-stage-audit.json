@@ -57,7 +57,8 @@
       "entry": "01BDE2",
       "sourcePacket": "x2/11-hanged-reploid",
       "sourceCodeSha256": "2EC461EAD54EC8A262F5FC5D469729FCACE90BEF077DC2C3B123411A8C0666FC",
-      "status": "normal uninfected controller translated; remaining reactions pending"
+      "status": "normal uninfected controller translated; remaining reactions pending",
+      "sourceReview": "hanged-reploid-source.json"
     },
     {
       "name": "GarakutaRobot",
@@ -88,10 +89,31 @@
   ],
   "nextOrder": [
     "PararoidR5",
-    "PararoidV1",
     "GarakutaRobot",
     "DiskBoy08",
-    "CannonDriver"
+    "CannonDriver",
+    "HangedReploid",
+    "PararoidV1"
   ],
-  "policy": "One actor at a time, starting with the common host/parasite interactions; source packets already extracted for all six. Do not wait for complete miniboss parity to audit this stage."
+  "policy": "One actor at a time, starting with the common host/parasite interactions; source packets already extracted for all six. Do not wait for complete miniboss parity to audit this stage.",
+  "validation": {
+    "sourceSpans": "29 pinned LoROM spans rehashed against X2 USA; all match.",
+    "focused": {
+      "PararoidV1": 8,
+      "PararoidR5": 6,
+      "DiskBoy08": 11,
+      "CannonDriver": 14
+    },
+    "dx9Smoke": [
+      "Hanged Reploid imported stage, cached cues and 180-frame state replay",
+      "Pararoid V-1 imported resources, flight/charge and 180-frame state replay"
+    ],
+    "fullSuite": {
+      "passed": 2362,
+      "skipped": 24,
+      "failed": 31,
+      "comparison": "All 31 failure names match the pre-existing baseline."
+    },
+    "completeActorParity": "Not certified for any of these six actors."
+  }
 }
