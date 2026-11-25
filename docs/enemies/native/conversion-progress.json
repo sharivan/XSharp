@@ -527,7 +527,7 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/49-disk-boy-08",
       "Entry": "058C1F",
-      "Status": "native body model matches 702 source-context records; engine remains idle pending linked shield/projectile integration",
+      "Status": "native body/shield/disk models match source-context captures; engine remains idle pending adapters and runtime validation",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "disk-boy-source.json"

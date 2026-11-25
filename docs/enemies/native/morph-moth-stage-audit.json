@@ -84,7 +84,7 @@
       "entry": "058C1F",
       "sourcePacket": "x2/49-disk-boy-08",
       "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
-      "status": "native body model matches 702 captured records; shield/projectile integration pending; engine actor remains idle",
+      "status": "native body, shield and disk models match captures; engine remains idle pending linked adapters and runtime validation",
       "sourceReview": "disk-boy-source.json",
       "runtimePolicy": "Idle until native control review"
     }
@@ -116,10 +116,10 @@
       "Hanged Reploid explicit torso/head weapon receivers, native fragments and head projectile/impact, cached cues and 180-update replay"
     ],
     "fullSuite": {
-      "passed": 2489,
+      "passed": 2492,
       "skipped": 24,
       "failed": 25,
-      "comparison": "Exactly the same 25 baseline failure names; source-context Disk Boy body tests pass, engine actor remains idle."
+      "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {
@@ -135,6 +135,14 @@
       "throwCues": 3,
       "landingCues": 2,
       "runtime": "Not activated: linked shield/projectile controls pending"
+    },
+    "diskBoyComponents": {
+      "nativeModelTests": 5,
+      "openingBody": 702,
+      "openingShield": 702,
+      "coupledBodyShieldBreak": 702,
+      "disk": 300,
+      "engineActivation": "pending; stays idle"
     }
   }
 }

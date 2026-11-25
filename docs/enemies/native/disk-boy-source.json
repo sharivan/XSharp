@@ -5,7 +5,7 @@
   "eventId": 73,
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "entry": "058C1F",
-  "status": "Body controller translated and native-context fixture passes; engine actor remains idle until separate shield/projectile integration is validated.",
+  "status": "Body, shield break/return and disk motion translated and native-context fixtures pass; engine actor remains idle until adapters are integrated.",
   "spans": [
     {
       "address": "058C2C",
@@ -66,6 +66,30 @@
       "length": 23,
       "sha256": "5EF8F9C5810585FF824FFA2E013DF68115454EC513483B7673F0265AD0AE4675",
       "purpose": "A native player-hit service writes 8 to A07 and A08; raw context is not a charge counter"
+    },
+    {
+      "address": "08DD6A",
+      "length": 140,
+      "sha256": "DCF83B3B338E530031BD797A3812F1665850F83CF3A703C45499F4230EF45BBA",
+      "purpose": "Shared 32-direction aiming service; use NativeAim32 with the X2 lookup"
+    },
+    {
+      "address": "06B04F",
+      "length": 64,
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "purpose": "Octant heading lookup"
+    },
+    {
+      "address": "06F324",
+      "length": 128,
+      "sha256": "D5F27A36C5DC1DDEC1DB61C6F2FDBB6D7295CAF119AC25B85AE6D60247E621E7",
+      "purpose": "32 signed velocity pairs; disk doubles both components"
+    },
+    {
+      "address": "06F5D1",
+      "length": 7,
+      "sha256": "26B5EC57C747D3DB2765542395B4107E7189D45BDC9A31655863C92B88593D7E",
+      "purpose": "Shield reception row 0C: ordinary shot reflected, semi/full/dash accepted"
     }
   ],
   "body": {
@@ -165,22 +189,37 @@
       "Solid collision grid extracted from imported X2/01.xlevel"
     ],
     "boundary": "Conditional body fixture equivalence, not global RNG, shield-break, projectile controller or complete stage parity.",
-    "runtime": "Not enabled: DiskBoy08 intentionally retains UsesGenericController=true and stays idle while linked shield/projectile integration is pending.",
+    "runtime": "Not enabled: DiskBoy08 remains idle until native linked adapters are integrated and actual DX9 damage/cleanup/replay checks pass.",
     "fullSuite": {
-      "passed": 2489,
+      "passed": 2492,
       "skipped": 24,
       "failed": 25,
-      "comparison": "Exactly the preceding 25 failing test names; no added failures."
+      "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "sourceSpansMatched": 10,
-    "soundNaming": "Static queue site 058EEB identifies Common/3E as Disk Boy Shield Break; clip and clip.json renamed together without re-encoding. Runtime break cue capture pending."
+    "sourceSpansMatched": 14,
+    "soundNaming": "Common/3E Disk Boy Shield Break is confirmed at native frame 17316. Clip/clip.json and command/cache references renamed together; source name map retained.",
+    "components": {
+      "openingShieldRecords": 702,
+      "combinedBodyShieldBreakRecords": 702,
+      "diskRecords": 300,
+      "nativeShieldBreakFrame": 17316,
+      "shieldBreakCue": 62,
+      "shieldReturns": 1,
+      "captureScript": "tools/bizhawk/MMX2_DiskBoy_ShieldCapture.lua",
+      "route": "Normal Right/B approach, stop facing the enemy, charge Y, release while the shield is shown. No actor/camera/palette state writes.",
+      "suppliedContexts": [
+        "Captured player coordinates and decision flags",
+        "Six captured body RNG returns for the break encounter",
+        "Accepted charged-hit update for the shield",
+        "Imported solid terrain"
+      ],
+      "boundary": "Coupled body/shield and separate projectile fixture parity; engine linking, collision/damage adapters, native scheduling and global RNG remain pending."
+    }
   },
   "pending": [
-    "Native shield break/return model, runtime weapon receivers and owner cleanup",
-    "Native disk trajectories, aim helper, lifespan, slots and owner flag cleanup",
-    "Engine integration after linked controllers pass; current runtime remains idle",
+    "Engine integration of native body, shield and disk models with weapon receivers and owner cleanup; current runtime remains idle",
     "Original death fragment factory and native weapon/drop tables",
-    "Fully verified host adapters for both decision context bytes",
+    "Verified host adapters for both decision context bytes",
     "Native collision/lag/pool behavior and complete actor parity"
   ],
   "captures": [
@@ -209,6 +248,22 @@
       ],
       "width": 10,
       "height": 12
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-shield-actors.csv",
+      "sha256": "13246C3B6486ECD9E42606E7E24256D7BBC221EEA1864CB773B1CB40AE799194"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-shield-rng.csv",
+      "sha256": "C8501E4C6D1DEB530DB80A90630DB0A99920E9E87C48AB3519CE8FC9B41295C2"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-shield-cues.csv",
+      "sha256": "CA39BCD1605966731CB4D4E3DA68A88A6F754314DE85BF90CDBEA8599D81EC90"
+    },
+    {
+      "path": "docs/enemies/native/captures/disk-boy-shield-player-cues.csv",
+      "sha256": "8CC6873DD94C8AEF63D18895EBD9D12C3A4E95EF8C559052510E570162B0F9A9"
     }
   ],
   "sourcePacket": "x2/49-disk-boy-08",

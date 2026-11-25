@@ -38,3 +38,22 @@ are the next integration work.
 The source hashes, exact capture counts and remaining boundaries are retained in
 [disk-boy-source.json](disk-boy-source.json). All sixteen group 7D animation
 scripts are embedded for the body, shield, projectile and native fragments.
+
+## Linked controls validated before engine activation
+
+The separate shield model matches all 702 opening records. A second input-only
+BizHawk route charges Y while X faces the enemy and releases when the shield is
+shown. It captures a normal-shot reflection (command 2A), one charged-hit shield
+break (3E at native frame 17316), the complete upward/downward return, owner
+acknowledgement 80 and reattachment through the body animation offsets 16/8.
+The coupled body/shield test matches all 702 active records using the native
+accepted-hit update and six body RNG returns. It does not overwrite model
+positions or the owner handshake with per-frame reference corrections.
+
+The disk model matches 300 active records from three distinct native allocations,
+including pass, horizontal brake/rise, thirty-update pause and aimed flight. It
+reuses the integer NativeAim32 helper and embedded original X2 heading/velocity
+tables. The initial disc uses its own animation selectors; it is not an owner
+sprite and does not return to the owner. Entity-pool allocation, damage handling,
+cleanup, engine draw timing and a complete runtime encounter still require
+integration. DiskBoy08 therefore remains idle in the game at this milestone.
