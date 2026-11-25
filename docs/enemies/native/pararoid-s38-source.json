@@ -651,7 +651,7 @@
     ],
     "pending": [
       "Identify the producer and semantics of WRAM 1F53 and connect its effects to the optional original-game compatibility profile.",
-      "Implement the remaining separately destructible scrap parts and validate their weapon damage tables.",
+      "Implement the remaining chassis components and determine their individual damage behavior and validate their weapon damage tables.",
       "Validate complete-encounter allocation pressure and global RNG scheduling across other actors.",
       "Validate independent part rendering/flash, hitstop and global RNG scheduling against a complete native encounter replay."
     ],
@@ -932,7 +932,7 @@
         "01:C4B8",
         "01:C526"
       ],
-      "implementationStatus": "Independent central damage receiver and native detached-body actions are implemented. Additional parts and their visual reactions remain pending."
+      "implementationStatus": "Independent central damage receiver and native detached-body actions are implemented. Additional chassis components and their visual reactions remain pending."
     },
     "freeBodyCapture": {
       "rows": 2000,
@@ -1046,7 +1046,7 @@
         "01:C918": "Restore the saved body HP when releasing the body."
       },
       "runtime": "A separate Enemy receives armor hits through normal weapon collision/damage. The assembled parent retains its saved body HP. Gate E0 is reached after 224 updates, dispatching action 0E. The following update releases the body at 01:C918, using its original animation and detached controller. Reassembly creates a new linked chassis and 30-HP center.",
-      "pending": "Additional independently destructible scrap parts, native part rendering/flash, assembly/defeat debris visuals and complete-encounter allocation timing require implementation.",
+      "pending": "Additional chassis component actors, native part rendering/flash, assembly/defeat debris visuals and complete-encounter allocation timing require implementation.",
       "validation": [
         "DX9 LevelSmoke hit the independent 30-HP receiver using a live buster projectile, preserving the body at 36 HP.",
         "The normal damage/explosion path emitted Common 20,23,24 in that order.",
@@ -1187,5 +1187,132 @@
       "The first graphical run found the old PNG was not embedded. The X2 content project now links that existing file as a resource; the repeated graphical run passed. No gameplay-time resource loading is introduced."
     ],
     "limits": "The fixture supplies native initial velocities/fractions and update cadence. It does not establish global RNG, all other small-object producers, native lag, or complete encounter parity."
+  },
+  "componentInvestigation": {
+    "status": "Native inventory and delayed-following evidence recorded. Separate component rendering and combat adapters remain pending.",
+    "spans": [
+      {
+        "address": "0483CE",
+        "length": 279,
+        "sha256": "3D043F83E926E16D8ED5F2FF0A8AC811CA83D114F23436D3FEDD7A8EF7F6AAB7",
+        "purpose": "Allocation order and parent links of native chassis components"
+      },
+      {
+        "address": "0484EF",
+        "length": 31,
+        "sha256": "D92274E6517C846DD7F5B40EAB3427ED89C9D29A1B6B33F0E37244F24AF16D66",
+        "purpose": "Four-entry position ring producer"
+      },
+      {
+        "address": "048B4B",
+        "length": 20,
+        "sha256": "C1D58DBBBF618AB1767941BEE94740AE436E68876A7AD5D3240C5259EAB6DFC2",
+        "purpose": "Seven type-15 subtype dispatch targets"
+      },
+      {
+        "address": "048B92",
+        "length": 26,
+        "sha256": "B9F2A7FCC15CAA855B3207891975D5063307F2947BC9FC547A702D760F424883",
+        "purpose": "Subtype 0 reads the previous history entry"
+      },
+      {
+        "address": "048CE8",
+        "length": 26,
+        "sha256": "B9F2A7FCC15CAA855B3207891975D5063307F2947BC9FC547A702D760F424883",
+        "purpose": "Subtype 2 reads the previous history entry"
+      },
+      {
+        "address": "048D7D",
+        "length": 26,
+        "sha256": "B9F2A7FCC15CAA855B3207891975D5063307F2947BC9FC547A702D760F424883",
+        "purpose": "Subtype 4 reads the previous history entry"
+      },
+      {
+        "address": "048E34",
+        "length": 26,
+        "sha256": "8E9BB3370F6EF9D0BF98AF2791A043D83E725980F992831BDD0EB5BD0D5ECAF0",
+        "purpose": "Subtype 6 reads two history entries back"
+      },
+      {
+        "address": "048EF4",
+        "length": 26,
+        "sha256": "8E9BB3370F6EF9D0BF98AF2791A043D83E725980F992831BDD0EB5BD0D5ECAF0",
+        "purpose": "Subtype 8 reads two history entries back"
+      },
+      {
+        "address": "048FD3",
+        "length": 41,
+        "sha256": "BACF9E3794509C96D4F6D03FE61C786302DF9798E32F80FFE5DBAF10FCB52BC4",
+        "purpose": "Subtype A follows the current parent position"
+      },
+      {
+        "address": "04914E",
+        "length": 16,
+        "sha256": "A5129E14F9BDD28C84104CB49AAA309398E0B99100885D6CD4C2B71F8D9DAC9D",
+        "purpose": "Flash state and logic parity gate part draw requests"
+      }
+    ],
+    "allocationOrder": [
+      "15/00",
+      "15/02",
+      "15/06",
+      "14/04 center",
+      "15/04",
+      "15/08",
+      "15/0A",
+      "14/06",
+      "15/0C"
+    ],
+    "parentLink": "Each allocated auxiliary actor receives the chassis pointer in field 33. The chassis retains selected part pointers in 7F:CDA1..CDAD.",
+    "positionHistory": "The chassis initializes four integer coordinate pairs at 7F:CD91..CD9F. Each update increments 7F:CD90 by four modulo 16, then writes its new integer X/Y to that entry. Subtypes 00/02/04 read (index-4)&0F; 06/08 read (index-8)&0F. Subtype 0A copies the current parent integer position. Native fractions remain actor-local.",
+    "animationSelectors": {
+      "00": [
+        "19",
+        "0A",
+        "0B",
+        "0C"
+      ],
+      "02": [
+        "1A",
+        "0D",
+        "0E",
+        "0F"
+      ],
+      "04": [
+        "1B",
+        "10",
+        "11",
+        "12"
+      ],
+      "06": [
+        "1C",
+        "13",
+        "14"
+      ],
+      "08": [
+        "1D",
+        "16",
+        "17"
+      ],
+      "0A": [
+        "29",
+        "1E",
+        "22",
+        "1F"
+      ]
+    },
+    "drawGate": "04:914E draws every update while field 37 is zero, otherwise only on even WRAM 09CC logic ticks. The selector-state mapping and destruction paths still need full adapters.",
+    "capture": {
+      "fixture": "docs/enemies/native/captures/pararoid-s38-components.csv",
+      "sha256": "C51C5E4D9D7D5574FE1F9BEC8A784FBA63ED7D09533B7BF6260DFDA199538D25",
+      "rows": 5218,
+      "firstFrame": 18396,
+      "lastFrame": 19595,
+      "route": "Reload the valid active-arena state produced by Stage Select, checkpoint 3 and normal input. Clear Y each frame. At relative update 419 set the linked chassis destruction bit; do not alter player, camera, VRAM or palette state.",
+      "note": "Existing native actors and projectiles remain active. HP values in this trace do not establish a weapon damage table.",
+      "verification": "All 2670 eligible type-15 samples (phase 2, subtypes 0/2/4/6/8) match their specified history entry exactly in integer X/Y. Counts by subtype: 608,578,578,453,453. No mismatch. This checks recorded relations rather than an implemented XSharp component controller."
+    },
+    "limits": "The composition is not a single rigid body. Do not infer that every part is independently destructible merely from its Enemy slot or initial HP byte. Weapon damage, flashing, ordering, slot failures and complete visual composition require further original-code/runtime comparison.",
+    "animationSelectorScope": "Selectors confirmed in the recovered action handlers; this is not a complete animation/pose mapping."
   }
 }
