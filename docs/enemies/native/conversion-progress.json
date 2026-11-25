@@ -485,7 +485,8 @@
       "Status": "body and heavy/light controls match native-context captures; engine remains idle pending intro/remaining selectors/adapters/runtime validation",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "cannon-driver-source.json"
+      "SourceReview": "cannon-driver-source.json",
+      "NativeDeathFixture": "176 body records; 55 RNG returns; 22 effect attempts; 11 sounds; 126 draws; final drop request. Initial fields/RNG are supplied contexts; runtime bridge pending."
     },
     {
       "Game": "X2",

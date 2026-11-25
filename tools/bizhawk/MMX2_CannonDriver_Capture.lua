@@ -21,6 +21,21 @@ end
 local cleanup=assert(io.open(out.."/cleanup.csv","w")) cleanup:write("frame,slot,owner,id\n")
 local services=assert(io.open(out.."/services.csv","w")) services:write("frame,slot,service,value,px,py\n")
 local probes=assert(io.open(out.."/probe.csv","w"))probes:write("frame,slot,offset,before,after\n")
+local death=assert(io.open(out.."/death.csv","w"))
+death:write("frame,slot,tick,state,x,y,timer,fade,step\n")
+local deathEvents=assert(io.open(out.."/death-events.csv","w"))
+deathEvents:write("frame,slot,kind,value,x,y\n")
+for _,entry in ipairs({{0x08E119,1},{0x08E131,2},{0x08E148,3},{0x08E161,4},{0x00D834,5},{0x039035,6},{0x08E0C7,7}})do
+ local site,kind=entry[1],entry[2]
+ event.on_bus_exec(function()
+  local d=emu.getregister("D")
+  if d>=0xD18 and d<=0x1098 and r(d)>0 and r(d+10)==12 and r(d+1)==4 then
+   local value=kind<=3 and (emu.getregister("A")&65535) or
+    kind==7 and ((emu.getregister("P")&2)~=0 and 1 or 0) or 0
+   deathEvents:write(table.concat({emu.framecount()+1,d,kind,value,w(0),w(2)},",").."\n")
+  end
+ end,site,"Cannon death observation "..kind,"System Bus")
+end
 -- Observe helper returns at their callers. These are comparison inputs, not
 -- trajectory corrections inferred from the recorded resulting projectile state.
 for _,entry in ipairs({{0x02D6B0,1},{0x02D6F0,2},{0x02D682,3},{0x02D688,4},{0x02D68E,5}})do
@@ -100,6 +115,12 @@ for i=1,3200 do
  if i%120==0 then actors:flush()cues:flush()world:flush()allocations:flush()cleanup:flush()services:flush()end
  if i==650 or i==1000 then client.screenshot(out.."/frame"..i..".png")end
  local x=w(0x9DD)
+ for d=0xD18,0x1098,64 do
+  if r(d)>0 and r(d+10)==12 and r(d+1)==4 then
+   death:write(table.concat({emu.framecount(),d,r(0x9CC),r(d+2),t(d+4),t(d+7),r(d+0x1F),r(d+0x38),r(d+0x3C)},",").."\n")
+  end
+ end
+ if i%120==0 then death:flush()deathEvents:flush()end
  if probe=="light" then
   for d=0xD18,0x1098,64 do
    if not probeApplied and r(d)>0 and r(d+10)==12 and r(d+1)==2 and r(d+0x27)==40 and r(d+0x3D)>=2 then
@@ -170,7 +191,7 @@ for i=1,3200 do
   Y=(climbed and x<4500 or i>2400) and i%70<45})
  end
 end
-actors:close()cues:close()world:close()allocations:close()cleanup:close()services:close()probes:close()transit:close()client.screenshot(out.."/final.png")
+actors:close()cues:close()world:close()allocations:close()cleanup:close()services:close()probes:close()transit:close()death:close()deathEvents:close()client.screenshot(out.."/final.png")
 if probeInvulnerability then memory.write_u8(0xA43,probeInvulnerability,"WRAM")end
 if debugTool then debugTool.shutdown()end
 assert(actorRecords>0,"Navigation did not reach Cannon Driver; this is not a parity capture")

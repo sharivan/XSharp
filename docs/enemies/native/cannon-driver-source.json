@@ -71,6 +71,18 @@
       "length": 76,
       "sha256": "CEF629EB6A66FDF0F6ADAF692432E85B250D71E3D274B5E1CCF288C214BBC991",
       "purpose": "Impact effect allocation and common 23 explosion command"
+    },
+    {
+      "address": "08E10B",
+      "length": 92,
+      "sha256": "D313A7442156639B365417AC5FED732F0166AD286DA50204BEA6FB5D17D63F7A",
+      "purpose": "Shared death emitter: independent sound and effect clocks, RNG order and effect allocation"
+    },
+    {
+      "address": "06B094",
+      "length": 2,
+      "sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+      "purpose": "Shared emitter sound choices 23 and 26"
     }
   ],
   "corrected": {
@@ -125,7 +137,7 @@
     "heavyProjectile": "Wait for small-object trail allocation, then move for 64 updates or terrain response >=33; separate impact effect/sound and owner cleanup."
   },
   "validation": {
-    "sourceDerivedModelTests": 19,
+    "sourceDerivedModelTests": 24,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
@@ -134,12 +146,12 @@
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2520,
+      "passed": 2526,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 24
+    "selectedPassed": 33
   },
   "capturePolicy": "Stage Select, native stage/checkpoint initialization and teleport, then follow the normal corridors/ladder/doors with no clip. Do not bypass palette, sprite, camera or other map triggers. A miniboss shortcut must complete its native child cleanup and arena release. Document all controlled writes.",
   "status": "Body, heavy and explicitly selected light projectile models match native-context fixtures; engine actor remains idle pending remaining controls and complete bridge.",
@@ -300,5 +312,37 @@
       "9": "Offscreen culling (carry)"
     },
     "boundary": "Conditional light branch with recorded collision/helper-time target contexts. Natural selector producer, default-subtype light attacks, runtime physics/graphics/effects/death/drop adapters and complete actor parity are not certified."
+  },
+  "deathFixture": {
+    "bodyRecords": 176,
+    "rngDraws": 55,
+    "effectAttempts": 22,
+    "soundCommands": 11,
+    "drawRequests": 126,
+    "dropRequests": 1,
+    "finalDropFrame": 19840,
+    "sourceScriptLfSha256": "E3E785787025C53CFFC95BE7DE75DC663BC2D3B10978625C185819CC6AF344E8",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-death.csv",
+        "sha256": "8DE373D294DFF4BAE723F7B47ED31C20F72CEB39D4B8CF5F21AAF0FE88490506"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-death-events.csv",
+        "sha256": "040F6D75AA18081F35BF835DE90BDD7D690102BAB28E467D34BEE04EA9586BA6"
+      }
+    ],
+    "events": {
+      "1": "Sound RNG return",
+      "2": "X position RNG return",
+      "3": "Y position RNG return",
+      "4": "Effect allocation request with coordinates",
+      "5": "Draw request",
+      "6": "Final drop service request",
+      "7": "Effect allocator success (Z flag)"
+    },
+    "referenceEquivalence": "All six prior ordinary capture files are LF-byte-identical, including player/camera, RNG and cues.",
+    "boundary": "Initial recycled fields and captured RNG return words are supplied contexts. This certifies death control and request order, not global RNG equivalence, effect graphics/allocator, drop result or engine actor integration."
   }
 }

@@ -143,3 +143,39 @@ lifetime-expiry exits absent from this trace remain source-derived test cases.
 The selected suite passes 24 cases with the pinned local ROM; the full suite has
 2,520 passes, 25 skips and the same 25 preceding failures. Cannon Driver remains
 idle in the engine while the remaining actor work is reviewed.
+
+
+## Destruction emitter and fade fixture
+
+The original body destruction dispatch at `03:8FFB..9046` initializes a
+175-update timer, zero fade accumulator and step 16. Each following update
+runs the shared `08:E10B..E166` emitter before decrementing the timer. A carry
+from the byte fade addition skips the draw request and increases the step by
+four; animation is frozen. The final update requests drop service `08:DFF5`
+with A=4. The drop result and the two subtype-dependent removal services are
+not yet certified by the engine adapter.
+
+Every sixteenth native clock tick draws RNG for sound table `06:B094` (`23`,
+`26`); every eighth tick draws X then Y before requesting an effect allocation.
+These schedules are independent: an allocation failure must not undo the RNG
+or suppress the independently scheduled sound. Effect coordinates use the
+original integer position minus 31 plus `(random & 31)`, including its
+asymmetric range. Do not replace this with a centered random distribution.
+
+The additional observational capture uses the same accepted native corridor
+route. All six earlier ordinary capture files remain LF-byte-identical,
+including player/camera, RNG and cues. Its 176 death records, 55 RNG returns,
+22 effect requests (all allocated successfully in this trace), 11 sound
+commands, 126 draw requests and final drop request at frame 19840 match the
+independent model, in order. Initial recycled fields and RNG return words are
+imported contexts; no per-update state or position correction is used.
+
+This validates the death controller with those inputs, not global RNG parity,
+effect graphics/allocation, the resulting drop or complete engine scheduling.
+Cannon Driver remains idle until its remaining controls and runtime bridge are
+reviewed. Five additional source-derived cases cover initialization, independent
+schedules, RNG ordering, the full fade and immediate offscreen removal.
+
+At this milestone the selected suite passes 33 tests with the pinned ROM. The
+full suite has 2,526 passes, 25 skips and exactly the same 25 failure names as
+the preceding light-projectile milestone.
