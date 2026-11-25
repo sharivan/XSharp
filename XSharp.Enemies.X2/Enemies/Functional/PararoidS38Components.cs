@@ -1,0 +1,64 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X2;
+
+/// <summary>Separate save-state owner for the native position ring and decorative pieces.</summary>
+internal sealed class PararoidS38Components : Entity
+{
+    internal EntityReference<PararoidS38Junk> Chassis { get; private set; } = null!;
+    private Vector[] history = new Vector[4];
+    private int cursor;
+    private byte previousPose = 2;
+    private EntityReference<PararoidS38Part>[] pieces = [];
+
+    internal void Initialize(PararoidS38Junk chassis, Vector origin)
+    {
+        Chassis = Engine.Entities.GetReferenceTo(chassis);
+        Array.Fill(history, origin.RoundToFloor());
+        pieces = new byte[] { 2, 4 }.Select(subtype =>
+        {
+            var part = Engine.Entities.Create<PararoidS38Part>().Target;
+            part.Components = Engine.Entities.GetReferenceTo(this);
+            part.Motion = new(subtype, origin.RoundToFloor());
+            part.Spawn();
+            return Engine.Entities.GetReferenceTo(part);
+        }).ToArray();
+    }
+
+    internal void Advance(Vector origin, Direction facing, byte pose)
+    {
+        cursor = (cursor + 1) & 3;
+        history[cursor] = origin.RoundToFloor();
+        foreach (var reference in pieces)
+        {
+            var part = reference.Target;
+            part.Motion.Advance(history[(cursor + 3) & 3], pose, pose != previousPose);
+            part.Direction = facing;
+            part.Sync();
+        }
+        previousPose = pose;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Chassis.Target.Alive || Chassis.Target.MarkedToRemove) Kill();
+    }
+
+    protected override void OnDeath()
+    {
+        foreach (var piece in pieces) piece.Target.Kill();
+        base.OnDeath();
+    }
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+}

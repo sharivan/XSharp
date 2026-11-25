@@ -675,6 +675,12 @@ actor or stage state before an engine cue can be assigned:
     checks 1,819 samples with supplied native initialization, camera and
     logic-update cadence. Global RNG and complete-encounter allocation
     timing require further audit.
+    Decorative components type 15/02 and 15/04 now have separate sprites,
+    native animation actions and delayed following through the chassis
+    position history. Their controllers at `$04:8CC8` and `$04:8D5D` do not
+    request audio or RNG. A 1,156-sample comparison covers both lifetimes
+    across destruction and reassembly. These decorative adapters do not
+    complete the remaining contact/damage components or the full composition.
   On logic ticks divisible by 16 it requests Common/23 or Common/26 based
   on one RNG draw, then draws both flash coordinates independently.
   The linked Old Robot uses Song-12/31 at the end of the 16-update takeoff

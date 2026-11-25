@@ -116,11 +116,12 @@ internal static class PararoidS38Smoke
             using var secondState = new MemoryStream();
             using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
             var positions = ObserveSecondEncounter();
-            Require(positions.Any(p => p.X != 4032 || p.Y != 2032) && Body().Invincible,
+            Require(positions.Positions.Any(p => p.X != 4032 || p.Y != 2032) && Body().Invincible,
                 "The second linked chassis did not emerge and expose the body.");
             secondState.Position = 0;
             using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
-            Require(ObserveSecondEncounter().SequenceEqual(positions),
+            var replay = ObserveSecondEncounter();
+            Require(replay.Positions.SequenceEqual(positions.Positions) && replay.Components.SequenceEqual(positions.Components),
                 "The second encounter motion diverged after restoring its sidecar.");
             // Reproduce an older save's live chassis with no independent receiver.
             var oldReceiver = engine.Entities.Single(actor => actor.Alive && actor.GetType().Name == "PararoidS38Armor");
@@ -248,15 +249,31 @@ internal static class PararoidS38Smoke
                 "The E0 gate did not remove the linked chassis and expose the saved body.");
         }
 
-        XSharp.Math.Fixed.Geometry.Vector[] ObserveSecondEncounter()
+        (XSharp.Math.Fixed.Geometry.Vector[] Positions, string[] Components) ObserveSecondEncounter()
         {
             var positions = new List<XSharp.Math.Fixed.Geometry.Vector>();
+            var components = new List<string>();
             for (int i = 0; i < 850; i++)
             {
                 BaseEngine.RunSingleFrame();
                 positions.Add(Body().Origin);
+                var pieces = engine.Entities.OfType<XSharp.Engine.Entities.Sprite>()
+                    .Where(actor => actor.Alive && !actor.MarkedToRemove && actor.GetType().Name == "PararoidS38Part")
+                    .OrderBy(actor => actor.Index).ToArray();
+                if (i > 2) Require(pieces.Length == 2, "The decorative chassis pieces were not created.");
+                foreach (var piece in pieces)
+                {
+                    Require(!piece.CheckTouchingEntities && piece.CurrentAnimation.CurrentFrame < 41,
+                        "A decorative component used collision or an unresolved native pose.");
+                    components.Add($"{i}:{piece.Origin}:{piece.Direction}:{piece.CurrentAnimation.CurrentFrame}");
+                }
+                if (capturePath != null && i == 500)
+                {
+                    using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface, capturePath + ".components.png", SharpDX.Direct3D9.ImageFileFormat.Png);
+                }
             }
-            return positions.ToArray();
+            return (positions.ToArray(), components.ToArray());
         }
 
         NativeSoundRequest[] EndDefeat()

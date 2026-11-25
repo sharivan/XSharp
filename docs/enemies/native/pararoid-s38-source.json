@@ -1189,7 +1189,7 @@
     "limits": "The fixture supplies native initial velocities/fractions and update cadence. It does not establish global RNG, all other small-object producers, native lag, or complete encounter parity."
   },
   "componentInvestigation": {
-    "status": "Native inventory and delayed-following evidence recorded. Separate component rendering and combat adapters remain pending.",
+    "status": "Native inventory and delayed-following evidence recorded. Type-15/02 and /04 decorative adapters are integrated; the other components and combat adapters remain pending.",
     "spans": [
       {
         "address": "0483CE",
@@ -1314,5 +1314,52 @@
     },
     "limits": "The composition is not a single rigid body. Do not infer that every part is independently destructible merely from its Enemy slot or initial HP byte. Weapon damage, flashing, ordering, slot failures and complete visual composition require further original-code/runtime comparison.",
     "animationSelectorScope": "Selectors confirmed in the recovered action handlers; this is not a complete animation/pose mapping."
+  },
+  "decorativeComponents": {
+    "implementedSubtypes": [
+      "15/02",
+      "15/04"
+    ],
+    "sources": [
+      "04:8CC8..8D5C",
+      "04:8D5D..8DF1",
+      "04:84EF..850D"
+    ],
+    "runtime": "A separate serializable component owner maintains the four-entry integer coordinate ring and two independently animated Sprite entities. Chassis pose changes dispatch each component action on the next update. Action 8 retains its animation, matching the native no-selector branch. Components are decorative, have no touch/collision, and make no RNG or sound request. They are removed with their chassis and recreated during reassembly. Older chassis save layouts remain unchanged.",
+    "graphics": {
+      "nativeGroup": "14",
+      "graphicsId": "12",
+      "paletteIndex": "0030",
+      "selectedFrames": "0..40",
+      "source": "EnemyExtractor --ids 15 --all-palettes --call-depth 0",
+      "animationCommand": "EnemyExtractor --animation-assembly 14 --animation-count 42",
+      "paletteVerification": "ROM palette 0030 matches native CGRAM bytes 180..19F exactly. The complete tiles used by frames 0..40 match native VRAM at E000.",
+      "unselectedFrames": "The exported atlas also retains unselected frames; 41..43 and 49 reference tiles outside this static ROM stream and are excluded from runtime metadata. Their original contextual loads remain unresolved.",
+      "assetHashes": {
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38Part.animations.json": "3F1DB2674B12856EF408918A1AB7C5D860A4F1F68D2B7A1D7010EC6543768CD1",
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38Part.json": "9FA7FC4C75AF0CE780AB1251D3DFE622D42EC13F4CDEE5149C4D06DCDBABCF6F",
+        "XSharp.Enemies.X2/Assets/Enemies/PararoidS38Part.png": "DF3E5C62EB19B96AFA701849580E82C89676695D0D182F01A8C2BB8FBF7EC1DB"
+      }
+    },
+    "modelValidation": {
+      "samplesPerSubtype": 578,
+      "lifetimesPerSubtype": 2,
+      "fields": [
+        "native 24.8 position",
+        "action state",
+        "animation address",
+        "remaining timer",
+        "pose",
+        "animation flags"
+      ],
+      "inputs": "Captured history entry, chassis pose change and native logic tick. Each lifetime receives its captured initial coordinate fractions. No state is corrected after initialization.",
+      "result": "Both native component action comparisons pass all 1156 samples. The capture includes original destruction/removal and reassembly into fresh lifetimes."
+    },
+    "tests": [
+      "Full suite: 2366 passed, the same 31 failing names as the preceding 2364-pass baseline.",
+      "DX9 LevelSmoke passed both encounters and compared 850 frames of decorative component positions, facing and poses after restoring a save. It also completed armor destruction, detached jumps, debris replay and reassembly. A rendered capture shows the separate arm/leg components with correct transparency; full multipart composition is still pending."
+    ],
+    "remaining": "The other type-15 components, hit/contact adapters, native enemy-slot allocation/fractions, destruction details and complete composition are pending. The runtime initializes new decorative pieces with zero fractions in the general engine path; optional original-slot allocation still requires integration.",
+    "allocation": "Reserve room for the owner and both Sprite entities before creation. Original enemy-slot capacity/order and recycled fractions remain pending; this does not claim native slot pressure parity."
   }
 }

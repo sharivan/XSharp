@@ -34,6 +34,14 @@ internal sealed class PararoidS38Junk : Entity
 
     internal void Advance(PararoidS38 body, bool presentAssembledBody)
     {
+        var components = Engine.Entities.OfType<PararoidS38Components>()
+            .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Chassis.Target == this);
+        if (components == null && Engine.Entities.Count <= Consts.MAX_ENTITIES - 3)
+        {
+            components = Engine.Entities.Create<PararoidS38Components>().Target;
+            components.Initialize(this, Motion.Origin);
+            components.Spawn();
+        }
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var previousOrigin = Motion.Origin;
         bool previouslyFighting = Motion.Fighting;
@@ -41,6 +49,7 @@ internal sealed class PararoidS38Junk : Entity
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
         if (cue != 0) body.PlayJunkCue(cue);
+        components?.Advance(Motion.Origin, Motion.Facing, (byte)Motion.Pose);
         if (!presentAssembledBody) return;
 
         // While emerging, the parent samples the chassis before it updates.
