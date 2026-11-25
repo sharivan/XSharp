@@ -1,13 +1,52 @@
 using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Functional PararoidV1 controller. Functional defaults; native timing and weapon tables remain under review.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+/// <summary>ROM-derived vertical arcs, periodic tracking and horizontal charge.
+/// Native damage/drop tables and complete runtime parity remain under review.</summary>
 public sealed class PararoidV1 : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(PararoidV1), new(EnemyMotion.Leech, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 1, Range: 176, Period: 120, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Grab: true));
+    public static EnemyDefinition Data { get; } = new(typeof(PararoidV1), new(EnemyMotion.Fly, EnemyAttack.None,
+        EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.5, Range: 56, Period: 21, Active: 25, JumpSpeed: 0, ShotSpeed: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache] internal static void Precache()
+    { EnemyDefinition.Precache(Data); Engine.PrecacheEntityAssets<PararoidV1Control>(); }
+    [NotSerializable] private PararoidV1Control? control;
+    private PararoidV1Control? Control => control ??= Engine.Entities.OfType<PararoidV1Control>()
+        .FirstOrDefault(actor => !actor.MarkedToRemove && actor.Body.Target == this);
+    private PararoidV1Control EnsureControl()
+    {
+        if (Control is { } current) return current;
+        control = Engine.Entities.Create<PararoidV1Control>().Target;
+        control.Initialize(this); control.Spawn(); return control;
+    }
+    public override int ControllerAge => Control?.Motion.Age ?? 0;
+    protected override void OnCreate()
+    {
+        base.OnCreate(); SpawnFacedToPlayer = false;
+        SetAnimationNames("Original"); InitialAnimationName = "Original";
+    }
+    protected override void OnSpawn()
+    {
+        control = null; base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        var motion = EnsureControl().Motion;
+        Origin = motion.Origin; Velocity = motion.Velocity; Direction = motion.Facing;
+        SetCurrentAnimationByName("Original", motion.Animation.Frame); Animating = false;
+    }
+    protected override void UpdateController()
+    {
+        var motion = EnsureControl().Motion;
+        motion.Advance(Engine.Player?.PixelOrigin ?? motion.Origin + (256, 256));
+        Origin = motion.Origin; Velocity = motion.Velocity; Direction = motion.Facing;
+        SetCurrentAnimationByName("Original", motion.Animation.Frame); Animating = false;
+    }
+    protected override Box GetHitbox() => new(-11, -13, 22, 26); // $06:C2CE.
+    public override FixedSingle GetGravity() => 0;
+    protected override void DoPhysics() { }
 }

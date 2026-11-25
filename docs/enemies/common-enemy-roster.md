@@ -117,7 +117,7 @@ entity factory; they are not additional original object-event IDs.
 | Morgun | `1F` | Crawl / Lob |
 | PararoidR5 | `0B` | Patrol / None |
 | PararoidS38 | `12` | Leech / None |
-| PararoidV1 | `10` | Leech / None |
+| PararoidV1 | `10` | ROM-derived four-arc flight / horizontal charge; [limits](native/pararoid-v1-source.json) |
 | Refleczer | `44` | Stationary / Spread |
 | RideroidG | `2F` | Patrol / Horizontal |
 | Rightod | `27` | Leech / Beam |

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "actor": "PararoidV1",
+  "eventId": 16,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourcePacket": "x2/10-pararoid-v-1",
+  "spans": [
+    {
+      "address": "01BBF9",
+      "length": 88,
+      "sha256": "64495707A8262ABABD30475E4EE58C5D830634125D0728A10F1B36E0D2288E2D",
+      "purpose": "Initialization, subtype bit 40, speeds and anchor"
+    },
+    {
+      "address": "01BC51",
+      "length": 123,
+      "sha256": "A937BF5C14E284475D4F1D99098F0BB8A36065B96BAD887DC8CCBB6F95A364F0",
+      "purpose": "Arc dispatch, 21-update tracking and ten-update attack gate"
+    },
+    {
+      "address": "01BCCC",
+      "length": 189,
+      "sha256": "4CF4AA1D42D71EA504ABBFF2E71FDA725796A3ED5533C72BFC862AD523136466",
+      "purpose": "Four vertical acceleration phases"
+    },
+    {
+      "address": "01BD89",
+      "length": 88,
+      "sha256": "D217303E49BF51EFA659D4BAAB52DADCA42AE6F4AF66552CD7E483BABB53A27D",
+      "purpose": "25-update horizontal charge and restoration of interrupted arc"
+    },
+    {
+      "address": "06C2CE",
+      "length": 5,
+      "sha256": "4C5547F895E793BA407D8F9F6CB09E9D8A053010EEAE63A2369A96B4053C0D8A",
+      "purpose": "Native contact shape"
+    }
+  ],
+  "control": {
+    "health": 4,
+    "contactDamage": 2,
+    "hitboxHalfExtents": [
+      11,
+      13
+    ],
+    "initialDirection": "subtype bit 40 set: right; otherwise left",
+    "initialVerticalSpeed": -640,
+    "flightHorizontalSpeed": 128,
+    "initialVerticalFraction": 0,
+    "turnInterval": 21,
+    "attackCheckInterval": 10,
+    "attackHorizontalByteWindow": 56,
+    "attackVerticalExclusiveDistance": 24,
+    "attackVerticalOffset": 6,
+    "chargeHorizontalSpeed": 1280,
+    "chargeDuration": 25,
+    "arc": "Add 128 to upward velocity until nonnegative; add 32 until Y <= saved anchor; reset upward speed 640 then subtract 32 until negative; subtract 128 until Y > anchor. Movement includes horizontal flight in each phase.",
+    "interruption": "Save arc phase/substep; charge changes only X and freezes vertical state; restore arc after 25 movements.",
+    "rngDraws": 0,
+    "sounds": "No explicit action sound request in the flight/charge handler. Generic weapon hit and destruction audio remain engine adapters.",
+    "capture": "Unlike the R-5, this handler does not capture the player. The generic 40-frame input lock has been removed."
+  },
+  "validation": {
+    "focused": "Eight source-derived motion/serialization cases passed.",
+    "runtime": "DX9 imported stage/checkpoint 3 smoke passed original frame playback, half-pixel flight, five-pixel charge, action silence and deterministic 180-frame save-state replay.",
+    "fullSuite": "2359 passed, 24 skipped and the same 31 pre-existing failures by test name.",
+    "boundary": "No native frame trace for this actor yet; neither the actor nor the stage is certified 1:1. The normal-input BizHawk approach from checkpoint 3 stopped above the target region and contained no V-1 records; it is excluded from parity evidence."
+  },
+  "pending": [
+    "Native weapon-index damage, drops, effects, culling and entity-pool scheduling",
+    "Frame-by-frame comparison against a native V-1 encounter",
+    "ADC $01:BC88 retains CPU carry. Motion accepts entryCarry for source/oracle use and preserves phase/turn comparison carries; normal engine adapter supplies false for external CPU context. Borderline attack-gate parity remains unverified.",
+    "Resume translation of R-5, Garakuta, Disk Boy and Cannon Driver from the stage inventory."
+  ]
+}

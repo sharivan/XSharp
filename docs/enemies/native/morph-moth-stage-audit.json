@@ -42,7 +42,8 @@
       "entry": "01BBB2",
       "sourcePacket": "x2/10-pararoid-v-1",
       "sourceCodeSha256": "34AC2A392F047D4F788669D071E2F4AC8091E1919F083C16068DC0908FEE8370",
-      "status": "native controller review pending"
+      "status": "native flight, tracking and charge translated; complete parity pending",
+      "sourceReview": "pararoid-v1-source.json"
     },
     {
       "name": "HangedReploid",

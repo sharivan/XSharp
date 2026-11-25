@@ -655,9 +655,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/10-pararoid-v-1",
       "Entry": "01BBB2",
-      "Status": "pending native translation",
+      "Status": "ROM-derived four-arc flight, tracking and horizontal charge; combat/runtime parity pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "pararoid-v1-source.json"
     },
     {
       "Game": "X2",
