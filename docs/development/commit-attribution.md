@@ -26,10 +26,19 @@ create a separate GitHub account, badge, signature, or verified subscription
 claim. Both categories retain the same Codex coauthor identity. The person who
 authenticates a push remains its pusher.
 
-The account category is supplied by the user. The agent cannot reliably determine
-the subscription from Git configuration or the selected model. Confirm it when
-starting a new chat if that chat does not already establish it. Keep the confirmed
-category for subsequent commits until the user reports an account change.
+Determine the account category from current Codex host metadata when the desktop
+tool is available. `mcp__codex_app.get_usage_limits` returns a `planType` field;
+the verified Business session returned `team`, the legacy name of Business.
+Recognized `team` / `business` plans map to `business`; recognized individual
+plans such as `free`, `go`, `plus` and `pro` map to `personal`. Check on resumption
+and before commits so a later account switch is observed. Do not infer the plan
+from usage percentages, Git configuration or the selected model.
+
+If the tool is unavailable or its result is unclassified/conflicting, use the
+user's explicit confirmation in the current chat. Ask only if neither establishes
+the category. Do not inspect credential files or persist account IDs, emails or
+tokens. This records the current commit's provenance, not an authenticated audit
+of every earlier edit to its files.
 
 The user resumed this chat through their GPT Business account after the pause
 recorded by XSharp commit `630e71f` (and HunterBaseStudio commit `8b22f2e`). New
