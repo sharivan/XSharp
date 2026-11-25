@@ -45,7 +45,11 @@ public abstract partial record CommonAudioProfile
             CommonAudioAction.RideArmorPunch => game == OriginalGame.X1 ? (byte)0x3C : (byte)0x34,
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
-        return new(game, SourceGame == null && sourceCommand.HasValue ? sourceCommand.Value : command);
+        // Selecting the same original bank must retain reviewed source variants
+        // (for example X2 destruction23/26). Cross-game profiles use their own
+        // common cue, and an explicit per-action override still wins above.
+        bool preserveSource=sourceCommand.HasValue&&(SourceGame==null||game==sourceGame);
+        return new(game,preserveSource?sourceCommand.Value:command);
     }
     internal IEnumerable<NativeAudioCue> DeclaredCues()
     {

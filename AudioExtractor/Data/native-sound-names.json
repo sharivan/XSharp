@@ -95,7 +95,16 @@
     "Context": "Common",
     "Command": 35,
     "Name": "Enemy Explosion",
-    "Evidence": "08E0F3;08FAAF;01E95D"
+    "Evidence": "08E0F3;08FAAF;01E95D;08E11F",
+    "DataEvidence": [
+      {
+        "Address": "06B094",
+        "Length": 2,
+        "Sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+        "CommandOffset": 0,
+        "Purpose": "Cannon Driver destruction emitter E10B: choose23/26 from RNG bit0 before position draws and effect allocation."
+      }
+    ]
   },
   {
     "Game": "X2",
@@ -363,7 +372,7 @@
     "Context": "Common",
     "Command": 38,
     "Name": "Heavy Blast B",
-    "Evidence": "08F877",
+    "Evidence": "08F877;08E11F",
     "DataEvidence": [
       {
         "Address": "06D90F",
@@ -371,6 +380,13 @@
         "Sha256": "488CEA4559D1DCFA473AD24232D2824D6DB0484DB82F153DE6834B3B00E4CE7F",
         "CommandOffset": 5,
         "Purpose": "Tubamail generator death invokes F874 with X=1: offset +16, command 26."
+      },
+      {
+        "Address": "06B094",
+        "Length": 2,
+        "Sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+        "CommandOffset": 1,
+        "Purpose": "Cannon Driver destruction emitter E10B: choose23/26 from RNG bit0 before position draws and effect allocation."
       }
     ]
   },

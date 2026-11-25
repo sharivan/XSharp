@@ -148,7 +148,7 @@
       "activeRecords": 917,
       "heavyAllocations": 23,
       "conditionalNativeFixture": "Recorded allocation and cleanup contexts; native camera/resource route; controlled S-38 teardown",
-      "engineActivation": "Pending; remains idle",
+      "engineActivation": "Active subtype1/2 integrated and DX9 coupled replay passed; intro0 remains idle.",
       "review": "cannon-driver-validation.md"
     },
     "cannonDriverHeavyComponent": {
@@ -174,6 +174,17 @@
         "comparison": "Exactly the preceding25 failure names, with the pinned X2 ROM enabled."
       },
       "dx9": "Unlimited/native modes pass steering, source slot reuse, ignored player shots, contact2, impact/wait, owner cleanup, cache and180-update snapshot replay. Body still idle."
+    },
+    "cannonDriverActiveRuntime": {
+      "selectedPassed": 148,
+      "fullSuite": {
+        "passed": 2595,
+        "skipped": 8,
+        "failed": 25,
+        "comparison": "Same preceding25 failures"
+      },
+      "dx9": "Both subtypes in unlimited/native-slot mode: cannon/own projectiles, buster3/5/8,175-update death and separate cull/drop, cache and active/death owner/audio/RNG replay. Explicit intro0 stays idle.",
+      "boundary": "Not complete actor/stage native parity."
     }
   },
   "diskBoyIntegration": {

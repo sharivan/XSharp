@@ -320,6 +320,13 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
+    /// <summary>Initialize a spawn's health without treating a zero source value as lethal damage.</summary>
+    protected void InitializeHealth(FixedSingle initialHealth)
+    {
+        health=initialHealth;
+        OnHealthChanged(initialHealth);
+    }
+
     public Vector Velocity
     {
         get;

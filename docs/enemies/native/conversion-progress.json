@@ -482,14 +482,15 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0c-cannon-driver",
       "Entry": "038CF7",
-      "Status": "body/selectors/projectile/intro/destruction/drop models match conditional native fixtures; introductory pieces pass isolated DX9/replay; body remains idle pending complete engine bridge",
+      "Status": "Active subtypes1/2 use reviewed native body/projectile/death/drop adapters; introductory subtype0 remains idle pending scene/floor/ambient bridge",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified",
+      "NativeRuntimeParity": "Conditional fixtures and isolated DX9 coupled replay validated; complete original-game parity not certified",
       "SourceReview": "cannon-driver-source.json",
       "NativeDeathFixture": "176 body records; 55 RNG returns; 22 effect attempts; 11 sounds; 126 draws; final drop request. Initial fields/RNG are supplied contexts; runtime bridge pending.",
       "NativePieceAdapter": "Eight pieces; 547 native model records; actual DX9/cache/cleanup/120-update snapshot tests in unlimited and native-slot modes.",
       "NativeHeavyAdapter": "125 native intro records plus original receiver tables; actual DX9 source reflection/lethal damage, flight/explosion contact, slot capacity/reuse, cache and 75-update owner/audio/RNG state replay passed in unlimited/native modes. Body remains idle.",
-      "NativeLightAdapter": "Original quarter-heading steering, no weapon receiver, two-damage contact and deferred20-update removal; actual DX9 source-slot reuse/cache and 180-update owner/audio/RNG snapshot replay passed in unlimited/native modes. Body remains idle."
+      "NativeLightAdapter": "Original quarter-heading steering, no weapon receiver, two-damage contact and deferred20-update removal; actual DX9 source-slot reuse/cache and 180-update owner/audio/RNG snapshot replay passed in unlimited/native modes. Body remains idle.",
+      "ActiveEngineAdapter": "Both active subtypes fire native projectiles and default middle selectors remain no-ops. DX9 unlimited/native-slot checks pass source3/5/8 buster damage,175-update death, separate cull/drop, retained health/slot reuse, cache and active/death audio/RNG saved-state replay."
     },
     {
       "Game": "X2",

@@ -197,6 +197,30 @@
       "length": 5,
       "sha256": "E0B01EF9ABC81FBA4DCA48296ECD8C16DD55DF73EEB36481B65B9977315988DC",
       "purpose": "Light projectile contact descriptor, independent of its assembly"
+    },
+    {
+      "address": "06F4C8",
+      "length": 38,
+      "sha256": "E6BD7931094C34C6670834B9D235F16C3CEDB9E3EF87F9A41EA9BCC25866A531",
+      "purpose": "Body class03 weapon responses"
+    },
+    {
+      "address": "06C2A6",
+      "length": 10,
+      "sha256": "B1C5FA7B8A5393274B922E47AA9575D3D51E0EA6EE26CCF20F7236D7A7314E08",
+      "purpose": "Active-body contact descriptors"
+    },
+    {
+      "address": "00DA22",
+      "length": 47,
+      "sha256": "85DC673B375C81C48A1C5FA79135FE2E55BB5B7EE4E19C9BC08A6D32B357DE5B",
+      "purpose": "Common enemy initializer sets damage class03 and resets velocity"
+    },
+    {
+      "address": "00D834",
+      "length": 37,
+      "sha256": "90D823A21D10F8A56DFF35E5CEA2D2405CF8D941F8B4D1A452CC5703872302F5",
+      "purpose": "Large body draw window"
     }
   ],
   "corrected": {
@@ -241,9 +265,9 @@
       "action": "Separate light weapon after successful allocation"
     }
   ],
-  "boundary": "Source-derived independent body/projectile/death models match the documented conditional native fixtures. Cannon Driver runtime control remains idle; these fixtures do not establish full actor or stage equivalence.",
+  "boundary": "Conditional native models and isolated DX9 coupled replay are validated. No complete actor/stage/frame equivalence or live WRAM mirror is certified.",
   "bodyModel": {
-    "scope": "Active heavy selectors 2/4/6, middle 0/2/4/6 and movement 0/2; introductory heavy selector 0 remains separate; not scheduled by the engine actor.",
+    "scope": "Active subtypes1/2 are scheduled by the engine; intro heavy selector0 remains separate and idle.",
     "heavy": "Animation selector 0E, event bit 40 and event bit 01 choose upper/lower muzzle. Live limit 6, horizontal -640 subpixels/update, cue 24 only after allocation.",
     "light": "Middle selector at native byte 35, value 4, enables light fire. Ordinary subtype 1/2 values 0/2 are no-ops. Enabled control has live limit 3, initial delay 1 and subsequent delay 10; failed allocation wraps the zero byte timer; cue 01 only on allocation.",
     "facing": "Native initializer uses graphics/resource flags; direction byte 1E is independently zero in the stationary active subtypes. No face-X heuristic is added.",
@@ -255,23 +279,23 @@
   "validation": {
     "sourceDerivedModelTests": 44,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
-    "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
+    "runtime": "Active1/2 DX9 unlimited/native-slot runs pass own cannon animation/projectiles, separate counters, source buster3/5/8 damage,175-update destruction, drop and owner/slot cleanup, precache and active/death audio/RNG saved-state replay. Explicit intro0 DX9 idle check also passes.",
     "pending": [
-      "Scene activation producer/engine context and terrain/trail/effect engine integration (intro native-context fixture completed)",
-      "Introductory scene activation producer/engine context, floor adapter and ambient effects (eight native pieces integrated/tested)",
-      "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
+      "Introductory scene activation producer/engine context, floor adapter and ambient effects",
+      "Complete native paired replay, global RNG/slot ordering, spawn/respawn/event state and shared explosion/drop physics/pixel parity"
     ],
     "fullSuite": {
-      "passed": 2564,
-      "skipped": 25,
+      "passed": 2595,
+      "skipped": 8,
       "failed": 25,
-      "comparison": "Exactly the same preceding 25 failure names; no added failures."
+      "comparison": "Pinned X2 ROM enabled; exactly the same preceding25 failure names."
     },
     "selectedPassed": 67,
-    "combinedSelectedPassed": 120
+    "combinedSelectedPassed": 120,
+    "activeAndProfileSelectedPassed": 148
   },
   "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
-  "status": "Conditional native models plus intro pieces, firing smoke and heavy/light projectile adapters validated; main body remains idle pending complete engine bridge.",
+  "status": "Active subtypes1/2 now use native body/projectile/death/drop adapters; introductory subtype0 remains idle pending ambient/floor/scene integration.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -793,5 +817,21 @@
     "retainedFields": "Native-mode initial fractions, 1A/1C velocity and 29/2A terrain offsets; cleanup retains final velocity, heading39/3A and counter3D. No live WRAM mirror is claimed.",
     "runtime": "DX9 unlimited/native-slot checks pass own frame17, steering, seeded retained fields, ignored buster shots, two-damage contact, one explosion, twenty-update hidden wait, silent early cull, owner release, precache and 180-update audio/RNG snapshot replay.",
     "boundary": "Main body remains idle. Light firing is not enabled for ordinary native subtype1/2 unless the original middle selector is explicitly changed."
+  },
+  "activeRuntimeAdapter": {
+    "subtypes": [
+      1,
+      2
+    ],
+    "introSubtype0": "idle",
+    "bodyDamageClass": 3,
+    "weaponRow": "06F4C8",
+    "bodyCollider": "06C2A6",
+    "drawWindow": "00D834",
+    "spawn": "Fixed resource facing, native Original animation. Default mode starts40 HP; native slots retain HP27 for the initializer frame, including zero without starting death. The first heavy-control update writes40.",
+    "destruction": "Lethal damage defers break events/cleanup to175-update destruction. E10B bursts consume sound RNG before position RNG and before visual allocation; final row4 consumes one random byte. Cull uses separate state4 cleanup/drop without the lethal wait and retains pre-cull HP.",
+    "snapshot": "Projectile owners are factory-referenced CannonDriverControl entities. A rejected value-model owner implementation diverged at replay update26: body count2 versus1 while projectile state/RNG matched. The entity-reference owner fixes the coupled replay.",
+    "profiles": "Matching source audio banks preserve reviewed23/26 variants; cross-game common profiles resolve their own common cue and explicit per-action overrides still win.",
+    "sourceFieldBoundary": "Only documented retained fields are mirrored on release; this is not a CPU/WRAM emulator. Existing shared explosion pixels, standard item motion/lifetimes and general placement respawn semantics are reused and still require their own parity audit."
   }
 }

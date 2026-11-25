@@ -25,7 +25,6 @@
     "XSharp.Enemies.X2.BarWaying",
     "XSharp.Enemies.X2.BarrierAttacker",
     "XSharp.Enemies.X2.Blecker",
-    "XSharp.Enemies.X2.CannonDriver",
     "XSharp.Enemies.X2.ChopRegister",
     "XSharp.Enemies.X2.CrashRoader",
     "XSharp.Enemies.X2.CroakerHopper",
@@ -77,7 +76,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 66,
+    "idleActorCount": 65,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -90,20 +89,16 @@
       "No player input capture",
       "No action audio requests"
     ],
-    "dx9": "Passed imported Morph Moth: Cannon Driver remains idle for 240 updates without generic shots/action cues; Disk Boy now owns a reviewed linked native control.",
+    "dx9": "Explicit introductory Cannon Driver subtype0 remains idle for240 updates in the imported Morph Moth asset scene. Imported subtype1/2 now have their own native active-body adapter.",
     "fullSuite": {
-      "passed": 2466,
-      "skipped": 24,
+      "passed": 2595,
+      "skipped": 8,
       "failed": 25,
-      "comparison": "All remaining failures are present in the preceding 31-failure baseline after normalizing the two renamed policy tests. Six obsolete generic-controller failure cases no longer apply. No added failures.",
-      "removedGenericFailures": [
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X2.RideroidG))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X3.Helit))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X2.RideroidG))",
-        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X3.Helit))"
-      ]
-    }
+      "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names."
+    },
+    "activeCannonDriver": "Subtype1/2 are reviewed; subtype0 remains idle until scene/floor/ambient integration is complete."
+  },
+  "subtypePolicies": {
+    "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."
   }
 }

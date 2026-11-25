@@ -34,15 +34,17 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 66 idle actors executes 240 complete lifecycle updates with solid
+Each of the 65 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
 requires the documented type list to match the runtime policy.
 
 Native fixture tests for Garakuta, Hanged Reploid and Pararoid R-5 remain enabled.
-The DX9 `--idle-unreviewed` check uses imported Morph Moth checkpoint zero to
-exercise an idle Cannon Driver. Disk Boy now has its own reviewed linked control.
+The DX9 `--idle-unreviewed` check explicitly spawns introductory Cannon Driver
+subtype0 in the imported Morph Moth asset scene. Imported subtypes1/2 now use
+their reviewed native active control. A separate headless subtype0 case retains
+the240-update idle guarantee. Disk Boy now has its own reviewed linked control.
 The complete
 suite and runtime result are recorded in the machine-readable inventory.
 

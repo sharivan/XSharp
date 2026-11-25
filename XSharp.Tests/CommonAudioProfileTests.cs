@@ -39,4 +39,16 @@ public sealed class CommonAudioProfileTests
         using var input = new XSharp.Engine.EngineBinarySerializer(reader);
         Assert.Equal(custom, input.ReadValue(typeof(CommonAudioProfile)));
     }
+
+    [Theory]
+    [InlineData("x1",OriginalGame.X1)] [InlineData("x2",OriginalGame.X2)] [InlineData("x3",OriginalGame.X3)]
+    public void MatchingOriginalBankPreservesReviewedVariantsAndExplicitOverridesStillWin(string name,OriginalGame source)
+    {
+        var profile=CommonAudioProfile.FromName(name);
+        Assert.Equal(new NativeAudioCue(source,0x26),profile.Resolve(CommonAudioAction.EnemyExplosion,source,0x26));
+        var other=source==OriginalGame.X1?OriginalGame.X2:OriginalGame.X1;
+        Assert.Equal(new NativeAudioCue(source,0x23),profile.Resolve(CommonAudioAction.EnemyExplosion,other,0x26));
+        var overridden=profile with {Explosion=new(source,0x23)};
+        Assert.Equal(new NativeAudioCue(source,0x23),overridden.Resolve(CommonAudioAction.EnemyExplosion,source,0x26));
+    }
 }

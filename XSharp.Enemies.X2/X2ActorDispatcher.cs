@@ -63,6 +63,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     }
 
     internal void ReleaseEnemySlot(Sprite actor) => enemySlots.Release(actor.Index, actor.Origin);
+    internal byte ReadCannonDriverRetainedHealth(Sprite actor)=>enemySlots.ReadRetainedByte(actor.Index,0x27);
+    internal void StoreCannonDriverRetainedHealth(Sprite actor,byte health)=>enemySlots.WriteRetainedByte(actor.Index,0x27,health);
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     private void PrepareEarlyPools()
     {

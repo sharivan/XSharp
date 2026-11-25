@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry, palette and animation scripts; body remains idle pending its engine bridge; introductory fragments use native frames 18..25",
+  "Fidelity": "Original geometry, palette and animation scripts; active subtype1/2 body/projectile/death/drop adapters have conditional native fixtures and isolated DX9 replay; intro0 remains idle pending scene/floor/ambient bridge",
   "Diagnostics": [],
   "Palette": [
     [

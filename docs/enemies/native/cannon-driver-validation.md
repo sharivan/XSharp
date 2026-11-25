@@ -1,5 +1,12 @@
 # Cannon Driver source-derived controls
 
+Current status: active subtypes1/2 now run the reviewed native body, heavy/light
+projectile and destruction/drop adapters. Introductory subtype0 is still idle
+pending its scene/floor/ambient bridge. The sections below record successive
+milestones; earlier statements that the whole body was idle describe those
+milestones, not the current state. Complete native actor/stage parity is not
+certified. See the final active-body section for current checks and boundaries.
+
 The original controller at `03:8CF7` dispatches three independent byte selectors
 through tables `8D88`, `8D90` and `8D98`. Subtypes 1/2 start with the active heavy
 control and no-op middle/movement selectors. The light weapon is the middle
@@ -517,3 +524,66 @@ checks, not full stage/actor parity. The selected suite has128 passes; the full
 suite has2,589 passes, eight skips and exactly the preceding25 failure names.
 The DX9 build has no warnings/errors. Main-body/ambient/intro/terrain/death/drop
 integration and complete coupled replay remain pending.
+
+
+## Active-body integration, native death and profile variants
+
+Active subtypes1/2 now drive Original animation0/0E and the separate native
+projectile factories, replacing the old generic spread volley. Ordinary light
+selectors0/2 remain no-ops; enabling a homing attack is not inferred from proximity.
+Facing remains fixed from the resource initializer unless the reviewed movement
+selector explicitly updates it. The body uses class03 (DA22) and row06:F4C8,
+including unarmored buster3/5/8 and dash5, with the mirrored center(-5,-7), half
+extents(14,33) descriptor at06:C2A6. Body draw uses the larger00:D834 window.
+
+The standard engine starts active bodies at40 HP. In optional original-slot mode,
+DA22's untouched HP27 is retained for the initializer frame, then the first heavy
+control writes40. A protected spawn-health initializer permits a retained zero
+without treating it as lethal damage. The headless zero-health case and the
+actual DX9 retained-four-HP case exercise both sides of that boundary.
+
+Lethal damage starts the source175-update destruction/fade instead of immediate
+generic explosion/drop removal. Shared E10B sound RNG precedes positional RNG and
+visual allocation; the final row4 selection consumes one random byte and chooses
+none/small health/big health. Enemy.DropItems is now a protected virtual hook:
+standard break events remain intact and other actors keep their prior algorithm.
+The separate offscreen state4 drops/releases on the following update without the
+lethal wait, retaining its pre-cull HP rather than the engine's final break zero.
+The death transition also guards against reentering Break through Health=0.
+
+The first coupled saved-state check caught a real ownership error before this
+milestone was integrated: restoring value-model owners created separate copies,
+so projectile removal left the body's live count at2 instead of1 at update26,
+while projectile coordinates and RNG still matched. Runtime owners now point to
+the CannonDriverControl entity, which the serializer restores through its factory
+reference. Both active and destruction replays pass with the shared counters.
+Models remain independent of rendering/audio and can still run standalone.
+
+Common audio profiles now preserve a reviewed source command when the selected
+bank equals the source bank. This retains destruction23/26 for the X2 profile;
+cross-game profiles choose their own common cue, and explicit per-action overrides
+still take precedence. Three profile cases cover these routes. The existing
+semantic names Enemy Explosion/Heavy Blast B are retained because those sounds
+are shared by other actors. Their naming rules now include queue08:E11F and table
+06:B094 evidence. Applying the naming tool renamed zero clips, updated manifest
+evidence and retained the110 original/new filename records. Its idempotent naming
+check passes; associated clip-manifest filenames remain aligned.
+
+DX9 checks pass both active subtypes in unlimited/native-slot modes: native cannon
+animation/own projectiles, no generic volley, default-selector isolation, buster
+3/5/8 damage,175-update death, deferred cull/drop, retained slot HP, cache stability,
+180-update active and190-update destruction owner/audio/RNG saved-state replay.
+The native run selects the X2 common-audio profile; the unlimited run selects
+custom. A separate explicit intro0 DX9 case stays idle for240 updates in the
+imported asset scene. The type inventory now has65 wholly idle types, plus the
+explicit Cannon Driver intro0 subtype restriction; the subtype0 headless case
+continues to enforce the idle guarantee.
+
+The selected actor/profile/inventory suite passes148 cases. The full suite has
+2,595 passes, eight skips and exactly the preceding25 failure names; source ROM
+checks are enabled. The final DX9 build has no warnings/errors. Existing shared
+explosion pixels, standard item movement/lifetimes and general placement respawn
+semantics are reused and still need their own parity audit. Only documented slot
+fields are retained; no complete live WRAM mirror is claimed. Introductory scene
+activation, ambient particles/floor handling and a complete native paired replay
+remain pending, so this milestone does not certify full actor/stage equivalence.

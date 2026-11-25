@@ -282,6 +282,12 @@ public abstract class Enemy : Sprite
 
         OnExplode();
 
+        DropItems();
+    }
+
+    /// <summary>Allows reviewed actors to supply their native drop row while preserving break events.</summary>
+    protected virtual void DropItems()
+    {
         var random = ((float) Engine.RNG.Value / ushort.MaxValue) * TotalDropOdd;
         if (random > TotalDropOdd - NothingDropOdd)
             return;

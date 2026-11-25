@@ -84,6 +84,7 @@ internal static class Program
             if (args.Contains("--cannon-driver-trail")) return CannonDriverTrailSmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-heavy")) return CannonDriverHeavySmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-light")) return CannonDriverLightSmoke.Run(engine,capturePath);
+            if (args.Contains("--cannon-driver-body")) return CannonDriverBodySmoke.Run(engine,capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);
@@ -271,7 +272,6 @@ internal static class Program
             legacy.Kill(); BaseEngine.RunSingleFrame();
         }
         foreach (var (type, command, width, height, bullets) in new[] {
-            (typeof(XSharp.Enemies.X2.CannonDriver), 0x24, 16, 16, 3),
             (typeof(XSharp.Enemies.X2.SoleSolar), 0x5E, 24, 8, 1),
             (typeof(XSharp.Enemies.X3.WalkBlaster), 0x29, 16, 8, 1),
             (typeof(XSharp.Enemies.X3.DrimoleW), 0x13, 24, 16, 1),

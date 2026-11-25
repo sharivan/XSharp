@@ -1143,6 +1143,222 @@
           "length": 17,
           "sha256": "D1473A1343E04238F31EEA093A8AA07CC4AB73E69661644EC81A92E2317F862A",
           "source": "docs/enemies/native/projectile-source.json"
+        },
+        {
+          "address": "038D02",
+          "length": 71,
+          "sha256": "6E18A0518E58606ADF89C6DD75AAA1735137596769666A5B08586F2C89F08F84",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "038DB2",
+          "length": 19,
+          "sha256": "9011CD53A014711ED7A1C7C035461F28715F9DE9EF132185238BA766171C7CFE",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "038ED0",
+          "length": 16,
+          "sha256": "5AE820DE550D730388A58B94B9A047737F473519A260A70BE9F8C6D91858A1C3",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "038F71",
+          "length": 10,
+          "sha256": "D2B64BAACBD06EFFC1259879762C8A04848203100438D55675E65E3BABE0938A",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06C29D",
+          "length": 9,
+          "sha256": "DEBFDBE6163DD6E586034A0E1313D5CEF6D9567DA796F9EED78537B122F917E7",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "038CF7",
+          "length": 974,
+          "sha256": "1347C09BA58689563B81CE86ABA3BABE81853FFD9B3D7BBF59F1BA7DA6818370",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "02D638",
+          "length": 278,
+          "sha256": "0795C0864775A716C32C96F693570FFB94503A12FCECA59E4572198CD01264A3",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "04CC36",
+          "length": 211,
+          "sha256": "6DB70F3288AD960E535BB09D7DBCFA40E66DB80B58592425AFB782C6B1D43FD6",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06B04F",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06F2A4",
+          "length": 128,
+          "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "08E0BE",
+          "length": 76,
+          "sha256": "CEF629EB6A66FDF0F6ADAF692432E85B250D71E3D274B5E1CCF288C214BBC991",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "08E10B",
+          "length": 92,
+          "sha256": "D313A7442156639B365417AC5FED732F0166AD286DA50204BEA6FB5D17D63F7A",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06B094",
+          "length": 2,
+          "sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00D9E3",
+          "length": 31,
+          "sha256": "CCB5B3D5E3F0D551FC9F57D4C21A64D295AED652FD4519CAC2C13D619A41A4F7",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "03B5C4",
+          "length": 95,
+          "sha256": "B33CA10FF5D5D133CD356BC571E305970DA2D459977F9E8E53D0CEEAB09AED82",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00D98D",
+          "length": 86,
+          "sha256": "2C565E3C2082B06C18C3D86C030F89D823A99886290655D14D1E54CA52BEB6F2",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "08DFA9",
+          "length": 34,
+          "sha256": "B3277927E0B0697B704F26B8C4C3B8705A4E6385F353D84A44F8E760ABFD6AE6",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00DB4B",
+          "length": 28,
+          "sha256": "5C5A5E1CEC2B9D59B842E3FC95D6B37F7EA80EABA0AB5018494929C67D089750",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "08DFF5",
+          "length": 172,
+          "sha256": "20319B685277003694D68DC429B8520BE0E5E98ED367B6FFB4ACA2B2A61026B9",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06B0B6",
+          "length": 8,
+          "sha256": "A7519299B5ABFDEA201ACE45533CD6AA0E9573D74C88C3ABA5F19DDA565FC4F4",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "01D619",
+          "length": 70,
+          "sha256": "7906874CF74E3096E74F5D1EEDDD07D83DACA08EC0F00DC178FAF71B6FDE181A",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00F5D6",
+          "length": 5,
+          "sha256": "BC97FEFD6C2156BE1B0B4FB813C41AF22615A0D971C9E972E4D7E484B451FDFC",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06EB64",
+          "length": 32,
+          "sha256": "69E450A0FFBAC711A894646D1806B88A1756798F8E19815B72420AF0BBB6CDFE",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "01F068",
+          "length": 209,
+          "sha256": "3A384726A73761B0719E07D49344B40C272B0FC511DFE4C3A9EEDC2FC2A46A23",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "01EC32",
+          "length": 47,
+          "sha256": "B7F8F23F388577BA2D485471113A49FA045454F1E06C714022B1CAB6314B5B19",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00F66D",
+          "length": 2,
+          "sha256": "8CABFB860B708E3E4EE384355A94CC1F3FC658E355CB7E34DC16A51FE7957FFA",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00F71C",
+          "length": 5,
+          "sha256": "14427051CEF9EC2EF877FC86BE0483E2AB90E3848346D1A1226255D75DADBB3F",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06DDEC",
+          "length": 20,
+          "sha256": "599238C639E173AD63A69835A04C068F243FDA812F9187DB9AEE0AC6AEC4D9BB",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06F3CC",
+          "length": 2,
+          "sha256": "54B131319013CC574AE5CEE1D8C1AFE26FCEE9F2BF1D15AEB30F082ACD154988",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06F68F",
+          "length": 38,
+          "sha256": "0F3F049FA4B229CF4E858EEB6DC3D72E80A5596A3FE9D981CCFDCE63FF126BDC",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "08DA9B",
+          "length": 222,
+          "sha256": "4532C7E62835035BAF2D46A5610D895656ED40427EEC84D2EFDD626B24B7154F",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06DE00",
+          "length": 5,
+          "sha256": "E0B01EF9ABC81FBA4DCA48296ECD8C16DD55DF73EEB36481B65B9977315988DC",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06F4C8",
+          "length": 38,
+          "sha256": "E6BD7931094C34C6670834B9D235F16C3CEDB9E3EF87F9A41EA9BCC25866A531",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "06C2A6",
+          "length": 10,
+          "sha256": "B1C5FA7B8A5393274B922E47AA9575D3D51E0EA6EE26CCF20F7236D7A7314E08",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00DA22",
+          "length": 47,
+          "sha256": "85DC673B375C81C48A1C5FA79135FE2E55BB5B7EE4E19C9BC08A6D32B357DE5B",
+          "source": "docs/enemies/native/cannon-driver-source.json"
+        },
+        {
+          "address": "00D834",
+          "length": 37,
+          "sha256": "90D823A21D10F8A56DFF35E5CEA2D2405CF8D941F8B4D1A452CC5703872302F5",
+          "source": "docs/enemies/native/cannon-driver-source.json"
         }
       ],
       "queueCandidates": [
@@ -1167,11 +1383,39 @@
               "name": "Heavy Blast A"
             }
           ]
+        },
+        {
+          "address": "038FB9",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 1,
+              "context": "Common",
+              "name": "Light Projectile Launch"
+            }
+          ]
+        },
+        {
+          "address": "08E11F",
+          "target": "00851E",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            },
+            {
+              "command": 38,
+              "context": "Common",
+              "name": "Heavy Blast B"
+            }
+          ]
         }
       ],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "reviewStatus": "Active subtype1/2 integrated with source body/projectiles/death/drop; introductory subtype0 scene/floor/ambient bridge pending",
       "eventId": 12,
-      "art": "XSharp.Enemies.X2/Assets/Enemies/CannonDriver.json"
+      "art": "XSharp.Enemies.X2/Assets/Enemies/CannonDriver.json",
+      "review": "docs/enemies/native/cannon-driver-validation.md"
     },
     {
       "game": "X2",
@@ -3002,6 +3246,6 @@
   "summary": {
     "entries": 119,
     "entriesWithSourceSpans": 56,
-    "queueCandidateReferences": 50
+    "queueCandidateReferences": 52
   }
 }

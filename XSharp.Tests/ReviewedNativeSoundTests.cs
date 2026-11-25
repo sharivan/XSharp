@@ -129,8 +129,6 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, false)]
-    [InlineData(typeof(XSharp.Enemies.X2.CannonDriver), (byte)0x24, 3, 16, 16, true)]
     [InlineData(typeof(XSharp.Enemies.X2.SoleSolar), (byte)0x5E, 1, 24, 8, false)]
     [InlineData(typeof(XSharp.Enemies.X2.SoleSolar), (byte)0x5E, 1, 24, 8, true)]
     [InlineData(typeof(XSharp.Enemies.X1.SlideCannon), (byte)0x33, 1, 16, 8, false)]

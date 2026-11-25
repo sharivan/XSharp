@@ -119,3 +119,15 @@ an engine adapter with no player-weapon receiver, contact2, deferred impact and
 also verify helper invocation order. DX9 unlimited/native-slot tests pass source
 slot reuse, cache and180-update owner/audio/RNG state replay. The body remains
 idle; this does not enable light firing in ordinary native subtype1/2.
+
+
+Active Cannon Driver subtypes1/2 are now connected to the reviewed body, separate
+projectiles,175-update death and final health-drop row. Default no-op light
+selectors are preserved. DX9 unlimited/native-slot checks pass both active
+subtypes, buster3/5/8, separate cull/drop, retained HP, cache and coupled active/
+death owner/audio/RNG saved-state replay. Factory-referenced owners fix the
+value-copy count divergence found by the coupled replay. Matching-bank common
+audio profiles retain source23/26 variants. Intro0 remains explicitly idle until
+its scene/floor/ambient bridge is complete. Current selected148/full2595-pass,
+8-skip/25-existing-failure results and parity boundaries are detailed in
+cannon-driver-validation.md.
