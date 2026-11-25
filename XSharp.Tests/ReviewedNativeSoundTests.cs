@@ -213,6 +213,12 @@ public partial class CommonEnemyIntegrationTests
         Prepare(type); Floor(); Target(); var actor = Spawn(type); actor.KillOnOffscreen = false;
         var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         Assert.False(actor.Landed);
+        if (actor.UsesGenericController)
+        {
+            var origin=actor.Origin;
+            for(int tick=0;tick<60;tick++){actor.PreThink();actor.DoFrame();actor.PostThink();}
+            Assert.Equal(origin,actor.Origin);Assert.False(actor.Landed);Assert.Empty(requests);return;
+        }
         for (int tick = 0; tick < 55 && !actor.Landed; tick++) { actor.PreThink(); actor.DoFrame(); actor.PostThink(); }
         Assert.True(actor.Landed);
         Assert.Single(requests, request => request.Command == command);
@@ -262,7 +268,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void WeatherCapsuleImpactCuePrecedesARejectedChildAllocation()
+    public void UnreviewedWeatherCapsuleDoesNotHatchOrQueueImpactWhenThePoolIsFull()
     {
         PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed), []); Floor();
         var seed = Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));
@@ -273,8 +279,8 @@ public partial class CommonEnemyIntegrationTests
         {
             count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
             for (int tick = 0; tick < 80 && !seed.MarkedToRemove; tick++) { seed.PreThink(); seed.DoFrame(); seed.PostThink(); }
-            Assert.True(seed.MarkedToRemove);
-            Assert.Equal(0x2C, Assert.Single(requests).Command);
+            Assert.True(seed.UsesGenericController);Assert.False(seed.MarkedToRemove);
+            Assert.Empty(requests);
             Assert.DoesNotContain(engine.Entities, entity => entity is ContentEnemy && entity != seed);
         }
         finally { count.SetValue(engine.Entities, previous); }

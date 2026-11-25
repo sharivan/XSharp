@@ -80,6 +80,7 @@ internal static class Program
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);
+            if (args.Contains("--idle-unreviewed")) return UnreviewedIdleSmoke.Run(engine);
             if (level.PrepareSubTanks)
                 return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);

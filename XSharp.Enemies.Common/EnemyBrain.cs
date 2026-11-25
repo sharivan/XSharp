@@ -27,6 +27,9 @@ public sealed class EnemyBrain
         lastHop = -1000; crawlSide = 0; cornerFrames = 0; diving = false; attackAge = -1000;
     }
 
+    /// <summary>Keep lifecycle age without evaluating any generic AI decisions.</summary>
+    public void AdvanceIdle() => Age++;
+
     public EnemyDecision Step(EnemyProfile p, EnemySenses s)
     {
         Age++;

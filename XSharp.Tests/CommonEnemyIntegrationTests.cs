@@ -438,10 +438,18 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.InRange(shot.CurrentAnimation.CurrentFrame, 12, 14);
     }
     [Theory, MemberData(nameof(Shooters))]
-    public void AttackCreatesARealProjectileOrChildThroughTheEntityFactory(Type type)
+    public void ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(Type type)
     {
         var d=Prepare(type); if(d.Profile.ChildType is {} childType) Prepare(childType);
         var player = Target(); var enemy=Spawn(type);
+        if (enemy.UsesGenericController)
+        {
+            Vector start=enemy.Origin;
+            for(int i=0;i<240;i++){enemy.PreThink();enemy.DoFrame();enemy.PostThink();}
+            Assert.Equal(start,enemy.Origin);Assert.Equal("Idle",enemy.CurrentAnimationName);
+            Assert.Empty(engine.Entities.OfType<EnemyShot>());
+            Assert.Single(engine.Entities.OfType<ContentEnemy>());return;
+        }
         // Native Mad Pecker shifts away by 14px and requires a strict distance below 64px.
         // The generic fixture's original 50px separation becomes exactly 64px after initialization.
         if (enemy is XSharp.Enemies.X1.MadPecker) player.Origin = enemy.Origin + (32, 0);
@@ -457,11 +465,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
-    public void HarmlessGrabbingArmCapturesAndDeathReleasesPlayerInput()
+    public void UnreviewedGrabbingArmDoesNotCapturePlayerInput()
     {
         Prepare(typeof(XSharp.Enemies.X2.MechaArm)); var player=Target();var arm=Spawn(typeof(XSharp.Enemies.X2.MechaArm));
         typeof(ContentEnemy).GetMethod("OnTouching",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(arm,[player]);
-        Assert.True(player.InputLocked);arm.Kill();Assert.False(player.InputLocked);
+        Assert.True(arm.UsesGenericController);Assert.False(player.InputLocked);
+        arm.Kill();Assert.False(player.InputLocked);
     }
     [Theory, MemberData(nameof(Actors))]
     public void DamageUsesTheEngineHealthAndReflectionProtocol(Type type)
@@ -532,7 +541,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         enemy.Break();
         Assert.True(enemy.MarkedToRemove);Assert.Equal(0,(int)enemy.Health);
         Assert.Single(engine.Entities.OfType<ExplosionEffect>());
-        if(d.Profile.DeathChildType is {} childType)
+        if(!enemy.UsesGenericController && d.Profile.DeathChildType is {} childType)
         {
             var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=enemy);
             Assert.Equal(childType,child.GetType());Assert.True(child.Spawning);child.NotifySpawn();child.PostSpawn();Assert.NotNull(child.CurrentAnimation);
@@ -571,7 +580,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     [InlineData(typeof(XSharp.Enemies.X1.BallDeVoux))]
     [InlineData(typeof(XSharp.Enemies.X2.CroakerHopper))]
     [InlineData(typeof(XSharp.Enemies.X3.NotorBanger))]
-    public void HopperIntegratesGravityAndLandsOnRealWorldCollisionMaps(Type type)
+    public void ReviewedHoppersUseTerrainWhileUnreviewedHoppersStayIdle(Type type)
     {
         Prepare(type);Target();
         Mock.Get(engine).Protected().Setup<Scene>("CreateScene",ItExpr.IsAny<int>()).Returns<int>(id=>new Mock<Scene>(id).Object);
@@ -584,6 +593,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             if(enemy.Landed)landed=true;
             if(landed && enemy.Velocity.Y<0)jumped=true;
             Assert.True(enemy.Hitbox.Bottom<=192.01,$"{type.Name} passed through the floor at {enemy.Origin}.");
+        }
+        if(enemy.UsesGenericController)
+        {
+            Assert.Equal(new Vector(100,100),enemy.Origin);Assert.Equal(Vector.NULL_VECTOR,enemy.Velocity);
+            Assert.False(landed);Assert.False(jumped);Assert.Equal("Idle",enemy.CurrentAnimationName);return;
         }
         Assert.True(landed,$"No landing: origin={enemy.Origin} velocity={enemy.Velocity} gravity={(double)enemy.Gravity} collision={enemy.CheckCollisionWithWorld} marked={enemy.MarkedToRemove} age={enemy.ControllerAge}");Assert.True(jumped,"Landed but did not jump");
     }
@@ -649,19 +663,16 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     [Theory]
     [InlineData(false,typeof(XSharp.Enemies.X2.Sabottein))]
     [InlineData(true,typeof(XSharp.Enemies.X2.Rightod))]
-    public void WeatherSeedFallsBeforeCreatingItsWeatherSpecificCreature(bool rainy,Type childType)
+    public void UnreviewedWeatherSeedRemainsIdleWithoutCreatingItsWeatherSpecificCreature(bool rainy,Type childType)
     {
         PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed),[]);Floor();
         var seed=(XSharp.Enemies.X2.WeatherSeed)Spawn(typeof(XSharp.Enemies.X2.WeatherSeed));seed.Rainy=rainy;
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
         for(int i=0;i<80 && !seed.MarkedToRemove;i++){seed.PreThink();seed.DoFrame();seed.PostThink();CompleteSpawns();}
-        Assert.True(seed.MarkedToRemove);
-        var child=Assert.Single(engine.Entities.OfType<ContentEnemy>(),e=>e!=seed);
-        Assert.Equal(childType,child.GetType());// The regular collider reports adjacent floor contact within one pixel.
-        Assert.Equal(seed.Hitbox.Bottom,child.Hitbox.Bottom);
-        Assert.InRange((double)child.Hitbox.Bottom,191,192);
-        var impact = Assert.Single(requests);
-        Assert.Equal(0x2C, impact.Command); Assert.Equal("Weather capsule impact", impact.Action);
+        Assert.True(seed.UsesGenericController);Assert.False(seed.MarkedToRemove);
+        Assert.Equal(new Vector(100,100),seed.Origin);Assert.Equal("Idle",seed.CurrentAnimationName);
+        Assert.DoesNotContain(engine.Entities,e=>e.GetType()==childType);
+        Assert.Single(engine.Entities.OfType<ContentEnemy>());Assert.Empty(requests);
     }
     [Fact]
     public void BattonM501PreservesItsGuaranteedExtraLifeReward()

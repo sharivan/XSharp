@@ -13,6 +13,7 @@ public sealed class MadPecker : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(MadPecker), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 6, Damage: 2, Speed: 0, ChildType: typeof(Creeper)), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     private MadPeckerControl control = new();
     private EntityReference<Creeper> heldChild;
     private int age;

@@ -14,6 +14,7 @@ public sealed class Sabottein : ContentEnemy
     protected override void OnThink()
     {
         base.OnThink();
+        if (UsesGenericController) return; // Keep the unreviewed growth adapter idle.
         string growth = ControllerAge < 32 ? "Move" : "Attack";
         if (CurrentAnimationName != growth) CurrentAnimationName = growth;
     }

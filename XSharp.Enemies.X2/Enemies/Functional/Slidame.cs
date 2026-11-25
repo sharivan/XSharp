@@ -58,6 +58,7 @@ public sealed class Slidame : ContentEnemy
             Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
 
     [Precache]

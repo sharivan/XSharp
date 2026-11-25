@@ -1,5 +1,10 @@
 # Functional common-enemy roster
 
+Unreviewed extracted actors are now held in idle: see the
+[idle policy](generic-idle-policy.md) and [tested type list](generic-idle-policy.json).
+Movement/attack labels below retain historical profile metadata; they do not mean
+that generic AI is enabled. Source-specific controls remain active.
+
 The current implementation targets usable game content. It does **not** certify
 frame-by-frame native equivalence. Original frame geometry/palettes are extracted
 from revision-pinned local ROM packets; animation selections, collision boxes,

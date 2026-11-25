@@ -23,6 +23,7 @@ public sealed class PararoidS38 : ContentEnemy
     };
 
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
 
     // A separate entity preserves the body layout for older save states.
     [NotSerializable] private PararoidS38Assembly? assembly;

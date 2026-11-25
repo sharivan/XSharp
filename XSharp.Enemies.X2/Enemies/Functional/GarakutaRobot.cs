@@ -17,6 +17,7 @@ public sealed class GarakutaRobot : ContentEnemy
     public static EnemyDefinition Data { get; } = new(typeof(GarakutaRobot), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 6, Damage: 1, Speed: 0.5, Range: 160, Period: 64, Active: 75, JumpSpeed: 0, ShotSpeed: 2),nativeAnimation:true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     [Precache] internal static void Precache()
     {
         EnemyDefinition.Precache(Data);

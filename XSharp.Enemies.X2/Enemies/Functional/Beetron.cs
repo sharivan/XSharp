@@ -23,6 +23,7 @@ public sealed class Beetron : ContentEnemy
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal,
             Health: 12, Damage: 3, Speed: 1.25, Range: 192, Period: 90, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
 
     private FlightPhase flightPhase;

@@ -20,6 +20,7 @@ public sealed class CragMan : ContentEnemy
 
     public static EnemyDefinition Data { get; } = new(typeof(CragMan), new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ClosedUntilNear, Health: 8, Damage: 2, Speed: 0, Range: 176, Period: 104, Active: 32, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
 
     private Arrival arrival;

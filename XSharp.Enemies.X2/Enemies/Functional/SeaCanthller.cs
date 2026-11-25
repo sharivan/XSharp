@@ -19,6 +19,7 @@ public sealed class SeaCanthller : ContentEnemy
             Speed: 1, Range: 192, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     public override int ControllerAge => ActiveEncounter?.Age ?? base.ControllerAge;
 
     // The companion entity owns the saved encounter and its part references.

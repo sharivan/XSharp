@@ -8,6 +8,7 @@ namespace XSharp.Enemies.Common.Native;
 /// explicit collision sweeps; it does not supply a generic AI or an implicit movement tick.</summary>
 public abstract class OriginalAnimatedEnemy : ContentEnemy
 {
+    public sealed override bool UsesGenericController => false;
     protected NativeSpriteAnimation OriginalAnimation = new();
     private int originalAge;
     public override int ControllerAge => originalAge;

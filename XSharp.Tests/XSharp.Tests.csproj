@@ -25,6 +25,7 @@
   <ItemGroup>
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/generic-idle-policy.json" Link="Fixtures/generic-idle-policy.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X2/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/objects/x1-ride-armor-source.json" Link="Fixtures/X1/ride-armor-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X1/*" CopyToOutputDirectory="PreserveNewest" />

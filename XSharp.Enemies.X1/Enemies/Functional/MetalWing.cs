@@ -12,6 +12,7 @@ public sealed class MetalWing : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(MetalWing), new(EnemyMotion.Fly, Health: 2, Damage: 3, Speed: 4.5), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     private MetalWingControl control = new();
     private int age;
     public override int ControllerAge => age;

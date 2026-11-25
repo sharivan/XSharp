@@ -14,24 +14,18 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
-    public void MoleBorerFootstepOccursOnlyOnFrameThreeEntryWhileWalkingOnTerrain()
+    public void MoleBorerStaysIdleWithoutFootstepsUntilItsMovementControllerIsReviewed()
     {
         Prepare(typeof(MoleBorer)); Floor(); engine.Camera.SetOrigin(new Vector(100, 116), false);
         var actor = Spawn(typeof(MoleBorer)); var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
-        for (int tick = 0; tick < 50 && !actor.Landed; tick++)
+        Vector origin=actor.Origin;
+        for (int tick = 0; tick < 120; tick++)
         {
             actor.PreThink(); actor.DoFrame(); actor.PostThink(); Assert.Empty(requests);
+            Assert.Equal(origin,actor.Origin);Assert.Equal("Idle",actor.CurrentAnimationName);
         }
-        Assert.True(actor.Landed);
-        var cueTicks = new List<int>();
-        for (int tick = 1; tick <= 65; tick++)
-        {
-            int before = requests.Count; actor.PreThink(); actor.DoFrame(); actor.PostThink();
-            if (requests.Count != before) cueTicks.Add(tick);
-        }
-        Assert.Equal(new[] { 15, 45 }, cueTicks);
-        Assert.All(requests, r => { Assert.Equal(0x42, r.Command); Assert.Equal("Mole Borer footstep", r.Action); });
+        Assert.True(actor.UsesGenericController);Assert.False(actor.Landed);
     }
 
     [Theory]

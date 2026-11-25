@@ -1229,5 +1229,6 @@
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
   "RomDerivedControllerActors": 22,
-  "ManuallyAdaptedControllerActors": 21
+  "ManuallyAdaptedControllerActors": 21,
+  "RuntimeIdlePolicy": "../generic-idle-policy.json"
 }

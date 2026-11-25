@@ -32,7 +32,8 @@
       "sourcePacket": "x2/0c-cannon-driver",
       "sourceCodeSha256": "E1ADFCC910A6B62800E7D4658BEEB9408A1B9F3EDAAE5481372D6AF78F97C4E0",
       "status": "native subtype resistance/contact damage corrected; independent weapons pending",
-      "sourceReview": "cannon-driver-source.json"
+      "sourceReview": "cannon-driver-source.json",
+      "runtimePolicy": "Idle until native control review"
     },
     {
       "name": "PararoidV1",
@@ -84,13 +85,14 @@
       "sourcePacket": "x2/49-disk-boy-08",
       "sourceCodeSha256": "FC4AD1C050747DE26813CD83A2E03AC2A7B9BCF6CA50A2794C5E06BDAA2ACDDA",
       "status": "native initial HP corrected; controller and disk translation pending",
-      "sourceReview": "disk-boy-source.json"
+      "sourceReview": "disk-boy-source.json",
+      "runtimePolicy": "Idle until native control review"
     }
   ],
   "nextOrder": [
+    "HangedReploid",
     "DiskBoy08",
     "CannonDriver",
-    "HangedReploid",
     "PararoidV1",
     "PararoidR5",
     "GarakutaRobot"
@@ -112,10 +114,18 @@
       "Garakuta Robot damage, original part frame selection, protected return/rebuild, terminal death, precache and 180-update body/part/RNG replay"
     ],
     "fullSuite": {
-      "passed": 2392,
+      "passed": 2466,
       "skipped": 24,
-      "failed": 31,
-      "comparison": "All 31 failure names exactly match xsharp-morph-moth-review-full.log. No added or removed failures."
+      "failed": 25,
+      "comparison": "All remaining failures are present in the preceding 31-failure baseline after normalizing the two renamed policy tests. Six obsolete generic-controller failure cases no longer apply. No added failures.",
+      "removedGenericFailures": [
+        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
+        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X2.RideroidG))",
+        "XSharp.Tests.CommonEnemyIntegrationTests.AttackCreatesARealProjectileOrChildThroughTheEntityFactory(type: typeof(XSharp.Enemies.X3.Helit))",
+        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.RoadAttacker))",
+        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X2.RideroidG))",
+        "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X3.Helit))"
+      ]
     },
     "completeActorParity": "Not certified for any of these six actors.",
     "garakutaNativeContextChecks": {
@@ -123,6 +133,7 @@
       "combatBodyUpdates": 312,
       "pieceRecords": 71,
       "completeActorParity": "not certified"
-    }
+    },
+    "genericIdlePolicy": "../generic-idle-policy.json; unreviewed controllers are idle, without disabling reviewed controls."
   }
 }

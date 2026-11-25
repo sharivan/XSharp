@@ -22,6 +22,7 @@ public sealed class WeatherSeed : ContentEnemy
     protected override void OnThink()
     {
         base.OnThink();
+        if (UsesGenericController) return; // Hatching awaits its native controller review.
         if (!hatched && Landed)
         {
             hatched = true;

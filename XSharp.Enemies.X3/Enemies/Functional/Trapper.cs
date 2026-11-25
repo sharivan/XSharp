@@ -11,6 +11,7 @@ public sealed class Trapper : ContentEnemy
         new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Armored,
             Health: 5, Damage: 1, Speed: 0, Range: 128, Period: 128, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
 
     /// <summary>Latched for this activation after the sensor detects the player.</summary>

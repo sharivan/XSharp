@@ -6,6 +6,9 @@
 - A consistent feature branch may be merged locally into `master`. Do not push
   unless the user explicitly requests it.
 - Preserve unrelated user edits, including local launch settings.
+- Keep extracted actors that still use generic controllers in idle. Enable their
+  actions only when their own original-game logic is reviewed; graphics, HP or
+  audio review alone is insufficient. See `docs/enemies/generic-idle-policy.md`.
 
 ## Codex attribution
 

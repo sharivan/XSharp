@@ -10,11 +10,14 @@ using XSharp.Math.Fixed.Physics;
 
 namespace XSharp.Enemies.Common;
 
-/// <summary>Optional content actor: shares the engine's collision, damage, drops and lifecycle.
-/// Native Scriver/Aclanda controllers and existing implemented X1 actors are not replaced.</summary>
+/// <summary>Optional content actor sharing engine collision, damage, drops and lifecycle.
+/// Extracted actors stay idle until an actor-specific controller explicitly takes over.</summary>
 public abstract class ContentEnemy : Enemy
 {
     public abstract EnemyDefinition Definition { get; }
+    /// <summary>Unreviewed extracted actors stay idle until an actor-specific controller opts in.
+    /// This is not a claim of complete native parity for controllers that opt in.</summary>
+    public virtual bool UsesGenericController => true;
     public override XSharp.Engine.Content.OriginalGame SoundGame => Enum.Parse<XSharp.Engine.Content.OriginalGame>(Definition.Art.Game, true);
     public ushort Subtype { get; set; }
     private EnemyBrain brain = new();
@@ -45,7 +48,7 @@ public abstract class ContentEnemy : Enemy
         activeProfile = SelectProfile();
         var p = SimulationProfile;
         Health = p.Health;
-        Velocity = LaunchVelocity;
+        Velocity = UsesGenericController ? Vector.NULL_VECTOR : LaunchVelocity;
         CollisionData = p.Solid ? CollisionData.SOLID : CollisionData.NONE;
         children.Clear();
         ContactDamage = p.Damage;
@@ -58,7 +61,7 @@ public abstract class ContentEnemy : Enemy
         SmallHealthDropOdd = 5; SmallAmmoDropOdd = 5; NothingDropOdd = 90;
     }
 
-    public override FixedSingle GetGravity() => EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
+    public override FixedSingle GetGravity() => !UsesGenericController && EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
     protected override Box GetHitbox() => Definition.Hitbox;
     protected override Box GetCollisionBox() => Definition.Hitbox;
     protected override FixedSingle GetCollisionBoxLegsHeight() => 4;
@@ -66,6 +69,11 @@ public abstract class ContentEnemy : Enemy
     protected override void OnThink()
     {
         base.OnThink();
+        if (UsesGenericController)
+        {
+            HoldIdle();
+            return;
+        }
         UpdateController();
         if (captured is not null)
         {
@@ -78,16 +86,32 @@ public abstract class ContentEnemy : Enemy
     /// <summary>Override for reviewed native controllers without bypassing enemy lifecycle or capture cleanup.</summary>
     protected virtual void UpdateController()
     {
-        var player = Engine.Player;
-        var p = SimulationProfile;
-        var decision = brain.Step(p, new(Origin, player?.Origin ?? Origin, player is { Alive: true }, Velocity,
-            Landed, BlockedLeft, BlockedRight, BlockedUp));
-        Velocity = decision.Velocity;
-        Direction = decision.Facing < 0 ? Direction.LEFT : Direction.RIGHT;
-        HitResponse = decision.Reflect ? HitResponse.REFLECT : HitResponse.ACCEPT;
-        string animation = decision.Attacking ? "Attack" : Velocity != Vector.NULL_VECTOR ? "Move" : "Idle";
-        if (CurrentAnimationName != animation) CurrentAnimationName = animation;
-        if (decision.Fire && player is { Alive: true }) Fire(player.Origin);
+        // Native controllers that fall back for an unreviewed subtype also idle.
+        HoldIdle();
+    }
+
+    private void HoldIdle()
+    {
+        brain.AdvanceIdle();
+        Velocity = Vector.NULL_VECTOR;
+        if (CurrentAnimationName != "Idle") CurrentAnimationName = "Idle";
+        ReleasePlayer();
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (UsesGenericController)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            CurrentAnimationName = "Idle";
+        }
+    }
+
+    protected override void DoPhysics()
+    {
+        if (UsesGenericController) { Velocity = Vector.NULL_VECTOR; return; }
+        base.DoPhysics();
     }
 
     protected virtual void Fire(Vector target)
@@ -136,7 +160,7 @@ public abstract class ContentEnemy : Enemy
 
     protected override void OnBroke()
     {
-        if (SimulationProfile.DeathChildType is {} type) SpawnChild(type, Origin);
+        if (!UsesGenericController && SimulationProfile.DeathChildType is {} type) SpawnChild(type, Origin);
         base.OnBroke();
     }
 
@@ -172,7 +196,7 @@ public abstract class ContentEnemy : Enemy
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
-        if (SimulationProfile.Grab && entity is Player player && player.Alive && !player.Dying &&
+        if (!UsesGenericController && SimulationProfile.Grab && entity is Player player && player.Alive && !player.Dying &&
             captured is null && !player.InputLocked)
         {
             captured = Engine.Entities.GetReferenceTo(player);

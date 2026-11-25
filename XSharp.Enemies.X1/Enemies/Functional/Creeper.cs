@@ -15,6 +15,7 @@ public sealed class Creeper : ContentEnemy, INativeObjectHost
 {
     public static EnemyDefinition Data { get; } = new(typeof(Creeper), new(EnemyMotion.Patrol, Health: 1, Damage: 1, Speed: 0.5), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
     private NativeObjectCpu cpu = new();
     private int age;
     public bool HeldByParent { get; set; }

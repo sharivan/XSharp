@@ -1,0 +1,51 @@
+# Idle policy for unreviewed extracted content
+
+Extracting art, identifying a sound or correcting HP does not establish an actor's
+AI. At the user's request, actors that still use the shared generic controller
+remain in `Idle` until their own logic is reviewed against the original game.
+The tested [inventory](generic-idle-policy.json) currently contains 67 actor types
+and variants from the optional X1/X2/X3 enemy modules.
+
+The policy stops automatic movement, gravity integration, patrols, jumps, attacks,
+child spawning from generic death profiles, player capture, Weather Seed hatching
+and Sabottein growth. Lifecycle age and the idle animation continue. Presentation,
+placement, ordinary contact/damage and shared destruction services remain usable.
+Protected projectile/art services retained for reviewed controllers and tools are
+not scheduled by the idle controller.
+
+`ContentEnemy.UsesGenericController` defaults to true. Its normal update selects
+idle, clears velocity and releases any prior generic capture. Its physics path
+does not integrate movement, including after restoring an older moving state.
+No extra saved fields were added to the actor or brain for this policy.
+
+After reviewing an actor's control, implement its own `UpdateController` and
+override `UsesGenericController` to false. `OriginalAnimatedEnemy` already owns
+this opt-in for its actor-specific controls. Explicit custom fangame controls can
+also opt in; the flag identifies who owns the control and does not certify native
+parity. Generic fallback branches in partially reviewed actors remain idle.
+Do not opt in solely because an actor's graphics, audio, HP or projectile shape
+have been reviewed.
+
+The registered non-hostile objects use separate source-derived controls:
+Ride Armor, Mine Cart, Boomer Kuwanger Elevator and X2 Lift Platform. Their
+`OriginalObjectSprite` bridge supplies no generic movement/attack brain, so these
+controls remain active. Legacy core actors likewise do not run `EnemyBrain`.
+This is not a claim that every original object has already been implemented.
+
+## Validation
+
+Each of the 67 idle actors executes 240 complete lifecycle updates with solid
+terrain, initial nonzero velocity and a player moving between its sides. Checks
+require unchanged position, zero velocity, idle animation, no generic projectile
+or child, no player input capture and no action sound. A separate inventory check
+requires the documented type list to match the runtime policy.
+
+Native fixture tests for Garakuta, Hanged Reploid and Pararoid R-5 remain enabled.
+The DX9 `--idle-unreviewed` check uses imported Morph Moth checkpoint zero to
+exercise an idle Disk Boy alongside the active Hanged Reploid. The complete
+suite and runtime result are recorded in the machine-readable inventory.
+
+Historical generic movement and cue-service tests that required autonomous
+patrols, hopping, capture or hatching were updated to assert the new idle contract.
+Native control failures are tracked separately rather than reported as resolved
+by disabling a reviewed actor.

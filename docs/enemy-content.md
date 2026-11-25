@@ -95,3 +95,11 @@ The ROM filename follows the current `Consts.ROM_NAME`; update it if that consta
 ## Migration still in progress
 
 Legacy common enemies and bosses remain in `XSharp` until their concrete factories and cross-entity references are moved. Consequently the core DLL still contains that older content. The six-project structure establishes the destination and registration boundary for all new ports; complete removal of legacy game-specific code from the engine is a separate remaining migration step. The [EnemyExtractor console and API](../EnemyExtractor/README.md) prepare original-game data for new ports. The [functional common-enemy roster](enemies/common-enemy-roster.md) documents newly available actors, variants, validation and presentation limits. Their fine parity and the existing boss work require separate native validation.
+
+## Unreviewed content stays idle
+
+The shared content bridge no longer executes its generic movement/attack brain
+for extracted actors. Their own original control must be reviewed before enabling
+it. See [the idle policy](enemies/generic-idle-policy.md) for the opt-in contract,
+current inventory and validation. This preserves the generic primitives as an
+explicit custom-game API without enabling approximate trilogy behavior by default.
