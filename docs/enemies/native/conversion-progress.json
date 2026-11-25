@@ -10,9 +10,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/20-amenhopper",
       "Entry": "82AAD0",
-      "Status": "pending native translation",
+      "Status": "Source-derived headless five-state body model and native animation metadata; live actor remains generic-idle pending terrain/effect/runtime validation",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "amenhopper-source.json",
+      "FocusedValidation": "14 headless initialization, water/land/jump, bubble order/failure, anchor, wall threshold and serialization cases; no native runtime equivalence claim"
     },
     {
       "Game": "X1",

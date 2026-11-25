@@ -6,11 +6,55 @@
     {
       "game": "X1",
       "actor": "Amenhopper",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "82AAD0",
+          "length": 833,
+          "sha256": "98866B71E3E61AA7EF7FDD0892B938CCE6A4FA769A69E4E293756597B2BD606D",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "828174",
+          "length": 215,
+          "sha256": "FC3F3589B79F6CCCB18D7A7645FA8845E7711DFC03C7D939A6A738425C66417D",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "86CB6D",
+          "length": 10,
+          "sha256": "2B19F46A1BC309D4A99516017E68638F841F8FBF72348D315CFF3373882EFAC6",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "84A37F",
+          "length": 24,
+          "sha256": "D3CDCC9554191EB2BD05752B306057C66E926FF8FE4C7A30EEBD4B635E2D47FA",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Headless five-state body source adapted; common death23 already mapped. Native bubble/splash handlers and runtime queues remain pending; no general silence claim.",
       "eventId": 32,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json",
+      "semanticReview": "docs/enemies/native/amenhopper-source.json"
     },
     {
       "game": "X1",
@@ -3245,7 +3289,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 56,
-    "queueCandidateReferences": 52
+    "entriesWithSourceSpans": 57,
+    "queueCandidateReferences": 53
   }
 }

@@ -34,6 +34,23 @@ def queue_candidates(data, address, length, targets):
     return span, calls
 
 
+def update_actor(existing, generated, identity):
+    """Refresh one reviewed actor without discarding other actors' manual evidence."""
+    game, separator, name = identity.partition(":")
+    if not separator or game not in PROFILES or not name:
+        raise ValueError("Expected an actor identity such as X1:Amenhopper")
+    key = (game, name)
+    replacement = next((row for row in generated["actors"] if (row["game"], row["actor"]) == key), None)
+    if replacement is None:
+        raise ValueError("Actor not present in the generated inventory: " + identity)
+    rows = {(row["game"], row["actor"]): row for row in existing["actors"]}
+    rows[key] = replacement
+    ordered = [rows[item] for item in sorted(rows)]
+    return {**existing, "actors": ordered, "summary": {**existing.get("summary", {}),
+        "entries": len(ordered), "entriesWithSourceSpans": sum(bool(row["sourceSpans"]) for row in ordered),
+        "queueCandidateReferences": sum(len(row["queueCandidates"]) for row in ordered)}}
+
+
 def build(rom_root):
     roms = {}
     sha_games = {}
@@ -102,13 +119,14 @@ def build(rom_root):
         "docs/enemies/native/crag-man-terrain-landing-source.json",
         "docs/enemies/native/trapper-alarm-source.json",
         "docs/enemies/native/slidame-encounter-source.json",
+        "docs/enemies/native/amenhopper-source.json",
     ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
         game, name = review["game"], review["actor"]
         if review["romSha1"] != PROFILES[game][1]:
             raise ValueError("Semantic review uses a different ROM revision: " + source)
         row = actor(game, name)
-        row["reviewStatus"] = "partial semantic review"
+        row["reviewStatus"] = review.get("auditStatus", "partial semantic review")
         row["semanticReview"] = source
         for span in review["spans"]:
             add_span(game, name, source, {"Address": span["address"], "Length": span["length"], "Sha256": span["sha256"]})
@@ -122,7 +140,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom-root", type=Path, default=REPO / "XSharp/Assets/ROMs")
     parser.add_argument("--output", type=Path, default=REPO / "docs/native-sound-audit.json")
+    parser.add_argument("--actor", help="Refresh only GAME:Actor, preserving unrelated manual reviews")
+    parser.add_argument("--existing", type=Path, default=REPO / "docs/native-sound-audit.json",
+                        help="Existing worklist used with --actor")
     args = parser.parse_args()
     result = build(args.rom_root)
+    if args.actor:
+        result = update_actor(json.loads(args.existing.read_text(encoding="utf-8-sig")), result, args.actor)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result["summary"]))

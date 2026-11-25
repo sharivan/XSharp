@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Amenhopper",
+  "eventId": 32,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sourcePacket": "x1/20-amenhopper",
+  "entry": "82AAD0",
+  "spans": [
+    {
+      "address": "82AAD0",
+      "length": 833,
+      "sha256": "98866B71E3E61AA7EF7FDD0892B938CCE6A4FA769A69E4E293756597B2BD606D",
+      "purpose": "Complete Amenhopper dispatch, fall/water/ground/jump controls, facing and bubble helpers"
+    },
+    {
+      "address": "828174",
+      "length": 215,
+      "sha256": "FC3F3589B79F6CCCB18D7A7645FA8845E7711DFC03C7D939A6A738425C66417D",
+      "purpose": "Gravity, signed horizontal drag and24-bit XY integration helpers"
+    },
+    {
+      "address": "86CB6D",
+      "length": 10,
+      "sha256": "2B19F46A1BC309D4A99516017E68638F841F8FBF72348D315CFF3373882EFAC6",
+      "purpose": "Native damage and movement collider records"
+    },
+    {
+      "address": "84A37F",
+      "length": 24,
+      "sha256": "D3CDCC9554191EB2BD05752B306057C66E926FF8FE4C7A30EEBD4B635E2D47FA",
+      "purpose": "Shared drop-row selector consumes RNG; immediate1 is a drop row, not a sound"
+    },
+    {
+      "address": "84A4AB",
+      "length": 27,
+      "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+      "purpose": "Shared centered explosion requests source command23 before effect allocation"
+    }
+  ],
+  "animation": {
+    "assemblyId": 46,
+    "selectorCount": 6,
+    "table": "AFB9E4",
+    "entries": [
+      "AFB9F4",
+      "AFB9F9",
+      "AFBA04",
+      "AFBA0C",
+      "AFBA17",
+      "AFBA1F"
+    ],
+    "asset": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.animations.json",
+    "runtimeEnabled": false
+  },
+  "sourceModel": {
+    "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperMotion.cs",
+    "states": {
+      "0": "Initialize HP2/contact2, anchorX, bubble clock60, native colliderCB6D, selector4",
+      "2": "Fall, floor/water entry and landing animation",
+      "4": "Water surface alignment, preparatory animation and decelerating runs",
+      "6": "Grounded wait: first1 update, subsequent120; bubble attempt at remaining40",
+      "8": "Jump preparation, six-pixel rise, fixed native launch and return to fall"
+    },
+    "waterMotion": {
+      "initialHorizontal": 1120,
+      "deceleration": 28,
+      "duration": 40,
+      "unobstructedTravel": 85.3125,
+      "bubbleClock": 60,
+      "anchorDistance": 128,
+      "wallProbeX": 26,
+      "wallProbeY": -32,
+      "solidThreshold": "34"
+    },
+    "jump": {
+      "horizontal": 320,
+      "upward": 1057,
+      "gravity": 64,
+      "aiming": "Native fixed launch constants, no oblique target solver is invoked."
+    },
+    "bubble": "Draw RNG before allocator. Attempt projectile-pool0C only when low5 bits<11, at current integer origin before terrain resolution. Allocation failure still consumes that RNG.",
+    "splash": "On terrain0D/0E entry, attempt small-pool0C/sub1. Actor surface alignment includes waterOffset1F2D; child receives aligned surface before that offset.",
+    "terrainInputs": "Resolved origin/contact/below tile/optional airborne state remain explicit; not an implementation of native8491BE.",
+    "boundary": "Headless source adaptation only, no original runtime capture or live actor bridge yet. The live actor stays generic-idle."
+  },
+  "audioReview": {
+    "directActionQueues": "No direct queue calls in reviewed body span. Does not establish silence of unreviewed bubble/splash handlers.",
+    "commonDeath": {
+      "helper": "84A4AB",
+      "command": 35,
+      "action": "EnemyExplosion",
+      "existingProfile": "XSharp.Assets.X1/Profiles/common-audio.json"
+    },
+    "drop": "LDA1/JSL84A37F selects drop row1; must not be interpreted as audio command1.",
+    "pending": [
+      "Follow small-pool0C/sub1 and projectile-pool0C effects, including their sound helpers",
+      "Native stage2 route, body/effect/queue capture",
+      "Live terrain/object-slot/damage/drop/effect adapters and paired replay"
+    ]
+  },
+  "validation": {
+    "headlessCases": 14,
+    "nativeRuntimeParity": "not verified",
+    "selectedPassed": 121,
+    "sourceRomEnabled": true,
+    "audioWorklistCases": 6,
+    "scopedAuditIdempotent": true
+  },
+  "auditStatus": "Headless five-state body source adapted; common death23 already mapped. Native bubble/splash handlers and runtime queues remain pending; no general silence claim."
+}
