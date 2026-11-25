@@ -18,7 +18,7 @@
       "entry": "01B449",
       "sourcePacket": "x2/0b-pararoid-r-5",
       "sourceCodeSha256": "C89C2764A0433CB94F5944226849696378ED0E84247C45DDA807444AB9B49314",
-      "status": "native initial HP and gravity corrected; jump and capture pending",
+      "status": "native fall/jump/capture/escape translated; full parity pending",
       "sourceReview": "pararoid-r5-source.json"
     },
     {
@@ -88,28 +88,29 @@
     }
   ],
   "nextOrder": [
-    "PararoidR5",
     "GarakutaRobot",
     "DiskBoy08",
     "CannonDriver",
     "HangedReploid",
-    "PararoidV1"
+    "PararoidV1",
+    "PararoidR5"
   ],
   "policy": "One actor at a time, starting with the common host/parasite interactions; source packets already extracted for all six. Do not wait for complete miniboss parity to audit this stage.",
   "validation": {
-    "sourceSpans": "29 pinned LoROM spans rehashed against X2 USA; all match.",
+    "sourceSpans": "32 pinned LoROM spans; the eight R-5 spans, including the new pose table and floor-tolerance branch, were rehashed and matched.",
     "focused": {
       "PararoidV1": 8,
-      "PararoidR5": 6,
+      "PararoidR5": 16,
       "DiskBoy08": 11,
       "CannonDriver": 14
     },
     "dx9Smoke": [
       "Hanged Reploid imported stage, cached cues and 180-frame state replay",
-      "Pararoid V-1 imported resources, flight/charge and 180-frame state replay"
+      "Pararoid V-1 imported resources, flight/charge and 180-frame state replay",
+      "Pararoid R-5 capture, physical-input escape and 180-frame replay"
     ],
     "fullSuite": {
-      "passed": 2362,
+      "passed": 2379,
       "skipped": 24,
       "failed": 31,
       "comparison": "All 31 failure names match the pre-existing baseline."

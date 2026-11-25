@@ -15,6 +15,6 @@ internal sealed class PararoidV1Control : Entity
     protected override void OnSpawn()
     { base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = false; }
     protected override void OnThink()
-    { base.OnThink(); if (!Body.Target.Alive || Body.Target.MarkedToRemove) Kill(); }
+    { base.OnThink(); if (Body.Target is not { Alive: true, MarkedToRemove: false }) Kill(); }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 }

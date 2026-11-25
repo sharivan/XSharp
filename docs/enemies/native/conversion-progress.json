@@ -635,7 +635,7 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0b-pararoid-r-5",
       "Entry": "01B449",
-      "Status": "native initial HP and gravity corrected; jump/capture translation pending",
+      "Status": "ROM-derived fall/jump, capture, forced actions and escape integrated; full native services pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "pararoid-r5-source.json"

@@ -64,7 +64,8 @@ internal static class Program
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
                 new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(), new XSharp.Gameplay.X2.X2GameplayModule()
+                new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(),
+                new XSharp.Gameplay.X2.X2GameplayModule { EnableNativePlayerAnimation = args.Contains("--native-player-animation") }
             }, manager, configure);
             var engine = BaseEngine.Engine;
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
@@ -77,6 +78,7 @@ internal static class Program
             if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine, capturePath);
             if (args.Contains("--hanged-reploid")) return HangedReploidSmoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
+            if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (level.PrepareSubTanks)
                 return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine);

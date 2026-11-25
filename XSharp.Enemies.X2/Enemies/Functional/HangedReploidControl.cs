@@ -21,7 +21,7 @@ internal sealed class HangedReploidControl : Entity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Body.Target.Alive || Body.Target.MarkedToRemove) Kill();
+        if (Body.Target is not { Alive: true, MarkedToRemove: false }) Kill();
     }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 }

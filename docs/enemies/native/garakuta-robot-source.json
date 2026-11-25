@@ -63,5 +63,13 @@
     "damage": "The third layer destruction is terminal; previous layers do not use generic final death.",
     "audio": "No explicit action cue in the reviewed body handlers. Shared destruction and the linked pieces still require separate source review."
   },
-  "boundary": "Source review only. Current generic Swim/Aimed controller, 12 HP and damage 2 are incompatible with the body-layer controller; replacing only total HP would also be wrong. Translate pursuit, layers and both linked pieces together, then remove invented aimed shots. No native parity certification."
+  "boundary": "Source review only. Current generic Swim/Aimed controller, 12 HP and damage 2 are incompatible with the body-layer controller; replacing only total HP would also be wrong. Translate pursuit, layers and both linked pieces together, then remove invented aimed shots. No native parity certification.",
+  "nativeCapture": {
+    "path": "docs/enemies/native/captures/garakuta-pursuit.csv",
+    "sha256": "502D0E066890552AD6869EB4EA912C030698F4032796E08A6631CC65AD7D6068",
+    "records": 1554,
+    "initializedRecords": 1548,
+    "observedInitializedHealth": 6,
+    "scope": "Unbroken pursuit body from the same Stage Select/checkpoint route as the R-5 reference. Does not cover destroyed layers, split pieces or regeneration."
+  }
 }

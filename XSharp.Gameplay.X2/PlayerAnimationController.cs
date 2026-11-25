@@ -6,7 +6,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Optional animation simulation; the visual adapter and native workload scheduler remain separate.</summary>
-public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver
+public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver, IOriginalPlayerPoseSource
 {
     private X2PlayerAnimationControl control = new();
     private PlayerState before;
@@ -15,6 +15,11 @@ public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver
     private bool previousFacingBlocked;
     public X2PlayerAnimationState OriginalState => control.State;
     public byte CachedFrame => control.CachedFrame;
+    public bool TryGetPlayerPose(XSharp.Engine.Content.OriginalGame game, Player player, out byte pose)
+    {
+        pose = (byte)(control.State.FrameFlags & 127);
+        return game == XSharp.Engine.Content.OriginalGame.X2;
+    }
     public X2PlayerAnimationInput LastInput { get; private set; }
     public byte[] LastShotPoses { get; private set; } = [];
     public IReadOnlyList<X2SpriteTileTransfer> LastTransfers => control.LastTransfers;

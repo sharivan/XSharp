@@ -115,7 +115,7 @@ entity factory; they are not additional original object-event IDs.
 | JellySeeker | `32` | Swim / None |
 | MechaArm | `05` | Extend / None |
 | Morgun | `1F` | Crawl / Lob |
-| PararoidR5 | `0B` | Patrol / None |
+| PararoidR5 | `0B` | ROM-derived jump, attachment and forced-input escape; [limits](native/pararoid-r5-source.json) |
 | PararoidS38 | `12` | Leech / None |
 | PararoidV1 | `10` | ROM-derived four-arc flight / horizontal charge; [limits](native/pararoid-v1-source.json) |
 | Refleczer | `44` | Stationary / Spread |

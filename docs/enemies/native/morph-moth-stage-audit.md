@@ -11,7 +11,7 @@ remaining miniboss fidelity work.
 | --- | ---: | --- | --- |
 | [Hanged Reploid](hanged-reploid-source.json) | 15 | Sway, warning, proximity release, silent initial fall, three-hop loop, native animation and 08/09 cues | Infection/aggressive branch, support/head/body receivers, chain allocation and native collision/weapon/drop services |
 | [Pararoid V-1](pararoid-v1-source.json) | 8 | Four vertical arcs, half-pixel tracking, 25-update five-pixel charge, interrupted-arc restoration, native animation; removes invented player input lock | Native encounter trace, external carry at the borderline attack gate, culling, weapon/drop/effect services |
-| [Pararoid R-5](pararoid-r5-source.json) | 19 | Initial HP 5 and gravity 48/256 | Native random jumps, subtype flags, attachment to player pose, forced input and escape controller |
+| [Pararoid R-5](pararoid-r5-source.json) | 19 | Native fall/jumps, subtype facing, pose attachment, forced-action pulses and escape; initial HP 5 and gravity 48/256 | Full terrain/overlap, weapon/drop services, custom-player attachment poses and native multiple-parasite mask order |
 | [Disk Boy 08](disk-boy-source.json) | 6 | Initial HP 16; retains reviewed throw/landing sound bindings | Native action choice, shield and animation scheduling, actual disk controller and return path |
 | [Cannon Driver](cannon-driver-source.json) | 1 | Subtype 0 starts at 10 HP; active subtypes 1/2 at 40 HP; contact damage 2 | Intro activation, independently scheduled heavy/light weapons and their projectiles, effects and full encounter trace |
 | [Garakuta Robot](garakuta-robot-source.json) | 8 | Source review of pursuit, layers and both linked pieces; no behavior correction yet | Replace generic swim/aimed shots with pursuit and the complete 6/6/10-HP split/rebuild controller |
@@ -29,11 +29,18 @@ save-state replay. The V-1 smoke exercises half-pixel flight and five-pixel
 charges. A native checkpoint-3 approach attempt never reached an active V-1 and
 is not treated as parity evidence.
 
-R-5, Disk Boy and Cannon Driver pass respectively 6, 11 and 14 selected engine
-integration checks. The complete current suite reports 2,362 passed, 24 skipped
+R-5 now passes 16 focused motion/input/cleanup checks and a DX9 capture/escape
+smoke, including 180-frame save-state replay. Its source controller matches all
+375 updates from one native encounter using recorded helper-time player/overlap
+contexts, two RNG returns and imported solid terrain. This does not establish
+whole-engine overlap, global RNG or multi-parasite mask equivalence. The related
+Garakuta pursuit capture retains 1,548 initialized samples at 6 HP for the next
+translation; its split/rebuild branches have not been captured.
+
+Disk Boy and Cannon Driver pass 11 and 14 selected integration checks. The
+complete current suite reports 2,379 passed, 24 skipped
 and 31 failures; all failure names match the pre-existing baseline. The suite is
-not green. Twenty-nine documented source spans were rehashed against the pinned
-ROM and matched. These checks do not certify any complete actor as 1:1.
+not green. The new R-5 source/data spans were rehashed against the pinned ROM and matched. These checks do not certify any complete actor as 1:1.
 
 The machine-readable inventory, source hashes, pending order and validation
 boundary are in [morph-moth-stage-audit.json](morph-moth-stage-audit.json).

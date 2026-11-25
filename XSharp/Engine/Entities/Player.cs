@@ -679,7 +679,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool WasPressingShot => !InputLocked && LastKeys.HasFlag(Keys.SHOT);
 
-    public bool PressedShot => !WasPressingShot && PressingShot;
+    public bool PressedShot => !InputLocked && (!WasPressingShot && PressingShot || ForcedPressedKeys.HasFlag(Keys.SHOT));
 
     public bool PressingWeapon => !InputLocked && Keys.HasFlag(Keys.WEAPON);
 
@@ -691,7 +691,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool WasPressingJump => !InputLocked && LastKeys.HasFlag(Keys.JUMP);
 
-    public bool PressedJump => !WasPressingJump && PressingJump;
+    public bool PressedJump => !InputLocked && (!WasPressingJump && PressingJump || ForcedPressedKeys.HasFlag(Keys.JUMP));
 
     public bool PressingDash => !InputLocked && Keys.HasFlag(Keys.DASH) &&
         (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
@@ -699,7 +699,10 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     public bool WasPressingDash => !InputLocked && LastKeys.HasFlag(Keys.DASH) &&
         (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
 
-    public bool PressedDash => !WasPressingDash && PressingDash;
+    public bool PressedDash => !InputLocked && (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts)) &&
+        (!WasPressingDash && PressingDash || ForcedPressedKeys.HasFlag(Keys.DASH));
+
+    private Keys ForcedPressedKeys => Engine?.GetForcedPlayerPresses(this) ?? Keys.NONE;
 
     public bool PressingLWeaponSwitch => !InputLocked && Keys.HasFlag(Keys.LWS);
 
@@ -2343,9 +2346,9 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
             else if (!TakingDamage && !InputLocked)
             {
-                if (PressingShot)
+                if (PressingShot || PressedShot)
                 {
-                    if (!WasPressingShot)
+                    if (PressedShot)
                     {
                         if (!spawning && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
                         {
@@ -2853,7 +2856,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             return;
 
         Array.Copy(keyBuffer, 0, keyBuffer, 1, keyBuffer.Length - 1);
-        keyBuffer[0] = value;
+        keyBuffer[0] = Engine?.ApplyPlayerInputEffects(this, value) ?? value;
     }
 
     private void RefreshAnimation()
