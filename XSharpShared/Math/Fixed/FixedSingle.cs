@@ -788,7 +788,9 @@ public readonly struct FixedSingle : ISignedNumber<FixedSingle>
 
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
-        throw new NotImplementedException();
+        // Match IFormattable's decimal representation. Interpolated string
+        // handlers prefer this span-based path over ToString on modern .NET.
+        return DoubleValue.TryFormat(destination, out charsWritten, format, provider);
     }
 
     public string ToString(string? format, IFormatProvider? formatProvider)
