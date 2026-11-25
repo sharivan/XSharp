@@ -28,8 +28,11 @@ chat. If a new chat has no confirmed category, ask before creating its first
 commit. Do not obtain or record authentication tokens or private account details.
 
 The user confirmed on 2026-11-25 that this existing chat and all its previous work
-used their personal account. That historical confirmation does not establish the
-account used by a different chat.
+up to the pause used their personal account. On resuming the same chat, the user
+explicitly switched to their GPT Business account. Use `Codex-Account: business`
+for commits created after that resumption. Keep the earlier personal-account
+trailers unchanged. These confirmations do not establish the account used by a
+different chat.
 
 Do not add Codex attribution to commits made solely by the user. Future history
 rewrites require explicit user authorization. See
