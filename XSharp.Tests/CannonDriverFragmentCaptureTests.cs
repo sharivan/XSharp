@@ -30,7 +30,7 @@ public sealed partial class CannonDriverNativeCaptureTests
             Assert.Equal(i==0?0:((piece.Counter&1)!=(parity>>5)?1:0),row["phaseRequest"]);
         }
         Assert.Equal(2,draws);
-        var cleanup=Assert.Single(Read("fragment-cleanup").Where(r=>r["slot"]==first["slot"]));
+        var cleanup=Assert.Single(Read("fragment-cleanup"),r=>r["slot"]==first["slot"]);
         Assert.Equal(rows[^1]["frame"]+1,cleanup["frame"]);Assert.False(piece.Step(cleanup["cx"],cleanup["cy"]));
     }
 }

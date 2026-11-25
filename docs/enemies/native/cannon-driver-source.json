@@ -149,6 +149,24 @@
       "length": 209,
       "sha256": "3A384726A73761B0719E07D49344B40C272B0FC511DFE4C3A9EEDC2FC2A46A23",
       "purpose": "Shared debris initializer and flight including two velocity RNG draws and cached slot draw parity"
+    },
+    {
+      "address": "01EC32",
+      "length": 47,
+      "sha256": "B7F8F23F388577BA2D485471113A49FA045454F1E06C714022B1CAB6314B5B19",
+      "purpose": "Stationary small type0D firing smoke, end-marker check before advance and separate cleanup"
+    },
+    {
+      "address": "00F66D",
+      "length": 2,
+      "sha256": "8CABFB860B708E3E4EE384355A94CC1F3FC658E355CB7E34DC16A51FE7957FFA",
+      "purpose": "Small type0D pointer-table entry"
+    },
+    {
+      "address": "00F71C",
+      "length": 5,
+      "sha256": "14427051CEF9EC2EF877FC86BE0483E2AB90E3848346D1A1226255D75DADBB3F",
+      "purpose": "Small type0D trampoline to01EC32"
     }
   ],
   "corrected": {
@@ -205,7 +223,7 @@
     "healthControls": "Heavy selectors 4/6 write HP40 every update; selector 2 writes HP40 only on its initialization. Later damage reception is a separate service."
   },
   "validation": {
-    "sourceDerivedModelTests": 41,
+    "sourceDerivedModelTests": 44,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
     "runtime": "Actor remains idle under the generic-controller policy; these models are not activated.",
     "pending": [
@@ -214,13 +232,13 @@
       "Runtime body/projectile/trail/effect adapters, original damage/drop reception and DX9 replay"
     ],
     "fullSuite": {
-      "passed": 2560,
+      "passed": 2564,
       "skipped": 25,
       "failed": 25,
       "comparison": "Exactly the same preceding 25 failure names; no added failures."
     },
-    "selectedPassed": 63,
-    "combinedSelectedPassed": 116
+    "selectedPassed": 67,
+    "combinedSelectedPassed": 120
   },
   "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
   "status": "Body/selectors/projectile/intro/destruction/drop models match conditional native fixtures; native introductory piece adapter validated in DX9; engine body remains idle pending the complete bridge.",
@@ -664,5 +682,37 @@
     ],
     "smokeReplayUpdates": 120,
     "smokeAudioCacheGrowth": false
+  },
+  "trailFixture": {
+    "effectType": 13,
+    "entry": "01EC32",
+    "animationGroup": 11,
+    "selector": 3,
+    "frames": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "lifetimes": 3,
+    "initializedRecords": 69,
+    "drawRequests": 63,
+    "cleanup": 3,
+    "sourceScriptLfSha256": "5722EE3787163C655FA450FC288DF301DB67332DEB36549398398DE08B4146CB",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-trails.csv",
+        "sha256": "8AB2522C4E9414FC1EF56A59669CF7385E3B7BA0DBE8686901BE40FC3E587497"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-trail-cleanup.csv",
+        "sha256": "A73C463A3915B96CCDF03630563DF744642E8E0E735B0F6507132537E5789D00"
+      }
+    ],
+    "hashLineEndings": "LF",
+    "behavior": "Fixed initial origin/fractions; no owner-following, motion or sound; check end marker before advancing; 21 draw updates, then routine4/no draw, then cleanup",
+    "runtime": "Own 8..17px firing-smoke art, actor-phase allocation and after-camera initialization, silence, unchanged cache and snapshot replay passed DX9 in unlimited/native-slot modes",
+    "boundary": "Conditional native fixture and isolated engine component, not complete heavy projectile or body/runtime parity."
   }
 }

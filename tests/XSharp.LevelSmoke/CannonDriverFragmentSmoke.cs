@@ -11,18 +11,7 @@ internal static class CannonDriverFragmentSmoke
 {
     internal static int Run(BaseEngine engine,string? capture)
     {
-        engine.Player.NoClip=true;engine.Player.MakeInvincible();
-        engine.Camera.FocusOn=null!;engine.Camera.NoConstraints=true;engine.Camera.StopMoving();engine.Camera.LeftTop=(4704,1840);
-        engine.Player.Origin=(4600,1950);
-        foreach(var enemy in engine.Entities.OfType<ContentEnemy>().Where(e=>e.Alive).ToArray())enemy.Kill();
-        BaseEngine.RunSingleFrame();
-        var dispatcher=engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault(e=>!e.MarkedToRemove)??engine.Entities.Create<X2ActorDispatcher>().Target;
-        if(!dispatcher.Alive&&!dispatcher.Spawning)dispatcher.Spawn();BaseEngine.RunSingleFrame();
-        // Camera streaming can initialize the placed body after the first pass.
-        // Keep this component capture free of an unrelated idle body behind the pieces.
-        foreach(var enemy in engine.Entities.OfType<ContentEnemy>().Where(e=>e.Alive).ToArray())
-        {enemy.Respawnable=false;enemy.Kill();}
-        BaseEngine.RunSingleFrame();
+        var dispatcher=PrepareScene(engine);
         var spawn=typeof(X2ActorDispatcher).GetMethod("SpawnCannonDriverFragment",BindingFlags.Instance|BindingFlags.NonPublic)!;
         int cached=Cached();
         for(byte subtype=0x8B;subtype<=0x92;subtype++)
@@ -83,6 +72,22 @@ internal static class CannonDriverFragmentSmoke
             }
             return rows.ToArray();
         }
+    }
+    internal static X2ActorDispatcher PrepareScene(BaseEngine engine)
+    {
+        engine.Player.NoClip=true;engine.Player.MakeInvincible();
+        engine.Camera.FocusOn=null!;engine.Camera.NoConstraints=true;engine.Camera.StopMoving();engine.Camera.LeftTop=(4704,1840);
+        engine.Player.Origin=(4600,1950);
+        foreach(var enemy in engine.Entities.OfType<ContentEnemy>().Where(e=>e.Alive).ToArray())enemy.Kill();
+        BaseEngine.RunSingleFrame();
+        var dispatcher=engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault(e=>!e.MarkedToRemove)??engine.Entities.Create<X2ActorDispatcher>().Target;
+        if(!dispatcher.Alive&&!dispatcher.Spawning)dispatcher.Spawn();BaseEngine.RunSingleFrame();
+        // Camera streaming can initialize the placed body after the first pass.
+        // Keep this component capture free of an unrelated idle body behind the pieces.
+        foreach(var enemy in engine.Entities.OfType<ContentEnemy>().Where(e=>e.Alive).ToArray())
+        {enemy.Respawnable=false;enemy.Kill();}
+        BaseEngine.RunSingleFrame();
+        return dispatcher;
     }
     private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 }

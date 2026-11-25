@@ -405,3 +405,36 @@ nine new passes are eight piece fixtures and the Original frame-index art case.
 The DX9 smoke build reports no warnings or errors. Introductory scene activation,
 ambient effects, heavy/light runtime projectiles/trails, terrain/receivers/drop
 adapters and complete Cannon Driver replay remain pending.
+
+
+## Heavy projectile's stationary firing smoke
+
+The heavy initializer allocates small type0D (`02:D6AA..D6E7`) before allowing
+flight. It copies integer coordinates, display flags and graphics context;
+there is no owner link. Small table `00:F653` routes type0D through `00:F71C`
+to `01:EC32..EC60`. That effect sets animation group0B/selector3, using small
+8..17px smoke frames3..7 from the prepared Cannon Driver sheet. It stays at its
+own initial origin, retaining the small slot's fractions. It neither follows
+the projectile nor emits a sound.
+
+The end flag is checked before advancing the script. Consequently, update21
+reaches frame7 and still requests a draw; update22 enters routine4 without
+drawing; update23 releases the slot. Leaving D859's tighter draw window only
+suppresses visible output and does not shorten this lifetime. Three observed
+instances match all 69 initialized records, 63 draw requests and three cleanup
+updates. The initial origin is a supplied context; positions are not corrected
+per update.
+
+`CannonDriverTrail` and its factory now implement that standalone behavior.
+The DX9 check emits during an ordinary actor update so the after-camera small
+phase initializes without also advancing the newborn effect. Unlimited and
+original-slot runs both pass fixed position, own frame selection, initial draw
+suppression, cleanup, no audio request, unchanged sound cache and saved-state
+reproduction. This still does not activate the body's generic attacks or
+certify the heavy projectile's terrain/damage/owner adapter.
+
+Three model cases plus the native fixture pass alongside the prior work: the
+combined selected suite has 120 passes with the pinned ROM; the full suite has
+2,564 passes, 25 skips and the same preceding 25 failure names. The DX9 smoke
+build has no warnings or errors. The smoke scene preparation is shared with
+the introductory-piece check without changing that check's behavior.
