@@ -769,3 +769,56 @@ intro-bike scene producer are not activated by these model/API changes.
 Validation:170 selected checks pass. The full suite has2,615 passes, eight
 skips and the exact same25 failure names as the preceding ambient milestone.
 The source-span hashes are included in this ROM-enabled run.
+
+
+## Resource palette restoration and visual capture configuration
+
+The read-only BodyPaletteCapture observer runs alongside IntroCapture and
+records440 active body rows, both CGRAM palettes and40 native screenshots.
+Use a private BizHawk configuration with FrameSkip=0 and
+AutoMinimizeSkipping=false. Earlier diagnostic runs inherited FrameSkip4 and
+produced only14 distinct images in40 samples. Setting speed100 alone did not
+remove those repeated images. The accepted configuration produces40 distinct
+image hashes. The X2 movie and X1 Ride Armor capture launchers now explicitly
+set these two options on their private configuration copies. User configuration
+files are unchanged. Older opaque-pixel correspondence reports remain shape/
+color evidence only and must not be interpreted as video cadence verification.
+
+06:A363 (DBR06 for the initializer's A34D lookup) selects assembly0B/graphics07.
+OBJ4 CGRAM bytes match ROM05:B300 and the existing CannonDriver asset palette.
+OBJ0 matches05:B240 and Enemy.FLASHING_PALETTE, including all15 visible RGB
+entries. Native transparent color0 is excluded from RGB comparisons. No asset
+or shared palette colors needed changing.
+
+038D2E saves the resource flags in33 and038D4A restores them through OR before
+every active update. The scene release clears0E at038DCD for one update;
+nonlethal damage does the same at038D6B. The native cleared-flag frames are
+1732,2093,2143; the last two independently have damage cue20. The control test
+now checks these resource flags using the model's scene-release output and
+recorded damage-receiver context. Flags return to29 on the following active
+update. Do not permanently switch the body's palette when the scene releases.
+
+The short video has nine full opaque RGB5 matches for the existing green sheet
+(poses0/1). Recomposition with graphics07 and05:B240 resolves every tile and
+matches2,254 of2,333 opaque pixels in the flash at video1733/source1732. The79
+remaining pixels occupy rectangle171..184/127..134. Their composition/occlusion
+cause is not established; this is not complete flash-sprite or video parity.
+The data and raw image hashes are recorded in bodyPaletteFixture. An initial
+recomposition using an incorrect graphics-table bank produced missing tiles;
+it was rejected and corrected using the initializer's actual DBR06 entry.
+
+Reproduce the diagnostic observer with an explicit copy of the control script:
+MMX2_CannonDriver_BodyPaletteCapture.lua(output, nativeBikeState,
+introCaptureScript). The control script is also revision-hashed. For the flash
+sheet, use the previously documented SpriteExtractor/GraphicsDecoder pipeline
+with assembly0B, graphics07, palette05:B240 and tileBias0. Its temporary output
+is a diagnostic, not a replacement native asset.
+
+The current body and flash palette checks are separate from the still-pending
+intro-bike scene publisher, live terrain adapter and landing camera-shake
+bridge. Introductory subtype0 remains idle. Active subtypes1/2 remain enabled.
+
+Validation:171 selected actor/audio/inventory cases and all three Python pixel
+comparator cases pass. Both modified Python capture launchers compile. The
+preceding full-suite run remains2,615 passes/eight skips/25 unchanged failures;
+no additional full-suite claim is made for this fixture/config milestone.

@@ -497,6 +497,24 @@
       "length": 227,
       "sha256": "8D5BC73C88CDD1C7ADAA43715905135B1E1AAE7425A9F126C4EF6B9B95648A97",
       "purpose": "Ceiling probe dispatch and D0DC flat-ceiling correction"
+    },
+    {
+      "address": "05B240",
+      "length": 32,
+      "sha256": "E2E3AD93522D4E864717E80D652C473404E84589FFBB4D92BA20F79B06C72BF8",
+      "purpose": "Native flash colors: CGRAM OBJ0, same as engine Enemy.FLASHING_PALETTE"
+    },
+    {
+      "address": "05B300",
+      "length": 32,
+      "sha256": "ACB9ED4C9A0B83A832CF4403539EA311CD1F94BA606F3914226A48E9FDB8BD0E",
+      "purpose": "Native Cannon Driver body colors: CGRAM OBJ4, same as current actor art"
+    },
+    {
+      "address": "06A363",
+      "length": 2,
+      "sha256": "52B8CE9529783F5DE541B487F6D4394017DDB78E5857B112492FE89D05FBE89E",
+      "purpose": "DBR06 A34D entry for enemy0C: assembly0B, graphics07"
     }
   ],
   "corrected": {
@@ -1305,6 +1323,324 @@
       "fullSkipped": 8,
       "fullFailed": 25,
       "sameFailureNamesAsPrevious": true
+    }
+  },
+  "bodyPaletteFixture": {
+    "script": "tools/bizhawk/MMX2_CannonDriver_BodyPaletteCapture.lua",
+    "sourceScriptLfSha256": "C220D208DDBA106DD626E63E65045729A3E4D2E3912F8E12901758C276BD9960",
+    "controlScriptLfSha256": "918E14568B808299A0A7A45F24A9E37F9B468943B21CE39251EF2C3FB236769A",
+    "nativeBodyRows": 440,
+    "nativePath": "Native New Game/bike state and existing introductory capture; observer only reads source flags, CGRAM and rendered pixels.",
+    "palettes": [
+      {
+        "resourcePalette": 4,
+        "sourceAddress": "05B300",
+        "cgramByteOffset": "180",
+        "rawSha256": "ACB9ED4C9A0B83A832CF4403539EA311CD1F94BA606F3914226A48E9FDB8BD0E",
+        "colors": [
+          [
+            96,
+            96,
+            136,
+            255
+          ],
+          [
+            32,
+            48,
+            112,
+            255
+          ],
+          [
+            56,
+            80,
+            144,
+            255
+          ],
+          [
+            88,
+            120,
+            176,
+            255
+          ],
+          [
+            48,
+            96,
+            40,
+            255
+          ],
+          [
+            96,
+            144,
+            80,
+            255
+          ],
+          [
+            152,
+            200,
+            136,
+            255
+          ],
+          [
+            136,
+            80,
+            40,
+            255
+          ],
+          [
+            176,
+            136,
+            80,
+            255
+          ],
+          [
+            224,
+            192,
+            128,
+            255
+          ],
+          [
+            160,
+            48,
+            112,
+            255
+          ],
+          [
+            224,
+            112,
+            176,
+            255
+          ],
+          [
+            80,
+            72,
+            80,
+            255
+          ],
+          [
+            144,
+            128,
+            144,
+            255
+          ],
+          [
+            216,
+            200,
+            216,
+            255
+          ],
+          [
+            40,
+            48,
+            40,
+            255
+          ]
+        ]
+      },
+      {
+        "resourcePalette": 0,
+        "sourceAddress": "05B240",
+        "cgramByteOffset": "100",
+        "rawSha256": "E2E3AD93522D4E864717E80D652C473404E84589FFBB4D92BA20F79B06C72BF8",
+        "colors": [
+          [
+            168,
+            128,
+            128,
+            255
+          ],
+          [
+            248,
+            248,
+            248,
+            255
+          ],
+          [
+            240,
+            248,
+            248,
+            255
+          ],
+          [
+            232,
+            248,
+            248,
+            255
+          ],
+          [
+            224,
+            248,
+            248,
+            255
+          ],
+          [
+            216,
+            248,
+            248,
+            255
+          ],
+          [
+            208,
+            248,
+            248,
+            255
+          ],
+          [
+            200,
+            248,
+            248,
+            255
+          ],
+          [
+            192,
+            248,
+            248,
+            255
+          ],
+          [
+            184,
+            248,
+            248,
+            255
+          ],
+          [
+            176,
+            248,
+            248,
+            255
+          ],
+          [
+            168,
+            248,
+            248,
+            255
+          ],
+          [
+            160,
+            248,
+            248,
+            255
+          ],
+          [
+            152,
+            248,
+            248,
+            255
+          ],
+          [
+            144,
+            248,
+            248,
+            255
+          ],
+          [
+            136,
+            248,
+            248,
+            255
+          ]
+        ]
+      }
+    ],
+    "resourceRestoration": "038D2E saves11 in33;038D4A ORs saved33 into11 on every active update. Release at038DCD and accepted nonlethal damage at038D6B clear0E for one update.",
+    "clearedFrames": [
+      1732,
+      2093,
+      2143
+    ],
+    "nonlethalDamageCues": [
+      2093,
+      2143
+    ],
+    "video": {
+      "FrameSkip": 0,
+      "AutoMinimizeSkipping": false,
+      "images": 40,
+      "distinctImageHashes": 40,
+      "earlierDiagnostic": "Inherited FrameSkip4 produced14 distinct images in40 captures. Changing speed alone did not fix it. Those image runs are not cadence evidence.",
+      "basePaletteFullOpaqueRgb5Matches": 9,
+      "basePalettePoses": [
+        0,
+        1
+      ],
+      "flashBest": {
+        "videoFrame": 1733,
+        "actorFrame": 1732,
+        "life": null,
+        "pose": 0,
+        "pixels": 2333,
+        "matching": 2254,
+        "x": 143,
+        "y": 87,
+        "lag": -1,
+        "yOffset": 0
+      },
+      "flashUnmatchedPixels": 79,
+      "flashMismatchBounds": [
+        171,
+        127,
+        184,
+        134
+      ],
+      "boundary": "Flash palette color bytes match core palette exactly. Partial flash sprite match2254/2333 and79 unmatched pixels do not certify complete composition/occlusion/cadence. Keep that diagnostic open; do not alter the existing body palette based on resource flags alone.",
+      "nativeImageSha256": {
+        "body-frame-1723.png": "A89ECCFADF8931ED0431FF27BAA38988C6F31CD00295F62BEFD46FA5BCE1294D",
+        "body-frame-1724.png": "FEBEC9F49A93A2971428B0CACDDF2B1C5B6CF164CCD4487A0982EAA8A6F10C5D",
+        "body-frame-1725.png": "DFB0F9F93FA0F0BD627A2098E088F06E134C42E0C00D1C9B23DD979B60C4C1B1",
+        "body-frame-1726.png": "84AAA7CB274EB77FB5FAA36FF91AB02AC85C00EFB812034DD84B2E54ECE2CE63",
+        "body-frame-1727.png": "1AF1C87BCD49FB9FD4D91E6406D7FB19C440892BBA897D7AA34CB2A7FE34D7A8",
+        "body-frame-1728.png": "9D50D30649A35D08CC2DEFACC007426EA7A6ADBCBB8ED24A18983E45EAC82382",
+        "body-frame-1729.png": "50BBF0A3E390F27841DE2DB1F4168F5A3D84F9DE7346D37391CCD14FCF5E340D",
+        "body-frame-1730.png": "1C05580FC80D48DF3630DE50DB146A6AACB0C3FD7ADCB23A1DA8D64152180F2A",
+        "body-frame-1731.png": "5E6A7EC8C342C6932BF5F3F5A9C71F3644F9FB8015908EB975889A2BBBD4CB19",
+        "body-frame-1732.png": "D59AA5C2278CFC58BE1DECFC67CA3C0173205D09C5D6DCB6220DB55038DBA494",
+        "body-frame-1733.png": "652D8C81D3FEC2157C8B26E2B6A4BBFD8AD9C32A1B3DF8F5BD1B7B2DB80622EA",
+        "body-frame-1734.png": "36F4D075B169AB7DB6024B99736D32C2D9206F297791BFD0AE196F011850CCD8",
+        "body-frame-1735.png": "2CF38D0C4BA207A1DCB6279D5F74FEE930788D74598FF84566A6E44CA78EFB39",
+        "body-frame-1736.png": "BD6362B5E6AF9BB3EF7B41B7C2661091A924D22C76E0B60B65F2FB3891602ABD",
+        "body-frame-1737.png": "9DDEB2A2C642A589DE1EDE63DF2D180A9D05E81BED3527F027040477FBAF51E8",
+        "body-frame-1738.png": "5509C390EC70910A92792430A72F2272F0A65E58D51F6DE4B144D2DCAB5CB843",
+        "body-frame-1739.png": "E427BABB2113E9A26BEC65FD43F104A97736C7A0DA0994EEFEC1F96A8AAD0769",
+        "body-frame-1740.png": "5968794577E204E30841EF3F39B8C178601956867F264262DCB966AF4AB0DE9E",
+        "body-frame-1741.png": "DF3DC44230742E5A07E69F908E795B4659AA3C9FB2FED2C81ECD81CCE6AC6AE9",
+        "body-frame-1742.png": "98F61A3E3A33FBF2FF7886C0867606642BF54BDA5A338E85F3315B1F74B58721",
+        "body-frame-1743.png": "F36CE37EF64CD5C3291BD1600A0560265AFF09B967B4B66A06D1719026171EF0",
+        "body-frame-1744.png": "20D2B1122CE15B5A77973B5B9A89485A959FC65F202471C2932E41482E031688",
+        "body-frame-1745.png": "5563A063D7579C3183799DBC0D6D7169CDE5772064DE9261898D17DACD854BE1",
+        "body-frame-1746.png": "CF7A06E64E08183A16A58B143EC77906E9408B24F9D59658062AF9701956CB19",
+        "body-frame-1747.png": "38D0307369A05E9978BD54A58DAFE0BE51D34C1C4D8CC238BA2E96038DB44AE5",
+        "body-frame-1748.png": "03F131A72E71EF0D9478216FA8CC803B0E56A2FFDC577F11497A437240307241",
+        "body-frame-1749.png": "DE17FABBF113D3FED187A6EBA29A821FF52CA791788C7E90A4F4444032218381",
+        "body-frame-1750.png": "1BCA39917D714B702917E3E735B250F67F23D8D7360006FE6E007B7CE842804E",
+        "body-frame-1751.png": "FDAA4BD30AA44933583BB1FCBCA01F60DA7A0D84742C27149255FC2EA7082C76",
+        "body-frame-1752.png": "C68DB6A18D87F4B30EDDDD898BAC8ED14D76D68BB3A3C94F4E4B189DB3A19B5B",
+        "body-frame-1753.png": "10371899D529F9EA5A33D88FEBC738DF0B8B2DAAD2C7E2CC9430C2363D91BC2E",
+        "body-frame-1754.png": "25E1FC60A9817066FDD9333F81950B1793BF4233B2EA68C14F5DEB1EFE3FB187",
+        "body-frame-1755.png": "22206CA5179917F46A756FEBD24450AE8729913D3C09D877CA9B2637417B444D",
+        "body-frame-1756.png": "2E9C240918628ED1F127BC962C05FEF5B8E584712572F7957C8310A544F53451",
+        "body-frame-1757.png": "6DE99277334231AAF952D7BE70326B3046CBB169AADE7EF35D375A5E4892FD72",
+        "body-frame-1758.png": "F04551A3FF179911927F3B9B2477FA89914F5067F95F9C196844B4FAA777E8A7",
+        "body-frame-1759.png": "192D24CB8D6B1259FB6679CAEDF753A240847AEAC5A066E502DBB91543F41E3F",
+        "body-frame-1760.png": "1F929940659AA408CCEC23FA700EC4D163E737110B2C707870FF014030DBFD5C",
+        "body-frame-1761.png": "882448D945E6E9C67770F02448BBFF4AE600825856C196D2ACA5D232F41EF416",
+        "body-frame-1762.png": "E3FF291DF65C2D5C86E5EB379729E67475D1BA22F2D4731CADA4ADD68CE1C3A9"
+      }
+    },
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-body-palettes.csv",
+        "sha256": "D8F6BF25AB596B28E8B46CA1F4A7567CFFCD273C155962CCD2B2867AE032D34E"
+      },
+      {
+        "path": "docs/enemies/native/captures/cannon-driver-body-palette-trace.csv",
+        "sha256": "641C93E4D3034CAC7E3FEB79B7553D6154BC37B2C5345FA3B3AF9FF5CB6DF4D9"
+      }
+    ],
+    "runtimeBoundary": "No actor/control enabled and no asset colors changed. Current body and engine flash palettes already match native data. Intro scene/bike, engine terrain and camera-shake bridge remain pending.",
+    "validation": {
+      "selectedPassed": 171,
+      "pythonPixelComparatorCases": 3,
+      "captureScriptsSyntax": "Both modified Python launchers compile. Live private FrameSkip0 run yields40 distinct native images.",
+      "fullSuiteBoundary": "No new full-suite run for this fixture/config milestone. Preceding full run:2615 passed,8 skipped,25 unchanged failure names."
     }
   }
 }

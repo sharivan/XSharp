@@ -22,6 +22,7 @@ public sealed partial class CannonDriverNativeCaptureTests
         var cleanup=Read("intro-cleanup").Where(r=>r["owner"]==slot).GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
         var cues=Read("intro-cues").Where(r=>r["slot"]==slot&&r["id"]==12&&r["command"] is 0x23 or 0x26 or 0x24)
             .GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.Select(r=>(byte)r["command"]).ToArray());
+        var damageFlashes=Read("intro-cues").Where(r=>r["slot"]==slot&&r["command"]==0x20).Select(r=>r["frame"]).ToHashSet();
         var body=new CannonDriverIntroMotion((FixedSingle.FromSubpixels(first["x"]),FixedSingle.FromSubpixels(first["y"])));
         int previous=first["tick"],pieces=0,ambient=0,bursts=0,randoms=0,shakes=0,shots=0,terrainQueries=0;
         foreach(var row in rows)
@@ -64,6 +65,11 @@ public sealed partial class CannonDriverNativeCaptureTests
                     Assert.Equal((floor["contact"]&4)!=0,body.RequestsShake);
                 }
                 if(body.RequestsShake){Assert.Equal(30,Take(11)["value"]);shakes++;}
+                // D4A restores saved resource flags before every control. Scene
+                // release and accepted nonlethal damage clear0E for one update.
+                int resourceFlags=first["facing"];
+                if(body.ClearsResourceFlags||damageFlashes.Contains(frame))resourceFlags&=~0x0E;
+                Assert.Equal(row["facing"],resourceFlags);
             }
             Assert.Empty(expected);Assert.Empty(expectedShots);Assert.Equal(cues.GetValueOrDefault(frame,[]),actualCues);
             int[] want=[row["x"],row["y"],row["step"],row["vx"],row["upward"],row["gravity"],row["timer"],row["heavyCount"],row["heavyTimer"],row["anim"],row["remaining"],row["pose"]&127,row["flags"]];

@@ -48,7 +48,8 @@ def main():
             entry["Path"] = str(path)
     config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=False, VSyncThrottle=False,
                   Unthrottled=True, RunInBackground=True, AcceptBackgroundInput=False,
-                  SingleInstanceMode=False, StartPaused=True, SkipLagFrame=False)
+                  SingleInstanceMode=False, StartPaused=True, SkipLagFrame=False,
+                  FrameSkip=0, AutoMinimizeSkipping=False)
     for key, value in config.items():
         if key.startswith("Recent") and isinstance(value, dict):
             value["AutoLoad"] = False

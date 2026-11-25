@@ -236,7 +236,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
             entry["Path"] = str(path)
     config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=False, VSyncThrottle=False,
                   RunInBackground=True, AcceptBackgroundInput=False, SingleInstanceMode=False,
-                  StartPaused=True, SkipLagFrame=False)
+                  StartPaused=True, SkipLagFrame=False, FrameSkip=0, AutoMinimizeSkipping=False)
     for key, value in config.items():
         if key.startswith("Recent") and isinstance(value, dict):
             value["AutoLoad"] = False

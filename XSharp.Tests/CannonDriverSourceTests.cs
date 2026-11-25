@@ -8,6 +8,21 @@ namespace XSharp.Tests;
 
 public sealed class CannonDriverSourceTests
 {
+    [Fact]
+    public void ExistingBodyAndFlashingPalettesMatchTheCapturedNativeCgramColors()
+    {
+        using var document=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies/cannon-driver-source.json")));
+        var palettes=document.RootElement.GetProperty("bodyPaletteFixture").GetProperty("palettes");
+        foreach(var palette in palettes.EnumerateArray())
+        {
+            var expected=palette.GetProperty("colors").EnumerateArray().Select(row=>row.EnumerateArray().Select(c=>c.GetInt32()).ToArray()).ToArray();
+            int[][] actual=palette.GetProperty("resourcePalette").GetInt32()==4?CannonDriver.Data.Art.Palette
+                :XSharp.Engine.Entities.Enemies.Enemy.FLASHING_PALETTE.Select(c=>new[]{(int)c.R,(int)c.G,(int)c.B,(int)c.A}).ToArray();
+            Assert.Equal(16,expected.Length);Assert.Equal(16,actual.Length);
+            // Source entry0 is transparent; engine/content may store another RGB there.
+            for(int i=1;i<16;i++)Assert.Equal(expected[i],actual[i]);
+        }
+    }
     private sealed class SourceRomFactAttribute : FactAttribute
     {
         public SourceRomFactAttribute(string variable)
