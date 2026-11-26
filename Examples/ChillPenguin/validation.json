@@ -1,0 +1,40 @@
+{
+  "schema": "xsharp.penguin-authoring-example-validation/v1",
+  "date": "2026-11-26",
+  "sourceSha256": "7cb587fdf46fc5a2c0d987c9edb8bb8a3223ef5cb2b8806f42648aea5959f5fe",
+  "checks": {
+    "geometry": true,
+    "checkpoints": true,
+    "resourceBytes": true,
+    "entities": true
+  },
+  "resourcesCompared": 11,
+  "entitiesCompared": 92,
+  "layerDimensions": {
+    "ForegroundLayout": {
+      "width": 496,
+      "height": 96
+    },
+    "BackgroundLayout": {
+      "width": 256,
+      "height": 96
+    }
+  },
+  "nativeMutedStartup": {
+    "completeStage": {
+      "x": 128,
+      "y": 1183,
+      "feet": 1199,
+      "profile": "x1"
+    },
+    "snowTraining": {
+      "x": 128,
+      "y": 159,
+      "feet": 175,
+      "profile": "x1"
+    }
+  },
+  "limits": [
+    "Native startup and landing were tested; complete stage playthrough and editor UI workflows remain pending."
+  ]
+}

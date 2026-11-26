@@ -13,7 +13,7 @@ public sealed class LevelProject
     public string Name { get; set; } = "Untitled";
     public int Width { get; set; } = 64;
     public int Height { get; set; } = 32;
-    public JsonObject Metadata { get; set; } = new() { ["version"] = 1, ["game"] = "X1", ["stage"] = 8 };
+    public JsonObject Metadata { get; set; } = new() { ["version"] = 1, ["game"] = "X1", ["stageId"] = 8 };
     public List<ProjectAsset> Assets { get; set; } = [];
     public List<TileLayer> Layers { get; set; } = [];
     public List<ProjectEntity> Entities { get; set; } = [];
@@ -35,7 +35,9 @@ public sealed class LevelProject
         foreach (var layer in Layers)
         {
             Need(layer.Name is "ForegroundLayout" or "BackgroundLayout" && !string.IsNullOrWhiteSpace(layer.Tilemap), "Invalid layer identity.");
-            Need(layer.Cells != null && layer.Cells.Length == Width * Height && layer.Cells.All(v => v >= -1), "Invalid layer cells.");
+            int lw = layer.Width == 0 ? Width : layer.Width, lh = layer.Height == 0 ? Height : layer.Height;
+            Need(lw is > 0 and <= 4096 && lh is > 0 and <= 4096 && (long)lw * lh <= 1048576, "Invalid layer dimensions.");
+            Need(layer.Cells != null && layer.Cells.Length == lw * lh && layer.Cells.All(v => v >= -1), "Invalid layer cells.");
             Need(layer.TerrainCells.Keys.All(i => i >= 0 && i < layer.Cells!.Length), "Terrain cell is outside the layer.");
         }
         Need(Assets!.Select(a => a.Entry).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Assets.Count, "Duplicate asset entry.");
@@ -62,6 +64,8 @@ public sealed class ProjectAsset { public string Entry { get; set; } = ""; publi
 public sealed class TileLayer
 {
     public string Name { get; set; } = "ForegroundLayout";
+    public int Width { get; set; }
+    public int Height { get; set; }
     public string Tilemap { get; set; } = "ForegroundTilemap";
     public bool Visible { get; set; } = true;
     public bool Locked { get; set; }

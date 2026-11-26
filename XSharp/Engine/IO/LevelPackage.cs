@@ -22,6 +22,7 @@ public sealed class LevelPackage
         ? Enum.Parse<Content.OriginalGame>(game.GetString(), ignoreCase: true) : Content.OriginalGame.X1;
     public ushort Stage => Entries.TryGetValue("level.json", out var level) && level.TryGetProperty("stageId", out var stage) ? stage.GetUInt16() : (ushort)0;
     public LevelResourceState DefaultResources => Entries.TryGetValue("level.json", out var level) ? LevelResourceState.Read(level) : default;
+    public bool NativeControllersEnabled => !Entries.TryGetValue("level.json", out var metadata) || !metadata.TryGetProperty("nativeControllers", out var enabled) || enabled.GetBoolean();
     public IEnumerable<LevelResourceState> AvailableResourceStates => resourceIndex.Keys.Prepend(DefaultResources).Distinct();
     /// <summary>Preflights supported entities, checkpoints and both CPU map atlases.
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
@@ -199,6 +200,7 @@ public sealed class LevelPackage
             if (metadata.TryGetProperty("game", out var game))
                 Require(Enum.TryParse<Content.OriginalGame>(game.GetString(), true, out var parsed) && Enum.IsDefined(parsed), "Invalid original game identity.");
             _ = Stage;
+            _ = NativeControllersEnabled;
             Require(metadata.GetProperty("version").GetInt32() == 1, "Unsupported level format version.");
             foreach (string key in new[] { "spawn", "camera" })
                 if (metadata.TryGetProperty(key, out var position))

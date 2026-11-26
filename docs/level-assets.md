@@ -2,7 +2,8 @@
 
 Production hosts load `.xlevel` assets, not original ROMs. `ROMExporter` is the
 standalone .NET 9 import console/API (`XSharp.Exporter.LevelWriter`). It references
-MegaEDXCore and shared data/math, not the engine or a renderer/audio host. The
+MegaEDXCore, shared data/math and the device-free level authoring/package API,
+without initializing an engine or a renderer/audio host. The
 engine no longer references MegaEDXCore; the optional `XSharp.RomCompatibility`
 assembly retains direct-ROM loading for research tools and old ROM-backed states.
 Neither production host references that compatibility assembly or copies ROMs.
@@ -32,6 +33,22 @@ imported package and does not initialize an engine, renderer or audio device.
 This verifies asset/load contracts, not native gameplay/AI parity.
 
 ## Package contents
+
+The importer also supports editable sources and rebuilding them:
+
+```powershell
+dotnet run --project ROMExporter -- --rom 'C:\ROMs\Megaman X (USA).sfc' --stage 8 --format editable --output Penguin.xproject
+dotnet run --project ROMExporter -- --rom 'C:\ROMs\Megaman X (USA).sfc' --stage 8 --format both --output Penguin.xlevel
+dotnet run --project ROMExporter -- --package XSharpDemo/Assets/Levels/Penguin.xlevel --output Penguin.xproject
+dotnet run --project ROMExporter -- --project Penguin.xproject --output Penguin.xlevel
+```
+
+`--format runtime` (also `binary`) preserves the existing `.xlevel` output;
+`editable` (also `project`) writes a `.xproject` plus external resource files;
+`both` produces both. `--all` applies the chosen format to each stage. A
+`--package` input converts an existing runtime package without a ROM, while
+`--project` compiles edited source data. See [authoring contracts](level-editor.md)
+and the [Chill Penguin examples](../Examples/ChillPenguin/README.md).
 
 An asset is a ZIP containing the original JSON resource hierarchy:
 

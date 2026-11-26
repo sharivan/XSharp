@@ -24,9 +24,10 @@ public static class ProjectCompiler
         project.Validate(); var entries = assets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         var blocks = new JsonArray(); var scenes = new JsonArray(); var layouts = new JsonArray();
         var blockIds = new Dictionary<string, int>(StringComparer.Ordinal); var sceneIds = new Dictionary<string, int>(StringComparer.Ordinal);
-        int sw = (project.Width + 15) / 16, sh = (project.Height + 15) / 16;
         foreach (var layer in project.Layers)
         {
+            int width = layer.Width == 0 ? project.Width : layer.Width, height = layer.Height == 0 ? project.Height : layer.Height;
+            int sw = (width + 15) / 16, sh = (height + 15) / 16;
             var sceneRows = new JsonArray();
             for (int sy = 0; sy < sh; sy++)
             {
@@ -39,7 +40,7 @@ public static class ProjectCompiler
                         var blockRow = new JsonArray(); sceneBlocks.Add(blockRow);
                         for (int bx = 0; bx < 8; bx++)
                         {
-                            int Tile(int mx, int my) { int x = sx * 16 + bx * 2 + mx, y = sy * 16 + by * 2 + my; return x < project.Width && y < project.Height ? layer.Cells[y * project.Width + x] : -1; }
+                            int Tile(int mx, int my) { int x = sx * 16 + bx * 2 + mx, y = sy * 16 + by * 2 + my; return x < width && y < height ? layer.Cells[y * width + x] : -1; }
                             int[] values = [Tile(0, 0), Tile(1, 0), Tile(0, 1), Tile(1, 1)];
                             if (values.All(v => v < 0)) { blockRow.Add(-1); continue; }
                             string key = layer.Tilemap + ":" + string.Join(',', values);
@@ -64,7 +65,10 @@ public static class ProjectCompiler
         foreach (var entity in project.Entities)
         {
             var properties = entity.Properties.DeepClone().AsObject();
-            if (properties.ContainsKey("origin") || entity.ClassName is not ("logic_script" or "point_console" or "ambient_generic")) properties["origin"] = new JsonObject { ["x"] = entity.X, ["y"] = entity.Y };
+            if (properties["boundingBox"] is JsonObject bounds || properties["boudingBox"] is JsonObject)
+                ((JsonObject)(properties["boundingBox"] ?? properties["boudingBox"])!)["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
+            else if (properties.ContainsKey("origin") || entity.X != 0 || entity.Y != 0 || entity.ClassName is not ("logic_script" or "point_console" or "ambient_generic"))
+                properties["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
             entities.Add(new JsonObject { ["ClassName"] = entity.ClassName, ["Properties"] = properties, ["EditorId"] = entity.Id.ToString(), ["Outputs"] = JsonSerializer.SerializeToNode(entity.Outputs, LevelProject.JsonOptions) });
         }
         entries["level.json"] = Bytes(metadata); entries["blocks/blocks.json"] = Bytes(blocks); entries["scenes/scenes.json"] = Bytes(scenes); entries["layouts/layouts.json"] = Bytes(layouts);

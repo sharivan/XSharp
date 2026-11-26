@@ -7,6 +7,12 @@ namespace XSharp.LevelEditing;
 
 public static class ProjectStorage
 {
+    public static JsonObject ReadJsonAsset(byte[] data)
+    {
+        ReadOnlySpan<byte> json = data;
+        if (json.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF })) json = json[3..];
+        return JsonNode.Parse(json)?.AsObject() ?? throw new InvalidDataException("Empty JSON asset.");
+    }
     public static LevelProject Load(string path)
     {
         using var file = File.OpenRead(path);
@@ -39,7 +45,12 @@ public static class ProjectStorage
     /// <summary>Extracts authored sources into a dedicated directory; never edits the imported package.</summary>
     public static LevelProject Import(string packagePath, string projectPath)
     {
-        using var stream = File.OpenRead(packagePath); var package = LevelPackage.Read(stream); package.ValidateForRuntime();
+        using var stream = File.OpenRead(packagePath); return Import(stream, projectPath);
+    }
+    /// <summary>Imports an in-memory extraction without a temporary runtime file; leaves the input open.</summary>
+    public static LevelProject Import(Stream stream, string projectPath)
+    {
+        var package = LevelPackage.Read(stream); package.ValidateForRuntime();
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(projectPath), Metadata = JsonNode.Parse(package.Entries["level.json"].GetRawText())!.AsObject() };
         string assetRoot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, Path.GetFileNameWithoutExtension(projectPath) + ".assets");
         if (Directory.Exists(assetRoot) && Directory.EnumerateFileSystemEntries(assetRoot).Any()) throw new IOException("The import asset directory is not empty. Choose a new project name.");
@@ -58,7 +69,8 @@ public static class ProjectStorage
         project.Width = layouts.Max(l => l.GetProperty("width").GetInt32()) * 16; project.Height = layouts.Max(l => l.GetProperty("height").GetInt32()) * 16;
         foreach (var layout in layouts)
         {
-            var layer = new TileLayer { Name = layout.GetProperty("name").GetString()!, Cells = Enumerable.Repeat(-1, project.Width * project.Height).ToArray() };
+            int lw = layout.GetProperty("width").GetInt32() * 16, lh = layout.GetProperty("height").GetInt32() * 16;
+            var layer = new TileLayer { Name = layout.GetProperty("name").GetString()!, Width = lw, Height = lh, Cells = Enumerable.Repeat(-1, lw * lh).ToArray() };
             string? tilemap = null;
             for (int sy = 0; sy < layout.GetProperty("height").GetInt32(); sy++) for (int sx = 0; sx < layout.GetProperty("width").GetInt32(); sx++)
             {
@@ -70,7 +82,7 @@ public static class ProjectStorage
                     if (tilemap != null && tilemap != current) throw new InvalidDataException("Import currently requires one tilemap per layout.");
                     tilemap = current;
                     for (int my = 0; my < 2; my++) for (int mx = 0; mx < 2; mx++)
-                        layer.Cells[(sy * 16 + by * 2 + my) * project.Width + sx * 16 + bx * 2 + mx] = blocks[block].GetProperty("maps")[my][mx].GetInt32();
+                        layer.Cells[(sy * 16 + by * 2 + my) * lw + sx * 16 + bx * 2 + mx] = blocks[block].GetProperty("maps")[my][mx].GetInt32();
                 }
             }
             layer.Tilemap = tilemap ?? package.Resources("tilemaps").First().GetProperty("name").GetString()!; project.Layers.Add(layer);
@@ -78,7 +90,7 @@ public static class ProjectStorage
         if (package.Entries.TryGetValue("entities/entities.json", out var entities)) foreach (var entity in entities.EnumerateArray())
         {
             var props = JsonNode.Parse(entity.GetProperty("Properties").GetRawText())!.AsObject();
-            var position = props["origin"];
+            var position = props["origin"] ?? props["boundingBox"]?["origin"] ?? props["boudingBox"]?["origin"];
             double N(string key) => position?[key] is { } n ? double.Parse(n.ToString(), System.Globalization.CultureInfo.InvariantCulture) : 0;
             project.Entities.Add(new()
             {
