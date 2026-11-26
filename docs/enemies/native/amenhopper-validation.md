@@ -1,8 +1,8 @@
-# Amenhopper source review and headless body model
+# Amenhopper source review and live controller
 
-Status: the live actor still uses generic-idle. This milestone adds a reviewed
-headless state machine, seven native body/projectile selectors and a separate
-subtype1 splash model. Ground and controlled water-branch comparisons are
+Status: the live actor now runs the source-derived body controller, independent
+selector6 projectile, NPC terrain service and subtype1 splash. Generic-idle
+is disabled for this reviewed actor. The headless models remain independently reusable. Ground and controlled water-branch comparisons are
 recorded below; full engine or natural water-scene parity is not claimed. The pinned X1 USA ROM SHA1 is
 449A00631208FBCC8D58209E66D0D488674B7FB1; source addresses/hashes and boundaries
 are recorded in amenhopper-source.json.
@@ -353,3 +353,79 @@ snapping would erase a rising/falling water offset's vertical direction and
 could select floor instead of head probes. Two source-derived unit cases cover
 increasing/decreasing offsets; the captured full body fixtures remain unchanged.
 A natural scrolling-water reference remains pending.
+
+
+## Real buster receivers, source cue order and the FF drop alias
+
+The controlled DamageProbe uses real normal busters created by Y input. It
+supplies only carry at849B68 for a target/normal-buster pair after the weapon
+has entered flying mode2 with a nonzero collider. Original carry0 is recorded,
+so this is an intentional overlap-service branch, not a natural hit trajectory.
+Player C13 invulnerability is held/restored as in the approach; no target HP,
+weapon damage, RNG, drop row, coordinates, camera, resources or stage is patched.
+
+Three native normal hits verify HP2->1->0 on the body and HP1->0 on its independent
+projectile. Nonlethal body damage queues11 and returns1 (HP high marker81);
+lethal damage returnsFF (marker80). The body then queues23 before explicitly
+passing1 to84A37F. The projectile instead passesFF before queuing23. Its actual
+pickup dispatch reaches object01/sub0, the big weapon-ammo pickup.
+
+The drop helper's ASL/DEC/X operations run in M8. Body argument1 starts X=07 and
+reads weights158,32,32,16,16,2,0,0 at86BBA7. Projectile argumentFF starts X=F7;
+the first increment reads86BC97, outside the ordinary drop rows. Its bytes are
+62,6,98,31,219,5,117,31. Their sum is569, so normalizing them would change the
+original behavior. Native random244 subtracts62,6,98,31, leaving182,176,78,47,
+then borrows on219 and selects choice4. The source seed advances once; visits
+to A388 after that first return are subtraction-loop residuals, not new RNG calls.
+Body random27 selects the empty dispatch, still consuming its random draw.
+
+AmenhopperDrops models the actual arguments1/FF without loading a ROM or audio.
+Exhausting all256 random bytes gives body outcome counts158/32/32/16/16/2 and
+projectile counts62/6/98/31/59/0 in none/small-health/big-health/small-ammo/big-ammo/
+life order. Health uses internal object02 (sub2 small, sub0 big); weapon ammo
+uses object01 (sub1 small, sub0 big). These internal pool IDs are not the level
+event IDs. The source bytes and both full subtraction outcomes are checked.
+
+The fixture records36 ordered events, including cue order, raw receiver values,
+three initialized buster contacts, two RNG returns, both start indices, the FF
+residuals, native pickup type/subtype, successful allocation at1628 and both removals. Three focused cases
+pass. The live body/projectile are still disabled while their factory and
+receiver wiring is completed. This fixture does not certify naturally
+intersecting shots, impact-effect positioning, palettes, complete hitstop/global
+clock timing or whole-stage fidelity. Existing shared11/23 audio names and
+profiles cover the observed cues; no duplicate sound or manifest is introduced.
+
+The final selection passes296 core/art/actor/terrain/inventory checks with the
+pinned X1/X2 ROMs enabled, including45 Amenhopper and four terrain cases. The
+shared receiver's11/3C queue sites are retained in the sound worklist;11/23
+are observed by this normal-buster fixture, while3C belongs to its separate
+Ride Armor punch branch. No additional full-suite equivalence is claimed.
+
+## Live integration
+
+The body now derives from OriginalAnimatedEnemy. Its native model owns movement
+and animation; implicit engine gravity is disabled. The terrain adapter uses the
+imported foreground map and WORLD_OFFSET. Parent HP/contact are2/2; projectile
+HP/contact are1/1. The projectile displays its selector6 frames9..20, never a
+body animation. It owns gravity, water entry, distance/fuse, player overlap,
+weapon receiver, draw-window removal and optional X1 hostile-pool slots.
+
+Body damage uses source selector3 (ordinary buster1/2/4, dash shot2). The body
+queues explosion23 before drop row1; a destroyed projectile consumes itsFF drop
+row before explosion23. Body, projectile, splash and all possible pickups are
+prepared during level precache. The engine common explosion service remains the
+visual adapter; exact native explosion graphics are deferred calibration.
+
+The current integration selection passes194 tests with pinned X1/X2 sources.
+Detailed source capture sections above record historical milestones; references
+to idle or pending adapters in those sections describe the earlier state.
+Full original-game scheduling, natural scrolling-water scenes, complete native
+pool limits and all special-weapon side effects are not certified by this work.
+
+Final DX9 `--amenhopper-body --original-object-slots` passes the source state
+transitions, parent-created selector6 projectile, HP2/1, ordinary buster damage,
+body destruction/drop, a real engine buster hit on the independent projectile,
+prepared-sound cache stability and save/RNG continuation. The default-slot smoke
+also passed the body/projectile/movement/damage/cache/save path. Both use the
+ROM-free imported X1 stage2; this is functional integration, not paired stage
+playback or a fine-tuned fidelity certification.

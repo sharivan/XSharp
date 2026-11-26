@@ -72,6 +72,12 @@
       "length": 190,
       "sha256": "E66599389BAEA1E31E91D48D006CE36A9AEB607C7BB0C45465992A93B59B8D10",
       "purpose": "Shared small-pool water-effect handler and water-relative tile query; Amenhopper uses subtype1"
+    },
+    {
+      "address": "849E10",
+      "length": 213,
+      "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+      "purpose": "Generic weapon receiver, hit/lethal responses, nonlethal11 and punch3C source queues"
     }
   ],
   "animation": {
@@ -119,8 +125,8 @@
     },
     "projectile": "Draw RNG before allocator. Attempt projectile-pool0C only when low5 bits<11, at current integer origin before terrain resolution. Allocation failure still consumes that RNG.",
     "splash": "On terrain0D/0E entry, attempt small-pool0C/sub1. Actor surface alignment includes waterOffset1F2D; child receives aligned surface before that offset.",
-    "terrainInputs": "Resolved origin/contact/below tile/optional airborne state remain explicit; not an implementation of native8491BE.",
-    "boundary": "Headless body model matches1800 grounded native updates and1800 controlled water-branch updates with recorded terrain/RNG/allocation context. The live actor stays generic-idle pending its engine adapters."
+    "terrainInputs": "Live adapter calls the reviewed X1 NPC terrain service using imported foreground data plus WORLD_OFFSET; no implicit Sprite physics tick.",
+    "boundary": "Source-derived body and projectile models are now connected to live engine actors. Conditional native captures remain distinct from whole-stage runtime fidelity."
   },
   "audioReview": {
     "directActionQueues": "No direct action queues in the reviewed body, projectile or subtype1 splash path. Body/projectile destruction calls84A4AB, which queues23. Two complete controlled subtype1 splashes emitted no queue calls.",
@@ -132,9 +138,10 @@
     },
     "drop": "LDA1/JSL84A37F selects drop row1; must not be interpreted as audio command1.",
     "pending": [
-      "Natural water-section approach and paired engine run",
-      "Live body terrain/object-slot/damage/drop/projectile adapters; weapon destruction and silent projectile draw culling native contexts"
-    ]
+      "Live body/projectile damage/drop/pool/controller wiring and paired engine run",
+      "Natural water-section and remaining weapon/impact/hitstop/global-clock contexts"
+    ],
+    "weaponDamage": "Native controlled body hits confirm common11 only on nonlethal damage; lethal uses common23. Projectile passes its native drop argument before its23 cue; body queues23 before drop argument1."
   },
   "validation": {
     "headlessCases": 14,
@@ -145,9 +152,12 @@
     "scopedAuditIdempotent": true,
     "actorCasesWithNativeFixture": 16,
     "withCannonDriverAndInventoryPassed": 122,
-    "actorCasesWithWaterAndSplashFixture": 38
+    "actorCasesWithWaterAndSplashFixture": 38,
+    "damageDropCasesPassed": 3,
+    "withDamageDropAndTerrainSelectedPassed": 296,
+    "actorCasesWithDamageDrop": 45
   },
-  "auditStatus": "Body/projectile/splash source controls and NPC terrain reviewed; common explosion23 mapped. Native/controlled terrain fixtures and coupled body model pass. Live parent remains idle pending receiver/drop/pool wiring and natural-water/live parity.",
+  "auditStatus": "Live source-derived body, independent selector6 projectile and splash enabled. Native body1/projectileFF drops and selector3 weapon damage connected; full-stage timing/graphics/audio fidelity remains unverified.",
   "stageRoute": {
     "script": "tools/bizhawk/MMX1_StageRoute.lua",
     "sourceScriptLfSha256": "D3B5EE34CC88B8890DEF7F39D7F346D4FE4D5B9E1E2581263943F74287F8A2DC",
@@ -275,7 +285,7 @@
       "sameFailureNamesAsPrevious": true,
       "bothPinnedRomVariablesEnabled": true
     },
-    "boundary": "Conditional body-model equivalence, not engine terrain, global RNG, complete child lifecycle, render/audio playback or whole-stage parity. Live actor remains generic-idle."
+    "boundary": "Conditional body-model equivalence; live body now enabled. This fixture alone does not prove global RNG, complete child/render/audio or whole-stage fidelity."
   },
   "corrections": [
     "Fresh449A... initializer at82AB2D usesCB6A, notCB6D from the historical disassembly guide. The actual86CB6A bytes are02 FE 0D 08 00. An earlier prose label incorrectly said F0 F0 13 05 00 despite the correct hash; semantic byte assertions now guard both pointer and content.",
@@ -353,7 +363,7 @@
       "projectileNativeFixtureCases": 1,
       "withCannonDriverAndInventoryPassed": 135
     },
-    "boundary": "Recorded terrain/receiver/draw outcomes remain supplied contexts. This does not certify runtime engine collision, complete original RNG, sprite compositing, audio playback or paired-stage parity. The live parent and child are not enabled."
+    "boundary": "Ground-fuse and controlled air/water/depth lifecycles reviewed; live projectile now enabled. Natural original weapon impact trajectories and silent cull remain later parity checks."
   },
   "splashModel": {
     "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperSplashMotion.cs",
@@ -698,10 +708,11 @@
       "Natural water-section engine/reference pair"
     ],
     "selectedCoreChecksPassed": 293,
-    "actorCasesPassed": 42
+    "actorCasesPassed": 42,
+    "boundary": "Live body/projectile now enabled. Terrain/context equivalence does not certify whole-stage/global-RNG/render/audio parity or naturally scrolling water scenes."
   },
   "receiverReviewPending": {
-    "status": "Fresh pinned disassembly follow-up; original-runtime weapon/drop fixture still required.",
+    "status": "Reviewed source and controlled-contact fixture; live body/projectile adapters connected.",
     "receiverEntry": "849E10",
     "damageTable": "86EF37",
     "selector": 3,
@@ -712,8 +723,8 @@
       2,
       4
     ],
-    "lethalReturn": "Receiver sets scratch04=FF at849E94 and returns it through849EE3. Projectile828DB0 forwards this value to84A37F, unlike the body which explicitly passes1. Do not substitute the body drop row before checking the actual source kill/helper path.",
-    "boundary": "No live drop or buster-profile behavior is changed by this observation.",
+    "lethalReturn": "Body two normal hits: HP2->1->0, receiver1 thenFF. Body queues23 then passes1 to84A37F. Independent projectile HP1 receives one real normal hit, forwardsFF to84A37F before queuing23.",
+    "boundary": "Whole-stage hitstop/global clock, special weapon side effects and native impact-effect positioning remain calibration work.",
     "spans": [
       {
         "address": "849E10",
@@ -738,7 +749,146 @@
         "length": 20,
         "sha256": "D86A28D15842ED65E874ECDDB65AA71BB786D37AF16AE8D60B73B0B16CD7FECD",
         "purpose": "Projectile passes weapon receiver return directly to drop helper"
+      },
+      {
+        "address": "86BBA7",
+        "length": 8,
+        "sha256": "B570C453CF52C7E0974A891455B5ED386034DB18CD408F8010716D151E02F992",
+        "purpose": "Body argument1 subtraction weights"
+      },
+      {
+        "address": "86BC97",
+        "length": 8,
+        "sha256": "29207B088F9DCB71FABDFC5D16FFB34FC7C27A2AED18009ECED8005D979C08A1",
+        "purpose": "M8 argumentFF alias weights reached by native projectile"
+      },
+      {
+        "address": "84A397",
+        "length": 303,
+        "sha256": "B6300E8130575B48B21777FDECD50CCAF79E6B5980F9349BBDE7F17AD6C43B3E",
+        "purpose": "Drop dispatch, pickup factory IDs/subtypes and explosion queue helper"
       }
+    ],
+    "dropModel": {
+      "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperDrops.cs",
+      "bodyArgument": 1,
+      "bodyAddress": "86BBA7",
+      "bodyWeights": [
+        158,
+        32,
+        32,
+        16,
+        16,
+        2,
+        0,
+        0
+      ],
+      "projectileArgument": 255,
+      "projectileAddress": "86BC97",
+      "projectileWeights": [
+        62,
+        6,
+        98,
+        31,
+        219,
+        5,
+        117,
+        31
+      ],
+      "dispatch": [
+        "none",
+        "small health",
+        "big health",
+        "small ammo",
+        "big ammo",
+        "life",
+        "unused by these argument bands",
+        "unused by these argument bands"
+      ],
+      "pickups": "Health uses pool1628 object02/sub2 small or sub0 big; weapon ammo uses object01/sub1 small or sub0 big. Do not confuse their raw internal object IDs with level event IDs.",
+      "effectiveOutcomesOver256": {
+        "body": [
+          158,
+          32,
+          32,
+          16,
+          16,
+          2
+        ],
+        "projectile": [
+          62,
+          6,
+          98,
+          31,
+          59,
+          0
+        ]
+      },
+      "note": "FF shifts/truncates in M8 and starts X=F7; first read is indexF8 at86BC97, outside the ordinary probability rows. Preserve original subtraction bands, not renormalized probabilities. In the native fixture random244 selects choice4, object01/sub0 (big weapon ammo)."
+    }
+  },
+  "damageDropFixture": {
+    "script": "tools/bizhawk/MMX1_Amenhopper_DamageProbe.lua",
+    "sourceScriptLfSha256": "ED9B6BD7DD7AB7043782B509C4CCA8609815775886AB964C2204CD196B437145",
+    "setup": "Reuse native forest first.State from the documented Stage Select/ordinary approach. Real Y-button inputs create normal buster objects in1228. Target body then first naturally allocated projectile.",
+    "controlledInput": "Supply carry only at the target receiver overlap return849B68 for a normal-buster object whose mode is2 and collider is nonzero; original carry is recorded0. Hold/restore player invulnerabilityC13. No target HP, damage bytes, RNG, drop row, player/enemy coordinates, camera, palette/resource or stage writes.",
+    "records": 36,
+    "normalBusterHits": 3,
+    "bodyReceivers": [
+      1,
+      255
+    ],
+    "bodyCues": [
+      17,
+      35
+    ],
+    "bodyDropArgument": 1,
+    "projectileReceivers": [
+      255
+    ],
+    "projectileCues": [
+      35
+    ],
+    "projectileDropArgument": 255,
+    "rngCalls": 2,
+    "bodyDropRandom": 27,
+    "bodyDropChoice": 0,
+    "projectileDropRandom": 244,
+    "projectileDropChoice": 4,
+    "projectileResiduals": [
+      182,
+      176,
+      78,
+      47
+    ],
+    "projectileIndexBeforeIncrement": [
+      247,
+      248,
+      249,
+      250,
+      251
+    ],
+    "projectileItemType": 1,
+    "projectileItemSubtype": 0,
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/amenhopper-damage-events.csv",
+        "sha256": "6FB976D457F973B94096534553C933A82DEF5529DBD1619B9EFA44BC2F7EB59F"
+      }
+    ],
+    "boundary": "Controlled overlap service with real initialized buster/receivers, not a natural hit trajectory or impact-effect position/full native clock proof. Live adapters now connected; source drop selection and helper/cue order preserved.",
+    "allocatedItemSlot": "1628"
+  },
+  "liveBridge": {
+    "body": "XSharp.Enemies.X1/Enemies/Functional/Amenhopper.cs",
+    "projectile": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperProjectile.cs",
+    "validation": "194 selected source/model/art/terrain/inventory checks and6 scoped audio-audit checks pass. Default DX9 functional smoke passes; final optional original-slot DX9 smoke also passes own projectile weapon receiver, body damage/death/drop, prepared assets and save/RNG continuation.",
+    "boundaries": [
+      "Natural scrolling-water displacement must be supplied by host WaterOffset.",
+      "Global native hitstop/lag/RNG scheduling is not certified.",
+      "Native main/item/effect pool coverage and common explosion graphics require later calibration.",
+      "Cross-game physical weapon timing is not original X1 replay parity."
     ]
   }
 }

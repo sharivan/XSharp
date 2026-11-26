@@ -72,6 +72,12 @@
           "length": 190,
           "sha256": "E66599389BAEA1E31E91D48D006CE36A9AEB607C7BB0C45465992A93B59B8D10",
           "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 213,
+          "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+          "source": "docs/enemies/native/amenhopper-source.json"
         }
       ],
       "queueCandidates": [
@@ -85,9 +91,31 @@
               "name": "Enemy Explosion"
             }
           ]
+        },
+        {
+          "address": "849E65",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 60,
+              "context": "Common",
+              "name": "Ride Armor Punch Impact"
+            }
+          ]
+        },
+        {
+          "address": "849E79",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 17,
+              "context": "Common",
+              "name": "Enemy Damage"
+            }
+          ]
         }
       ],
-      "reviewStatus": "Body/projectile/splash source controls and NPC terrain reviewed; common explosion23 mapped. Native/controlled terrain fixtures and coupled body model pass. Live parent remains idle pending receiver/drop/pool wiring and natural-water/live parity.",
+      "reviewStatus": "Live source-derived body, independent selector6 projectile and splash enabled. Native body1/projectileFF drops and selector3 weapon damage connected; full-stage timing/graphics/audio fidelity remains unverified.",
       "eventId": 32,
       "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json",
       "semanticReview": "docs/enemies/native/amenhopper-source.json"
@@ -3326,6 +3354,6 @@
   "summary": {
     "entries": 119,
     "entriesWithSourceSpans": 57,
-    "queueCandidateReferences": 53
+    "queueCandidateReferences": 55
   }
 }

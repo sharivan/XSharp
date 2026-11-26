@@ -30,7 +30,7 @@ internal static class Program
                 PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
-                PrepareAmenhopper = args.Contains("--amenhopper-splash")
+                PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body")
             };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
@@ -88,6 +88,7 @@ internal static class Program
             if (args.Contains("--cannon-driver-body")) return CannonDriverBodySmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-ambient")) return CannonDriverAmbientSmoke.Run(engine,capturePath);
             if (args.Contains("--amenhopper-splash")) return AmenhopperSplashSmoke.Run(engine,capturePath);
+            if (args.Contains("--amenhopper-body")) return AmenhopperBodySmoke.Run(engine);
             if (args.Contains("--amenhopper-terrain")) return AmenhopperTerrainSmoke.Run(engine);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);

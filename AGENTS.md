@@ -9,6 +9,10 @@
 - Keep extracted actors that still use generic controllers in idle. Enable their
   actions only when their own original-game logic is reviewed; graphics, HP or
   audio review alone is insufficient. See `docs/enemies/generic-idle-policy.md`.
+- Prioritize functional native-controller delivery: extract/review the actor's
+  assembly, adapt its body and projectiles together, run focused validation and
+  merge a consistent result locally. Detailed original-game frame comparisons
+  and fine tuning are a later pass, not a prerequisite for enabling reviewed AI.
 
 ## Codex attribution
 

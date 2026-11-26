@@ -29,7 +29,7 @@ internal sealed class AmenhopperProjectileMotion
 
     internal void Advance(Func<ushort> random,
         Func<AmenhopperTerrainQuery,AmenhopperTerrainResult> resolve,
-        Func<bool> hitPlayer, Func<byte?> lethalWeaponDropRow, Action<byte> drop,
+        Func<bool> hitPlayer, Func<byte?> weaponDropRow, Action<byte> drop,
         Func<bool> drawWindow)
     {
         InitializesHealthAndCollider=RequestsExplosion=RequestsDraw=false;
@@ -59,7 +59,7 @@ internal sealed class AmenhopperProjectileMotion
         // Native order: terrain/depth/ground timer, player, weapon/drop, draw.
         // Leaving the draw window removes silently; it is not an impact.
         if(Contact!=0||Remaining==0||hitPlayer()){Explode();return;}
-        if(lethalWeaponDropRow() is byte row){drop(row);Explode();return;}
+        if(weaponDropRow() is byte row){drop(row);Explode();return;}
         RequestsDraw=drawWindow();if(!RequestsDraw)Finished=true;
 
         byte Terrain(Vector previous)
