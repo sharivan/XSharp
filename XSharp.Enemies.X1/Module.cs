@@ -12,6 +12,7 @@ public sealed class X1EnemiesModule : IGameContentModule
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFaller));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerMotion));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerState));
-        registry.Register(OriginalGame.X1, 0x10, (engine, subtype, origin) => subtype == 0 ? (XSharp.Engine.Entities.Sprite)engine.AddSineFaller(origin) : subtype == 1 ? XSharp.Enemies.Common.ContentEnemyRegistration.Create(engine, GroundSineFaller.Data, subtype, origin) : null);
+        // $81:D356 tests zero/nonzero; every nonzero native subtype selects group13.
+        registry.Register(OriginalGame.X1, 0x10, (engine, subtype, origin) => subtype == 0 ? (XSharp.Engine.Entities.Sprite)engine.AddSineFaller(origin) : subtype <= byte.MaxValue ? XSharp.Enemies.Common.ContentEnemyRegistration.Create(engine, GroundSineFaller.Data, subtype, origin) : null);
     }
 }

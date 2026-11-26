@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "GroundSineFaller",
+  "eventId": 16,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "81D2CF",
+  "sourcePacket": "x1/10-sine-faller",
+  "spans": [
+    {
+      "address": "81D2CF",
+      "length": 626,
+      "sha256": "A9BBD53859C423A72D00B4153CAE5A7CBFE444FA845F72230A5EACB42D70555B",
+      "purpose": "Complete object10 dispatcher, body control, contacts, terrain transitions and literal drop0"
+    },
+    {
+      "address": "8281B2",
+      "length": 203,
+      "sha256": "FFB8B8C8DE329A4496020579C4D8897321503F4D41AB13C5E7866B22029B006A",
+      "purpose": "Native acceleration and full/fractional displacement helpers"
+    },
+    {
+      "address": "84A1D0",
+      "length": 53,
+      "sha256": "F254EB2345619292EE57B33AEADB1A9F9D410C0F621EE0D53B93AF774525CD6D",
+      "purpose": "Shared object-ID instance counting, excluding caller, max two active"
+    },
+    {
+      "address": "86C8D5",
+      "length": 5,
+      "sha256": "316942818DC9709CD0F583ED8CD5C512A1FCECD50CD58A7933F7ADE1F9DD5A57",
+      "purpose": "NPC terrain/combat box center0,-2 half11,11"
+    },
+    {
+      "address": "86EF37",
+      "length": 8,
+      "sha256": "75DE7137EE2987683DDE6A8429D6E9E95197F5A3F194AF33509B2611F3A0F029",
+      "purpose": "Selector3 directory"
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "purpose": "Shared selector3 native weapon damage"
+    },
+    {
+      "address": "86BB9F",
+      "length": 8,
+      "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4",
+      "purpose": "Native drop0 weights"
+    },
+    {
+      "address": "849E10",
+      "length": 213,
+      "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+      "purpose": "Shared nonlethal11 / Ride Armor3C damage cues"
+    },
+    {
+      "address": "84A4AB",
+      "length": 27,
+      "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+      "purpose": "Centered explosion23 queue"
+    }
+  ],
+  "auditStatus": "Source-derived ground-capable pursuit/terrain/settling, corrected25-frame art, native damage/drop and prepared common audio enabled;274 focused tests and imported-Penguin DX9 smoke pass. Original runtime parity remains unverified.",
+  "variant": {
+    "nativeSubtype": "Every nonzero native subtype byte uses group13 and resource11; subtype0 retains the existing airborne SineFaller.",
+    "sourceArtBug": "Previous generic art was flying group04/resource08/palette08, only5 frames.",
+    "replacement": "Group13, resource11, paletteC6 from Penguin stage1 load0/1;25 original frames.",
+    "recipe": "ground-sine-faller-art.json",
+    "animation": "group13 selectors0..3, own sidecar",
+    "health": 1,
+    "contactDamage": 2,
+    "instanceLimit": "Shared object10 max2 including both airborne and ground variants."
+  },
+  "control": {
+    "entry": "Fall2px/update until below cameraTop+32; source anchor range gates escape.",
+    "pursuit": "Prepare down64/256, select direction from integer target X. Accelerate64/256 horizontally, move, then clamp stored speed4px. Crossing X changes acceleration to32/256 opposite travel until zero, then reacquire.",
+    "contact": "Accepted player damage latches escape. Chasing switches to escape without movement that update; next tick rises4px.",
+    "terrain": "Ground variant sweeps reviewed X1 NPC terrain after pursuit/escape, center(0,-2), half(11,11). Side/head contact enters mode8; floor contact mode10.",
+    "fall": "Mode8 initializes script1, horizontal/upward zero, gravity64/256; source does not advance animation in this state. Floor advances directly to mode10/phase2.",
+    "ground": "Mode10 plays script1 to marker, script2 and48 updates sinking0.25px/update, then script3; terminal frame24 remains until culling or destruction.",
+    "weapon": "Nonlethal receiver clears horizontal speed; selector3 values and native drop0 before explosion23 connected."
+  },
+  "audio": {
+    "directActionQueues": [],
+    "finding": "No direct action queue in81D2CF..D540. Shared hit11/punch3C/destruction23 use existing native assets; no new sound name/manifest rename required."
+  },
+  "limits": [
+    "Source anchor initialized from placement; dedicated emitter/global pool timing remains host behavior.",
+    "Existing airborne actor still has its previous controller; this milestone changes only the ground variant and shared instance counting.",
+    "No new paired original-game runtime capture or full-stage replay parity claim.",
+    "Terrain dispatch/camera/event ordering and native global slot pressure require later fine tuning."
+  ],
+  "validation": {
+    "selectedTests": 274,
+    "failed": 0,
+    "skipped": 0,
+    "source": "Revision-pinned controller/helper/shape/damage/drop spans, each script byte, ground group13 extent and paletteC6/resource11 context verified.",
+    "models": "Camera entry, accelerating move-before-clamp, reversal/deceleration, hit escape, side fall, ground sequence48, terminal frame24 and save restore.",
+    "adapters": "Subtypes1/2/128/255 route to ground variant; shared airborne/ground object10 instance cap; exact source stats.",
+    "regression": "Flamer, existing SineFaller, X1 NPC terrain, all optional actor art, inventory and58 remaining generic-idle actors; native common hit/explosion audio.",
+    "dx9": "Imported X1 Penguin with X1 physics/player/buster/common audio. Ground pursuit/floor/settling, frame24, silent actions, normal-buster one-HP death, explosion23, prepared sounds and full save/RNG continuation pass.",
+    "notRun": "No full-suite rerun or paired original-game runtime capture.",
+    "build": "LevelSmoke builds successfully; one existing CS0067 warning for Sprite.MoveEvent, zero errors."
+  }
+}

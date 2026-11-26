@@ -905,11 +905,101 @@
     {
       "game": "X1",
       "actor": "GroundSineFaller",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "81D2CF",
+          "length": 626,
+          "sha256": "A9BBD53859C423A72D00B4153CAE5A7CBFE444FA845F72230A5EACB42D70555B",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "8281B2",
+          "length": 203,
+          "sha256": "FFB8B8C8DE329A4496020579C4D8897321503F4D41AB13C5E7866B22029B006A",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "84A1D0",
+          "length": 53,
+          "sha256": "F254EB2345619292EE57B33AEADB1A9F9D410C0F621EE0D53B93AF774525CD6D",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "86C8D5",
+          "length": 5,
+          "sha256": "316942818DC9709CD0F583ED8CD5C512A1FCECD50CD58A7933F7ADE1F9DD5A57",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "86EF37",
+          "length": 8,
+          "sha256": "75DE7137EE2987683DDE6A8429D6E9E95197F5A3F194AF33509B2611F3A0F029",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "86BB9F",
+          "length": 8,
+          "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 213,
+          "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+          "source": "docs/enemies/native/ground-sine-faller-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "849E65",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 60,
+              "context": "Common",
+              "name": "Ride Armor Punch Impact"
+            }
+          ]
+        },
+        {
+          "address": "849E79",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 17,
+              "context": "Common",
+              "name": "Enemy Damage"
+            }
+          ]
+        },
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Source-derived ground-capable pursuit/terrain/settling, corrected25-frame art, native damage/drop and prepared common audio enabled;274 focused tests and imported-Penguin DX9 smoke pass. Original runtime parity remains unverified.",
       "eventId": 16,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/GroundSineFaller.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/GroundSineFaller.json",
+      "semanticReview": "docs/enemies/native/ground-sine-faller-source.json"
     },
     {
       "game": "X1",
@@ -3747,7 +3837,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 62,
-    "queueCandidateReferences": 66
+    "entriesWithSourceSpans": 63,
+    "queueCandidateReferences": 69
   }
 }

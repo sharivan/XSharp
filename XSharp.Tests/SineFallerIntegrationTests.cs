@@ -31,8 +31,10 @@ public class SineFallerIntegrationTests : IDisposable
             var sequence = sheet.AddFrameSquence(name);
             sequence.AddFrame(new Box(0, 0, 24, 28), SineFaller.HITBOX, 1, true);
         }
-        SetField("spriteSheetsByName", new Dictionary<string, int> { ["SineFaller"] = 0 });
-        SetField("spriteSheets", new List<SpriteSheet> { sheet });
+        var groundSheet = new TestSpriteSheet();
+        XSharp.Enemies.Common.EnemyDefinition.AddSequences(groundSheet, XSharp.Enemies.X1.GroundSineFaller.Data);
+        SetField("spriteSheetsByName", new Dictionary<string, int> { ["SineFaller"] = 0, [XSharp.Enemies.X1.GroundSineFaller.Data.Key] = 1 });
+        SetField("spriteSheets", new List<SpriteSheet> { sheet, groundSheet });
         SetField("spawnedEntities", new EntitySet<Entity>());
         SetField("removedEntities", new EntitySet<Entity>());
         SetField("partition", new Partition<Entity>(new Box(0, 0, 512, 512), 2, 2));
@@ -40,6 +42,7 @@ public class SineFallerIntegrationTests : IDisposable
         SetField("precacheActions", new Dictionary<string, PrecacheAction>
         {
             [typeof(SineFaller).AssemblyQualifiedName!] = new PrecacheAction(typeof(SineFaller)) { Called = true },
+            [typeof(XSharp.Enemies.X1.GroundSineFaller).AssemblyQualifiedName!] = new PrecacheAction(typeof(XSharp.Enemies.X1.GroundSineFaller)) { Called = true },
             [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true }
         });
         Camera camera = engine.Entities.Create<Camera>(new { Width = (XSharp.Math.Fixed.FixedSingle)256, Height = (XSharp.Math.Fixed.FixedSingle)224 });
@@ -90,13 +93,25 @@ public class SineFallerIntegrationTests : IDisposable
         Assert.True(result.SpawnOnNear);
     }
 
-    [Fact]
-    public void UnsupportedSubtypeDoesNotFallThroughToAnUnrelatedLegacyEnemy()
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(128)] [InlineData(255)]
+    public void EveryNonzeroNativeSubtypeSelectsTheGroundVariant(ushort subtype)
     {
         var romLoader = new MMXCoreLoader();
         typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte)0);
         SetField("mmx", romLoader);
-        Assert.Null(engine.AddObjectEvent(0x10, 2, (40, 33)));
+        var actor = Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(engine.AddObjectEvent(0x10, subtype, (40, 33)));
+        Assert.Equal(subtype, actor.Subtype); Assert.Equal(new Vector(40, 33), actor.Origin);
+    }
+
+    [Fact]
+    public void AirAndGroundVariantsShareTheOriginalObjectTenInstanceLimit()
+    {
+        var ground = engine.Entities.Create<XSharp.Enemies.X1.GroundSineFaller>(new { Origin = new Vector(40, 33) }).Target;
+        ground.Spawn(); ground.NotifySpawn(); ground.PostSpawn();
+        var firstAir = Spawn((80, 33));
+        var secondAir = Spawn((120, 33));
+        Assert.False(ground.MarkedToRemove); Assert.False(firstAir.MarkedToRemove); Assert.True(secondAir.MarkedToRemove);
     }
 
     [Fact]

@@ -2,7 +2,6 @@
   "schema": 1,
   "policy": "Extracted actors that still depend on the common generic brain are held in Idle until their own native controller is reviewed. This is independent of art/HP/audio source review and is not a native parity claim.",
   "idleActors": [
-    "XSharp.Enemies.X1.GroundSineFaller",
     "XSharp.Enemies.X1.Gulpfer",
     "XSharp.Enemies.X1.Hotarion",
     "XSharp.Enemies.X1.LadderYadder",
@@ -70,7 +69,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 59,
+    "idleActorCount": 58,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [

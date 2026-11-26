@@ -196,6 +196,20 @@ map writes use prepared level maps and local placement patches. Exact native
 slots, lag, resource priority, debris, shake and terrain-edge cases remain later
 calibration; no complete original-runtime parity certification is added.
 
+[Ground Sine Faller](ground-sine-faller-source.json) now runs the nonzero-subtype
+object10 pursuit, escape, terrain fall and landing/settling states. Resource11,
+group13 and paletteC6 supply its 25 frames; the preceding generic export wrongly
+used the five-frame airborne sheet. The checked-in
+[scoped art recipe](ground-sine-faller-art.json) regenerates the corrected assets.
+All nonzero native subtype bytes select this ground variant; zero retains the
+existing airborne actor. Both variants share the source two-instance count.
+Source acceleration64, deceleration32, move-before-clamp, escape4px, gravity64,
+ground wait48, native damage/drop0 and silent state actions are implemented.
+Paired original runtime/camera/pool fine tuning remains distinct from this
+functional source conversion. Imported Penguin DX9 smoke verifies floor/settling,
+terminal frame24, source one-HP buster death, explosion23, prepared audio and
+save/RNG continuation.
+
 [Flamer](flamer-source.json) now runs its source facing/proximity body and four
 separate object38 flame links using group5A scripts0..3. The body waits3, attacks
 for80 and reloads60; each link extends in turn, holds its own offset, follows a

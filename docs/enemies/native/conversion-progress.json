@@ -191,9 +191,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/10-object-10",
       "Entry": "81D2CF",
-      "Status": "pending native translation",
-      "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "Status": "Source-derived ground-capable pursuit, terrain fall/settling and25-frame native ground resources enabled; fine tuning pending",
+      "Recipe": "ground-sine-faller-art.json",
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "ground-sine-faller-source.json",
+      "FocusedValidation": "274 selected tests and imported Penguin DX9 smoke pass: source25-frame palette/animation art, terrain settling, native stats/damage/drop, silent actions, prepared audio and full save/RNG continuation. Original replay parity not verified."
     },
     {
       "Game": "X1",

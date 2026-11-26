@@ -3,12 +3,15 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 59 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 58 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 Flamer now uses its reviewed body and independently animated four-link flame
 controller. It no longer belongs to the generic idle list; source timing/combat
 and focused runtime coverage are recorded in `native/flamer-source.json`.
+Ground Sine Faller also uses its reviewed nonzero-subtype pursuit/terrain/settling
+controller and corrected group13 ground art, documented separately in
+`native/ground-sine-faller-source.json`.
 
 The policy stops automatic movement, gravity integration, patrols, jumps, attacks,
 child spawning from generic death profiles, player capture, Weather Seed hatching

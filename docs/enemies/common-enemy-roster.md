@@ -76,7 +76,7 @@ entity factory; they are not additional original object-event IDs.
 | DodgeBlaster | `13` | Stationary / Horizontal |
 | FlamePillar | `47` | Stationary / None |
 | Flamer | `38` | Native player-facing body, linked four-part flames and independent fade; calibration deferred |
-| GroundSineFaller | `10` | Hop / None |
+| GroundSineFaller | `10` | Native pursuit, terrain fall/settling and own 25-frame ground variant; calibration deferred |
 | Gulpfer | `1D` | Swim / None |
 | Hotarion | `37` | Wave / Drop |
 | Iworm | `06` | Patrol / None |

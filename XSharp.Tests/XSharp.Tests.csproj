@@ -40,6 +40,7 @@
     <None Include="../docs/enemies/native/crusher-source.json" Link="Fixtures/Enemies/crusher-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/death-rogumer-cannon-source.json" Link="Fixtures/Enemies/death-rogumer-cannon-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/flamer-source.json" Link="Fixtures/Enemies/flamer-source.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/ground-sine-faller-source.json" Link="Fixtures/Enemies/ground-sine-faller-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/amenhopper-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/cannon-driver-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/disk-boy-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

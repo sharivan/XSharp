@@ -82,7 +82,7 @@ public class SineFaller : Enemy
         base.OnPostSpawn();
         int active = 0;
         foreach (var entity in Engine.Entities)
-            if (entity is SineFaller && entity.Alive && !entity.MarkedToRemove)
+            if (entity is SineFaller or XSharp.Enemies.X1.GroundSineFaller && entity.Alive && !entity.MarkedToRemove)
                 active++;
         if (active > MAX_ACTIVE_INSTANCES)
             Kill();
