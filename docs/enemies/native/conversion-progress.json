@@ -204,9 +204,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/1d-gulpfer",
       "Entry": "82A33A",
-      "Status": "pending native translation",
+      "Status": "Static coupled capture/suction/struggle/death paths and native scripts/data preserved; native adapter pending, generic idle retained",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "gulpfer-source.json"
     },
     {
       "Game": "X1",

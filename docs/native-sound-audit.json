@@ -1004,11 +1004,66 @@
     {
       "game": "X1",
       "actor": "Gulpfer",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "82A33A",
+          "length": 1178,
+          "sha256": "7C64F2CB2DDCC731718D6A07C07FEEB40050F2C4B9ED88117F5737AC943CC41F",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "86CB2E",
+          "length": 24,
+          "sha256": "B17BDE72E42F9F5F5E9637B255DD20ED353E04624B50D81D23684B3AD5736141",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "86EE37",
+          "length": 128,
+          "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "86BB5A",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "849DC8",
+          "length": 72,
+          "sha256": "292EE23E4B548B84CEBA4AF17126DA128CF7911BE2EB4E682F1E00D76CAD09E2",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "849F85",
+          "length": 68,
+          "sha256": "3786E95B7B7A63E0104A5AE876469A16A209CCB73D0FBC7EEBB4384E711DAB7F",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "82A376",
+          "target": "8088A2",
+          "catalogMappings": []
+        },
+        {
+          "address": "82A701",
+          "target": "8088A2",
+          "catalogMappings": []
+        }
+      ],
+      "reviewStatus": "Preparatory source review and scripts/data preserved. Gulpfer remains in generic idle; native coupled player-capture controller and its audio timing are pending.",
       "eventId": 29,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Gulpfer.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Gulpfer.json",
+      "semanticReview": "docs/enemies/native/gulpfer-source.json"
     },
     {
       "game": "X1",
@@ -3837,7 +3892,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 63,
-    "queueCandidateReferences": 69
+    "entriesWithSourceSpans": 64,
+    "queueCandidateReferences": 71
   }
 }
