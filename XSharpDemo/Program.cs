@@ -67,7 +67,7 @@ internal static class Program
             manager.Context.Armor = LevelSandbox.SandboxArmorOptions.ParseParts(armorPartsArgument[armorOption.Length..]);
         form.Text = $"XSharp Level Sandbox - {(levelArg == null ? game + "/" + stage.ToString("D2") : Path.GetFileNameWithoutExtension(levelPath))} - checkpoint {checkpoint}";
 #else
-        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.DemoGameManager("XSharp.PenguinDemo", new XSharp.Demo.PenguinLevel());
+        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.DemoGameManager("XSharp.PenguinDemo", XSharp.Engine.Levels.LevelDefinition.FromResource("X1/Penguin", typeof(Program).Assembly, "XSharp.Demo.Assets.Levels.Penguin.xlevel"));
         form.Text = "XSharp - Chill Penguin Demo";
 #endif
         dynamic initializers = new ExpandoObject();

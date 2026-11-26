@@ -44,7 +44,7 @@ An asset is a ZIP containing the original JSON resource hierarchy:
 | `blocks/blocks.json`, `scenes/scenes.json`, `layouts/layouts.json` | Map/block/scene references and foreground/background layout grids |
 | `checkpoints/checkpoints.json` | Ordered checkpoints, world bounds, spawn/camera/background, scroll, resource selectors, raw checkpoint records and X1 teleport collision delay |
 | `entities/entities.json` | Supported items, doors/triggers, `ambient_generic`, `logic_script` and `original_object` events retaining object ID/subtype |
-| `scripts/scripts.json` | Optional named script sources/languages for `logic_script` entities; see [engine scripting](scripting.md) |
+| `scripts/scripts.json`, `scripts/*` | Optional manifest aliases/languages and embedded source files for `logic_script` entities; see [engine scripting](scripting.md) |
 | `events/native.json` | Ordered source event identities/positions and raw match/flag bytes, including events without an engine implementation |
 | `resources/index.json` | Selector triples mapped to shared snapshots; null means reuse base graphics |
 | `resources/snapshots/*.xlevel` | Deduplicated palette/tileset/tilemap snapshots; geometry/entities remain in the base asset |
@@ -84,15 +84,16 @@ engine.LoadLevel(level);
 
 `LevelDefinition` can instead open an embedded resource or any supplied stream.
 A derived class overrides `OnLoaded`, `OnReady`, `OnPlayerSpawned`, `OnUnloaded`
-and boss-door callbacks. `XSharpDemo.PenguinLevel` embeds the Penguin asset and
-owns its music and authored door-map changes. Those edits are no longer inside
-the engine. Asset metadata selects the original game's X physics profile unless
+and boss-door callbacks when a host needs C# behavior. The Penguin package
+carries its music manifest, `scripts/Penguin.lua` and `logic_script` event
+subscription itself; the demo opens it through a plain `LevelDefinition`.
+No Penguin-specific class is needed, and the same file works in LevelSandbox. Asset metadata selects the original game's X physics profile unless
 the host explicitly configures `PlayerPhysics` or `XSHARP_PHYSICS`.
 
 ## Hosts
 
 - `XSharpDemo`: only the Penguin demo, using `DemoGameManager` and its embedded
-  `PenguinLevel`. Changing legacy ROM/stage constants does not change this host.
+  level package through `LevelDefinition.FromResource`. Changing legacy ROM/stage constants does not change this host.
 - `XSharp.LevelSandbox`: a separate level test host with external copied assets
   from all three games, no campaign progression and no life consumption on death.
 

@@ -14,6 +14,7 @@ public sealed class LevelPackage
     private const long MaxEntryBytes = 64 * 1024 * 1024;
     private const long MaxArchiveBytes = 256 * 1024 * 1024;
     public IReadOnlyDictionary<string, JsonElement> Entries { get; }
+    public IReadOnlyDictionary<string, string> ScriptSources { get; }
     private readonly Dictionary<string, byte[]> snapshots;
     private readonly Dictionary<string, LevelPackage> loadedSnapshots = [];
     private readonly Dictionary<LevelResourceState, string> resourceIndex = [];
@@ -42,9 +43,10 @@ public sealed class LevelPackage
         return selected;
     }
 
-    private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources)
+    private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources, Dictionary<string, string> scripts)
     {
         Entries = new ReadOnlyDictionary<string, JsonElement>(entries);
+        ScriptSources = new ReadOnlyDictionary<string, string>(scripts);
         snapshots = resources;
         Validate();
         if (entries.TryGetValue("resources/index.json", out var index))
@@ -87,6 +89,7 @@ public sealed class LevelPackage
         var entries = basis == null ? new Dictionary<string, JsonElement>(StringComparer.Ordinal) : new Dictionary<string, JsonElement>(basis.Entries, StringComparer.Ordinal);
         if (basis != null) entries.Remove("resources/index.json");
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var scripts = basis == null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(basis.ScriptSources, StringComparer.Ordinal);
         var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         long total = 0;
         foreach (var entry in archive.Entries)
@@ -94,6 +97,17 @@ public sealed class LevelPackage
             total = checked(total + entry.Length);
             if (entry.Length > MaxEntryBytes || total > MaxArchiveBytes)
                 throw new InvalidDataException("The level archive exceeds the supported size.");
+            if (entry.FullName.StartsWith("scripts/", StringComparison.Ordinal) && !entry.FullName.EndsWith("/", StringComparison.Ordinal)
+                && !entry.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                if (entry.FullName.Contains('\\') || entry.FullName.Contains(':') || entry.FullName.Split('/').Any(p => p is "" or "." or "..")
+                    || !seen.Add(entry.FullName)) throw new InvalidDataException("Invalid or duplicate script source path.");
+                using var source = entry.Open();
+                try { scripts[entry.FullName] = XSharp.Scripting.ScriptSourceFile.Read(source, 262144); }
+                catch (Exception ex) when (ex is XSharp.Scripting.ScriptException or System.Text.DecoderFallbackException)
+                { throw new InvalidDataException($"Invalid script source '{entry.FullName}'.", ex); }
+                continue;
+            }
             if (entry.FullName.StartsWith("resources/", StringComparison.Ordinal) && entry.FullName.EndsWith(".xlevel", StringComparison.Ordinal))
             {
                 using var source = entry.Open(); using var buffer = new MemoryStream(); source.CopyTo(buffer);
@@ -119,7 +133,7 @@ public sealed class LevelPackage
 
         try
         {
-            return new LevelPackage(entries, resources);
+            return new LevelPackage(entries, resources, scripts);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {

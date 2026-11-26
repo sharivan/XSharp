@@ -1448,6 +1448,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         customLevel?.PlayMusic(this);
         CurrentLevelDefinition?.OnReady(this);
+        DispatchLevelScriptEvent("OnReady");
         FadingControl.Reset();
         FadingControl.Start(Color.Black, 26, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
     }
@@ -2407,6 +2408,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SpawnX(spawnPos, romLoaded && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
         GameManager?.OnPlayerSpawned(this);
         CurrentLevelDefinition?.OnPlayerSpawned(this);
+        DispatchLevelScriptEvent("OnPlayerSpawned");
         HP?.Spawn();
 
         Camera.FocusOn = Player;
@@ -5816,8 +5818,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return door;
     }
 
-    private void DoorOpening(bool secondDoor) => CurrentLevelDefinition?.OnBossDoorOpening(this, secondDoor);
-    private void DoorClosing(bool secondDoor) => CurrentLevelDefinition?.OnBossDoorClosed(this, secondDoor);
+    private void DoorOpening(bool secondDoor)
+    {
+        CurrentLevelDefinition?.OnBossDoorOpening(this, secondDoor);
+        DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(secondDoor));
+    }
+    private void DoorClosing(bool secondDoor)
+    {
+        CurrentLevelDefinition?.OnBossDoorClosed(this, secondDoor);
+        DispatchLevelScriptEvent("OnBossDoorClosed", XSharp.Scripting.ScriptValue.From(secondDoor));
+    }
 
     public void FreezeSprites(int frames, Action onComplete, params Sprite[] exceptions)
     {

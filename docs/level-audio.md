@@ -22,8 +22,9 @@ The `.xlevel` ZIP's `level.json` accepts an optional `music` object:
 ```
 
 This is the declaration shipped in the Penguin demo's imported asset. The
-original geometry and all other ZIP entries are unchanged. Its C# level and Lua
-script no longer select or start that music.
+original geometry is unchanged. Its door script is also contained in the package;
+there is no Penguin-specific C# level class, and Lua does not select or start the
+default music.
 
 `file` is relative to `BaseEngine.SoundAssetsDirectory` (normally
 `Assets/Sounds`). Rooted paths, traversal, empty components and unsupported

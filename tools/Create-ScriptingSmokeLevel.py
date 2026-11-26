@@ -17,10 +17,13 @@ def main():
     if args.input.resolve() == args.output.resolve():
         parser.error("The output must differ from the input.")
     with ZipFile(args.input) as source:
-        if "scripts/scripts.json" in source.namelist():
-            parser.error("Use the unmodified Penguin demo package as input.")
+        scripts = json.loads(source.read("scripts/scripts.json")) if "scripts/scripts.json" in source.namelist() else []
+        if any(item["id"] == "package/test" for item in scripts):
+            parser.error("The input already contains the smoke fixture script.")
         with ZipFile(args.output, "w") as target:
             for entry in source.infolist():
+                if entry.filename == "scripts/scripts.json":
+                    continue
                 data = source.read(entry)
                 if entry.filename == "entities/entities.json":
                     entities = json.loads(data)
@@ -34,10 +37,11 @@ def main():
                     ])
                     data = json.dumps(entities, separators=(",", ":")).encode("utf-8")
                 target.writestr(entry, data)
-            target.writestr("scripts/scripts.json", json.dumps([
+            scripts.extend([
                 {"id": "package/test", "language": "lua", "source":
                  "local n=0; function Think() n=n+1 end; function Value() return n end"}
-            ]))
+            ])
+            target.writestr("scripts/scripts.json", json.dumps(scripts))
     print(args.output.resolve())
 
 

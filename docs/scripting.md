@@ -77,11 +77,11 @@ enable/disable controls apply. Script errors set `LastError`, disable the entity
 and emit `OnScriptError`; a faulted scope is not resumed with partially executed
 instructions. A fresh spawn starts a fresh scope.
 
-The Penguin demo now uses the embedded
-`XSharpDemo/Assets/Scripts/Penguin.lua` for its door-panel map edits. Its music is
-declared in the imported level's `level.json`, following the preference for
-declarative level audio. Its C# level class only precaches script dependencies
-and forwards door events to the `LogicScript`; it holds no interpreter object.
+The Penguin level package contains `scripts/Penguin.lua`, its manifest alias
+and an opted-in `logic_script` entity. The engine forwards door events directly
+to that scope; there is no Penguin-specific C# level class or separate Lua
+resource. Its music remains declared in `level.json`. Both the demo's embedded
+package and the LevelSandbox's X1/08 package carry this behavior.
 
 ## Imported level packages
 
@@ -90,7 +90,7 @@ An `.xlevel` can contain scripts without a compiled level subclass. Add
 
 ```json
 [
-  { "id": "stage/controller", "language": "lua", "source": "function Think() end" }
+  { "id": "stage/controller", "language": "lua", "file": "scripts/controller.lua" }
 ]
 ```
 
@@ -103,10 +103,34 @@ Add an entity in `entities/entities.json`:
     "script": "stage/controller",
     "targetname": "stage_logic",
     "thinkfunction": "Think",
-    "enabled": true
+    "enabled": true,
+    "levelEvents": true
   }
 }
 ```
+
+Put the UTF-8 source itself at `scripts/controller.lua` inside the ZIP. Lua
+files are automatically available by archive path, so `"script":
+"scripts/controller.lua"` works without a script manifest. A manifest can assign
+a friendly ID or declare a different adapter language; explicit file languages
+are preserved for path aliases too. The older inline `source` field remains
+supported, but a definition must specify exactly one of `source` or `file`.
+Archive source paths stay inside `scripts/`, and reads reject duplicate entries,
+invalid source encoding and oversized source before execution.
+
+An entity with `"levelEvents": true` receives optional `OnReady()`,
+`OnPlayerSpawned()`, `OnBossDoorOpening(secondDoor)` and
+`OnBossDoorClosed(secondDoor)` functions directly from the engine. Missing
+functions are ignored. Disabled/unsubscribed scopes do not receive them; the
+subscription is serialized with the entity. Other hosts can explicitly dispatch
+their own events through `DispatchLevelScriptEvent(name, arguments)`.
+
+Trusted C# hosts can load a separate authored file during level precache with
+`engine.PrecacheScriptFile("stage/controller", "Assets/Scripts/controller.lua")`.
+The loaded contents enter the same immutable scope library and save payload as
+packaged files. `RunScriptFile` still resolves a precached ID/path; it does not
+perform filesystem reads during gameplay. This keeps file loading out of the
+sandbox's exposed API.
 
 IDs must be unique and every entity reference must resolve during package
 preflight. Script assets are registered before those entities are created;
@@ -224,3 +248,8 @@ The level smoke host creates output-muted NAudio channels before loading starts.
 Muting is independent of logical channel volume, so stage transitions, music
 changes, gain changes and save-state volume restoration cannot make tests audible.
 Decoding, playback/cursor advancement and audio serialization still execute.
+
+The [packaged-level validation record](packaged-level-scripting-validation.json)
+also covers the wrapper-free Penguin package, raw source files, manifest file
+aliases, direct engine door events and the Sandbox copy with its original
+resource snapshots preserved.

@@ -24,7 +24,7 @@ internal static class Program
             // Share a host's existing asset tree instead of copying regenerated audio into tests.
             Environment.CurrentDirectory = args.FirstOrDefault(a => a.StartsWith("--content-root=")) is { } contentRoot
                 ? Path.GetFullPath(contentRoot[15..]) : AppContext.BaseDirectory;
-            var level = new ProbeLevel(file == null ? new XSharp.Demo.PenguinLevel() : LevelDefinition.FromFile(file))
+            var level = new ProbeLevel(file == null ? LevelDefinition.FromResource("X1/Penguin", System.Reflection.Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel") : LevelDefinition.FromFile(file))
             {
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
                 PrepareSubTanks = args.Contains("--sub-tank"),
@@ -135,10 +135,10 @@ internal static class Program
             }
             if (file == null)
             {
-                level.OnBossDoorOpening(engine, true);
+                engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
                 var doorScene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
                 if (doorScene.GetMapFrom((240, 112)).ID != 0x176) throw new InvalidOperationException("Penguin door-open logic did not use the native map IDs.");
-                level.OnBossDoorClosed(engine, true);
+                engine.DispatchLevelScriptEvent("OnBossDoorClosed", XSharp.Scripting.ScriptValue.From(true));
                 if (doorScene.GetMapFrom((240, 112)).ID != 0x172) throw new InvalidOperationException("Penguin door-close logic did not restore its authored map.");
             }
             var alternatives = engine.CurrentLevelPackage.AvailableResourceStates.Where(s => s != engine.CurrentResourceState).ToArray();
@@ -231,7 +231,7 @@ internal static class Program
         }
         using var saved = new MemoryStream();
         bool authoredDoor = engine.CurrentLevelDefinition.Id == "X1/Penguin";
-        if (authoredDoor) engine.CurrentLevelDefinition.OnBossDoorOpening(engine, true);
+        if (authoredDoor) engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
         foreach (var p in probes)
         {

@@ -90,6 +90,77 @@ public partial class LadderGapPhysicsTests
         typeof(BaseEngine).GetProperty("LevelAssetsPrecached")!.SetValue(engine, true);
         Assert.Throws<InvalidOperationException>(() => engine.PrecacheScript("late", "n=1"));
     }
+
+    [Fact]
+    public void LevelEventsReachOnlyOptedInEnabledScopesAndUseTheEngineDoorHooks()
+    {
+        const string source = """
+            local n=0
+            function OnBossDoorOpening(second) n=n+(second and 10 or 1) end
+            function OnBossDoorClosed(second) n=n+(second and 100 or 2) end
+            function Value() return n end
+            """;
+        var listener = ScriptEntity(source); listener.ReceiveLevelEvents = true;
+        var unrelated = ScriptEntity(source);
+        typeof(BaseEngine).GetMethod("DoorOpening", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, [true]);
+        typeof(BaseEngine).GetMethod("DoorClosing", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, [false]);
+        Assert.Equal(12, listener.CallFunction("Value").AsNumber());
+        Assert.Equal(0, unrelated.CallFunction("Value").AsNumber());
+        engine.DispatchLevelScriptEvent("OptionalMissingFunction"); Assert.Null(listener.LastError);
+        listener.Disable(); engine.DispatchLevelScriptEvent("OnBossDoorOpening", ScriptValue.From(true)); listener.Enable();
+        Assert.Equal(12, listener.CallFunction("Value").AsNumber());
+    }
+
+    [Fact]
+    public void InitiallyDisabledScriptsDoNotReceiveEventsBeforeTheirDeferredSpawnCompletes()
+    {
+        engine.PrecacheScript("disabled", "n=0; function OnReady() n=n+1 end; function Value() return n end");
+        var script = engine.AddLogicScript("disabled"); script.StartEnabled = false; script.ReceiveLevelEvents = true;
+        engine.DispatchLevelScriptEvent("OnReady");
+        script.NotifySpawn(); script.PostSpawn(); script.Enable();
+        Assert.Equal(0, script.CallFunction("Value").AsNumber());
+    }
+
+    [Fact]
+    public void HostPrecachedFilesRemainExecutableAfterTheFileDisappearsAndCannotBeLoadedDuringGameplay()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "xsharp-source-" + Guid.NewGuid().ToString("N") + ".lua");
+        try
+        {
+            File.WriteAllText(path, "function Value() return 17 end");
+            engine.PrecacheScriptFile("file/helper", path);
+            File.Delete(path);
+            var script = ScriptEntity("function Value() return 0 end");
+            script.RunScriptFile("file/helper");
+            Assert.Equal(17, script.CallFunction("Value").AsNumber());
+            typeof(BaseEngine).GetProperty("LevelAssetsPrecached")!.SetValue(engine, true);
+            Assert.Throws<InvalidOperationException>(() => engine.PrecacheScriptFile("late", path));
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
+    [Fact]
+    public void RawPackagedLuaFilesExecuteWithoutAManifestOrCompiledLevelBridge()
+    {
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonNode.Parse("""{"ClassName":"logic_script","Properties":{"script":"scripts/main.lua","levelEvents":true}}"""));
+        using var stream = LevelPackageTests.Archive(fixture);
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Update, true))
+        {
+            using (var writer = new StreamWriter(zip.CreateEntry("scripts/main.lua").Open()))
+                writer.Write("local n=0; function OnReady() n=8 end; function Value() return n end");
+            using (var writer = new StreamWriter(zip.CreateEntry("scripts/helper.lua").Open()))
+                writer.Write("function Value() return 19 end");
+        }
+        stream.Position = 0;
+        var package = LevelPackage.Read(stream);
+        foreach (var action in LevelEntityLoader.Prepare(package)) action(engine);
+        engine.DispatchLevelScriptEvent("OnReady");
+        var scope = engine.Entities.OfType<LogicScript>().Single();
+        Assert.Equal(8, scope.CallFunction("Value").AsNumber());
+        scope.RunScriptFile("scripts/helper.lua");
+        Assert.Equal(19, scope.CallFunction("Value").AsNumber()); Assert.Null(scope.LastError);
+    }
 }
 
 public sealed class ScriptLevelPackageTests

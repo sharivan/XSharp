@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.IO;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed.Geometry;
@@ -19,6 +20,21 @@ public abstract partial class BaseEngine
     {
         RequireAssetPrecache("script:" + id);
         Scripts.Precache(id, source, language);
+    }
+
+    /// <summary>Host-only source file loading, restricted to the level precache window.</summary>
+    public void PrecacheScriptFile(string id, string path, string language = "lua")
+    {
+        RequireAssetPrecache("script-file:" + id);
+        using var stream = File.OpenRead(path);
+        PrecacheScript(id, ScriptSourceFile.Read(stream, Scripts.Limits.SourceCharacters), language);
+    }
+
+    /// <summary>Trusted host event dispatch to opted-in level scopes; missing optional callbacks are ignored.</summary>
+    public void DispatchLevelScriptEvent(string function, params ScriptValue[] arguments)
+    {
+        foreach (var script in Entities.OfType<LogicScript>().Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove).ToArray())
+            script.DispatchLevelEvent(function, arguments);
     }
 
     /// <summary>Create during level loading. Scripts start in the first ordinary controller update.</summary>

@@ -28,9 +28,11 @@ public class LogicScript : LogicalEntity
     [Property] public string Source { get; set; } = "";
     [Property] public string ThinkFunction { get; set; } = "Think";
     [Property] public bool StartEnabled { get; set; } = true;
+    [Property] public bool ReceiveLevelEvents { get; set; }
     public string LastError { get; private set; }
     [Output] public event EntityEvent OnScriptError;
     public int PendingCallCount => pending.Count;
+    private bool CanExecute => Enabled && (!Spawning || StartEnabled) && LastError == null;
 
     public override void Spawn()
     {
@@ -76,7 +78,7 @@ public class LogicScript : LogicalEntity
     /// <summary>Trusted C# or entity I/O entry. The called function still has only its explicit script API.</summary>
     public ScriptValue CallFunction(string function, params ScriptValue[] arguments)
     {
-        if (!Enabled || LastError != null) return ScriptValue.Nil;
+        if (!CanExecute) return ScriptValue.Nil;
         try
         {
             InitializeScript();
@@ -87,10 +89,21 @@ public class LogicScript : LogicalEntity
 
     [Input] public void CallScriptFunction(string function) => CallFunction(function);
 
+    internal void DispatchLevelEvent(string function, ScriptValue[] arguments)
+    {
+        if (!ReceiveLevelEvents || !CanExecute) return;
+        try
+        {
+            InitializeScript();
+            if (Session().HasFunction(function)) Session().Call(function, arguments);
+        }
+        catch (Exception ex) { Fail(ex); }
+    }
+
     /// <summary>Runs a precached source in this scope. This input never reads a filesystem path.</summary>
     [Input] public void RunScriptFile(string id)
     {
-        if (!Enabled || LastError != null) return;
+        if (!CanExecute) return;
         try
         {
             InitializeScript();
@@ -103,7 +116,7 @@ public class LogicScript : LogicalEntity
 
     [Input] public void RunScriptCode(string code)
     {
-        if (!Enabled || LastError != null) return;
+        if (!CanExecute) return;
         try { InitializeScript(); Session().Execute(code, ScriptId ?? "logic_script"); }
         catch (Exception ex) { Fail(ex); }
     }

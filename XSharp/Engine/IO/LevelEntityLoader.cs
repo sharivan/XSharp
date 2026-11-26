@@ -89,16 +89,45 @@ internal static class LevelEntityLoader
     {
         var result = new List<Action<BaseEngine>>();
         var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
+        var fileLanguages = new Dictionary<string, string>(StringComparer.Ordinal);
         if (package.Entries.TryGetValue("scripts/scripts.json", out var definitions))
             foreach (var definition in definitions.EnumerateArray())
             {
                 string id = definition.GetProperty("id").GetString();
                 string language = definition.TryGetProperty("language", out var lang) ? lang.GetString() : "lua";
-                string source = definition.GetProperty("source").GetString();
+                bool inline = definition.TryGetProperty("source", out var sourceValue);
+                bool file = definition.TryGetProperty("file", out var fileValue);
+                if (inline == file) throw new InvalidDataException("A script must declare exactly one source or file.");
+                string source = inline ? sourceValue.GetString() : package.ScriptSources.TryGetValue(fileValue.GetString(), out var text)
+                    ? text : throw new InvalidDataException("Script manifest references a missing source file.");
+                if (file)
+                {
+                    string path = fileValue.GetString();
+                    if (fileLanguages.TryGetValue(path, out string previous) && !string.Equals(previous, language, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("A script file cannot declare conflicting languages.");
+                    fileLanguages[path] = language;
+                }
                 if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(language) || source == null || source.Length > 262144
                     || !scripts.TryAdd(id, (language, source))) throw new InvalidDataException("Invalid or duplicate level script.");
                 result.Add(engine => engine.PrecacheScript(id, source, language));
             }
+        // File paths are usable asset IDs. Lua is inferred only when no manifest language was declared.
+        foreach (var pair in package.ScriptSources)
+        {
+            if (!fileLanguages.TryGetValue(pair.Key, out string language))
+            {
+                if (!pair.Key.EndsWith(".lua", StringComparison.OrdinalIgnoreCase)) continue;
+                language = "lua";
+            }
+            if (scripts.TryGetValue(pair.Key, out var existing))
+            {
+                if (!string.Equals(existing.Language, language, StringComparison.OrdinalIgnoreCase) || existing.Source != pair.Value)
+                    throw new InvalidDataException("Conflicting script file alias.");
+                continue;
+            }
+            scripts.Add(pair.Key, (language, pair.Value));
+            result.Add(engine => engine.PrecacheScript(pair.Key, pair.Value, language));
+        }
         if (!package.Entries.TryGetValue("entities/entities.json", out var entities))
             return result;
         foreach (var entity in entities.EnumerateArray())
@@ -130,12 +159,14 @@ internal static class LevelEntityLoader
                 string target = properties.TryGetProperty("targetname", out var targetName) ? targetName.GetString() : null;
                 string think = properties.TryGetProperty("thinkfunction", out var thinkName) ? thinkName.GetString() : "Think";
                 bool enabled = !properties.TryGetProperty("enabled", out var enabledValue) || enabledValue.GetBoolean();
+                bool levelEvents = properties.TryGetProperty("levelEvents", out var eventValue) && eventValue.GetBoolean();
                 result.Add(engine =>
                 {
                     var script = engine.AddLogicScript(id, target);
                     script.ThinkFunction = think;
                     // Spawn is deferred: initialize Enabled through init parameters to survive PostSpawn reset.
                     script.StartEnabled = enabled;
+                    script.ReceiveLevelEvents = levelEvents;
                 });
             }
             else if (name == "original_object")

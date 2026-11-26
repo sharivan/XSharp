@@ -40,7 +40,7 @@ internal static class Program
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
             BaseEngine.Initialize(typeof(ReplayEngine), init, new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule() },
-                new DemoGameManager("X1.RideArmorParity", new XSharp.Demo.PenguinLevel()) { InitialCheckpoint = 1 });
+                new DemoGameManager("X1.RideArmorParity", XSharp.Engine.Levels.LevelDefinition.FromResource("X1/Penguin", System.Reflection.Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel")) { InitialCheckpoint = 1 });
             var engine = (ReplayEngine)BaseEngine.Engine;
             engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX with { AllowHeldDashGroundJumps = false };
             for (int c = 0; c < 8; c++) engine.GetSoundChannelByIndex(c).Volume = 0;
