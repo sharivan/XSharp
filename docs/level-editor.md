@@ -124,6 +124,20 @@ decoded caches. Double-click previews; only Use selected applies the track.
 Switching tracks resets explicit timing to -1 so the engine consults the new
 asset's manifest. Reselecting the current path preserves its configured times.
 Paths remain relative to the host's sound root; the source assets stay external.
+The same picker is available on ambient_generic.file in the entity inspector,
+with All audio as its initial category for an unconfigured emitter. Selecting
+an entity asset never edits level music. An actual file change also assigns a
+matching unique cache name, removes any stale SoundName override, and resets
+stopTime/loopTime to manifest defaults in a single undo operation. Channel,
+startSilent, targetname and outputs are preserved. Selecting the current file
+does not reset configured timing. The unset runtime SoundName is not offered as
+a second path field; imported explicit overrides remain visible until replaced.
+
+Writable string properties marked [AudioAsset] also receive the shared picker,
+including [Property] aliases and unset schema properties. This engine-side
+metadata has no Windows/UI dependency and does not load/precache sounds by
+itself. It identifies file paths explicitly rather than guessing from property
+names such as SoundName, which can represent an existing cache key.
 Imported extension fields are retained and shown as expandable properties;
 source hashes, format version and native checkpoint records are read-only.
 

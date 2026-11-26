@@ -9,6 +9,41 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void EntityAudioSelectionUpdatesAmbientCacheIdentityWithoutChangingLevelMusicOrRouting()
+    {
+        var d = New(); d.Project.Metadata["music"] = new JsonObject { ["file"] = "OST/level.mp3" };
+        var entity = new ProjectEntity { ClassName = "ambient_generic", Properties = new() { ["file"] = "X1/old.wav", ["name"] = "old-cache", ["SoundName"] = "old-override", ["StopTime"] = 10, ["LoopTime"] = 3,
+            ["channel"] = 4, ["startSilent"] = true, ["targetname"] = "speaker" }, Outputs = [new() { Output = "OnSpawn", Target = "!self", Input = "PlaySound" }] };
+        d.AddEntity(entity); var before = LevelProject.Clone(d.Project.Entities.Single());
+        EntityAudioAssets.Apply(d, entity.Id, "file", "Native\\X2\\Sfx\\Common\\shot.flac"); var changed = d.Project.Entities.Single();
+        Assert.Equal("Native/X2/Sfx/Common/shot.flac", changed.Properties["file"]!.GetValue<string>()); Assert.False(changed.Properties.ContainsKey("SoundName"));
+        Assert.Equal(-1, changed.Properties["stopTime"]!.GetValue<int>()); Assert.Equal(-1, changed.Properties["loopTime"]!.GetValue<int>());
+        Assert.Equal(4, changed.Properties["channel"]!.GetValue<int>()); Assert.Equal("speaker", changed.TargetName); Assert.Equal(before.Outputs[0].Id, changed.Outputs[0].Id);
+        Assert.Equal("OST/level.mp3", d.Project.Metadata["music"]!["file"]!.GetValue<string>());
+        ProjectCompiler.Compile(d.Project, d.Assets); d.Save(); var restored = MapDocument.Open(d.FilePath); Assert.Equal(changed.Properties.ToJsonString(), restored.Project.Entities.Single().Properties.ToJsonString());
+        d.Undo(); Assert.Equal(before.Properties.ToJsonString(), d.Project.Entities.Single().Properties.ToJsonString()); d.Redo();
+        var saved = d.Project.Entities.Single().Properties.ToJsonString(); EntityAudioAssets.Apply(d, entity.Id, "file", "Native/X2/Sfx/Common/shot.flac"); d.Undo();
+        Assert.Equal(before.Properties.ToJsonString(), d.Project.Entities.Single().Properties.ToJsonString());
+        d.Redo(); Assert.Equal(saved, d.Project.Entities.Single().Properties.ToJsonString());
+    }
+    [Fact]
+    public void AudioAssetHintsAreExplicitAndInvalidEntityPathsDoNotModifyHistory()
+    {
+        Assert.True(EntityAudioAssets.IsAudioProperty("ambient_generic", "file")); Assert.False(EntityAudioAssets.IsAudioProperty("ambient_generic", "SoundName"));
+        Assert.True(EntityAudioAssets.IsAudioProperty("custom", "Clip", typeof(AudioPropertyProbe).GetProperty(nameof(AudioPropertyProbe.Clip))));
+        Assert.False(EntityAudioAssets.IsAudioProperty("custom", "SoundName", typeof(AudioPropertyProbe).GetProperty(nameof(AudioPropertyProbe.SoundName))));
+        var d = New(); var entity = new ProjectEntity { ClassName = "point_console", Properties = new() { ["message"] = "Unchanged" } }; d.AddEntity(entity); d.Save();
+        Assert.Throws<InvalidDataException>(() => EntityAudioAssets.Apply(d, entity.Id, "Clip", "../escape.wav")); Assert.False(d.Dirty);
+        Assert.Throws<InvalidDataException>(() => EntityAudioAssets.Apply(d, entity.Id, "Clip", "tiles/image.png")); Assert.False(d.Dirty);
+        EntityAudioAssets.Apply(d, entity.Id, "Clip", "Custom/sample.mp3"); Assert.Equal("Custom/sample.mp3", d.Project.Entities.Single().Properties["Clip"]!.GetValue<string>());
+        d.Undo(); Assert.False(d.Dirty); Assert.Equal("Unchanged", d.Project.Entities.Single().Properties["message"]!.GetValue<string>());
+    }
+    private sealed class AudioPropertyProbe
+    {
+        [XSharp.Engine.Entities.AudioAsset] public string Clip { get; set; } = "";
+        public string SoundName { get; set; } = "";
+    }
+    [Fact]
     public void AudioLibraryFindsFormatsGroupsAssetsAndDeduplicatesManifestAliasesWithoutDecoding()
     {
         string library = PathFor("Sounds"), music = Path.Combine(library, "Native/X1/Music"); Directory.CreateDirectory(music);

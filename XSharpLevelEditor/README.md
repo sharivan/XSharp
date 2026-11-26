@@ -71,3 +71,17 @@ Get-Content "$env:TEMP/xsharp-editor-smoke.log"
 opening a sound device. Add `--device` to also run all three formats through the
 physical output at zero preview volume. Its report is
 `$env:TEMP/xsharp-editor-music-smoke.log`.
+
+Entity audio properties use this same picker. Place/select `ambient_generic`,
+then click the ellipsis on **Properties > file**. All audio categories are
+available, including effects; Preview and Stop work exactly as for level music.
+Use selected changes only the emitter and supports undo/redo. Switching its
+file assigns a matching cache name and clears the previous track's explicit
+timings, while preserving channel, startSilent, targetname and outputs.
+Reselecting its current file preserves existing settings.
+
+Custom entities can mark a writable string path with
+`[XSharp.Engine.Entities.AudioAsset]` alongside `[Property]` to opt into the same
+editor. The attribute is an authoring hint: the entity's asset precache and
+playback implementation remain responsible for using that path. Cached sound
+names and unrelated strings are not treated as file paths automatically.

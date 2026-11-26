@@ -11,8 +11,9 @@ internal partial class MusicPickerForm
     {
         void Need(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
         string? repository = null;
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
-            if (File.Exists(Path.Combine(folder.FullName, "XSharp.sln"))) { repository = folder.FullName; break; }
+        foreach (string start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
+            for (var folder = new DirectoryInfo(start); folder != null; folder = folder.Parent)
+                if (File.Exists(Path.Combine(folder.FullName, "XSharp.sln"))) { repository = folder.FullName; break; }
         if (repository == null) throw new DirectoryNotFoundException("Run music validation from the repository build output.");
         string fixtures = Path.Combine(repository, "XSharp.Audio.Tests/Fixtures"); var scan = AudioLibrary.Scan(fixtures);
         Need(scan.Entries.Count == 3 && scan.Warnings.Count == 0, "Fixture library scan failed.");
@@ -22,6 +23,12 @@ internal partial class MusicPickerForm
             Need(picker.SelectedTrack?.RelativePath == "tone.flac" && picker.accept.Enabled, "Current music selection was not restored.");
             picker.search.Text = "tone.mp3"; Need(picker.tracks.Items.Count == 1 && picker.SelectedTrack?.Format == "MP3", "Music search/filter binding failed.");
             using var canvas = new Bitmap(picker.Width, picker.Height); picker.DrawToBitmap(canvas, new Rectangle(0, 0, canvas.Width, canvas.Height));
+        }
+        using (var entityPicker = new MusicPickerForm(fixtures, "", "All audio"))
+        {
+            _ = entityPicker.Handle; _ = entityPicker.tracks.Handle;
+            entityPicker.SetEntries(scan.Entries.Select(e => e with { Kind = e.Format == "MP3" ? "Music" : "Effects" }).ToArray());
+            Need(entityPicker.kind.SelectedItem?.ToString() == "All audio" && entityPicker.tracks.Items.Count == 3, "Entity picker incorrectly defaults to music-only filtering.");
         }
         foreach (var track in scan.Entries)
         {
