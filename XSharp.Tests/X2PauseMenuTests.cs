@@ -17,11 +17,13 @@ public sealed class X2PauseMenuTests
         using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
         return SnesMenuPackage.Load(stream);
     }
-    [Fact]
-    public void PackagedRestoreWorkloadsMatchBothNativeRepetitions()
+    [Theory]
+    [InlineData("X1",140,280)] [InlineData("X2",122,244)] [InlineData("X3",2,4)]
+    public void PackagedRestoreWorkloadsMatchBothNativeRepetitions(string game, int contexts, int repetitions)
     {
-        var timings = Package().Manifest.RestoreTimings; Assert.Equal(122, timings.Length);
-        using var reader = new StreamReader(typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-restore-contexts.csv")!);
+        using var package = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream($"Menus/{game}/equipment.xmenu")!;
+        var timings = SnesMenuPackage.Load(package).Manifest.RestoreTimings; Assert.Equal(contexts, timings.Length);
+        using var reader = new StreamReader(typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream($"Fixtures/{game.ToLowerInvariant()}-restore-contexts.csv")!);
         _ = reader.ReadLine(); int count = 0;
         while (reader.ReadLine() is { } line)
         {
@@ -29,7 +31,7 @@ public sealed class X2PauseMenuTests
             var timing = timings.Single(value => value.Stage == row[0] && value.ObjectTile == row[1] && value.BackgroundTile == row[2]);
             Assert.Equal(row[4], timing.RestoredAt); Assert.Equal(row[5], timing.RestoredAt + 1); count++;
         }
-        Assert.Equal(244, count);
+        Assert.Equal(repetitions, count);
     }
 
     [Fact]

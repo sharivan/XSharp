@@ -269,7 +269,9 @@ internal static class NativePauseMenuSmoke
         confirmation.Position = 0; using (var reader = new BinaryReader(confirmation, Encoding.UTF8, true)) engine.Deserialize(reader);
         var clock = (NativePauseMenuClock)typeof(BaseEngine).GetField("nativePauseClock", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         Require(clock.Snapshot.Frame == 0 && clock.Brightness == 15, "Confirmation save/load lost its initial state.");
-        int readyAt = game switch { OriginalGame.X1 => 185, OriginalGame.X2 => 187, _ => 202 };
+        int readyAt = clock.Timing.ExitReadyAt;
+        if (game == OriginalGame.X2 && engine.CurrentGame == game && engine.CurrentLevelPackage.Stage == 8 && engine.CurrentResourceState.ObjectTile == 0)
+            Require(readyAt == 178, "Gator Escape ignored the independently captured resource workload.");
         for (int relative = 1; relative < readyAt; relative++)
         {
             Tick(XSharp.Engine.Keys.NONE);

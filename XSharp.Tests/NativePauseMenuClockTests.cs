@@ -42,6 +42,31 @@ public sealed class NativePauseMenuClockTests
         return NativePauseMenuTiming.X2.WithNormalRestore(workload.RestoredAt);
     }
     [Theory]
+    [InlineData("X1")] [InlineData("X2")] [InlineData("X3")]
+    public void ResourceDependentEscapeMatchesNativeBrightnessHandoffAndMappedInput(string game)
+    {
+        using var encoded = typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream($"Menus/{game}/equipment.xmenu")!;
+        var workloads = SnesMenuPackage.Load(encoded).Manifest.RestoreTimings;
+        using var reader = new StreamReader(Resource($"{game.ToLowerInvariant()}-exit-restore-frames.csv")); _ = reader.ReadLine();
+        NativePauseMenuClock clock = null!; int held=0, previous=0, pressed=0, cases=0;
+        while (reader.ReadLine() is { } line)
+        {
+            int[] row = line.Split(',').Select(int.Parse).ToArray(); int relative=row[4];
+            if (relative==0)
+            {
+                var work=workloads.Single(value=>value.Stage==row[0] && value.ObjectTile==row[1] && value.BackgroundTile==row[2]);
+                clock=new(Timing(game).WithResourceRestore(work.RestoredAt));
+                clock.Restore(new(NativePauseMenuPhase.Active,1)); clock.Close(exitStage:true);
+                held=4096; previous=0; pressed=4096; cases++;
+            }
+            else clock.Advance();
+            if (relative!=0 && clock.SamplesMappedInput) { previous=held; held=0; pressed=0; }
+            Assert.Equal(row[5]==128?0:row[5],clock.Brightness); Assert.Equal(row[6]!=0,clock.Phase!=NativePauseMenuPhase.ExitReady);
+            Assert.Equal(row[7],held); Assert.Equal(row[8],previous); Assert.Equal(row[9],pressed);
+        }
+        Assert.Equal(game=="X2"?6:4,cases);
+    }
+    [Theory]
     [InlineData("X1", 5328), InlineData("X2", 7568), InlineData("X3", 9408)]
     public void OpeningMappedHistoryMatchesOriginalPulseAndHeldSweeps(string game, int expectedRows)
     {

@@ -1,0 +1,5 @@
+stage,objectTile,backgroundTile,repeat,loadInputAt,readyAt
+1,0,0,1,144,207
+1,0,0,2,144,207
+8,0,0,1,149,212
+8,0,0,2,149,212

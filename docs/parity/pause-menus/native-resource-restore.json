@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "method": "Controlled source resource transactions; repeat each twice. Escape changes only paused context/cursor and restores at the black cleanup handoff. No scene images are treated as traversal references.",
+  "normal": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "scriptSha256": "833C45BCCFCD0A528C3E8C43E989292FF8C9D9FC48837E93595908D279CA5CD6",
+      "contexts": 140,
+      "repetitions": 280,
+      "csv": "x1-restore-contexts.csv",
+      "sha256Lf": "97A0FF5B194B59E6700934688EE738F32EFA32CA482BBC3FD2C599CD32082EB2"
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "scriptSha256": "B3B209AC8BDA9385F38398EBB98D8176CA467625B421FDDAD6D38C8E936D2519",
+      "contexts": 2,
+      "repetitions": 4,
+      "csv": "x3-restore-contexts.csv",
+      "sha256Lf": "E6599D3DD5D24B006811E33DA46A7301FBD7002FD22C27B474893FB378E05CE9"
+    }
+  },
+  "escape": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "scriptSha256": "ABFB6CFA19660F186DE71CCCAD1AD923F8783B32CC0AD01282A5AF2DC658DBC3",
+      "csv": "x1-exit-restore-frames.csv",
+      "sha256Lf": "31ECF53B8962E00B5D39C1875F4B31AA326E0AD1E0596FF8C844DA0BB5A228D6"
+    },
+    "X2": {
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "scriptSha256": "A65D180F2A2BEA5632E2FE1B17E8545F67C8D7B9772A9869A769CD7B8DEC8A08",
+      "csv": "x2-exit-restore-frames.csv",
+      "sha256Lf": "29679A9176F0E4798319C78CB65CEF65E6F70811AB348433348615E624CC47EC"
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "scriptSha256": "FAFEA4A67027820766AAFC0605D262A64AF0F80F5AA76C99939DE2EDA2AD4F81",
+      "csv": "x3-exit-restore-frames.csv",
+      "sha256Lf": "9C918A40ABA9EDFD0BD44632E883E8596F036F3CD5E7509944291A2DE6C9938A"
+    }
+  },
+  "limitations": [
+    "X3 full sweep from the intro source state stops at stage 2/object 0; those unfinished results are not packaged. Its focused stage 1/8 transactions completed normally."
+  ],
+  "assets": {
+    "X1": {
+      "bytes": 43444,
+      "sha256": "18DD6E793DAFFC8AEAD5D9555ED842C3BBC3C82F17DE1780534C6A7CF8686227"
+    },
+    "X2": {
+      "bytes": 51016,
+      "sha256": "A05BBCDB7FF0BE1833EC570CD6B78F7EDD15EF92BD059DED97BF0D7897EDCD5C"
+    },
+    "X3": {
+      "bytes": 43473,
+      "sha256": "80B94D600A0231D81115841E860225F59D0E7815C7CB09FDEFB5BBE2DD8C5E62"
+    }
+  },
+  "validation": {
+    "headlessResourceAndMenuTests": 1155,
+    "captureToolTests": 11,
+    "mutedRuntime": "Imported X2 Gator Escape: cleanup frame 178, save/load and single game-manager handoff passed."
+  }
+}

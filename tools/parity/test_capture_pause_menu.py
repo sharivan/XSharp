@@ -97,7 +97,20 @@ class PauseCaptureTests(unittest.TestCase):
                       [dict(stage=2, objectTile=-1, backgroundTile=0)],
                       [dict(stage=2, objectTile=True, backgroundTile=0)]):
             with self.assertRaises(ValueError): capture.restore_context_probe('X2', cases)
-        with self.assertRaises(ValueError): capture.restore_context_probe('X1', [dict(stage=0, objectTile=0, backgroundTile=0)])
+        for game, address in [('X1', 0x1F08), ('X3', 0x1F18)]:
+            source = capture.restore_context_probe(game, [dict(stage=0, objectTile=0, backgroundTile=0)])
+            self.assertIn(f'memory.write_u8({address},context[2]', source)
+            self.assertNotIn('@', source)
+
+    def test_escape_workloads_stop_at_black_handoff_and_preserve_mapped_history(self):
+        for game in ('X1', 'X2', 'X3'):
+            source = capture.exit_restore_context_probe(game, [dict(stage=1, objectTile=0, backgroundTile=0)])
+            self.assertIn('repeatIndex=1,2', source)
+            self.assertIn('pending==0 then ready=relative break', source)
+            self.assertIn('loadInput,ready', source)
+            self.assertNotIn('@', source)
+        with self.assertRaises(ValueError):
+            capture.exit_restore_context_probe('X3', [dict(stage=0, objectTile=0, backgroundTile=0)])
 
 
 if __name__ == "__main__":

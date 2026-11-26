@@ -203,12 +203,15 @@ def restore_queue_probe(game):
 
 def restore_context_probe(game, contexts):
     """Controlled transfer workloads, not native stage traversal or scene references."""
-    if game != "X2": raise ValueError("Restore contexts currently target the pinned X2 driver")
+    stage, obj, background, menu, bright, maximum = {
+        "X1": (0x1F7A, 0x1F08, 0x1F09, 0x1EC9, 0xB3, 12),
+        "X2": (0x1FAD, 0x1F18, 0x1F19, 0x1ED9, 0xB4, 12),
+        "X3": (0x1FAE, 0x1F18, 0x1F19, 0x1ED9, 0xB4, 14)}[game]
     rows = []
     for case in contexts:
         values = [case[name] for name in ("stage", "objectTile", "backgroundTile")]
-        if any(type(value) is not int or value < 0 or value > 255 for value in values) or values[0] > 12:
-            raise ValueError("Invalid X2 resource context")
+        if any(type(value) is not int or value < 0 or value > 255 for value in values) or values[0] > maximum:
+            raise ValueError("Invalid native resource context")
         rows.append("{" + ",".join(map(str, values)) + "}")
     if not rows or len(rows) > 256: raise ValueError("Expected 1..256 bounded restore contexts")
     return r'''
@@ -218,22 +221,65 @@ def restore_context_probe(game, contexts):
   assert(savestate.load(ROOT.."/opened.State",true))
   -- Only the private restore transaction sees these selectors. Restore before
   -- gameplay; these images are never classified as valid native stage scenes.
-  memory.write_u8(0x1FAD,context[1],"WRAM")
-  memory.write_u8(0x1F18,context[2],"WRAM")
-  memory.write_u8(0x1F19,context[3],"WRAM")
+  memory.write_u8(@STAGE@,context[1],"WRAM")
+  memory.write_u8(@OBJECT@,context[2],"WRAM")
+  memory.write_u8(@BACKGROUND@,context[3],"WRAM")
   local restored=nil local fade=nil
   for relative=0,255 do
    step("restore-context",relative<2 and {Start=true} or nil)
-   local phase=memory.read_u8(0x1ED9,"WRAM")
+   local phase=memory.read_u8(@MENU@,"WRAM")
    if relative>10 and phase==0 and restored==nil then restored=relative end
-   if restored and memory.read_u8(0xB4,"WRAM")==2 then fade=relative break end
+   if restored and memory.read_u8(@BRIGHT@,"WRAM")==2 then fade=relative break end
   end
   assert(restored and fade,"Resource restore failed to finish within its budget")
   f:write(table.concat({context[1],context[2],context[3],repeatIndex,restored,fade},",").."\n") f:flush()
  end end
  f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-'''.replace("@CONTEXTS@", ",".join(rows))
+'''.replace("@CONTEXTS@", ",".join(rows)).replace("@STAGE@", str(stage)).replace("@OBJECT@", str(obj)).replace("@BACKGROUND@", str(background)).replace("@MENU@", str(menu)).replace("@BRIGHT@", str(bright))
+
+
+def exit_restore_context_probe(game, contexts):
+    """Isolate the native Escape restore path with reviewed resource selectors."""
+    stage, obj, background, cursor, exit_cursor, pending, bright, mapped, maximum = {
+        "X1": (0x1F7A, 0x1F08, 0x1F09, 0x1ED2, 9, 0x1EE9, 0xB3, 0xBDE, 12),
+        "X2": (0x1FAD, 0x1F18, 0x1F19, 0x1EE2, 30, 0x1EFF, 0xB4, 0xA0E, 12),
+        "X3": (0x1FAE, 0x1F18, 0x1F19, 0x1EE2, 30, 0x1EFF, 0xB4, 0xA0E, 14)}[game]
+    # Reuse the bounded selector validation; Escape is available only in stages 1..8.
+    restore_context_probe(game, contexts)
+    if any(case['stage'] not in range(1, 9) for case in contexts):
+        raise ValueError("Escape workloads require an eligible Maverick stage")
+    rows = ["{" + ",".join(str(case[name]) for name in ('stage', 'objectTile', 'backgroundTile')) + "}" for case in contexts]
+    return r'''
+ local f=assert(io.open(ROOT.."/exit-restore-contexts.csv","w"))
+ f:write("stage,objectTile,backgroundTile,repeat,loadInputAt,readyAt\n")
+ local trace=assert(io.open(ROOT.."/exit-restore-frames.csv","w"))
+ trace:write("stage,objectTile,backgroundTile,repeat,relative,brightness,pending,mapped,mapped_previous,mapped_pressed\n")
+ for _,context in ipairs({@CONTEXTS@}) do for repeatIndex=1,2 do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  memory.write_u8(@STAGE@,context[1],"WRAM")
+  memory.write_u8(@OBJECT@,context[2],"WRAM")
+  memory.write_u8(@BACKGROUND@,context[3],"WRAM")
+  memory.write_u8(@CURSOR@,@EXIT_CURSOR@,"WRAM")
+  @SET_STATE@
+  step("exit-workload-prepare")
+  local loadInput=nil local ready=nil
+  for relative=0,511 do
+   step("exit-workload",relative==0 and {Start=true} or nil)
+   local pending=memory.read_u8(@PENDING@,"WRAM")
+   if relative==0 then assert(pending~=0,"Escape denied; use full native weapon inventory") end
+   local row={context[1],context[2],context[3],repeatIndex,relative,memory.read_u8(@BRIGHT@,"WRAM"),pending}
+   for at=@MAPPED@,@MAPPED@+4,2 do row[#row+1]=memory.read_u16_le(at,"WRAM") end
+   trace:write(table.concat(row,",").."\n")
+   if relative>61 and loadInput==nil and row[9]==0 then loadInput=relative end
+   if relative>90 and pending==0 then ready=relative break end
+  end
+  assert(loadInput and ready,"Escape workload failed to finish within its budget")
+  f:write(table.concat({context[1],context[2],context[3],repeatIndex,loadInput,ready},",").."\n") f:flush()
+ end end
+ f:close() trace:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''.replace('@CONTEXTS@', ','.join(rows)).replace('@STAGE@', str(stage)).replace('@OBJECT@', str(obj)).replace('@BACKGROUND@', str(background)).replace('@CURSOR@', str(cursor)).replace('@EXIT_CURSOR@', str(exit_cursor)).replace('@PENDING@', str(pending)).replace('@BRIGHT@', str(bright)).replace('@MAPPED@', str(mapped)).replace('@SET_STATE@', '' if game == 'X1' else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
 
 
 def timing_probe(game):
@@ -711,7 +757,8 @@ def main():
     parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
-    parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled X2 stage/objectTile/backgroundTile transfer workloads; not scene captures")
+    parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled stage/objectTile/backgroundTile transfer workloads; not scene captures")
+    parser.add_argument("--probe-exit-restore-contexts", type=Path, help="Controlled Escape restore workloads, requires full inventory and eligible stages")
     parser.add_argument("--trace-control", action="store_true")
     parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
@@ -738,6 +785,10 @@ def main():
     game = REVISIONS.get(sha1)
     if game is None or not 0 <= args.wait_frames <= 10000 or not 0 <= args.settle_frames <= 10000 or not 0 <= args.skip_dialogue_frames <= 3600:
         raise ValueError("Unsupported ROM revision or preparation length")
+    if (args.probe_restore_contexts or args.probe_exit_restore_contexts) and sha1 == "C65216760BA99178100A10D98457CF11496C2097":
+        raise ValueError("Restore workload addresses target X1 USA revision 0, not revision 1")
+    if args.probe_exit_restore_contexts and not args.full_inventory:
+        raise ValueError("Escape workload capture requires --full-inventory")
     if not 0 <= args.buffer_offset_start <= args.buffer_offset_end <= 95:
         raise ValueError("Invalid buffering offset range")
     if args.x2_zero_parts is not None and (game != "X2" or not 0 <= args.x2_zero_parts <= 7):
@@ -787,6 +838,7 @@ def main():
                           (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") +
                           (restore_queue_probe(game) if args.trace_restore_queues else "") +
                           (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
+                          (exit_restore_context_probe(game, json.loads(args.probe_exit_restore_contexts.read_text(encoding="utf-8"))) if args.probe_exit_restore_contexts else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
@@ -823,7 +875,7 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts else 180)
+                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts or args.probe_exit_restore_contexts else 180)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()
@@ -842,14 +894,14 @@ def main():
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
-                    controlledRestoreContexts=bool(args.probe_restore_contexts),
+                    controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),
                     files={p.name: digest(p) for p in sorted(output.glob("*.bin"))},
                     traces={p.name: digest(p) for p in sorted(output.glob("*.csv"))},
                     scope=("Controlled native restore transactions only; temporary resource selectors are restored before gameplay. Not stage-scene references."
-                           if args.probe_restore_contexts else "Original menu with controller input; state/PPU captures are evidence, not a C# implementation."))
+                           if args.probe_restore_contexts or args.probe_exit_restore_contexts else "Original menu with controller input; state/PPU captures are evidence, not a C# implementation."))
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(game, "pause capture complete:", output)
 

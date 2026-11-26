@@ -572,9 +572,8 @@ these graphics and bounded original tables into the runtime asset.
 ## Remaining integration
 
 - X2 normal close now uses the captured resource workload described below.
-  Escape retains its separate measured confirmation/restore schedule; extend
-  those measurements to the other source-resource contexts before claiming
-  complete exit-path parity.
+  The shared restore schedule also shifts Escape input/cleanup timing, verified
+  against seven controlled contexts in X1/X2/X3. X3 still needs wider context coverage.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.
@@ -625,7 +624,7 @@ keep their baseline clock unless they supply a matching native context.
 The selected clock stays fixed through the transaction and is saved in envelope
 v8. Reading older saves retains their original baseline clock, including closes
 already in progress. A later resource trigger selects a new clock at the next
-pause. Normal-close workload changes do not silently alter Escape timing.
+pause. The resource workload also shifts Escape timing through the same source restore routine; the separate normal-only override remains available for hosts.
 
 The focused suite passes 1,150 C# tests and ten capture-tool tests. Muted DX9
 checks on the imported Stag/Gator levels verify their independent 50/59 and
@@ -638,3 +637,26 @@ Use `--trace-restore-queues` for bounded source callbacks and
 The JSON is an array of `{ "stage": 4, "objectTile": 3, "backgroundTile": 0 }`
 records. Derive its valid pairs from the imported `resources/index.json` files;
 do not invent selector IDs or use this probe as a shortcut for native traversal.
+
+
+## Wider restore coverage
+
+[Native resource evidence](parity/pause-menus/native-resource-restore.json)
+adds 140 X1 resource pairs with two agreeing repetitions each. X3 currently
+packages two independently completed pairs (stages 1 and 8); the larger sweep
+from the intro source state did not complete stage 2/object 0 and is not used
+as successful evidence. This case remains open rather than manufacturing a time.
+
+X1 reads object/background selectors at `$1F08/$1F09`, with stage `$1F7A`;
+its object loader `$00:B0A7` reads `$86:ACEE`. X3 uses `$1F18/$1F19`, stage
+`$1FAE`, and `$00:B1FC` reads `$08:8623`. These are different data banks and
+must not be inferred from the code bank or assumed identical to X2.
+
+The native normal/Escape branches rejoin the same resource restore routine.
+Across two X1, three X2 and two X3 contexts, with each repeated twice, Escape's
+second mapped-input sample is normal fade-in plus 82. Cleanup then takes 62
+frames in X1 or 63 in X2/X3. The committed per-frame traces compare brightness,
+forced blank, current/previous/pressed input and the terminal pending flag.
+Thus source-resource work shifts both normal return and the Escape handoff;
+it does not change the 60-frame confirmation or slow fade. The runtime captures
+the complete selected timing in its v8 save envelope, preserving older saves.
