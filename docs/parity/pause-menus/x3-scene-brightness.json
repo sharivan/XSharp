@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "scriptSha256": "D94A6645C169AA77F60C212B9B1C6BF6D1CA6983627949D404F2F3F5AC8FD40B",
+  "method": "Controlled stage-2 pause admission at each 0..15 scene brightness. The original admission saves $B4 into $1F5B. Match the explicitly disabled Zero policy through its native unavailable branch ($1F5D bit7 only during CBB2..CC03), restoring the condition before gameplay. No stage-scene images are references.",
+  "csv": "x3-scene-brightness.csv",
+  "sha256Lf": "48EB32513273050FBFE802AD5E565BFEC02D3613E3A052D57D8984F5C1867020",
+  "targets": 16,
+  "frames": 3072,
+  "sourceSpans": [
+    {
+      "address": "00A32A",
+      "length": 14,
+      "purpose": "Save stage-2 scene brightness on admission",
+      "sha256": "2C090389A36A85880E40BD40DBF920DE18747BAB164DD069D7B11EBAC2451D54"
+    },
+    {
+      "address": "00A5A6",
+      "length": 31,
+      "purpose": "Return to saved target, increment two brightness levels per update",
+      "sha256": "63348182422047F8430E786EF45F2C15A5505777A8750E39F3071AD9E77BA666"
+    },
+    {
+      "address": "00CBB2",
+      "length": 81,
+      "purpose": "Native unavailable-Zero branch used by this engine policy",
+      "sha256": "CD1F74CDAA3B9722CA4AAED7F58CEBCEFD81298D6143615FF19C7572F177A127"
+    }
+  ],
+  "validation": {
+    "headlessResourceAndMenuTests": 1171,
+    "captureToolTests": 13,
+    "mutedRuntime": "Black, partial and full admission/resume; paused save/load; frozen gameplay/frame/RNG; 644 exact scene GPU samples before Present passed on DX9."
+  }
+}

@@ -12,6 +12,67 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunSceneBrightness(BaseEngine engine,Action<XSharp.Engine.Keys> input,Action<Action?> beforePresent)
+    {
+        var dx=(DX9Engine)engine;var hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+        engine.Player.Invincible=true;
+        void Tick(XSharp.Engine.Keys keys){input(keys);BaseEngine.RunSingleFrame();}
+        NativePauseMenuClock Clock()=>(NativePauseMenuClock)typeof(BaseEngine).GetField("nativePauseClock",hidden)!.GetValue(engine)!;
+        string screen=Path.GetTempFileName(),raw=Path.GetTempFileName();int pixels=0;
+        try
+        {
+            foreach(int target in new[]{0,7,15})
+            {
+                engine.SceneBrightness=target;Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.START);
+                Require(engine.Paused && Clock().Timing.SceneBrightness==target,"Pause lost its scene-lighting context.");
+                long frame=engine.FrameCounter;var rng=engine.RNG.Value;var position=engine.Player.Origin;
+                for(int i=0;engine.NativePausePhase!=NativePauseMenuPhase.Active && i<96;i++)Tick(XSharp.Engine.Keys.NONE);
+                Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.START);
+                int resume=Clock().Timing.GameplayAt;
+                for(int relative=1;relative<resume;relative++)
+                {
+                    Tick(XSharp.Engine.Keys.NONE);
+                    Require(engine.Paused && engine.FrameCounter==frame && engine.RNG.Value==rng && engine.Player.Origin==position,"Lighting transition advanced gameplay early.");
+                    if(relative==20)
+                    {
+                        using var saved=new MemoryStream();
+                        using(var writer=new BinaryWriter(saved,Encoding.UTF8,true))engine.Serialize(writer);
+                        engine.SceneBrightness=15-target;saved.Position=0;
+                        using(var reader=new BinaryReader(saved,Encoding.UTF8,true))engine.Deserialize(reader);
+                        Require(engine.SceneBrightness==target && Clock().Timing.SceneBrightness==target,"State restoration lost scene or menu brightness.");
+                    }
+                }
+                Tick(XSharp.Engine.Keys.NONE);
+                Require(!engine.Paused && engine.SceneBrightness==target && engine.FrameCounter==frame+1,"Resume changed the saved scene intensity or its native return frame.");
+                if(target==15)continue;
+                beforePresent(()=>
+                {
+                    using var surface=dx.Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface,screen,SharpDX.Direct3D9.ImageFileFormat.Png);
+                    var texture=(XSharp.Graphics.DX9Texture)typeof(BaseEngine).GetField("stageTexture",hidden)!.GetValue(engine)!;
+                    using var unfaded=texture.GetSurfaceLevel(0);
+                    SharpDX.Direct3D9.Surface.ToFile(unfaded,raw,SharpDX.Direct3D9.ImageFileFormat.Png);
+                });
+                Tick(XSharp.Engine.Keys.NONE);beforePresent(null);
+                using var actual=new System.Drawing.Bitmap(screen);using var source=new System.Drawing.Bitmap(raw);
+                uint[] sample=new uint[1];
+                // The scene target is 1024x896, projected into 768x672 here.
+                // Avoid exact source-texel boundaries, where point sampling may
+                // choose either neighbor because of rasterizer interpolation.
+                for(int y=49;y<384;y+=24)for(int x=97;x<640;x+=24)
+                {
+                    int sx=x*source.Width/actual.Width,sy=y*source.Height/actual.Height;
+                    sample[0]=unchecked((uint)source.GetPixel(sx,sy).ToArgb());SnesMasterBrightness.Apply(sample,target);
+                    uint color=unchecked((uint)actual.GetPixel(x,y).ToArgb());
+                    Require(sample[0]==color,$"Scene intensity {target} at {x},{y} / {sx},{sy}: expected {sample[0]:X8}, actual {color:X8}, source {source.GetPixel(sx,sy).ToArgb():X8}; screen {actual.Width}x{actual.Height}, source {source.Width}x{source.Height}.");pixels++;
+                }
+            }
+            Console.WriteLine($"Native scene lighting: black/partial/full admission and resume, paused save/load, frozen simulation and {pixels} scene GPU samples passed (muted).");
+            return 0;
+        }
+        finally{beforePresent(null);File.Delete(screen);File.Delete(raw);}
+    }
+
     public static int RunResponsive(BaseEngine engine, Action<XSharp.Engine.Keys> input, string? capture, Action<Action?> beforePresent)
     {
         var dx=(DX9Engine)engine; var hidden=BindingFlags.Instance|BindingFlags.NonPublic;

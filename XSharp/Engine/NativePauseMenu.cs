@@ -106,6 +106,7 @@ public abstract partial class BaseEngine
                 entry.ObjectTile == resources.ObjectTile && entry.BackgroundTile == resources.BackgroundTile);
             if (workload != null) timing = timing.WithResourceRestore(workload.RestoredAt);
         }
+        timing = timing.WithSceneBrightness(SceneBrightness);
         if (nativePauseClock != null && nativePauseClockGame == game && nativePauseClock.Timing == timing) return;
         nativePauseClockGame = game;
         nativePauseClock = new(timing);
@@ -206,7 +207,7 @@ public abstract partial class BaseEngine
         if (Player != null)
         {
             var initialView = GetNativePauseView();
-            nativePauseVideo = new(new(initialView,false,15),new(initialView,nativePauseClock.ShowsEquipment,nativePauseClock.Brightness));
+            nativePauseVideo = new(new(initialView,false,SceneBrightness),new(initialView,nativePauseClock.ShowsEquipment,nativePauseClock.Brightness));
         }
         else nativePauseVideo = null;
         lastNativePauseView = null; lastNativePauseBrightness = -1;

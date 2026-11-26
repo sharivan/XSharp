@@ -59,6 +59,7 @@
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-restore-contexts.csv" LogicalName="Fixtures/x2-restore-contexts.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-restore-contexts.csv" LogicalName="Fixtures/x1-restore-contexts.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-restore-contexts.csv" LogicalName="Fixtures/x3-restore-contexts.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x3-scene-brightness.csv" LogicalName="Fixtures/x3-scene-brightness.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-exit-restore-frames.csv" LogicalName="Fixtures/x1-exit-restore-frames.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-exit-restore-frames.csv" LogicalName="Fixtures/x2-exit-restore-frames.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-exit-restore-frames.csv" LogicalName="Fixtures/x3-exit-restore-frames.csv" />

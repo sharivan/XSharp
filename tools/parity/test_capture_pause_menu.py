@@ -112,6 +112,25 @@ class PauseCaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.exit_restore_context_probe('X3', [dict(stage=0, objectTile=0, backgroundTile=0)])
 
+    def test_x3_restore_supplies_the_admission_header_and_keeps_timeout_diagnostics(self):
+        source = capture.restore_context_probe('X3', [dict(stage=2, objectTile=0, backgroundTile=0)])
+        self.assertIn('if context[1]==2 then memory.write_u8(0x1F5B,15,"WRAM") end', source)
+        self.assertIn('dump("restore-failed")', source)
+        self.assertNotIn('0x1F5B', capture.restore_context_probe('X2', [dict(stage=2, objectTile=0, backgroundTile=0)]))
+
+    def test_scene_lighting_uses_native_admission_and_restores_zero_availability(self):
+        source = capture.lighting_probe('X3')
+        self.assertIn('for target=0,15 do', source)
+        self.assertIn('for relative=0,95 do', source)
+        self.assertIn('memory.write_u8(0xB4,target,"WRAM")', source)
+        self.assertNotIn('memory.write_u8(0x1F5B', source)
+        self.assertIn('0xCBB2', source)
+        self.assertIn('0xCC03', source)
+        self.assertIn('memory.write_u8(0x1F5D,savedAvailability,"WRAM")', source)
+        self.assertIn('Native admission did not preserve the requested brightness', source)
+        self.assertNotIn('@', source)
+        with self.assertRaises(ValueError): capture.lighting_probe('X2')
+
 
 if __name__ == "__main__":
     unittest.main()

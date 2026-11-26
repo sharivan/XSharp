@@ -56,7 +56,10 @@ capture manifest from `capture_pause_menu.py --probe-restore-contexts`.
 The extractor requires two agreeing repetitions per resource context, checks
 the ROM/game and bounded frame range, and packages the normal-close timings in
 the `.xmenu` manifest. This preserves the original decompression/NMI/transfer
-cost without runtime ROM access. The committed packages include 140 X1 pairs, 122 X2 pairs and two focused X3 pairs. These controlled restore transactions are
+cost without runtime ROM access. The committed packages include 140 X1 pairs,
+122 X2 pairs and 131 X3 pairs, each measured twice. X3 stage 2 requires the
+saved brightness header normally written during pause admission; the probe
+supplies full brightness when reusing an already-open intro menu. These controlled restore transactions are
 not scene/palette references or proof of stage gameplay parity. See
 [`native-pause-menus.md`](../../docs/native-pause-menus.md#x2-resource-dependent-normal-close)
 for the independent native stage traces and remaining Escape timing work.

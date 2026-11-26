@@ -89,6 +89,8 @@ internal static class Program
             if (nativeMenuSmoke && args.Contains("--native-zero-parts")) return NativePauseMenuSmoke.RunZeroParts(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-responsive")) return NativePauseMenuSmoke.RunResponsive(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,capturePath,
                 callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
+            if (nativeMenuSmoke && args.Contains("--native-scene-brightness")) return NativePauseMenuSmoke.RunSceneBrightness(engine,
+                keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
             if (nativeMenuSmoke && args.Contains("--native-resource-timing")) return NativePauseMenuSmoke.RunResourceTiming(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-brightness")) return NativePauseMenuSmoke.RunBrightness(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-opening-input")) return NativePauseMenuSmoke.RunOpeningInput(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,nativeMenuGame);

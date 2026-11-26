@@ -18,7 +18,7 @@ public sealed class X2PauseMenuTests
         return SnesMenuPackage.Load(stream);
     }
     [Theory]
-    [InlineData("X1",140,280)] [InlineData("X2",122,244)] [InlineData("X3",2,4)]
+    [InlineData("X1",140,280)] [InlineData("X2",122,244)] [InlineData("X3",131,262)]
     public void PackagedRestoreWorkloadsMatchBothNativeRepetitions(string game, int contexts, int repetitions)
     {
         using var package = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream($"Menus/{game}/equipment.xmenu")!;

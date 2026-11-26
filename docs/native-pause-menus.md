@@ -1,6 +1,8 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal remains in progress. X1, X2 and X3 now have runtime
+The native pause-menu goal is paused at the user's request after the validated
+X3 resource/scene-intensity milestone. See Remaining integration for the next
+audit items. X1, X2 and X3 now have runtime
 equipment displays, source-adapted cursor navigation, weapon preview palettes,
 reserve handling and menu save-state restoration. Their graphics load from
 approximately 42/49/43-KiB data packages, without runtime ROMs. Normal-resume opening/closing clocks and mapped-input history are integrated
@@ -623,7 +625,8 @@ these graphics and bounded original tables into the runtime asset.
 
 - X2 normal close now uses the captured resource workload described below.
   The shared restore schedule also shifts Escape input/cleanup timing, verified
-  against seven controlled contexts in X1/X2/X3. X3 still needs wider context coverage.
+  against seven controlled contexts in X1/X2/X3. Normal-close coverage now includes
+  all 140 X1, 122 X2 and 131 X3 resource pairs in the imported levels.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.
@@ -692,14 +695,22 @@ do not invent selector IDs or use this probe as a shortcut for native traversal.
 ## Wider restore coverage
 
 [Native resource evidence](parity/pause-menus/native-resource-restore.json)
-adds 140 X1 resource pairs with two agreeing repetitions each. X3 currently
-packages two independently completed pairs (stages 1 and 8); the larger sweep
-from the intro source state did not complete stage 2/object 0 and is not used
-as successful evidence. This case remains open rather than manufacturing a time.
-The X3 restore also performs work after the graphics queues: `$00:CCD5..CCEC`
-calls `$B47A`, waits 16 updates and then reads `$1F60`. Trace this additional
-context before treating an intro-based workload timeout as a graphics-cost
-measurement or a confirmed runtime defect.
+adds 140 X1 resource pairs and all 131 X3 pairs, each with two agreeing
+repetitions. Together with X2, this covers 393 imported resource pairs and
+786 completed transactions. X3's initial intro-based sweep appeared to time
+out at stage 2/object 0 because the probe omitted the saved scene intensity.
+At `$00:A32A..A335`, stage-2 admission saves `$B4 & $0F` into `$1F5B`.
+The return path `$00:9CCA..9CDA` selects `$00:A5A6..A5C4`, which fades to
+that saved value. The intro state left it at zero: graphics restored at frame
+61 and gameplay resumed correctly while black. Requiring brightness two
+mistook this valid black return for a graphics-loading failure. The revised
+resource probe supplies the full-brightness admission header for this context;
+it does not modify the original graphics workload. Timeout diagnostics retain
+queue status, native PC and the failed state for future investigations.
+
+X3 also performs work after the graphics queues: `$00:CCD5..CCEC` calls
+`$B47A`, waits 16 updates and then reads `$1F60`. The completed resource
+transactions include this work rather than estimating its duration from bytes.
 
 X1 reads object/background selectors at `$1F08/$1F09`, with stage `$1F7A`;
 its object loader `$00:B0A7` reads `$86:ACEE`. X3 uses `$1F18/$1F19`, stage
@@ -714,3 +725,41 @@ forced blank, current/previous/pressed input and the terminal pending flag.
 Thus source-resource work shifts both normal return and the Escape handoff;
 it does not change the 60-frame confirmation or slow fade. The runtime captures
 the complete selected timing in its v8 save envelope, preserving older saves.
+
+## Saved scene intensity in X3
+
+[The scene-intensity evidence](parity/pause-menus/x3-scene-brightness.json)
+contains 3,072 native frame records: 96 opening and 96 closing updates for each
+target from 0 through 15. The original admission itself saves the target;
+the experiment does not write `$1F5B`. All brightness and mapped current,
+previous and pressed input words agree with the portable clock. The 131-pair
+resource package selects the stage-2/object-0 restoration at frame 61. Its
+return-to-game frame is 63 at intensity zero, 67 at seven and 71 at fifteen.
+Equipment and Escape still use full brightness.
+
+The capture uses the engine's explicitly disabled Zero policy through the
+native unavailable branch at `$00:CBB2..CC03`: it temporarily sets `$1F5D`
+bit 7 during this initialization and restores the original condition before
+gameplay. An available-Zero source capture takes one additional NMI between
+the opening-load input sample and menu fade. It is not the reference for the
+user-requested unavailable-Zero implementation.
+
+`engine.SceneBrightness` exposes optional 0..15 scene lighting independently
+of physics/audio; 15 remains the default and loading a level resets it before
+host callbacks. The pause clock captures this value on entry. Closing restores
+it while retaining the resource-dependent mapped-input gate. A separate
+optional `xsharp-scene-brightness:v1` save extension preserves the scene value;
+older states default to full intensity. The existing v8 menu snapshot stores
+the selected clock, including its optional brightness field.
+
+DX9 applies the existing five-bit SNES intensity shader to the scene, while
+other backends retain the documented alpha fallback. Run LevelSmoke with
+`--native-pause-x3 --native-scene-brightness` for muted runtime admission,
+resume, frozen simulation and paused save/load checks at zero, seven and
+fifteen. This stage's focused suite passes 1,171 C# tests and 13 capture-tool
+tests. The muted DX9 runtime also passes admission/resume and paused save/load
+at those three intensities, frozen gameplay/frame/RNG, and 644 scene GPU samples
+against the independent five-bit calculation. Captures occur before Present,
+away from exact point-sampling texel boundaries. Resource transactions are
+controlled experiments, not evidence of
+correct scene traversal, stage palettes or full movie parity.
