@@ -7,6 +7,7 @@ public sealed class AmenhopperDamageDropTests
 {
     [Theory]
     [InlineData(1,new[]{158,32,32,16,16,2})]
+    [InlineData(3,new[]{128,64,64,0,0,0})]
     [InlineData(255,new[]{62,6,98,31,59,0})]
     public void EveryRandomBytePreservesTheNativeUnnormalizedDropBands(byte argument,int[] expected)
     {

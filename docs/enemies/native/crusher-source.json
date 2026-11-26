@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Crusher",
+  "eventId": 15,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "829682",
+  "sourcePacket": "x1/0f-crusher",
+  "spans": [
+    {
+      "address": "829682",
+      "length": 797,
+      "sha256": "654133788C5179305CF2226682B21AF06B3AE0525C8F2D13DF4A5E2269F291D0",
+      "purpose": "Main carrier: initialization, patrol, dig scan, preparation, linked signals and explosion/drop3"
+    },
+    {
+      "address": "82859B",
+      "length": 1571,
+      "sha256": "D2F4412BC1E5193A2221376D71463E0244D96915ADAF9CEFCA5D17FC42FAC072",
+      "purpose": "Hostile-pool09 head: independent HP, drilling, timed recovery, chain state, detached survival and terrain break helpers"
+    },
+    {
+      "address": "81F3F0",
+      "length": 55,
+      "sha256": "499A190EEFA205EBD04DB297A1E6D897F44012E2D1FF8E2505FD0F074A49A92C",
+      "purpose": "Small-pool11 chain: selector5, selector6 breakup and frozen terminal frame"
+    },
+    {
+      "address": "82ED9E",
+      "length": 91,
+      "sha256": "0DC49BED92149EA3386B1036EB6EEA58D3834E9319ED33DA2247C0E1D547FA89",
+      "purpose": "Small-pool10 visual prototype and finite animation cleanup"
+    },
+    {
+      "address": "86DD21",
+      "length": 4,
+      "sha256": "475E4C4BC9A8FE839D169B63BFFABBF32E91C3D9BBEA6C938DB28958D501E4F4",
+      "purpose": "Small-pool10 subtype0 maps graphics1E, assembly20, selector3 and priority4"
+    },
+    {
+      "address": "86C8CB",
+      "length": 10,
+      "sha256": "31A95EF2D5293AAC551CA78B4E62F0234F27E825DAB1D2C11B44471862EDD242",
+      "purpose": "Carrier combat and terrain box"
+    },
+    {
+      "address": "86C0E0",
+      "length": 48,
+      "sha256": "B08B787610C3A602C94690EC24C8A3E4D1D2EC233407DE0CAD88F753108B8794",
+      "purpose": "Head box, terrain replacement maps and repeated-landing RNG thresholds"
+    },
+    {
+      "address": "86EF7D",
+      "length": 30,
+      "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+      "purpose": "Native weapon damage row1 for carrier and head"
+    },
+    {
+      "address": "86BBB7",
+      "length": 8,
+      "sha256": "F2BBD9C4F680E7F72C31844B9254B4C5EA85EE1CF501E306B5F6E24AECDCFFBB",
+      "purpose": "Native drop row3:128 empty,64 small health,64 big health"
+    },
+    {
+      "address": "80F7A5",
+      "length": 2,
+      "sha256": "60CB726A7B504AFAD51BA332CB43568486003F1F902AD50607E38F3C4C6AEE8E",
+      "purpose": "Hostile pool09 trampoline pointer"
+    },
+    {
+      "address": "80F821",
+      "length": 5,
+      "sha256": "F47531828BFB4B996A4C6CC2945799C78E6676F1735975482A485F6A61E2E575",
+      "purpose": "Hostile pool09 calls82859B"
+    },
+    {
+      "address": "80F3EF",
+      "length": 4,
+      "sha256": "EBAFD1A05E71B4CB2E19CFE75F5F221354F06C87B5B1BCBB99718B4014FDFF64",
+      "purpose": "Small pool10/11 trampoline pointers"
+    },
+    {
+      "address": "80F4A7",
+      "length": 10,
+      "sha256": "AA9F84B287159B035266F96DE82FD9477D4312C91EF069361A308F5612F8C58F",
+      "purpose": "Small pool10 calls82ED9E; small pool11 calls81F3F0"
+    }
+  ],
+  "auditStatus": "Live source-derived carrier/head/link/burst controllers enabled;252 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass. Native26 renamed with reversible clip/manifest mapping; X1 audio collection verifies168 decoded files. Detailed native-stage/slot/render/debris parity remains deferred.",
+  "parts": {
+    "body": "Main enemy0F, HP4/contact4, damage selector1, collider86C8CB, patrol192/256 within64 integer pixels of anchor. First patrol32-update gate, retries30; dig scan requires integer X alignment16 and type35/3B within16 rows.",
+    "head": "Enemy-projectile pool09, HP4/contact4, independent box86C0E0. Body prepares/releases head; head waits30, falls with gravity64, uses24-update body-carry gate and repeated-landing thresholds6/14, then pause30 and rise512/256. Body may move at256/256 or its source recovery acceleration in response to head signals.",
+    "links": "Seven silent non-damaging small-pool11 sprites, script5/frame16; source integer midpoint order retained. Script6 breakup proceeds in source order.",
+    "burst": "Small-pool10 subtype0 is a silent cosmetic script3/frame12..14. It is not enemy-projectile10, which belongs to another dispatcher and game actor."
+  },
+  "death": {
+    "body": "Delayed own dispatch: explosion23, then drop3, then removal. Surviving head changes to independent phase8.",
+    "head": "Attached/early destruction signals carrier death and falls; extended destruction breaks links in reverse order. Native detached-head damage replaces lethal HP with48; recorded as literal source behavior, not an invented health value."
+  },
+  "audio": {
+    "directQueue": {
+      "command": 38,
+      "name": "Crusher Terrain Break",
+      "address": "828AA9",
+      "condition": "Solid terrain break helper queues26 before debris allocation, at most once for both foot probes."
+    },
+    "common": [
+      "Nonlethal weapon damage11",
+      "Part destruction23; body drop3 occurs after explosion request."
+    ],
+    "renameRule": "AudioExtractor/Data/native-sound-names.json",
+    "renameMap": "docs/native-audio-renames.json",
+    "installedClip": "XSharp/Assets/Sounds/Native/X1/Sfx/Clips/x1-26-crusher-terrain-break.flac",
+    "installedManifest": "XSharp/Assets/Sounds/Native/X1/Sfx/Clips/x1-26-crusher-terrain-break.flac.clip.json",
+    "assetVerification": {
+      "game": "X1",
+      "audioFiles": 168,
+      "musicFiles": 33,
+      "uniqueEffectFiles": 135,
+      "decodedPcmAndHashesValid": true
+    }
+  },
+  "terrain": "Optional guarded original tile replacements use prepared Engine.ResolveLevelMap and placed-cell SetMapLocal, preserving shared templates/save states. Only revision-matched imported X1 assets are patched; custom levels can disable UseOriginalTerrainPatches.",
+  "boundaries": [
+    "Functional adaptation, not paired native-stage or complete frame fidelity.",
+    "Exact native slot budgets/recycled fractions and resource layering are not wired for all Crusher parts.",
+    "Initial body32 orientation input currently uses subtype bit40; natural spawn/runtime validation remains pending.",
+    "Host frame parity substitutes source0B9C shake parity; lag/global RNG scheduling remains deferred.",
+    "Native camera shake and six terrain-debris sprites, neighboring destructible edge cases and full native terrain composition require later calibration.",
+    "Core explosion visuals and exceptional weapon side effects are engine adapters."
+  ],
+  "nativeRuntimeParity": "not verified",
+  "validation": {
+    "selectedPassed": 252,
+    "selectedFailed": 0,
+    "selectedSkipped": 0,
+    "sourceRomEnabled": true,
+    "audioAuditPassed": 6,
+    "headlessLive": "Carrier creates independent HP4 head and seven own-frame16 silent links; carrier lethal hit activates surviving head. Pure model covers patrol/dig/landing/recovery, allocation failure, both death orders and snapshot continuation.",
+    "boundary": "No paired original-stage or GPU-render/palette certification. Native object slots and resource layer parity remain later work."
+  }
+}

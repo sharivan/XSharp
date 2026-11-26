@@ -1,0 +1,271 @@
+using XSharp.Engine;
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X1;
+
+internal readonly record struct CrusherTerrainQuery(bool Head,Vector Previous,Vector Moved,short Upward,byte Airborne);
+
+/// <summary>X1 body82:9682 and hostile-pool09 at82:859B. Shared state replaces
+/// native slot pointers; body and head retain separate updates, HP and animations.
+/// Terrain edits, allocation and source sound/effect calls are explicit services.</summary>
+[XSharp.Serialization.Serializable]
+internal sealed class CrusherMotion
+{
+    internal Vector BodyOrigin { get; private set; }
+    internal Vector HeadOrigin { get; private set; }
+    internal ushort AnchorX { get; }
+    internal Direction Facing { get; private set; }=Direction.LEFT;
+    internal byte BodyPhase { get; private set; }
+    internal byte BodyStep { get; private set; }
+    internal byte HeadPhase { get; private set; }
+    internal byte HeadStep { get; private set; }
+    internal short BodyHorizontal { get; private set; }
+    internal short BodyUpward { get; private set; }
+    internal short HeadHorizontal { get; private set; }
+    internal short HeadUpward { get; private set; }
+    internal byte BodyHealth { get; private set; }=4;
+    internal byte HeadHealth { get; private set; }=4;
+    internal bool BodyAlive { get; private set; }=true;
+    internal bool HeadAlive { get; private set; }=true;
+    internal bool ChainsPresent { get; private set; }
+    internal Vector[] ChainOrigins { get; }=new Vector[7];
+    internal bool[] ChainExploding { get; }=new bool[7];
+    internal NativeSpriteAnimation BodyAnimation { get; }=new();
+    internal NativeSpriteAnimation HeadAnimation { get; }=new();
+    private byte bodyClock,headClock,headFlight,headLandings,headCleanup;
+    private byte bodyAirborne;
+    private sbyte headFlightClock;
+    private short bodySignal,shake;
+    private ushort launchY;
+    private bool initialRight,bodyEntered,headEntered,headInitialized,headWasKilled,bodyWasKilled,detached;
+    private bool releaseChains;
+    private byte headDrag;
+
+    internal CrusherMotion(Vector origin,bool initialRight=false)
+    {
+        BodyOrigin=HeadOrigin=origin;AnchorX=unchecked((ushort)origin.X.Floor());this.initialRight=initialRight;
+        Set(BodyAnimation,1);Set(HeadAnimation,11);
+    }
+    internal void BodyHit(byte health)
+    {
+        BodyHealth=health;if(health!=0||bodyWasKilled)return;
+        bodyWasKilled=true;BodyPhase=6;detached=true;
+        if(HeadHealth!=0){HeadPhase=8;HeadStep=0;headEntered=false;}
+    }
+    internal void HeadHit(byte health)
+    {
+        HeadHealth=health;if(health!=0||headWasKilled)return;
+        if(HeadPhase==8){HeadHealth=48;return;} // Native active detached head writes B0 (HP48 + hit marker).
+        headWasKilled=true;
+        if(HeadPhase==4&&ChainsPresent)
+        {HeadStep=14;headCleanup=0;BodyPhase=4;BodyStep=8;bodySignal=8;}
+        else{HeadPhase=6;HeadStep=0;headEntered=false;BodyPhase=6;}
+    }
+    internal void Despawn(){BodyAlive=HeadAlive=ChainsPresent=false;}
+
+    internal void AdvanceBody(Func<CrusherTerrainQuery,X1TerrainResult> terrain,Func<Vector,byte> tile,
+        Action<Vector,int> effect,Func<Vector,bool> burst,bool shakeTick=true)
+    {
+        if(!BodyAlive)return;
+        switch(BodyPhase)
+        {
+            case 0:
+                if(!bodyEntered)
+                {
+                    bodyEntered=true;HeadPhase=0;HeadStep=0;headEntered=false;
+                    BodyHorizontal=initialRight?(short)192:(short)-192;bodyClock=32;Set(BodyAnimation,1);return;
+                }
+                short distance=unchecked((short)(BodyOrigin.X.Floor()-AnchorX));
+                if(System.Math.Abs((int)distance)>=64)
+                {BodyHorizontal=distance<0?(short)192:(short)-192;Facing=distance<0?Direction.RIGHT:Direction.LEFT;}
+                var before=BodyOrigin;BodyOrigin=Add(BodyOrigin,BodyHorizontal,0);
+                var contact=terrain(new(false,before,BodyOrigin,BodyUpward,bodyAirborne));BodyOrigin=contact.Origin;bodyAirborne=contact.Airborne;
+                if((contact.Contact&3)!=0){BodyHorizontal=unchecked((short)-BodyHorizontal);Flip();}
+                if(bodyClock!=0)bodyClock--;
+                else if((BodyOrigin.X.Floor()&15)==0)
+                {
+                    if(FindDiggable(tile)){BodyPhase=2;BodyStep=0;bodyEntered=false;return;}
+                    bodyClock=30;
+                }
+                Animate(BodyAnimation);FollowBody();return;
+            case 2:
+                if(!bodyEntered)
+                {bodyEntered=true;HeadPhase=2;HeadStep=0;headEntered=false;Set(BodyAnimation,2);return;}
+                if((BodyAnimation.Flags&128)!=0)
+                {BodyPhase=4;BodyStep=0;HeadPhase=4;HeadStep=0;headEntered=false;shake=2;}
+                Animate(BodyAnimation);FollowBody();return;
+            case 4:
+                switch(BodyStep)
+                {
+                    case 0:BodyStep=2;launchY=unchecked((ushort)BodyOrigin.Y.Floor());bodyClock=8;Set(BodyAnimation,12);return;
+                    case 2:
+                        if(--bodyClock==0){BodyStep=4;bodySignal=0;shake=0;burst(BodyOrigin.RoundToFloor());return;}
+                        // Source 0B9C parity is supplied by the host's simulation clock.
+                        if(shakeTick){BodyOrigin=BodyOrigin+(shake,0);shake=unchecked((short)-shake);}
+                        Animate(BodyAnimation);return;
+                    case 4:
+                        if(bodySignal<0){BodyStep=10;BodyHorizontal=0;BodyUpward=-512;return;}
+                        if(bodySignal>0){BodyStep=6;BodyUpward=256;}
+                        Animate(BodyAnimation);return;
+                    case 6:
+                        BodyOrigin=Add(BodyOrigin,0,BodyUpward);
+                        if(launchY>=unchecked((ushort)BodyOrigin.Y.Floor()))BodyStep=8;
+                        Animate(BodyAnimation);return;
+                    case 8:
+                        if(bodySignal==0){BodyPhase=0;BodyStep=0;bodyEntered=false;}
+                        Animate(BodyAnimation);return;
+                    case 10:
+                        BodyUpward=unchecked((short)(BodyUpward+64));BodyOrigin=Add(BodyOrigin,BodyHorizontal,BodyUpward);
+                        if(unchecked((sbyte)(BodyUpward>>8))>=2){BodyStep=4;bodySignal=0;}
+                        Animate(BodyAnimation);return;
+                }
+                break;
+            case 6:
+                // Main body death is delayed until its own dispatch, then explosion23, drop3, removal.
+                effect(BodyOrigin,3);BodyAlive=false;return;
+        }
+        throw new InvalidOperationException("Invalid Crusher body dispatch.");
+    }
+
+    internal void AdvanceHead(Func<CrusherTerrainQuery,X1TerrainResult> terrain,Func<Vector,byte> tile,
+        Func<ushort> random,Func<bool> allocateChains,Action<Vector> breakTerrain,Action<Vector,int> effect)
+    {
+        if(!HeadAlive)return;
+        if(!headInitialized){headInitialized=true;return;}
+        switch(HeadPhase)
+        {
+            case 0:
+                if(!headEntered){headEntered=true;Set(HeadAnimation,11);}return;
+            case 2:
+                if(!headEntered){headEntered=true;Set(HeadAnimation,11);}Animate(HeadAnimation);return;
+            case 6:
+                if(!headEntered)
+                {headEntered=true;HeadHorizontal=HeadUpward=0;Set(HeadAnimation,4);headClock=0;releaseChains=ChainsPresent;}
+                if(releaseChains)
+                {
+                    if(++headClock%2==0)ChainExploding[System.Math.Min(headClock/2-1,6)]=true;
+                    if(headClock<14)return;ChainsPresent=false;releaseChains=false;
+                }
+                MoveHead(terrain,false);
+                if((lastHeadContact&4)!=0){effect(HeadOrigin,0);HeadAlive=false;ChainsPresent=false;}
+                return;
+            case 4:
+            case 8:
+                Drill();return;
+            default:throw new InvalidOperationException("Invalid Crusher head dispatch.");
+        }
+        void Drill()
+        {
+            switch(HeadStep)
+            {
+                case 0:
+                    HeadHorizontal=HeadUpward=0;Set(HeadAnimation,4);HeadStep=4;
+                    if(ChainsPresent){HeadStep=2;headClock=2;headCleanup=0;}
+                    return;
+                case 2:
+                    if(--headClock==0)
+                    {headClock=2;ChainExploding[headCleanup++]=true;if(headCleanup==7)HeadStep=4;}
+                    return;
+                case 4:
+                    if(!headEntered)
+                    {headEntered=true;headClock=30;headFlightClock=0;headDrag=0;headLandings=0;Set(HeadAnimation,4);}
+                    if(headClock!=0)
+                    {
+                        if(--headClock!=0){Animate(HeadAnimation);return;}
+                        headFlightClock=24;headLandings=0;headFlight=0;
+                        Set(HeadAnimation,4);ChainsPresent=allocateChains();Array.Clear(ChainExploding);
+                        if(!ChainsPresent){HeadPhase=0;HeadStep=0;headEntered=false;BodyPhase=0;BodyStep=0;bodyEntered=false;return;}
+                    }
+                    MoveHead(terrain,true);
+                    if((lastHeadContact&4)!=0)
+                    {HeadStep=6;headClock=16;BreakGround();}
+                    PositionChains();return;
+                case 6:
+                    if(--headClock==0){EndLanding();PositionChains();return;}
+                    MoveHead(terrain,true);
+                    if((lastHeadContact&4)!=0)
+                    {
+                        headLandings++;
+                        if(headLandings>=3||(random()&15)<Read(0x86C10A+headLandings)){EndLanding();PositionChains();return;}
+                        HeadStep=4;headEntered=true;headClock=0;return;
+                    }
+                    PositionChains();return;
+                case 8:
+                    if(--headClock==0){HeadStep=10;HeadUpward=512;bodySignal=1;}
+                    return;
+                case 10:
+                    HeadOrigin=Add(HeadOrigin,0,HeadUpward);
+                    if(unchecked((ushort)HeadOrigin.Y.Floor())<unchecked((ushort)BodyOrigin.Y.Floor()))
+                    {bodySignal--;HeadStep=12;ChainsPresent=false;return;}
+                    PositionChains();return;
+                case 12:
+                    HeadOrigin=(HeadOrigin.X,(FixedSingle)(BodyOrigin.Y.Floor()-1)+(HeadOrigin.Y-HeadOrigin.Y.Floor()));return;
+                case 14:
+                    if(headCleanup==0){effect(HeadOrigin,0);headCleanup=1;headClock=2;return;}
+                    if(headCleanup<=7)
+                    {
+                        if(--headClock!=0)return;headClock=2;ChainExploding[7-headCleanup]=true;headCleanup++;
+                        if(headCleanup==8){if(!detached)BodyPhase=6;headClock=30;}return;
+                    }
+                    if(--headClock==0){HeadAlive=false;ChainsPresent=false;}return;
+                default:throw new InvalidOperationException("Invalid Crusher head phase.");
+            }
+        }
+        void EndLanding()
+        {HeadStep=8;headClock=30;if(headFlight!=0)bodySignal--;}
+        void BreakGround()
+        {
+            // 82:89B2 invokes terrain writes/effects only for masked solid types.
+            bool sound=false;headDrag=0;
+            foreach(int dx in new[]{8,-8})
+            {
+                Vector point=HeadOrigin.RoundToFloor()+(dx,24);byte code=tile(point);
+                if(code<52)continue;if(code==53)headDrag=8;
+                if(!sound){breakTerrain(HeadOrigin);sound=true;}
+            }
+        }
+    }
+    private byte lastHeadContact;
+    private void MoveHead(Func<CrusherTerrainQuery,X1TerrainResult> terrain,bool active)
+    {
+        var previous=HeadOrigin;HeadUpward=unchecked((short)(HeadUpward-64));
+        HeadHorizontal=unchecked((short)(HeadHorizontal-headDrag));HeadOrigin=Add(HeadOrigin,HeadHorizontal,HeadUpward);
+        if(active)
+        {
+            if(headFlightClock<0)BodyOrigin=Add(BodyOrigin,0,HeadUpward);
+            else if(--headFlightClock==0){headFlightClock=-1;headFlight++;HeadUpward=0;}
+        }
+        var result=terrain(new(true,previous,HeadOrigin,HeadUpward,unchecked((byte)headFlightClock)));
+        HeadOrigin=result.Origin;lastHeadContact=result.Contact;
+    }
+    private bool FindDiggable(Func<Vector,byte> tile)
+    {
+        foreach(int dx in new[]{-8,8})
+            for(int i=0;i<16;i++)
+            {
+                byte value=tile(BodyOrigin.RoundToFloor()+(dx,16*i));
+                if(value is 53 or 59)return true;
+                if(value==52||value is >0 and <13)break;
+            }
+        return false;
+    }
+    private void FollowBody(){if(HeadAlive)HeadOrigin=BodyOrigin.RoundToFloor()+(HeadOrigin-HeadOrigin.RoundToFloor());}
+    private void PositionChains()
+    {
+        if(!ChainsPresent)return;
+        int head=HeadOrigin.Y.Floor(),body=BodyOrigin.Y.Floor();
+        int[] y=new int[7];y[3]=(head+body)>>1;y[5]=(head+y[3])>>1;y[6]=(head+y[5])>>1;
+        y[4]=(y[3]+y[5])>>1;y[1]=(y[3]+body)>>1;y[0]=(y[1]+body)>>1;y[2]=(y[1]+y[3])>>1;
+        for(int i=0;i<7;i++)ChainOrigins[i]=(HeadOrigin.X.Floor(),y[i]);
+    }
+    private void Flip()=>Facing=Facing.Oposite();
+    private static int Read(int address)=>Crusher.Data.Art.OriginalAnimation.Read(address,true);
+    private static void Set(NativeSpriteAnimation animation,int selector)
+    {var d=Crusher.Data.Art.OriginalAnimation;animation.Set(d.Table,selector,d.Read);}
+    private static void Animate(NativeSpriteAnimation animation)
+    {var d=Crusher.Data.Art.OriginalAnimation;animation.Advance(d.Table&0xFF0000,d.Read);}
+    private static Vector Add(Vector origin,short dx,short upward)=>
+        (FixedSingle.FromRawValue(unchecked(((origin.X.RawValue>>8)+dx)<<8)),FixedSingle.FromRawValue(unchecked(((origin.Y.RawValue>>8)-upward)<<8)));
+}

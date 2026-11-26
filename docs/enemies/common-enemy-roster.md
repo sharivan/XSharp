@@ -71,7 +71,7 @@ entity factory; they are not additional original object-event IDs.
 | Compressor | `39` | Native proximity, tremor, descent/impact and delayed return; calibration deferred |
 | CragMan | `34` | Proximity drop, rebound and linked falling-rock/throw cycle; body debris and support probes pending |
 | Creeper | `1F` | Generated native air/ground procedures; host parity pending |
-| Crusher | `0F` | Wave / Drop |
+| Crusher | `0F` | Native carrier/head patrol, drilling, recovery and separate destruction; calibration deferred |
 | DeathRogumerCannon | `50` | Stationary / Horizontal |
 | DodgeBlaster | `13` | Stationary / Horizontal |
 | FlamePillar | `47` | Stationary / None |

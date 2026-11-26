@@ -37,6 +37,7 @@
     <None Include="../docs/enemies/native/amenhopper-source.json" Link="Fixtures/Enemies/amenhopper-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/ball-de-voux-source.json" Link="Fixtures/Enemies/ball-de-voux-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/compressor-source.json" Link="Fixtures/Enemies/compressor-source.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/crusher-source.json" Link="Fixtures/Enemies/crusher-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/amenhopper-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/cannon-driver-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/captures/disk-boy-*.csv" Link="Fixtures/Enemies/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

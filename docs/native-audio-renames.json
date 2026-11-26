@@ -146,6 +146,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/d7b6b4e067274de0e9c6e1b7a81eb65e45c82ccca24a3aca6c963cd7a8141392.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-26-crusher-terrain-break.flac",
+      "originalManifest": "X1/Sfx/Clips/d7b6b4e067274de0e9c6e1b7a81eb65e45c82ccca24a3aca6c963cd7a8141392.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-26-crusher-terrain-break.flac.clip.json",
+      "sha256": "056E5BC9FD505CF7403ED14DD6457C01C004C1983C6FF08FF1231DC0A6DEE479",
+      "pcmSha256": "A107FCD800E97219E7C9D83DF02785B2129661E52DD92C9D12077E548A015F1F",
+      "deduplicationKey": "d7b6b4e067274de0e9c6e1b7a81eb65e45c82ccca24a3aca6c963cd7a8141392"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac",
       "renamedFile": "X1/Sfx/Clips/x1-28-extra-life-pickup.flac",
       "originalManifest": "X1/Sfx/Clips/5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac.clip.json",

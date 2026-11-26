@@ -556,11 +556,103 @@
     {
       "game": "X1",
       "actor": "Crusher",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "829682",
+          "length": 797,
+          "sha256": "654133788C5179305CF2226682B21AF06B3AE0525C8F2D13DF4A5E2269F291D0",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "82859B",
+          "length": 1571,
+          "sha256": "D2F4412BC1E5193A2221376D71463E0244D96915ADAF9CEFCA5D17FC42FAC072",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "81F3F0",
+          "length": 55,
+          "sha256": "499A190EEFA205EBD04DB297A1E6D897F44012E2D1FF8E2505FD0F074A49A92C",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "82ED9E",
+          "length": 91,
+          "sha256": "0DC49BED92149EA3386B1036EB6EEA58D3834E9319ED33DA2247C0E1D547FA89",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "86DD21",
+          "length": 4,
+          "sha256": "475E4C4BC9A8FE839D169B63BFFABBF32E91C3D9BBEA6C938DB28958D501E4F4",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "86C8CB",
+          "length": 10,
+          "sha256": "31A95EF2D5293AAC551CA78B4E62F0234F27E825DAB1D2C11B44471862EDD242",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "86C0E0",
+          "length": 48,
+          "sha256": "B08B787610C3A602C94690EC24C8A3E4D1D2EC233407DE0CAD88F753108B8794",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "86EF7D",
+          "length": 30,
+          "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "86BBB7",
+          "length": 8,
+          "sha256": "F2BBD9C4F680E7F72C31844B9254B4C5EA85EE1CF501E306B5F6E24AECDCFFBB",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "80F7A5",
+          "length": 2,
+          "sha256": "60CB726A7B504AFAD51BA332CB43568486003F1F902AD50607E38F3C4C6AEE8E",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "80F821",
+          "length": 5,
+          "sha256": "F47531828BFB4B996A4C6CC2945799C78E6676F1735975482A485F6A61E2E575",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "80F3EF",
+          "length": 4,
+          "sha256": "EBAFD1A05E71B4CB2E19CFE75F5F221354F06C87B5B1BCBB99718B4014FDFF64",
+          "source": "docs/enemies/native/crusher-source.json"
+        },
+        {
+          "address": "80F4A7",
+          "length": 10,
+          "sha256": "AA9F84B287159B035266F96DE82FD9477D4312C91EF069361A308F5612F8C58F",
+          "source": "docs/enemies/native/crusher-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "828AA9",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 38,
+              "context": "Common",
+              "name": "Crusher Terrain Break"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Live source-derived carrier/head/link/burst controllers enabled;252 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass. Native26 renamed with reversible clip/manifest mapping; X1 audio collection verifies168 decoded files. Detailed native-stage/slot/render/debris parity remains deferred.",
       "eventId": 15,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Crusher.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Crusher.json",
+      "semanticReview": "docs/enemies/native/crusher-source.json"
     },
     {
       "game": "X1",
@@ -3469,7 +3561,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 59,
-    "queueCandidateReferences": 59
+    "entriesWithSourceSpans": 60,
+    "queueCandidateReferences": 60
   }
 }

@@ -26,6 +26,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `2338dc1c2f5704c8391a94e0b3e97b84c9241793faddd8a10483f77413c76c62.flac` | `x1-20-crag-man-terrain-landing.flac` |
 | X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-mechanical-breakup.flac` |
 | X1 | `330a653a19766234e19c2a9df86f9b764756fb45fc82e74108743fc47656a2a8.flac` | `x1-23-enemy-explosion.flac` |
+| X1 | `d7b6b4e067274de0e9c6e1b7a81eb65e45c82ccca24a3aca6c963cd7a8141392.flac` | `x1-26-crusher-terrain-break.flac` |
 | X1 | `5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac` | `x1-28-extra-life-pickup.flac` |
 | X1 | `e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283.flac` | `x1-29-heart-and-sub-tank-pickup.flac` |
 | X1 | `f1bd761d8b2b4546243f8d04c8fc33f7cb8e787212240528f5705b26c15b4123.flac` | `x1-2B-sub-tank-fully-charged.flac` |
@@ -124,4 +125,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 111 renamed audio files and 111 renamed individual manifests.
+Current inventory: 112 renamed audio files and 112 renamed individual manifests.

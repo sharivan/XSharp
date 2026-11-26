@@ -127,9 +127,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/0f-crusher",
       "Entry": "829682",
-      "Status": "pending native translation",
+      "Status": "Source-derived live carrier/head, seven link sprites and cosmetic burst integrated; native terrain break cue26 named and local source map writes adapted; detailed runtime/slot/render calibration deferred",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "crusher-source.json",
+      "FocusedValidation": "252 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Includes native drop3 bands and separate carrier/head lifetimes; X1 audio168 decoded files/hashes valid after cue26 and manifest naming. Native-stage/slot/render parity not verified."
     },
     {
       "Game": "X1",

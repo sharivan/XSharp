@@ -830,5 +830,12 @@
     "Command": 41,
     "Name": "Vehicle Breakup",
     "Evidence": "2AF6C3"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 38,
+    "Name": "Crusher Terrain Break",
+    "Evidence": "828AA7;828AA9;Crusher solid terrain destruction helper"
   }
 ]

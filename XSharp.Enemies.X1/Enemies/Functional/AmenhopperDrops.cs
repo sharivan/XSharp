@@ -11,12 +11,14 @@ internal static class AmenhopperDrops
 {
     internal static ReadOnlySpan<byte> BodyWeights=>[158,32,32,16,16,2,0,0]; // $86:BBA7
     internal static ReadOnlySpan<byte> ProjectileWeights=>[62,6,98,31,219,5,117,31]; // $86:BC97
+    internal static ReadOnlySpan<byte> CrusherWeights=>[128,64,64,0,0,0,0,0]; // $86:BBB7, argument3.
 
     internal static AmenhopperDropKind Select(byte argument,byte random)
     {
         ReadOnlySpan<byte> weights=argument switch
         {
             1=>BodyWeights,
+            3=>CrusherWeights,
             255=>ProjectileWeights,
             _=>throw new ArgumentOutOfRangeException(nameof(argument),"Unreviewed Amenhopper native drop argument.")
         };

@@ -185,3 +185,13 @@ and fixed upward return. Logical origin (placementY-17) and draw offset(+48)
 remain separate. The wide plate is solid; the tall column has its own bounded
 contact/weapon pass. Native shake, pressure/support object2A and exact native
 contact/carry timing remain explicit integration/calibration work.
+
+[Crusher](crusher-source.json) now owns a shared carrier/head state model with
+independent HP, source scripts, seven midpoint links, a silent cosmetic burst,
+drilling/recovery signals and detached-head behavior. Its auxiliary enemy09
+and small effects10/11 belong to different native pools; enemy-projectile10/11
+are unrelated. The terrain helper queues26 before debris allocation, now named
+Crusher Terrain Break with reversible audio/manifest mappings. Optional source
+map writes use prepared level maps and local placement patches. Exact native
+slots, lag, resource priority, debris, shake and terrain-edge cases remain later
+calibration; no complete original-runtime parity certification is added.
