@@ -287,7 +287,7 @@ public abstract partial class BaseEngine
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
-        JsonSerializer.Serialize(new NativePauseSnapshot(6, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
+        JsonSerializer.Serialize(new NativePauseSnapshot(7, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
             nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo()));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
@@ -299,7 +299,7 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version is not (2 or 3 or 4 or 5 or 6) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
+        if (state.Version is not (2 or 3 or 4 or 5 or 6 or 7) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
@@ -313,6 +313,7 @@ public abstract partial class BaseEngine
         // Earlier envelopes queued a generic teleport after normal closing. Migrate that
         // pending request to the native confirmation rather than resuming gameplay.
         if (state.Version < 6 && state.PendingExit) clockState = new(NativePauseMenuPhase.Exiting, 0);
+        if (state.Version < 7 && clockState.Phase == NativePauseMenuPhase.Active) clockState = clockState with { Frame = 1 };
         if (paused == (clockState.Phase == NativePauseMenuPhase.Gameplay) ||
             state.PendingExit && clockState.Phase is not (NativePauseMenuPhase.Exiting or NativePauseMenuPhase.ExitReady) ||
             clockState.Phase == NativePauseMenuPhase.Exiting && !state.PendingExit)

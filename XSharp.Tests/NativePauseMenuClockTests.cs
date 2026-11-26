@@ -13,6 +13,26 @@ public sealed class NativePauseMenuClockTests
     { "X1" => NativePauseMenuTiming.X1, "X2" => NativePauseMenuTiming.X2, "X3" => NativePauseMenuTiming.X3, _ => throw new InvalidDataException() };
     private static Stream Resource(string name) => typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream("Fixtures/" + name)!;
     [Theory]
+    [InlineData("X1", 5328), InlineData("X2", 7568), InlineData("X3", 9408)]
+    public void OpeningMappedHistoryMatchesOriginalPulseAndHeldSweeps(string game, int expectedRows)
+    {
+        using var reader = new StreamReader(Resource($"{game.ToLowerInvariant()}-opening-input.csv")); _ = reader.ReadLine();
+        var clock = new NativePauseMenuClock(Timing(game)); int held = 0, previous = 0, pressed = 0, count = 0;
+        while (reader.ReadLine() is { } line)
+        {
+            string[] row = line.Split(','); int offset = int.Parse(row[2]), relative = int.Parse(row[3]);
+            if (relative == 0) { clock.Open(); held = previous = pressed = 0; } else clock.Advance();
+            int physical = relative == 0 ? 4096 : 0;
+            if (relative >= offset && (row[1] == "held" || relative == offset)) physical |= row[0] == "Start" ? 4096 : 1024;
+            if (clock.SamplesMappedInput) { previous = held; held = physical; pressed = held & ~previous; }
+            Assert.Equal(int.Parse(row[4]), held); Assert.Equal(int.Parse(row[5]), previous); Assert.Equal(int.Parse(row[6]), pressed);
+            if (clock.AcceptsMenuInput && (pressed & 4096) != 0) clock.Close();
+            var restored = new NativePauseMenuClock(Timing(game)); restored.Restore(clock.Snapshot);
+            Assert.Equal(clock.SamplesMappedInput, restored.SamplesMappedInput); count++;
+        }
+        Assert.Equal(expectedRows, count);
+    }
+    [Theory]
     [InlineData("X1", "base"), InlineData("X1", "full")]
     [InlineData("X2", "base"), InlineData("X2", "full")]
     [InlineData("X3", "base"), InlineData("X3", "full")]
@@ -20,15 +40,17 @@ public sealed class NativePauseMenuClockTests
     {
         using var reader = new StreamReader(Resource($"{game.ToLowerInvariant()}-{inventory}-menu-timing.csv")); _ = reader.ReadLine();
         var clock = new NativePauseMenuClock(Timing(game)); clock.Open();
-        string transition = "opening";
+        string transition = "opening"; int held = 0, previous = 0, pressed = 0;
         while (reader.ReadLine() is { } line)
         {
             string[] row = line.Split(','); int relative = int.Parse(row[1]);
-            if (row[0] != transition) { clock.Close(); transition = row[0]; }
+            if (row[0] != transition) { clock.Close(); transition = row[0]; held = previous = pressed = 0; }
             if (relative != 0) clock.Advance();
             int originalBrightness = int.Parse(row[8]);
             Assert.Equal(originalBrightness == 128 ? 0 : originalBrightness, clock.Brightness);
-            if (transition == "opening") Assert.Equal(int.Parse(row[9]) == (game == "X1" ? 4 : 2), clock.AcceptsMenuInput);
+            if (clock.SamplesMappedInput) { previous = held; held = int.Parse(row[11]) & 4096; pressed = held & ~previous; }
+            Assert.Equal(int.Parse(row[13]), held); Assert.Equal(int.Parse(row[14]), previous); Assert.Equal(int.Parse(row[15]), pressed);
+            if (transition == "opening") Assert.Equal(relative > Timing(game).ActiveAt, clock.AcceptsMenuInput);
             var restored = new NativePauseMenuClock(Timing(game)); restored.Restore(clock.Snapshot);
             Assert.Equal(clock.Brightness, restored.Brightness); Assert.Equal(clock.SamplesMappedInput, restored.SamplesMappedInput);
         }

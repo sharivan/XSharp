@@ -31,7 +31,17 @@
           "path": "docs/parity/pause-menus/x1-full-timing.csv",
           "sha256Lf": "80EBC894FE7A5666F9FC4A069815FC8B994C1C8B400A946423DC0B9135367301"
         }
-      ]
+      ],
+      "openingInput": {
+        "loadSampleAt": 10,
+        "fadeSampleAt": 25,
+        "firstMenuCommandAt": 34,
+        "path": "docs/parity/pause-menus/x1-opening-input.csv",
+        "sha256Lf": "87CB4FE39D57DC18CD24DB5CFB56B777C223ED6414C0AC5DB78D58645E8C2685",
+        "scriptSha256": "92B52EF57633E2050B852F8B4F608D12B76B577203589F15C1660D2633C8C2E6",
+        "sourceStateSha256": "1C276095543D9E83BAB262CED695804021C942F9455B9E4B6192344BDAE72A59",
+        "method": "Controller pulse/held Down and Start sweeps restored from the same native pre-menu state; controlled full inventory only."
+      }
     },
     {
       "game": "X2",
@@ -62,7 +72,17 @@
           "path": "docs/parity/pause-menus/x2-full-timing.csv",
           "sha256Lf": "EF8F8BD08F8AE8B22CCFB65FCAC66922916FEA4E880846643A1B4B2CCF8B57BE"
         }
-      ]
+      ],
+      "openingInput": {
+        "loadSampleAt": 11,
+        "fadeSampleAt": 32,
+        "firstMenuCommandAt": 41,
+        "path": "docs/parity/pause-menus/x2-opening-input.csv",
+        "sha256Lf": "F182722A59172401D67810A491BA5A8B7A075FB8A0A89E8789B90AE553F27731",
+        "scriptSha256": "2E7980AE98498B545D56D572BE39D6C52482436897025CA245D27DDC362233A0",
+        "sourceStateSha256": "E720105CE7AF26BA56273C98E5687481791B71D8EF2558A9414F2489729C5D5C",
+        "method": "Controller pulse/held Down and Start sweeps restored from the same native pre-menu state; controlled full inventory only."
+      }
     },
     {
       "game": "X3",
@@ -93,7 +113,17 @@
           "path": "docs/parity/pause-menus/x3-full-timing.csv",
           "sha256Lf": "9BCC37C64ACA93961AB4BFD5BC298DA0DB167919A51261B34A6146E38786CB4A"
         }
-      ]
+      ],
+      "openingInput": {
+        "loadSampleAt": 11,
+        "fadeSampleAt": 37,
+        "firstMenuCommandAt": 46,
+        "path": "docs/parity/pause-menus/x3-opening-input.csv",
+        "sha256Lf": "6BE4ECE5C5EF59CE4BF6A1B195315F478779CFB891A78C78D6FA8C3968E5A48E",
+        "scriptSha256": "9D869E7141FF25066FF0C2B4CC921D6D9B3E1D2BC68B254848BEDE8C6CA7FCA9",
+        "sourceStateSha256": "462444DA3A73D9CCB6362A89CB0DCB6D1502EDEFD9A98E9B06AB81E1BB1D5ABF",
+        "method": "Controller pulse/held Down and Start sweeps restored from the same native pre-menu state; controlled full inventory only."
+      }
     }
   ],
   "unpauseCases": 286,

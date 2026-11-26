@@ -9,6 +9,43 @@ using XSharp.Engine.Content;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunOpeningInput(BaseEngine engine, Action<XSharp.Engine.Keys> input, OriginalGame game)
+    {
+        engine.Player.Invincible = true; Require(engine.TryUnlockWeapon("native-menu-fixture"), "Missing fixture weapon.");
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        using var initial = new MemoryStream();
+        using (var writer = new BinaryWriter(initial, Encoding.UTF8, true)) engine.Serialize(writer);
+        int gate = game switch { OriginalGame.X1 => 25, OriginalGame.X2 => 32, _ => 37 };
+        int active = gate + 8;
+        foreach (var action in new[] { XSharp.Engine.Keys.DOWN, XSharp.Engine.Keys.START })
+        foreach (bool late in new[] { false, true })
+        {
+            initial.Position = 0; using (var reader = new BinaryReader(initial, Encoding.UTF8, true)) engine.Deserialize(reader);
+            long frame = engine.FrameCounter; var rng = engine.RNG.Value;
+            Tick(XSharp.Engine.Keys.START);
+            for (int relative = 1; relative <= active; relative++)
+            {
+                Tick(relative >= gate + (late ? 1 : 0) ? action : XSharp.Engine.Keys.NONE);
+                if (relative == gate + 2)
+                {
+                    using var opening = new MemoryStream();
+                    using (var writer = new BinaryWriter(opening, Encoding.UTF8, true)) engine.Serialize(writer);
+                    Tick(XSharp.Engine.Keys.NONE); opening.Position = 0;
+                    using (var reader = new BinaryReader(opening, Encoding.UTF8, true)) engine.Deserialize(reader);
+                }
+            }
+            var controller = (INativePauseMenuController)typeof(BaseEngine).GetField("nativePauseController", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+            Require(controller.Cursor == 0 && engine.NativePausePhase == NativePauseMenuPhase.Active,
+                "Opening processed a menu command on the fade-return frame.");
+            Tick(action);
+            Require(action == XSharp.Engine.Keys.START ?
+                engine.NativePausePhase == (late ? NativePauseMenuPhase.Closing : NativePauseMenuPhase.Active) : controller.Cursor == (late ? 1 : 0),
+                "Opening input disagreed with the original loading/fade gate.");
+            Require(engine.FrameCounter == frame && engine.RNG.Value == rng, "Opening advanced the stage.");
+        }
+        Console.WriteLine($"Native {game} opening input: early/late held Down and Start, fade-return admission, transition save/load and frozen simulation passed (muted).");
+        return 0;
+    }
     internal sealed class ExitCampaign : CampaignGameManager
     {
         public int ExitCalls { get; private set; }
