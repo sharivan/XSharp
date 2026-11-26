@@ -72,7 +72,9 @@ public abstract partial class BaseEngine
             return;
         }
 
-        PlayCollectionSound(CollectionAudioAction.HealthFill);
+        if (PauseMenu?.SourceGame is OriginalGame.X2 or OriginalGame.X3)
+            PlayNativeSound(transfer.Game, 0x15, "Native reserve health tick", "Common", channelIndex: 0);
+        else PlayCollectionSound(CollectionAudioAction.HealthFill);
         Player.Health = FixedSingle.Min(HealthCapacity, Player.Health + transfer.HealthPerStep);
         int remaining = transfer.Remaining - 1;
         if (transfer.Game == OriginalGame.X1 || !transfer.Full || (remaining & 1) != 0)

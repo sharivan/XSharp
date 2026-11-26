@@ -51,6 +51,26 @@ class PauseCaptureTests(unittest.TestCase):
             self.assertIn('Start=relative==0', source)
             self.assertNotIn('@', source)
 
+    def test_reserve_probe_uses_native_navigation_and_records_sound_and_raw_inventory(self):
+        for game in ('X2', 'X3'):
+            source = capture.reserve_transfer_probe(game)
+            self.assertIn('transfer-navigate', source)
+            self.assertIn('Native reserve route selected the wrong slot', source)
+            self.assertIn('event.on_bus_exec', source)
+            self.assertIn('ownership-gap', source)
+            self.assertNotIn('@', source)
+            self.assertNotIn('memory.write_u8(0x1EE2', source)
+        focused = capture.reserve_transfer_probe('X3', images_only=True)
+        self.assertIn('ipairs({layouts[3]})', focused)
+        self.assertIn('ipairs({31})', focused)
+
+    def test_zero_parts_probe_keeps_x2_progress_separate_from_character_selection(self):
+        source = capture.zero_parts_probe('X2')
+        self.assertIn('parts=0,7', source)
+        self.assertIn('0x1FD6+part', source)
+        self.assertIn('for inventory=0,1', source)
+        with self.assertRaises(ValueError): capture.zero_parts_probe('X3')
+
 
 if __name__ == "__main__":
     unittest.main()

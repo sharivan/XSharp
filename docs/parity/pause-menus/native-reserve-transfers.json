@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scope": "Private muted BizHawk 2.11 BSNESv115+ with controlled inventory/HP and native menu navigation. Source ROM/config/state hashes stayed unchanged.",
+  "graphics": "Ten clock-throttled images match 573440 pixels with one NMI of presentation delay. Unthrottled X3 frame 28 retained an older image while same-frame VRAM was correct; only accurate-video images are temporal display goldens.",
+  "games": [
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "trace": "docs/parity/pause-menus/x2-reserve-transfer.csv",
+      "traceSha256Lf": "D50B498C48C11505D339C3FB45DAE9B63BD937C990139699D4369DCBCE6357D3",
+      "scriptSha256": "8CF9B7AF1EEF47D8A6C300C98AE49033F9B6527CFBFBE8A4C4F93E31A24D852A",
+      "sourceStateSha256": "E720105CE7AF26BA56273C98E5687481791B71D8EF2558A9414F2489729C5D5C",
+      "imageScriptSha256": "438D24B70ED98B03F3E3EEB78CCCCBE51156790F3922D22C907760F586027E43",
+      "rawRows": 3456,
+      "normalInventoryRowsCompared": 960,
+      "healthTickCommand": "15",
+      "stepCadence": 2
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "trace": "docs/parity/pause-menus/x3-reserve-transfer.csv",
+      "traceSha256Lf": "D50B498C48C11505D339C3FB45DAE9B63BD937C990139699D4369DCBCE6357D3",
+      "scriptSha256": "D44E0C4815481847EC5D0DB6A94EC8F44CA7E3AAEA745704D908E40E7C73F7C8",
+      "sourceStateSha256": "462444DA3A73D9CCB6362A89CB0DCB6D1502EDEFD9A98E9B06AB81E1BB1D5ABF",
+      "imageScriptSha256": "F96E9C3B09B1212BA3E8BA45E4C9DDB39DE14907E34BCD47C4E03F164BA12E72",
+      "rawRows": 3456,
+      "normalInventoryRowsCompared": 960,
+      "healthTickCommand": "15",
+      "stepCadence": 2
+    }
+  ]
+}
