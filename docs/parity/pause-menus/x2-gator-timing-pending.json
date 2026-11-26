@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "status": "Pending runtime timing adaptation",
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "nativeStage": 8,
+  "nativeVariant": 0,
+  "sourceMovie": "Gator Capsule.bk2",
+  "preparation": "Private movie copy stopped at its embedded state, then 360 native no-input updates finish READY and player spawn. No stage/position writes. Menu admission asserted after native Start. Source ROM/config/movie hashes preserved.",
+  "trace": "docs/parity/pause-menus/x2-gator-timing.csv",
+  "sha256Lf": "FA8CC14D3F0C1E92BF9729E375DA1FA60CDBB6F6CB316112F562B9514812BE0C",
+  "scriptSha256": "5CA2EDB2C3EE3AF8B47BA6BC988079331353BA67DFEA522708F032D25B3DB9BD",
+  "observedMenuRestoreAt": 32,
+  "observedClosingFadeInFirst": 33,
+  "observedGameplayAt": 42,
+  "currentProfileClosingFadeInFirst": 42,
+  "sourceLead": "Native C46E graphics/palette queue waits; compare Sponge, Stag and Gator before defining a portable restore-cost model."
+}
