@@ -26,6 +26,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     public sealed class Probe : Player
     {
         internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false) { }
+        internal void EnableDamage() => breakable = true;
         internal void Prepare(PlayerPhysicsProfile profile)
         {
             OnCreateResources();

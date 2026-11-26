@@ -78,6 +78,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
             if (args.Contains("--spawn-landing"))

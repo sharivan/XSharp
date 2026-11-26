@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "feature": "Entity-owned player capture",
+  "branch": "feature/physics",
+  "scope": "Core player API; no native Gulpfer actor activation.",
+  "unitValidation": {
+    "selectedTests": 313,
+    "failed": 0,
+    "skipped": 0,
+    "includes": [
+      "Capture ownership, raw input and movement/physics suppression",
+      "Exclusive pose/release and pre-capture state restoration",
+      "Removed owner, no-clip, death and respawn cleanup",
+      "Existing special-weapon input and ammo while captured",
+      "No capture-only RNG draws or gameplay-entity allocations",
+      "Existing player physics, ladder/gap/spawn and weapon scheduling checks"
+    ]
+  },
+  "runtimeValidation": {
+    "host": "XSharp.LevelSmoke",
+    "level": "Imported X1 stage1, checkpoint0; ROM-free engine runtime",
+    "profiles": [
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "eachProfile": [
+      "Normal and full charged buster input while hidden and stationary",
+      "Pause and resume retain capture state",
+      "Full engine save/restore preserves owner, controls, projectile continuation and RNG continuation",
+      "Explicit release restores flags and supplied impulse",
+      "Removed captor releases hidden/static control automatically",
+      "No increase in prepared sound count during gameplay"
+    ],
+    "build": "Zero warnings/errors in final smoke build."
+  },
+  "implementationReview": {
+    "normalWeaponLogic": "Original weapon and charging statements moved verbatim into appended helpers; normalized manual source comparison passed.",
+    "dependencies": "Core entity/simulation types only; optional enemy/renderer/audio backends are not referenced by the capture API.",
+    "serialization": "Owner is a factory entity reference; pre-capture flags/state are serialized with Player.",
+    "callbackOrder": "New members appended after existing player methods to avoid shifting generated callback ordinals."
+  },
+  "limits": [
+    "No complete original-game player/capture parity claim.",
+    "No certification of every historical external demo file.",
+    "Gulpfer coupled AI, struggle, source death and small-pool17 adapters remain pending."
+  ]
+}

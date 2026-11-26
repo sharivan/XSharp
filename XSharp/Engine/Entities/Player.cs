@@ -1201,6 +1201,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        ReleaseCaptureCore(false);
         mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.
         CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
@@ -1247,6 +1248,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        ReleaseCaptureCore(false);
         if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
         // TODO : Implement the remaining
 
@@ -1460,6 +1462,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
+        if (UpdateCapturedControl()) return;
         if (MountedVehicle is {} vehicle)
         {
             if (!vehicle.Alive || vehicle.MarkedToRemove) DismountVehicle(Vector.NULL_VECTOR);
@@ -2333,151 +2336,13 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
-                Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
-
-            if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon != null)
-            {
-                CancelBusterCharge();
-                if (PressedShot && !spawning && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending &&
-                    Engine.TryFireSelectedWeapon(this))
-                {
-                    Shooting = true;
-                    shotFrameCounter = 0;
-                    if (Standing || PreWalking) RefreshStandingShotAnimation();
-                    else RefreshAnimation();
-                }
-            }
-            else if (!TakingDamage && !InputLocked)
-            {
-                if (PressingShot || PressedShot)
-                {
-                    if (PressedShot)
-                    {
-                        if (!spawning && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
-                        {
-                            Shooting = true;
-                            shotFrameCounter = 0;
-
-                            if (OnLadderOnly)
-                            {
-                                Velocity = Vector.NULL_VECTOR;
-
-                                if (PressingLeft)
-                                    Direction = Direction.LEFT;
-                                else if (PressingRight)
-                                    Direction = Direction.RIGHT;
-
-                                RefreshAnimation();
-                            }
-                            else if (Standing || PreWalking)
-                            {
-                                RefreshStandingShotAnimation();
-                            }
-                            else
-                            {
-                                RefreshAnimation();
-                            }
-
-                            ShootLemon();
-                        }
-                    }
-                    else if (!Shooting && !charging && !shootingCharged && shots < Engine.PlayerBuster.MaximumShots)
-                    {
-                        charging = true;
-                        chargingFrameCounter = 0;
-                        chargingFrameCounter2 = 0;
-                    }
-                }
-
-                if (!InputLocked && charging && !PressingShot)
-                {
-                    bool charging = this.charging;
-                    int chargingFrameCounter = this.chargingFrameCounter;
-                    this.charging = false;
-                    this.chargingFrameCounter = 0;
-                    chargingFrameCounter2 = 0;
-
-                    PaletteName = Engine.NormalPlayerPalette;
-
-                    ChargingEffect effect = ChargingEffect;
-                    if (effect != null)
-                    {
-                        effect.KillOnNextFrame();
-                        chargingEffect = null;
-                    }
-
-                    if (!spawning && charging && chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
-                    {
-                        Shooting = true;
-                        shootingCharged = true;
-                        shotFrameCounter = 0;
-
-                        if (OnLadderOnly)
-                        {
-                            Velocity = Vector.NULL_VECTOR;
-
-                            if (PressingLeft)
-                                Direction = Direction.LEFT;
-                            else if (PressingRight)
-                                Direction = Direction.RIGHT;
-
-                            RefreshAnimation();
-                        }
-                        else if (Standing || PreWalking)
-                        {
-                            RefreshStandingShotAnimation();
-                        }
-                        else
-                        {
-                            RefreshAnimation();
-                        }
-
-                        if (chargingFrameCounter >= Engine.PlayerBuster.FullChargeFrames)
-                            ShootCharged();
-                        else
-                            ShootSemiCharged();
-                    }
-                }
-            }
-
-            if (Shooting)
-            {
-                shotFrameCounter++;
-                if (shotFrameCounter > SHOT_DURATION)
-                {
-                    Shooting = false;
-                    RefreshAnimation();
-                }
-            }
+            UpdateWeaponInput();
 
             if (PressedStart)
                 Engine.PauseGame();
         }
 
-        if (charging)
-        {
-            if (!InputLocked)
-                chargingFrameCounter++;
-
-            chargingFrameCounter2++;
-
-            if (chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames)
-            {
-                int frame = chargingFrameCounter2 - Engine.PlayerBuster.MinimumChargeFrames;
-                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : Engine.NormalPlayerPalette;
-
-                ChargingEffect effect = ChargingEffect;
-                if (effect == null)
-                {
-                    chargingEffect = Engine.StartChargingEffect(this);
-                    effect = ChargingEffect;
-                }
-
-                if (chargingFrameCounter == Engine.PlayerBuster.FullChargeFrames + Engine.PlayerBuster.MinimumChargeFrames)
-                    effect.Level = 2;
-            }
-        }
+        UpdateBusterChargeEffects();
         if (CanRequestOriginalLadderMount)
         {
             bool jumpController = Jumping || GoingUp;
@@ -3306,6 +3171,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        if (IsCaptured) return;
         if (MountedVehicle != null) return;
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
@@ -3509,6 +3375,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool OnBreak()
     {
+        ReleaseCaptureCore(false);
         Invincible = true;
         WallJumping = false;
         jumping = false;
@@ -3602,7 +3469,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Hands control to optional vehicle content without introducing a game-specific dependency.</summary>
     public bool MountVehicle(Sprite vehicle)
     {
-        if (vehicle is not IPlayerVehicle || !vehicle.Alive || MountedVehicle != null || !Alive ||
+        if (vehicle is not IPlayerVehicle || !vehicle.Alive || MountedVehicle != null || IsCaptured || !Alive ||
             Dying || PlayerSpawning || teleporting || InputLocked || NoClip) return false;
         mountedVehicle = Engine.Entities.GetReferenceTo(vehicle);
         vehicleVisible = Visible; vehicleWorldCollision = CheckCollisionWithWorld;
@@ -3635,4 +3502,248 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
         ((IPlayerVehicle)vehicle).RiderDetached(this);
     }
+
+    // Capture is entity-owned simulation control, independent of any enemy module or backend.
+    private EntityReference captureOwner;
+    private bool captureHidden, captureAllowWeapons;
+    private bool captureVisible, captureStatic, captureAnimating, captureWorld, captureSolids, captureTouching;
+    private Vector captureVelocity;
+    private PlayerState captureState;
+    private Direction captureDirection;
+    private int captureAnimationFrame;
+    private EntityReference<ChargingEffect> captureChargeEffect;
+    private bool captureChargeVisible;
+
+    public bool IsCaptured => captureOwner is not null;
+    public Entity CaptureOwner => captureOwner?.Target;
+
+    /// <summary>Temporarily delegates position/movement to optional content. Physical input is
+    /// retained; the captor may separately permit the normal buster/special-weapon controller.</summary>
+    public bool TryCapture(Entity owner)
+    {
+        if (owner == null || owner == this || !owner.Alive || owner.MarkedToRemove || IsCaptured ||
+            !Alive || Health <= 0 || Dying || spawning || teleporting || CrossingBossDoor || VictoryPosing ||
+            InputLocked || NoClip || MountedVehicle != null) return false;
+        captureOwner = Engine.Entities.GetReferenceTo(owner);
+        captureVisible = Visible; captureStatic = Static; captureAnimating = Animating;
+        captureWorld = CheckCollisionWithWorld; captureSolids = CheckCollisionWithSolidSprites; captureTouching = CheckTouchingEntities;
+        captureVelocity = Velocity; captureState = state; captureDirection = stateDirection;
+        captureAnimationFrame = CurrentAnimation?.CurrentFrame ?? 0;
+        captureHidden = captureAllowWeapons = false;
+        Static = true; Animating = false; Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        UpdateCaptureEffectVisibility();
+        return true;
+    }
+
+    /// <summary>Only the current live captor may place/hide the player or enable weapon input.</summary>
+    public bool SetCapturedPose(Entity owner, Vector origin, bool hidden, bool allowWeapons)
+    {
+        if (owner == null || CaptureOwner != owner || !owner.Alive || owner.MarkedToRemove) return false;
+        Origin = origin; Velocity = Vector.NULL_VECTOR;
+        captureHidden = hidden; captureAllowWeapons = allowWeapons;
+        Visible = captureVisible && !hidden;
+        UpdateCaptureEffectVisibility();
+        return true;
+    }
+
+    /// <summary>Restore the pre-capture state at the current position. An optional impulse replaces
+    /// the saved velocity. Missing/removed owners are also released automatically on player update.</summary>
+    public bool ReleaseCapture(Entity owner, Vector? releaseVelocity = null)
+    {
+        if (owner == null || CaptureOwner != owner) return false;
+        ReleaseCaptureCore(true, releaseVelocity); return true;
+    }
+
+    private void ReleaseCaptureCore(bool restoreState, Vector? releaseVelocity = null)
+    {
+        if (captureOwner is null) return;
+        captureOwner = null;
+        Visible = captureVisible; Static = captureStatic; Animating = captureAnimating;
+        CheckCollisionWithWorld = captureWorld; CheckCollisionWithSolidSprites = captureSolids; CheckTouchingEntities = captureTouching;
+        captureHidden = captureAllowWeapons = false;
+        if (ChargingEffect is {} effect && ReferenceEquals(captureChargeEffect?.Target, effect)) effect.Visible = captureChargeVisible;
+        captureChargeEffect = null;
+        if (restoreState && !Dying && !teleporting && !spawning)
+        {
+            SetState(captureState, captureDirection, captureAnimationFrame);
+            Velocity = releaseVelocity ?? captureVelocity;
+        }
+    }
+
+    private bool UpdateCapturedControl()
+    {
+        if (captureOwner is null) return false;
+        if (CaptureOwner is not { Alive: true, MarkedToRemove: false } || NoClip || Dying)
+        { ReleaseCaptureCore(!Dying); return false; }
+        if (Engine.Paused)
+        {
+            if (PressedStart) Engine.ContinueGame();
+        }
+        else
+        {
+            if (captureAllowWeapons) { UpdateWeaponInput(); UpdateBusterChargeEffects(); }
+            if (PressedStart) Engine.PauseGame();
+        }
+        UpdateCaptureEffectVisibility();
+        return true;
+    }
+
+    private void UpdateCaptureEffectVisibility()
+    {
+        if (ChargingEffect is not {} effect) return;
+        if (!ReferenceEquals(captureChargeEffect?.Target, effect))
+        { captureChargeEffect = Engine.Entities.GetReferenceTo(effect); captureChargeVisible = effect.Visible; }
+        effect.Visible = captureChargeVisible && captureVisible && !captureHidden;
+    }
+
+    // Keep appended helpers after existing members to preserve legacy callback method ordinals.
+    private void UpdateWeaponInput()
+    {
+        if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
+            Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+
+        if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon != null)
+        {
+            CancelBusterCharge();
+            if (PressedShot && !spawning && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending &&
+                Engine.TryFireSelectedWeapon(this))
+            {
+                Shooting = true;
+                shotFrameCounter = 0;
+                if (Standing || PreWalking) RefreshStandingShotAnimation();
+                else RefreshAnimation();
+            }
+        }
+        else if (!TakingDamage && !InputLocked)
+        {
+            if (PressingShot || PressedShot)
+            {
+                if (PressedShot)
+                {
+                    if (!spawning && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                    {
+                        Shooting = true;
+                        shotFrameCounter = 0;
+
+                        if (OnLadderOnly)
+                        {
+                            Velocity = Vector.NULL_VECTOR;
+
+                            if (PressingLeft)
+                                Direction = Direction.LEFT;
+                            else if (PressingRight)
+                                Direction = Direction.RIGHT;
+
+                            RefreshAnimation();
+                        }
+                        else if (Standing || PreWalking)
+                        {
+                            RefreshStandingShotAnimation();
+                        }
+                        else
+                        {
+                            RefreshAnimation();
+                        }
+
+                        ShootLemon();
+                    }
+                }
+                else if (!Shooting && !charging && !shootingCharged && shots < Engine.PlayerBuster.MaximumShots)
+                {
+                    charging = true;
+                    chargingFrameCounter = 0;
+                    chargingFrameCounter2 = 0;
+                }
+            }
+
+            if (!InputLocked && charging && !PressingShot)
+            {
+                bool charging = this.charging;
+                int chargingFrameCounter = this.chargingFrameCounter;
+                this.charging = false;
+                this.chargingFrameCounter = 0;
+                chargingFrameCounter2 = 0;
+
+                PaletteName = Engine.NormalPlayerPalette;
+
+                ChargingEffect effect = ChargingEffect;
+                if (effect != null)
+                {
+                    effect.KillOnNextFrame();
+                    chargingEffect = null;
+                }
+
+                if (!spawning && charging && chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                {
+                    Shooting = true;
+                    shootingCharged = true;
+                    shotFrameCounter = 0;
+
+                    if (OnLadderOnly)
+                    {
+                        Velocity = Vector.NULL_VECTOR;
+
+                        if (PressingLeft)
+                            Direction = Direction.LEFT;
+                        else if (PressingRight)
+                            Direction = Direction.RIGHT;
+
+                        RefreshAnimation();
+                    }
+                    else if (Standing || PreWalking)
+                    {
+                        RefreshStandingShotAnimation();
+                    }
+                    else
+                    {
+                        RefreshAnimation();
+                    }
+
+                    if (chargingFrameCounter >= Engine.PlayerBuster.FullChargeFrames)
+                        ShootCharged();
+                    else
+                        ShootSemiCharged();
+                }
+            }
+        }
+
+        if (Shooting)
+        {
+            shotFrameCounter++;
+            if (shotFrameCounter > SHOT_DURATION)
+            {
+                Shooting = false;
+                RefreshAnimation();
+            }
+        }
+    }
+
+    private void UpdateBusterChargeEffects()
+    {
+        if (charging)
+        {
+            if (!InputLocked)
+                chargingFrameCounter++;
+
+            chargingFrameCounter2++;
+
+            if (chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames)
+            {
+                int frame = chargingFrameCounter2 - Engine.PlayerBuster.MinimumChargeFrames;
+                PaletteName = (frame & 2) is 0 or 1 ? "chargeLevel1Palette" : Engine.NormalPlayerPalette;
+
+                ChargingEffect effect = ChargingEffect;
+                if (effect == null)
+                {
+                    chargingEffect = Engine.StartChargingEffect(this);
+                    effect = ChargingEffect;
+                }
+
+                if (chargingFrameCounter == Engine.PlayerBuster.FullChargeFrames + Engine.PlayerBuster.MinimumChargeFrames)
+                    effect.Level = 2;
+            }
+        }
+    }
+
 }
