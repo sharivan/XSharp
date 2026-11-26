@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using XSharp.Engine.Menus;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -35,6 +37,39 @@ public class SessionContext
     }
 }
 
+/// <summary>Optional native X1 reserve bytes and stable slot identities, including empty-byte underflow.</summary>
+public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1ReserveBank.State Bank)
+{
+    internal NativeX1ReserveContext Synchronize(CampaignContext campaign)
+    {
+        if (SlotIds.IsDefault || SlotIds.Length!=4 || Bank==null) throw new InvalidDataException("Invalid native X1 reserve context.");
+        var bank = new X1ReserveBank(); bank.Restore(Bank);
+        if (bank.Active) return this;
+        bool changed = false;
+        for (int slot=0;slot<4;slot++)
+        {
+            bool owned = campaign.SubTanks.Contains(SlotIds[slot]); int raw = bank.Raw(slot);
+            if (owned && ((raw&128)==0 || System.Math.Min(14,raw&15)!=campaign.GetSubTankEnergy(SlotIds[slot])))
+            { bank.SetRaw(slot,128|campaign.GetSubTankEnergy(SlotIds[slot])); changed = true; }
+            else if (!owned && (raw&128)!=0) { bank.SetRaw(slot,0); changed = true; }
+        }
+        if (!changed) return this;
+        bank.OpenMenu(); return this with { Bank = bank.Snapshot };
+    }
+    internal void Validate(CampaignContext campaign)
+    {
+        if (SlotIds.IsDefault || SlotIds.Length != 4 || SlotIds.Any(string.IsNullOrWhiteSpace) || SlotIds.Distinct(StringComparer.Ordinal).Count() != 4)
+            throw new InvalidDataException("Invalid native X1 reserve slot identities.");
+        var bank = new X1ReserveBank();
+        try { bank.Restore(Bank); } catch (ArgumentException error) { throw new InvalidDataException("Invalid native X1 reserve bank.",error); }
+        for (int slot=0;slot<4;slot++)
+            if (((bank.Raw(slot)&128)!=0) != campaign.SubTanks.Contains(SlotIds[slot]) ||
+                (bank.Raw(slot)&128)!=0 && campaign.GetSubTankEnergy(SlotIds[slot]) != System.Math.Min(14,bank.Raw(slot)&15))
+                throw new InvalidDataException("Native X1 reserves disagree with campaign inventory.");
+        if (bank.Active && campaign.ActiveSubTank != null) throw new InvalidDataException("Conflicting reserve transfers.");
+    }
+}
+
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
@@ -46,6 +81,7 @@ public sealed class CampaignContext : SessionContext
     public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
     public List<string> SubTankOrder { get; set; } = [];
     public SubTankTransfer? ActiveSubTank { get; set; }
+    public NativeX1ReserveContext NativeX1Reserves { get; set; }
 
     internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
         .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
@@ -69,6 +105,7 @@ public sealed class CampaignContext : SessionContext
             SubTankOrder.Distinct(StringComparer.Ordinal).Count() != SubTankOrder.Count ||
             ActiveSubTank is { } transfer && !transfer.IsValid(this))
             throw new InvalidDataException("Invalid campaign progress.");
+        NativeX1Reserves?.Validate(this);
     }
 }
 
@@ -133,8 +170,13 @@ public abstract class GameManager
     public virtual void CompleteStage(string levelId) { }
     public virtual bool TryCollect(PersistentItemKind kind, string itemId) => Context.CollectedItems.Add(itemId);
     public bool WasCollected(string itemId) => Context.CollectedItems.Contains(itemId);
-    public string CaptureState() => JsonSerializer.Serialize(new Snapshot(1, Id, Context is CampaignContext,
-        JsonSerializer.SerializeToElement(Context, Context.GetType())));
+    public string CaptureState()
+    {
+        if (Context is CampaignContext campaign && campaign.NativeX1Reserves is { } native)
+            campaign.NativeX1Reserves = native.Synchronize(campaign);
+        return JsonSerializer.Serialize(new Snapshot(1, Id, Context is CampaignContext,
+            JsonSerializer.SerializeToElement(Context, Context.GetType())));
+    }
     public void RestoreState(string json)
     {
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json) ?? throw new InvalidDataException("Missing session state.");
@@ -193,6 +235,16 @@ public class CampaignGameManager : GameManager
         {
             // Old sessions may have reserve data without an explicit acquisition order.
             context.NormalizeSubTanks();
+            if (context.NativeX1Reserves is { } native)
+            {
+                var bank = new X1ReserveBank(); bank.Restore(native.Bank);
+                int slot = Enumerable.Range(0,4).FirstOrDefault(index => (bank.Raw(index)&128)==0,-1);
+                if (slot >= 0)
+                {
+                    bank.SetRaw(slot,128);
+                    context.NativeX1Reserves = native with { SlotIds = native.SlotIds.SetItem(slot,itemId), Bank = bank.Snapshot };
+                }
+            }
         }
         return true;
     }

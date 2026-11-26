@@ -2,7 +2,6 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
-using XSharp.Engine.Menus;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine;
@@ -10,7 +9,7 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private CampaignContext? Campaign => GameManager?.Context as CampaignContext;
-    private bool SubTankTransferActive => Campaign?.ActiveSubTank != null;
+    private bool SubTankTransferActive => Campaign?.ActiveSubTank != null || Campaign?.NativeX1Reserves?.Bank.Selected is >= 0;
 
     // Full-health pickups select the first owned slot with space. Excess never carries over.
     internal bool TryStoreSubTankHealth(int units, out bool full)
@@ -19,6 +18,8 @@ public abstract partial class BaseEngine
         if (Player is not { Alive: true, Dying: false } || Player.Health != HealthCapacity ||
             Campaign is not { } campaign)
             return false;
+
+        if (PauseMenu?.SourceGame == OriginalGame.X1 && campaign.NativeX1Reserves != null) return TryStoreNativeX1ReserveHealth(units,out full);
 
         string? id = campaign.OrderedSubTanks().FirstOrDefault(id =>
             campaign.GetSubTankEnergy(id) < CampaignContext.SubTankCapacity);
@@ -39,9 +40,17 @@ public abstract partial class BaseEngine
     {
         if (!Paused || Freezing || id == null || Player is not { Alive: true, Dying: false } ||
             Player.Health >= HealthCapacity || Campaign is not { ActiveSubTank: null } campaign ||
-            !campaign.SubTanks.Contains(id))
+            SubTankTransferActive)
             return false;
 
+        if (PauseMenu?.SourceGame == OriginalGame.X1)
+        {
+            if (!campaign.SubTanks.Contains(id)) return false;
+            GetNativeX1ReserveBank();
+            int slot = campaign.NativeX1Reserves.SlotIds.IndexOf(id);
+            return slot >= 0 && BeginNativeX1Reserve(slot);
+        }
+        if (!campaign.SubTanks.Contains(id)) return false;
         int units = campaign.GetSubTankEnergy(id);
         if (units == 0)
             return false;
@@ -50,11 +59,7 @@ public abstract partial class BaseEngine
         var game = PauseMenu?.SourceGame ?? CurrentGame;
         int steps = full && game != OriginalGame.X1 ? 2 * units : units;
         campaign.SubTankEnergy[id] = units;
-        var transfer = new SubTankTransfer(id, game, full, steps, 0)
-        {
-            NativeHealthPerStep = PauseMenu?.SourceGame == OriginalGame.X1
-                ? X1PauseMenuController.ReserveHealthPerStep((X1PauseMenuView)GetNativePauseView()) : 0
-        };
+        var transfer = new SubTankTransfer(id, game, full, steps, 0);
         campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.Cadence };
         return true;
     }

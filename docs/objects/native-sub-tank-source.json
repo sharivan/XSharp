@@ -7,7 +7,8 @@
     "Health pickups that start below maximum HP follow the normal heal path. Reaching maximum HP in the middle of that pickup ends the heal and does not store its remainder.",
     "X1 applies one or two HP per four updates. Its activation routine reads $1F83 + byte(HP - 10), so the gain is not solely a selected-reserve fullness test; see docs/parity/pause-menus/x1-reserve-activation.csv. X2 and X3 apply one HP per two updates and decrement a full reserve on alternating updates. Healing clamps HP independently of reserve drain.",
     "X1 compaction shifts the consecutive nonempty owned slots after the drained slot, stopping at the first gap. X2 and X3 total the remaining energy, clear reserve values, and repack from the start in groups of up to 14.",
-    "X3 also tests WRAM 7E0A8E before storing or using a reserve. The XSharp path covers normal X gameplay."
+    "X3 also tests WRAM 7E0A8E before storing or using a reserve. The XSharp path covers normal X gameplay.",
+    "The optional native X1 menu preserves empty-byte underflow (80 to 7F through 70), ownership loss, display persistence and stop-at-gap reopening; see docs/parity/pause-menus/x1-empty-reserve.json. Custom menus retain safe rejection."
   ],
   "games": [
     {

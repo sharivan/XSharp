@@ -1,10 +1,15 @@
 using System;
+using System.Collections.Immutable;
 using XSharp.Graphics.Snes;
 
 namespace XSharp.Engine.Menus;
 
 public sealed record X1PauseMenuView : NativePauseMenuView
 {
+    public ImmutableArray<int> NativeTankBytes { get; init; } = [];
+    public ImmutableArray<int> DisplayedTankEnergy { get; init; } = [];
+    public override bool VisuallyEquals(NativePauseMenuView other) => other is X1PauseMenuView view &&
+        DisplayedTankEnergy.AsSpan().SequenceEqual(view.DisplayedTankEnergy.AsSpan()) && base.VisuallyEquals(other);
     public X1PauseMenuView() { WeaponEnergy = [-1, -1, -1, -1, -1, -1, -1, -1]; }
 }
 
@@ -78,9 +83,10 @@ public sealed class X1PauseMenuRaster : INativePauseMenuRaster
             Put(healthAt++, 0x0883 + System.Math.Clamp(health, 0, 4)); health = System.Math.Max(0, health - 4);
         }
         Put(healthAt, view.HealthCapacity % 4 == 0 ? 0x4882 : 0x0899 + health);
+        if (!view.DisplayedTankEnergy.IsDefaultOrEmpty && view.DisplayedTankEnergy.Length != 4) throw new ArgumentException("Invalid X1 displayed reserve slots.");
         for (int index = 0; index < 4; index++)
         {
-            int energy = view.TankEnergy[index];
+            int energy = view.DisplayedTankEnergy.IsDefaultOrEmpty ? view.TankEnergy[index] : view.DisplayedTankEnergy[index];
             if (energy is < -1 or > 14) throw new ArgumentException("Invalid native reserve energy.");
             if (energy < 0) continue;
             int tank = Word("tank-positions", index), upper = 0x1889 + System.Math.Max(0, energy - 6), lower = 0x1892 + System.Math.Min(6, energy);

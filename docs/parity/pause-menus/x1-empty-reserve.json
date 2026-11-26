@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "sourceSpans": [
+    {
+      "address": "80C6D9",
+      "length": 54,
+      "sha256": "022F7AC13366B2A4F97E924AC6F59C52917C5301216EDAC56E748225EA9158F9",
+      "purpose": "Activation ignores selected energy/ownership and captures HP-indexed gain"
+    },
+    {
+      "address": "80C739",
+      "length": 77,
+      "sha256": "4CF0DCAFD1B9478BA1FE97CD19D44A5245D4890E4072178658F2CB6EDC53F40E",
+      "purpose": "Four-update drain, byte decrement and completion"
+    },
+    {
+      "address": "80CD2C",
+      "length": 175,
+      "sha256": "78DFBBA09D0444F9FDCDE7A82E52C05C01A2DB9D8AFF09BC85866635099CBEE1",
+      "purpose": "Meter writes, stop-at-gap initial display and consecutive-tail compaction"
+    },
+    {
+      "address": "82E4DB",
+      "length": 84,
+      "sha256": "AAD388D95532C9B12723570673A34F7CDCCE85B1652BA2E2A207ACCA5BF78246",
+      "purpose": "Full-health pickup scans all four slots and skips unowned/full raw bytes"
+    }
+  ],
+  "trace": {
+    "path": "docs/parity/pause-menus/x1-empty-reserve.csv",
+    "cases": 12,
+    "frames": 828,
+    "sha256Lf": "FDEF626495E2D645897DD67A8D154926A9927966C3A166A7E4259AD94FB60DF3"
+  },
+  "pixels": {
+    "fixture": "XSharp.Tests/Fixtures/Profiles/x1-reserve-underflow-views.json",
+    "cases": 9,
+    "totalExactPixels": 516096,
+    "sha256Lf": "DC408809964230E2A485AA8FDBBBC86130AD35ED668649A45D05D334DF5BEAC1"
+  },
+  "observations": [
+    "An owned empty byte 80 decrements to 7F, clearing ownership, then reaches 70 after sixteen decrements.",
+    "HP saturates independently; reserve drain continues.",
+    "The selected meter is written despite loss of ownership. Initial menu population stops at the first unowned slot.",
+    "Compaction replaces the drained byte with a following nonempty owned byte, stopping at an empty/unowned gap.",
+    "At transfer update four, CPU HP is 11 while captured VRAM still encodes 10. Queued HP/reserve writes become visible at the next NMI."
+  ],
+  "runtime": {
+    "muted": true,
+    "stage": "Imported X1 Penguin",
+    "controllerOnlyRouteInXSharp": true,
+    "underflowSaveLoad": true,
+    "completion": true,
+    "reopening": true,
+    "stageRngFrozen": true,
+    "normalMenuSmokes": [
+      "X1",
+      "X2",
+      "X3"
+    ]
+  },
+  "boundary": "Revision-pinned transfer and nine display snapshots. The native video queue also applies to other menu CPU updates, with broader dynamic/transition checks still required. Native stage-exit paths remain separate work."
+}

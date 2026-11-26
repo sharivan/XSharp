@@ -85,19 +85,19 @@ internal static class NativePauseMenuSmoke
         Tick(XSharp.Engine.Keys.NONE);
         Require(engine.Paused && controller.Cursor == 1, "Device recreation lost the native menu state.");
         Press(enterTank); Press(XSharp.Engine.Keys.SHOT);
-        Require(manager.Context.ActiveSubTank?.Game == game,
+        Require(game == OriginalGame.X1 ? manager.Context.NativeX1Reserves?.Bank.Selected >= 0 : manager.Context.ActiveSubTank?.Game == game,
             "Menu reserve cadence followed the stage instead of the selected menu profile.");
-        if (game == OriginalGame.X1) Require(manager.Context.ActiveSubTank?.NativeHealthPerStep == 1,
+        if (game == OriginalGame.X1) Require(manager.Context.NativeX1Reserves?.Bank.Gain == 1,
             "X1 activation did not preserve the original HP-dependent reserve lookup.");
         using var transferSaved = new MemoryStream();
         using (var writer = new BinaryWriter(transferSaved, Encoding.UTF8, true)) engine.Serialize(writer);
         Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE);
         transferSaved.Position = 0;
         using (var reader = new BinaryReader(transferSaved, Encoding.UTF8, true)) engine.Deserialize(reader);
-        Require(manager.Context.ActiveSubTank?.Game == game && (game != OriginalGame.X1 || manager.Context.ActiveSubTank.NativeHealthPerStep == 1),
+        Require(game == OriginalGame.X1 ? manager.Context.NativeX1Reserves?.Bank.Selected >= 0 && manager.Context.NativeX1Reserves.Bank.Gain == 1 : manager.Context.ActiveSubTank?.Game == game,
             "Save/load lost native reserve activation state.");
         for (int tick = 0; tick < 64; tick++) Tick(XSharp.Engine.Keys.NONE);
-        Require(engine.Player.Health == engine.HealthCapacity && manager.Context.ActiveSubTank == null, "Native reserve transfer did not finish.");
+        Require(engine.Player.Health == engine.HealthCapacity && manager.Context.ActiveSubTank == null && (game != OriginalGame.X1 || manager.Context.NativeX1Reserves.Bank.Selected == -1), "Native reserve transfer did not finish.");
         Require(engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position,
             "Menu input advanced the stage simulation.");
         if (capture != null)
@@ -147,6 +147,48 @@ internal static class NativePauseMenuSmoke
         Console.WriteLine(JsonSerializer.Serialize(new { nativePause = game.ToString(), stage = engine.CurrentGame.ToString(),
             precached = true, openingClock = true, closingClock = true, transitionSaveLoad = true, unpauseHistory = true, extensionPages = game == OriginalGame.X3, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
             gpuPixelsCompared = capture == null ? 0 : 256 * 224 }));
+        return 0;
+    }
+    public static int RunEmptyReserve(BaseEngine engine,Action<XSharp.Engine.Keys> input)
+    {
+        var manager=(CampaignGameManager)engine.GameManager;
+        engine.Player.Invincible=true;
+        Require(engine.TryUnlockWeapon("native-menu-fixture"),"Missing fixture weapon.");
+        for(int slot=0;slot<3;slot++)
+        {
+            Require(manager.TryCollect(PersistentItemKind.SubTank,"empty-fixture-"+slot),"Could not acquire reserve.");
+            manager.Context.SubTankEnergy["empty-fixture-"+slot]=slot==2?7:0;
+        }
+        engine.Player.Health=10;
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        void Press(XSharp.Engine.Keys keys) { Tick(keys); Tick(XSharp.Engine.Keys.NONE); }
+        Press(XSharp.Engine.Keys.START);
+        for(int i=0;engine.NativePausePhase!=NativePauseMenuPhase.Active && i<96;i++) Tick(XSharp.Engine.Keys.NONE);
+        long frame=engine.FrameCounter; var rng=engine.RNG.Value; var position=engine.Player.Origin;
+        Press(XSharp.Engine.Keys.DOWN); Press(XSharp.Engine.Keys.DOWN); // Weapon one, then nonempty lower-left reserve.
+        Press(XSharp.Engine.Keys.RIGHT); Press(XSharp.Engine.Keys.RIGHT); // Native asymmetric branches reach empty slot zero.
+        var cursor=(INativePauseMenuController)typeof(BaseEngine).GetField("nativePauseController",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!;
+        Require(cursor.Cursor==10,"Controller-only navigation did not reach the empty reserve.");
+        Press(XSharp.Engine.Keys.SHOT);
+        for(int i=0;i<3;i++) Tick(XSharp.Engine.Keys.NONE);
+        Require(manager.Context.NativeX1Reserves.Bank.Selected==0 && (manager.Context.NativeX1Reserves.Bank.Packed&255)==127 &&
+            !manager.Context.SubTanks.Contains("empty-fixture-0") && engine.Player.Health==11,"Empty reserve did not borrow through its ownership bit.");
+        using var saved=new MemoryStream();
+        using(var writer=new BinaryWriter(saved,Encoding.UTF8,true)) engine.Serialize(writer);
+        for(int i=0;i<9;i++) Tick(XSharp.Engine.Keys.NONE);
+        typeof(BaseEngine).GetMethod("ResetNativePauseTransition",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(engine,null);
+        Require(manager.Context.NativeX1Reserves.Bank.Selected==-1,"Level transition did not cancel the native transfer.");
+        saved.Position=0; using(var reader=new BinaryReader(saved,Encoding.UTF8,true)) engine.Deserialize(reader);
+        Require((manager.Context.NativeX1Reserves.Bank.Packed&255)==127,"Save/load lost underflow bytes.");
+        for(int i=0;manager.Context.NativeX1Reserves.Bank.Selected>=0 && i<80;i++) Tick(XSharp.Engine.Keys.NONE);
+        for(int i=0;i<4;i++) Tick(XSharp.Engine.Keys.NONE);
+        Require((manager.Context.NativeX1Reserves.Bank.Packed&255)==112 && engine.Player.Health==engine.HealthCapacity &&
+            cursor.Cursor==0 && engine.FrameCounter==frame && engine.RNG.Value==rng && engine.Player.Origin==position,"Underflow transfer or stage freeze diverged.");
+        Press(XSharp.Engine.Keys.START); for(int i=0;engine.Paused && i<96;i++) Tick(XSharp.Engine.Keys.NONE);
+        Press(XSharp.Engine.Keys.START); for(int i=0;engine.NativePausePhase!=NativePauseMenuPhase.Active && i<96;i++) Tick(XSharp.Engine.Keys.NONE);
+        var view=(X1PauseMenuView)typeof(BaseEngine).GetMethod("GetNativePauseView",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(engine,null)!;
+        Require(view.DisplayedTankEnergy.All(value=>value==-1) && view.TankEnergy[2]==7,"Menu reopening did not respect the first ownership gap.");
+        Console.WriteLine("Native X1 empty reserve: controller route, ownership underflow, transfer save/load, 16 decrements, retained tail, reopening and frozen stage passed (muted).");
         return 0;
     }
     private sealed class FixturePausePage : IPauseMenuExtension
