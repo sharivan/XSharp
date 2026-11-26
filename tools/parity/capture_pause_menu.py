@@ -72,6 +72,21 @@ def zero_parts_probe(game):
   for i=1,60 do step("zero-parts-settle") end
   dump("zero-parts-"..armor.."-"..inventory.."-"..parts)
  end end end
+ local trace=assert(io.open(ROOT.."/zero-parts-idle.csv","w"))
+ trace:write("relative,visible_objects\n")
+ for relative=0,127 do
+  if relative>0 then step("zero-parts-idle") end
+  local objects={}
+  for index=0,127 do
+   local at=index*4 local y=memory.read_u8(at+1,"OAM")
+   if y<224 then
+    local high=(memory.read_u8(512+index//4,"OAM")>>(index%4*2))&3
+    objects[#objects+1]=string.format("%02X%02X%02X%02X%02X%02X",index,memory.read_u8(at,"OAM"),y,memory.read_u8(at+2,"OAM"),memory.read_u8(at+3,"OAM"),high)
+   end
+  end
+  trace:write(relative..","..table.concat(objects).."\n")
+ end
+ trace:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''
 
@@ -527,7 +542,7 @@ def empty_reserve_probe(game):
 """
 
 
-def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory=""):
+def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory="", game=None):
     root = output.as_posix()
     if "]]" in root:
         raise ValueError("Lua delimiter in output path")
@@ -593,6 +608,7 @@ local function main()
   step("opening")
   if i<=40 and i%%2==0 then client.screenshot(ROOT.."/opening-"..i..".png") end
  end
+ %s
  dump("opened")
  %s
  for _,button in ipairs({"Down","Down","Right","Down","Left","Up","L","R"}) do
@@ -608,7 +624,8 @@ end
 local ok,err=xpcall(main,debug.traceback)
 if not ok then local f=assert(io.open(ROOT.."/error.txt","w")) f:write(tostring(err)) f:close() end
 client.exit()
-''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, inventory, probe)
+''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, inventory,
+       f'assert(memory.read_u8({0x1EC9 if game == "X1" else 0x1ED9},"WRAM")=={4 if game == "X1" else 2},"Native equipment menu did not open; verify gameplay preparation")' if game else '', probe)
 
 
 def main():
@@ -632,6 +649,7 @@ def main():
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
+    parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
     parser.add_argument("--probe-zero-parts", action="store_true", help="Capture X2 Zero-part display masks before/after all eight stage weapons")
     parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
     parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
@@ -654,6 +672,8 @@ def main():
         raise ValueError("Unsupported ROM revision or preparation length")
     if not 0 <= args.buffer_offset_start <= args.buffer_offset_end <= 95:
         raise ValueError("Invalid buffering offset range")
+    if args.x2_zero_parts is not None and (game != "X2" or not 0 <= args.x2_zero_parts <= 7):
+        raise ValueError("Recovered-part setup requires X2 and a mask from 0 through 7")
     if args.probe_preview and not args.full_inventory:
         raise ValueError("Weapon preview capture requires --full-inventory")
     if output.exists() and any(output.iterdir()):
@@ -708,7 +728,7 @@ def main():
                           (exit_eligibility_probe(game) if args.probe_exit_eligibility else "") +
                           (exit_timing_probe(game) if args.probe_exit_timing else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
-                          inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
+                          (inventory_setup(game) if args.full_inventory else "") + ("\n" + "\n".join(f'memory.write_u8({0x1FD6+part},{128 if args.x2_zero_parts & (1<<part) else 0},"WRAM")' for part in range(3)) if args.x2_zero_parts is not None else ""), game=game), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]
     if args.movie:
         movie = args.movie.resolve()

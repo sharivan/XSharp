@@ -33,6 +33,7 @@
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/buster.json" LogicalName="Profiles/Tests/X2/buster.json" />
     <EmbeddedResource Include="Fixtures/Profiles/pause-menu-x3-extensions.json" LogicalName="Profiles/Tests/pause-menu-x3-extensions.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Menus/equipment.xmenu" LogicalName="Menus/X2/equipment.xmenu" />
+    <EmbeddedResource Include="Fixtures/Profiles/x2-zero-parts-views.json" LogicalName="Fixtures/x2-zero-parts-views.json" />
     <EmbeddedResource Include="Fixtures/Profiles/x2-native-menu-views.json" LogicalName="Fixtures/x2-native-menu-views.json" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Menus/equipment.xmenu" LogicalName="Menus/X3/equipment.xmenu" />
     <EmbeddedResource Include="Fixtures/Profiles/native-menu-clocks.json" LogicalName="Fixtures/native-menu-clocks.json" />
@@ -52,6 +53,7 @@
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-full-timing.csv" LogicalName="Fixtures/x1-full-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-base-timing.csv" LogicalName="Fixtures/x2-base-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-full-timing.csv" LogicalName="Fixtures/x2-full-menu-timing.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x2-parts-timing.csv" LogicalName="Fixtures/x2-parts-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-base-timing.csv" LogicalName="Fixtures/x3-base-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-full-timing.csv" LogicalName="Fixtures/x3-full-menu-timing.csv" />
     <EmbeddedResource Include="Fixtures/Profiles/x3-native-menu-views.json" LogicalName="Fixtures/x3-native-menu-views.json" />

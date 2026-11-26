@@ -3,7 +3,7 @@
 The native pause-menu goal remains in progress. X1, X2 and X3 now have runtime
 equipment displays, source-adapted cursor navigation, weapon preview palettes,
 reserve handling and menu save-state restoration. Their graphics load from
-approximately 42/46/43-KiB data packages, without runtime ROMs. Normal-resume opening/closing clocks and mapped-input history are integrated
+approximately 42/49/43-KiB data packages, without runtime ROMs. Normal-resume opening/closing clocks and mapped-input history are integrated
 for the measured source paths; native Escape gates/transitions are implemented,
 with wider load/lag path validation remaining. The existing
 custom equipment menu remains available.
@@ -215,8 +215,8 @@ the original 2-by-2 reserve routing and return column. Closing from a weapon row
 commits its selection; closing from a reserve preserves the prior equipped
 weapon. Cursor and denied-exit cues use native commands `$1C` and `$5A`. Stage
 exit eligibility/destination are host policy through `GameManager.CanExitLevel`
-and `ExitLevel`; native game-specific exit exceptions and the original close/exit
-delays still need integration. Base test/demo managers deny stage exit.
+and `OnNativePauseMenuExit`, with the native gate and close/exit schedules
+implemented below. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
 X1 stage. An optional `xsharp-pause-menu:v7` save extension preserves the cursor,
@@ -405,6 +405,41 @@ early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
 Transition input and menu clocks remain independent of stage simulation.
 
+## X2 recovered Zero parts
+
+The [source and validation record](parity/pause-menus/x2-zero-parts.json) pins
+`$00:C534..C57A`, `$00:C5AB..C5D9` and the eight-weapon test at `$00:A110`.
+`CampaignContext.ZeroParts` stores `X2ZeroParts.Head`, `Body` and `Legs`, mapped
+to bit 7 of `$1FD6`, `$1FD7` and `$1FD8`. Before all eight Maverick weapons are
+acquired, the menu shows whichever parts were recovered. After all eight,
+incomplete sets are hidden; the complete set stays visible. This is X2 story
+inventory and does not enable playable Zero or the X3 character selector.
+
+The asset contains eight original OAM projections. Their OBJ tiles and CGRAM
+are already present in the base menu, verified by extraction checks. The raster
+prepares all 128 armor/part combinations during precache and selects the proper
+projection from the view; it does not load or construct new assets during play.
+The 32 original fixtures cover eight part masks, zero/all stage weapons and
+naked/full armor, with **1,835,008 exact pixels**. A 128-update native idle trace
+kept the same visible OBJ layout for the complete recovered set and full armor.
+
+The muted runtime smoke covers partial recovery, the eight-weapon gate, complete
+recovery, live view invalidation, pending-NMI save/load, graphics-device reset,
+seven GPU readbacks and frozen stage/RNG. Legacy campaign states omit the new
+default field and restore with no recovered parts; invalid masks are rejected.
+Hosts can set campaign progress directly, for example:
+
+```csharp
+campaign.Context.ZeroParts = X2ZeroParts.Head | X2ZeroParts.Legs;
+```
+
+`--probe-zero-parts` extracts the display states and visible-OBJ idle trace;
+`--x2-zero-parts 7 --probe-timing` checks opening/closing with complete recovery:
+all 192 captured phase/brightness/input rows match the existing full-inventory
+schedule, despite the additional OBJ load.
+`build_pause_menu_fixtures.py --label-prefix zero-parts-` produces just the part
+display fixtures from the capture directory.
+
 ## X2/X3 reserve-transfer audit
 
 [The transfer record](parity/pause-menus/native-reserve-transfers.json) and two
@@ -535,6 +570,14 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
+- The [Stag trace](parity/pause-menus/x2-stag-timing-pending.json) from the
+  embedded native state in `Stag Final Climb.bk2` exposes a confirmed timing
+  mismatch: closing restores the menu phase at 49, starts stage fade-in at 50
+  and resumes at 59, compared with the current X2 profile's 41/42/51.
+  Opening still matches. Native `$00:C46E` waits on graphics/palette transfer
+  queues `$F5`, `$40` and `$50`; the remaining work must model that restore
+  context rather than add an unexplained stage-specific delay. This trace
+  is evidence of incomplete parity and is not counted as a passing clock case.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.

@@ -6,7 +6,7 @@ bounded original data tables for use without a runtime ROM. It references
 does not initialize graphics, audio or an engine host.
 
 ```powershell
-dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory]
+dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory] [X2-Zero-part-capture-directory]
 ```
 
 The base directory comes from `tools/parity/capture_pause_menu.py`. ROM SHA-1
@@ -38,9 +38,18 @@ and selection windows. Palette previews are assets; no CPU assembly, ROM or
 emulator state is loaded by the engine. The tool validates the finished package
 before replacing a distinct `.xmenu` output. Existing ROMs cannot be the output.
 
-The committed X1/X2/X3 packages are about 42/46/43 KiB and are embedded by their data
+The committed X1/X2/X3 packages are about 42/49/43 KiB and are embedded by their data
 assemblies. X3 uses the unavailable-Zero equipment projection; its dynamic tables and
 nine usable special-weapon slots are extracted separately from X2.
+
+X2 also requires the eight recovered-Zero-part OAM projections. Generate them
+with `capture_pause_menu.py --probe-zero-parts --full-inventory` from a matching
+native pre-menu state, then pass that capture directory as the sixth argument.
+The extractor verifies flags, story gate, palette and the preloaded OBJ tile
+region against the base menu. It does not copy stage graphics into the menu.
+The compositor prepares all armor/part combinations during precache. The
+32 part-display fixtures cover partial and complete recovery both before and
+after obtaining the eight Maverick weapons, with naked/full X armor.
 
 Validation:
 
@@ -53,7 +62,7 @@ dotnet run --project tools/PauseMenuRasterProbe -c Release -- --verify-x2 <equip
 dotnet run --project tools/PauseMenuRasterProbe -c Release -- --verify-x3 <equipment.xmenu> <native-capture-directory> [frame-label]
 ```
 
-The checked-in native fixture hashes cover 72 X1, 66 X2 and 96 X3 display states, including all
+The checked-in native fixture hashes cover 72 X1, 98 X2 and 96 X3 display states, including all
 armor masks, intermediate meter values, cursor panes and preview colors. These
 checks prove the covered static pixels; they do not prove native pause/unpause
 transition timing or complete movie parity.

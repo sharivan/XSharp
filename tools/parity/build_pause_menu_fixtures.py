@@ -12,6 +12,7 @@ def main():
     parser.add_argument("--preview-capture", type=Path, required=True)
     parser.add_argument("--capture", type=Path, action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--label-prefix", default="", help="Restrict fixtures to one named probe")
     args = parser.parse_args()
     read_png = runpy.run_path(str(Path(__file__).resolve().parents[1] / "Compare-NativeSpritePixels.py"))["read_png"]
     x1 = args.game == "X1"
@@ -26,6 +27,8 @@ def main():
         rom_sha1 = metadata["romSha1"]
         for file in sorted(root.glob("*-WRAM.bin")):
             label = file.name.removesuffix("-WRAM.bin")
+            if not label.startswith(args.label_prefix):
+                continue
             memory = file.read_bytes()
             if hashlib.sha256(memory).hexdigest().upper() != metadata["files"][file.name]:
                 raise ValueError("WRAM capture checksum mismatch")
@@ -52,6 +55,8 @@ def main():
                         TankEnergy=[memory[tank_base + i] & 15 if memory[tank_base + i] & 128 else -1 for i in range(4)])
             if x3:
                 view["RideArmorMask"] = memory[0x1FD7] & 15
+            elif not x1:
+                view["ZeroPartsMask"] = sum(1 << part for part in range(3) if memory[0x1FD6 + part] & 128)
             cases.append(dict(Name=f"{root.name}/{label}", ExpectedBgraSha256=hashlib.sha256(bgra).hexdigest().upper(),
                               OriginalPngSha256=hashlib.sha256((root / f"{label}.png").read_bytes()).hexdigest().upper(), View=view))
     if not cases or len({case["Name"] for case in cases}) != len(cases):

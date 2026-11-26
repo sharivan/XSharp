@@ -19,10 +19,19 @@ public sealed class X2PauseMenuTests
     }
     public static IEnumerable<object[]> Cases()
     {
-        using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-native-menu-views.json")!;
-        using var fixture = JsonDocument.Parse(stream);
-        foreach (var item in fixture.RootElement.GetProperty("Cases").EnumerateArray())
-            yield return [item.Deserialize<NativeCase>()!];
+        foreach (string name in new[] { "x2-native-menu-views.json", "x2-zero-parts-views.json" })
+        {
+            using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/" + name)!;
+            using var fixture = JsonDocument.Parse(stream);
+            foreach (var item in fixture.RootElement.GetProperty("Cases").EnumerateArray()) yield return [item.Deserialize<NativeCase>()!];
+        }
+    }
+    [Fact]
+    public void RecoveredPartsInvalidateCachedViewAndRejectUnknownFlags()
+    {
+        var view = new X2PauseMenuView(); Assert.False(view.VisuallyEquals(view with { ZeroPartsMask = 1 }));
+        Assert.True(view.VisuallyEquals(view with { ZeroPartsMask = 0 }));
+        Assert.Throws<ArgumentException>(() => new X2PauseMenuRaster(Package()).Render(new uint[256 * 224], view with { ZeroPartsMask = 8 }));
     }
     [Theory, MemberData(nameof(Cases))]
     public void DisplayMatchesOriginalPixelsForInventoryArmorMetersAndCursor(NativeCase original)

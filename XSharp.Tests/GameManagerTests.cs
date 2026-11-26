@@ -8,6 +8,18 @@ namespace XSharp.Tests;
 
 public class GameManagerTests
 {
+    [Fact]
+    public void RecoveredZeroPartsRoundTripWithoutChangingLegacyDefaultContext()
+    {
+        var manager = new CampaignGameManager("parts", [Level()], "stage");
+        string legacy = manager.CaptureState(); Assert.DoesNotContain("\"ZeroParts\"", legacy);
+        manager.Context.ZeroParts = X2ZeroParts.Head | X2ZeroParts.Legs;
+        string acquired = manager.CaptureState(); manager.Context.ZeroParts = X2ZeroParts.None;
+        manager.RestoreState(acquired); Assert.Equal(X2ZeroParts.Head | X2ZeroParts.Legs, manager.Context.ZeroParts);
+        manager.RestoreState(legacy); Assert.Equal(X2ZeroParts.None, manager.Context.ZeroParts);
+        manager.Context.ZeroParts = (X2ZeroParts)8;
+        Assert.Throws<InvalidDataException>(() => manager.RestoreState(manager.CaptureState()));
+    }
     private static LevelDefinition Level(string id = "stage") => new(id, () => new MemoryStream());
     public sealed class ScoreContext : SessionContext { public int Score { get; set; } }
     private sealed class ScoreManager : GameManager

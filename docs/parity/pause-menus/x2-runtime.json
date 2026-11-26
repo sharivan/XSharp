@@ -26,8 +26,9 @@
   ],
   "graphicsAsset": {
     "path": "XSharp.Assets.X2/Menus/equipment.xmenu",
-    "bytes": 46152,
-    "sha256": "E3D46248ACB77D96F26EBE863F081E3CF794B925EA0374A5C5E1C9A9C5F7A88E"
+    "bytes": 50298,
+    "sha256": "513BD2CF245B5A41707316F3136878BAE1FE38061664B5EF07912778494B2EEC",
+    "additionalObjects": 8
   },
   "fixture": {
     "path": "XSharp.Tests/Fixtures/Profiles/x2-native-menu-views.json",
@@ -53,5 +54,6 @@
       "device recreation while paused"
     ]
   },
-  "boundary": "Display-state pixel checks and one running DX9 state. Native opening/closing clocks, unpause history, stage-exit restrictions/delays, X1/X3 runtime menus and host extension presentation remain incomplete."
+  "boundary": "Display-state pixel checks and one running DX9 state. Native opening/closing clocks, unpause history, stage-exit restrictions/delays, X1/X3 runtime menus and host extension presentation remain incomplete.",
+  "recoveredZeroPartsEvidence": "docs/parity/pause-menus/x2-zero-parts.json"
 }
