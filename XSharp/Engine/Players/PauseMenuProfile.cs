@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using XSharp.Engine.Content;
 using XSharp.Graphics;
+using XSharp.Engine.Menus;
 
 namespace XSharp.Engine.Players;
 
@@ -17,6 +18,9 @@ public record PauseMenuProfile
     public virtual OriginalGame? SourceGame => null;
     /// <summary>Zero is not a playable controller yet. Page extensions never enable character switching.</summary>
     public bool ZeroSelectionEnabled => false;
+    /// <summary>Reflow native panels in the actual window viewport, independently of the game camera.
+    /// Original keeps the source composition centered for native comparisons.</summary>
+    public NativePauseLayoutMode NativeLayout { get; init; } = NativePauseLayoutMode.Responsive;
     /// <summary>Optional host pages, identified by stable asset/script names rather than CLR types.</summary>
     public ImmutableArray<PauseMenuExtensionPage> ExtensionPages { get; init; } = [];
     /// <summary>Custom menus change pages immediately; native X3 supplies its original displacement.</summary>
@@ -34,6 +38,7 @@ public record PauseMenuProfile
             string.IsNullOrWhiteSpace(ResumeLabel))
             throw new ArgumentException("Invalid pause menu profile.");
         ExtensionSlide.Validate();
+        if (!Enum.IsDefined(NativeLayout)) throw new ArgumentException("Invalid native menu layout.");
         if (ExtensionPages.IsDefault || ExtensionPages.Length > 32) throw new ArgumentException("Missing extension page collection.");
         var names = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal) { "equipment", "zero" };
         foreach (var page in ExtensionPages)

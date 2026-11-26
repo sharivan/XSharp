@@ -37,6 +37,11 @@ public abstract partial class BaseEngine
     /// <summary>Native transition state; custom menus have no native clock.</summary>
     public NativePauseMenuPhase? NativePausePhase => PauseMenu?.SourceGame == null ? null : nativePauseClock?.Phase;
     private ITexture nativePauseTexture;
+    private ITexture nativePauseViewportTexture;
+    private uint[] nativePauseViewportPixels;
+    private int[] nativePauseViewportRow;
+    private int nativePauseViewportWidth, nativePauseViewportHeight;
+    private NativePauseLayoutMode lastNativePauseLayout;
     private NativePauseMenuView lastNativePauseView;
     private readonly uint[] nativePausePixels = new uint[256 * 224];
     private readonly int[] nativePauseRow = new int[256];
@@ -99,7 +104,7 @@ public abstract partial class BaseEngine
             var resources = CurrentResourceState;
             var workload = nativePausePackage.Manifest.RestoreTimings.FirstOrDefault(entry => entry.Stage == level.Stage &&
                 entry.ObjectTile == resources.ObjectTile && entry.BackgroundTile == resources.BackgroundTile);
-            if (workload != null) timing = timing.WithNormalRestore(workload.RestoredAt);
+            if (workload != null) timing = timing.WithResourceRestore(workload.RestoredAt);
         }
         if (nativePauseClock != null && nativePauseClockGame == game && nativePauseClock.Timing == timing) return;
         nativePauseClockGame = game;
@@ -167,6 +172,7 @@ public abstract partial class BaseEngine
             };
         }
         nativePauseTexture ??= CreateEmptyTexture(256, 224, Format.A8R8G8B8);
+        PrepareNativePauseViewport();
         nativePauseRaster.Render(nativePausePixels, NewNativePauseView(source));
         UploadNativePausePixels();
         PrecacheNativeSoundContext(source);
@@ -175,6 +181,20 @@ public abstract partial class BaseEngine
     private void DisposeNativePauseMenuTexture()
     {
         DisposeResource(nativePauseTexture); nativePauseTexture = null; lastNativePauseView = null;
+        DisposeResource(nativePauseViewportTexture); nativePauseViewportTexture = null;
+        nativePauseViewportPixels = null; nativePauseViewportRow = null;
+    }
+    private void PrepareNativePauseViewport()
+    {
+        var size = NativePauseMenuLayout.Canvas(System.Math.Max(1, (int)ClientSize.Width), System.Math.Max(1, (int)ClientSize.Height));
+        if (size.Width == nativePauseViewportWidth && size.Height == nativePauseViewportHeight &&
+            (size == (256,224) || nativePauseViewportTexture != null)) return;
+        DisposeResource(nativePauseViewportTexture); nativePauseViewportTexture = null;
+        nativePauseViewportWidth = size.Width; nativePauseViewportHeight = size.Height;
+        nativePauseViewportPixels = null; nativePauseViewportRow = null;
+        if (size == (256,224)) return;
+        nativePauseViewportTexture = CreateEmptyTexture(size.Width, size.Height, Format.A8R8G8B8);
+        nativePauseViewportPixels = new uint[size.Width * size.Height]; nativePauseViewportRow = new int[size.Width];
     }
     private void OpenNativePauseMenu()
     {
@@ -274,7 +294,7 @@ public abstract partial class BaseEngine
         }
         var view = nativePauseVideo?.Front.View ?? GetNativePauseView();
         bool changed = pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment") ||
-            brightness != lastNativePauseBrightness || !view.VisuallyEquals(lastNativePauseView);
+            brightness != lastNativePauseBrightness || lastNativePauseLayout != PauseMenu.NativeLayout || !view.VisuallyEquals(lastNativePauseView);
         if (changed)
         {
             nativePauseRaster.Render(nativePausePixels, view);
@@ -283,8 +303,9 @@ public abstract partial class BaseEngine
             UploadNativePausePixels();
             lastNativePauseBrightness = brightness;
             lastNativePauseView = view;
+            lastNativePauseLayout = PauseMenu.NativeLayout;
         }
-        DrawTexture(nativePauseTexture, linear: false);
+        DrawTexture(nativePauseViewportTexture ?? nativePauseTexture, linear: false);
         return true;
     }
     private void UploadNativePausePixels()
@@ -299,15 +320,31 @@ public abstract partial class BaseEngine
             }
         }
         finally { nativePauseTexture.UnlockRectangle(); }
+        if (nativePauseViewportTexture != null)
+        {
+            NativePauseMenuLayout.Compose(PauseMenu.SourceGame.Value.ToString(), nativePausePixels, nativePauseViewportPixels,
+                nativePauseViewportWidth, nativePauseViewportHeight, PauseMenu.NativeLayout,
+                pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment"));
+            var viewport = nativePauseViewportTexture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < nativePauseViewportHeight; y++)
+                {
+                    for (int x = 0; x < nativePauseViewportWidth; x++) nativePauseViewportRow[x] = unchecked((int)nativePauseViewportPixels[y * nativePauseViewportWidth + x]);
+                    Marshal.Copy(nativePauseViewportRow, 0, IntPtr.Add(viewport.DataPointer, y * viewport.Pitch), nativePauseViewportWidth);
+                }
+            }
+            finally { nativePauseViewportTexture.UnlockRectangle(); }
+        }
     }
     private sealed record NativePauseSnapshotV1(int Version, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null,
-        NativePauseMenuTiming Timing = null);
+        NativePauseMenuTiming Timing = null, NativePauseLayoutMode Layout = NativePauseLayoutMode.Responsive);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
         JsonSerializer.Serialize(new NativePauseSnapshot(8, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing));
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, PauseMenu.NativeLayout));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -320,7 +357,7 @@ public abstract partial class BaseEngine
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
         if (state.Version is not (2 or 3 or 4 or 5 or 6 or 7 or 8) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null || state.Version == 8 && state.Timing == null)
             throw new InvalidDataException("Unsupported native pause state.");
-        var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
+        var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions, NativeLayout = state.Layout };
         profile.Validate();
         var cursor = CreateNativePauseController(state.Game); cursor.RestoreCapture(state.Cursor);
         int maximum = state.Game switch { OriginalGame.X1 => 8, OriginalGame.X3 => 9, _ => 10 };

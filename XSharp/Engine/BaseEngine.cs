@@ -2675,7 +2675,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         lastCurrentMemoryUsage = currentMemoryUsage;
     }
 
-    internal void UpdateScale()
+    protected internal void UpdateScale()
     {
         var size = ClientSize;
         FixedSingle width = size.Width;

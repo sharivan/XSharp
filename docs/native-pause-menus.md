@@ -10,6 +10,56 @@ custom equipment menu remains available.
 
 ## Profile and extension policy
 
+Native menus adapt to the **window's client viewport**, independently of camera
+resolution or `StageSize`. Their 256x224 buffers are source-asset coordinates,
+not an engine resolution/aspect requirement. `NativePauseMenuLayout` reflows
+panels, tiles frame edges and relocates original content without stretching its
+glyph/sprite blocks. X1 keeps its weapon columns and three lower panels; X2/X3
+keep their weapon/page pane and status/reserve/exit/lower panes. Extra height
+is distributed between the panels. The exact reference viewport takes a direct
+copy path, preserving every source pixel.
+
+All native profiles default to `NativePauseLayoutMode.Responsive`. During
+initial configuration or level loading, select the original centered composition
+when needed:
+
+```csharp
+engine.PauseMenu = PauseMenuProfile.X3 with
+{
+    NativeLayout = NativePauseLayoutMode.Original
+};
+```
+
+Asset descriptors accept `"nativeLayout": "Responsive"` or `"Original"`. The
+policy is saved with the menu snapshot. Host extension pages keep their source
+canvas and are repositioned as a whole, including an in-progress page slide.
+The layout model and compositor are portable and have no renderer/audio/ROM
+dependency. Custom menu implementations can use their own layout policy.
+
+DX9 now reports the actual client area, excluding window borders. Resizing the
+client recreates the backbuffer and prepares the new menu canvas through the
+existing device/precache lifecycle. Rendering a paused frame performs no new
+asset reads or texture allocations. Source graphics, input, menu clocks and
+stage simulation remain independent of viewport composition.
+
+The responsive GPU verifier captures a completed scene **before** `Present`.
+The test host supplies this hook without changing the production renderer API.
+Reading afterward is unreliable with `SWAPEFFECT_DISCARD`, which does not
+preserve the presented backbuffer's contents; see
+[Microsoft's swap-effect contract](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dswapeffect).
+It checks every logical texel at its projected center with point sampling,
+including live widescreen/portrait/native resizing and a saved layout policy.
+
+[The responsive validation record](parity/pause-menus/native-responsive-layout.json)
+contains six viewport images and 245,024 exact logical-texel GPU samples per
+profile (735,072 total). All three pass 1280x720, 600x900 and native-ratio return
+checks; X3 also resizes while a host page is sliding. The focused suite passes
+1,169 C# tests and 11 capture-tool tests. Example views:
+[X1 widescreen](parity/pause-menus/x1-responsive-wide.png),
+[X2 widescreen](parity/pause-menus/x2-responsive-wide.png),
+[X3 widescreen](parity/pause-menus/x3-responsive-wide.png),
+[X3 portrait](parity/pause-menus/x3-responsive-portrait.png).
+
 `PauseMenuProfile` has separate X1, X2 and X3 descendants and a custom profile.
 Each native `PlayerProfile` exposes its matching menu through a computed
 `PauseMenu` property. This preserves the existing serialized player-profile
@@ -572,9 +622,8 @@ these graphics and bounded original tables into the runtime asset.
 ## Remaining integration
 
 - X2 normal close now uses the captured resource workload described below.
-  Escape retains its separate measured confirmation/restore schedule; extend
-  those measurements to the other source-resource contexts before claiming
-  complete exit-path parity.
+  The shared restore schedule also shifts Escape input/cleanup timing, verified
+  against seven controlled contexts in X1/X2/X3. X3 still needs wider context coverage.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.
@@ -625,7 +674,7 @@ keep their baseline clock unless they supply a matching native context.
 The selected clock stays fixed through the transaction and is saved in envelope
 v8. Reading older saves retains their original baseline clock, including closes
 already in progress. A later resource trigger selects a new clock at the next
-pause. Normal-close workload changes do not silently alter Escape timing.
+pause. The resource workload also shifts Escape timing through the same source restore routine; the separate normal-only override remains available for hosts.
 
 The focused suite passes 1,150 C# tests and ten capture-tool tests. Muted DX9
 checks on the imported Stag/Gator levels verify their independent 50/59 and
@@ -638,3 +687,30 @@ Use `--trace-restore-queues` for bounded source callbacks and
 The JSON is an array of `{ "stage": 4, "objectTile": 3, "backgroundTile": 0 }`
 records. Derive its valid pairs from the imported `resources/index.json` files;
 do not invent selector IDs or use this probe as a shortcut for native traversal.
+
+
+## Wider restore coverage
+
+[Native resource evidence](parity/pause-menus/native-resource-restore.json)
+adds 140 X1 resource pairs with two agreeing repetitions each. X3 currently
+packages two independently completed pairs (stages 1 and 8); the larger sweep
+from the intro source state did not complete stage 2/object 0 and is not used
+as successful evidence. This case remains open rather than manufacturing a time.
+The X3 restore also performs work after the graphics queues: `$00:CCD5..CCEC`
+calls `$B47A`, waits 16 updates and then reads `$1F60`. Trace this additional
+context before treating an intro-based workload timeout as a graphics-cost
+measurement or a confirmed runtime defect.
+
+X1 reads object/background selectors at `$1F08/$1F09`, with stage `$1F7A`;
+its object loader `$00:B0A7` reads `$86:ACEE`. X3 uses `$1F18/$1F19`, stage
+`$1FAE`, and `$00:B1FC` reads `$08:8623`. These are different data banks and
+must not be inferred from the code bank or assumed identical to X2.
+
+The native normal/Escape branches rejoin the same resource restore routine.
+Across two X1, three X2 and two X3 contexts, with each repeated twice, Escape's
+second mapped-input sample is normal fade-in plus 82. Cleanup then takes 62
+frames in X1 or 63 in X2/X3. The committed per-frame traces compare brightness,
+forced blank, current/previous/pressed input and the terminal pending flag.
+Thus source-resource work shifts both normal return and the Escape handoff;
+it does not change the 60-frame confirmation or slow fade. The runtime captures
+the complete selected timing in its v8 save envelope, preserving older saves.

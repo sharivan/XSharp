@@ -4,7 +4,7 @@ using System.Text.Json;
 using XSharp.Graphics.Snes;
 using XSharp.Tools.Enemies;
 
-if (args.Length is < 3 or > 7) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory] [X2 restore workload capture directory].");
+if (args.Length is < 3 or > 7) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory or -] [restore workload capture directory].");
 string root = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[2]);
 if (!output.EndsWith(".xmenu", StringComparison.OrdinalIgnoreCase) ||
     output.Equals(Path.GetFullPath(args[1]), StringComparison.OrdinalIgnoreCase))
@@ -195,7 +195,6 @@ if (game == "X3")
 SnesMenuRestoreTiming[] restoreTimings = [];
 if (args.Length >= 7)
 {
-    if (game != "X2") throw new InvalidDataException("Restore workloads currently target X2.");
     string workloadRoot = Path.GetFullPath(args[6]);
     using var workloadCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(workloadRoot, "manifest.json")));
     if (workloadCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1 ||

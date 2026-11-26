@@ -23,6 +23,15 @@ public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt,
         return this with { ClosingFadeInFirst = restoredAt + 1, GameplayAt = restoredAt + 10,
             ExitLoadInputAt = ExitSceneWaitFirst };
     }
+    /// <summary>The native normal/Escape close branches rejoin the same restore routine.
+    /// Resource work shifts the second input sample and the black-screen exit handoff equally.</summary>
+    public NativePauseMenuTiming WithResourceRestore(int restoredAt)
+    {
+        var result = WithNormalRestore(restoredAt);
+        int delta = result.ClosingFadeInFirst - ClosingFadeInFirst;
+        return result with { ExitLoadInputAt = ExitSceneWaitFirst + delta,
+            ExitReadyAt = ExitReadyAt == 0 ? 0 : ExitReadyAt + delta };
+    }
 }
 
 /// <summary>Portable pause transition clock; no IO, game simulation, audio or graphics device.

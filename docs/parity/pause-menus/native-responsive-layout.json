@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "Passed",
+  "headlessFocusedTests": 1169,
+  "captureToolTests": 11,
+  "method": "Muted DX9 test host. Capture completed scenes before Present (DISCARD swap effect). Compare every logical texel at its projected pixel center. Resize while paused from 1280x720 to 600x900 and back to 768x672.",
+  "sourceCanvas": [
+    256,
+    224
+  ],
+  "defaultLayout": "Responsive",
+  "alternativeLayout": "Original",
+  "checks": [
+    "Native reference pixel identity",
+    "Panel content copied without resizing glyph/sprite blocks",
+    "Tiled frame edges and native pane clear colors",
+    "Backbuffer and canvas recreation during precache",
+    "Stage frame, RNG and player position remain frozen",
+    "Layout policy save/load",
+    "X3 host-page slide preserved while resizing"
+  ],
+  "gpuTexelsPerProfile": 245024,
+  "totalGpuTexels": 735072,
+  "profiles": {
+    "X1": {
+      "runtimeLog": "X1 responsive layout: wide, portrait, native return, live resize, saved layout and 245024 exact GPU pixels passed (muted).",
+      "images": [
+        {
+          "file": "x1-responsive-wide.png",
+          "sha256": "7FCE3FF8E7562208F2FD7EEDC53D3A0CADF84D8472CF4DE0E206002199727461"
+        },
+        {
+          "file": "x1-responsive-portrait.png",
+          "sha256": "40329E3E3C34DF30FC7DA7884ABE7039C9564006B7E366BD6BB400CE18C8C718"
+        }
+      ]
+    },
+    "X2": {
+      "runtimeLog": "X2 responsive layout: wide, portrait, native return, live resize, saved layout and 245024 exact GPU pixels passed (muted).",
+      "images": [
+        {
+          "file": "x2-responsive-wide.png",
+          "sha256": "196A7ABDCC28B851B1C85A07A77E7DC17C83CE7B3741922B3BB388E901F1A5F4"
+        },
+        {
+          "file": "x2-responsive-portrait.png",
+          "sha256": "811143C3227942CEBA6BA51FC2589275CA83FB81A0DFAE103AF952D41E1151DB"
+        }
+      ]
+    },
+    "X3": {
+      "runtimeLog": "X3 responsive layout: wide, portrait, native return, live resize, saved layout and 245024 exact GPU pixels passed (muted).",
+      "images": [
+        {
+          "file": "x3-responsive-wide.png",
+          "sha256": "07C70946917D23EAE8472048D27A85B6642B4FBC79BA6DCCE46DE811B4587A03"
+        },
+        {
+          "file": "x3-responsive-portrait.png",
+          "sha256": "BC17BBBE86781132D0446A64B3498F7DD659C60B3DAFB611E80BA5F1BBA03E8B"
+        }
+      ]
+    }
+  },
+  "scope": "Native menu layout and GPU projection at the tested desktop settings; not complete original-game transition/movie parity."
+}
