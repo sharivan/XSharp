@@ -22,7 +22,7 @@ public sealed class EntityOutputSystem
     private sealed record Identity(int Index, string Token);
     private sealed record AuthoredIdentity(Guid Id, int Index);
     private sealed record PropertyLink(string Owner, string Property, string Target);
-    private sealed record Snapshot(LevelOutputConnection[] Connections, Pending[] Pending, Guid[] Consumed, Identity[] Identities, long Order, AuthoredIdentity[] Authored = null, PropertyLink[] Links = null);
+    private sealed record Snapshot(LevelOutputConnection[] Connections, Pending[] Pending, Guid[] Consumed, Identity[] Identities, long Order, AuthoredIdentity[] Authored = null, PropertyLink[] Links = null, Guid[] Isolated = null, string[] ManualFaults = null);
     private sealed record Subscription(Entity Source, EventInfo Event, Delegate Handler);
     private sealed class SubscriptionComparer : IEqualityComparer<(Guid, Entity)>
     {
@@ -36,26 +36,36 @@ public sealed class EntityOutputSystem
     private readonly Dictionary<(Guid, Entity), Subscription> subscriptions = new(new SubscriptionComparer());
     private readonly Dictionary<Guid, Entity> authored = [];
     private readonly Dictionary<Entity, string> identities = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<(Guid, Type)> invalidOutputs = [];
+    private readonly HashSet<Guid> isolated = [];
+    private readonly HashSet<string> manualFaults = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<PropertyLink> propertyLinks = [];
     private long order, budgetFrame = -1, warnedFrame = -1;
     private int budget, generation;
     public IReadOnlyList<LevelOutputConnection> Connections => connections;
     public int PendingCount => pending.Count;
-    public bool HasState => connections.Count != 0 || propertyLinks.Count != 0 || authored.Count != 0;
+    public int IsolatedCount => isolated.Count + manualFaults.Count;
+    public bool HasState => connections.Count != 0 || propertyLinks.Count != 0 || authored.Count != 0 || manualFaults.Count != 0;
     public EntityOutputSystem(BaseEngine engine) => this.engine = engine;
     public void Configure(IEnumerable<LevelOutputConnection> definitions)
     {
         var all = definitions.ToArray();
-        if (all.Length > 4096 || all.Any(c => c == null) || all.Select(c => c.Id).Distinct().Count() != all.Length || all.Any(c => c.Id == Guid.Empty || string.IsNullOrWhiteSpace(c.Source)
-            || string.IsNullOrWhiteSpace(c.Output) || string.IsNullOrWhiteSpace(c.Target) || string.IsNullOrWhiteSpace(c.Input) || !double.IsFinite(c.Delay) || c.Delay is < 0 or > 86400))
+        if (all.Length > 4096 || all.Any(c => c == null) || all.Select(c => c.Id).Distinct().Count() != all.Length || all.Any(c => c.Id == Guid.Empty || !double.IsFinite(c.Delay) || c.Delay is < 0 or > 86400))
             throw new InvalidDataException("Invalid level output connections.");
-        Reset(); connections.AddRange(all.Select(c => c with { Parameter = c.Parameter ?? "" }));
+        Reset(); connections.AddRange(all.Select(c => c with { Source = c.Source ?? "", Output = c.Output ?? "", Target = c.Target ?? "", Input = c.Input ?? "", Parameter = c.Parameter ?? "" }));
     }
     public void Unbind()
     { foreach (var item in subscriptions.Values) item.Event.RemoveEventHandler(item.Source, item.Handler); subscriptions.Clear(); }
     public void Reset()
-    { generation++; Unbind(); connections.Clear(); pending.Clear(); consumed.Clear(); identities.Clear(); authored.Clear(); invalidOutputs.Clear(); propertyLinks.Clear(); order = 0; budgetFrame = -1; warnedFrame = -1; }
+    { generation++; Unbind(); connections.Clear(); pending.Clear(); consumed.Clear(); identities.Clear(); authored.Clear(); isolated.Clear(); manualFaults.Clear(); propertyLinks.Clear(); order = 0; budgetFrame = -1; warnedFrame = -1; }
+    private void Isolate(Guid id, string reason)
+    {
+        if (!isolated.Add(id)) return;
+        pending.RemoveAll(p => p.Connection == id);
+        foreach (var key in subscriptions.Keys.Where(k => k.Item1 == id).ToArray())
+        { var item = subscriptions[key]; item.Event.RemoveEventHandler(item.Source, item.Handler); subscriptions.Remove(key); }
+        var connection = connections.FirstOrDefault(c => c.Id == id);
+        Warn($"Connection {id}: {connection?.Source}.{connection?.Output} -> {connection?.Target}.{connection?.Input} isolated: {reason}");
+    }
     public void LinkProperty(Entity owner, string property, string target)
     {
         string token = Token(owner); propertyLinks.RemoveAll(p => p.Owner == token && p.Property == property);
@@ -96,20 +106,31 @@ public sealed class EntityOutputSystem
             propertyLinks.Remove(link);
         }
         foreach (var connection in connections)
+        {
+            if (isolated.Contains(connection.Id)) continue;
+            if (string.IsNullOrWhiteSpace(connection.Source) || string.IsNullOrWhiteSpace(connection.Output) || string.IsNullOrWhiteSpace(connection.Target) || string.IsNullOrWhiteSpace(connection.Input))
+            { Isolate(connection.Id, "Source, output, target and input names must be set."); continue; }
             foreach (var source in Sources(connection.Source))
             {
-                if (subscriptions.ContainsKey((connection.Id, source)) || invalidOutputs.Contains((connection.Id, source.GetType()))) continue;
-                var output = EntitySchema.Describe(source.GetType().Name, source.GetType()).Outputs.FirstOrDefault(o => o.Name.Equals(connection.Output, StringComparison.OrdinalIgnoreCase)).Event;
-                if (output == null) { invalidOutputs.Add((connection.Id, source.GetType())); Warn($"Output '{connection.Output}' is not exposed by '{source.TargetName}'."); continue; }
-                var bridge = new OutputBridge(this, connection.Id, source); var handler = bridge.Create(output.EventHandlerType);
-                output.AddEventHandler(source, handler); subscriptions.Add((connection.Id, source), new(source, output, handler)); Token(source);
+                if (isolated.Contains(connection.Id)) break;
+                if (subscriptions.ContainsKey((connection.Id, source))) continue;
+                try
+                {
+                    var output = engine.GetOutputByTarget(source, connection.Output) ?? EntitySchema.Describe(source.GetType().Name, source.GetType()).Outputs.FirstOrDefault(o => o.Name.Equals(connection.Output, StringComparison.OrdinalIgnoreCase)).Event
+                        ?? throw new InvalidDataException($"Output '{connection.Output}' is not exposed by '{source.TargetName}'.");
+                    var bridge = new OutputBridge(this, connection.Id, source); var handler = bridge.Create(output.EventHandlerType);
+                    output.AddEventHandler(source, handler); subscriptions.Add((connection.Id, source), new(source, output, handler)); Token(source);
+                }
+                catch (Exception error) { Isolate(connection.Id, error.GetBaseException().Message); }
             }
+        }
     }
     private void Queue(Guid id, Entity source, Entity activator, object value)
     {
-        var connection = connections.First(c => c.Id == id);
+        if (isolated.Contains(id)) return;
+        var connection = connections.FirstOrDefault(c => c.Id == id); if (connection == null) return;
         if (connection.Once && consumed.Contains(id)) return;
-        if (pending.Count >= 4096) { Warn("The entity output queue is full; an output was rejected."); return; }
+        if (pending.Count >= 4096) { Isolate(id, "The entity output queue is full."); return; }
         if (value is FixedSingle single) value = (double)single; else if (value is FixedDouble fixedDouble) value = (double)fixedDouble;
         object Position(XSharp.Math.Fixed.Geometry.Vector vector) => new { x = (double)vector.X, y = (double)vector.Y };
         if (value is XSharp.Math.Fixed.Geometry.Vector vector) value = Position(vector);
@@ -117,8 +138,8 @@ public sealed class EntityOutputSystem
         else if (value is XSharp.Math.Fixed.Geometry.Box box) value = new { origin = Position(box.Origin), mins = Position(box.Mins), maxs = Position(box.Maxs) };
         string json;
         try { json = value == null ? null : JsonSerializer.Serialize(value); }
-        catch (ArgumentException) { Warn("An entity output supplied a nonfinite or unsupported value."); return; }
-        if (json?.Length > 16384) { Warn("An entity output value exceeded its size limit."); return; }
+        catch (ArgumentException) { Isolate(id, "An entity output supplied a nonfinite or unsupported value."); return; }
+        if (json?.Length > 16384) { Isolate(id, "An entity output value exceeded its size limit."); return; }
         pending.Add(new(engine.FrameCounter + checked((long)System.Math.Ceiling(connection.Delay * Consts.TICKRATE)), order++, id, Token(source), Token(activator), json));
         if (connection.Once) consumed.Add(id);
     }
@@ -131,15 +152,49 @@ public sealed class EntityOutputSystem
             if (call == null) return; pending.Remove(call); budget--;
             var connection = connections.First(c => c.Id == call.Connection); var caller = Resolve(call.Caller); var activator = Resolve(call.Activator);
             int currentGeneration = generation;
-            foreach (var target in Targets(connection.Target, caller, activator).ToArray())
+            var targets = Targets(connection.Target, caller, activator).ToArray();
+            if (targets.Length == 0) { Isolate(connection.Id, $"Target '{connection.Target}' does not exist."); continue; }
+            foreach (var target in targets)
             {
                 if (generation != currentGeneration) return; // An input can unload/reconfigure the level.
                 try { Invoke(target, connection.Input, connection.Parameter.Length != 0 ? JsonSerializer.Serialize(connection.Parameter) : call.Value, caller, activator); }
-                catch (Exception ex) { engine.LogError($"{connection.Source}.{connection.Output} -> {connection.Target}.{connection.Input}: {ex.GetBaseException().Message}", "Entity I/O"); }
+                catch (Exception ex) { Isolate(connection.Id, ex.GetBaseException().Message); break; }
             }
         }
         if (pending.Any(p => p.Frame <= engine.FrameCounter) && warnedFrame != engine.FrameCounter)
-        { warnedFrame = engine.FrameCounter; Warn("Entity output execution budget reached; possible output cycle. Remaining calls are deferred."); }
+        {
+            warnedFrame = engine.FrameCounter;
+            foreach (var id in pending.Where(p => p.Frame <= engine.FrameCounter).Select(p => p.Connection).Distinct().ToArray())
+                Isolate(id, "Entity output execution budget reached; possible output cycle.");
+        }
+    }
+    /// <summary>Legacy C#/script entry points use the same tolerant, per-case diagnostic boundary.</summary>
+    public void FireInput(string target, string input, params object[] arguments) => Manual("input", target, input, entity =>
+    {
+        var method = engine.GetInputByTarget(entity, input) ?? EntitySchema.Describe(entity.GetType().Name, entity.GetType()).Inputs.FirstOrDefault(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase)).Method
+            ?? throw new InvalidDataException($"Input '{input}' is not exposed.");
+        method.Invoke(entity, arguments);
+    });
+    public void FireTextInput(string target, string input, string value = null)
+        => Manual("input", target, input, entity => Invoke(entity, input, value == null ? null : JsonSerializer.Serialize(value)));
+    public void RegisterOutput(string target, string output, Delegate action) => Manual("output", target, output, entity =>
+    {
+        var info = engine.GetOutputByTarget(entity, output) ?? EntitySchema.Describe(entity.GetType().Name, entity.GetType()).Outputs.FirstOrDefault(o => o.Name.Equals(output, StringComparison.OrdinalIgnoreCase)).Event
+            ?? throw new InvalidDataException($"Output '{output}' is not exposed.");
+        info.AddEventHandler(entity, action);
+    });
+    private void Manual(string kind, string target, string member, Action<Entity> action)
+    {
+        string key = kind + "|" + target + "|" + member;
+        if (manualFaults.Contains(key)) return;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(target) || string.IsNullOrWhiteSpace(member)) throw new InvalidDataException("Target and I/O name are required.");
+            var targets = Targets(target, null, null).ToArray(); if (targets.Length == 0) throw new InvalidDataException($"Target '{target}' does not exist.");
+            foreach (var entity in targets) action(entity);
+        }
+        catch (Exception error)
+        { manualFaults.Add(key); Warn($"{kind} {target}.{member} isolated: {error.GetBaseException().Message}"); }
     }
     private IEnumerable<Entity> Targets(string name, Entity caller, Entity activator)
     {
@@ -164,7 +219,7 @@ public sealed class EntityOutputSystem
             if (input.Equals("Disable", StringComparison.OrdinalIgnoreCase)) { enabled.Disable(); return; }
             if (input.Equals("Toggle", StringComparison.OrdinalIgnoreCase)) { enabled.Toggle(); return; }
         }
-        var method = EntitySchema.Describe(target.GetType().Name, target.GetType()).Inputs.FirstOrDefault(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase)).Method
+        var method = BaseEngine.Engine.GetInputByTarget(target, input) ?? EntitySchema.Describe(target.GetType().Name, target.GetType()).Inputs.FirstOrDefault(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase)).Method
             ?? throw new InvalidDataException("Entity input is not exposed: " + input);
         var parameters = method.GetParameters();
         if (parameters.Length == 0) { method.Invoke(target, []); return; }
@@ -183,12 +238,15 @@ public sealed class EntityOutputSystem
     }
     private void Warn(string text) => engine.LogWarning(text, "Entity I/O");
     public string Capture() => JsonSerializer.Serialize(new Snapshot(connections.ToArray(), pending.ToArray(), consumed.ToArray(), identities.Where(p => Exists(p.Key)).Select(p => new Identity(p.Key.Index, p.Value)).ToArray(), order,
-        authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray()));
+        authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray(), isolated.ToArray(), manualFaults.ToArray()));
     public void Restore(string json)
     {
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json) ?? throw new InvalidDataException("Invalid entity I/O snapshot.");
         if (snapshot.Connections == null || snapshot.Pending == null || snapshot.Consumed == null || snapshot.Identities == null || snapshot.Pending.Length > 4096
             || snapshot.Identities.Length > 1788 || (snapshot.Authored?.Length ?? 0) > 1788 || (snapshot.Links?.Length ?? 0) > 65536
+            || (snapshot.Isolated?.Length ?? 0) > 4096 || (snapshot.ManualFaults?.Length ?? 0) > 4096
+            || (snapshot.ManualFaults ?? []).Any(string.IsNullOrWhiteSpace)
+            || (snapshot.Isolated ?? []).Any(id => !snapshot.Connections.Any(c => c != null && c.Id == id))
             || snapshot.Order < 0 || snapshot.Pending.Any(p => p == null || p.Frame < 0 || p.Order < 0 || p.Order >= snapshot.Order || (p.Value?.Length ?? 0) > 16384
                 || !snapshot.Connections.Any(c => c != null && c.Id == p.Connection))
             || snapshot.Consumed.Any(id => !snapshot.Connections.Any(c => c != null && c.Id == id && c.Once))
@@ -202,7 +260,8 @@ public sealed class EntityOutputSystem
         pending.AddRange(snapshot.Pending); consumed.UnionWith(snapshot.Consumed); order = snapshot.Order;
         foreach (var item in snapshot.Identities) if (item.Index >= 0 && item.Index < engine.Entities.Items.Count && engine.Entities[item.Index] is { } entity) identities[entity] = item.Token;
         foreach (var item in snapshot.Authored ?? []) if (item.Index >= 0 && item.Index < engine.Entities.Items.Count && engine.Entities[item.Index] is { } entity) authored[item.Id] = entity;
-        propertyLinks.AddRange(snapshot.Links ?? []);
+        propertyLinks.AddRange(snapshot.Links ?? []); isolated.UnionWith(snapshot.Isolated ?? []); manualFaults.UnionWith(snapshot.ManualFaults ?? []);
+        pending.RemoveAll(p => isolated.Contains(p.Connection));
         Bind();
     }
     private sealed class OutputBridge(EntityOutputSystem owner, Guid connection, Entity source) : ITransientEventTarget

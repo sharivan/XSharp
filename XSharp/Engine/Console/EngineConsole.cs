@@ -194,33 +194,7 @@ public abstract partial class BaseEngine
     }
     private void FireConsoleInput(string target, string input, string value)
     {
-        var targets = ConsoleTargets(target).ToArray();
-        if (targets.Length == 0) throw new ConsoleCommandException("No matching entities.");
-        foreach (var entity in targets)
-        {
-            // Source's common lifecycle inputs are explicit capabilities, not arbitrary CLR calls.
-            if (string.IsNullOrEmpty(value))
-            {
-                if (input.Equals("Kill", StringComparison.OrdinalIgnoreCase)) { entity.Kill(); continue; }
-                if (entity is IEnableDisable enabled)
-                {
-                    if (input.Equals("Enable", StringComparison.OrdinalIgnoreCase)) { enabled.Enable(); continue; }
-                    if (input.Equals("Disable", StringComparison.OrdinalIgnoreCase)) { enabled.Disable(); continue; }
-                    if (input.Equals("Toggle", StringComparison.OrdinalIgnoreCase)) { enabled.Toggle(); continue; }
-                }
-            }
-            var method = GetInputByTarget(entity, input) ?? entityInputs.FirstOrDefault(p => p.Key.Item1 == entity.GetType() && p.Key.Item2.Equals(input, StringComparison.OrdinalIgnoreCase)).Value
-                ?? throw new ConsoleCommandException("Entity input is not exposed.");
-            var parameters = method.GetParameters();
-            object[] args = parameters.Length switch
-            {
-                0 when string.IsNullOrEmpty(value) => [],
-                1 when value != null => [parameters[0].ParameterType.IsEnum ? Enum.Parse(parameters[0].ParameterType, value, true)
-                    : Convert.ChangeType(value, parameters[0].ParameterType, CultureInfo.InvariantCulture)],
-                _ => throw new ConsoleCommandException("This console input requires zero or one scalar argument.")
-            };
-            method.Invoke(entity, args);
-        }
+        EntityOutputs.FireTextInput(target, input, value);
     }
     private void AdvanceConsole()
     {

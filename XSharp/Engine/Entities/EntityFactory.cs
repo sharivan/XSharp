@@ -455,27 +455,11 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     public void FireInput(string targetName, string inputName, params object[] args)
     {
-        var targets = GetEntitiesByTargetName(targetName);
-        if (targets == null)
-            return;
-
-        foreach (var target in targets)
-        {
-            var method = BaseEngine.Engine.GetInputByTarget(target, inputName);
-            method?.Invoke(target, args);
-        }
+        BaseEngine.Engine.EntityOutputs.FireInput(targetName, inputName, args);
     }
 
     public void RegisterOutput(string targetName, string outputName, Delegate action)
     {
-        var targets = GetEntitiesByTargetName(targetName);
-        if (targets == null)
-            return;
-
-        foreach (var target in targets)
-        {
-            var @event = BaseEngine.Engine.GetOutputByTarget(target, outputName);
-            @event?.AddEventHandler(target, action);
-        }
+        BaseEngine.Engine.EntityOutputs.RegisterOutput(targetName, outputName, action);
     }
 }

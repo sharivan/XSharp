@@ -200,7 +200,24 @@ internal static class LevelEntityLoader
                 ushort id = properties.GetProperty("id").GetByte();
                 ushort subtype = properties.GetProperty("subid").GetByte();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddObjectEvent(id, subtype, position), properties, editorTarget, outputIdentity));
+                Content.OriginalGame? sourceGame = null;
+                if (properties.TryGetProperty("game", out var source))
+                {
+                    if (!Enum.TryParse<Content.OriginalGame>(source.GetString(), true, out var parsed) || !Enum.IsDefined(parsed)) throw new InvalidDataException("Invalid original-object game.");
+                    sourceGame = parsed;
+                }
+                result.Add(engine =>
+                {
+                    Entity actor;
+                    if (sourceGame.HasValue)
+                    {
+                        if (!engine.Content.TryCreate(sourceGame.Value, id, engine, subtype, position, out var native))
+                            throw new InvalidDataException($"No content module provides {sourceGame}/{id:X2}.");
+                        actor = native;
+                    }
+                    else actor = engine.AddObjectEvent(id, subtype, position);
+                    ApplyMetadata(actor, properties, editorTarget, outputIdentity);
+                });
             }
             else if (name == "boss_door")
             {
@@ -289,14 +306,14 @@ internal static class LevelEntityLoader
             foreach (var output in outputs.EnumerateArray())
             {
                 string source = entity.TryGetProperty("EditorId", out var sourceValue) && Guid.TryParse(sourceValue.GetString(), out var sourceId) ? "@" + sourceId.ToString("N") : EditorTarget(entity, entity.GetProperty("Properties"));
-                if (source == null || result.Count >= 4096) throw new InvalidDataException("An output requires an entity target name/editor ID, and at most 4096 connections are supported.");
+                if (result.Count >= 4096) throw new InvalidDataException("At most 4096 connections are supported.");
                 string target = output.GetProperty("target").GetString();
-                if (Guid.TryParse(target, out var destination)) target = targets.ContainsKey(destination) ? "@" + destination.ToString("N") : throw new InvalidDataException("Output references a missing entity GUID.");
+                if (Guid.TryParse(target, out var destination)) target = "@" + destination.ToString("N"); // Missing runtime targets are diagnosed/isolation-scoped when fired.
                 Guid id = output.GetProperty("id").GetGuid(); string action = output.GetProperty("output").GetString(), input = output.GetProperty("input").GetString();
                 string parameter = output.TryGetProperty("parameter", out var value) ? value.GetString() ?? "" : "";
                 double delay = output.TryGetProperty("delay", out value) ? value.GetDouble() : 0;
                 bool once = output.TryGetProperty("once", out value) && value.GetBoolean();
-                if (id == Guid.Empty || string.IsNullOrWhiteSpace(action) || string.IsNullOrWhiteSpace(target) || string.IsNullOrWhiteSpace(input) || !double.IsFinite(delay) || delay is < 0 or > 86400)
+                if (id == Guid.Empty || !double.IsFinite(delay) || delay is < 0 or > 86400)
                     throw new InvalidDataException("Invalid level entity output.");
                 result.Add(new(id, source, action, target, input, parameter, delay, once));
             }

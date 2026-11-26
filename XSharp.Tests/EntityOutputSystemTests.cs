@@ -67,7 +67,7 @@ public partial class LadderGapPhysicsTests
     {
         ConsoleForTest(); var source = OutputEntity<PointConsole>("source");
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), "source", "OnLogged", "source", "Log", "cycle")]); engine.EntityOutputs.Bind();
-        source.Log("start"); engine.EntityOutputs.Drain(); Assert.True(engine.EntityOutputs.PendingCount > 0); DrainLogs();
+        source.Log("start"); engine.EntityOutputs.Drain(); Assert.Equal(0, engine.EntityOutputs.PendingCount); Assert.Equal(1, engine.EntityOutputs.IsolatedCount); DrainLogs();
         Assert.Contains(engine.Console.Lines, l => l.Text.Contains("possible output cycle"));
         Assert.Throws<System.IO.InvalidDataException>(() => EntityOutputSystem.Invoke(source, "GetType"));
         engine.EntityOutputs.Reset(); Assert.Equal(0, engine.EntityOutputs.PendingCount);
@@ -162,5 +162,52 @@ public partial class LadderGapPhysicsTests
         Assert.Throws<System.IO.InvalidDataException>(() => engine.EntityOutputs.ResolveReference(new("future", typeof(LogicalBranch))));
         var bad = JsonNode.Parse(state)!; bad["Pending"] = new JsonArray(new JsonObject { ["Frame"] = 0, ["Order"] = 0, ["Connection"] = Guid.NewGuid().ToString() });
         Assert.Throws<System.IO.InvalidDataException>(() => engine.EntityOutputs.Restore(bad.ToJsonString()));
+    }
+    [Fact]
+    public void OriginalPlacementsCanExplicitlySelectTheirContentGameWithoutChangingTheLevelGame()
+    {
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonNode.Parse("""{"ClassName":"original_object","Properties":{"game":"X3","id":123,"subid":7,"origin":{"x":12,"y":34}}}"""));
+        ushort observed = 0;
+        engine.Content.Register(XSharp.Engine.Content.OriginalGame.X3, 123, (_, subtype, origin) => { observed = subtype; return null!; });
+        using var archive = LevelPackageTests.Archive(fixture); var package = LevelPackage.Read(archive);
+        foreach (var action in LevelEntityLoader.Prepare(package)) action(engine);
+        Assert.Equal((ushort)7, observed);
+        Assert.Contains(engine.Content.RegisteredObjects, p => p.Game == XSharp.Engine.Content.OriginalGame.X3 && p.EventId == 123 && p.Subtype == null);
+    }
+    [Theory]
+    [InlineData("missing", "Increment", "1")]
+    [InlineData("target", "MissingInput", "1")]
+    [InlineData("target", "Increment", "invalid number")]
+    [InlineData("", "Increment", "1")]
+    [InlineData("target", "", "1")]
+    public void BrokenOutputRoutesWarnOnceAndDoNotStopHealthyRoutes(string targetName, string input, string parameter)
+    {
+        ConsoleForTest(); var source = OutputEntity<LogicalTimer>("source"); var target = OutputEntity<LogicalTimer>("target"); Guid bad = Guid.NewGuid();
+        engine.EntityOutputs.Configure([new(bad, "source", "OnTimer", targetName, input, parameter), new(Guid.NewGuid(), "source", "OnTimer", "target", "Increment", "2")]); engine.EntityOutputs.Bind();
+        for (int i = 0; i < 5; i++) { source.FireTimer(); engine.EntityOutputs.Drain(); } DrainLogs();
+        Assert.Equal(10, target.TickCounter); Assert.Equal(1, engine.EntityOutputs.IsolatedCount); Assert.Equal(0, engine.EntityOutputs.PendingCount);
+        Assert.Single(engine.Console.Lines, l => l.Text.Contains(bad.ToString()) && l.Text.Contains("isolated"));
+        string state = engine.EntityOutputs.Capture(); engine.EntityOutputs.Restore(state); source.FireTimer(); engine.EntityOutputs.Drain(); DrainLogs();
+        Assert.Equal(12, target.TickCounter); Assert.Single(engine.Console.Lines, l => l.Text.Contains(bad.ToString()) && l.Text.Contains("isolated"));
+    }
+    [Fact]
+    public void MissingOutputsAndLegacyIoFailuresAreIsolatedWithoutRepeatedDiagnostics()
+    {
+        ConsoleForTest(); var source = OutputEntity<LogicalTimer>("source"); Guid bad = Guid.NewGuid();
+        engine.EntityOutputs.Configure([new(bad, "source", "MissingOutput", "source", "Reset")]);
+        for (int i = 0; i < 5; i++) engine.EntityOutputs.Bind();
+        for (int i = 0; i < 5; i++)
+        {
+            engine.Entities.FireInput("missing", "Reset");
+            engine.Entities.FireInput("source", "NotExposed");
+            engine.Entities.RegisterOutput("source", "MissingOutput", (TimerEvent)(_ => { }));
+        }
+        engine.Entities.FireInput("source", "Increment", 7); DrainLogs();
+        Assert.Equal(7, source.TickCounter); Assert.Equal(4, engine.EntityOutputs.IsolatedCount);
+        Assert.Equal(4, engine.Console.Lines.Count(l => l.Kind == XSharp.CommandConsole.ConsoleLineKind.Warning && l.Text.Contains("isolated")));
+        engine.EntityOutputs.Restore(engine.EntityOutputs.Capture());
+        engine.Entities.FireInput("missing", "Reset"); engine.EntityOutputs.Bind(); DrainLogs();
+        Assert.Equal(4, engine.Console.Lines.Count(l => l.Kind == XSharp.CommandConsole.ConsoleLineKind.Warning && l.Text.Contains("isolated")));
     }
 }

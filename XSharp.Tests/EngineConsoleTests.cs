@@ -88,7 +88,8 @@ public partial class LadderGapPhysicsTests
         Execute(engine.Console, "ent_fire counter_one Disable"); Assert.False(timer.Enabled);
         Execute(engine.Console, "ent_fire counter_one Toggle"); Assert.True(timer.Enabled);
         Execute(engine.Console, "ent_fire counter_one GetType");
-        Assert.Contains(engine.Console.Lines, line => line.Kind == ConsoleLineKind.Error && line.Text.Contains("not exposed"));
+        DrainLogs();
+        Assert.Contains(engine.Console.Lines, line => line.Kind == ConsoleLineKind.Warning && line.Text.Contains("not exposed"));
     }
 
     [Fact]
