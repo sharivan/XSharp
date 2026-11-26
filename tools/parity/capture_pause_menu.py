@@ -1,0 +1,302 @@
+"""Capture original pause-menu state, inputs and PPU assets in a private muted BizHawk.
+
+An optional movie supplies an initialized native state; its private copy is stopped
+before menu inputs are applied. No source movie, ROM or user config is modified.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import zipfile
+
+REVISIONS = {
+    "449A00631208FBCC8D58209E66D0D488674B7FB1": "X1",
+    "C65216760BA99178100A10D98457CF11496C2097": "X1",
+    "637079014421563283CDED6AEAA0604597B2E33C": "X2",
+    "B226F7EC59283B05C1E276E2F433893F45027CAC": "X3",
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def buffer_probe(game, first_offset=0, last_offset=48):
+    base = 0xBA8 if game == "X1" else 0x9D8
+    return r'''
+ local buffer=assert(io.open(ROOT.."/buffering.csv","w"))
+ buffer:write("action,style,offset,relative_frame,video_frame,lag,state,substate,x,y,vx,vy,input_scratch\n")
+ local function scratch()
+  local data=memory.read_bytes_as_array(0xA0,32,"WRAM")
+  local first=data[0]~=nil and 0 or 1
+  local bytes={}
+  for a=first,first+31 do bytes[#bytes+1]=string.format("%02X",data[a]) end
+  return table.concat(bytes)
+ end
+ for _,action in ipairs({"B","A","Y"}) do
+  for _,style in ipairs({"pulse","held"}) do
+   for offset=@FIRST@,@LAST@ do
+    assert(savestate.load(ROOT.."/opened.State",true))
+    for relative=0,95 do
+     local pad={Start=relative<2}
+     pad[action]=relative>=offset and (style=="held" or relative==offset)
+     step("buffer-"..action.."-"..style.."-"..offset.."-"..relative,pad)
+     local row={action,style,offset,relative,emu.framecount(),emu.islagged()and 1 or 0,
+      memory.read_u8(@PLAYER@+2,"WRAM"),memory.read_u8(@PLAYER@+3,"WRAM"),
+      memory.read_u24_le(@PLAYER@+4,"WRAM"),memory.read_u24_le(@PLAYER@+7,"WRAM"),
+      memory.read_s16_le(@PLAYER@+26,"WRAM"),memory.read_s16_le(@PLAYER@+28,"WRAM"),scratch()}
+     buffer:write(table.concat(row,",").."\n")
+    end
+    buffer:flush()
+   end
+  end
+ end
+ buffer:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset))
+
+
+def control_trace(game):
+    player = 0xBA8 if game == "X1" else 0x9D8
+    return '''
+ local trace=assert(io.open(ROOT.."/control-writes.csv","w"))
+ trace:write("frame,address,value,pc,dp,p,d0,d1,d2,d3,input,pressed,player_held,player_previous,player_pressed,label\\n")
+ for _,address in ipairs({0xD1,0xD2,0xD3,0xB4,0x1ED9,0x1EDA,0x1EDB,0x1F37,@PLAYER@+0x36,@PLAYER@+0x38,@PLAYER@+0x3A}) do
+  for _,bank in ipairs({0,0x7E0000,0x800000}) do
+   event.on_bus_write(function(at,value)
+    local row={emu.framecount()+1,at,value,emu.getregister("PC"),emu.getregister("D"),emu.getregister("P")}
+    for a=0xD0,0xD3 do row[#row+1]=memory.read_u8(a,"WRAM") end
+    row[#row+1]=memory.read_u16_le(@INPUT@,"WRAM")
+    row[#row+1]=memory.read_u16_le(@INPUT@+4,"WRAM")
+    for a=@PLAYER@+0x36,@PLAYER@+0x3A,2 do row[#row+1]=memory.read_u16_le(a,"WRAM") end
+    row[#row+1]=traceLabel
+    trace:write(table.concat(row,",").."\\n") trace:flush()
+   end,address+bank,"Pause control "..address..":"..bank,"System Bus")
+  end
+ end
+'''.replace("@PLAYER@", str(player)).replace("@INPUT@", str(0xA7 if game == "X1" else 0xA8))
+
+
+def page_probe():
+    return '''
+ for _,button in ipairs({"R","L","Right","Left"}) do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  for i=1,72 do
+   step("page-"..button,i<=2 and {[button]=true} or nil)
+   if i%8==0 then client.screenshot(ROOT.."/page-"..button.."-"..i..".png") end
+  end
+  dump("page-"..button.."-settled")
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace=""):
+    root = output.as_posix()
+    if "]]" in root:
+        raise ValueError("Lua delimiter in output path")
+    return '''local ROOT = [[%s]]
+local function main()
+ local traceLabel="prepare"
+ client.SetSoundOn(false)
+ if movie.isloaded() then movie.stop() end
+ %s
+ client.unpause()
+ %s
+ event.onframeend(function()
+  if emu.framecount()%%120==0 then
+   local f=assert(io.open(ROOT.."/progress.txt","w"))
+   f:write(emu.framecount()..":"..memory.read_u8(0xD1,"WRAM")..":"..memory.read_u8(0xD2,"WRAM")) f:close()
+  end
+ end,"Pause capture progress")
+ %s
+ local log=assert(io.open(ROOT.."/frames.csv","w"))
+ log:write("frame,label,buttons,d0,d1,d2,d3,d4,d5,d6,d7\\n")
+ local function step(label,pad)
+  traceLabel=label
+  local buttons={Up=false,Down=false,Left=false,Right=false,A=false,B=false,X=false,Y=false,L=false,R=false,Start=false,Select=false}
+  for k,v in pairs(pad or {}) do buttons[k]=v end
+  joypad.set(buttons,1) emu.frameadvance()
+  if label:sub(1,7)=="buffer-" then return end
+  local row={emu.framecount(),label,pad and next(pad) or ""}
+  for i=0xD0,0xD7 do row[#row+1]=memory.read_u8(i,"WRAM") end
+  log:write(table.concat(row,",").."\\n")
+ end
+ local function dump(label)
+  local dir=ROOT.."/"..label
+  client.screenshot(dir..".png")
+  for _,domain in ipairs({"WRAM","VRAM","CGRAM","OAM"}) do
+   local n=memory.getmemorydomainsize(domain)
+   local f=assert(io.open(dir.."-"..domain..".bin","wb"))
+   for at=0,n-1,1024 do
+    local bytes=memory.read_bytes_as_array(at,math.min(1024,n-at),domain)
+    local first=bytes[0]~=nil and 0 or 1 local chars={}
+    for j=first,first+math.min(1024,n-at)-1 do chars[#chars+1]=string.char(bytes[j]) end
+    f:write(table.concat(chars))
+   end
+   f:close()
+  end
+  local f=assert(io.open(dir.."-DMA.bin","wb"))
+  for at=0x4300,0x437F do f:write(string.char(memory.read_u8(at,"System Bus"))) end
+  f:close()
+  savestate.save(dir..".State",true)
+ end
+ client.unpause()
+ local boot=%s
+ for i=1,%d do
+  step("prepare",boot and {Start=i%%120<4} or nil)
+  if boot and memory.read_u8(0xD1,"WRAM")==4 and memory.read_u8(0xD2,"WRAM")==4 then break end
+ end
+ if boot then for i=1,%d do step("settle") end end
+ for i=1,%d do step("skip-dialogue",{Start=true}) end
+ if %d>0 then for i=1,240 do step("after-dialogue") end end
+ dump("before")
+ for i=1,2 do step("open",{Start=true}) end
+ for i=1,90 do
+  step("opening")
+  if i<=40 and i%%2==0 then client.screenshot(ROOT.."/opening-"..i..".png") end
+ end
+ dump("opened")
+ %s
+ for _,button in ipairs({"Down","Down","Right","Down","Left","Up","L","R"}) do
+  for i=1,2 do step(button,{[button]=true}) end
+  for i=1,12 do step("settle") end
+  dump("input-"..button.."-"..emu.framecount())
+ end
+ for i=1,2 do step("close",{Start=true}) end
+ for i=1,90 do step("closing") end
+ dump("closed") log:close()
+ local done=assert(io.open(ROOT.."/done.txt","w")) done:write("OK") done:close()
+end
+local ok,err=xpcall(main,debug.traceback)
+if not ok then local f=assert(io.open(ROOT.."/error.txt","w")) f:write(tostring(err)) f:close() end
+client.exit()
+''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, probe)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("rom", "output", "bizhawk"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--movie", type=Path)
+    parser.add_argument("--state", type=Path)
+    parser.add_argument("--wait-frames", type=int, default=120)
+    parser.add_argument("--boot", action="store_true")
+    parser.add_argument("--settle-frames", type=int, default=150)
+    parser.add_argument("--skip-dialogue-frames", type=int, default=0)
+    parser.add_argument("--probe-buffering", action="store_true")
+    parser.add_argument("--buffer-offset-start", type=int, default=0)
+    parser.add_argument("--buffer-offset-end", type=int, default=48)
+    parser.add_argument("--probe-pages", action="store_true")
+    parser.add_argument("--trace-control", action="store_true")
+    parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
+    args = parser.parse_args()
+    rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
+    payload = rom.read_bytes()
+    if len(payload) % 32768 == 512:
+        payload = payload[512:]
+    sha1 = hashlib.sha1(payload).hexdigest().upper()
+    game = REVISIONS.get(sha1)
+    if game is None or not 0 <= args.wait_frames <= 10000 or not 0 <= args.settle_frames <= 10000 or not 0 <= args.skip_dialogue_frames <= 3600:
+        raise ValueError("Unsupported ROM revision or preparation length")
+    if not 0 <= args.buffer_offset_start <= args.buffer_offset_end <= 95:
+        raise ValueError("Invalid buffering offset range")
+    if output.exists() and any(output.iterdir()):
+        raise ValueError("Use an absent or empty capture directory")
+    output.mkdir(parents=True, exist_ok=True)
+    user_config = emulator.parent / "config.ini"
+    protected = {p: digest(p) for p in (rom, user_config)}
+    config = json.loads(user_config.read_text(encoding="utf-8-sig"))
+    for entry in config["PathEntries"]["Paths"]:
+        if entry["Type"] == "Firmware":
+            p = Path(entry["Path"])
+            entry["Path"] = str(p if p.is_absolute() else (emulator.parent / p).resolve())
+        else:
+            p = output / "paths" / entry["System"] / entry["Type"].replace("/", "_")
+            p.mkdir(parents=True, exist_ok=True)
+            entry["Path"] = str(p)
+    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=False,
+                  VSyncThrottle=False, Unthrottled=True, RunInBackground=True,
+                  AcceptBackgroundInput=False, SingleInstanceMode=False, StartPaused=True,
+                  SkipLagFrame=False, FrameSkip=0, AutoMinimizeSkipping=False)
+    for key, value in config.items():
+        if key.startswith("Recent") and isinstance(value, dict):
+            value["AutoLoad"] = False
+    config["PreferredCores"]["SNES"] = "BSNESv115+"
+    private_config = output / "config.json"
+    private_config.write_text(json.dumps(config), encoding="utf-8")
+    script = output / "capture.lua"
+    if args.x1_stage is not None and (args.movie or game != "X1" or sha1 != "449A00631208FBCC8D58209E66D0D488674B7FB1"):
+        raise ValueError("The Stage Select route requires the pinned X1 USA fresh boot")
+    if args.state and (args.movie or args.boot or args.x1_stage):
+        raise ValueError("A native state cannot be combined with movie or boot routing")
+    state_lua = ""
+    if args.state:
+        source_state = args.state.resolve()
+        protected[source_state] = digest(source_state)
+        state_copy = output / "source.State"
+        shutil.copyfile(source_state, state_copy)
+        if "]]" in state_copy.as_posix():
+            raise ValueError("Lua delimiter in state path")
+        state_lua = "assert(savestate.load([[" + state_copy.as_posix() + "]],true))"
+    script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
+                          (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") + (page_probe() if args.probe_pages else ""),
+                          state_lua, control_trace(game) if args.trace_control else ""), encoding="utf-8")
+    command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]
+    if args.movie:
+        movie = args.movie.resolve()
+        with zipfile.ZipFile(movie) as archive:
+            header = dict(line.split(" ", 1) for line in archive.read("Header.txt").decode("utf-8-sig").splitlines() if " " in line)
+        if header.get("SHA1", "").upper() != sha1 or header.get("Core") != "BSNESv115+":
+            raise ValueError("Movie ROM/core differs from this capture")
+        protected[movie] = digest(movie)
+        private_movie = output / "source.bk2"
+        shutil.copyfile(movie, private_movie)
+        command.append("--movie=" + str(private_movie))
+    command += ["--lua=" + str(script), str(rom)]
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = 0
+    # Run this research instance without administrative privileges. Some local
+    # installations have a per-user RUNASADMIN compatibility flag; no system or
+    # user settings are changed and all writable paths are private to the capture.
+    environment = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")
+    try:
+        with (output / "process.log").open("w") as log:
+            process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
+            print("BizHawk PID", process.pid, flush=True)
+            try:
+                process.wait(timeout=600 if args.probe_buffering else 180)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                process.wait()
+                raise
+    finally:
+        if any(digest(p) != expected for p, expected in protected.items()):
+            raise RuntimeError("A protected source changed")
+    if (output / "error.txt").exists():
+        raise RuntimeError((output / "error.txt").read_text())
+    if process.returncode != 0 or not (output / "done.txt").exists():
+        raise RuntimeError("Capture did not complete; inspect process.log")
+    read_png = runpy.run_path(str(Path(__file__).resolve().parents[1] / "Compare-NativeSpritePixels.py"))["read_png"]
+    width, height, pixels = read_png(output / "opened.png")
+    if (width, height) != (256, 224):
+        raise RuntimeError("Expected a native 256x224 reference; disable display scaling/filters in the private config")
+    bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
+    (output / "opened.bgra").write_bytes(bgra)
+    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+",
+                    scriptSha256=digest(script),
+                    reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
+                                   bgraSha256=digest(output / "opened.bgra")),
+                    files={p.name: digest(p) for p in sorted(output.glob("*.bin"))},
+                    scope="Original menu with controller input; state/PPU captures are evidence, not a C# implementation.")
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(game, "pause capture complete:", output)
+
+
+if __name__ == "__main__":
+    main()

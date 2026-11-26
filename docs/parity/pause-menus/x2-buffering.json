@@ -1,0 +1,1188 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "rows": 28224,
+  "cases": 294,
+  "sourceCsvSha256": "A45D9C1C286F61524E8FE2037D493923CE4FAA60C3F4D188B68A1354798921F1",
+  "scope": "Controlled Start close from one native state. Relative offset zero is the first supplied Start frame; lag frames retained. Y/projectile acceptance is not evaluated by player motion.",
+  "observations": [
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 0,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 1,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 2,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 3,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 4,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 5,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 6,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 7,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 8,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 9,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 10,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 11,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 12,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 13,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 14,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 15,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 16,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 17,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 18,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 19,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 20,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 21,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 22,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 23,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 24,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 25,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 26,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 27,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 28,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 29,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 30,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 31,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 32,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 33,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 34,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 35,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 36,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 37,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 38,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 39,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 40,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 41,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 42,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 43,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 44,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 45,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 46,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 47,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "pulse",
+      "offset": 48,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 0,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 1,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 2,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 3,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 4,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 5,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 6,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 7,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 8,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 9,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 10,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 11,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 12,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 13,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 14,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 15,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 16,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 17,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 18,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 19,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 20,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 21,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 22,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 23,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 24,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 25,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 26,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 27,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 28,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 29,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 30,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 31,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 32,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 33,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 34,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 35,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 36,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 37,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 38,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 39,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 40,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 41,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 42,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 43,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 44,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 45,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 46,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 47,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "B",
+      "style": "held",
+      "offset": 48,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 0,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 1,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 2,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 3,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 4,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 5,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 6,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 7,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 8,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 9,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 10,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 11,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 12,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 13,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 14,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 15,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 16,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 17,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 18,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 19,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 20,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 21,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 22,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 23,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 24,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 25,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 26,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 27,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 28,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 29,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 30,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 31,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 32,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 33,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 34,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 35,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 36,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 37,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 38,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 39,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 40,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 41,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 42,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 43,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 44,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 45,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 46,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 47,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "pulse",
+      "offset": 48,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 0,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 1,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 2,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 3,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 4,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 5,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 6,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 7,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 8,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 9,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 10,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 11,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 12,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 13,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 14,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 15,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 16,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 17,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 18,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 19,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 20,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 21,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 22,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 23,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 24,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 25,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 26,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 27,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 28,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 29,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 30,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 31,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 32,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 33,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 34,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 35,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 36,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 37,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 38,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 39,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 40,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 41,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 42,
+      "firstMotionRelativeFrame": null
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 43,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 44,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 45,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 46,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 47,
+      "firstMotionRelativeFrame": 51
+    },
+    {
+      "button": "A",
+      "style": "held",
+      "offset": 48,
+      "firstMotionRelativeFrame": 51
+    }
+  ]
+}

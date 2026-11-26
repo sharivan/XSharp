@@ -1,0 +1,37 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec = importlib.util.spec_from_file_location("pause_capture", Path(__file__).with_name("capture_pause_menu.py"))
+capture = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(capture)
+
+
+class PauseCaptureTests(unittest.TestCase):
+    def test_lua_keeps_private_muted_inputs_and_never_writes_native_memory(self):
+        source = capture.lua(Path("C:/capture"), 2, False, probe=capture.page_probe(), trace=capture.control_trace("X3"))
+        self.assertIn("client.SetSoundOn(false)", source)
+        self.assertIn("Start=false,Select=false", source)
+        self.assertIn('ipairs({"R","L","Right","Left"})', source)
+        self.assertIn('savestate.load(ROOT.."/opened.State",true)', source)
+        self.assertIn('traceLabel=label', source)
+        self.assertIn('0x800000', source)
+        self.assertNotIn('memory.write', source)
+        self.assertNotIn('%s', source)
+        self.assertLess(source.index('client.unpause()'), source.index('for i=1,2 do'))
+
+    def test_lua_delimiters_are_rejected_before_execution(self):
+        with self.assertRaises(ValueError):
+            capture.lua(Path("C:/bad]]path"), 0, False)
+
+    def test_bounded_buffer_probe_preserves_native_frame_rows(self):
+        source = capture.buffer_probe("X2", 42, 43)
+        self.assertIn('for offset=42,43 do', source)
+        self.assertIn('for relative=0,95 do', source)
+        self.assertIn('memory.read_u24_le(2520+4', source)
+        self.assertIn('buffer-"..action.."-"..style', source)
+        self.assertNotIn('@PLAYER@', source)
+
+
+if __name__ == "__main__":
+    unittest.main()

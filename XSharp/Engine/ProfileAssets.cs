@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -234,7 +235,8 @@ public abstract partial class BaseEngine
     {
         using var document = ReadProfileAsset(path, "pause-menu");
         var root = document.RootElement;
-        var defaults = new PauseMenuProfile();
+        var defaults = root.TryGetProperty("base", out var baseName)
+            ? PauseMenuProfile.FromName(baseName.GetString()) : PauseMenuProfile.Custom;
         string Text(string name, string fallback) =>
             root.TryGetProperty(name, out var value) ? value.GetString() : fallback;
         XSharp.Graphics.Color Color(string name, XSharp.Graphics.Color fallback)
@@ -246,8 +248,13 @@ public abstract partial class BaseEngine
 
         var profile = defaults with
         {
+            Name = Text("name", defaults.Name),
             Title = Text("title", defaults.Title), BusterLabel = Text("busterLabel", defaults.BusterLabel),
             ResumeLabel = Text("resumeLabel", defaults.ResumeLabel),
+            ExtensionPages = root.TryGetProperty("extensionPages", out var pages)
+                ? pages.EnumerateArray().Select(page => new PauseMenuExtensionPage(
+                    page.GetProperty("id").GetString(), page.GetProperty("title").GetString())).ToImmutableArray()
+                : defaults.ExtensionPages,
             Panel = Color("panel", defaults.Panel), Selection = Color("selection", defaults.Selection),
             Text = Color("text", defaults.Text)
         };

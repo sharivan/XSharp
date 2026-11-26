@@ -1,5 +1,10 @@
 # Player equipment profiles
 
+Native pause-menu profiles and optional extension-page groundwork are described
+in [native pause menus](native-pause-menus.md). Their runtime presentation and
+original input buffering are still in progress; the equipment panel documented
+below remains the current running UI.
+
 The default is the existing custom buster. Stage identity, player physics and
 buster identity are independent. Choose a buster **before loading a level**:
 
