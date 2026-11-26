@@ -49,6 +49,21 @@ public static class ProjectExamples
             practice.Terrains.Add(terrain);
             for (int i = 0; i < foreground.Cells.Length; i++) if (Solid(foreground.Cells[i])) foreground.TerrainCells[i] = terrain.Id;
         }
+        AddTrainingLogic(practice);
         ProjectStorage.Save(practice, practicePath); return practicePath;
+    }
+    /// <summary>A visible authoring example: timer -> console, then disable the timer through its own input.</summary>
+    public static void AddTrainingLogic(LevelProject practice)
+    {
+        Guid timerId = Guid.Parse("fe98d171-2a57-42e9-bceb-c536f765725d"), logId = Guid.Parse("f692e12c-9031-4579-8d60-6db2fb72476c");
+        practice.Entities.Add(new ProjectEntity { Id = timerId, ClassName = "logic_timer", X = 160, Y = 80,
+            Properties = new JsonObject { ["targetname"] = "training_timer", ["Interval"] = 180 },
+            Outputs =
+            [
+                new() { Id = Guid.Parse("b31103c5-3992-4e1d-88c5-4b676433ec06"), Output = "OnTimer", Target = logId.ToString(), Input = "Print", Once = true },
+                new() { Id = Guid.Parse("ef389bb9-11b9-4c30-9111-fc102234f532"), Output = "OnTimer", Target = "!self", Input = "Disable", Once = true }
+            ] });
+        practice.Entities.Add(new ProjectEntity { Id = logId, ClassName = "point_console", X = 208, Y = 80,
+            Properties = new JsonObject { ["targetname"] = "training_log", ["message"] = "Snow Training: authored entity outputs are running.", ["severity"] = "Information" } });
     }
 }

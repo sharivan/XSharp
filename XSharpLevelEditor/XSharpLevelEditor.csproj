@@ -5,7 +5,7 @@
     <TargetFramework>net9.0-windows7.0</TargetFramework>
     <Nullable>annotations</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>disable</ImplicitUsings>
+    <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>
     <RootNamespace>XSharp.Editor</RootNamespace>
     <UseWPF>False</UseWPF>
@@ -14,13 +14,26 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MaterialSkin.2" Version="2.3.1" />
-    <PackageReference Include="System.Net.Http" Version="4.3.4" />
-    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
+    <Content Include="Assets/Tiles/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <ProjectReference Include="../XSharp.LevelEditing/XSharp.LevelEditing.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X3/XSharp.Enemies.X3.csproj" />
+    <ProjectReference Include="../XSharp.Objects.X1/XSharp.Objects.X1.csproj" />
+    <ProjectReference Include="../XSharp.Objects.X2/XSharp.Objects.X2.csproj" />
+    <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
+    <Compile Update="Editor/LevelEditorForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/LevelEditorForm.Designer.cs"><DependentUpon>LevelEditorForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/LevelEditorForm.resx"><DependentUpon>LevelEditorForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Editor/TextAssetForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/TextAssetForm.Designer.cs"><DependentUpon>TextAssetForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/TextAssetForm.resx"><DependentUpon>TextAssetForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Editor/ResourceEditorForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/ResourceEditorForm.Designer.cs"><DependentUpon>ResourceEditorForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/ResourceEditorForm.resx"><DependentUpon>ResourceEditorForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Editor/TerrainEditorForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/TerrainEditorForm.Designer.cs"><DependentUpon>TerrainEditorForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/TerrainEditorForm.resx"><DependentUpon>TerrainEditorForm.cs</DependentUpon></EmbeddedResource>
   </ItemGroup>
 
 </Project>

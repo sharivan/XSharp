@@ -1,0 +1,614 @@
+{
+  "name": "DevTilesMaps",
+  "tileset": "DevTilesTiles",
+  "maps": [
+    {
+      "id": 0,
+      "cells": [
+        [
+          {
+            "tile": 0,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 1,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 2,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 3,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 59
+    },
+    {
+      "id": 1,
+      "cells": [
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 5,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 6,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 7,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    },
+    {
+      "id": 2,
+      "cells": [
+        [
+          {
+            "tile": 8,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 9,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 10,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    },
+    {
+      "id": 3,
+      "cells": [
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    },
+    {
+      "id": 4,
+      "cells": [
+        [
+          {
+            "tile": 11,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 12,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 13,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 14,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 18
+    },
+    {
+      "id": 5,
+      "cells": [
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 15,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 16,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 1
+    },
+    {
+      "id": 6,
+      "cells": [
+        [
+          {
+            "tile": 17,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 18,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 19,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 3,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 2
+    },
+    {
+      "id": 7,
+      "cells": [
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    },
+    {
+      "id": 8,
+      "cells": [
+        [
+          {
+            "tile": 20,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 21,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 22,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 23,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 59
+    },
+    {
+      "id": 9,
+      "cells": [
+        [
+          {
+            "tile": 24,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 25,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 2,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 26,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 4
+    },
+    {
+      "id": 10,
+      "cells": [
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 27,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 28,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 3
+    },
+    {
+      "id": 11,
+      "cells": [
+        [
+          {
+            "tile": 29,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 30,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 31,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 32,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 14
+    },
+    {
+      "id": 12,
+      "cells": [
+        [
+          {
+            "tile": 33,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 34,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 4,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 83
+    },
+    {
+      "id": 13,
+      "cells": [
+        [
+          {
+            "tile": 35,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 36,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 37,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 38,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    },
+    {
+      "id": 14,
+      "cells": [
+        [
+          {
+            "tile": 39,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 39,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 39,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 39,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 13
+    },
+    {
+      "id": 15,
+      "cells": [
+        [
+          {
+            "tile": 40,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 40,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ],
+        [
+          {
+            "tile": 40,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          },
+          {
+            "tile": 40,
+            "palette": 0,
+            "flipped": false,
+            "mirrored": false,
+            "upLayer": false
+          }
+        ]
+      ],
+      "collision": 0
+    }
+  ]
+}

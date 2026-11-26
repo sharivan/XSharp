@@ -21,7 +21,14 @@ public static class ProjectCompiler
     }
     public static Dictionary<string, byte[]> Compile(LevelProject project, IReadOnlyDictionary<string, byte[]> assets)
     {
-        project.Validate(); var entries = assets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        project.Validate();
+        foreach (var file in assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)))
+        {
+            var definitions = TileDefinitions.Read(file.Value); definitions.Validate(new TilemapPreview(assets, definitions.Tilemap).Count);
+            if (definitions.Notices.Any(n => !assets.ContainsKey(n)) || definitions.SourceImage != null && !assets.ContainsKey(definitions.SourceImage))
+                throw new InvalidDataException("Tile definitions reference a missing notice or source image.");
+        }
+        var entries = assets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         var blocks = new JsonArray(); var scenes = new JsonArray(); var layouts = new JsonArray();
         var blockIds = new Dictionary<string, int>(StringComparer.Ordinal); var sceneIds = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var layer in project.Layers)
