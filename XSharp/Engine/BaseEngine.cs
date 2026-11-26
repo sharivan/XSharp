@@ -3408,7 +3408,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             string romPath = serializer.ReadString(false);
             if (romPath == "xsharp-state:player-v6")
             {
-                PlayerProfile = (XSharp.Engine.Players.PlayerProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile));
+                ApplyPlayerProfile((XSharp.Engine.Players.PlayerProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile)), applyPauseMenu: false);
                 playerPhysics = (PlayerPhysicsProfile)serializer.ReadValue(typeof(PlayerPhysicsProfile));
                 playerPhysics.Validate();
                 explicitPlayerPhysics = serializer.ReadBool();

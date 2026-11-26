@@ -13,7 +13,7 @@ custom equipment menu remains available.
 Each native `PlayerProfile` exposes its matching menu through a computed
 `PauseMenu` property. This preserves the existing serialized player-profile
 field layout. The X1/X2/X3 asset player bundles apply their native menu descriptors.
-Automatic menu application from the plain player property remains pending. A host can select a menu independently
+The plain `engine.PlayerProfile` setter also applies the matching menu. A host can select a menu independently
 of the stage's source game.
 
 Zero selection is disabled. The X3 original's character screen and the
@@ -478,9 +478,8 @@ these graphics and bounded original tables into the runtime asset.
 
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts; verify opening input edges and exact stage fade colors.
-- Apply plain player-property menu defaults when the matching presentations
-  are available. Host pages are bound to the X3 runtime; complete settings
-  widgets and other layout projections remain host responsibilities.
+- Host pages are bound to the X3 runtime; complete settings widgets and other
+  layout projections remain host responsibilities.
 - Validate transitions and held/pulsed actions against original captures, then
   extend the existing muted runtime checks beyond the measured scenes. Keep
   Zero selection disabled.
