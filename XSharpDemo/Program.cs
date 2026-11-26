@@ -37,7 +37,9 @@ internal static class Program
     static void Main(string[] args)
     {
         string callerDirectory = Environment.CurrentDirectory;
-        Environment.CurrentDirectory = AppContext.BaseDirectory;
+        const string contentRootOption = "--content-root=";
+        string contentRoot = args.FirstOrDefault(arg => arg.StartsWith(contentRootOption, StringComparison.OrdinalIgnoreCase))?[contentRootOption.Length..];
+        Environment.CurrentDirectory = contentRoot == null ? AppContext.BaseDirectory : Path.GetFullPath(contentRoot, callerDirectory);
         var form = new RenderForm("X#")
         {
             StartPosition = FormStartPosition.Manual,
@@ -113,6 +115,10 @@ internal static class Program
 #endif
                 new XSharp.Bosses.X1.X1BossesModule()
             }, manager, configure);
+            if (args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase)))
+                for (int channel = 0; channel < 8; channel++)
+                    if (BaseEngine.Engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel audio)
+                        audio.Muted = true; // Host mute must survive console/config volume updates.
 #if LEVEL_SANDBOX
             using var levelSelector = new LevelSandbox.SandboxLevelSelector(form, levelAssets);
 #endif

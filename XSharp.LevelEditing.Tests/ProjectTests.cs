@@ -8,6 +8,61 @@ namespace XSharp.LevelEditing.Tests;
 
 public sealed class ProjectTests : IDisposable
 {
+    [Fact]
+    public void IndexedSheetImportRoundTripsColorsBanksAndMirroringWithoutDevices()
+    {
+        var pixels = new uint[32 * 16];
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 32; x++) pixels[y * 32 + x] = x % 8 == 0 ? 0 : 0xFF000000 | (uint)(x * 7 / 8 * 40) << 16 | 0x003355;
+        var imported = IndexedTilesheet.Import(pixels, 32, 16, "TestArt"); var preview = new TilemapPreview(imported.Assets, imported.Tilemap);
+        Assert.Equal(2, preview.Count);
+        for (int map = 0; map < 2; map++)
+        { var actual = preview.Pixels(map); for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) Assert.Equal(pixels[y * 32 + map * 16 + x], actual[y * 16 + x]); }
+        var d = New(); foreach (var item in imported.Assets) d.Assets[item.Key] = item.Value; d.Project.Layers[0].Tilemap = imported.Tilemap; d.Project.Layers[0].Cells = Enumerable.Repeat(0, d.Project.Width * d.Project.Height).ToArray();
+        Assert.NotEmpty(ProjectCompiler.Compile(d.Project, d.Assets));
+        preview.Maps[0]!["cells"]![0]![0]!["mirrored"] = true;
+        var mirrored = preview.Pixels(0); Assert.Equal(pixels[7], mirrored[0]); Assert.Equal(pixels[0], mirrored[7]);
+    }
+    [Fact]
+    public void IndexedSheetReportsUnsupportedColorCountsAndIndependentLayerRectanglesUndo()
+    {
+        Assert.Throws<InvalidDataException>(() => IndexedTilesheet.Import(new uint[256], 17, 16, "bad"));
+        var colors = Enumerable.Range(0, 256).Select(i => 0xFF000000u | (uint)i).ToArray();
+        Assert.Throws<InvalidDataException>(() => IndexedTilesheet.Import(colors, 16, 16, "too_many_colors"));
+        var d = New(16, 16); var background = d.Project.Layers[1]; background.Width = 32; background.Height = 16; background.Cells = Enumerable.Repeat(-1, 512).ToArray();
+        d.Rectangle(background.Name, 22, 2, 25, 3, 1); Assert.Equal(1, background.Cells[2 * 32 + 25]); d.Undo(); Assert.Equal(-1, background.Cells[2 * 32 + 25]);
+    }
+    [Fact]
+    public void TerrainPatternEditsRebuildExistingCellsAndUndoRestoresTheirOriginalVariation()
+    {
+        var d = New(); var terrain = new TerrainSet { Tiles = Enumerable.Range(0, 16).ToDictionary(i => i, _ => 1) }; d.Project.Terrains.Add(terrain);
+        d.PaintTerrain("ForegroundLayout", 2, 3, terrain.Id); d.PaintTerrain("ForegroundLayout", 3, 3, terrain.Id);
+        d.Project.Layers[0].Cells[3 * 32 + 2] = 3; // An imported variation need not be the old pattern's canonical tile.
+        var next = LevelProject.Clone(terrain); next.Tiles[2] = 4; d.UpdateTerrain(next);
+        Assert.Equal(4, d.Project.Layers[0].Cells[3 * 32 + 2]); d.Undo(); Assert.Equal(3, d.Project.Layers[0].Cells[3 * 32 + 2]);
+        d.Redo(); Assert.Equal(4, d.Project.Layers[0].Cells[3 * 32 + 2]);
+    }
+    [Fact]
+    public void TileDefinitionFilesExportReferencedGraphicsAndPreserveCategoriesAndNames()
+    {
+        var d = New(); var definitions = TileDefinitions.FromTilemap(d.Assets, d.Project.Layers[0].Tilemap);
+        definitions.Name = "Reusable snow"; definitions.Names[1] = "Snow floor"; definitions.Categories.Add(new() { Name = "My terrain/Snow", Tiles = [1] });
+        string library = PathFor("Snow.xtileset.json"); definitions.Export(library, d.Assets); var loaded = TileDefinitions.Load(library);
+        Assert.Equal("Snow floor", loaded.Names[1]); Assert.Contains(loaded.Categories, c => c.Name == "My terrain/Snow" && c.Tiles.SequenceEqual(new[] { 1 }));
+        var resources = loaded.ReadResources(library); Assert.Equal(3, resources.Count); Assert.Equal(new TilemapPreview(d.Assets, definitions.Tilemap).Pixels(1), new TilemapPreview(resources, loaded.Tilemap).Pixels(1));
+        Assert.Contains(d.Project.Assets, a => a.Entry.EndsWith(TileDefinitions.Extension));
+        Assert.Equal("Hazards", TileDefinitions.Category(0x3F)); Assert.Equal("Environment/Mud", TileDefinitions.Category(0x11));
+        loaded.Categories[0].Tiles = [1024]; Assert.Throws<InvalidDataException>(() => loaded.Validate(5));
+    }
+    [Fact]
+    public void UnchangedInspectorEditsStayCleanAndInvalidTileDefinitionsCannotReplaceABuild()
+    {
+        var d = New(); var entity = new ProjectEntity(); d.AddEntity(entity); d.Save(); int changes = 0; d.Changed += () => changes++;
+        d.UpdateEntity(entity.Id, _ => { }); Assert.False(d.Dirty); Assert.Equal(0, changes);
+        string output = PathFor("protected.xlevel"); d.Build(output); byte[] before = File.ReadAllBytes(output);
+        string entry = d.Assets.Keys.Single(k => k.EndsWith(TileDefinitions.Extension)); var definitions = TileDefinitions.Read(d.Assets[entry]);
+        definitions.Categories[0].Tiles = [999]; d.Assets[entry] = definitions.Bytes();
+        Assert.Throws<InvalidDataException>(() => d.Build(output)); Assert.Equal(before, File.ReadAllBytes(output));
+    }
     private readonly string root = Path.Combine(Path.GetTempPath(), "xsharp-level-editing-" + Guid.NewGuid().ToString("N"));
     private string PathFor(string name) => Path.Combine(root, name);
     private MapDocument New(int width = 32, int height = 16) { string path = PathFor(Guid.NewGuid().ToString("N") + ".xproject"); return new(ProjectTemplate.Create(path, "Test", width, height), path); }
@@ -117,7 +172,8 @@ public sealed class ProjectTests : IDisposable
         d.UpdateJsonAsset(tilemap, node => node["maps"]![1]!["collision"] = 0x53); d.Undo(); d.Save(); d.Build(PathFor("template.xlevel"));
         var examples = ProjectExamples.CreatePenguin(PathFor("template.xlevel"), PathFor("examples"));
         var full = MapDocument.Open(examples.Full); var practice = MapDocument.Open(examples.Practice);
-        Assert.Equal(64, practice.Project.Width); Assert.Empty(practice.Project.Entities);
+        Assert.Equal(64, practice.Project.Width); Assert.Equal(2, practice.Project.Entities.Count);
+        Assert.Equal(2, practice.Project.Entities.Single(e => e.ClassName == "logic_timer").Outputs.Count);
         foreach (var asset in practice.Project.Assets) Assert.Equal(ProjectStorage.AssetPath(examples.Full, full.Project.Assets.Single(a => a.Entry == asset.Entry)), ProjectStorage.AssetPath(examples.Practice, asset));
         practice.Build(PathFor("practice.xlevel"));
     }

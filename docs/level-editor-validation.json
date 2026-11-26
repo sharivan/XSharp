@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-26",
+  "scope": "Level authoring API, Windows editor, editable/runtime extraction and authored entity I/O",
+  "checks": [
+    {
+      "name": "Authoring and extraction tests",
+      "project": "XSharp.LevelEditing.Tests",
+      "passed": 22,
+      "failed": 0,
+      "covers": ["deterministic builds and production package preflight", "external resource preservation and Save As", "terrain painting, reflow and exact undo", "independent layer dimensions", "indexed art and tile definition libraries", "invalid build preserves existing output"]
+    },
+    {
+      "name": "Focused core regression suite",
+      "project": "XSharp.Tests",
+      "passed": 282,
+      "failed": 0,
+      "covers": ["entity schema and typed properties", "outputs, deferred links and delayed/once routes", "persistent isolation of invalid I/O", "console integration and existing focused physics fixtures"]
+    },
+    {
+      "name": "Windows STA editor smoke",
+      "command": "XSharpLevelEditor.exe --self-test",
+      "status": "passed",
+      "catalogEntries": 284,
+      "covers": ["tile/entity category filters", "catalog placement and neutral Ride Armor subtype", "typed PropertyGrid edits", "editable input dropdown and custom names", "output grid persistence", "undo/redo and Save/Save As/reopen", "runtime compilation", "parameterless form construction", "full-form painting", "dev library import, undo, redo and notice retention"],
+      "deviceInitialization": false
+    },
+    {
+      "name": "Development tiles conversion",
+      "status": "passed",
+      "sourceRevision": "cf4002267516c77bca6a34cfb175939492e48256",
+      "sourceImageSha256": "deb0520561b244628c8251ceb26849e481e3fe6dd52800c3ffef812bb6249c36",
+      "tilesCompared": 16,
+      "comparison": "Every ARGB pixel and transparent pixel in the native indexed reconstruction matches the source PNG."
+    },
+    {
+      "name": "Dual package export",
+      "status": "passed",
+      "input": "XSharpDemo/Assets/Levels/Penguin.xlevel",
+      "format": "both",
+      "runtimeBytes": 434612,
+      "sourceProjectBytes": 930456,
+      "generatedTileDefinitionAssets": 2,
+      "runtimeSha256MatchesInput": true
+    },
+    {
+      "name": "Authored Snow Training runtime",
+      "harness": "tests/XSharp.LevelSmoke --authoring",
+      "status": "passed",
+      "mutedFrames": 420,
+      "assertions": ["player alive", "exactly one authored console output", "timer disabled itself", "pending output queue empty", "all eight audio channels muted at zero output volume"]
+    },
+    {
+      "name": "Native entity I/O save and demo replay",
+      "harness": "tests/XSharp.LevelSmoke --entity-io",
+      "status": "passed",
+      "comparedFrames": 40,
+      "compared": ["frame", "RNG", "target state", "pending output count"],
+      "audio": "All eight output channels stayed muted."
+    },
+    {
+      "name": "Editor and Sandbox builds",
+      "status": "passed",
+      "errors": 0,
+      "warnings": 0
+    }
+  ],
+  "broadCoreSuite": {
+    "baseline": { "passed": 2798, "skipped": 34, "failed": 31 },
+    "withEntityIoMilestone": { "passed": 2818, "skipped": 34, "failed": 31 },
+    "result": "The same 31 CommonEnemyIntegrationTests fixture failures reproduce with the milestone removed. They are not repaired by the editor work."
+  },
+  "boundaries": [
+    "The catalog exposes currently implemented and registered content; it does not implement missing original-game actors.",
+    "Metadata, music and checkpoint/camera data currently use validated JSON source dialogs.",
+    "Tile library interchange uses XSharp JSON; general Tiled/Godot project import is not provided.",
+    "The two 45-degree development drawings are visual guides, with no invented collision mode.",
+    "WinForms construction and painting were checked; Visual Studio Designer was not opened manually.",
+    "Muted native startup and authored logic were exercised; these checks do not prove full-stage completion or original-game frame parity."
+  ]
+}

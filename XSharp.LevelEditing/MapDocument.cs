@@ -122,8 +122,9 @@ public sealed class MapDocument
     public void Rectangle(string layer, int x0, int y0, int x1, int y1, int tile)
     {
         bool own = strokeName == null; if (own) BeginStroke("Fill rectangle");
-        for (int y = System.Math.Max(0, System.Math.Min(y0, y1)); y <= System.Math.Min(Project.Height - 1, System.Math.Max(y0, y1)); y++)
-            for (int x = System.Math.Max(0, System.Math.Min(x0, x1)); x <= System.Math.Min(Project.Width - 1, System.Math.Max(x0, x1)); x++) Paint(layer, x, y, tile);
+        var (width, height) = Size(Layer(layer));
+        for (int y = System.Math.Max(0, System.Math.Min(y0, y1)); y <= System.Math.Min(height - 1, System.Math.Max(y0, y1)); y++)
+            for (int x = System.Math.Max(0, System.Math.Min(x0, x1)); x <= System.Math.Min(width - 1, System.Math.Max(x0, x1)); x++) Paint(layer, x, y, tile);
         if (own) EndStroke();
     }
     public void Fill(string layerName, int x, int y, int tile)
@@ -157,6 +158,7 @@ public sealed class MapDocument
     public void UpdateEntity(Guid id, Action<ProjectEntity> change, string name = "Edit entity")
     {
         var old = LevelProject.Clone(Project.Entities.Single(e => e.Id == id)); var next = LevelProject.Clone(old); change(next);
+        if (System.Text.Json.JsonSerializer.Serialize(old, LevelProject.JsonOptions) == System.Text.Json.JsonSerializer.Serialize(next, LevelProject.JsonOptions)) return;
         void Apply(ProjectEntity value) { int i = Project.Entities.FindIndex(e => e.Id == id); Project.Entities[i] = LevelProject.Clone(value); }
         Edit(name, () => Apply(old), () => Apply(next));
     }
@@ -164,6 +166,25 @@ public sealed class MapDocument
     {
         byte[] old = Assets[entry]; var node = ProjectStorage.ReadJsonAsset(old); edit(node); byte[] next = ProjectCompiler.Bytes(node);
         Edit("Edit asset", () => Assets[entry] = old, () => Assets[entry] = next);
+    }
+    public void UpdateTerrain(TerrainSet definition)
+    {
+        int index = Project.Terrains.FindIndex(t => t.Id == definition.Id); if (index < 0) throw new ArgumentException("Unknown terrain.");
+        var before = LevelProject.Clone(Project.Terrains[index]); var next = LevelProject.Clone(definition);
+        if (next.Tilemap != before.Tilemap) throw new ArgumentException("A terrain's tilemap cannot change.");
+        var oldCells = new Dictionary<(string, int), int>(); var nextCells = new Dictionary<(string, int), int>();
+        foreach (var layer in Project.Layers.Where(l => l.Tilemap == next.Tilemap))
+        {
+            var (width, height) = Size(layer);
+            bool Has(int x, int y) => x >= 0 && y >= 0 && x < width && y < height && layer.TerrainCells.GetValueOrDefault(y * width + x) == next.Id;
+            foreach (int i in layer.TerrainCells.Where(p => p.Value == next.Id).Select(p => p.Key))
+            {
+                int x = i % width, y = i / width, mask = (Has(x, y - 1) ? 1 : 0) | (Has(x + 1, y) ? 2 : 0) | (Has(x, y + 1) ? 4 : 0) | (Has(x - 1, y) ? 8 : 0);
+                oldCells[(layer.Name, i)] = layer.Cells[i]; nextCells[(layer.Name, i)] = next.Tiles.GetValueOrDefault(mask, next.Tiles.GetValueOrDefault(15));
+            }
+        }
+        void Apply(TerrainSet terrain, Dictionary<(string, int), int> cells) { Project.Terrains[index] = LevelProject.Clone(terrain); foreach (var cell in cells) Layer(cell.Key.Item1).Cells[cell.Key.Item2] = cell.Value; }
+        Edit("Edit terrain patterns", () => Apply(before, oldCells), () => Apply(next, nextCells));
     }
     public void Build(string output)
     {

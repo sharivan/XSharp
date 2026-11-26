@@ -10,6 +10,8 @@ a small authored map, without the original enemy/door event sequence. It shares
 those external assets rather than duplicating them. A snow terrain set infers
 four-edge pattern candidates from the original solid-cell neighborhood; patterns
 not present in that section use the interior fallback until assigned by an author.
+Its two logical entities demonstrate outputs: after 180 timer ticks a console
+entity prints a message and the timer disables itself. Both routes fire once.
 
 Build either project with the toolset:
 
@@ -24,5 +26,7 @@ resources next to the destination project for independent editing.
 
 These files were generated through `ProjectStorage.Import` / `ProjectExamples`
 from the repository's existing Penguin package; ROM files are not included.
-The editor UI is still being completed; see the current delivery status in
-[the editor documentation](../../docs/level-editor.md).
+Open either .xproject in XSharpLevelEditor. Use the tile palette and Terrain
+tool for painting, the resource dialog for indexed pixels/colors/collision,
+and Properties/Outputs for entity logic. F5 compiles the current map and starts
+the Sandbox muted. See [the editor workflow](../../docs/level-editor.md).

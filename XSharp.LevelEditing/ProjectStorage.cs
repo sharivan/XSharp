@@ -100,6 +100,21 @@ public static class ProjectStorage
             });
         }
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints)) project.Checkpoints = JsonNode.Parse(checkpoints.GetRawText())!.AsArray();
+        EnsureTileDefinitions(project, projectPath);
         project.Validate(); Save(project, projectPath); return project;
+    }
+    /// <summary>Editable exports include explicit, separately referenced tile categories.</summary>
+    public static void EnsureTileDefinitions(LevelProject project, string projectPath)
+    {
+        var assets = ReadAssets(project, projectPath);
+        var existing = assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)).Select(a => TileDefinitions.Read(a.Value)).ToArray();
+        foreach (string tilemap in project.Layers.Select(l => l.Tilemap).Distinct())
+        {
+            if (existing.Any(d => d.Tilemap == tilemap)) continue;
+            var definitions = TileDefinitions.FromTilemap(assets, tilemap);
+            string entry = "authoring/tiles/" + Guid.NewGuid().ToString("N") + TileDefinitions.Extension;
+            var asset = new ProjectAsset { Entry = entry, File = Path.GetFileNameWithoutExtension(projectPath) + ".assets/" + entry };
+            AtomicWrite(AssetPath(projectPath, asset), stream => stream.Write(definitions.Bytes())); project.Assets.Add(asset);
+        }
     }
 }

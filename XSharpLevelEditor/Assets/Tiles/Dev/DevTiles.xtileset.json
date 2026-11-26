@@ -1,0 +1,108 @@
+{
+  "format": "xsharp.tile-definitions",
+  "version": 1,
+  "name": "Dev tiles - MegaManLove",
+  "tilemap": "DevTilesMaps",
+  "resources": [
+    {
+      "entry": "palettes/DevTiles.json",
+      "file": "DevTiles.xtileset.assets/palettes/DevTiles.json"
+    },
+    {
+      "entry": "tilesets/DevTiles.json",
+      "file": "DevTiles.xtileset.assets/tilesets/DevTiles.json"
+    },
+    {
+      "entry": "tilemaps/DevTiles.json",
+      "file": "DevTiles.xtileset.assets/tilemaps/DevTiles.json"
+    },
+    {
+      "entry": "images/MegaManLove-dev-tiles.png",
+      "file": "DevTiles.xtileset.assets/images/MegaManLove-dev-tiles.png"
+    },
+    {
+      "entry": "licenses/MegaManLove-MIT.txt",
+      "file": "DevTiles.xtileset.assets/licenses/MegaManLove-MIT.txt"
+    },
+    {
+      "entry": "licenses/MegaManLove-CREDITS.md",
+      "file": "DevTiles.xtileset.assets/licenses/MegaManLove-CREDITS.md"
+    }
+  ],
+  "notices": [
+    "licenses/MegaManLove-MIT.txt",
+    "licenses/MegaManLove-CREDITS.md"
+  ],
+  "sourceImage": "images/MegaManLove-dev-tiles.png",
+  "categories": [
+    {
+      "name": "Development/Solids",
+      "tiles": [
+        0,
+        8
+      ]
+    },
+    {
+      "name": "Development/Slopes/Native 1 to 2",
+      "tiles": [
+        5,
+        6,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "Development/Slopes/45-degree visual guides",
+      "tiles": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Development/Platforms",
+      "tiles": [
+        12
+      ]
+    },
+    {
+      "name": "Development/Ladders",
+      "tiles": [
+        4
+      ]
+    },
+    {
+      "name": "Development/Water",
+      "tiles": [
+        11,
+        14
+      ]
+    },
+    {
+      "name": "Development/Markers",
+      "tiles": [
+        3,
+        7,
+        13,
+        15
+      ]
+    }
+  ],
+  "names": {
+    "0": "Solid block A",
+    "1": "45-degree rising visual guide",
+    "2": "45-degree falling visual guide",
+    "3": "Transparent cell A",
+    "4": "Ladder",
+    "5": "Rising slope - lower half",
+    "6": "Rising slope - upper half",
+    "7": "Transparent cell B",
+    "8": "Solid block B",
+    "9": "Falling slope - upper half",
+    "10": "Falling slope - lower half",
+    "11": "Water surface",
+    "12": "One-way platform",
+    "13": "Cross marker",
+    "14": "Water fill",
+    "15": "Debug fill"
+  }
+}

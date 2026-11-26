@@ -49,8 +49,7 @@ public sealed class LevelProject
             Need(entity.Id != Guid.Empty && !string.IsNullOrWhiteSpace(entity.ClassName) && entity.Properties != null, "Invalid entity.");
             Need(double.IsFinite(entity.X) && double.IsFinite(entity.Y) && System.Math.Abs(entity.X) <= 65536 && System.Math.Abs(entity.Y) <= 65536, "Entity position is outside engine bounds.");
             foreach (var output in entity.Outputs)
-                Need(output.Id != Guid.Empty && !string.IsNullOrWhiteSpace(output.Output) && !string.IsNullOrWhiteSpace(output.Target) && !string.IsNullOrWhiteSpace(output.Input)
-                    && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400, "Invalid entity output.");
+                Need(output.Id != Guid.Empty && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400, "Invalid entity output.");
         }
         Need(Terrains!.Select(t => t.Id).Distinct().Count() == Terrains.Count, "Duplicate terrain IDs.");
         foreach (var terrain in Terrains)

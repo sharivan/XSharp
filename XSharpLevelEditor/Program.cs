@@ -9,11 +9,20 @@ internal static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new FrmLevelEditor());
+        if (args.FirstOrDefault() == "--build-dev-library")
+        { DevTileLibrary.Build(args[1], args[2]); return; }
+        if (args.FirstOrDefault() == "--self-test")
+        {
+            string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-smoke.log");
+            try { File.WriteAllText(log, LevelEditorForm.RunSmoke()); }
+            catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
+            return;
+        }
+        Application.Run(new LevelEditorForm(args.FirstOrDefault()));
     }
 }

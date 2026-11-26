@@ -64,6 +64,7 @@ static void Help() => Console.WriteLine("""
     XSharp LevelImporter --rom <local.sfc> --stage <decimal> --output <level.xlevel>
     XSharp LevelImporter --rom <local.sfc> --all --output <Assets/Levels>
     XSharp LevelImporter --rom <local.sfc> --stage 8 --format editable --output <Penguin.xproject>
+    XSharp LevelImporter --rom <local.sfc> --stage 8 --format binary --output <Penguin.xlevel>
     XSharp LevelImporter --rom <local.sfc> --stage 8 --format both --output <Penguin.xlevel>
     XSharp LevelImporter --package <level.xlevel> --format editable --output <level.xproject>
     XSharp LevelImporter --project <level.xproject> --output <level.xlevel>

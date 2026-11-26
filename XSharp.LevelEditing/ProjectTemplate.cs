@@ -37,7 +37,7 @@ public static class ProjectTemplate
             string relative = folder + "/" + entry.Key; string target = Path.Combine(root, relative);
             ProjectStorage.AtomicWrite(target, s => s.Write(ProjectCompiler.Bytes(entry.Value))); p.Assets.Add(new() { Entry = entry.Key, File = relative });
         }
-        ProjectStorage.Save(p, path); return p;
+        ProjectStorage.EnsureTileDefinitions(p, path); ProjectStorage.Save(p, path); return p;
     }
     public static JsonObject Position(double x, double y) => new() { ["x"] = x, ["y"] = y };
 }

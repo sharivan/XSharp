@@ -87,6 +87,16 @@ internal static class Program
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
             if (args.Contains("--entity-io")) return EntityOutputSmoke.Run(engine);
+            if (args.Contains("--authoring"))
+            {
+                var timer = engine.Entities.OfType<XSharp.Engine.Entities.Logical.LogicalTimer>().Single(t => t.TargetName == "training_timer");
+                if (timer.Enabled || engine.EntityOutputs.PendingCount != 0 || engine.Console.Lines.Count(l => l.Text.Contains("Snow Training: authored entity outputs are running.")) != 1)
+                    throw new InvalidOperationException("The authored timer/console/once/disable chain did not execute exactly once.");
+                for (int channel = 0; channel < 8; channel++) if (engine.GetSoundChannelByIndex(channel) is not XSharp.Engine.Sound.NAudioSoundChannel { Muted: true, OutputVolume: 0 })
+                    throw new InvalidOperationException("The authoring smoke became audible.");
+                Console.WriteLine("Authored Snow Training: native startup, exactly one console output, self-disable and empty pending queue passed after 420 muted frames.");
+                return 0;
+            }
             if (args.Contains("--spawn-landing"))
             {
                 if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)

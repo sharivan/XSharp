@@ -1,8 +1,9 @@
 # Level editor implementation
 
-The level editor is being completed on `feature/level-editor`. This document
-tracks implemented source contracts separately from the unfinished interface and
-runtime entity-I/O work. Interface replacement is in progress.
+The level editor provides a Windows editing host over the portable
+XSharp.LevelEditing API. The editor itself initializes no game, graphics device
+or audio device. F5 builds the current document and opens a separate muted
+LevelSandbox process.
 
 ## Source projects and assets
 
@@ -46,20 +47,79 @@ edited cell and adjacent terrain cells in the same undoable stroke. All sixteen
 edge patterns can be assigned independently, following the
 [edge-terrain workflow in Tiled](https://doc.mapeditor.org/en/stable/manual/terrain/).
 
-## Validation and remaining delivery
+## Editor workflow
+
+Build XSharpLevelEditor and XSharp.LevelSandbox, then open an .xproject through
+File > Open or pass its path on the editor command line. File > Import extracts
+an existing .xlevel to an editable source tree. File > New creates indexed art,
+solid ground, player spawn, a checkpoint and camera bounds as a playable starting
+point. Save and Save As write source documents; Build writes a separate runtime
+package without changing the source.
+
+The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
+tile selection/stamps and entity placement. Mouse wheel zooms around the pointer;
+middle drag/Alt+drag pans. Right-click picks a map tile. Select drags entities in
+eight-pixel steps (Ctrl for one-pixel movement), or selects a tile rectangle.
+Ctrl+C/X/V copy/cut/paste tiles; Ctrl+D duplicates an entity. Ctrl+Z/Y undo/redo.
+Layer controls provide visibility, lock and opacity; foreground/background
+dimensions remain independent.
+
+The searchable catalog includes all currently exposed built-in package classes,
+attributed entities, enemy rosters and registered object/subtype placements from
+installed X1/X2/X3 content modules (284 entries in the validated build).
+Enumeration constructs no actors. Original placements can carry an explicit
+source game and subtype, including neutral Ride Armor. This is a catalog of
+implemented content, not a claim that missing game bosses have been implemented.
+Unreviewed generic enemy controllers remain idle.
+
+Select an entity on the map or the Placed entities tab. PropertyGrid edits are
+typed, undoable document changes. Unset engine defaults stay visibly unset;
+Reset removes the override. Outputs has editable output, target/name/GUID, input,
+parameter, delay and once columns. Input uses a target-aware, editable dropdown:
+choose a known input or type a custom name; it is preserved even if absent from
+the suggestion list. Output and target also offer autocomplete.
+The output table scrolls horizontally and the sidebar can be resized.
+
+The tile-resource dialog edits 8x8 indexed pixels, palette colors/banks, four
+quadrants of 16x16 maps, mirror/flip/priority and collision bytes. Clone map and
+New tile extend the resources. Pixel/color edits update both previews immediately;
+Apply is one undoable edit and Cancel leaves source assets unchanged.
+Terrain patterns have a visual sixteen-row mask table, map previews and a
+Use selected tile button. Editing patterns updates already-painted terrain;
+undo restores imported map variations exactly.
+
+PNG import creates separate palette/tileset/tilemap resources and retains the
+source PNG as an external asset. Dimensions must be divisible by sixteen.
+It supports fifteen opaque colors plus transparency per 8x8 tile, sixteen banks,
+and up to 1024 maps/unique indexed tiles. It reports incompatible art instead of
+silently quantizing it. Replacing a layer's tileset clears that layer with undo
+support; the imported sheet is available as a paste stamp. Set collision in the
+resource dialog after importing visual art.
+
+Level metadata/music, checkpoints/camera bounds and Lua source are available
+through source dialogs. Add Lua script creates a separate referenced file and
+script-index entry; place logic_script to run it. Structured metadata remains
+JSON editing in this delivery. The Assets tab edits JSON or Lua source and
+validates a candidate resource change before applying it.
+
+## Validation
 
 `XSharp.LevelEditing.Tests` covers deterministic runtime builds and production
 preflight, external assets, import/atlas preservation, sparse undo/redo, terrain
 adjacency, fill/stamps, entity properties/outputs in source documents, Save As,
 source protection, invalid geometry and failed build preservation. These are
-headless data/authoring tests; they do not establish native playability or
-completed editor UI/runtime I/O behavior.
+headless data/authoring tests. Additional tests cover indexed art color/bank
+round trips, flips, invalid color counts, independently sized layers and terrain
+pattern changes with exact undo.
 
-Remaining delivery includes the actual editing canvas/tools, resource authoring
-dialogs, complete entity catalog/property/output UI, generic runtime entity
-loading and persistent output scheduling, validation feedback, launching authored
-levels in a muted test host, and native UI/play verification. The goal remains
-active until those paths work together.
+Run XSharpLevelEditor.exe --self-test for an STA integration smoke (report:
+%TEMP%/xsharp-editor-smoke.log). It exercises catalog placement, PropertyGrid and
+output-grid bindings, history, Save/Save As/reopen, production runtime preflight,
+resource-dialog construction and full-form painting. Desktop checks additionally
+verified pencil/undo, selection/property display, output rows, and pixel/map
+preview updates with cancellation. Native Snow Training runs 420 muted frames
+and asserts exactly one authored console message, timer self-disable and an
+empty pending queue. Full-stage completion is not claimed by those checks.
 
 The validated extraction milestone adds `ROMExporter --format runtime|editable|both`,
 package-to-project conversion, project compilation and two shared-asset
@@ -71,7 +131,7 @@ Authored maps can disable automatic original-game stage controllers with
 The examples' validation record compares geometry, checkpoints, all 92 entity
 descriptors and eleven resource entries, and records successful muted native
 startup/landing for both compiled projects. Full-stage completion and the new
-editor UI are still pending.
+editor workflows are documented above.
 
 ## Runtime entity properties and outputs
 
@@ -96,8 +156,15 @@ The output footer is optional for old save states. Full-engine muted DX9 checks
 compared a 40-frame trace (frame, RNG, target state and pending count) after both
 save-state restoration and BK2 recording/playback.
 
+Missing targets, outputs/inputs and bad arguments emit a single warning and
+isolate that connection without stopping other routes or repeating diagnostics.
+Isolation survives state/demo restoration; see
+[fault isolation](entity-io-fault-isolation.md).
+Tile libraries and category files are described in
+[tile definitions](tile-definitions.md).
+
 The broad core suite currently has 31 existing common-enemy fixture failures:
 the same failures reproduce with this milestone temporarily removed (2798
-passed, 34 skipped at baseline; 2811 passed, 34 skipped with the thirteen new
+passed, 34 skipped at baseline; 2818 passed, 34 skipped with the twenty new
 entity-I/O tests). This milestone does not claim those unrelated actor fixtures
 are repaired.
