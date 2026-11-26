@@ -7,6 +7,11 @@ public partial class LevelEditorForm
 {
     private SettingsSelection settingsSelection = new("metadata");
     private bool SettingsMode => tabs.SelectedTab == settingsTab;
+    private void ChooseMusic()
+    {
+        if (document == null) return;
+        MusicAssetEditor.Choose(document, this); OpenSettings(false);
+    }
     private void RefreshSettingsTree()
     {
         if (document == null) return;

@@ -9,6 +9,33 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void AudioLibraryFindsFormatsGroupsAssetsAndDeduplicatesManifestAliasesWithoutDecoding()
+    {
+        string library = PathFor("Sounds"), music = Path.Combine(library, "Native/X1/Music"); Directory.CreateDirectory(music);
+        File.WriteAllBytes(Path.Combine(music, "theme.flac"), [1]); Directory.CreateDirectory(Path.Combine(library, "OST/X2")); File.WriteAllBytes(Path.Combine(library, "OST/X2/Track.MP3"), [1]);
+        Directory.CreateDirectory(Path.Combine(library, "Native/X1/Sfx")); File.WriteAllBytes(Path.Combine(library, "Native/X1/Sfx/hit.wav"), [1]);
+        var entry = new JsonObject { ["id"] = 1, ["file"] = "theme.flac", ["sampleRate"] = 32000, ["audioFrames"] = 64000, ["lossless"] = true, ["sha256"] = "fixture", ["pcmSha256"] = "fixture",
+            ["loop"] = new JsonObject { ["startFrame"] = 16000, ["endFrameExclusive"] = 64000 } };
+        var alias = entry.DeepClone(); alias["id"] = 2;
+        File.WriteAllText(Path.Combine(music, "manifest.json"), new JsonObject { ["schema"] = 3, ["entries"] = new JsonArray(entry, alias) }.ToJsonString());
+        var result = AudioLibrary.Scan(library); Assert.Empty(result.Warnings); Assert.Equal(3, result.Entries.Count); Assert.Equal(2, result.Entries.Count(e => e.Kind == "Music"));
+        var native = result.Entries.Single(e => e.Format == "FLAC"); Assert.Equal(2, native.Seconds); Assert.Equal(16000, native.Metadata!.Loop.StartFrame);
+        File.WriteAllText(Path.Combine(library, "Native/X1/Sfx/manifest.json"), "{}"); Assert.Single(AudioLibrary.Scan(library).Warnings);
+        using var cancelled = new CancellationTokenSource(); cancelled.Cancel(); Assert.Throws<OperationCanceledException>(() => AudioLibrary.Scan(library, cancelled.Token));
+    }
+    [Fact]
+    public void ChoosingMusicWritesRelativePathAndManifestDefaultsAsOneUndoablePersistentChange()
+    {
+        var d = New(); var old = new JsonObject { ["file"] = "OST/old.mp3", ["name"] = "Old", ["stopTime"] = 83, ["loopTime"] = 50, ["custom"] = "Preserved" }; d.Project.Metadata["music"] = old.DeepClone();
+        AudioLibrary.ApplyMusic(d, new("OST/old.mp3", "unused", "Music", null)); Assert.False(d.CanUndo); Assert.True(JsonNode.DeepEquals(old, d.Project.Metadata["music"]));
+        AudioLibrary.ApplyMusic(d, new("Native/X2/Music/theme.flac", "unused-for-authoring", "Music", null));
+        Assert.Equal("Native/X2/Music/theme.flac", d.Project.Metadata["music"]!["file"]!.GetValue<string>());
+        Assert.Equal(-1, d.Project.Metadata["music"]!["stopTime"]!.GetValue<int>()); Assert.Equal(-1, d.Project.Metadata["music"]!["loopTime"]!.GetValue<int>());
+        Assert.Equal("Preserved", d.Project.Metadata["music"]!["custom"]!.GetValue<string>());
+        d.Undo(); Assert.True(JsonNode.DeepEquals(old, d.Project.Metadata["music"])); d.Redo(); d.Save();
+        var loaded = MapDocument.Open(d.FilePath); Assert.True(JsonNode.DeepEquals(d.Project.Metadata["music"], loaded.Project.Metadata["music"])); ProjectCompiler.Compile(loaded.Project, loaded.Assets);
+    }
+    [Fact]
     public void SettingsCommandsPreserveImportedFieldsAndAreAtomicUndoableAndPersistent()
     {
         var d = New(); d.Project.Metadata["custom"] = new JsonObject { ["author"] = "Preserved" };

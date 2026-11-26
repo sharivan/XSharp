@@ -73,6 +73,8 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
             "Project name" => "Name saved in the source project and runtime level.", _ => "Reset removes this optional override. Unedited imported fields are preserved."
         };
         public override Type ComponentType => typeof(LevelSettingsInspector);
+        public override object? GetEditor(Type editorBaseType) => key == "file" && owner.path.SequenceEqual(new[] { "music" }) && editorBaseType == typeof(System.Drawing.Design.UITypeEditor)
+            ? new MusicAssetEditor(owner.document) : base.GetEditor(editorBaseType);
         public override Type PropertyType => type;
         public override bool IsReadOnly => key is "version" or "sourceSha1" or "nativeRecord" || key == "id" && owner.selection.Kind == "checkpoint";
         public override bool CanResetValue(object component) => !IsReadOnly && key != "Project name";
