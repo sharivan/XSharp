@@ -38,7 +38,7 @@ internal static class Program
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke;
-            GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
+            GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
             string[] assetAssemblies=args.Where(a=>a.StartsWith("--asset-package=")).Select(a=>Path.GetFullPath(a[16..])).ToArray();
@@ -84,6 +84,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (nativeMenuSmoke && args.Contains("--native-stage-exit")) return NativePauseMenuSmoke.RunStageExit(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,nativeMenuGame);
             if (nativeMenuSmoke && args.Contains("--native-empty-reserve")) return NativePauseMenuSmoke.RunEmptyReserve(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke) return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath, nativeMenuGame);
             if (args.Contains("--console") || args.Contains("--console-interactive")) return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));

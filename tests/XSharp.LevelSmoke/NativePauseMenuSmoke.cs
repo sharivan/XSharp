@@ -9,6 +9,71 @@ using XSharp.Engine.Content;
 
 internal static class NativePauseMenuSmoke
 {
+    internal sealed class ExitCampaign : CampaignGameManager
+    {
+        public int ExitCalls { get; private set; }
+        public bool LoadDestination { get; set; }
+        public ExitCampaign(XSharp.Engine.Levels.LevelDefinition level) : base("native-exit-smoke", [level], level.Id)
+            => StageSelectionLevelId = level.Id;
+        public override void OnNativePauseMenuExit(BaseEngine engine)
+        {
+            ExitCalls++;
+            if (LoadDestination) base.OnNativePauseMenuExit(engine);
+        }
+    }
+    public static int RunStageExit(BaseEngine engine, Action<XSharp.Engine.Keys> input, OriginalGame game)
+    {
+        var manager = (ExitCampaign)engine.GameManager; engine.Player.Invincible = true;
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        void Press(XSharp.Engine.Keys keys) { Tick(keys); Tick(XSharp.Engine.Keys.NONE); }
+        Press(XSharp.Engine.Keys.START);
+        for (int i = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && i < 96; i++) Tick(XSharp.Engine.Keys.NONE);
+        // With no reserves/weapons, Right reaches Escape in each native layout.
+        Press(XSharp.Engine.Keys.RIGHT);
+        Press(XSharp.Engine.Keys.START);
+        Require(engine.NativePausePhase == NativePauseMenuPhase.Active && manager.ExitCalls == 0, "Incomplete stage escaped.");
+        manager.CompleteStage(engine.CurrentLevelDefinition.Id);
+        long frame = engine.FrameCounter; var rng = engine.RNG.Value; var position = engine.Player.Origin;
+        Tick(XSharp.Engine.Keys.START);
+        Require(engine.NativePausePhase == NativePauseMenuPhase.Exiting, "Escape used normal closing.");
+        using var confirmation = new MemoryStream();
+        using (var writer = new BinaryWriter(confirmation, Encoding.UTF8, true)) engine.Serialize(writer);
+        for (int i = 0; i < 70; i++) Tick(XSharp.Engine.Keys.NONE);
+        confirmation.Position = 0; using (var reader = new BinaryReader(confirmation, Encoding.UTF8, true)) engine.Deserialize(reader);
+        var clock = (NativePauseMenuClock)typeof(BaseEngine).GetField("nativePauseClock", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        Require(clock.Snapshot.Frame == 0 && clock.Brightness == 15, "Confirmation save/load lost its initial state.");
+        int readyAt = game switch { OriginalGame.X1 => 185, OriginalGame.X2 => 187, _ => 202 };
+        for (int relative = 1; relative < readyAt; relative++)
+        {
+            Tick(XSharp.Engine.Keys.NONE);
+            Require(manager.ExitCalls == 0 && engine.Paused && !engine.Player.Teleporting, "Escape dispatched early or started teleporting.");
+            if (relative == 70)
+            {
+                using var fade = new MemoryStream();
+                using (var writer = new BinaryWriter(fade, Encoding.UTF8, true)) engine.Serialize(writer);
+                Tick(XSharp.Engine.Keys.NONE); fade.Position = 0;
+                using (var reader = new BinaryReader(fade, Encoding.UTF8, true)) engine.Deserialize(reader);
+                Require(clock.Snapshot.Frame == 70 && clock.Brightness == 10, "Fade save/load lost its cadence.");
+            }
+        }
+        Tick(XSharp.Engine.Keys.NONE);
+        Require(manager.ExitCalls == 1 && engine.NativePausePhase == NativePauseMenuPhase.ExitReady && clock.Brightness == 0,
+            "Escape did not hand off on the native cleanup frame.");
+        using var terminal = new MemoryStream();
+        using (var writer = new BinaryWriter(terminal, Encoding.UTF8, true)) engine.Serialize(writer);
+        terminal.Position = 0; using (var reader = new BinaryReader(terminal, Encoding.UTF8, true)) engine.Deserialize(reader);
+        for (int i = 0; i < 10; i++) Tick(XSharp.Engine.Keys.NONE);
+        Require(manager.ExitCalls == 1 && engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position,
+            "Escape repeated its callback or advanced the frozen stage.");
+        // Replaying the pending state now exercises a real host destination load, not a teleport.
+        manager.LoadDestination = true; confirmation.Position = 0;
+        using (var reader = new BinaryReader(confirmation, Encoding.UTF8, true)) engine.Deserialize(reader);
+        for (int i = 0; i < readyAt; i++) Tick(XSharp.Engine.Keys.NONE);
+        Require(manager.ExitCalls == 2 && !engine.Paused && engine.NativePausePhase == NativePauseMenuPhase.Gameplay,
+            "Destination load did not reset the native exit state.");
+        Console.WriteLine($"Native {game} Escape: denial, confirmation, slow fade, frozen simulation, save/load, single callback and direct destination load passed (muted).");
+        return 0;
+    }
     public static void Configure(BaseEngine engine, OriginalGame game = OriginalGame.X2)
     {
         engine.PauseMenu = PauseMenuProfile.FromName(game.ToString());

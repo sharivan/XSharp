@@ -132,7 +132,7 @@ not X2 navigation with different coordinates.
 After reserve drain, X1 restores the equipped weapon's cursor while retaining
 the last preview palette. A subsequent idle menu update must not overwrite that
 palette; `$80:C6B6..C6D1` loads it only when the final cursor actually changes.
-The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v5`.
+The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v6`.
 The former X2 `v1` payload remains readable through an explicit adapter.
 
 The [activation trace](parity/pause-menus/x1-reserve-activation.csv) confirms a
@@ -218,7 +218,7 @@ and `ExitLevel`; native game-specific exit exceptions and the original close/exi
 delays still need integration. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
-X1 stage. An optional `xsharp-pause-menu:v5` save extension preserves the cursor,
+X1 stage. An optional `xsharp-pause-menu:v6` save extension preserves the cursor,
 return weapon and configured weapon-slot bindings. Rendering updates an existing
 texture only when the display view changes. Package IO, decoding, texture
 creation, initial upload and native menu sound preparation occur during precache.
@@ -334,8 +334,8 @@ for the next NMI. A completed X1 transfer changes the logical cursor immediately
 its selection-window command comes from the following active-menu update.
 
 `NativePauseMenuVideo` separates front and queued views/brightness instead of
-painting new CPU state immediately. Its state is saved in envelope v5, with
-readers retained for v1 through v4. The X1 display view also separates raw
+painting new CPU state immediately. Its state is saved in envelope v6, with
+readers retained for v1 through v5. The X1 display view also separates raw
 inventory from drawn meters; this permits a visible meter whose ownership was
 borrowed away. The nine underflow image fixtures exercise the delayed HP,
 meter and final-compaction states. Wider dynamic and transition-image checks
@@ -372,12 +372,64 @@ exact stage pixels and other native load/lag paths need separate validation.
 Frontend screenshots can lag an unthrottled emulator frame, so brightness/phase
 **timing** comes from WRAM traces rather than screenshot filenames.
 
-Save envelope `xsharp-pause-menu:v5` stores the clock phase/frame and pending
-host exit along with inventory selection. Readers retain v1/v2/v3/v4 adapters; old
+Save envelope `xsharp-pause-menu:v6` stores the clock phase/frame and pending
+host exit along with inventory selection. Readers retain v1/v2/v3/v4/v5 adapters; old
 paused snapshots resume in the active equipment phase. The muted DX9 smoke passes for X1/X2/X3, including closing-state save/load,
 early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
 Transition input and menu clocks remain independent of stage simulation.
+
+## Native stage exit
+
+[Exit evidence](parity/pause-menus/native-exits.json) pins the source gates,
+weapon-index tables, confirmation/close code and six captured CSV traces.
+The portable rules pass all 990 controlled stage/variant/inventory cases
+(300 X1, 360 X2, 330 X3), including each weapon individually. Acquired weapons
+permit exit even at zero energy; completion flags alone are not the native gate.
+
+| Native stage | X1 menu weapon slot | X2 menu weapon slot | X3 menu weapon slot |
+| --- | ---: | ---: | ---: |
+| 1 | 1 | 3 | 2 |
+| 2 | 2 | 6 | 7 |
+| 3 | 3 | 2 | 6 |
+| 4 | 4 | 8 | 1 |
+| 5 | 5 | 7 | 3 |
+| 6 | 6 | 1 | 4 |
+| 7 | 7 | 5 | 8 |
+| 8 | 8 | 4 | 5 |
+
+Intro (0) and fortress (>=9) are denied. X2/X3 also deny stage 5 with variant 4.
+The variant byte is `$1FAE` in X2 and `$1FAF` in X3. It is distinct from the
+checkpoint, so `CampaignContext.NativeStageVariant` represents it separately;
+the game host supplies it when entering the corresponding native stage context.
+
+Accepted Escape holds the equipment screen for 60 frames, then fades one
+brightness step every two frames (14 at frame 61, zero at 89). It stays black
+through resource restoration and the native world-exit wait. Mapped history is
+sampled at frame 61 and again at 123/124/139 for X1/X2/X3. There is no outgoing
+player teleport and no stage fade-in. The captured cleanup handoff is at
+185/187/202 respectively, relative to accepted Start. The 720 recorded rows
+retain subsequent native routing, but the menu comparison ends at that handoff;
+it does not claim that the native Stage Select has finished loading then.
+
+`GameManager.OnNativePauseMenuExit` receives the black-screen handoff directly.
+`CampaignGameManager.StageSelectionLevelId` selects a registered destination;
+without one, Escape is unavailable. Authored campaigns normally gate on completed
+level identity. Set `NativeExitGame` to opt into the original stage/weapon/variant
+gate instead. The actual level family must match it; a deliberately different
+pause-menu profile does not change the game's exit rules. Register/unlock the
+canonical stage weapon, or bind an authored weapon to its native menu slot when
+the menu uses the same game family. Demo/sandbox sessions have no implicit
+Stage Select destination. Custom game managers may override both eligibility
+and routing. The engine does not fabricate a native campaign/stage-selection UI.
+
+Envelope v6 saves confirmation/fade/terminal exit states and the pending callback.
+A terminal state does not fire its callback again after load. Older pending
+normal-close/teleport requests migrate to the native confirmation. Muted DX9
+smokes pass for all three families: denied exit, confirmation/fade saves,
+frozen position/RNG/frame counter, no teleport, exactly one callback and direct
+host destination loading. Portable tests compare brightness and mapped input
+against the captured traces.
 
 ## Reproducing captures
 
@@ -407,6 +459,10 @@ menu initializer, then records the full drain and selected PPU snapshots.
 brightness, lag, phases, raw/mapped input and player state. X1 brightness is
 `$B3`; X2/X3 use `$B4`. `--trace-control` records bounded write callbacks with
 frame/input labels.
+`--probe-exit-eligibility` checks individual weapon ownership across native stages
+and variants without letting those temporary contexts load scene resources.
+`--probe-exit-timing` records 240 frames after accepted Escape. These are
+controlled-memory probes, not controller-only native stage-exit routes.
 `--probe-pages` captures shoulder-button page transitions. `--probe-buffering`
 restores the same native state for each pulse/held action and offset; use
 `--buffer-offset-start 42 --buffer-offset-end 43` for a focused run. Raw save
@@ -420,11 +476,8 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- Finish native stage-exit behavior for all three profiles. X1 empty-reserve
-  underflow/compaction is implemented and verified; equipment packages and cursor
-  controllers are implemented for X1/X2/X3.
-- Extend the implemented normal-resume clocks to stage-exit paths and other
-  native load/lag contexts; verify opening input edges and exact stage fade colors.
+- Extend the measured normal-resume and stage-exit schedules to other native
+  load/lag contexts; verify opening input edges and exact stage fade colors.
 - Apply plain player-property menu defaults when the matching presentations
   are available. Host pages are bound to the X3 runtime; complete settings
   widgets and other layout projections remain host responsibilities.

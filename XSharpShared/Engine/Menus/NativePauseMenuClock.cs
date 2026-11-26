@@ -2,16 +2,17 @@ using System;
 
 namespace XSharp.Engine.Menus;
 
-public enum NativePauseMenuPhase { Gameplay, Opening, Active, Closing }
+public enum NativePauseMenuPhase { Gameplay, Opening, Active, Closing, Exiting, ExitReady }
 
-/// <summary>Revision-pinned native NMI schedule. These timings describe the captured normal
-/// resume path, with Zero unavailable in X3. Host extensions and stage exits have separate policy.</summary>
-public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt, int ClosingFadeInFirst, int GameplayAt)
+/// <summary>Revision-pinned native NMI schedule, with Zero unavailable in X3.
+/// ExitReadyAt ends the captured black-screen cleanup; destination loading belongs to the host.</summary>
+public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt, int ClosingFadeInFirst, int GameplayAt, int ExitReadyAt = 0)
 {
-    public static NativePauseMenuTiming X1 { get; } = new(25, 33, 41, 50);
-    public static NativePauseMenuTiming X2 { get; } = new(32, 40, 42, 51);
-    public static NativePauseMenuTiming X3 { get; } = new(37, 45, 57, 66);
+    public static NativePauseMenuTiming X1 { get; } = new(25, 33, 41, 50, 185);
+    public static NativePauseMenuTiming X2 { get; } = new(32, 40, 42, 51, 187);
+    public static NativePauseMenuTiming X3 { get; } = new(37, 45, 57, 66, 202);
     // The native mapped-input update immediately precedes the blocked brightness ramp.
+    public int ExitSceneWaitFirst => ClosingFadeInFirst + 82;
     public int LastClosingInputSample => ClosingFadeInFirst;
 }
 
@@ -24,12 +25,21 @@ public sealed class NativePauseMenuClock
     public State Snapshot { get; private set; }
     public NativePauseMenuPhase Phase => Snapshot.Phase;
     public bool AcceptsMenuInput => Phase == NativePauseMenuPhase.Active;
-    public bool SamplesMappedInput => Phase != NativePauseMenuPhase.Closing || Snapshot.Frame <= timing.LastClosingInputSample;
+    public bool SamplesMappedInput => Phase switch
+    {
+        NativePauseMenuPhase.Exiting => Snapshot.Frame==61 || Snapshot.Frame==timing.ExitSceneWaitFirst,
+        NativePauseMenuPhase.ExitReady => false,
+        NativePauseMenuPhase.Closing => Snapshot.Frame<=timing.LastClosingInputSample,
+        _ => true
+    };
     public bool ShowsEquipment => Phase == NativePauseMenuPhase.Active ||
         Phase == NativePauseMenuPhase.Opening && Snapshot.Frame >= timing.OpeningFadeInFirst ||
-        Phase == NativePauseMenuPhase.Closing && Snapshot.Frame <= 8;
+        Phase == NativePauseMenuPhase.Closing && Snapshot.Frame <= 8 ||
+        Phase == NativePauseMenuPhase.Exiting && Snapshot.Frame <= 90;
     public int Brightness => Phase switch
     {
+        NativePauseMenuPhase.Exiting => Snapshot.Frame<=60 ? 15 : Snapshot.Frame<=90 ? System.Math.Max(0,15-(Snapshot.Frame-59)/2) : 0,
+        NativePauseMenuPhase.ExitReady => 0,
         NativePauseMenuPhase.Opening => Snapshot.Frame < 8 ? System.Math.Max(0, 13 - 2 * Snapshot.Frame) :
             Snapshot.Frame < timing.OpeningFadeInFirst ? 0 : System.Math.Min(15, 2 * (Snapshot.Frame - timing.OpeningFadeInFirst + 1)),
         NativePauseMenuPhase.Closing => Snapshot.Frame <= 8 ? System.Math.Max(0, 15 - 2 * Snapshot.Frame) :
@@ -40,24 +50,27 @@ public sealed class NativePauseMenuClock
     {
         ArgumentNullException.ThrowIfNull(timing);
         if (timing.OpeningFadeInFirst < 9 || timing.ActiveAt != timing.OpeningFadeInFirst + 8 ||
-            timing.ClosingFadeInFirst < 10 || timing.GameplayAt != timing.ClosingFadeInFirst + 9)
+            timing.ClosingFadeInFirst < 10 || timing.GameplayAt != timing.ClosingFadeInFirst + 9 ||
+            timing.ExitReadyAt != 0 && timing.ExitReadyAt <= timing.ExitSceneWaitFirst)
             throw new ArgumentException("Invalid native pause transition schedule.");
         this.timing = timing;
     }
     public void Open() => Snapshot = new(NativePauseMenuPhase.Opening, 0);
-    public void Close()
+    public void Close(bool exitStage = false)
     {
         if (!AcceptsMenuInput) throw new InvalidOperationException("Only an active equipment menu can close.");
-        Snapshot = new(NativePauseMenuPhase.Closing, 0);
+        if (exitStage && timing.ExitReadyAt<=timing.ExitSceneWaitFirst) throw new InvalidOperationException("No native exit schedule was supplied.");
+        Snapshot = new(exitStage ? NativePauseMenuPhase.Exiting : NativePauseMenuPhase.Closing, 0);
     }
     public void Advance()
     {
         int next = Snapshot.Frame + 1;
         Snapshot = Phase switch
         {
+            NativePauseMenuPhase.Exiting when next>=timing.ExitReadyAt => new(NativePauseMenuPhase.ExitReady,0),
             NativePauseMenuPhase.Opening when next >= timing.ActiveAt => new(NativePauseMenuPhase.Active, 0),
             NativePauseMenuPhase.Closing when next >= timing.GameplayAt => new(NativePauseMenuPhase.Gameplay, 0),
-            NativePauseMenuPhase.Opening or NativePauseMenuPhase.Closing => Snapshot with { Frame = next },
+            NativePauseMenuPhase.Opening or NativePauseMenuPhase.Closing or NativePauseMenuPhase.Exiting => Snapshot with { Frame = next },
             _ => Snapshot
         };
     }
@@ -66,6 +79,8 @@ public sealed class NativePauseMenuClock
         int maximum = state.Phase switch
         {
             NativePauseMenuPhase.Gameplay or NativePauseMenuPhase.Active => 0,
+            NativePauseMenuPhase.ExitReady => timing.ExitReadyAt == 0 ? -1 : 0,
+            NativePauseMenuPhase.Exiting => timing.ExitReadyAt-1,
             NativePauseMenuPhase.Opening => timing.ActiveAt - 1,
             NativePauseMenuPhase.Closing => timing.GameplayAt - 1,
             _ => -1
