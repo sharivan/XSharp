@@ -3,87 +3,91 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.IO;
 
 internal static class LevelEntityLoader
 {
-    private static readonly Dictionary<string, Action<BaseEngine, ushort, Vector>> Factories = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Func<BaseEngine, ushort, Vector, Entity>> Factories = new(StringComparer.Ordinal)
     {
-        ["big_ammo_recover"] = (engine, subid, origin) => engine.AddBigAmmoRecover(origin),
-        ["big_health_recover"] = (engine, subid, origin) => engine.AddBigHealthRecover(origin),
-        ["boss_armored_armadillo"] = (engine, subid, origin) => engine.AddArmoredArmadillo(subid, origin),
-        ["boss_boomer_kuwanger"] = (engine, subid, origin) => engine.AddBoomerKuwanger(origin),
-        ["boss_bosspider"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, 0x63, engine, subid, origin, out _),
-        ["boss_chill_penguin"] = (engine, subid, origin) => engine.AddChillPenguin(origin),
-        ["boss_drex"] = (engine, subid, origin) => engine.AddDRex(subid, origin),
-        ["boss_flame_mammoth"] = (engine, subid, origin) => engine.AddFlameMammoth(origin),
-        ["boss_jedi_sigma"] = (engine, subid, origin) => engine.AddJediSigma(origin),
-        ["boss_launch_octupus"] = (engine, subid, origin) => engine.AddLaunchOctupus(subid, origin),
-        ["boss_rangda_bangda"] = (engine, subid, origin) => engine.AddRangdaBangda(subid, origin),
-        ["boss_ride_armor_vile"] = (engine, subid, origin) => engine.AddRideArmorVile(subid, origin),
-        ["boss_spirk_mandrill"] = (engine, subid, origin) => engine.AddSparkMandrill(subid, origin),
-        ["boss_sting_chameleon"] = (engine, subid, origin) => engine.AddStingChameleon(subid, origin),
-        ["boss_vile"] = (engine, subid, origin) => engine.AddVile(subid, origin),
-        ["enemy_amenhopper"] = (engine, subid, origin) => engine.AddAmenhopper(subid, origin),
-        ["enemy_armor_soldier"] = (engine, subid, origin) => engine.AddArmorSoldier(subid, origin),
-        ["enemy_axe_max"] = (engine, subid, origin) => engine.AddAxeMax(subid, origin),
-        ["enemy_ball_devoux"] = (engine, subid, origin) => engine.AddBallDeVoux(subid, origin),
-        ["enemy_batton_bone_g"] = (engine, subid, origin) => engine.AddBattonBoneG(subid, origin),
-        ["enemy_bee_blader"] = (engine, subid, origin) => engine.AddBeeBlader(subid, origin),
-        ["enemy_bomb_been"] = (engine, subid, origin) => engine.AddBombBeen(subid, origin),
-        ["enemy_compressor"] = (engine, subid, origin) => engine.AddCompressor(subid, origin),
-        ["enemy_crusher"] = (engine, subid, origin) => engine.AddCrusher(subid, origin),
-        ["enemy_death_rogumer_cannon"] = (engine, subid, origin) => engine.AddDeathRogumerCannon(subid, origin),
-        ["enemy_dig_labour"] = (engine, subid, origin) => engine.AddDigLabour(subid, origin),
-        ["enemy_dodge_blaster"] = (engine, subid, origin) => engine.AddDodgeBlaster(subid, origin),
-        ["enemy_dripping_lava"] = (engine, subid, origin) => engine.AddDrippingLava(subid, origin),
-        ["enemy_flame_pillar"] = (engine, subid, origin) => engine.AddFlamePillar(subid, origin),
-        ["enemy_flammingle"] = (engine, subid, origin) => engine.AddFlammingle(subid, origin),
-        ["enemy_gulpfer"] = (engine, subid, origin) => engine.AddGulpfer(subid, origin),
-        ["enemy_gunvolt"] = (engine, subid, origin) => engine.AddGunVolt(subid, origin),
-        ["enemy_hoganmer"] = (engine, subid, origin) => engine.AddHoganmer(subid, origin),
-        ["enemy_hotarion"] = (engine, subid, origin) => engine.AddHotarion(subid, origin),
-        ["enemy_kamminger"] = (engine, subid, origin) => engine.AddJamminger(subid, origin),
-        ["enemy_ladder_yadder"] = (engine, subid, origin) => engine.AddLadderYadder(subid, origin),
-        ["enemy_lift_cannon"] = (engine, subid, origin) => engine.AddLiftCannon(subid, origin),
-        ["enemy_mad_pecker"] = (engine, subid, origin) => engine.AddMadPecker(subid, origin),
-        ["enemy_mega_tortoise"] = (engine, subid, origin) => engine.AddMegaTortoise(subid, origin),
-        ["enemy_metall_c15"] = (engine, subid, origin) => engine.AddMetallC15(subid, origin),
-        ["enemy_missiles"] = (engine, subid, origin) => engine.AddMissiles(subid, origin),
-        ["enemy_mole_borer"] = (engine, subid, origin) => engine.AddMoleBorer(subid, origin),
-        ["enemy_planty"] = (engine, subid, origin) => engine.AddPlanty(subid, origin),
-        ["enemy_ray_field"] = (engine, subid, origin) => engine.AddRayField(subid, origin),
-        ["enemy_ray_trap"] = (engine, subid, origin) => engine.AddRayTrap(subid, origin),
-        ["enemy_raybit"] = (engine, subid, origin) => engine.AddRayBit(subid, origin),
-        ["enemy_road_attacker"] = (engine, subid, origin) => engine.AddRoadAttacker(subid, origin),
-        ["enemy_rolling_gabyoall"] = (engine, subid, origin) => engine.AddRollingGabyoall(subid, origin),
-        ["enemy_rush_roader"] = (engine, subid, origin) => engine.AddRushRoader(subid, origin),
-        ["enemy_scriver"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X2, 0x09, engine, subid, origin, out _),
-        ["enemy_sky_claw"] = (engine, subid, origin) => engine.AddSkyClaw(subid, origin),
-        ["enemy_snow_ball"] = (engine, subid, origin) => engine.AddSnowball(subid, origin),
-        ["enemy_snow_shooter"] = (engine, subid, origin) => engine.AddSnowShooter(subid, origin),
-        ["enemy_spiky"] = (engine, subid, origin) => engine.AddSpiky(subid, origin),
-        ["enemy_tombot"] = (engine, subid, origin) => engine.AddTombot(subid, origin),
-        ["enemy_turn_cannon"] = (engine, subid, origin) => engine.AddTurnCannon(subid, origin),
-        ["func_bk_elevator"] = (engine, subid, origin) => engine.AddBKElevator(subid, origin),
-        ["func_capsule"] = (engine, subid, origin) => engine.AddCapsule(subid, origin),
-        ["func_coil"] = (engine, subid, origin) => engine.AddCoil(subid, origin),
-        ["func_igloo"] = (engine, subid, origin) => engine.AddIgloo(subid, origin),
-        ["heart_tank"] = (engine, subid, origin) => engine.AddHeartTank(origin),
-        ["life_up"] = (engine, subid, origin) => engine.AddLifeUp(origin),
-        ["miniboss_thunder_slimer"] = (engine, subid, origin) => engine.AddThunderSlimer(subid, origin),
-        ["prop_hover_platform"] = (engine, subid, origin) => engine.AddHoverPlatform(subid, origin),
-        ["prop_prision_capsule"] = (engine, subid, origin) => engine.AddPrisionCapsule(subid, origin),
-        ["prop_probe8201u"] = (engine, subid, origin) => engine.AddProbe8201U(subid, origin),
-        ["small_ammo_recover"] = (engine, subid, origin) => engine.AddSmallAmmoRecover(origin),
-        ["small_health_recover"] = (engine, subid, origin) => engine.AddSmallHealthRecover(origin),
-        ["sub_tank"] = (engine, subid, origin) => engine.AddSubTank(origin),
-        ["vehicle_minecart"] = (engine, subid, origin) => engine.AddMineCart(subid, origin),
-        ["enemy_jamminger"] = (engine, subid, origin) => engine.AddJamminger(subid, origin),
-        ["boss_spark_mandrill"] = (engine, subid, origin) => engine.AddSparkMandrill(subid, origin)
+        ["big_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddBigAmmoRecover(origin)),
+        ["big_health_recover"] = (engine, subid, origin) => Resolve(engine.AddBigHealthRecover(origin)),
+        ["boss_armored_armadillo"] = (engine, subid, origin) => Resolve(engine.AddArmoredArmadillo(subid, origin)),
+        ["boss_boomer_kuwanger"] = (engine, subid, origin) => Resolve(engine.AddBoomerKuwanger(origin)),
+        ["boss_bosspider"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x63, subid, origin)),
+        ["boss_chill_penguin"] = (engine, subid, origin) => Resolve(engine.AddChillPenguin(origin)),
+        ["boss_drex"] = (engine, subid, origin) => Resolve(engine.AddDRex(subid, origin)),
+        ["boss_flame_mammoth"] = (engine, subid, origin) => Resolve(engine.AddFlameMammoth(origin)),
+        ["boss_jedi_sigma"] = (engine, subid, origin) => Resolve(engine.AddJediSigma(origin)),
+        ["boss_launch_octupus"] = (engine, subid, origin) => Resolve(engine.AddLaunchOctupus(subid, origin)),
+        ["boss_rangda_bangda"] = (engine, subid, origin) => Resolve(engine.AddRangdaBangda(subid, origin)),
+        ["boss_ride_armor_vile"] = (engine, subid, origin) => Resolve(engine.AddRideArmorVile(subid, origin)),
+        ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddSparkMandrill(subid, origin)),
+        ["boss_sting_chameleon"] = (engine, subid, origin) => Resolve(engine.AddStingChameleon(subid, origin)),
+        ["boss_vile"] = (engine, subid, origin) => Resolve(engine.AddVile(subid, origin)),
+        ["enemy_amenhopper"] = (engine, subid, origin) => Resolve(engine.AddAmenhopper(subid, origin)),
+        ["enemy_armor_soldier"] = (engine, subid, origin) => Resolve(engine.AddArmorSoldier(subid, origin)),
+        ["enemy_axe_max"] = (engine, subid, origin) => Resolve(engine.AddAxeMax(subid, origin)),
+        ["enemy_ball_devoux"] = (engine, subid, origin) => Resolve(engine.AddBallDeVoux(subid, origin)),
+        ["enemy_batton_bone_g"] = (engine, subid, origin) => Resolve(engine.AddBattonBoneG(subid, origin)),
+        ["enemy_bee_blader"] = (engine, subid, origin) => Resolve(engine.AddBeeBlader(subid, origin)),
+        ["enemy_bomb_been"] = (engine, subid, origin) => Resolve(engine.AddBombBeen(subid, origin)),
+        ["enemy_compressor"] = (engine, subid, origin) => Resolve(engine.AddCompressor(subid, origin)),
+        ["enemy_crusher"] = (engine, subid, origin) => Resolve(engine.AddCrusher(subid, origin)),
+        ["enemy_death_rogumer_cannon"] = (engine, subid, origin) => Resolve(engine.AddDeathRogumerCannon(subid, origin)),
+        ["enemy_dig_labour"] = (engine, subid, origin) => Resolve(engine.AddDigLabour(subid, origin)),
+        ["enemy_dodge_blaster"] = (engine, subid, origin) => Resolve(engine.AddDodgeBlaster(subid, origin)),
+        ["enemy_dripping_lava"] = (engine, subid, origin) => Resolve(engine.AddDrippingLava(subid, origin)),
+        ["enemy_flame_pillar"] = (engine, subid, origin) => Resolve(engine.AddFlamePillar(subid, origin)),
+        ["enemy_flammingle"] = (engine, subid, origin) => Resolve(engine.AddFlammingle(subid, origin)),
+        ["enemy_gulpfer"] = (engine, subid, origin) => Resolve(engine.AddGulpfer(subid, origin)),
+        ["enemy_gunvolt"] = (engine, subid, origin) => Resolve(engine.AddGunVolt(subid, origin)),
+        ["enemy_hoganmer"] = (engine, subid, origin) => Resolve(engine.AddHoganmer(subid, origin)),
+        ["enemy_hotarion"] = (engine, subid, origin) => Resolve(engine.AddHotarion(subid, origin)),
+        ["enemy_kamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
+        ["enemy_ladder_yadder"] = (engine, subid, origin) => Resolve(engine.AddLadderYadder(subid, origin)),
+        ["enemy_lift_cannon"] = (engine, subid, origin) => Resolve(engine.AddLiftCannon(subid, origin)),
+        ["enemy_mad_pecker"] = (engine, subid, origin) => Resolve(engine.AddMadPecker(subid, origin)),
+        ["enemy_mega_tortoise"] = (engine, subid, origin) => Resolve(engine.AddMegaTortoise(subid, origin)),
+        ["enemy_metall_c15"] = (engine, subid, origin) => Resolve(engine.AddMetallC15(subid, origin)),
+        ["enemy_missiles"] = (engine, subid, origin) => Resolve(engine.AddMissiles(subid, origin)),
+        ["enemy_mole_borer"] = (engine, subid, origin) => Resolve(engine.AddMoleBorer(subid, origin)),
+        ["enemy_planty"] = (engine, subid, origin) => Resolve(engine.AddPlanty(subid, origin)),
+        ["enemy_ray_field"] = (engine, subid, origin) => Resolve(engine.AddRayField(subid, origin)),
+        ["enemy_ray_trap"] = (engine, subid, origin) => Resolve(engine.AddRayTrap(subid, origin)),
+        ["enemy_raybit"] = (engine, subid, origin) => Resolve(engine.AddRayBit(subid, origin)),
+        ["enemy_road_attacker"] = (engine, subid, origin) => Resolve(engine.AddRoadAttacker(subid, origin)),
+        ["enemy_rolling_gabyoall"] = (engine, subid, origin) => Resolve(engine.AddRollingGabyoall(subid, origin)),
+        ["enemy_rush_roader"] = (engine, subid, origin) => Resolve(engine.AddRushRoader(subid, origin)),
+        ["enemy_scriver"] = (engine, subid, origin) => Resolve(engine.Content.TryCreate(Content.OriginalGame.X2, 0x09, engine, subid, origin, out _)),
+        ["enemy_sky_claw"] = (engine, subid, origin) => Resolve(engine.AddSkyClaw(subid, origin)),
+        ["enemy_snow_ball"] = (engine, subid, origin) => Resolve(engine.AddSnowball(subid, origin)),
+        ["enemy_snow_shooter"] = (engine, subid, origin) => Resolve(engine.AddSnowShooter(subid, origin)),
+        ["enemy_spiky"] = (engine, subid, origin) => Resolve(engine.AddSpiky(subid, origin)),
+        ["enemy_tombot"] = (engine, subid, origin) => Resolve(engine.AddTombot(subid, origin)),
+        ["enemy_turn_cannon"] = (engine, subid, origin) => Resolve(engine.AddTurnCannon(subid, origin)),
+        ["func_bk_elevator"] = (engine, subid, origin) => Resolve(engine.AddBKElevator(subid, origin)),
+        ["func_capsule"] = (engine, subid, origin) => Resolve(engine.AddCapsule(subid, origin)),
+        ["func_coil"] = (engine, subid, origin) => Resolve(engine.AddCoil(subid, origin)),
+        ["func_igloo"] = (engine, subid, origin) => Resolve(engine.AddIgloo(subid, origin)),
+        ["heart_tank"] = (engine, subid, origin) => Resolve(engine.AddHeartTank(origin)),
+        ["life_up"] = (engine, subid, origin) => Resolve(engine.AddLifeUp(origin)),
+        ["miniboss_thunder_slimer"] = (engine, subid, origin) => Resolve(engine.AddThunderSlimer(subid, origin)),
+        ["prop_hover_platform"] = (engine, subid, origin) => Resolve(engine.AddHoverPlatform(subid, origin)),
+        ["prop_prision_capsule"] = (engine, subid, origin) => Resolve(engine.AddPrisionCapsule(subid, origin)),
+        ["prop_probe8201u"] = (engine, subid, origin) => Resolve(engine.AddProbe8201U(subid, origin)),
+        ["small_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallAmmoRecover(origin)),
+        ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),
+        ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
+        ["vehicle_minecart"] = (engine, subid, origin) => Resolve(engine.AddMineCart(subid, origin)),
+        ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
+        ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddSparkMandrill(subid, origin))
     };
+    internal static IEnumerable<string> FactoryClassNames => Factories.Keys;
+    private static Entity Resolve(object value) => value switch
+    { null => null, Entity entity => entity, IEntityReference reference => reference.Target, _ => throw new InvalidDataException("An entity factory returned an unsupported value.") };
 
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
@@ -130,10 +134,15 @@ internal static class LevelEntityLoader
         }
         if (!package.Entries.TryGetValue("entities/entities.json", out var entities))
             return result;
+        var connections = ReadOutputs(entities);
+        result.Add(engine => engine.EntityOutputs.Configure(connections));
+        var genericClasses = EntitySchema.Classes().ToDictionary(c => c.ClassName, StringComparer.Ordinal);
         foreach (var entity in entities.EnumerateArray())
         {
             string name = entity.GetProperty("ClassName").GetString();
             var properties = entity.GetProperty("Properties");
+            string editorTarget = connections.Count != 0 ? EditorTarget(entity, properties) : null;
+            Guid? outputIdentity = entity.TryGetProperty("EditorId", out var editorValue) && Guid.TryParse(editorValue.GetString(), out var editorGuid) ? editorGuid : null;
             if (name == "ambient_generic")
             {
                 var sound = LevelSoundDefinition.Read(properties);
@@ -149,6 +158,7 @@ internal static class LevelEntityLoader
                         SoundName = sound.Name, Channel = channel, StartSilent = silent, StopTime = sound.StopTime, LoopTime = sound.LoopTime
                     });
                     if (target != null) entity.TargetName = target;
+                    ApplyMetadata(entity, properties, editorTarget, outputIdentity);
                     entity.Spawn();
                 });
             }
@@ -163,6 +173,7 @@ internal static class LevelEntityLoader
                 {
                     Entities.Logical.PointConsole logger = engine.Entities.Create<Entities.Logical.PointConsole>(new { Message = message, Severity = severity });
                     if (target != null) logger.TargetName = target;
+                    ApplyMetadata(logger, properties, editorTarget, outputIdentity);
                     logger.Spawn();
                 });
             }
@@ -181,6 +192,7 @@ internal static class LevelEntityLoader
                     // Spawn is deferred: initialize Enabled through init parameters to survive PostSpawn reset.
                     script.StartEnabled = enabled;
                     script.ReceiveLevelEvents = levelEvents;
+                    ApplyMetadata(script, properties, editorTarget, outputIdentity);
                 });
             }
             else if (name == "original_object")
@@ -188,13 +200,13 @@ internal static class LevelEntityLoader
                 ushort id = properties.GetProperty("id").GetByte();
                 ushort subtype = properties.GetProperty("subid").GetByte();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => engine.AddObjectEvent(id, subtype, position));
+                result.Add(engine => ApplyMetadata(engine.AddObjectEvent(id, subtype, position), properties, editorTarget, outputIdentity));
             }
             else if (name == "boss_door")
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => engine.AddBossDoor(second ? (byte)0x80 : (byte)0, position));
+                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte)0x80 : (byte)0, position), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_change_dynamic_property")
             {
@@ -208,13 +220,13 @@ internal static class LevelEntityLoader
                 };
                 var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
-                result.Add(engine => engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation));
+                result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation), properties, editorTarget, outputIdentity));
             }
             else if (Factories.TryGetValue(name, out var factory))
             {
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort)0;
-                result.Add(engine => factory(engine, subid, origin));
+                result.Add(engine => ApplyMetadata(factory(engine, subid, origin), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_checkpoint")
             {
@@ -222,20 +234,74 @@ internal static class LevelEntityLoader
                 if (!package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints) || point >= checkpoints.GetArrayLength())
                     throw new InvalidDataException("Checkpoint trigger references a missing checkpoint.");
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => engine.AddCheckpointTrigger(point, origin));
+                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, origin), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_camera_lock")
             {
                 var box = properties.TryGetProperty("boundingBox", out var value) ? value : properties.GetProperty("boudingBox");
                 var bounds = JsonLevelLoader.Bounds(box);
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
-                result.Add(engine => engine.AddCameraLockTrigger(bounds, extensions));
+                result.Add(engine => ApplyMetadata(engine.AddCameraLockTrigger(bounds, extensions), properties, editorTarget, outputIdentity));
+            }
+            else if (genericClasses.TryGetValue(name, out var schema))
+            {
+                var values = EntitySchema.ReadProperties(schema, properties);
+                result.Add(engine =>
+                {
+                    Entity instance = engine.Entities.Create(schema.Type, null);
+                    instance.ApplyLevelProperties(values);
+                    if (editorTarget != null) instance.TargetName = editorTarget;
+                    if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, instance);
+                    instance.Spawn();
+                });
             }
             else
             {
                 throw new InvalidDataException($"Entity '{name}' is not supported by independent level packages.");
             }
         }
+        result.Add(engine => engine.EntityOutputs.Bind());
+        return result;
+    }
+    private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity)
+    {
+        Entity entity = Resolve(value);
+        if (entity == null) return;
+        entity.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
+        if (target != null) entity.TargetName = target;
+        if (identity.HasValue) BaseEngine.Engine.EntityOutputs.RegisterEntity(identity.Value, entity);
+    }
+    private static string EditorTarget(JsonElement definition, JsonElement properties)
+    {
+        var target = properties.EnumerateObject().FirstOrDefault(p => p.Name.Equals("targetname", StringComparison.OrdinalIgnoreCase));
+        if (target.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(target.Value.GetString())) return target.Value.GetString();
+        return definition.TryGetProperty("EditorId", out var id) && Guid.TryParse(id.GetString(), out var parsed) ? "_editor_" + parsed.ToString("N") : null;
+    }
+    private static List<LevelOutputConnection> ReadOutputs(JsonElement entities)
+    {
+        var result = new List<LevelOutputConnection>();
+        var targets = new Dictionary<Guid, string>();
+        foreach (var entity in entities.EnumerateArray())
+            if (entity.TryGetProperty("EditorId", out var id) && Guid.TryParse(id.GetString(), out var guid)) targets.Add(guid, EditorTarget(entity, entity.GetProperty("Properties")));
+        foreach (var entity in entities.EnumerateArray())
+        {
+            if (!entity.TryGetProperty("Outputs", out var outputs)) continue;
+            foreach (var output in outputs.EnumerateArray())
+            {
+                string source = entity.TryGetProperty("EditorId", out var sourceValue) && Guid.TryParse(sourceValue.GetString(), out var sourceId) ? "@" + sourceId.ToString("N") : EditorTarget(entity, entity.GetProperty("Properties"));
+                if (source == null || result.Count >= 4096) throw new InvalidDataException("An output requires an entity target name/editor ID, and at most 4096 connections are supported.");
+                string target = output.GetProperty("target").GetString();
+                if (Guid.TryParse(target, out var destination)) target = targets.ContainsKey(destination) ? "@" + destination.ToString("N") : throw new InvalidDataException("Output references a missing entity GUID.");
+                Guid id = output.GetProperty("id").GetGuid(); string action = output.GetProperty("output").GetString(), input = output.GetProperty("input").GetString();
+                string parameter = output.TryGetProperty("parameter", out var value) ? value.GetString() ?? "" : "";
+                double delay = output.TryGetProperty("delay", out value) ? value.GetDouble() : 0;
+                bool once = output.TryGetProperty("once", out value) && value.GetBoolean();
+                if (id == Guid.Empty || string.IsNullOrWhiteSpace(action) || string.IsNullOrWhiteSpace(target) || string.IsNullOrWhiteSpace(input) || !double.IsFinite(delay) || delay is < 0 or > 86400)
+                    throw new InvalidDataException("Invalid level entity output.");
+                result.Add(new(id, source, action, target, input, parameter, delay, once));
+            }
+        }
+        if (result.Select(c => c.Id).Distinct().Count() != result.Count) throw new InvalidDataException("Duplicate entity output IDs.");
         return result;
     }
 }
