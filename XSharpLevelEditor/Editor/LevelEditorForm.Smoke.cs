@@ -88,6 +88,7 @@ public partial class LevelEditorForm
         form.OpenSettings(false); var metadata = (LevelSettingsInspector)form.inspector.SelectedObject!;
         metadata.GetProperties()["Project name"]!.SetValue(metadata, "Visual settings smoke");
         var music = (LevelSettingsInspector)metadata.GetProperties()["music"]!.GetValue(metadata)!;
+        Need(music.GetProperties()["file"]!.GetEditor(typeof(System.Drawing.Design.UITypeEditor)) is MusicAssetEditor, "Music file property is missing its visual asset picker.");
         music.GetProperties()["file"]!.SetValue(music, "OST/test.flac");
         music.GetProperties()["loopTime"]!.SetValue(music, 3d); music.GetProperties()["stopTime"]!.SetValue(music, 20d);
         Need(document.Project.Name == "Visual settings smoke" && document.Project.Metadata["music"]!["loopTime"]!.GetValue<double>() == 3, "Visual metadata/music edits were not applied.");

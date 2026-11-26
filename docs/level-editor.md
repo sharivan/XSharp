@@ -2,7 +2,8 @@
 
 The level editor provides a Windows editing host over the portable
 XSharp.LevelEditing API. The editor itself initializes no game, graphics device
-or audio device. F5 builds the current document and opens a separate muted
+device. The music picker opens audio output only on an explicit Preview request.
+F5 builds the current document and opens a separate muted
 LevelSandbox process.
 
 ## Source projects and assets
@@ -111,6 +112,18 @@ and music. Expand nested entries in Properties; game/boolean fields have typed
 choices, and coordinates/timing use numeric fields. Music file is relative to
 the host's sound root and accepts WAV, FLAC or MP3. Set file first to configure
 music, then optional name/stopTime/loopTime. Use Reset on music to remove it.
+Choose music from the Level menu, the settings button, or the ellipsis on
+music.file to avoid typing a path. The picker enumerates available WAV/MP3/FLAC
+assets, with search, folder/category filters, manifest durations and loop markers.
+It lists each file once even when native IDs alias that file. Scanning/decoding
+run away from the UI thread; malformed manifests are reported without hiding
+the remaining assets. Preview uses the game's decoder and PCM loop provider
+without a game/renderer instance. Volume attenuates this preview's PCM only.
+Stop, selection changes, cancellation and closing the picker release output and
+decoded caches. Double-click previews; only Use selected applies the track.
+Switching tracks resets explicit timing to -1 so the engine consults the new
+asset's manifest. Reselecting the current path preserves its configured times.
+Paths remain relative to the host's sound root; the source assets stay external.
 Imported extension fields are retained and shown as expandable properties;
 source hashes, format version and native checkpoint records are read-only.
 

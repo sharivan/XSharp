@@ -16,6 +16,7 @@
   <ItemGroup>
     <Content Include="Assets/Tiles/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../XSharp.LevelEditing/XSharp.LevelEditing.csproj" />
+    <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X3/XSharp.Enemies.X3.csproj" />
@@ -23,6 +24,9 @@
     <ProjectReference Include="../XSharp.Objects.X2/XSharp.Objects.X2.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
     <Compile Update="Editor/LevelEditorForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/MusicPickerForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/MusicPickerForm.Designer.cs"><DependentUpon>MusicPickerForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/MusicPickerForm.resx"><DependentUpon>MusicPickerForm.cs</DependentUpon></EmbeddedResource>
     <Compile Update="Editor/LevelEditorForm.Designer.cs"><DependentUpon>LevelEditorForm.cs</DependentUpon></Compile>
     <EmbeddedResource Update="Editor/LevelEditorForm.resx"><DependentUpon>LevelEditorForm.cs</DependentUpon></EmbeddedResource>
     <Compile Update="Editor/TextAssetForm.cs"><SubType>Form</SubType></Compile>

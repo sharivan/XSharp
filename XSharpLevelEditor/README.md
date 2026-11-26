@@ -2,7 +2,8 @@
 
 The Windows editor creates JSON source projects (`.xproject`) with separate
 referenced assets and compiles them into engine packages (`.xlevel`). Editing
-does not start the game renderer or audio backend.
+does not start the game renderer. Audio output is opened only when Preview is
+requested in the music picker.
 
 From the repository root, with the .NET 9 SDK installed:
 
@@ -36,6 +37,18 @@ available under `Examples/ChillPenguin`.
   draw a replacement. **Fit limits** frames the region. Ctrl uses one-pixel
   precision and Esc cancels the current drag. All changes support undo/redo.
 
+Use **Level > Choose music...**, the **Choose music...** settings button, or the
+ellipsis on `music > file` to open the searchable audio library. Filter by
+Music/Effects/Other audio or folder, select a row and click **Preview** to listen.
+Preview volume is independent of game volume; Stop, changing selection and
+closing the picker release playback. **Manifest loop** repeats a native loop
+when available. Double-clicking a row also previews it; it does not apply it.
+**Use selected** stores the relative path as one undoable change. Choosing the
+current track preserves its existing timings; choosing another resets explicit
+timings so the runtime can use its audio manifest. No files are copied or decoded
+while merely browsing. The library is discovered under the checkout's
+`XSharp/Assets/Sounds`, or `Assets/Sounds` beside the editor/project outside a checkout.
+
 The runtime diagnoses and isolates a broken output connection once instead of
 stopping the game or flooding its console. Structural project errors are still
 reported when validating/building.
@@ -53,3 +66,8 @@ dotnet build XSharpLevelEditor
 & ./XSharpLevelEditor/bin/Debug/net9.0-windows7.0/XSharpLevelEditor.exe --self-test
 Get-Content "$env:TEMP/xsharp-editor-smoke.log"
 ```
+
+`--self-test-music` checks picker bindings and real WAV/MP3/FLAC decoding without
+opening a sound device. Add `--device` to also run all three formats through the
+physical output at zero preview volume. Its report is
+`$env:TEMP/xsharp-editor-music-smoke.log`.

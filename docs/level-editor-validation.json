@@ -1,6 +1,13 @@
 {
   "date": "2026-11-26",
   "scope": "Level authoring API, Windows editor, editable/runtime extraction and authored entity I/O",
+  "musicPicker": {
+    "status": "passed",
+    "command": "XSharpLevelEditor.exe --self-test-music --device",
+    "checks": ["asset search and current selection", "manifest aliases listed once", "relative-path selection and timing reset with undo/save/reopen", "same-track selection preserves explicit timing", "WAV/FLAC/MP3 decoding", "finite playback and PCM loop boundaries", "cancellation and muted PCM attenuation", "all three formats finish on the physical output at zero preview volume"],
+    "audioOutput": "Only the optional preview test opens an output device; all automated hardware tests are muted.",
+    "desktop": "Opened through Level > Choose music on Snow Training; the local library listed 720 audio files, with Music category, current OST selection, native FLAC durations/loop markers, preview controls and cancel. No preview was started during desktop inspection."
+  },
   "visualSettings": {
     "status": "passed",
     "checks": [
@@ -21,7 +28,7 @@
     {
       "name": "Authoring and extraction tests",
       "project": "XSharp.LevelEditing.Tests",
-      "passed": 26,
+      "passed": 28,
       "failed": 0,
       "covers": ["deterministic builds and production package preflight", "external resource preservation and Save As", "terrain painting, reflow and exact undo", "independent layer dimensions", "indexed art and tile definition libraries", "invalid build preserves existing output"]
     },

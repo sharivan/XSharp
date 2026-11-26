@@ -52,6 +52,7 @@ partial class LevelEditorForm
             MenuAction("&Duplicate entity", Keys.Control | Keys.D, (_, _) => DuplicateEntity()), MenuAction("&Delete selection", Keys.Delete, (_, _) => DeleteSelection())]);
         var projectMenu = new ToolStripMenuItem("&Level");
         projectMenu.DropDownItems.AddRange([MenuAction("&Metadata / music / spawn...", Keys.None, (_, _) => EditMetadata()), MenuAction("&Checkpoints / camera bounds...", Keys.None, (_, _) => EditCheckpoints()),
+            MenuAction("Choose &music...", Keys.None, (_, _) => ChooseMusic()),
             MenuAction("&Resize foreground...", Keys.None, (_, _) => ResizeMap()), MenuAction("&Validate runtime build", Keys.F7, (_, _) => ValidateProject()),
             MenuAction("New &terrain set...", Keys.None, (_, _) => NewTerrain()), MenuAction("Edit terrain &patterns...", Keys.None, (_, _) => EditTerrain()),
             MenuAction("Import &PNG tilesheet...", Keys.None, (_, _) => ImportTilesheet()), MenuAction("Add &Lua script...", Keys.None, (_, _) => AddScript()),
@@ -97,6 +98,7 @@ partial class LevelEditorForm
         var settingsTools = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 100, AutoScroll = true };
         void SettingsButton(string text, Action action) { var button = new Button { Text = text, AutoSize = true }; button.Click += (_, _) => Safe(action); settingsTools.Controls.Add(button); }
         SettingsButton("Add checkpoint", () => AddCheckpoint(false)); SettingsButton("Duplicate", () => AddCheckpoint(true)); SettingsButton("Remove checkpoint", RemoveCheckpoint);
+        SettingsButton("Choose music...", ChooseMusic);
         SettingsButton("Center", CenterOnSettings); SettingsButton("Fit limits", () => canvas.FitCameraRegion()); SettingsButton("Edit bounds", () => SettingsTool(MapTool.CameraBounds));
         SettingsButton("Place spawn", () => SettingsTool(MapTool.CheckpointSpawn)); SettingsButton("Place camera", () => SettingsTool(MapTool.CheckpointCamera));
         SettingsButton("Add camera lock", AddCameraLock); SettingsButton("+ extension", () => AddCameraExtension(false)); SettingsButton("- extension", () => AddCameraExtension(true));
