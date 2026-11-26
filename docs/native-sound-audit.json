@@ -1046,6 +1046,18 @@
           "length": 68,
           "sha256": "3786E95B7B7A63E0104A5AE876469A16A209CCB73D0FBC7EEBB4384E711DAB7F",
           "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "82EE62",
+          "length": 171,
+          "sha256": "FFC4FD51E96F0DBA38FC77840FF06882EDCD15CD11E3CB0A02C212704A3ACB8F",
+          "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "849F25",
+          "length": 84,
+          "sha256": "5B2CA5F12412134C244FE6ECD20AA79D1DDE675200EAD9125E343200859574FD",
+          "source": "docs/enemies/native/gulpfer-source.json"
         }
       ],
       "queueCandidates": [

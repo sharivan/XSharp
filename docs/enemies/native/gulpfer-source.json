@@ -49,6 +49,18 @@
       "length": 68,
       "sha256": "3786E95B7B7A63E0104A5AE876469A16A209CCB73D0FBC7EEBB4384E711DAB7F",
       "purpose": "Native player-state suspend/restore helpers; restore includes an RNG-dependent ROM-integrity check"
+    },
+    {
+      "address": "82EE62",
+      "length": 171,
+      "sha256": "FFC4FD51E96F0DBA38FC77840FF06882EDCD15CD11E3CB0A02C212704A3ACB8F",
+      "purpose": "Complete SMALL EFFECT17 body-linked/rising-water bubble controller; group2B/resource29, no audio/RNG"
+    },
+    {
+      "address": "849F25",
+      "length": 84,
+      "sha256": "5B2CA5F12412134C244FE6ECD20AA79D1DDE675200EAD9125E343200859574FD",
+      "purpose": "Periodic captured-player damage: armor mitigation and HP/death only; no nonlethal hurt state/knockback/sound"
     }
   ],
   "auditStatus": "Preparatory source review and scripts/data preserved. Gulpfer remains in generic idle; native coupled player-capture controller and its audio timing are pending.",
@@ -56,7 +68,8 @@
     "usesGenericController": true,
     "nativeControllerEnabled": false,
     "preparedOnly": "Group2A selectors0..7 and reached bytes, native shape/vector/sector/damage tables; metadata does not activate native animation or AI.",
-    "pending": "Port the complete body/suction/captured-player/shooting/struggle/death and small-pool17 cosmetic adapters before removing idle policy."
+    "pending": "Port the complete body/suction/captured-player/shooting/struggle/death and small-pool17 cosmetic adapters before removing idle policy.",
+    "capturePrerequisite": "Generic core Player.TryCapture/SetCapturedPose/ReleaseCapture API is available in29d3415 and docs/player-capture.md;313 headless checks and X1/X2/X3 DX9 buster/pause/save/RNG smoke pass. The Gulpfer-specific adapter remains pending."
   },
   "initialization": {
     "health": 10,
@@ -109,14 +122,34 @@
     "hostRecovery": "Capture must restore player visibility/input/state on owner removal, culling, death and save restore."
   },
   "limits": [
-    "No native controller or captured-player bridge implemented in this preparatory milestone.",
-    "No new runtime or paired-original fidelity certification.",
-    "The exact pressed80 physical-button mapping, native player shooting while swallowed, common damage helper and effect17 control still need source review/integration."
+    "Gulpfer native body/capture/struggle/death and effect17 adapters remain unimplemented; generic idle is retained.",
+    "The generic captured-player API is validated, but its Gulpfer-specific integration and silent periodic damage path are pending.",
+    "The exact pressed80 physical/logical mapping and swallowed weapon-request adaptation still need confirmation/integration.",
+    "No new Gulpfer original-game runtime or frame-paired fidelity certification."
   ],
   "validation": {
     "selectedTests": 275,
     "failed": 0,
     "skipped": 0,
-    "scope": "Prepared Gulpfer source/animation/data checks plus previous Flamer/SineFaller/terrain/art/inventory/native-audio checks and all58 remaining generic-idle actors; no new Gulpfer native-controller/runtime validation."
+    "scope": "Prepared Gulpfer source/animation/data checks plus previous Flamer/SineFaller/terrain/art/inventory/native-audio checks and all58 remaining generic-idle actors; no new Gulpfer native-controller/runtime validation.",
+    "latestHelperReview": "All9 pinned source spans and all retained animation/data segments rechecked against the original ROM after adding the complete bubble17 and silent periodic-damage helper."
+  },
+  "periodicPlayerDamage": {
+    "entry": "849F25",
+    "request": "Gulpfer82A60C writes damage2 then calls849F25 each180 swallowed updates.",
+    "armor": "Native body-armor flag1F99 bit04 halves the integer request, rounding upward. Use the selected engine armor profile rather than native bit layout in shared engine APIs.",
+    "effect": "HP is reduced directly, ignoring a previous hurt/invincibility flag; zero HP requests native death. A nonlethal request does NOT enter the normal hurt/knockback state or queue hurt audio.",
+    "integration": "Do not substitute generic Hurt(player,2). Provide an owner-authorized captured HP-damage path or equivalent that applies armor and normal death cleanup without hurt animation/knockback/audio."
+  },
+  "smallEffect17": {
+    "entry": "82EE62",
+    "pool": "small-effect, not enemy/projectile",
+    "group": 43,
+    "resource": 41,
+    "scripts": "Selector equals subtype0/1; own group2B art, never Gulpfer body art.",
+    "subtype0": "Retains body pointer0C, animates while parent phase byte03 is nonzero; otherwise removes silently.",
+    "subtype1": "Initial upward speed0100. Moves upward1px, samples raw terrain at X,Y-18, and animates/draws only on0D/0E water. Non-water or failed draw window removes silently.",
+    "audio": "No direct sound queue or RNG call in the reviewed complete helper.",
+    "pending": "Own group2B/resource29 asset export and live effect adapter."
   }
 }
