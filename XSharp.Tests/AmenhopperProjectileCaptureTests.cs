@@ -6,24 +6,27 @@ namespace XSharp.Tests;
 
 public sealed class AmenhopperProjectileCaptureTests
 {
-    private static Dictionary<string,int>[] Read(string part)
+    private static Dictionary<string,int>[] Read(string context,string part)
     {
-        var lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,$"Fixtures/Enemies/amenhopper-{part}.csv"));
+        var lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,$"Fixtures/Enemies/amenhopper-{context}{part}.csv"));
         var header=lines[0].Split(',');return lines.Skip(1).Where(s=>s.Length>0)
             .Select(s=>s.Split(',').Select((v,i)=>(header[i],int.Parse(v))).ToDictionary(x=>x.Item1,x=>x.Item2)).ToArray();
     }
-    [Fact]
-    public void EveryGroundProjectileUpdateMatchesNativeInitializationFuseReceiversAndRemoval()
+    [Theory]
+    [InlineData("",6,254,6,6,6,248,6)]
+    [InlineData("water-",5,237,5,237,5,232,5)]
+    public void EveryProjectileUpdateMatchesNativeInitializationMovementReceiversAndRemoval(
+        string contextName,int expectedLives,int expectedInputs,int expectedRng,int expectedTerrain,int expectedRemovals,int expectedDraws,int expectedCues)
     {
-        var inputs=Read("projectile-inputs");
-        var outputs=Read("projectiles").ToDictionary(r=>(r["life"],r["frame"]));
-        var cleanup=Read("projectile-cleanup").ToDictionary(r=>(r["life"],r["frame"]));
-        var terrainInputs=Read("projectile-terrain-inputs").ToDictionary(r=>(r["life"],r["frame"]));
-        var terrainResults=Read("projectile-terrain-results").ToDictionary(r=>(r["life"],r["frame"]));
-        var random=Read("projectile-random").ToDictionary(r=>(r["life"],r["frame"]));
-        var services=Read("projectile-services").GroupBy(r=>(r["life"],r["frame"]))
+        var inputs=Read(contextName,"projectile-inputs");
+        var outputs=Read(contextName,"projectiles").ToDictionary(r=>(r["life"],r["frame"]));
+        var cleanup=Read(contextName,"projectile-cleanup").ToDictionary(r=>(r["life"],r["frame"]));
+        var terrainInputs=Read(contextName,"projectile-terrain-inputs").ToDictionary(r=>(r["life"],r["frame"]));
+        var terrainResults=Read(contextName,"projectile-terrain-results").ToDictionary(r=>(r["life"],r["frame"]));
+        var random=Read(contextName,"projectile-random").ToDictionary(r=>(r["life"],r["frame"]));
+        var services=Read(contextName,"projectile-services").GroupBy(r=>(r["life"],r["frame"]))
             .ToDictionary(g=>g.Key,g=>g.ToArray());
-        var cues=Read("projectile-cues").ToDictionary(r=>(r["life"],r["frame"]));
+        var cues=Read(contextName,"projectile-cues").ToDictionary(r=>(r["life"],r["frame"]));
         int removals=0,draws=0,randoms=0,resolutions=0,lives=0;
         foreach(var life in inputs.GroupBy(r=>r["life"]))
         {
@@ -52,8 +55,9 @@ public sealed class AmenhopperProjectileCaptureTests
                 Assert.Empty(calls);
                 if(cleanup.TryGetValue(key,out var final))
                 {
-                    Compare(final,shot);Assert.True(shot.Finished);Assert.True(shot.RequestsExplosion);Assert.False(shot.RequestsDraw);
-                    Assert.Equal(0x23,cues[key]["command"]);removals++;
+                    Compare(final,shot);Assert.True(shot.Finished);Assert.False(shot.RequestsDraw);
+                    Assert.Equal(cues.ContainsKey(key),shot.RequestsExplosion);
+                    if(shot.RequestsExplosion)Assert.Equal(0x23,cues[key]["command"]);removals++;
                 }
                 else
                 {
@@ -62,8 +66,8 @@ public sealed class AmenhopperProjectileCaptureTests
             }
             Assert.True(shot.Finished);
         }
-        Assert.Equal(6,lives);Assert.Equal(254,inputs.Length);Assert.Equal(6,randoms);Assert.Equal(6,resolutions);
-        Assert.Equal(6,removals);Assert.Equal(248,draws);Assert.Equal(6,cues.Count);
+        Assert.Equal(expectedLives,lives);Assert.Equal(expectedInputs,inputs.Length);Assert.Equal(expectedRng,randoms);Assert.Equal(expectedTerrain,resolutions);
+        Assert.Equal(expectedRemovals,removals);Assert.Equal(expectedDraws,draws);Assert.Equal(expectedCues,cues.Count);
     }
     private static void Compare(Dictionary<string,int> row,AmenhopperProjectileMotion shot)
     {

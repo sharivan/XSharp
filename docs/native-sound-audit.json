@@ -54,6 +54,24 @@
           "length": 4,
           "sha256": "501FF0C8B6D66E6FC4CFCF6772F12849450CFCB60B23E025BAA2B6845F9074DD",
           "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "80F3E7",
+          "length": 2,
+          "sha256": "773E4FF94C42B01D1765E88CC1AF17C99597FA6D62CEB93D4FF41BF55C123880",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "80F493",
+          "length": 5,
+          "sha256": "4B21D782BECD3150CB43C632E7A7DFF67E305CA87542447E8BE337FEE4465842",
+          "source": "docs/enemies/native/amenhopper-source.json"
+        },
+        {
+          "address": "81F11D",
+          "length": 190,
+          "sha256": "E66599389BAEA1E31E91D48D006CE36A9AEB607C7BB0C45465992A93B59B8D10",
+          "source": "docs/enemies/native/amenhopper-source.json"
         }
       ],
       "queueCandidates": [
@@ -69,7 +87,7 @@
           ]
         }
       ],
-      "reviewStatus": "Headless five-state body source adapted; common death23 already mapped. Native projectile/splash handlers and runtime queues remain pending; no general silence claim.",
+      "reviewStatus": "Body/projectile/splash source controls reviewed; common explosion23 already mapped. Ground native and controlled water/air/depth/splash fixtures pass. Live adapters, natural-water reference and full parity remain pending.",
       "eventId": 32,
       "art": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.json",
       "semanticReview": "docs/enemies/native/amenhopper-source.json"

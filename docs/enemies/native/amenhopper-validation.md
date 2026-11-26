@@ -1,8 +1,9 @@
 # Amenhopper source review and headless body model
 
 Status: the live actor still uses generic-idle. This milestone adds a reviewed
-headless state machine and six native animation selectors. No original-runtime
-or engine parity is claimed. The pinned X1 USA ROM SHA1 is
+headless state machine, seven native body/projectile selectors and a separate
+subtype1 splash model. Ground and controlled water-branch comparisons are
+recorded below; full engine or natural water-scene parity is not claimed. The pinned X1 USA ROM SHA1 is
 449A00631208FBCC8D58209E66D0D488674B7FB1; source addresses/hashes and boundaries
 are recorded in amenhopper-source.json.
 
@@ -39,7 +40,7 @@ The body model ports82:AB0F..AE10:
   projectile cloned from the parent.
 
 Animation assembly2E/tableAF:B9E4 is extracted through the existing
-NativeAnimationExtractor with selectorCount6. The sidecar loads independently
+NativeAnimationExtractor with selectorCount7. The sidecar loads independently
 of the art export. The actor's HasNativeAnimation remains false and the idle
 inventory is unchanged until its engine bridge and effect handlers are reviewed.
 There is no need for an oblique-aim calculation: the source supplies fixed
@@ -56,11 +57,11 @@ The combined Amenhopper/Cannon Driver/inventory selection passes121 checks with
 both pinned ROM variables enabled. These tests establish source/model rules;
 they do not establish live native behavior or terrain/sprite/audio equivalence.
 
-Next: reach native stage2 through Stage Select, then follow its actual route and
-water transitions; capture the original body, both effect pools and sound queues.
-Do not jump directly into a scene past its palette/resource triggers. Review
-small-pool0C/sub1 and projectile-pool0C before claiming their complete behavior
-or silence, then implement the live terrain/pool/damage/drop/effect adapters.
+The native Stage Select/forest approach and both effect handlers are now reviewed
+below. A natural water-section route remains to be captured, following the
+actual corridors and water transitions rather than skipping resource triggers.
+Do not jump directly into a scene past its palette/resource triggers. Implement the live terrain/pool/damage/drop/effect adapters before enabling
+this actor. Do not extend the observed subtype1 splash silence to other effects.
 Use a private emulator configuration with FrameSkip0 and
 AutoMinimizeSkipping=false for any visual evidence.
 
@@ -110,12 +111,12 @@ native type0C dispatch828D97. Each initializes into waiting state6 on this groun
 context and eventually queues common explosion23; six cues were observed. This
 is not a harmless bubble effect: the handler initializes1HP/contact damage1 and
 has its own destruction path. DropClock/projectile terminology replaces the
-provisional bubble label. A separate water-entry0C/sub1 uses pool1928 and still
-requires independent review. Ground references do not cover the water states.
+provisional bubble label. A separate water-entry0C/sub1 uses pool1928; its subsequent independent
+review is recorded below. Ground references do not cover the water states.
 
 The historical disassembly guide's collider constantCB6D was also corrected:
 the actual449A... initializer containsCB6A at82AB2D. Its descriptor is
-F0 F0 13 05 00 at86CB6A. The fixture now pins those five bytes and the initializer
+02 FE 0D 08 00 at86CB6A. The fixture now pins those five bytes and the initializer
 operand explicitly; merely hashing an unrelated span would not establish this
 semantic relationship. All further adaptations use fresh pinned-ROM decoding.
 
@@ -171,3 +172,60 @@ The final selected actor/inventory set passes135 checks, including the new
 source-table/initializer assertions. No additional full-suite run was needed
 for this isolated model milestone; the preceding full baseline remains the
 recorded2,640 passes/zero skips/25 unchanged failure names.
+
+
+## Controlled native water branches and the independent splash
+
+MMX1_Amenhopper_WaterProbe wraps the existing native Stage Select/forest
+approach. It logs and supplies terrain-service results only for this parent
+and its own projectiles: preserve moved XY/airborne, supply water0D/0E, and
+inject two side contacts. Run query20 supplies side-probe34 (reverse); query60
+supplies33 (water jump). Each original value is retained beside its supplied
+value. Child queries initially supply air, then water; the child/player
+receiver result is explicitly supplied clear and logged so the later flight
+can be observed. No RNG, stage, player XY, camera, palette/resource or body
+controller fields are changed. Player invulnerability is the same documented
+counter used by the grounded approach.
+
+The original body and model agree at every one of1,800 updates, including
+1,250 terrain queries,20 random returns, both side probes, five projectile
+allocations and two splash allocations. This exercises surface preparation,
+left/right deceleration, reversal, jumping, fall and water re-entry. The five
+independent projectiles match237 control inputs/terrain queries,232 alive
+outputs, five initial random draws,696 ordered receiver returns, five depth
+removals and five common-explosion23 cues. Original-runtime weapon/drop and
+silent draw-culling contexts are still pending. These are deliberately
+controlled branch fixtures, not an unmodified natural water-stage replay.
+
+The actual small-pool0C table entry is80F3E7 ->80F493 ->81F11D, rather than the
+historical disassembly guide's shifted81F11A. Amenhopper sets subtype1. This
+path uses animation assembly1A/selector1, initializes and advances the first
+frame in the same update, copies waterOffset1F2D into draw offset19, and never
+moves the world origin. Its last animation marker clears that offset and
+removes before drawing. A failed draw removes without clearing the offset.
+There is no HP, receiver, RNG or source queue call on this subtype1 path.
+The shared handler's moving subtype2+ effects are outside this model.
+
+Both native splashes match all84 inputs:42 updates each,41 drawing requests
+then an end-marker removal. Their source queue observer records zero calls.
+The extracted animation sidecar belongs to this effect, rather than borrowing
+the parent's art/animation or treating it as a projectile. Six tests cover
+these fixtures, same-update animation, scrolling offset, failed drawing,
+termination and save-state continuation. Retained source pool bytes matter:
+these captures reuse a small slot whose Y fraction is152; the native allocator
+writes integer coordinates only. The independent model accepts the actual
+origin. A strict native-slot bridge must account for retained bytes rather
+than assume all freshly allocated bytes are zero.
+
+The collider descriptor prose is corrected to02 FE 0D 08 00 at86CB6A. Its
+previous hash already matched these bytes, but its text incorrectly said
+F0 F0 13 05 00. Source tests now assert the pointer and actual bytes, as well
+as the exact small-pool trampoline and every splash animation byte. Capture
+hashes are checked without needing a ROM.
+
+All38 Amenhopper checks pass with the pinned X1 ROM. The combined
+Amenhopper/Cannon Driver/inventory set passes144 checks with both pinned ROM
+variables enabled. This milestone does not change live controller activation,
+engine terrain, global RNG, sprite compositing or audio-device playback. The
+recorded full-suite baseline remains2,640 passes/zero skips/25 unchanged
+failure names from before the isolated projectile/splash additions.

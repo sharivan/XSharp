@@ -7,24 +7,28 @@ namespace XSharp.Tests;
 
 public sealed class AmenhopperNativeCaptureTests
 {
-    private static Dictionary<string,int>[] Read(string part)
+    private static Dictionary<string,int>[] Read(string context,string part)
     {
-        var lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,$"Fixtures/Enemies/amenhopper-ground-{part}.csv"));
+        var lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,$"Fixtures/Enemies/amenhopper-{context}-{part}.csv"));
         var header=lines[0].Split(',');return lines.Skip(1).Where(s=>s.Length>0)
             .Select(s=>s.Split(',').Select((v,i)=>(header[i],int.Parse(v))).ToDictionary(x=>x.Item1,x=>x.Item2)).ToArray();
     }
-    [Fact]
-    public void GroundBodyMatchesEveryNativeUpdateUsingRecordedTerrainAndAllocatorContexts()
+    [Theory]
+    [InlineData("ground",1800,349,9,6,0,0)]
+    [InlineData("water",1800,1250,20,5,2,2)]
+    public void BodyMatchesEveryNativeUpdateUsingRecordedTerrainAndAllocatorContexts(
+        string contextName,int expectedRows,int expectedTerrain,int expectedRng,int expectedShots,int expectedSplashes,int expectedPoints)
     {
-        var rows=Read("actors");var first=rows[0];
-        var contexts=Read("contexts").ToDictionary(r=>r["frame"]);
-        var inputs=Read("terrain-inputs").ToDictionary(r=>r["frame"]);
-        var results=Read("terrain-results").ToDictionary(r=>r["frame"]);
-        var randoms=Read("random").GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
-        var allocations=Read("allocations").GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        var rows=Read(contextName,"actors");var first=rows[0];
+        var contexts=Read(contextName,"contexts").ToDictionary(r=>r["frame"]);
+        var inputs=Read(contextName,"terrain-inputs").ToDictionary(r=>r["frame"]);
+        var results=Read(contextName,"terrain-results").ToDictionary(r=>r["frame"]);
+        var randoms=Read(contextName,"random").GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        var allocations=Read(contextName,"allocations").GroupBy(r=>r["frame"]).ToDictionary(g=>g.Key,g=>g.ToArray());
+        var points=contextName=="water"?Read(contextName,"point-terrain").ToDictionary(r=>r["frame"]):[];
         var body=new AmenhopperMotion((FixedSingle.FromSubpixels(first["x"]),FixedSingle.FromSubpixels(first["y"])),
             (first["resourceFlags"]&64)!=0?Direction.RIGHT:Direction.LEFT);
-        int terrainCalls=0,rngCalls=0,projectiles=0;
+        int terrainCalls=0,rngCalls=0,projectiles=0,splashes=0,pointCalls=0;
         foreach(var row in rows)
         {
             int frame=row["frame"];var context=contexts[frame];Assert.Equal(body.Mode,context["mode"]);
@@ -38,10 +42,17 @@ public sealed class AmenhopperNativeCaptureTests
                 Assert.Equal(input["gravity"],q.Gravity);Assert.Equal(input["airborne"]!=0,q.Airborne);
                 return new((FixedSingle.FromSubpixels(result["x"]),FixedSingle.FromSubpixels(result["y"])),
                     (byte)result["contact"],(byte)result["below"],result["airborne"]!=0);
-            },_=>throw new InvalidOperationException("Ground fixture requested a water side probe."),()=>
+            },p=>
+            {
+                pointCalls++;var point=points[frame];Assert.Equal(point["x"],p.X.Floor());Assert.Equal(point["y"],p.Y.Floor());return (byte)point["value"];
+            },()=>
             {
                 rngCalls++;Assert.NotEmpty(rng);return (ushort)rng.Dequeue()["value"];
-            },_=>throw new InvalidOperationException("Ground fixture emitted a water splash."),p=>
+            },p=>
+            {
+                splashes++;Assert.NotEmpty(shots);var splash=shots.Dequeue();Assert.Equal(1,splash["kind"]);
+                Assert.Equal(splash["x"],p.X.Floor());Assert.Equal(splash["y"],p.Y.Floor());return splash["success"]!=0;
+            },p=>
             {
                 projectiles++;Assert.NotEmpty(shots);var shot=shots.Dequeue();Assert.Equal(2,shot["kind"]);
                 Assert.Equal(shot["x"],p.X.Floor());Assert.Equal(shot["y"],p.Y.Floor());return shot["success"]!=0;
@@ -51,6 +62,7 @@ public sealed class AmenhopperNativeCaptureTests
             int[] actual=[body.Mode,body.Step,body.Origin.X.RawValue>>8,body.Origin.Y.RawValue>>8,unchecked((ushort)body.Horizontal),unchecked((ushort)body.Upward),body.Gravity,body.Drag,body.Wait,body.DropClock,body.AnchorX,body.JumpedFromLand?1:0,body.Airborne?1:0,body.Animation.ScriptAddress,body.Animation.Remaining,body.Animation.Frame,body.Animation.Flags];
             Assert.True(want.SequenceEqual(actual),$"Amenhopper frame{frame}: expected [{string.Join(',',want)}], actual [{string.Join(',',actual)}]");
         }
-        Assert.Equal(1800,rows.Length);Assert.Equal(349,terrainCalls);Assert.Equal(9,rngCalls);Assert.Equal(6,projectiles);
+        Assert.Equal(expectedRows,rows.Length);Assert.Equal(expectedTerrain,terrainCalls);Assert.Equal(expectedRng,rngCalls);
+        Assert.Equal(expectedShots,projectiles);Assert.Equal(expectedSplashes,splashes);Assert.Equal(expectedPoints,pointCalls);
     }
 }
