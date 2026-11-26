@@ -88,13 +88,57 @@ internal static class LevelEntityLoader
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
         var result = new List<Action<BaseEngine>>();
+        var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
+        if (package.Entries.TryGetValue("scripts/scripts.json", out var definitions))
+            foreach (var definition in definitions.EnumerateArray())
+            {
+                string id = definition.GetProperty("id").GetString();
+                string language = definition.TryGetProperty("language", out var lang) ? lang.GetString() : "lua";
+                string source = definition.GetProperty("source").GetString();
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(language) || source == null || source.Length > 262144
+                    || !scripts.TryAdd(id, (language, source))) throw new InvalidDataException("Invalid or duplicate level script.");
+                result.Add(engine => engine.PrecacheScript(id, source, language));
+            }
         if (!package.Entries.TryGetValue("entities/entities.json", out var entities))
             return result;
         foreach (var entity in entities.EnumerateArray())
         {
             string name = entity.GetProperty("ClassName").GetString();
             var properties = entity.GetProperty("Properties");
-            if (name == "original_object")
+            if (name == "ambient_generic")
+            {
+                var sound = LevelSoundDefinition.Read(properties);
+                int channel = properties.TryGetProperty("channel", out var channelValue) ? channelValue.GetInt32() : 3;
+                if (channel is < 0 or > 7) throw new InvalidDataException("Invalid ambient sound channel.");
+                bool silent = properties.TryGetProperty("startSilent", out var silentValue) && silentValue.GetBoolean();
+                string target = properties.TryGetProperty("targetname", out var targetValue) ? targetValue.GetString() : null;
+                result.Add(engine =>
+                {
+                    sound.Precache(engine);
+                    Entities.Logical.AmbientGeneric entity = engine.Entities.Create<Entities.Logical.AmbientGeneric>(new
+                    {
+                        SoundName = sound.Name, Channel = channel, StartSilent = silent, StopTime = sound.StopTime, LoopTime = sound.LoopTime
+                    });
+                    if (target != null) entity.TargetName = target;
+                    entity.Spawn();
+                });
+            }
+            else if (name == "logic_script")
+            {
+                string id = properties.GetProperty("script").GetString();
+                if (id == null || !scripts.ContainsKey(id)) throw new InvalidDataException("logic_script references a missing script asset.");
+                string target = properties.TryGetProperty("targetname", out var targetName) ? targetName.GetString() : null;
+                string think = properties.TryGetProperty("thinkfunction", out var thinkName) ? thinkName.GetString() : "Think";
+                bool enabled = !properties.TryGetProperty("enabled", out var enabledValue) || enabledValue.GetBoolean();
+                result.Add(engine =>
+                {
+                    var script = engine.AddLogicScript(id, target);
+                    script.ThinkFunction = think;
+                    // Spawn is deferred: initialize Enabled through init parameters to survive PostSpawn reset.
+                    script.StartEnabled = enabled;
+                });
+            }
+            else if (name == "original_object")
             {
                 ushort id = properties.GetProperty("id").GetByte();
                 ushort subtype = properties.GetProperty("subid").GetByte();

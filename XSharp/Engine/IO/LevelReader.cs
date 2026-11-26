@@ -192,6 +192,10 @@ public class LevelReader
 
             case "lua": // script
             {
+                // Legacy archives share the same restricted, precached asset registry.
+                // Loading an archive declares source; it never executes script code.
+                using var text = new StreamReader(stream, System.Text.Encoding.UTF8, true, leaveOpen: true);
+                Engine.PrecacheScript(entry.FullName, text.ReadToEnd());
                 break;
             }
 

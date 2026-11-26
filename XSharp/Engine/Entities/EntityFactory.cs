@@ -261,6 +261,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
             var entity = entities[i];
             if (entity != null)
             {
+                if (entity is Logical.LogicScript script) script.ReleaseRuntime();
                 foreach (var child in entity.childs)
                     child.parent = null;
 
@@ -358,6 +359,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     public override void Deserialize(ISerializer input)
     {
+        foreach (var script in this.OfType<Logical.LogicScript>()) script.ReleaseRuntime();
         base.Deserialize(input);
 
         var serializer = (EngineBinarySerializer) input;

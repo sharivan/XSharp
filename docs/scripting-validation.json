@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-26",
+  "scope": "Engine scripting, declarative level audio and output-muted automated validation",
+  "language": "Lua 5.2 / MoonSharp 2.0.0; extensible adapter contracts",
+  "checks": [
+    { "project": "XSharp.Scripting.Tests", "passed": 27, "failed": 0, "skipped": 0 },
+    {
+      "project": "XSharp.Tests",
+      "filter": "LevelAudioTests|LadderGapPhysicsTests|ScriptLevelPackage|DemoControllerTests|DemoMovieTests|LevelReaderTests|PlayerPhysics|PlayerWeaponScheduling",
+      "passed": 387,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Audio.Tests",
+      "passed": 97,
+      "failed": 0,
+      "skipped": 7,
+      "skipReason": "Four opt-in physical-device tests and three opt-in local native-collection tests were not enabled. The DX9 engine scenarios below exercised real output-muted playback."
+    },
+    { "project": "tests/XSharp.LevelSmoke", "build": "passed" },
+    { "project": "XSharp.LevelSandbox", "build": "passed" }
+  ],
+  "runtime": [
+    {
+      "scenario": "Penguin demo --scripting",
+      "result": "passed",
+      "outputMuted": true,
+      "evidence": "Full engine save and real XSharp BK2 replay preserve Lua closure/cyclic table state, frame-scheduled callbacks, entity pose, RNG and exactly-once host effects. Every observed frame asserts that all eight output channels remain muted."
+    },
+    {
+      "scenario": "Penguin-derived imported package with scripts/scripts.json, logic_script and ambient_generic",
+      "result": "passed",
+      "fixtureTool": "tools/Create-ScriptingSmokeLevel.py",
+      "outputMuted": true,
+      "evidence": "Package-authored Lua executes and resumes its counter frame by frame; explicit script API starts the start-silent emitter; emitter intent and audio playback survive full save restoration. BK2 replay matches all observed script/RNG rows without repeating historical effects."
+    },
+    {
+      "scenario": "Penguin demo ordinary startup and authored door checks",
+      "result": "passed",
+      "outputMuted": true,
+      "evidence": "Manifest-selected music, native door map IDs from Lua, resource switching, authored lifecycle and full level/session state round-trip passed; the player remains alive at frame 425."
+    }
+  ],
+  "assetIntegrity": {
+    "penguinArchiveChangedEntries": ["level.json"],
+    "otherDecompressedArchiveEntries": "SHA-256 identical to the previous committed asset",
+    "generatedAudioCommitted": false
+  },
+  "bounds": [
+    "Only Lua is shipped as a production language adapter. A second independent test adapter validates coexistence and restore dispatch.",
+    "Checkpoint size and reconstruction time grow with execution history; this is deterministic replay, not a constant-size VM heap snapshot.",
+    "The explicit API and restricted VM remove ambient host capabilities; the VM is in-process and does not impose an independent OS memory limit.",
+    "ambient_generic implements nonspatial playback/start-stop-toggle; Source attenuation, pitch modulation and fade envelopes are outside this implementation.",
+    "The selected regression checks are not a claim that the entire repository test suite is green."
+  ]
+}

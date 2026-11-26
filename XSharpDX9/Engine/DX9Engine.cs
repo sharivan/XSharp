@@ -1,4 +1,3 @@
-﻿using NLua;
 using SharpDX.Direct3D9;
 using SharpDX.DirectInput;
 using SharpDX.DXGI;
@@ -60,7 +59,6 @@ public class DX9Engine : BaseEngine
 
     private IRenderTarget[] renderTargets = new IRenderTarget[16];
 
-    private Lua lua;
 
     public Control Control
     {
@@ -199,7 +197,6 @@ public class DX9Engine : BaseEngine
     {
         Control = initializers.control;
 
-        lua = new Lua();
 
         presentationParams = new PresentParameters
         {
@@ -220,28 +217,11 @@ public class DX9Engine : BaseEngine
 
         directInput = new DirectInput();
 
-        lua.LoadCLRPackage(); // TODO : This can be DANGEROUS! Fix in the future by adding restrictions on the scripting.
-        lua.DoString(@"import ('XSharp', 'XSharp')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Effects')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Enemies')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Enemies.Bosses')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.HUD')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Items')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Objects')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Triggers')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Entities.Weapons')");
-        lua.DoString(@"import ('XSharp', 'XSharp.Engine.Sound')");
-        lua.DoString(@"import('XSharp', 'XSharp.Engine.World')");
-        lua["engine"] = this;
-
         base.Initialize((object) initializers);
     }
 
     protected override void Unload()
     {
-        DisposeResource(lua);
         DisposeResource(Direct3D);
 
         base.Unload();

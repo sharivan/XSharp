@@ -8,6 +8,26 @@ namespace XSharp.Audio.Tests;
 
 public sealed partial class OutputRestartTests
 {
+    [Fact]
+    public void OutputMuteSurvivesVolumeRestoreAndFormatChangesWithoutStoppingPlayback()
+    {
+        var first = new DeferredOutput { FinishStopsImmediately = true };
+        var second = new DeferredOutput { FinishStopsImmediately = true };
+        var devices = new Queue<IWavePlayer>(new[] { first, second });
+        using var channel = new NAudioSoundChannel(() => devices.Dequeue(), 0.5f) { Muted = true };
+        using var a = Sound("X1/a.wav");
+        using var b = new PrecachedSound("second", "X1/b.flac", new NAudioWaveStream(
+            new RawSourceWaveStream(new MemoryStream(new byte[32040 * 4]), new WaveFormat(32040, 16, 2))));
+        channel.Play(a);
+        Assert.True(channel.Playing); Assert.Equal(0, channel.OutputVolume);
+        Assert.Equal(0, ((ChannelVolumeProvider)first.Provider).Volume);
+        channel.SaveVolume(); channel.Volume = 1; channel.RestoreVolume();
+        Assert.Equal(0.5f, channel.Volume); Assert.Equal(0, channel.OutputVolume);
+        channel.Play(b);
+        Assert.True(channel.Playing); Assert.Equal(0, ((ChannelVolumeProvider)second.Provider).Volume);
+        channel.Muted = false;
+        Assert.Equal(0.5f, ((ChannelVolumeProvider)second.Provider).Volume);
+    }
     [Theory]
     [InlineData("Native/X1/Sfx/Common/tone.wav", 2.75f)]
     [InlineData("Native/X2/Sfx/Clips/tone.flac", 2.75f)]

@@ -37,13 +37,14 @@ An asset is a ZIP containing the original JSON resource hierarchy:
 
 | Entry | Purpose |
 | --- | --- |
-| `level.json` | Format version 1, logical source ID, original game/stage, spawn/camera, initial selectors and source SHA1 |
+| `level.json` | Format version 1, logical source ID, original game/stage, spawn/camera, initial selectors, source SHA1 and optional [music](level-audio.md) |
 | `palettes/*.json` | Packed `#AABBGGRR` colors; alpha preserves transparent colors in each bank |
 | `tilesets/*.json` | Deduplicated 8x8 indexed tiles |
 | `tilemaps/*.json` | Native 16x16 map IDs, tile cells, palette banks, flips, priority and collision |
 | `blocks/blocks.json`, `scenes/scenes.json`, `layouts/layouts.json` | Map/block/scene references and foreground/background layout grids |
 | `checkpoints/checkpoints.json` | Ordered checkpoints, world bounds, spawn/camera/background, scroll, resource selectors, raw checkpoint records and X1 teleport collision delay |
-| `entities/entities.json` | Supported items, doors/triggers and `original_object` events retaining object ID/subtype |
+| `entities/entities.json` | Supported items, doors/triggers, `ambient_generic`, `logic_script` and `original_object` events retaining object ID/subtype |
+| `scripts/scripts.json` | Optional named script sources/languages for `logic_script` entities; see [engine scripting](scripting.md) |
 | `events/native.json` | Ordered source event identities/positions and raw match/flag bytes, including events without an engine implementation |
 | `resources/index.json` | Selector triples mapped to shared snapshots; null means reuse base graphics |
 | `resources/snapshots/*.xlevel` | Deduplicated palette/tileset/tilemap snapshots; geometry/entities remain in the base asset |

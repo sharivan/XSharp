@@ -1446,6 +1446,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        customLevel?.PlayMusic(this);
         CurrentLevelDefinition?.OnReady(this);
         FadingControl.Reset();
         FadingControl.Start(Color.Black, 26, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
@@ -2173,8 +2174,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         FrameCounter++;
 
-        //lua.DoString("if engine.Player ~= null then engine.Player:ShootLemon() end");
-
         if (Editing)
         {
             var origin = Camera.Origin;
@@ -2653,6 +2652,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = false;
         BossIntroducing = false;
         ClearEntities();
+        Scripts.ClearLevelAssets();
 
         DisposeResource(World);
 

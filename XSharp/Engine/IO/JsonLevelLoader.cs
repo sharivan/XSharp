@@ -18,6 +18,8 @@ namespace XSharp.Engine.IO;
 internal sealed class JsonLevelLoader
 {
     private readonly LevelPackage package;
+    private readonly LevelSoundDefinition music;
+    internal void PlayMusic(BaseEngine engine) => music?.PlayMusic(engine);
     private readonly List<Action<BaseEngine>> checkpoints = [];
     internal int CheckpointCount => checkpoints.Count;
     internal Content.OriginalGame Game => package.Game;
@@ -49,6 +51,7 @@ internal sealed class JsonLevelLoader
     internal JsonLevelLoader(LevelPackage package)
     {
         this.package = package;
+        if (package.Entries["level.json"].TryGetProperty("music", out var musicValue)) music = LevelSoundDefinition.Read(musicValue);
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var definitions))
             foreach (var checkpoint in definitions.EnumerateArray())
             {
@@ -120,6 +123,7 @@ internal sealed class JsonLevelLoader
 
     internal void ApplyEntities(BaseEngine engine)
     {
+        music?.Precache(engine);
         foreach (var create in checkpoints)
             create(engine);
         foreach (var create in entities)

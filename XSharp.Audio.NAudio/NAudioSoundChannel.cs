@@ -14,6 +14,20 @@ public class NAudioSoundChannel : SoundChannel
     private float volume;
     private float playbackGain = 1;
     private ChannelVolumeProvider volumeProvider;
+    private bool muted;
+    /// <summary>Output-only host policy. Playback, decoding, logical volume and saved cursors continue unchanged.</summary>
+    public bool Muted
+    {
+        get { lock (playbackControl) return muted; }
+        set
+        {
+            lock (playbackControl)
+            {
+                muted = value;
+                if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume);
+            }
+        }
+    }
     public float OutputVolume { get { lock (playbackControl) return EffectiveVolume(volume); } }
 
     /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
@@ -51,7 +65,7 @@ public class NAudioSoundChannel : SoundChannel
         }
     }
 
-    private float EffectiveVolume(float baseVolume) => System.Math.Clamp(baseVolume * playbackGain, 0, 1);
+    private float EffectiveVolume(float baseVolume) => muted ? 0 : System.Math.Clamp(baseVolume * playbackGain, 0, 1);
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
 

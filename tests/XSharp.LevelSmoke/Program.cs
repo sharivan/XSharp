@@ -32,6 +32,7 @@ internal static class Program
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
                 PrepareFlamer = args.Contains("--flamer"),
+                PrepareScripts = args.Contains("--scripting"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller")
             };
             bool campaign = args.Contains("--campaign");
@@ -45,6 +46,7 @@ internal static class Program
             bool packagedEquipment = pauseEquipment && profileAsset != null;
             Action<BaseEngine> configure=host=>
             {
+                if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
                 if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
                 if (packagedEquipment)
@@ -78,6 +80,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
@@ -869,6 +872,8 @@ internal static class Program
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
         public XSharp.Engine.Keys Input { get; set; }
         protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
     }
@@ -882,11 +887,13 @@ internal static class Program
         public bool PrepareAmenhopper { get; init; }
         public bool PrepareFlamer { get; init; }
         public bool PrepareGroundSineFaller { get; init; }
+        public bool PrepareScripts { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if(PrepareScripts) ScriptingSmoke.Prepare(engine);
             if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
             if(PrepareFlamer)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
             if(PrepareGroundSineFaller)engine.PrecacheEntityAssets<XSharp.Enemies.X1.GroundSineFaller>();

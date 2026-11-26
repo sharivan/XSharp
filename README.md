@@ -206,3 +206,11 @@ Select a bundle with `XSHARP_PLAYER` or set individual policies in the initializ
 callback. Games can configure armor, register special weapons, and enable the
 equipment menu with `XSHARP_PAUSE_MENU=1`. [Optional asset assemblies](docs/profile-asset-assemblies.md)
 provide profile descriptors and media for level precache.
+
+[Engine scripting](docs/scripting.md) provides private `LogicScript` scopes,
+Lua as the default language, an explicit capability API, frame-based delayed
+calls and deterministic save-state/demo restoration. Additional language
+adapters use the standalone `XSharp.Scripting` contracts. Imported level packages
+can declare scripts directly; the Penguin demo includes an embedded Lua example.
+[Declarative level audio](docs/level-audio.md) selects stage music from `level.json`
+or a Source-style `ambient_generic` entity; script control remains available.
