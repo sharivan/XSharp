@@ -1,12 +1,10 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal remains in progress. X1 and X2 now have runtime
+The native pause-menu goal remains in progress. X1, X2 and X3 now have runtime
 equipment displays, source-adapted cursor navigation, weapon preview palettes,
 reserve handling and menu save-state restoration. Their graphics load from
-approximately 42/46-KiB data packages, without runtime ROMs. Opening/closing
-clocks and original unpause input history are not integrated yet. X3 still
-requires native runtime integration; requesting its native presentation fails
-during precache rather than silently displaying a custom panel. The existing
+approximately 42/46/43-KiB data packages, without runtime ROMs. Opening/closing
+clocks and original unpause input history are not integrated yet. The existing
 custom equipment menu remains available.
 
 ## Profile and extension policy
@@ -14,9 +12,8 @@ custom equipment menu remains available.
 `PauseMenuProfile` has separate X1, X2 and X3 descendants and a custom profile.
 Each native `PlayerProfile` exposes its matching menu through a computed
 `PauseMenu` property. This preserves the existing serialized player-profile
-field layout. The X1/X2 asset player bundles apply their native menu descriptors.
-Automatic menu application from the plain player property, and native X3
-bundle integration, remain pending. A host can select a menu independently
+field layout. The X1/X2/X3 asset player bundles apply their native menu descriptors.
+Automatic menu application from the plain player property remains pending. A host can select a menu independently
 of the stage's source game.
 
 Zero selection is disabled. The X3 original's character screen and the
@@ -207,6 +204,49 @@ relevant code/data spans, package hash, fixture hash and validation scope.
 dotnet run --project tests/XSharp.LevelSmoke -c Debug -- --penguin 0 --native-pause-x2 --asset-package=<XSharp.Assets.X2.dll> --content-root=<XSharp-source-content-root> --capture=<output.png>
 ```
 
+## X3 equipment presentation and controller
+
+The X3 implementation adapts `$00:C6D6..C995` and `$00:D113..D5B8`, with
+actual data bank `$06`. Unlike X1/X2's movable color-math cursor windows, X3
+changes the tile palettes of the selected weapon, icon, reserve and label.
+The package keeps the original unavailable-Zero projection (`$1F11=4`), and
+shoulder-button inputs cannot activate its character page or select Zero.
+
+The [display fixture](../XSharp.Tests/Fixtures/Profiles/x3-native-menu-views.json)
+contains 96 original states: 16 armor masks, 16 Ride Armor inventory masks,
+intermediate HP/weapon/reserve/life values, weapon previews and cursor panels.
+All 5,505,024 compared pixels agree. This covers the static equipment page,
+not every animation or transition. `SessionContext.RideArmors` records the
+acquired Chimera, Kangaroo, Hawk and Frog models and survives session saves.
+It does not implement those vehicles' gameplay controllers.
+
+The native inventory has nine usable special-weapon slots. Menu setup clears
+the unused tenth entry at `$1FCE`; do not treat its label-less display table
+row as a second HYPER.C weapon. The canonical bindings for slots 1..9 are
+`acid_burst`, `parasitic_bomb`, `triad_thunder`, `spinning_blade`, `ray_splasher`,
+`gravity_well`, `frost_shield`, `tornado_fang` and `hyper_charge`.
+
+The [270-transition navigation trace](parity/pause-menus/x3-navigation.csv)
+covers full, sparse and absent-reserve layouts. It records the **mapped** input
+seen at the native dispatch and the raw SNES word, so emulator handling of
+opposing directions cannot be mistaken for a game-code priority. In this
+private configuration, simultaneous Up/Down arrived as Up, and Left/Right as
+Left. Controller-only source adaptation still preserves Down-before-Up and
+Right-before-Left in the native weapon pane when both mapped bits are supplied.
+Start is evaluated before equipment navigation, empty reserves do not activate,
+and inventory/return-weapon cursor state round-trips through menu saves.
+
+X3 menu sound commands `$1C`, `$1D` and `$5A` are mapped to Menu Cursor Move,
+Stage Exit Confirmation and Stage Exit Unavailable, with matching clip manifests
+and regeneration mappings. The [source/runtime record](parity/pause-menus/x3-runtime.json) pins these spans,
+asset/fixture checksums and validation boundaries. The muted DX9 smoke also
+verified menu/transfer save-load, device recreation, frozen simulation and
+57,344 exact GPU texels: [runtime](parity/pause-menus/x3-runtime.png),
+[original full inventory](parity/pause-menus/x3-full-inventory.png).
+Use `--native-pause-x3` in `tests/XSharp.LevelSmoke` or choose
+`XSHARP_PAUSE_MENU=x3` after mounting the X3 data assembly.
+Stage-exit eligibility/delay and opening/closing input clocks remain pending.
+
 ## Native input and unpause investigation
 
 Original input sampling stores current/previous/pressed controller words at
@@ -274,13 +314,12 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- Finish X3 inventory/presentation extraction into its data-only package,
-  including inventory pages. X1/X2 runtime packages are implemented.
-- Adapt X3 cursor rules, availability, sounds and energy bars. Finish native
-  opening/closing and game-specific exit behavior for X1/X2, including X1 empty-reserve edge cases.
+- Finish native opening/closing and game-specific exit behavior for all three
+  profiles, including X1 empty-reserve edge cases. Equipment packages and cursor
+  controllers are implemented for X1/X2/X3.
 - Implement native opening/closing clocks and input-history handling per game,
   retaining snapshot/demo reproducibility without stage RNG advancement.
-- Bind X3 presentation and host extension pages to the engine. Apply plain
+- Bind host extension pages to the engine. Apply plain
   player-property menu defaults when the matching presentations are available.
 - Validate transitions and held/pulsed actions against original captures, then
   perform muted runtime rendering checks. Keep Zero selection disabled.

@@ -6,28 +6,27 @@ using XSharp.Engine.Menus;
 using System.Collections.Immutable;
 using XSharp.Tools.Enemies;
 
-if (args.Length is 3 or 4 && args[0] is "--verify-x1" or "--verify-x2")
+if (args.Length is 3 or 4 && args[0] is "--verify-x1" or "--verify-x2" or "--verify-x3")
 {
     using var encoded = File.OpenRead(args[1]); var package = SnesMenuPackage.Load(encoded);
     string captureRoot = Path.GetFullPath(args[2]), label = args.Length == 4 ? args[3] : "opened";
     byte[] memory = File.ReadAllBytes(Path.Combine(captureRoot, label + "-WRAM.bin"));
-    bool x1 = args[0] == "--verify-x1";
+    bool x1 = args[0] == "--verify-x1", x3 = args[0] == "--verify-x3";
     int cursor = x1 ? memory[0x1ED2] : memory[0x1EE2] / 2;
-    int preview = x1 ? 0 : cursor <= 10 ? cursor : memory[0x1F00] / 2;
-    if (x1)
-    {
-        var colors = SnesTileRenderer.Palette(File.ReadAllBytes(Path.Combine(captureRoot, label + "-CGRAM.bin")));
-        preview = Enumerable.Range(0, 9).First(index => package.PreviewPalette(index).Span.SequenceEqual(colors));
-    }
-    NativePauseMenuView defaults = x1 ? new X1PauseMenuView() : new X2PauseMenuView();
+    int preview = 0;
+    var colors = SnesTileRenderer.Palette(File.ReadAllBytes(Path.Combine(captureRoot, label + "-CGRAM.bin")));
+    preview = Enumerable.Range(0, x1 ? 9 : x3 ? 10 : 11).First(index => package.PreviewPalette(index).Span.SequenceEqual(colors));
+    NativePauseMenuView defaults = x1 ? new X1PauseMenuView() : x3 ? new X3PauseMenuView { RideArmorMask = memory[0x1FD7] & 15 } : new X2PauseMenuView();
+    int weaponBase = x1 ? 0x1F88 : x3 ? 0x1FBC : 0x1FBB, tankBase = x1 ? 0x1F83 : x3 ? 0x1FB7 : 0x1FB6;
     var view = defaults with
     {
-        Health = memory[x1 ? 0xBCF : 0x9FF] & 0x7F, HealthCapacity = memory[x1 ? 0x1F9A : 0x1FD1], Lives = memory[x1 ? 0x1F80 : 0x1FB3],
-        ArmorMask = memory[x1 ? 0x1F99 : 0x1FD0] & 15, Cursor = cursor, PreviewWeapon = preview,
-        WeaponEnergy = Enumerable.Range(0, x1 ? 8 : 10).Select(i => (memory[(x1 ? 0x1F88 : 0x1FBB) + i * 2] & 64) == 0 ? -1 : memory[(x1 ? 0x1F88 : 0x1FBB) + i * 2] & 31).ToImmutableArray(),
-        TankEnergy = Enumerable.Range(0, 4).Select(i => (memory[(x1 ? 0x1F83 : 0x1FB6) + i] & 128) == 0 ? -1 : memory[(x1 ? 0x1F83 : 0x1FB6) + i] & 15).ToImmutableArray()
+        Health = memory[x1 ? 0xBCF : 0x9FF] & 0x7F, HealthCapacity = memory[x1 ? 0x1F9A : x3 ? 0x1FD2 : 0x1FD1],
+        Lives = memory[x1 ? 0x1F80 : x3 ? 0x1FB4 : 0x1FB3], ArmorMask = memory[x1 ? 0x1F99 : x3 ? 0x1FD1 : 0x1FD0] & 15,
+        Cursor = cursor, PreviewWeapon = preview,
+        WeaponEnergy = Enumerable.Range(0, x1 ? 8 : x3 ? 9 : 10).Select(i => (memory[weaponBase + i * 2] & 64) == 0 ? -1 : memory[weaponBase + i * 2] & 31).ToImmutableArray(),
+        TankEnergy = Enumerable.Range(0, 4).Select(i => (memory[tankBase + i] & 128) == 0 ? -1 : memory[tankBase + i] & 15).ToImmutableArray()
     };
-    INativePauseMenuRaster renderer = x1 ? new X1PauseMenuRaster(package) : new X2PauseMenuRaster(package);
+    INativePauseMenuRaster renderer = x1 ? new X1PauseMenuRaster(package) : x3 ? new X3PauseMenuRaster(package) : new X2PauseMenuRaster(package);
     uint[] pixels = new uint[256 * 224]; renderer.Render(pixels, view);
     byte[] goldBytes = File.ReadAllBytes(Path.Combine(captureRoot, label + ".bgra"));
     int matches = Enumerable.Range(0, pixels.Length).Count(i => pixels[i] == BinaryPrimitives.ReadUInt32LittleEndian(goldBytes.AsSpan(i * 4, 4)));

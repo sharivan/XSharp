@@ -1076,6 +1076,26 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/6d929d8b12a53761cb7628d3a880fe2f5cc1b29c67923b7ca7affe2ca2698ded.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-1C-menu-cursor-move.flac",
+      "originalManifest": "X3/Sfx/Clips/6d929d8b12a53761cb7628d3a880fe2f5cc1b29c67923b7ca7affe2ca2698ded.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-1C-menu-cursor-move.flac.clip.json",
+      "sha256": "1558B17C207BBDF65A0EE4FD531A1A0F8958C8DF12BD7167922C2B1496017044",
+      "pcmSha256": "97D52F4B3D231FF67EDC2CE865741B6AB4E774FE44EEE93DBA65125B485B3ED1",
+      "deduplicationKey": "6d929d8b12a53761cb7628d3a880fe2f5cc1b29c67923b7ca7affe2ca2698ded"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/7f9e0c5a49ac8e2da3de3d64f944340b1a62c6a8bbe2a71a3964c679fcf24eed.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-1D-stage-exit-confirmation.flac",
+      "originalManifest": "X3/Sfx/Clips/7f9e0c5a49ac8e2da3de3d64f944340b1a62c6a8bbe2a71a3964c679fcf24eed.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-1D-stage-exit-confirmation.flac.clip.json",
+      "sha256": "047FC1152BD9C5C7F3728E1479A8D02CDB03C17B233171E7AD3951BF684117EC",
+      "pcmSha256": "46B8F880B6C8955D2FFD463979D8B10F721D812259007EE8375A0AA1FCE209A9",
+      "deduplicationKey": "7f9e0c5a49ac8e2da3de3d64f944340b1a62c6a8bbe2a71a3964c679fcf24eed"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac",
       "renamedFile": "X3/Sfx/Clips/x3-20-enemy-damage.flac",
       "originalManifest": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac.clip.json",
@@ -1183,6 +1203,16 @@
       "sha256": "A93A03A1A05532784833105325B429CD8DC164466388740B75AFF95227E64865",
       "pcmSha256": "B71FC1E7D015E0FDA2794EF2336822CF311898B1845BC0C79EA1E8D0601B81AA",
       "deduplicationKey": "89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-5A-stage-exit-unavailable.flac",
+      "originalManifest": "X3/Sfx/Clips/f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-5A-stage-exit-unavailable.flac.clip.json",
+      "sha256": "EBFF573519AFF87707E82F346E0354D95EB48AC341DAAA4A8E423E5423CDDB41",
+      "pcmSha256": "BAB81739D3E0F7F6A394C520BD85A3784B83BA86D0F00283F6A8F0A8397B581B",
+      "deduplicationKey": "f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00"
     }
   ]
 }

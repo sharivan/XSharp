@@ -25,6 +25,7 @@ internal static class NativePauseMenuSmoke
         Require(manager.TryCollect(PersistentItemKind.SubTank, "native-menu-tank"), "Failed to acquire a reserve.");
         manager.Context.SubTankEnergy["native-menu-tank"] = 14;
         manager.Context.Armor = ArmorParts.Helmet | ArmorParts.Legs;
+        if (game == OriginalGame.X3) manager.Context.RideArmors = RideArmorModels.Chimera | RideArmorModels.Hawk;
         player.Health = engine.HealthCapacity - 4;
         void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
         void Press(XSharp.Engine.Keys keys) { Tick(keys); Tick(XSharp.Engine.Keys.NONE); }

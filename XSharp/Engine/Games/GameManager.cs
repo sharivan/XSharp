@@ -10,6 +10,8 @@ namespace XSharp.Engine.Games;
 
 [Flags]
 public enum ArmorParts { None = 0, Helmet = 1, Body = 2, Arms = 4, Legs = 8 }
+[Flags]
+public enum RideArmorModels { None = 0, Chimera = 1, Kangaroo = 2, Hawk = 4, Frog = 8 }
 public enum PersistentItemKind { HeartTank, SubTank }
 
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
@@ -18,12 +20,15 @@ public class SessionContext
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
     public ArmorParts Armor { get; set; }
+    /// <summary>Acquired X3 Ride Armor models, independent of the equipped player armor.</summary>
+    public RideArmorModels RideArmors { get; set; }
     public Dictionary<string, int> WeaponEnergy { get; set; } = new(StringComparer.Ordinal);
     public string SelectedWeaponId { get; set; }
     public virtual void Validate()
     {
         if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
+            (RideArmors & ~(RideArmorModels.Chimera | RideArmorModels.Kangaroo | RideArmorModels.Hawk | RideArmorModels.Frog)) != 0 ||
             WeaponEnergy == null || WeaponEnergy.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value < 0) ||
             SelectedWeaponId != null && !WeaponEnergy.ContainsKey(SelectedWeaponId))
             throw new InvalidDataException("Invalid session state.");

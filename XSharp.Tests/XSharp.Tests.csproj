@@ -34,8 +34,11 @@
     <EmbeddedResource Include="Fixtures/Profiles/pause-menu-x3-extensions.json" LogicalName="Profiles/Tests/pause-menu-x3-extensions.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Menus/equipment.xmenu" LogicalName="Menus/X2/equipment.xmenu" />
     <EmbeddedResource Include="Fixtures/Profiles/x2-native-menu-views.json" LogicalName="Fixtures/x2-native-menu-views.json" />
+    <EmbeddedResource Include="../XSharp.Assets.X3/Menus/equipment.xmenu" LogicalName="Menus/X3/equipment.xmenu" />
+    <EmbeddedResource Include="Fixtures/Profiles/x3-native-menu-views.json" LogicalName="Fixtures/x3-native-menu-views.json" />
     <EmbeddedResource Include="../XSharp.Assets.X1/Menus/equipment.xmenu" LogicalName="Menus/X1/equipment.xmenu" />
     <EmbeddedResource Include="Fixtures/Profiles/x1-native-menu-views.json" LogicalName="Fixtures/x1-native-menu-views.json" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x3-navigation.csv" LogicalName="Fixtures/x3-native-menu-navigation.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-navigation.csv" LogicalName="Fixtures/x1-native-menu-navigation.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-reserve-activation.csv" LogicalName="Fixtures/x1-native-menu-reserve.csv" />
     <None Include="../docs/objects/x1-ride-armor-source.json" Link="Fixtures/X1/ride-armor-source.json" CopyToOutputDirectory="PreserveNewest" />

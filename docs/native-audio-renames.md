@@ -119,6 +119,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `d5995c31bdab9a171b82794d53a23176c27a03e684833d895c3468214699e47a.flac` | `x3-17-sub-tank-fully-charged.flac` |
 | X3 | `6210dc0eb2f6884882b53d5834ad8bd361b75cfd585deb46affb32bb4ebbd25a.flac` | `x3-19-heart-and-sub-tank-pickup.flac` |
 | X3 | `0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a.flac` | `x3-1A-extra-life-pickup.flac` |
+| X3 | `6d929d8b12a53761cb7628d3a880fe2f5cc1b29c67923b7ca7affe2ca2698ded.flac` | `x3-1C-menu-cursor-move.flac` |
+| X3 | `7f9e0c5a49ac8e2da3de3d64f944340b1a62c6a8bbe2a71a3964c679fcf24eed.flac` | `x3-1D-stage-exit-confirmation.flac` |
 | X3 | `fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac` | `x3-20-enemy-damage.flac` |
 | X3 | `967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac` | `x3-23-enemy-explosion.flac` |
 | X3 | `adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac` | `x3-29-walk-blaster-projectile-launch.flac` |
@@ -130,5 +132,6 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
+| X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 
-Current inventory: 118 renamed audio files and 118 renamed individual manifests.
+Current inventory: 121 renamed audio files and 121 renamed individual manifests.
