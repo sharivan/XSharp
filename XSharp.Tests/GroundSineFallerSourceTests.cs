@@ -20,6 +20,9 @@ public sealed class GroundSineFallerSourceTests
             Assert.Equal(span.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(rom.Read(
                 Convert.ToInt32(span.GetProperty("address").GetString(), 16), span.GetProperty("length").GetInt32()))));
         foreach (var segment in GroundSineFaller.Data.Art.OriginalAnimation.Segments) Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
+        var terrain = rom.Read(0x86C8DA, 5);
+        Assert.Equal(new X1TerrainCollider(unchecked((sbyte)terrain[0]), unchecked((sbyte)terrain[1]), terrain[2], terrain[3], terrain[4]),
+            GroundSineFaller.TerrainCollider);
         Assert.Equal(25, SpriteExtractor.Frames(rom, 0x13).Frames.Count);
         var colors = GraphicsDecoder.Palette(SpriteExtractor.ReadPalette(rom, 0xC6).Raw);
         for (int i = 0; i < colors.Length; i++)

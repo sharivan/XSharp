@@ -926,8 +926,8 @@
         },
         {
           "address": "86C8D5",
-          "length": 5,
-          "sha256": "316942818DC9709CD0F583ED8CD5C512A1FCECD50CD58A7933F7ADE1F9DD5A57",
+          "length": 10,
+          "sha256": "FF397BC3B352DAF7EC2EF2D8614912C20F2FCFFB47EE6CB377257D0F97BC57D7",
           "source": "docs/enemies/native/ground-sine-faller-source.json"
         },
         {

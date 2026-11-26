@@ -209,6 +209,9 @@ Paired original runtime/camera/pool fine tuning remains distinct from this
 functional source conversion. Imported Penguin DX9 smoke verifies floor/settling,
 terminal frame24, source one-HP buster death, explosion23, prepared audio and
 save/RNG continuation.
+The ten-byte descriptor keeps combat geometry `(0,-2;11,11)` separate from
+terrain geometry `(0,3;11,7;inset0)` at descriptor+5. The live terrain adapter is
+checked directly against those five ROM bytes; it does not reuse the damage box.
 
 [Flamer](flamer-source.json) now runs its source facing/proximity body and four
 separate object38 flame links using group5A scripts0..3. The body waits3, attacks

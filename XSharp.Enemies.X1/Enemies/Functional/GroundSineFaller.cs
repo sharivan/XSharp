@@ -17,6 +17,8 @@ public sealed class GroundSineFaller : OriginalAnimatedEnemy
         new(EnemyMotion.Fly, Health: 1, Damage: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     internal GroundSineFallerMotion Motion { get; private set; }
+    // $86:C8D5 contains combat data; its five-byte terrain portion starts at C8DA.
+    internal static X1TerrainCollider TerrainCollider => new(0, 3, 11, 7, 0);
     private byte below, side;
     public GroundSineFaller() { Subtype = 1; }
     [Precache] internal static void Precache()
@@ -47,7 +49,7 @@ public sealed class GroundSineFaller : OriginalAnimatedEnemy
     {
         var result = X1EnemyTerrain.Resolve(query.Moved, unchecked((ushort)query.Previous.X.Floor()),
             unchecked((ushort)query.Previous.Y.Floor()), query.Upward, query.Gravity, query.Airborne,
-            Direction == Direction.RIGHT, new(0, -2, 11, 11, 0), p => CollisionAt((p.X, p.Y)), below, side);
+            Direction == Direction.RIGHT, TerrainCollider, p => CollisionAt((p.X, p.Y)), below, side);
         below = result.Below; side = result.Side; return result;
     }
     protected override void OnHurt(Sprite victim, FixedSingle damage)

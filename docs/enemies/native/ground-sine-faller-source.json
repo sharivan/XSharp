@@ -27,9 +27,9 @@
     },
     {
       "address": "86C8D5",
-      "length": 5,
-      "sha256": "316942818DC9709CD0F583ED8CD5C512A1FCECD50CD58A7933F7ADE1F9DD5A57",
-      "purpose": "NPC terrain/combat box center0,-2 half11,11"
+      "length": 10,
+      "sha256": "FF397BC3B352DAF7EC2EF2D8614912C20F2FCFFB47EE6CB377257D0F97BC57D7",
+      "purpose": "Complete independent combat box at C8D5 and five-byte terrain descriptor at C8DA"
     },
     {
       "address": "86EF37",
@@ -77,7 +77,7 @@
     "entry": "Fall2px/update until below cameraTop+32; source anchor range gates escape.",
     "pursuit": "Prepare down64/256, select direction from integer target X. Accelerate64/256 horizontally, move, then clamp stored speed4px. Crossing X changes acceleration to32/256 opposite travel until zero, then reacquire.",
     "contact": "Accepted player damage latches escape. Chasing switches to escape without movement that update; next tick rises4px.",
-    "terrain": "Ground variant sweeps reviewed X1 NPC terrain after pursuit/escape, center(0,-2), half(11,11). Side/head contact enters mode8; floor contact mode10.",
+    "terrain": "Ground variant sweeps reviewed X1 NPC terrain after pursuit/escape. Combat C8D5: center(0,-2), half(11,11). Independent terrain C8DA: center(0,3), half(11,7), inset0. Side/head contact enters mode8; floor contact mode10.",
     "fall": "Mode8 initializes script1, horizontal/upward zero, gravity64/256; source does not advance animation in this state. Floor advances directly to mode10/phase2.",
     "ground": "Mode10 plays script1 to marker, script2 and48 updates sinking0.25px/update, then script3; terminal frame24 remains until culling or destruction.",
     "weapon": "Nonlethal receiver clears horizontal speed; selector3 values and native drop0 before explosion23 connected."
@@ -102,6 +102,7 @@
     "regression": "Flamer, existing SineFaller, X1 NPC terrain, all optional actor art, inventory and58 remaining generic-idle actors; native common hit/explosion audio.",
     "dx9": "Imported X1 Penguin with X1 physics/player/buster/common audio. Ground pursuit/floor/settling, frame24, silent actions, normal-buster one-HP death, explosion23, prepared sounds and full save/RNG continuation pass.",
     "notRun": "No full-suite rerun or paired original-game runtime capture.",
-    "build": "LevelSmoke builds successfully; one existing CS0067 warning for Sprite.MoveEvent, zero errors."
+    "build": "LevelSmoke builds successfully; one existing CS0067 warning for Sprite.MoveEvent, zero errors.",
+    "descriptorCorrection": "The initial adapter reused the combat shape for NPC terrain. It now reads/retains the separate native terrain geometry at descriptor+5; a pinned-source assertion verifies the live adapter descriptor."
   }
 }

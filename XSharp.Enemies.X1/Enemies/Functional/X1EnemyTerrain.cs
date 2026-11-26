@@ -3,6 +3,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
+/// <summary>Five terrain bytes at a native descriptor+5; the preceding combat box is independent.</summary>
 internal readonly record struct X1TerrainCollider(sbyte X,sbyte Y,byte HalfWidth,byte HalfHeight,byte Inset);
 internal readonly record struct X1TerrainSample(byte Phase,ushort X,ushort Y);
 internal readonly record struct X1TerrainResult(Vector Origin,byte Contact,byte Below,byte Side,byte Airborne,byte Gravity);
