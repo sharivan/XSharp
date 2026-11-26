@@ -5,17 +5,18 @@ using XSharp.Engine;
 using XSharp.Engine.Games;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
+using XSharp.Engine.Content;
 
 internal static class NativePauseMenuSmoke
 {
-    public static void Configure(BaseEngine engine)
+    public static void Configure(BaseEngine engine, OriginalGame game = OriginalGame.X2)
     {
-        engine.PauseMenu = PauseMenuProfile.X2;
-        engine.CommonAudio = CommonAudioProfile.X2;
+        engine.PauseMenu = PauseMenuProfile.FromName(game.ToString());
+        engine.CommonAudio = CommonAudioProfile.FromName(game.ToString());
         engine.RegisterSpecialWeapon(new("native-menu-fixture", "Native menu fixture", 28, 1), _ => false);
         engine.BindNativePauseMenuWeapon(1, "native-menu-fixture");
     }
-    public static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input, string? capture)
+    public static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input, string? capture, OriginalGame game = OriginalGame.X2)
     {
         var manager = (CampaignGameManager)engine.GameManager;
         var player = engine.Player;
@@ -27,23 +28,34 @@ internal static class NativePauseMenuSmoke
         player.Health = engine.HealthCapacity - 4;
         void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
         void Press(XSharp.Engine.Keys keys) { Tick(keys); Tick(XSharp.Engine.Keys.NONE); }
-        var controller = (X2PauseMenuController)typeof(BaseEngine).GetField("nativePauseController", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        var controller = (INativePauseMenuController)typeof(BaseEngine).GetField("nativePauseController", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         Press(XSharp.Engine.Keys.START); Require(engine.Paused && controller.Cursor == 0, "Native menu failed to open.");
         long frame = engine.FrameCounter; var rng = engine.RNG.Value; var position = engine.Player.Origin;
         Press(XSharp.Engine.Keys.DOWN);
         Require(controller.Cursor == 1 && engine.SelectedSpecialWeapon == null, "Cursor preview changed the equipped weapon before closing.");
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, Encoding.UTF8, true)) engine.Serialize(writer);
-        Press(XSharp.Engine.Keys.RIGHT); Require(controller.Cursor == 11, "Reserve navigation did not enter the native grid.");
+        var enterTank = game == OriginalGame.X1 ? XSharp.Engine.Keys.DOWN : XSharp.Engine.Keys.RIGHT;
+        int tankCursor = game == OriginalGame.X1 ? 10 : 11;
+        Press(enterTank); Require(controller.Cursor == tankCursor, "Reserve navigation did not enter the native grid.");
         saved.Position = 0;
         using (var reader = new BinaryReader(saved, Encoding.UTF8, true)) engine.Deserialize(reader);
         Require(engine.Paused && controller.Cursor == 1, "Save/load lost the native cursor.");
         typeof(BaseEngine).GetMethod("ResetDevice", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null);
         Tick(XSharp.Engine.Keys.NONE);
         Require(engine.Paused && controller.Cursor == 1, "Device recreation lost the native menu state.");
-        Press(XSharp.Engine.Keys.RIGHT); Press(XSharp.Engine.Keys.SHOT);
-        Require(manager.Context.ActiveSubTank?.Game == XSharp.Engine.Content.OriginalGame.X2,
+        Press(enterTank); Press(XSharp.Engine.Keys.SHOT);
+        Require(manager.Context.ActiveSubTank?.Game == game,
             "Menu reserve cadence followed the stage instead of the selected menu profile.");
+        if (game == OriginalGame.X1) Require(manager.Context.ActiveSubTank?.NativeHealthPerStep == 1,
+            "X1 activation did not preserve the original HP-dependent reserve lookup.");
+        using var transferSaved = new MemoryStream();
+        using (var writer = new BinaryWriter(transferSaved, Encoding.UTF8, true)) engine.Serialize(writer);
+        Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE);
+        transferSaved.Position = 0;
+        using (var reader = new BinaryReader(transferSaved, Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(manager.Context.ActiveSubTank?.Game == game && (game != OriginalGame.X1 || manager.Context.ActiveSubTank.NativeHealthPerStep == 1),
+            "Save/load lost native reserve activation state.");
         for (int tick = 0; tick < 64; tick++) Tick(XSharp.Engine.Keys.NONE);
         Require(engine.Player.Health == engine.HealthCapacity && manager.Context.ActiveSubTank == null, "Native reserve transfer did not finish.");
         Require(engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position,
@@ -61,11 +73,17 @@ internal static class NativePauseMenuSmoke
                 if (unchecked((uint)image.GetPixel(x * sx + sx / 2, y * sy + sy / 2).ToArgb()) == expected[y * 256 + x]) matches++;
             Require(matches == expected.Length, $"GPU menu readback differed from CPU pixels: {matches}/{expected.Length}.");
         }
-        Press(XSharp.Engine.Keys.LEFT); Require(controller.Cursor == 1, "Return from reserve lost the weapon cursor.");
+        if (game == OriginalGame.X1)
+        {
+            Require(controller.Cursor == 0 && controller.PreviewWeapon == 1, "X1 did not restore the equipped cursor while retaining the palette preview.");
+            Press(XSharp.Engine.Keys.DOWN);
+        }
+        else Press(XSharp.Engine.Keys.LEFT);
+        Require(controller.Cursor == 1, "Return from reserve lost the weapon cursor.");
         Press(XSharp.Engine.Keys.START);
         Require(!engine.Paused && engine.SelectedSpecialWeapon?.Id == "native-menu-fixture", "Closing did not commit the selected weapon.");
-        Console.WriteLine(JsonSerializer.Serialize(new { nativePauseX2 = true, stage = engine.CurrentGame.ToString(),
-            precached = true, saveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
+        Console.WriteLine(JsonSerializer.Serialize(new { nativePause = game.ToString(), stage = engine.CurrentGame.ToString(),
+            precached = true, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
             gpuPixelsCompared = capture == null ? 0 : 256 * 224 }));
         return 0;
     }

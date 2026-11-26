@@ -186,6 +186,26 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/b8ba761d6e18e7f8d7b86f368625a46b636592e1863b9dae12253b136ac09120.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-2C-menu-cursor-move.flac",
+      "originalManifest": "X1/Sfx/Clips/b8ba761d6e18e7f8d7b86f368625a46b636592e1863b9dae12253b136ac09120.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-2C-menu-cursor-move.flac.clip.json",
+      "sha256": "28512CCE9539B327371BFCF9259B161D80FD5F8ECCDCC40E8B12BEE02C8198B2",
+      "pcmSha256": "316D341898A9FF6C20CFD1771E055526AA0F7FFD113BFBA8ABAC0E8BBF5EC5AD",
+      "deduplicationKey": "b8ba761d6e18e7f8d7b86f368625a46b636592e1863b9dae12253b136ac09120"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/af3421fd62bcada4e72622c10533fd992b9b55e44c6c1fdbe5637c4b4c3ef659.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-2D-stage-exit-confirmation.flac",
+      "originalManifest": "X1/Sfx/Clips/af3421fd62bcada4e72622c10533fd992b9b55e44c6c1fdbe5637c4b4c3ef659.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-2D-stage-exit-confirmation.flac.clip.json",
+      "sha256": "1FDF8DE7827B8B5B6E864BD0AD2B17E0A00124075C7C6636AD7051071BD2E629",
+      "pcmSha256": "7FF4B63FB1E68E984F3A4818551C3BDABD4D831367B5D2DB7A39B47BDDFFACA0",
+      "deduplicationKey": "af3421fd62bcada4e72622c10533fd992b9b55e44c6c1fdbe5637c4b4c3ef659"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac",
       "renamedFile": "X1/Sfx/Clips/x1-2F-planty-emergence.flac",
       "originalManifest": "X1/Sfx/Clips/b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac.clip.json",
@@ -436,6 +456,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/eaaffafedcf310b487579120d69d43612b874c98379416fad543af3f96f6b215.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-74-stage-exit-unavailable.flac",
+      "originalManifest": "X1/Sfx/Clips/eaaffafedcf310b487579120d69d43612b874c98379416fad543af3f96f6b215.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-74-stage-exit-unavailable.flac.clip.json",
+      "sha256": "2ED12CA15906BA0E1D74C1675319ED6AD30FC7312F91AD1C5ECA8679940B6ACC",
+      "pcmSha256": "E465095EF1615CC586EBAE8F998AE7D456A37DBCA7A7C0CFAA99156372EF6B15",
+      "deduplicationKey": "eaaffafedcf310b487579120d69d43612b874c98379416fad543af3f96f6b215"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac",
       "renamedFile": "X1/Sfx/Clips/x1-78-ice-projectile-break.flac",
       "originalManifest": "X1/Sfx/Clips/10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac.clip.json",
@@ -613,6 +643,26 @@
       "sha256": "8B30D00ECA73E3A168DB46D88F4E5EBE435109B5B536DC1EA878484B5F88CAC1",
       "pcmSha256": "5EE9C35E7A632F55108CB3926709BAC868A53E3CCD90E2AD785EFC75D3DC4845",
       "deduplicationKey": "c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/c818370542ce563e7f572115f48ef5661339de941283d4c4a05aa205e72a3cc0.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-1C-menu-cursor-move.flac",
+      "originalManifest": "X2/Sfx/Clips/c818370542ce563e7f572115f48ef5661339de941283d4c4a05aa205e72a3cc0.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-1C-menu-cursor-move.flac.clip.json",
+      "sha256": "BC1C00DD9E316DEDBCE52F9596B7A80A1812A320C42221128692E8F0DD1777D8",
+      "pcmSha256": "48FD5733B0F756A74125D286A396C8872E32649751B7A4A2AEDA97779EECAF17",
+      "deduplicationKey": "c818370542ce563e7f572115f48ef5661339de941283d4c4a05aa205e72a3cc0"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/3e9182e0f15a31bf6f58098d72c4baebb444058a292c63ca8dd5f1478859f819.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-1D-stage-exit-confirmation.flac",
+      "originalManifest": "X2/Sfx/Clips/3e9182e0f15a31bf6f58098d72c4baebb444058a292c63ca8dd5f1478859f819.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-1D-stage-exit-confirmation.flac.clip.json",
+      "sha256": "5EC236444D886E9E12CFF20BDF84AF5F3B9530A0D9551669008820438E4FA0DE",
+      "pcmSha256": "1BA0A5729FBFEC9622EBE2D33493B767125F3CD3ED0FB891A9BD1C6042CB458D",
+      "deduplicationKey": "3e9182e0f15a31bf6f58098d72c4baebb444058a292c63ca8dd5f1478859f819"
     },
     {
       "game": "X2",
@@ -823,6 +873,16 @@
       "sha256": "4B736864EA4AAEBE697B78E8D6D57C6DBAB54F5677AEA0447F01C108A92FC65D",
       "pcmSha256": "24FD307E80DD841B0F849D3C4A0474E0207FDB75BA4E0D114C9C1362E7658E2F",
       "deduplicationKey": "d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-5A-stage-exit-unavailable.flac",
+      "originalManifest": "X2/Sfx/Clips/afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-5A-stage-exit-unavailable.flac.clip.json",
+      "sha256": "5D9A69B75DC73F5C738564803C3B478567EFED8A8B439B9094A97A584C49206B",
+      "pcmSha256": "801A318AFC10A4CF87B5619189E22FA19A75CCC2A1D56BABD7B8B0A0B4BDFBB0",
+      "deduplicationKey": "afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150"
     },
     {
       "game": "X2",

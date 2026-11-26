@@ -70,12 +70,15 @@ public sealed class CampaignContext : SessionContext
 /// <summary>A reserve transfer in progress while the game is paused.</summary>
 public sealed record SubTankTransfer(string TankId, OriginalGame Game, bool Full, int Remaining, int TicksUntilStep)
 {
+    /// <summary>Zero retains the custom reserve policy. Native X1 captures its original activation result.</summary>
+    public int NativeHealthPerStep { get; init; }
     internal int Cadence => Game == OriginalGame.X1 ? 4 : 2;
-    internal int HealthPerStep => Game == OriginalGame.X1 && Full ? 2 : 1;
+    internal int HealthPerStep => NativeHealthPerStep != 0 ? NativeHealthPerStep : Game == OriginalGame.X1 && Full ? 2 : 1;
 
     internal bool IsValid(CampaignContext context)
     {
         if (TankId == null || !context.SubTanks.Contains(TankId) || !Enum.IsDefined(Game) ||
+            NativeHealthPerStep is < 0 or > 2 || NativeHealthPerStep != 0 && Game != OriginalGame.X1 ||
             TicksUntilStep < 1 || TicksUntilStep > Cadence || Remaining is < 1 or > CampaignContext.SubTankCapacity * 2)
             return false;
 

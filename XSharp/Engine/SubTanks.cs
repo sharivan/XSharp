@@ -2,6 +2,7 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
+using XSharp.Engine.Menus;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine;
@@ -49,7 +50,11 @@ public abstract partial class BaseEngine
         var game = PauseMenu?.SourceGame ?? CurrentGame;
         int steps = full && game != OriginalGame.X1 ? 2 * units : units;
         campaign.SubTankEnergy[id] = units;
-        var transfer = new SubTankTransfer(id, game, full, steps, 0);
+        var transfer = new SubTankTransfer(id, game, full, steps, 0)
+        {
+            NativeHealthPerStep = PauseMenu?.SourceGame == OriginalGame.X1
+                ? X1PauseMenuController.ReserveHealthPerStep((X1PauseMenuView)GetNativePauseView()) : 0
+        };
         campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.Cadence };
         return true;
     }

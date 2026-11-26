@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "codeBank": "80",
+  "dataBank": "86",
+  "sourceSpans": [
+    {
+      "address": "80C695",
+      "length": 582,
+      "sha256": "03543948D8FA4EB00565927EE978917723D97130D6C740F58BD1DCD8555B1AEE",
+      "purpose": "Two-column cursor navigation, action priority and activation"
+    },
+    {
+      "address": "80CA96",
+      "length": 801,
+      "sha256": "5AF650015A2C70A6D913CCC0B948759191CFBBF672BE0804B2E630E982327F7F",
+      "purpose": "Native labels, icons, HP/lives, weapon and reserve meters"
+    },
+    {
+      "address": "86A03F",
+      "length": 512,
+      "sha256": "084ECF00E2B0D6136281070142BEBA6D78929C746F9991623079B34A81B11164",
+      "purpose": "Native selection windows and display/DMA tables"
+    }
+  ],
+  "graphicsAsset": {
+    "path": "XSharp.Assets.X1/Menus/equipment.xmenu",
+    "bytes": 42663,
+    "sha256": "4155D22B492635FB0547B498FDCD8AA61EE7278D989E07F4CF9E95E14BCAB14A"
+  },
+  "fixture": {
+    "path": "XSharp.Tests/Fixtures/Profiles/x1-native-menu-views.json",
+    "sha256Lf": "DFA0ED1DDD2018665E0FE338D1A9FE02CEB2EE17ED5FAD0CBB516487E4348C5E",
+    "states": 72,
+    "totalExactPixels": 4128768
+  },
+  "navigation": {
+    "path": "docs/parity/pause-menus/x1-navigation.csv",
+    "sha256Lf": "27321171BEE8D2DC9911CDF2CE70047287B2AC4791FF14243DBB66BCE8CA7BFE",
+    "transitions": 252,
+    "layouts": [
+      "full",
+      "sparse",
+      "no-tanks"
+    ]
+  },
+  "reserveActivation": {
+    "path": "docs/parity/pause-menus/x1-reserve-activation.csv",
+    "sha256Lf": "532182762C96038F7C7E78CF4882E80E653A06C8BCCBACC5C9CF2D40021C172E",
+    "healthValues": 31,
+    "firstGainEveryUpdates": 4,
+    "alias": "1F83 + byte(HP - 10)",
+    "unmappedReadBelowTenHP": 31
+  },
+  "runtime": {
+    "renderer": "Direct3D9",
+    "muted": true,
+    "stage": "Imported X1 Penguin",
+    "gpuTexelsComparedExactly": 57344,
+    "validated": [
+      "precache",
+      "navigation",
+      "preview",
+      "deferred selection",
+      "menu save/load",
+      "v1 X2 snapshot adapter",
+      "reserve transfer save/load",
+      "device recreation",
+      "frozen simulation RNG and position"
+    ]
+  },
+  "boundary": "Native display/cursor/activation checks and muted DX9 runtime. X3, opening/closing/unpause clocks, stage-exit restrictions/delay and empty-reserve activation remain incomplete. Other ROM revisions/nonstandard padding/high bytes need separate evidence."
+}

@@ -5,22 +5,17 @@ using XSharp.Graphics.Snes;
 namespace XSharp.Engine.Menus;
 
 /// <summary>Native display units, not mutable gameplay/session objects. -1 means not acquired.</summary>
-public sealed record X2PauseMenuView
+public sealed record X2PauseMenuView : NativePauseMenuView
 {
-    public int Health { get; init; } = 16;
-    public int HealthCapacity { get; init; } = 16;
-    public int Lives { get; init; } = 2;
-    public int ArmorMask { get; init; }
-    public int Cursor { get; init; }
-    public int PreviewWeapon { get; init; }
-    public ImmutableArray<int> WeaponEnergy { get; init; } = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-    public ImmutableArray<int> TankEnergy { get; init; } = [-1, -1, -1, -1];
+    public X2PauseMenuView() { WeaponEnergy = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; }
 }
 
 /// <summary>Original X2 tilemap updates adapted from $00:C838..CB04, DB=$06.
 /// Each instance owns scratch buffers; it performs no IO and requires no render/audio device.</summary>
-public sealed class X2PauseMenuRaster
+public sealed class X2PauseMenuRaster : INativePauseMenuRaster
 {
+    void INativePauseMenuRaster.Render(Span<uint> pixels, NativePauseMenuView view) => Render(pixels,
+        view as X2PauseMenuView ?? throw new ArgumentException("An X2 menu view is required.", nameof(view)));
     private readonly SnesMenuPackage package;
     private readonly byte[] vram = new byte[65536], mask = new byte[256 * 224];
 

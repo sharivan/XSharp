@@ -30,6 +30,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `5ebe82594010c7eac2b8acb7694043fc0bfe0faf4b50421f76f2d3c6181c3b20.flac` | `x1-28-extra-life-pickup.flac` |
 | X1 | `e0a9ae0d012aec724070c220fea371e198daea542f692502df96f4cc401f6283.flac` | `x1-29-heart-and-sub-tank-pickup.flac` |
 | X1 | `f1bd761d8b2b4546243f8d04c8fc33f7cb8e787212240528f5705b26c15b4123.flac` | `x1-2B-sub-tank-fully-charged.flac` |
+| X1 | `b8ba761d6e18e7f8d7b86f368625a46b636592e1863b9dae12253b136ac09120.flac` | `x1-2C-menu-cursor-move.flac` |
+| X1 | `af3421fd62bcada4e72622c10533fd992b9b55e44c6c1fdbe5637c4b4c3ef659.flac` | `x1-2D-stage-exit-confirmation.flac` |
 | X1 | `b014649a590c433e2c697fc59ee4de331231d239215d9cd4fe668c2ff28afdcf.flac` | `x1-2F-planty-emergence.flac` |
 | X1 | `f3b37b825fe19d3a7f2a185d304f003dc94020278f46b33ca8d0a714cb4fb7b3.flac` | `x1-33-enemy-laser-shot.flac` |
 | X1 | `638955c86e96eb98bd5abe1ec5540b5916a81555b13ddb69a1f9be548ff3fc40.flac` | `x1-34-snow-shooter-projectile-launch.flac` |
@@ -55,6 +57,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `7e4079ede1db44bdbb2a763753951e1d608ec6988638df6adc038cc5082991ba.flac` | `x1-5F-kuwanger-elevator-motor-pulse.flac` |
 | X1 | `9ad179b131b9ee0426d57ed3132a6b302f2d11ec10ee3537ef5190c0cfdab99a.flac` | `x1-72-chill-penguin-freezing-breath.flac` |
 | X1 | `e58fd8561462a34d4629f1d654804956eb8d4bc3934b3945164a8ac55b997128.flac` | `x1-73-chill-penguin-snowstorm.flac` |
+| X1 | `eaaffafedcf310b487579120d69d43612b874c98379416fad543af3f96f6b215.flac` | `x1-74-stage-exit-unavailable.flac` |
 | X1 | `10a4123ceaa388410e7fc04c169114516b663d678fc05ae29dfa9bd024beddc9.flac` | `x1-78-ice-projectile-break.flac` |
 | X1 | `b355dbece8b86bf4e9d86d670d375c9aed9a40748fff4fd9f8dd6be6d63d4182.flac` | `x1-7D-axe-max-log-formation.flac` |
 | X1 | `b0b31636b7cebff7b05109095cdebf9df92fdc80a8022563e9e24b1d4e968302.flac` | `x1-93-destruction-burst-1.flac` |
@@ -73,6 +76,8 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `9a6bfd7cab1464c8f681deaf6110e3974fccaa2d72620ce6bd91a0f0e538019b.flac` | `x2-17-sub-tank-fully-charged.flac` |
 | X2 | `ea129ee7a09d1df5578c395452a35a9c2f6df341a743b9ece752957b792e0556.flac` | `x2-19-heart-and-sub-tank-pickup.flac` |
 | X2 | `c86391f0d9f7d0ff549c8f28154331ca6b9d777cc88e4c2abab965981d0ccd6d.flac` | `x2-1A-extra-life-pickup.flac` |
+| X2 | `c818370542ce563e7f572115f48ef5661339de941283d4c4a05aa205e72a3cc0.flac` | `x2-1C-menu-cursor-move.flac` |
+| X2 | `3e9182e0f15a31bf6f58098d72c4baebb444058a292c63ca8dd5f1478859f819.flac` | `x2-1D-stage-exit-confirmation.flac` |
 | X2 | `d3d2e106bc26e50c8ebddfae88e1782f3db89cdc6ec6b279326043300a5b2e06.flac` | `x2-20-enemy-damage.flac` |
 | X2 | `99a3834bf81bb07269e3e2650bc9e122ca42d6d8c7acecaa9e490657bbad1168.flac` | `x2-22-beetron-terrain-impact.flac` |
 | X2 | `fc66d448102412f5a11180dfc5a886a9b8b73f8a7b2080a1aa5587956b843066.flac` | `x2-23-enemy-explosion.flac` |
@@ -94,6 +99,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac` | `x2-3B-disk-boy-disk-throw.flac` |
 | X2 | `8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac` | `x2-3E-disk-boy-shield-break.flac` |
 | X2 | `d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac` | `x2-41-hanged-reploid-projectile-impact.flac` |
+| X2 | `afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac` | `x2-5A-stage-exit-unavailable.flac` |
 | X2 | `a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac` | `x2-5D-sea-canthller-gate-movement.flac` |
 | X2 | `e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac` | `x2-5E-sole-solar-primary-beam.flac` |
 | X2 | `25c6110d81ccfaf932c758946826a5bd3ea6627d11d3c200753db42271cc69fb.flac` | `x2-5F-gas-pipe-ignition.flac` |
@@ -125,4 +131,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 
-Current inventory: 112 renamed audio files and 112 renamed individual manifests.
+Current inventory: 118 renamed audio files and 118 renamed individual manifests.

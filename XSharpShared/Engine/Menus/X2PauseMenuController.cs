@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json;
 
 namespace XSharp.Engine.Menus;
 
@@ -7,11 +8,19 @@ public readonly record struct X2PauseMenuResult(X2PauseMenuAction Action, int Sl
 
 /// <summary>Equipment cursor rules from USA $00:C183..C32E. Inputs use the original
 /// mapped pressed word, independent of physical bindings or an engine host.</summary>
-public sealed class X2PauseMenuController
+public sealed class X2PauseMenuController : INativePauseMenuController
 {
     public readonly record struct State(int Cursor, int ReturnWeapon);
     public State Snapshot { get; private set; }
     public int Cursor => Snapshot.Cursor;
+    public int PreviewWeapon => Cursor <= 10 ? Cursor : Snapshot.ReturnWeapon;
+    public string Capture() => JsonSerializer.Serialize(Snapshot);
+    public void RestoreCapture(string json) => Restore(JsonSerializer.Deserialize<State>(json));
+    NativePauseMenuResult INativePauseMenuController.Update(ushort pressed, NativePauseMenuView view, bool exitAllowed)
+    {
+        var result = Update(pressed, view as X2PauseMenuView ?? throw new ArgumentException("An X2 menu view is required."), exitAllowed);
+        return new((NativePauseMenuAction)(int)result.Action, result.Slot, result.SoundCommand);
+    }
     public void Open(int selectedWeapon)
     {
         if ((uint)selectedWeapon > 10) throw new ArgumentOutOfRangeException(nameof(selectedWeapon));

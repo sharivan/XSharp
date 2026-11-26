@@ -1,8 +1,8 @@
 # Player equipment profiles
 
 Native pause-menu profiles are described in [native pause menus](native-pause-menus.md).
-X2 now has a native runtime display/cursor backed by its optional asset package.
-X1/X3 runtime integration, native transition/input timing and extension-page
+X1/X2 have native runtime displays/cursors backed by optional asset packages.
+X3 runtime integration, native transition/input timing and extension-page
 presentation remain in progress. The custom equipment panel is still available.
 
 The default is the existing custom buster. Stage identity, player physics and
@@ -198,7 +198,10 @@ an unlocked weapon. The menu displays HP, lives, armor and weapon energy.
 When a campaign owns Sub-Tanks, Left/Right or Select (Esc on the keyboard)
 switches to the reserve page.
 Use the same navigation to pick a tank and Shot to start transferring energy.
-A partial tank yields one HP per unit. A full tank yields up to 28 HP.
+The custom transfer policy gives one HP per partial-tank unit and up to 28 HP
+from a full tank. The native X1 menu additionally reproduces the original
+HP-indexed activation lookup described in [native menus](native-pause-menus.md),
+which can choose a different per-step gain. Its result persists during save/load.
 X1 transfers every four pause updates and shifts the consecutive reserve
 tail. X2 and X3 transfer every two updates and repack remaining energy
 from the first slot. A transfer consumes the selected reserve even if X
