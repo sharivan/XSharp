@@ -60,6 +60,30 @@ def buffer_probe(game, first_offset=0, last_offset=48):
 '''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset))
 
 
+def opening_input_probe(game):
+    mapped = 0xBDE if game == "X1" else 0xA0E
+    active = {"X1": 33, "X2": 40, "X3": 45}[game]
+    return r'''
+ local f=assert(io.open(ROOT.."/opening-input.csv","w"))
+ f:write("action,style,offset,relative,mapped,previous,pressed\n")
+ for _,action in ipairs({"Down","Start"}) do for _,style in ipairs({"pulse","held"}) do
+  for offset=0,@ACTIVE@+2 do
+   assert(savestate.load(ROOT.."/before.State",true))
+   for relative=0,@ACTIVE@+3 do
+    local pad={Start=relative==0}
+    if relative>=offset and (style=="held" or relative==offset) then pad[action]=true end
+    step("opening-input",pad)
+    local row={action,style,offset,relative}
+    for at=@MAPPED@,@MAPPED@+4,2 do row[#row+1]=memory.read_u16_le(at,"WRAM") end
+    f:write(table.concat(row,",").."\n")
+   end
+  end
+ end end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''.replace("@MAPPED@",str(mapped)).replace("@ACTIVE@",str(active))
+
+
 def timing_probe(game):
     player, mapped, menu = (0xBA8, 0xBDE, 0x1EC8) if game == "X1" else (0x9D8, 0xA0E, 0x1ED8)
     return """
@@ -530,6 +554,7 @@ def main():
     parser.add_argument("--buffer-offset-start", type=int, default=0)
     parser.add_argument("--buffer-offset-end", type=int, default=48)
     parser.add_argument("--probe-pages", action="store_true")
+    parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--trace-control", action="store_true")
     parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
@@ -596,7 +621,8 @@ def main():
         state_lua = "assert(savestate.load([[" + state_copy.as_posix() + "]],true))"
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
                           (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
-                          (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") + (armor_probe(game) if args.probe_armor else "") +
+                          (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") +
+                          (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
@@ -630,7 +656,7 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering or args.probe_meters else 180)
+                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input else 180)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()

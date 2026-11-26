@@ -43,6 +43,14 @@ class PauseCaptureTests(unittest.TestCase):
             self.assertIn('originalStage,"WRAM")', timing)
             self.assertNotIn('@', timing)
 
+    def test_opening_probe_restores_before_start_and_includes_pulse_and_held_inputs(self):
+        for game in ('X1', 'X2', 'X3'):
+            source = capture.opening_input_probe(game)
+            self.assertIn('/before.State', source)
+            self.assertIn('{"pulse","held"}', source)
+            self.assertIn('Start=relative==0', source)
+            self.assertNotIn('@', source)
+
 
 if __name__ == "__main__":
     unittest.main()

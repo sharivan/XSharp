@@ -36,6 +36,9 @@
     <EmbeddedResource Include="Fixtures/Profiles/x2-native-menu-views.json" LogicalName="Fixtures/x2-native-menu-views.json" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Menus/equipment.xmenu" LogicalName="Menus/X3/equipment.xmenu" />
     <EmbeddedResource Include="Fixtures/Profiles/native-menu-clocks.json" LogicalName="Fixtures/native-menu-clocks.json" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x1-opening-input.csv" LogicalName="Fixtures/x1-opening-input.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x2-opening-input.csv" LogicalName="Fixtures/x2-opening-input.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x3-opening-input.csv" LogicalName="Fixtures/x3-opening-input.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-exit-eligibility.csv" LogicalName="Fixtures/x1-exit-eligibility.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-exit-timing.csv" LogicalName="Fixtures/x1-exit-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-exit-eligibility.csv" LogicalName="Fixtures/x2-exit-eligibility.csv" />
