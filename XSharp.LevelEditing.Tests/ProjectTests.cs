@@ -9,6 +9,53 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void SettingsCommandsPreserveImportedFieldsAndAreAtomicUndoableAndPersistent()
+    {
+        var d = New(); d.Project.Metadata["custom"] = new JsonObject { ["author"] = "Preserved" };
+        d.Project.Checkpoints[0]!["nativeRecord"] = "AABB";
+        LevelSettingsEditor.Edit(d, "Metadata", p => { p.Name = "Visual map"; p.Metadata["music"] = new JsonObject { ["file"] = "OST/theme.flac", ["stopTime"] = 20, ["loopTime"] = 5 }; });
+        Assert.Equal("Visual map", d.Project.Name); Assert.Equal("Preserved", d.Project.Metadata["custom"]!["author"]!.GetValue<string>());
+        d.Undo(); Assert.Equal("Test", d.Project.Name); Assert.False(d.Project.Metadata.ContainsKey("music")); d.Redo();
+        LevelSettingsEditor.SetBounds(d, 0, null, new(32, 48, 300, 224));
+        Assert.Equal(new CameraRegion(32, 48, 300, 224), LevelSettingsEditor.Bounds(d.Project.Checkpoints[0]!["boundingBox"]));
+        Assert.Equal("AABB", d.Project.Checkpoints[0]!["nativeRecord"]!.GetValue<string>());
+        d.Save(); var copy = MapDocument.Open(d.FilePath); Assert.Equal(d.Project.Checkpoints.ToJsonString(), copy.Project.Checkpoints.ToJsonString());
+        using var stream = new MemoryStream(); ProjectCompiler.WriteArchive(ProjectCompiler.Compile(d.Project, d.Assets), stream); stream.Position = 0;
+        var package = LevelPackage.Read(stream); package.ValidateForRuntime(); Assert.Equal(5, package.Entries["level.json"].GetProperty("music").GetProperty("loopTime").GetInt32());
+    }
+    [Fact]
+    public void CheckpointManagementRenumbersTriggerReferencesInTheSameUndoStep()
+    {
+        var d = New(); Assert.Equal(1, LevelSettingsEditor.AddCheckpoint(d, 0)); Assert.Equal(2, LevelSettingsEditor.AddCheckpoint(d));
+        var trigger = new ProjectEntity { ClassName = "trigger_checkpoint", X = 120, Y = 80, Properties = new() { ["id"] = 2 } }; d.AddEntity(trigger);
+        LevelSettingsEditor.RemoveCheckpoint(d, 1); Assert.Equal(2, d.Project.Checkpoints.Count); Assert.Equal(1, d.Project.Entities.Single().Properties["id"]!.GetValue<int>());
+        d.Undo(); Assert.Equal(3, d.Project.Checkpoints.Count); Assert.Equal(2, d.Project.Entities.Single().Properties["id"]!.GetValue<int>());
+        var before = d.Project.Checkpoints.ToJsonString(); Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.RemoveCheckpoint(d, 2));
+        Assert.Equal(before, d.Project.Checkpoints.ToJsonString());
+    }
+    [Fact]
+    public void CameraTriggerBoundsKeepLegacyKeyExtensionsAndAuthoredPositionAligned()
+    {
+        var d = New(); var trigger = new ProjectEntity { ClassName = "trigger_camera_lock", X = 16, Y = 32, Properties = new()
+        { ["boudingBox"] = LevelSettingsEditor.Box(new(16, 32, 256, 224)), ["extensions"] = new JsonArray(ProjectTemplate.Position(500, 300)) } }; d.AddEntity(trigger);
+        LevelSettingsEditor.SetBounds(d, null, trigger.Id, new(40, 56, 400, 300));
+        var changed = d.Project.Entities.Single(); Assert.Equal(40, changed.X); Assert.True(changed.Properties.ContainsKey("boudingBox"));
+        Assert.Equal(500, LevelSettingsEditor.Number(changed.Properties["extensions"]![0]!["x"]));
+        d.Undo(); Assert.Equal(16, d.Project.Entities.Single().X); d.Redo();
+        var entries = ProjectCompiler.Compile(d.Project, d.Assets); using var json = System.Text.Json.JsonDocument.Parse(entries["entities/entities.json"]);
+        Assert.Equal(40, json.RootElement[0].GetProperty("Properties").GetProperty("boudingBox").GetProperty("origin").GetProperty("x").GetDouble());
+    }
+    [Fact]
+    public void InvalidSettingsAndInvalidMusicNeverChangeTheDocumentOrHistory()
+    {
+        var d = New(); Assert.False(d.Dirty);
+        Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.SetBounds(d, 0, null, new(0, 0, 0, 224)));
+        Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.Edit(d, "Bad music", p => p.Metadata["music"] = new JsonObject { ["file"] = "music.wav", ["stopTime"] = 10, ["loopTime"] = 20 }));
+        Assert.False(d.Dirty); Assert.False(d.CanUndo); Assert.False(d.Project.Metadata.ContainsKey("music"));
+        var region = LevelSettingsEditor.Bounds(new JsonObject { ["origin"] = ProjectTemplate.Position(100, 200), ["mins"] = ProjectTemplate.Position(-10, -20), ["maxs"] = ProjectTemplate.Position(300, 400) });
+        Assert.Equal(new CameraRegion(90, 180, 310, 420), region);
+    }
+    [Fact]
     public void IndexedSheetImportRoundTripsColorsBanksAndMirroringWithoutDevices()
     {
         var pixels = new uint[32 * 16];

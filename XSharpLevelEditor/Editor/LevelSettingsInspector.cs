@@ -1,0 +1,107 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Text.Json.Nodes;
+using XSharp.Engine.Content;
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+internal sealed record SettingsSelection(string Kind, int Checkpoint = -1, Guid? Trigger = null);
+
+/// <summary>Expandable, typed settings over live document paths, never detached JSON text.</summary>
+[TypeConverter(typeof(ExpandableObjectConverter))]
+internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelection selection, string[]? path = null) : CustomTypeDescriptor
+{
+    private readonly MapDocument document = document;
+    private readonly SettingsSelection selection = selection;
+    private readonly string[] path = path ?? [];
+    private JsonObject Root(LevelProject project) => selection.Kind switch
+    {
+        "checkpoint" => project.Checkpoints[selection.Checkpoint]!.AsObject(),
+        "trigger" => project.Entities.Single(e => e.Id == selection.Trigger).Properties,
+        _ => project.Metadata
+    };
+    private JsonNode? Node => path.Aggregate((JsonNode?)Root(document.Project), (node, key) => node is JsonArray array ? array[int.Parse(key)] : node?[key]);
+    private JsonObject Object(LevelProject project)
+    {
+        JsonNode node = Root(project);
+        foreach (string key in path)
+        {
+            if (node is JsonArray array) node = array[int.Parse(key)]!;
+            else { node[key] ??= key is "spawn" or "camera" or "background" or "forceBackground" or "origin" or "mins" or "maxs" ? ProjectTemplate.Position(0, 0) : new JsonObject(); node = node[key]!; }
+        }
+        return node.AsObject();
+    }
+    public override string ToString() => Node == null ? "Not configured (expand to edit)" : "Expand to edit";
+    public override object GetPropertyOwner(PropertyDescriptor? pd) => this;
+    public override PropertyDescriptorCollection GetProperties() => GetProperties([]);
+    public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes)
+    {
+        if (Node is JsonArray array)
+            return new(Enumerable.Range(0, array.Count).Select(i => (PropertyDescriptor)new Field(this, i.ToString(), typeof(LevelSettingsInspector), "Points")).ToArray());
+        var known = new Dictionary<string, Type>(StringComparer.Ordinal);
+        void Add(Type type, params string[] keys) { foreach (string key in keys) known[key] = type; }
+        string last = path.LastOrDefault() ?? "";
+        if (path.Length == 0)
+        {
+            if (selection.Kind == "metadata")
+            { Add(typeof(string), "Project name", "id"); Add(typeof(OriginalGame), "game"); Add(typeof(ushort), "stageId"); Add(typeof(bool), "nativeControllers"); Add(typeof(LevelSettingsInspector), "spawn", "camera", "music"); }
+            else if (selection.Kind == "checkpoint")
+            { Add(typeof(int), "id"); Add(typeof(LevelSettingsInspector), "spawn", "camera", "boundingBox", "background", "forceBackground"); Add(typeof(uint), "scroll"); Add(typeof(byte), "teleportCollisionDelay"); }
+            if (selection.Kind != "trigger") Add(typeof(int), "objectTile", "backgroundTile", "palette");
+        }
+        else if (last == "music") { Add(typeof(string), "name", "file"); Add(typeof(double), "stopTime", "loopTime"); }
+        else if (last is "boundingBox" or "boudingBox") Add(typeof(LevelSettingsInspector), "origin", "mins", "maxs");
+        else if (last is "spawn" or "camera" or "background" or "forceBackground" or "origin" or "mins" or "maxs" || path.FirstOrDefault() == "extensions") Add(typeof(double), "x", "y");
+        if (Node is JsonObject obj) foreach (var entry in obj)
+            if (!known.ContainsKey(entry.Key)) known[entry.Key] = entry.Value is JsonObject or JsonArray ? typeof(LevelSettingsInspector)
+                : entry.Value is JsonValue value && value.TryGetValue<bool>(out _) ? typeof(bool)
+                : entry.Value is JsonValue numeric && numeric.TryGetValue<double>(out _) ? typeof(double) : typeof(string);
+        return new(known.Select(k => (PropertyDescriptor)new Field(this, k.Key, k.Value,
+            path.Length != 0 ? last : k.Key is "objectTile" or "backgroundTile" or "palette" ? "Resource selectors" : "Settings")).ToArray());
+    }
+    internal sealed class Field(LevelSettingsInspector owner, string key, Type type, string category)
+        : PropertyDescriptor(key, [new CategoryAttribute(category), new DescriptionAttribute(Help(key)), new RefreshPropertiesAttribute(RefreshProperties.All)])
+    {
+        private readonly string key = key;
+        private static string Help(string key) => key switch
+        {
+            "file" => "Sound-root-relative WAV, FLAC or MP3 path. Setting a file enables level music. Reset music to remove it.",
+            "stopTime" => "Playback end in seconds; -1 uses the full sound asset.", "loopTime" => "Loop start in seconds; -1 uses the audio engine default.",
+            "boundingBox" => "Camera world limits = origin + mins/maxs. Use CameraBounds on the map to move/resize them.",
+            "nativeControllers" => "Enable original-game stage controllers. Disable for an independent custom level.",
+            "Project name" => "Name saved in the source project and runtime level.", _ => "Reset removes this optional override. Unedited imported fields are preserved."
+        };
+        public override Type ComponentType => typeof(LevelSettingsInspector);
+        public override Type PropertyType => type;
+        public override bool IsReadOnly => key is "version" or "sourceSha1" or "nativeRecord" || key == "id" && owner.selection.Kind == "checkpoint";
+        public override bool CanResetValue(object component) => !IsReadOnly && key != "Project name";
+        public override bool ShouldSerializeValue(object component) => false;
+        public override object? GetValue(object? component)
+        {
+            if (key == "Project name") return owner.document.Project.Name;
+            if (type == typeof(LevelSettingsInspector)) return new LevelSettingsInspector(owner.document, owner.selection, [.. owner.path, key]);
+            var node = owner.Node?[key];
+            if (type == typeof(string)) return node?.ToString() ?? "";
+            if (type == typeof(OriginalGame)) return Enum.Parse<OriginalGame>(node?.ToString() ?? "X1", true);
+            if (type == typeof(bool)) return node?.GetValue<bool>() ?? key == "nativeControllers";
+            double fallback = key is "stopTime" or "loopTime" ? -1 : 0;
+            return Convert.ChangeType(LevelSettingsEditor.Number(node, fallback), type, CultureInfo.InvariantCulture);
+        }
+        public override void SetValue(object? component, object? value)
+        {
+            if (IsReadOnly) return;
+            LevelSettingsEditor.Edit(owner.document, "Edit level " + key, project =>
+            {
+                if (key == "Project name") { project.Name = Convert.ToString(value) ?? ""; return; }
+                var obj = owner.Object(project); JsonNode? node = type == typeof(OriginalGame) ? JsonValue.Create(value?.ToString()) : System.Text.Json.JsonSerializer.SerializeToNode(value, type);
+                if (node is JsonValue numeric && numeric.TryGetValue<double>(out double n) && !double.IsFinite(n)) throw new InvalidDataException("A finite number is required.");
+                obj[key] = node;
+                if (owner.selection.Trigger is Guid id && owner.path.Length == 2 && owner.path[1] == "origin" && owner.path[0] is "boundingBox" or "boudingBox")
+                { var entity = project.Entities.Single(e => e.Id == id); entity.X = LevelSettingsEditor.Number(obj["x"]); entity.Y = LevelSettingsEditor.Number(obj["y"]); }
+            });
+            OnValueChanged(component, EventArgs.Empty);
+        }
+        public override void ResetValue(object component) => LevelSettingsEditor.Edit(owner.document, "Reset level " + key, project => owner.Object(project).Remove(key));
+    }
+}

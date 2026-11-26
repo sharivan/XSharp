@@ -68,9 +68,10 @@ public partial class LevelEditorForm
                 }
             form.ImportTileDefinitions(library); Need(document.Assets.ContainsKey(dev.Notices[0]) && form.tilemaps.Items.Contains(dev.Tilemap), "Bundled library import dropped notices or tile-set selection.");
             document.Undo(); Need(!document.Assets.ContainsKey(dev.Notices[0]), "Library import was not undoable."); document.Redo(); document.Build(Path.Combine(root, "WithDevTiles.xlevel"));
+            RunSettingsSmoke(form);
             using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
             form.SelectEntity(null); document.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices. No engine/audio/render devices were initialized.";
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence. No engine/audio/render devices were initialized.";
         }
         finally
         {
@@ -78,5 +79,55 @@ public partial class LevelEditorForm
             if (!target.StartsWith(temp, StringComparison.OrdinalIgnoreCase) || !Path.GetFileName(target).StartsWith("xsharp-editor-smoke-")) throw new IOException("Unexpected smoke cleanup directory.");
             Directory.Delete(target, true);
         }
+    }
+
+    private static void RunSettingsSmoke(LevelEditorForm form)
+    {
+        void Need(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+        var document = form.document!;
+        form.OpenSettings(false); var metadata = (LevelSettingsInspector)form.inspector.SelectedObject!;
+        metadata.GetProperties()["Project name"]!.SetValue(metadata, "Visual settings smoke");
+        var music = (LevelSettingsInspector)metadata.GetProperties()["music"]!.GetValue(metadata)!;
+        music.GetProperties()["file"]!.SetValue(music, "OST/test.flac");
+        music.GetProperties()["loopTime"]!.SetValue(music, 3d); music.GetProperties()["stopTime"]!.SetValue(music, 20d);
+        Need(document.Project.Name == "Visual settings smoke" && document.Project.Metadata["music"]!["loopTime"]!.GetValue<double>() == 3, "Visual metadata/music edits were not applied.");
+        form.OpenSettings(true); form.AddCheckpoint(true); Need(document.Project.Checkpoints.Count == 2 && form.canvas.SelectedCheckpoint == 1, "Checkpoint duplicate/tree selection failed.");
+        form.RemoveCheckpoint(); Need(document.Project.Checkpoints.Count == 1, "Checkpoint remove failed."); document.Undo(); form.RefreshDocument();
+        Need(document.Project.Checkpoints.Count == 2, "Checkpoint remove was not undoable.");
+        form.settingsSelection = new("checkpoint", 1); form.RefreshDocument();
+        var checkpoint = (LevelSettingsInspector)form.inspector.SelectedObject!;
+        var spawn = (LevelSettingsInspector)checkpoint.GetProperties()["spawn"]!.GetValue(checkpoint)!;
+        spawn.GetProperties()["x"]!.SetValue(spawn, 96d); Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["spawn"]!["x"]) == 96, "Nested point editing failed.");
+        LevelSettingsEditor.SetBounds(document, 1, null, new(16, 16, 256, 224));
+        var canvas = form.canvas; canvas.ViewAt(0, 0); canvas.Tool = MapTool.CameraBounds;
+        canvas.CreateControl();
+        Point Screen(double x, double y) => new((int)(canvas.Offset.X + x * canvas.Zoom), (int)(canvas.Offset.Y + y * canvas.Zoom));
+        void Mouse(string method, Point point) => typeof(MapCanvas).GetMethod(method, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(canvas, [new MouseEventArgs(MouseButtons.Left, 1, point.X, point.Y, 0)]);
+        var before = LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]);
+        Mouse("OnMouseDown", Screen(272, 128)); Mouse("OnMouseMove", Screen(288, 128)); Mouse("OnMouseMove", Screen(304, 128));
+        Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == before, "Camera preview mutated persisted state before release.");
+        Mouse("OnMouseUp", Screen(304, 128)); Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]).Width == 288, "Camera resize gesture failed.");
+        document.Undo(); Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == before, "Camera gesture was not a single undo step.");
+        Mouse("OnMouseDown", Screen(272, 128)); Mouse("OnMouseMove", Screen(320, 128));
+        typeof(MapCanvas).GetMethod("ProcessCmdKey", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(canvas, [new Message(), Keys.Escape]);
+        Mouse("OnMouseUp", Screen(320, 128)); Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == before, "Escape did not cancel the camera preview.");
+        Mouse("OnMouseDown", Screen(80, 80)); Mouse("OnMouseMove", Screen(104, 96)); Mouse("OnMouseUp", Screen(104, 96));
+        Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == before with { X = 40, Y = 32 }, "Camera move gesture changed the region's size."); document.Undo();
+        Mouse("OnMouseDown", Screen(400, 304)); Mouse("OnMouseMove", Screen(600, 480)); Mouse("OnMouseUp", Screen(600, 480));
+        Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == new CameraRegion(400, 304, 200, 176), "Drawing replacement camera limits failed."); document.Undo();
+        canvas.FitCameraRegion(); Need(canvas.Offset.X + before.X * canvas.Zoom >= 23 && canvas.Offset.Y + before.Y * canvas.Zoom >= 23, "Fit limits did not frame the region.");
+        canvas.Tool = MapTool.CheckpointSpawn; Mouse("OnMouseDown", Screen(80, 64));
+        Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["spawn"]!["x"]) == 80, "Checkpoint spawn placement failed.");
+        canvas.Tool = MapTool.CheckpointCamera; Mouse("OnMouseDown", Screen(32, 24));
+        Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["camera"]!["y"]) == 24, "Checkpoint camera placement failed.");
+        form.AddCameraLock(); form.AddCameraExtension(false); Need(document.Project.Entities.Single(e => e.Id == form.settingsSelection.Trigger).Properties["extensions"]!.AsArray().Count == 1, "Camera extension editing failed.");
+        document.Save(); var reopened = MapDocument.Open(document.FilePath);
+        Need(reopened.Project.Name == document.Project.Name && System.Text.Json.Nodes.JsonNode.DeepEquals(reopened.Project.Checkpoints, document.Project.Checkpoints), "Visual settings did not survive save/reopen.");
+        ProjectCompiler.Compile(reopened.Project, reopened.Assets);
+        // Imported packages encode fixed coordinates as strings; opening/painting must accept them too.
+        document.Project.Metadata["camera"] = new System.Text.Json.Nodes.JsonObject { ["x"] = "0", ["y"] = "0" };
+        document.Project.Metadata["spawn"] = new System.Text.Json.Nodes.JsonObject { ["x"] = "64", ["y"] = "112" }; document.Save();
+        form.LoadProject(document.FilePath); using var frame = new Bitmap(form.Width, form.Height); form.DrawToBitmap(frame, new Rectangle(0, 0, frame.Width, frame.Height));
     }
 }

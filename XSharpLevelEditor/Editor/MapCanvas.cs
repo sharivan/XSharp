@@ -3,10 +3,10 @@ using XSharp.LevelEditing;
 
 namespace XSharp.Editor;
 
-internal enum MapTool { Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, Pan }
+internal enum MapTool { Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, CameraBounds, CheckpointSpawn, CheckpointCamera, Pan }
 
 /// <summary>Visible-cell-only canvas. Document commands own all persisted changes and undo history.</summary>
-internal sealed class MapCanvas : Control
+internal sealed partial class MapCanvas : Control
 {
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal MapDocument? Document { get; set; }
@@ -93,7 +93,8 @@ internal sealed class MapCanvas : Control
             if (Zoom >= 1.5f) { using var font = new Font(Font.FontFamily, 8 / Zoom); g.DrawString(entity.ClassName, font, Brushes.White, x + 10, y); }
         }
         if (Document.Project.Metadata["spawn"] is { } spawn)
-        { float x = (float)(spawn["x"]?.GetValue<double>() ?? 0), y = (float)(spawn["y"]?.GetValue<double>() ?? 0); using var pen = new Pen(Color.Lime, 2 / Zoom); g.DrawEllipse(pen, x - 6, y - 10, 12, 20); }
+        { float x = (float)LevelSettingsEditor.Number(spawn["x"]), y = (float)LevelSettingsEditor.Number(spawn["y"]); using var pen = new Pen(Color.Lime, 2 / Zoom); g.DrawEllipse(pen, x - 6, y - 10, 12, 20); }
+        DrawCameraOverlay(g);
         if (!Selection.IsEmpty) { using var pen = new Pen(Color.Yellow, 1 / Zoom); g.DrawRectangle(pen, Selection.X * 16, Selection.Y * 16, Selection.Width * 16, Selection.Height * 16); }
         if (drawing && Tool is MapTool.Line or MapTool.Rectangle)
         { using var pen = new Pen(Color.Yellow, 1 / Zoom); if (Tool == MapTool.Line) g.DrawLine(pen, start.X * 16 + 8, start.Y * 16 + 8, last.X * 16 + 8, last.Y * 16 + 8); else { var r = CellRegion(start, last); g.DrawRectangle(pen, r.X * 16, r.Y * 16, r.Width * 16, r.Height * 16); } }
@@ -107,6 +108,7 @@ internal sealed class MapCanvas : Control
         if (e.Button == MouseButtons.Right)
         { if (Layer != null) { var (w, h) = Document.Size(Layer); if (start.X >= 0 && start.Y >= 0 && start.X < w && start.Y < h) Tile = Layer.Cells[start.Y * w + start.X]; } return; }
         if (e.Button != MouseButtons.Left) return;
+        if (BeginCameraEdit(e.Location)) return;
         if (Tool == MapTool.Entity) { PlaceEntity?.Invoke(World(e.Location)); return; }
         if (Tool == MapTool.Spawn) { SetSpawn?.Invoke(World(e.Location)); return; }
         if (Tool == MapTool.Select)
@@ -132,6 +134,7 @@ internal sealed class MapCanvas : Control
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e); var cell = Cell(e.Location); PositionChanged?.Invoke(World(e.Location));
+        if (MoveCameraEdit(e.Location)) return;
         if (panning) { Offset = new(initialOffset.X + e.X - screenStart.X, initialOffset.Y + e.Y - screenStart.Y); Invalidate(); return; }
         if (!drawing || Document == null) { last = cell; return; }
         if (dragEntity.HasValue) { int snap = ModifierKeys == Keys.Control ? 1 : 8; dragEntity = new((float)(oldX + System.Math.Round((e.X - screenStart.X) / Zoom / snap) * snap), (float)(oldY + System.Math.Round((e.Y - screenStart.Y) / Zoom / snap) * snap)); }
@@ -141,7 +144,7 @@ internal sealed class MapCanvas : Control
     }
     protected override void OnMouseUp(MouseEventArgs e)
     {
-        base.OnMouseUp(e); panning = false; if (drawing && Document != null)
+        base.OnMouseUp(e); if (EndCameraEdit()) return; panning = false; if (drawing && Document != null)
         {
             TryEdit(() =>
             {
@@ -153,7 +156,7 @@ internal sealed class MapCanvas : Control
         }
         drawing = false; dragEntity = null; Capture = false; Invalidate();
     }
-    protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); if (!Capture) { Document?.EndStroke(); drawing = panning = false; dragEntity = null; Invalidate(); } }
+    protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); if (!Capture) { cameraDrag = null; Document?.EndStroke(); drawing = panning = false; dragEntity = null; Invalidate(); } }
     protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); ZoomAt(e.Location, e.Delta > 0 ? 1.25f : 0.8f); }
     private void TryEdit(Action action) { try { action(); } catch (Exception error) { Document?.EndStroke(); EditError?.Invoke(error); } }
     public void Copy() { if (Document != null && Layer != null && !Selection.IsEmpty) ClipboardStamp = Document.Copy(Layer.Name, Selection.X, Selection.Y, Selection.Width, Selection.Height); }

@@ -1,0 +1,83 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+
+namespace XSharp.LevelEditing;
+
+public readonly record struct CameraRegion(double X, double Y, double Width, double Height);
+
+/// <summary>Transactional level settings commands shared by visual hosts. Unknown imported fields survive edits.</summary>
+public static class LevelSettingsEditor
+{
+    public static double Number(JsonNode? node, double fallback = 0) => node == null ? fallback : double.Parse(node.ToString(), CultureInfo.InvariantCulture);
+    public static CameraRegion Bounds(JsonNode? box)
+    {
+        double x = Number(box?["origin"]?["x"]), y = Number(box?["origin"]?["y"]);
+        double left = Number(box?["mins"]?["x"]), top = Number(box?["mins"]?["y"]);
+        return new(x + left, y + top, Number(box?["maxs"]?["x"]) - left, Number(box?["maxs"]?["y"]) - top);
+    }
+    public static JsonObject Box(CameraRegion region)
+    {
+        if (!double.IsFinite(region.X) || !double.IsFinite(region.Y) || !double.IsFinite(region.Width) || !double.IsFinite(region.Height)
+            || region.Width <= 0 || region.Height <= 0 || System.Math.Abs(region.X) > 65536 || System.Math.Abs(region.Y) > 65536
+            || System.Math.Abs(region.X + region.Width) > 65536 || System.Math.Abs(region.Y + region.Height) > 65536)
+            throw new InvalidDataException("Camera limits need positive dimensions and coordinates within engine bounds.");
+        return new() { ["origin"] = ProjectTemplate.Position(region.X, region.Y), ["mins"] = ProjectTemplate.Position(0, 0), ["maxs"] = ProjectTemplate.Position(region.Width, region.Height) };
+    }
+    public static void Edit(MapDocument document, string command, Action<LevelProject> change)
+    {
+        var source = document.Project;
+        LevelProject Copy() => new() { Name = source.Name, Width = source.Width, Height = source.Height,
+            Metadata = (JsonObject)source.Metadata.DeepClone(), Checkpoints = (JsonArray)source.Checkpoints.DeepClone(),
+            Entities = LevelProject.Clone(source.Entities), Assets = source.Assets, Layers = source.Layers, Terrains = source.Terrains };
+        var before = Copy(); var after = Copy(); change(after);
+        Validate(after); ProjectCompiler.Compile(after, document.Assets);
+        if (before.Name == after.Name && JsonNode.DeepEquals(before.Metadata, after.Metadata) && JsonNode.DeepEquals(before.Checkpoints, after.Checkpoints)
+            && System.Text.Json.JsonSerializer.Serialize(before.Entities) == System.Text.Json.JsonSerializer.Serialize(after.Entities)) return;
+        void Apply(LevelProject value) { source.Name = value.Name; source.Metadata = (JsonObject)value.Metadata.DeepClone(); source.Checkpoints = (JsonArray)value.Checkpoints.DeepClone(); source.Entities = LevelProject.Clone(value.Entities); }
+        document.Edit(command, () => Apply(before), () => Apply(after));
+    }
+    public static void Validate(LevelProject project)
+    {
+        for (int i = 0; i < project.Checkpoints.Count; i++)
+        {
+            var checkpoint = project.Checkpoints[i]!;
+            if (Number(checkpoint["id"], -1) != i) throw new InvalidDataException("Checkpoint IDs must be ordered consecutively from zero.");
+            _ = Box(Bounds(checkpoint["boundingBox"]));
+        }
+    }
+    public static int AddCheckpoint(MapDocument document, int? duplicate = null)
+    {
+        int id = document.Project.Checkpoints.Count;
+        Edit(document, duplicate.HasValue ? "Duplicate checkpoint" : "Add checkpoint", p =>
+        {
+            JsonObject checkpoint = duplicate.HasValue ? (JsonObject)p.Checkpoints[duplicate.Value]!.DeepClone() : new()
+            { ["spawn"] = p.Metadata["spawn"]?.DeepClone() ?? ProjectTemplate.Position(64, 112), ["camera"] = p.Metadata["camera"]?.DeepClone() ?? ProjectTemplate.Position(0, 0),
+                ["boundingBox"] = Box(new(0, 0, p.Width * 16, p.Height * 16)) };
+            checkpoint["id"] = id; p.Checkpoints.Add(checkpoint);
+        });
+        return id;
+    }
+    public static void RemoveCheckpoint(MapDocument document, int id) => Edit(document, "Remove checkpoint", p =>
+    {
+        foreach (var entity in p.Entities.Where(e => e.ClassName == "trigger_checkpoint"))
+        {
+            int target = (int)Number(entity.Properties["id"], -1);
+            if (target == id) throw new InvalidDataException("A checkpoint trigger still uses this checkpoint. Reassign or remove that trigger first.");
+            if (target > id) entity.Properties["id"] = target - 1;
+        }
+        p.Checkpoints.RemoveAt(id); for (int i = id; i < p.Checkpoints.Count; i++) p.Checkpoints[i]!["id"] = i;
+    });
+    public static void SetBounds(MapDocument document, int? checkpoint, Guid? trigger, CameraRegion region) => Edit(document, "Edit camera limits", p =>
+    {
+        var box = Box(region);
+        if (checkpoint.HasValue) p.Checkpoints[checkpoint.Value]!["boundingBox"] = box;
+        else if (trigger.HasValue)
+        {
+            var entity = p.Entities.Single(e => e.Id == trigger); entity.X = region.X; entity.Y = region.Y;
+            string key = entity.Properties.ContainsKey("boudingBox") && !entity.Properties.ContainsKey("boundingBox") ? "boudingBox" : "boundingBox";
+            entity.Properties[key] = box;
+        }
+    });
+    public static void SetPoint(MapDocument document, int checkpoint, string key, double x, double y) => Edit(document, "Move checkpoint " + key, p =>
+    { p.Checkpoints[checkpoint]![key] = ProjectTemplate.Position(x, y); });
+}

@@ -1,11 +1,27 @@
 {
   "date": "2026-11-26",
   "scope": "Level authoring API, Windows editor, editable/runtime extraction and authored entity I/O",
+  "visualSettings": {
+    "status": "passed",
+    "checks": [
+      "Typed metadata, project name, music file and loop/stop edits without JSON text",
+      "Nested checkpoint coordinates, add/duplicate/remove, save and reopen",
+      "Single-step camera move/resize/replacement gestures and Escape cancellation",
+      "Checkpoint spawn and initial camera placement on the map",
+      "Camera trigger extension editing and preservation of legacy bounds keys",
+      "Atomic rejection of invalid music/bounds and referenced checkpoint removal",
+      "Consecutive checkpoint IDs and corresponding trigger references restored by undo",
+      "Native string-valued coordinates open and paint correctly",
+      "Desktop inspection of metadata/checkpoint properties, controls and overlays on the full Chill Penguin project"
+    ],
+    "deviceInitialization": false,
+    "note": "No engine simulation code changed; production package preflight covers compiled settings. Earlier muted gameplay checks remain separate evidence."
+  },
   "checks": [
     {
       "name": "Authoring and extraction tests",
       "project": "XSharp.LevelEditing.Tests",
-      "passed": 22,
+      "passed": 26,
       "failed": 0,
       "covers": ["deterministic builds and production package preflight", "external resource preservation and Save As", "terrain painting, reflow and exact undo", "independent layer dimensions", "indexed art and tile definition libraries", "invalid build preserves existing output"]
     },
@@ -71,7 +87,6 @@
   },
   "boundaries": [
     "The catalog exposes currently implemented and registered content; it does not implement missing original-game actors.",
-    "Metadata, music and checkpoint/camera data currently use validated JSON source dialogs.",
     "Tile library interchange uses XSharp JSON; general Tiled/Godot project import is not provided.",
     "The two 45-degree development drawings are visual guides, with no invented collision mode.",
     "WinForms construction and painting were checked; Visual Studio Designer was not opened manually.",

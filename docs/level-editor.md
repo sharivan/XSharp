@@ -96,11 +96,52 @@ silently quantizing it. Replacing a layer's tileset clears that layer with undo
 support; the imported sheet is available as a paste stamp. Set collision in the
 resource dialog after importing visual art.
 
-Level metadata/music, checkpoints/camera bounds and Lua source are available
-through source dialogs. Add Lua script creates a separate referenced file and
-script-index entry; place logic_script to run it. Structured metadata remains
-JSON editing in this delivery. The Assets tab edits JSON or Lua source and
-validates a candidate resource change before applying it.
+Level metadata/music and checkpoints/camera limits are edited visually in the
+Level settings tab and Properties panel. Lua source and raw asset source remain
+available in source dialogs. Add Lua script creates a separate referenced file
+and script-index entry; place logic_script to run it. The Assets tab edits JSON
+or Lua source and validates a candidate resource change before applying it.
+
+## Visual level settings
+
+Level > Metadata / music / spawn and Checkpoints / camera bounds open the
+Level settings tree. Select Level metadata / music to edit the project name,
+game, stage, native-controller option, initial spawn/camera, resource selectors
+and music. Expand nested entries in Properties; game/boolean fields have typed
+choices, and coordinates/timing use numeric fields. Music file is relative to
+the host's sound root and accepts WAV, FLAC or MP3. Set file first to configure
+music, then optional name/stopTime/loopTime. Use Reset on music to remove it.
+Imported extension fields are retained and shown as expandable properties;
+source hashes, format version and native checkpoint records are read-only.
+
+Select a checkpoint to edit spawn, initial camera, camera bounds, optional
+background/forced-background coordinates, scroll, teleport collision delay and
+resource selectors. Add checkpoint and Duplicate append a consecutive ID.
+Remove checkpoint rejects a checkpoint still used by a trigger; removing an
+unreferenced checkpoint renumbers later checkpoint triggers in the same undo
+step. Script source may contain numeric checkpoint IDs and is not rewritten;
+review those references if deleting checkpoints in a scripted imported stage.
+Ctrl+D/Delete also duplicate/remove the selected checkpoint.
+
+The selected checkpoint is overlaid on the map: green spawn cross, yellow
+initial 256x224 camera view, blue camera limits. Place spawn / Place camera set
+the selected checkpoint's point by clicking. Center moves the view to its
+spawn. Fit limits frames the selected limits. Edit bounds / CameraBounds lets
+you drag eight white handles to resize, drag inside to move, or drag outside
+to draw replacement limits. Coordinates snap to eight pixels; hold Ctrl for
+one-pixel precision. A drag is a preview until release, commits one undo entry,
+and Esc or lost capture cancels it without changing persisted state.
+
+Camera lock regions in the same tree are authored trigger_camera_lock entities.
+Add camera lock creates one; their limits use the same map tools and expandable
+Properties. + extension / - extension append/remove the last extension point;
+expand extensions to edit every coordinate. Violet markers show these points.
+The legacy boudingBox spelling and all existing extension points are preserved.
+Moving/resizing keeps entity position and the runtime bounds origin aligned.
+
+Every settings edit is validated with the production package reader before
+entering history. Invalid values leave both the document and history unchanged.
+Settings commands are part of the UI-independent LevelSettingsEditor API.
 
 ## Validation
 
