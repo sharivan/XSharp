@@ -141,7 +141,8 @@ public sealed class LevelPackage
         }
     }
 
-    internal IEnumerable<JsonElement> Resources(string directory) => Entries
+    /// <summary>Read-only JSON resource definitions for authoring tools and other device-free consumers.</summary>
+    public IEnumerable<JsonElement> Resources(string directory) => Entries
         .Where(entry => entry.Key.StartsWith(directory + "/", StringComparison.Ordinal))
         .Select(entry => entry.Value);
 
