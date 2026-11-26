@@ -578,6 +578,11 @@ these graphics and bounded original tables into the runtime asset.
   queues `$F5`, `$40` and `$50`; the remaining work must model that restore
   context rather than add an unexplained stage-specific delay. This trace
   is evidence of incomplete parity and is not counted as a passing clock case.
+- The [Gator trace](parity/pause-menus/x2-gator-timing-pending.json), after the
+  native READY/spawn sequence, restores at 32, fades in at 33 and resumes at 42.
+  Together with Sponge's 41/42/51 and Stag's 49/50/59, it confirms that one fixed
+  X2 close schedule is insufficient. The capture tool now asserts actual native
+  menu admission, preventing pre-spawn/READY images from being accepted as menus.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.
