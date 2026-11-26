@@ -147,7 +147,7 @@
     "withCannonDriverAndInventoryPassed": 122,
     "actorCasesWithWaterAndSplashFixture": 38
   },
-  "auditStatus": "Body/projectile/splash source controls reviewed; common explosion23 already mapped. Ground native and controlled water/air/depth/splash fixtures pass. Live adapters, natural-water reference and full parity remain pending.",
+  "auditStatus": "Body/projectile/splash source controls and NPC terrain reviewed; common explosion23 mapped. Native/controlled terrain fixtures and coupled body model pass. Live parent remains idle pending receiver/drop/pool wiring and natural-water/live parity.",
   "stageRoute": {
     "script": "tools/bizhawk/MMX1_StageRoute.lua",
     "sourceScriptLfSha256": "D3B5EE34CC88B8890DEF7F39D7F346D4FE4D5B9E1E2581263943F74287F8A2DC",
@@ -606,5 +606,139 @@
       "Unchanged audio cache across playback and exact snapshot continuation of state/RNG"
     ],
     "images": "Private local component captures inspected; not a native/engine paired render-compositing proof."
+  },
+  "terrainService": {
+    "file": "XSharp.Enemies.X1/Enemies/Functional/X1EnemyTerrain.cs",
+    "entry": "8491BE",
+    "context": "NPC only, native1F1C=0. Player damage/armor/movement side effects remain with player physics. No ROM/render/audio/engine instance is retained.",
+    "spans": [
+      {
+        "address": "8490A0",
+        "length": 2232,
+        "sha256": "B944B0C202EEFE3A73BEF00777C17A606DD8739EDD43039A559E1C2D609984A4",
+        "purpose": "Original tile-address query, horizontal/head/floor dispatches, all64 masked terrain classes, slope and conveyor/step-up corrections"
+      },
+      {
+        "address": "86CB6A",
+        "length": 10,
+        "sha256": "84CBBAEDF0ABADEE1E5A1462006C912ECC8328E351CDB922A246D1CE4EF9E1D6",
+        "purpose": "Complete body combat/terrain descriptor referenced by82AB2D"
+      },
+      {
+        "address": "86C129",
+        "length": 10,
+        "sha256": "63E7B55488C14C86C7277E29C57EF7F0D2044CCA58A2CF2AF1CB35707EE5D52B",
+        "purpose": "Complete independent projectile combat/terrain descriptor referenced by828DEB"
+      }
+    ],
+    "rules": [
+      "Side activation preserves16-bit Z across SEP20; direction later uses the displacement low-byte sign, not stored speed. Subpixel movement without integer displacement skips sides.",
+      "Ordered center/second/third probes use signed descriptor offsets. Corrections retain8-bit coordinate fractions. Grounded floor probes add4, airborne probes add0.",
+      "Head versus floor follows moved/previous integerY; if equal, positive source upward chooses head, otherwise floor.",
+      "All64 shape dispatches preserve raw tile bytes, one-way slopes, full solids, fractional float correction, step-up and conveyor reprobes. In M16 BIT17 reads raw tile18 bit6 for slope drift.",
+      "Tile11 writes63 to scratch1E (D=0), not the actor gravity byte1E,X. Actor airborne becomes8 only on its floor path.",
+      "Invalid custom maps with an unterminated step-up recursion throw after1024 nested dispatches. Valid native fixtures do not reach this guard."
+    ],
+    "bodyCoupling": "All1800 ground body/animation updates still match when the recorded corrected terrain origins are replaced by this C# resolver. Only tile samples, RNG and allocation outcomes remain source-context inputs.",
+    "layoutTranslation": "Engine foreground map lookup must translate native sample coordinates by Consts.WORLD_OFFSET=(0,-1). The real imported level matches all2057 natural probes after this conversion. Do not change the engine-wide coordinate convention.",
+    "boundary": "No live body/projectile activation yet. Controlled/native context equivalence is not whole-stage/global-RNG/render/audio parity; natural water-stage and full live actor bridges remain pending.",
+    "frameOrigin": "Body terrain queries retain the actor-entry origin captured before water snapping. A change in waterOffset must not replace the native previous22/24 origin; increasing/decreasing scroll unit cases cover this source-derived rule."
+  },
+  "terrainBranches": {
+    "script": "tools/bizhawk/MMX1_Amenhopper_TerrainProbe.lua",
+    "sourceScriptLfSha256": "B3388287993033D921038CE1A7C101B8B7A76A980ADBB1AB01E60D2326C00BFF",
+    "setup": "Native first.State from Stage Select/forest approach, then normal empty inputs to naturally reached upward, downward and apex states. No entity/player XY/camera/palette/stage fields written.",
+    "controlledInput": "Replace only the first terrain lookup return in a selected side/head/floor phase. Preserve every later lookup, including recursive step-up and conveyor side reprobes. Record original and supplied bytes.",
+    "cases": 1792,
+    "tileProbes": 9190,
+    "groups": [
+      "fall floor",
+      "up side",
+      "up head",
+      "down side",
+      "down floor",
+      "apex side",
+      "apex floor"
+    ],
+    "codesPerGroup": 256,
+    "apex": "Native upward33/256 before integration, airborne0; exercises grounded floor probe padding4. Falling contexts exercise padding0.",
+    "instrumentationCheck": "All preceding1280 controlled inputs/results and6338 probes remain identical after extending the script with the512 apex cases.",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-branches-contexts.csv",
+        "sha256": "944840919EBF9C61C9266F088C974A398A69247F72DD2FF5235E3D6C1C5A0ABE"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-branches-inputs.csv",
+        "sha256": "91009B8736B9E21F41CBD917CA547B4D1FF07B2A5ED1F374A5F8B6431EC7F2B2"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-branches-probes.csv",
+        "sha256": "6115853E3E9685EC21E3F292E1003DCAD02E875E3473F57802E6CE4229736386"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-branches-results.csv",
+        "sha256": "7F6F8F1103E16E71885FA9FD7DB8E7CD3DC6D3877E4E4ED01B1D5665C997D14B"
+      }
+    ],
+    "boundary": "Native service branches use naturally reached actor contexts with controlled tile return bytes. This is not a natural playthrough of every terrain shape or a complete scene replay."
+  },
+  "terrainBridgeValidation": {
+    "headlessCasesPassed": 4,
+    "nativeGroundQueries": 349,
+    "nativeGroundProbes": 2057,
+    "nativeControlledCases": 1792,
+    "nativeControlledProbes": 9190,
+    "bodyWithResolvedTerrainUpdates": 1800,
+    "importedStageMapProbes": 2057,
+    "dx9ImportedMapPassed": true,
+    "pending": [
+      "Live enemy body/projectile receiver/drop and pool wiring",
+      "Natural water-section engine/reference pair"
+    ],
+    "selectedCoreChecksPassed": 293,
+    "actorCasesPassed": 42
+  },
+  "receiverReviewPending": {
+    "status": "Fresh pinned disassembly follow-up; original-runtime weapon/drop fixture still required.",
+    "receiverEntry": "849E10",
+    "damageTable": "86EF37",
+    "selector": 3,
+    "selectorRelativeOffset": "00A0",
+    "damageBytesAddress": "86EFD7",
+    "normalSemiFullDamage": [
+      1,
+      2,
+      4
+    ],
+    "lethalReturn": "Receiver sets scratch04=FF at849E94 and returns it through849EE3. Projectile828DB0 forwards this value to84A37F, unlike the body which explicitly passes1. Do not substitute the body drop row before checking the actual source kill/helper path.",
+    "boundary": "No live drop or buster-profile behavior is changed by this observation.",
+    "spans": [
+      {
+        "address": "849E10",
+        "length": 213,
+        "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+        "purpose": "Generic weapon receiver, hit/lethal responses, nonlethal11 and punch3C source queues"
+      },
+      {
+        "address": "86EF3D",
+        "length": 2,
+        "sha256": "20B64B56F584EC6C5184846CBEB974347B5E4C25CB49628CE1426FD0D2128AE7",
+        "purpose": "Damage selector3 offset relative toEF37"
+      },
+      {
+        "address": "86EFD7",
+        "length": 30,
+        "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+        "purpose": "Actual common selector3 damage bytes"
+      },
+      {
+        "address": "828DA4",
+        "length": 20,
+        "sha256": "D86A28D15842ED65E874ECDDB65AA71BB786D37AF16AE8D60B73B0B16CD7FECD",
+        "purpose": "Projectile passes weapon receiver return directly to drop helper"
+      }
+    ]
   }
 }

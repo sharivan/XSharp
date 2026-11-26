@@ -280,3 +280,76 @@ stage parity, and it does not activate the remaining body/projectile bridges.
 The narrow resource snapshot is reproducible with MMX1_Amenhopper_Resources.lua
 and the approach's first.State. Its1,024 VRAM bytes and32 CGRAM bytes were
 rechecked against the initial passive snapshot, without changing emulated state.
+
+
+## Native NPC terrain resolution
+
+X1EnemyTerrain adapts8491BE..9957 for enemy context1F1C=0. It owns no engine,
+ROM, renderer or audio device. Callers supply the moved origin, previous integer
+origin, upward speed, airborne state, facing, descriptor and tile lookup. All64
+masked terrain classes are represented, retaining raw tile codes and fractional
+coordinates. The source's player-specific damage/armor/movement side effects
+remain with the player controller.
+
+The service reproduces horizontal, head and floor probe order; full solids;
+one-way half/quarter slopes; grounded floor padding4 versus airborne padding0;
+water/empty aliases; fractional float correction; conveyor drift/rechecks; and
+recursive step-up handling. Source width and direct-page details matter:
+
+- SEP20 preserves Z from the preceding16-bit integer-X subtraction. A256-pixel
+  displacement still probes sides even though its low byte is zero; fractional
+  motion with unchanged integer X does not. Direction later uses the low-byte
+  sign, independently of stored speed.
+- M16 BIT17 reads bit14, therefore raw terrain byte18 bit6 controls slope drift.
+  Treating this as scratch17 bit6 would select the wrong conveyor behavior.
+- Terrain11 writes63 to scratch1E with D=0, not to actor1E,X. The floor path
+  sets actor airborne8 and adds32/256 to Y; actor gravity is unchanged.
+- Native integer pushouts preserve the source coordinate fractions. Floor
+  formulas retain the original carry-dependent one-pixel adjustments.
+
+The passive fixture's349 complete queries and all2,057 probe coordinates,
+phases and raw codes match the C# service. The body fixture now additionally
+runs all1,800 updates with C# terrain corrections: it supplies the original
+lookup codes, RNG and allocator outcomes, but no recorded corrected origin is
+used as the resolver result. Every body and animation field still matches.
+
+The controlled TerrainProbe begins from the same native forest state, then
+reaches upward, downward and apex states by ordinary empty inputs. It replaces
+only the first lookup return of a selected phase; later lookups remain native,
+including conveyor and recursive step-up queries. Seven phase/context groups
+cover all256 raw tile values each:1,792 cases and9,190 probes, with matching
+positions, fractions, contact, below/side codes, airborne and gravity. The apex
+has upward33 before integration and airborne0, so it also exercises grounded
+floor padding. The earlier1,280 cases/6,338 probes remain identical after adding
+the512 apex cases. These are controlled service branches, not a natural route
+through every terrain shape. Invalid custom step-up chains have a1,024-level
+recursion guard; valid source fixtures never approach it.
+
+A real DX9 smoke loads the imported X1 stage2 without a ROM or MegaEDX runtime
+and samples all2,057 native points in its foreground collision map. The adapter
+must add the engine's existing WORLD_OFFSET=(0,-1) when translating native
+sample coordinates to layout coordinates. Without that translation, boundary
+samples such as(407,671) select the next row; with it, every native raw code
+matches. The global engine convention is preserved. This is map/physics
+integration evidence, not whole-scene render or camera parity.
+
+All293 selected core/art/actor/terrain/inventory checks pass with pinned X1/X2
+ROM variables enabled; this includes42 Amenhopper and four terrain cases. The
+smoke build has zero warnings/errors. The parent remains generic-idle pending
+its remaining live receivers, drops, pool ownership and controller wiring.
+
+Fresh receiver decoding also identifies the next issue to verify: selector3
+at86EF37 resolves to86EFD7, whose normal/semi/full buster bytes are1/2/4.
+The lethal receiver path returnsFF, and projectile828DB0 passes that byte
+directly to84A37F, whereas the body explicitly passes1. The upcoming drop
+adapter must preserve the source widths/indexing and check the actual native
+kill path rather than assume the projectile uses the body's drop row. This
+observation changes no live damage, drop or buster-profile behavior yet.
+
+
+The body query's previous origin now retains the actor-entry position before
+water alignment, matching the native22/24 lifecycle. Using the position after
+snapping would erase a rising/falling water offset's vertical direction and
+could select floor instead of head probes. Two source-derived unit cases cover
+increasing/decreasing offsets; the captured full body fixtures remain unchanged.
+A natural scrolling-water reference remains pending.

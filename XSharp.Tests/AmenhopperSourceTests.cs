@@ -21,12 +21,18 @@ public sealed class AmenhopperSourceTests
         Assert.Equal(doc.RootElement.GetProperty("romSha1").GetString(),rom.Sha1);
         Assert.Equal(0xCB6A,rom.Number(0x82AB2E,2));
         Assert.Equal(new byte[]{2,0xFE,13,8,0},rom.Read(0x86CB6A,5));
+        var collider=rom.Read(0x86CB6A+5,5);
+        Assert.Equal(new X1TerrainCollider(-1,-4,17,10,12),new((sbyte)collider[0],(sbyte)collider[1],collider[2],collider[3],collider[4]));
         Assert.Equal(0xC129,rom.Number(0x828DEC,2));
         Assert.Equal(new byte[]{24,48,80,128},rom.Read(0x86C13D,4));
+        Assert.Equal(0xA0,rom.Number(0x86EF37+6,2));
+        Assert.Equal(new byte[]{1,2,4},rom.Read(0x86EFD7,3));
         Assert.Equal(0xF493,rom.Number(0x80F3E7,2));
         Assert.Equal(new byte[]{0x22,0x1D,0xF1,0x81,0x60},rom.Read(0x80F493,5));
         foreach(var span in doc.RootElement.GetProperty("spans").EnumerateArray()
-            .Concat(doc.RootElement.GetProperty("stageRoute").GetProperty("spans").EnumerateArray()))
+            .Concat(doc.RootElement.GetProperty("stageRoute").GetProperty("spans").EnumerateArray())
+            .Concat(doc.RootElement.GetProperty("terrainService").GetProperty("spans").EnumerateArray())
+            .Concat(doc.RootElement.GetProperty("receiverReviewPending").GetProperty("spans").EnumerateArray()))
         {
             byte[] bytes=rom.Read(Convert.ToInt32(span.GetProperty("address").GetString(),16),span.GetProperty("length").GetInt32());
             Assert.Equal(span.GetProperty("sha256").GetString(),Convert.ToHexString(SHA256.HashData(bytes)));
@@ -45,7 +51,7 @@ public sealed class AmenhopperSourceTests
     public void CommittedReferenceCapturesMatchTheirDocumentedHashes()
     {
         using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies/amenhopper-source.json")));
-        foreach(string name in new[]{"groundFixture","projectileFixture","waterBranchFixture","terrainFixture"})
+        foreach(string name in new[]{"groundFixture","projectileFixture","waterBranchFixture","terrainFixture","terrainBranches"})
             foreach(var file in doc.RootElement.GetProperty(name).GetProperty("files").EnumerateArray())
             {
                 string path=Path.Combine(AppContext.BaseDirectory,"Fixtures/Enemies",Path.GetFileName(file.GetProperty("path").GetString())!);

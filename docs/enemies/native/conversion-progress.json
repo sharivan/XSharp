@@ -10,15 +10,16 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/20-amenhopper",
       "Entry": "82AAD0",
-      "Status": "Source-derived body, projectile and subtype1 splash models; grounded native and controlled water-branch fixtures; live actor generic-idle pending terrain/effect/damage/slot adapters",
+      "Status": "Source-derived body/projectile/splash models and native NPC terrain service; live parent stays generic-idle pending remaining damage/drop/pool and controller wiring",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "amenhopper-source.json",
-      "FocusedValidation": "38 actor/source/capture checks with pinned X1 ROM; conditional context equivalence, not full engine parity",
+      "FocusedValidation": "293 selected actor/art/terrain/inventory checks pass, including42 Amenhopper and4 native terrain checks. Full-stage/runtime parity remains unverified.",
       "NativeGroundFixture": "1800 body/animation updates;349 terrain contexts;9 RNG returns;6 successful child allocations. Original Stage Select and normal Right/B approach. Conditional model equivalence; live actor remains idle.",
       "NativeProjectileFixture": "Independent type0C selector6;6 natural-ground fuse lives/254 updates plus5 controlled air/water/depth lives/237 updates. Weapon/drop and silent cull native contexts remain pending.",
       "NativeWaterBranchFixture": "1800 controlled body updates,1250 terrain/20 RNG returns,2 side-probe branches;5 projectile lifecycles/237 updates/5 explosion cues;2 splash lifecycles/84 updates/zero cues. Natural water-stage reference and live adapters pending.",
-      "NativeSplashBridge": "Independent own-source sprite/palette and42-update model integrated; DX9 passes default X1, native31-slot X1 and cross-game X2 modes, precache/snapshot/RNG/silence/cleanup. Parent still generic-idle pending its remaining bridges."
+      "NativeSplashBridge": "Independent own-source sprite/palette and42-update model integrated; DX9 passes default X1, native31-slot X1 and cross-game X2 modes, precache/snapshot/RNG/silence/cleanup. Parent still generic-idle pending its remaining bridges.",
+      "NativeTerrainService": "All349 natural queries/2057 samples and1792 controlled cases/9190 probes match. The1800-update body fixture also passes using C# terrain corrections instead of recorded corrected origins; imported X1 stage2 matches all2057 natural collision samples through WORLD_OFFSET translation."
     },
     {
       "Game": "X1",

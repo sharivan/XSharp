@@ -77,6 +77,18 @@ public sealed class AmenhopperMotionTests
     }
 
     [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void WaterScrollKeepsTheFrameEntryOriginForNativeTerrainDirection(byte nextOffset)
+    {
+        var r=new Rig{WaterOffset=3};r.Water();var before=r.Body.Origin;
+        AmenhopperTerrainQuery? query=null;
+        r.Body.Advance(r.PlayerX,nextOffset,q=>{query=q;return new(q.Moved,0,13);},_=>0,()=>31,_=>true,_=>true);
+        Assert.NotNull(query);Assert.Equal(before,query.Value.Previous);
+        Assert.Equal(before.Y+(nextOffset-3),query.Value.Moved.Y);
+    }
+
+    [Theory]
     [InlineData(0,1)]
     [InlineData(10,1)]
     [InlineData(11,0)]

@@ -40,6 +40,9 @@ internal sealed class AmenhopperMotion
         Func<Vector, bool> splash, Func<Vector, bool> projectile)
     {
         InitializesHealthAndCollider = false;
+        // Native22/24 are captured at actor entry, before water alignment or
+        // animation preparation can adjust the origin during this update.
+        var frameOrigin = Origin;
         switch (Mode)
         {
             case 0:
@@ -96,10 +99,10 @@ internal sealed class AmenhopperMotion
                 return;
             }
             if (Step is not (4 or 6)) throw new InvalidOperationException("Invalid Amenhopper water step.");
-            Animate(); var previous = Integrate(Step == 4 ? Drag : -Drag);
+            Animate(); Integrate(Step == 4 ? Drag : -Drag);
             if (--DropClock == 0) { DropClock = 60; DropProjectile(); }
             // ADE2 runs after movement but before the native terrain service.
-            var contact = Resolve(previous).Result;
+            var contact = Resolve();
             bool left = Step == 4;
             if ((contact.Contact & (left ? 2 : 1)) != 0)
             {
@@ -126,7 +129,7 @@ internal sealed class AmenhopperMotion
                     if (!JumpedFromLand) SnapWater(waterOffset);
                     break;
                 case 4:
-                    var moved = Integrate(0); Animate(); Resolve(moved);
+                    Integrate(0); Animate(); Resolve();
                     if (Upward < 0) { Mode = 2; Step = 0; }
                     break;
                 default: throw new InvalidOperationException("Invalid Amenhopper jump step.");
@@ -136,21 +139,19 @@ internal sealed class AmenhopperMotion
         // Native helpers subtract gravity and change X velocity before adding
         // signed8.8 motion to the24-bit origins. The source supplies launch
         // velocities directly; there is no oblique target-solving operation.
-        Vector Integrate(int accelerationX)
+        void Integrate(int accelerationX)
         {
-            var previous = Origin;
             Upward = unchecked((short)(Upward - Gravity));
             Horizontal = unchecked((short)(Horizontal + accelerationX));
             Origin = (FixedSingle.FromRawValue(unchecked(((Origin.X.RawValue >> 8) + Horizontal) << 8)),
                 FixedSingle.FromRawValue(unchecked(((Origin.Y.RawValue >> 8) - Upward) << 8)));
-            return previous;
         }
-        (Vector Previous, AmenhopperTerrainResult Result) Resolve(Vector previous)
+        AmenhopperTerrainResult Resolve()
         {
-            var result = resolve(new(previous, Origin, Horizontal, Upward, Gravity, Airborne));
-            Origin = result.Origin; Airborne = result.Airborne ?? Airborne; return (previous, result);
+            var result = resolve(new(frameOrigin, Origin, Horizontal, Upward, Gravity, Airborne));
+            Origin = result.Origin; Airborne = result.Airborne ?? Airborne; return result;
         }
-        AmenhopperTerrainResult Move(int accelerationX) => Resolve(Integrate(accelerationX)).Result;
+        AmenhopperTerrainResult Move(int accelerationX) { Integrate(accelerationX); return Resolve(); }
         void DropProjectile() { if ((random() & 31) < 11) projectile(Origin.RoundToFloor()); }
     }
 
