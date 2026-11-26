@@ -86,6 +86,7 @@ internal static class Program
             if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
+            if (args.Contains("--entity-io")) return EntityOutputSmoke.Run(engine);
             if (args.Contains("--spawn-landing"))
             {
                 if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)

@@ -39,15 +39,15 @@ public abstract class Entity : IIndexedNamedFactoryItem
     /// <summary>Runs optional content control after camera movement, independently of visual/audio output.</summary>
     public virtual bool UpdateAfterCamera => false;
 
-    public event EntityEvent SpawnEvent;
-    public event EntityEvent DeathEvent;
+    [Output("OnSpawn")] public event EntityEvent SpawnEvent;
+    [Output("OnKilled")] public event EntityEvent DeathEvent;
     public event EntityEvent VisibleChangedEvent;
     public event EntityEvent PreThinkEvent;
     public event EntityEvent ThinkEvent;
     public event EntityEvent PostThinkEvent;
-    public event EntityActivatorEvent StartTouchEvent;
+    [Output("OnStartTouch")] public event EntityActivatorEvent StartTouchEvent;
     public event EntityActivatorEvent TouchingEvent;
-    public event EntityActivatorEvent EndTouchEvent;
+    [Output("OnEndTouch")] public event EntityActivatorEvent EndTouchEvent;
 
     private Dictionary<string, object> initParams = [];
     internal int index = -1;
@@ -397,6 +397,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
                 throw new ArgumentException($"Field or property '{attr}' can't be initialized by this way.");
 
             Type propertyType = property.PropertyType;
+            if (value == null) { this.initParams[property.Name] = null; continue; }
             Type valueType = value.GetType();
             if (valueType != propertyType && !propertyType.IsAssignableFrom(valueType))
             {
@@ -406,6 +407,19 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
             this.initParams[property.Name] = value;
         }
+    }
+
+    internal void ApplyLevelProperties(IReadOnlyDictionary<string, object> properties)
+    {
+        foreach (var property in properties)
+            if (property.Value is XSharp.Engine.IO.EntityDataReference reference) Engine.EntityOutputs.LinkProperty(this, property.Key, reference.Target);
+            else initParams[property.Key] = property.Value;
+        ResetFromInitParams();
+    }
+    internal void ApplyLevelProperty(string name, object value)
+    {
+        var property = GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public);
+        property.SetValue(this, value); initParams[name] = value;
     }
 
     protected internal void ResetFromInitParams()
@@ -422,6 +436,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
                 continue;
 
             var propertyType = property.PropertyType;
+            if (value == null) { property.SetValue(this, null); continue; }
             var valueType = value.GetType();
             if (valueType != propertyType && !propertyType.IsAssignableFrom(valueType))
             {
@@ -940,6 +955,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         PostThinkEvent?.Invoke(this);
     }
 
+    [Input]
     public virtual void Kill()
     {
         if (!Alive || MarkedToRemove)

@@ -915,7 +915,7 @@ public class BinarySerializer : Serializer, IDisposable
     {
         string name = ReadString(false);
         var types = ReadTypes();
-        return declaringType.GetMethod(name, (isStatic ? BindingFlags.Static : BindingFlags.Instance) | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, types);
+        return declaringType.GetMethod(name, (isStatic ? BindingFlags.Static : BindingFlags.Instance) | BindingFlags.Public | BindingFlags.NonPublic, types);
     }
 
     public EventInfo ReadEventInfo()
@@ -927,7 +927,7 @@ public class BinarySerializer : Serializer, IDisposable
     public EventInfo ReadEventInfo(Type declaringType)
     {
         string name = ReadString(false);
-        return declaringType.GetEvent(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        return declaringType.GetEvent(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
     }
 
     public void WriteMethodInfo(MethodInfo info, bool writeDeclaringType = true, bool writeStaticFlag = true)
@@ -1126,9 +1126,10 @@ public class BinarySerializer : Serializer, IDisposable
 
     public void SerializeEvent(MulticastDelegate @event, bool nullable = true)
     {
+        var invocationList = @event?.GetInvocationList().Where(handler => handler.Target is not ITransientEventTarget).ToArray() ?? [];
         if (nullable)
         {
-            if (@event == null)
+            if (invocationList.Length == 0)
             {
                 WriteBool(false);
                 return;
@@ -1137,7 +1138,6 @@ public class BinarySerializer : Serializer, IDisposable
             WriteBool(true);
         }
 
-        var invocationList = @event.GetInvocationList();
         WriteInt(invocationList.Length);
         foreach (var handler in invocationList)
             WriteDelegate(handler);

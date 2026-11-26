@@ -2156,6 +2156,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         FrameCounter++;
 
+        if (!Editing) { levelOutputSystem?.Bind(); levelOutputSystem?.Drain(); }
+
         if (Editing)
         {
             var origin = Camera.Origin;
@@ -2630,6 +2632,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
+        levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;
         preparedEntityAssets.Clear();
@@ -3083,6 +3086,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        if (nextFrame && !Editing) { levelOutputSystem?.Bind(); levelOutputSystem?.Drain(); }
         CompleteDemoFrame();
 
         if (!Editing && (respawning || SpawningBlackScreen))
@@ -3374,6 +3378,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (Demo.Active && !Demo.RestoringState)
             throw new InvalidOperationException("Stop the active demo before loading a state.");
+        levelOutputSystem?.Unbind();
         using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
         using var soundRestoreScope = BeginSoundStateRestore();
@@ -3770,15 +3775,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
-        string consoleState = null;
-        if (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
+        string consoleState = null, outputState = null;
+        while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
-            if (serializer.ReadString(false) != "xsharp-console:v1") throw new InvalidDataException("Unknown save-state extension.");
-            consoleState = serializer.ReadString(false);
+            string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
+            if (extension == "xsharp-console:v1") consoleState = payload;
+            else if (extension == "xsharp-outputs:v1") outputState = payload;
+            else throw new InvalidDataException("Unknown save-state extension.");
         }
 
         serializer.Resolve();
         if (consoleState != null) RestoreConsoleSnapshot(consoleState);
+        if (outputState != null) EntityOutputs.Restore(outputState);
+        else levelOutputSystem?.Bind();
         // A state may remove cached clips, so rebuild bank aliases before resuming playback.
         var nativeContexts = nativeSoundPlayback?.GetKnownContexts();
         nativeSoundPlayback = null;
@@ -3991,6 +4000,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-console:v1", false);
             serializer.WriteString(CaptureConsoleSnapshot(), false);
+        }
+        if (levelOutputSystem?.HasState == true)
+        {
+            serializer.WriteString("xsharp-outputs:v1", false);
+            serializer.WriteString(levelOutputSystem.Capture(), false);
         }
 
         writer.Flush();
