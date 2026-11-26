@@ -6,6 +6,7 @@
   "physicsAsset": "Profiles/X2/physics.json",
   "buster": "Profiles/X2/buster.json",
   "commonAudio": "Profiles/X2/common-audio.json",
+  "pauseMenu": "Profiles/X2/pause-menu.json",
   "spriteSheet": "X",
   "normalPalette": "x1NormalPalette",
   "visualProjection": "legacy"

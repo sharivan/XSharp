@@ -95,7 +95,70 @@ def page_probe():
 '''
 
 
-def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace=""):
+def inventory_setup(game):
+    # Controlled inventory experiment, not a controller-only gameplay route.
+    if game != "X2":
+        raise ValueError("Full-inventory offsets are currently reviewed for X2 only")
+    return '''
+ for slot=0,9 do memory.write_u8(0x1FBB+slot*2,0x5C,"WRAM") end
+ for slot=0,3 do memory.write_u8(0x1FB6+slot,0x8E,"WRAM") end
+ memory.write_u8(0x1FD0,0x0F,"WRAM")
+ memory.write_u8(0x1FD1,0x20,"WRAM")
+ memory.write_u8(0x9FF,0x20,"WRAM")
+'''
+
+
+def armor_probe(game):
+    if game != "X2":
+        raise ValueError("Armor pose experiments are currently reviewed for X2 only")
+    return '''
+ for mask=0,15 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  memory.write_u8(0x1FD0,mask,"WRAM")
+  for i=1,2 do step("armor-open",{Start=true}) end
+  for i=1,90 do step("armor-settle") end
+  dump("armor-"..mask)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def meter_probe(game):
+    if game != "X2":
+        raise ValueError("Meter layout experiments are currently reviewed for X2 only")
+    return '''
+ for value=0,28 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  for slot=0,9 do memory.write_u8(0x1FBB+slot*2,0x40|value,"WRAM") end
+  for slot=0,3 do memory.write_u8(0x1FB6+slot,0x80|(value%15),"WRAM") end
+  local capacity=16+2*(value%9)
+  memory.write_u8(0x1FD1,capacity,"WRAM")
+  memory.write_u8(0x9FF,math.min(capacity,math.max(1,value+1)),"WRAM")
+  memory.write_u8(0x1FB3,value%10,"WRAM")
+  for i=1,2 do step("meter-open",{Start=true}) end
+  for i=1,90 do step("meter-settle") end
+  dump("meter-"..value)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def preview_probe(game):
+    if game != "X2":
+        raise ValueError("Weapon preview experiments are currently reviewed for X2 only")
+    return '''
+ assert(savestate.load(ROOT.."/opened.State",true))
+ dump("preview-0")
+ for cursor=1,10 do
+  for i=1,2 do step("preview-down",{Down=true}) end
+  for i=1,12 do step("preview-settle") end
+  dump("preview-"..cursor)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory=""):
     root = output.as_posix()
     if "]]" in root:
         raise ValueError("Lua delimiter in output path")
@@ -154,6 +217,7 @@ local function main()
  if boot then for i=1,%d do step("settle") end end
  for i=1,%d do step("skip-dialogue",{Start=true}) end
  if %d>0 then for i=1,240 do step("after-dialogue") end end
+ %s
  dump("before")
  for i=1,2 do step("open",{Start=true}) end
  for i=1,90 do
@@ -175,7 +239,7 @@ end
 local ok,err=xpcall(main,debug.traceback)
 if not ok then local f=assert(io.open(ROOT.."/error.txt","w")) f:write(tostring(err)) f:close() end
 client.exit()
-''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, probe)
+''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, inventory, probe)
 
 
 def main():
@@ -193,6 +257,10 @@ def main():
     parser.add_argument("--buffer-offset-end", type=int, default=48)
     parser.add_argument("--probe-pages", action="store_true")
     parser.add_argument("--trace-control", action="store_true")
+    parser.add_argument("--full-inventory", action="store_true", help="Controlled X2 inventory flags; not a controller-only route")
+    parser.add_argument("--probe-armor", action="store_true", help="Capture the sixteen reviewed X2 armor combinations")
+    parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed X2 HP, capacity, lives and energy meter combinations")
+    parser.add_argument("--probe-preview", action="store_true", help="Capture X2 weapon-preview palettes; requires full inventory")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
@@ -205,6 +273,8 @@ def main():
         raise ValueError("Unsupported ROM revision or preparation length")
     if not 0 <= args.buffer_offset_start <= args.buffer_offset_end <= 95:
         raise ValueError("Invalid buffering offset range")
+    if args.probe_preview and not args.full_inventory:
+        raise ValueError("Weapon preview capture requires --full-inventory")
     if output.exists() and any(output.iterdir()):
         raise ValueError("Use an absent or empty capture directory")
     output.mkdir(parents=True, exist_ok=True)
@@ -244,8 +314,11 @@ def main():
             raise ValueError("Lua delimiter in state path")
         state_lua = "assert(savestate.load([[" + state_copy.as_posix() + "]],true))"
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
-                          (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") + (page_probe() if args.probe_pages else ""),
-                          state_lua, control_trace(game) if args.trace_control else ""), encoding="utf-8")
+                          (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
+                          (page_probe() if args.probe_pages else "") + (armor_probe(game) if args.probe_armor else "") +
+                          (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else ""),
+                          state_lua, control_trace(game) if args.trace_control else "",
+                          inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]
     if args.movie:
         movie = args.movie.resolve()
@@ -288,7 +361,7 @@ def main():
         raise RuntimeError("Expected a native 256x224 reference; disable display scaling/filters in the private config")
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
-    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+",
+    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory,
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),

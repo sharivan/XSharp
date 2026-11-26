@@ -1,0 +1,82 @@
+using System.Collections.Immutable;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using XSharp.Engine.Menus;
+using XSharp.Graphics.Snes;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2PauseMenuTests
+{
+    public sealed record NativeCase(string Name, string ExpectedBgraSha256, string OriginalPngSha256, X2PauseMenuView View);
+    private static SnesMenuPackage Package()
+    {
+        using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
+        return SnesMenuPackage.Load(stream);
+    }
+    public static IEnumerable<object[]> Cases()
+    {
+        using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-native-menu-views.json")!;
+        using var fixture = JsonDocument.Parse(stream);
+        foreach (var item in fixture.RootElement.GetProperty("Cases").EnumerateArray())
+            yield return [item.Deserialize<NativeCase>()!];
+    }
+    [Theory, MemberData(nameof(Cases))]
+    public void DisplayMatchesOriginalPixelsForInventoryArmorMetersAndCursor(NativeCase original)
+    {
+        uint[] pixels = new uint[256 * 224]; new X2PauseMenuRaster(Package()).Render(pixels, original.View);
+        Assert.Equal(original.ExpectedBgraSha256, Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan()))));
+    }
+    [Fact]
+    public void PackageChecksumsAndDuplicateEntryNamesAreEnforced()
+    {
+        using var original = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
+        using var copy = new MemoryStream(); original.CopyTo(copy);
+        using (var archive = new ZipArchive(copy, ZipArchiveMode.Update, true))
+        {
+            var entry = archive.GetEntry("vram.bin")!; entry.Delete();
+            using var bytes = archive.CreateEntry("vram.bin").Open(); bytes.Write(new byte[65536]);
+        }
+        copy.Position = 0; Assert.Throws<InvalidDataException>(() => SnesMenuPackage.Load(copy));
+        using var duplicate = new MemoryStream();
+        using (var archive = new ZipArchive(duplicate, ZipArchiveMode.Create, true))
+        { archive.CreateEntry("manifest.json"); archive.CreateEntry("manifest.json"); }
+        duplicate.Position = 0; Assert.Throws<InvalidDataException>(() => SnesMenuPackage.Load(duplicate));
+    }
+    [Fact]
+    public void NavigationSkipsLockedWeaponsAndClosingATankPreservesTheEquippedWeapon()
+    {
+        var view = new X2PauseMenuView { WeaponEnergy = [28, -1, -1, -1, 0, -1, -1, -1, -1, 7], TankEnergy = [14, 0, -1, -1] };
+        var menu = new X2PauseMenuController(); menu.Open(0);
+        menu.Update(0x0800, view, false); Assert.Equal(10, menu.Cursor);
+        menu.Update(0x0400, view, false); Assert.Equal(0, menu.Cursor);
+        menu.Update(0x0400, view, false); Assert.Equal(1, menu.Cursor);
+        menu.Update(0x0400, view, false); Assert.Equal(5, menu.Cursor);
+        var close = menu.Update(0x1000, view, false); Assert.Equal(new(X2PauseMenuAction.Close, 5), close);
+        menu.Update(0x0100, view, false); Assert.Equal(11, menu.Cursor);
+        Assert.Equal(new(X2PauseMenuAction.UseTank, 0), menu.Update(0x4000, view, false));
+        Assert.Equal(new(X2PauseMenuAction.Close, -1), menu.Update(0x1000, view, false));
+        menu.Update(0x0200, view, false); Assert.Equal(5, menu.Cursor);
+        menu.Update(0x0200, view, false); Assert.Equal(15, menu.Cursor);
+        Assert.Equal(X2PauseMenuAction.ExitDenied, menu.Update(0x1000, view, false).Action);
+        Assert.Equal(X2PauseMenuAction.ExitStage, menu.Update(0x1000, view, true).Action);
+    }
+    [Theory]
+    [InlineData(11, 0x0400, 13)] [InlineData(13, 0x0800, 11)]
+    [InlineData(12, 0x0400, 14)] [InlineData(14, 0x0800, 12)]
+    [InlineData(11, 0x0200, 5)] [InlineData(13, 0x0200, 5)]
+    [InlineData(12, 0x0200, 11)] [InlineData(14, 0x0200, 13)]
+    [InlineData(11, 0x0100, 12)] [InlineData(13, 0x0100, 14)]
+    [InlineData(12, 0x0100, 15)] [InlineData(14, 0x0100, 15)]
+    [InlineData(15, 0x0100, 5)] [InlineData(15, 0x0200, 11)]
+    public void ReserveGridAndReturnColumnFollowOriginalBranches(int cursor, ushort pressed, int expected)
+    {
+        var view = new X2PauseMenuView { TankEnergy = [14, 0, 3, 1] };
+        var menu = new X2PauseMenuController(); menu.Restore(new(cursor, 5));
+        Assert.Equal(0x1C, menu.Update(pressed, view, false).SoundCommand); Assert.Equal(expected, menu.Cursor);
+        var restored = new X2PauseMenuController(); restored.Restore(menu.Snapshot); Assert.Equal(menu.Snapshot, restored.Snapshot);
+    }
+}

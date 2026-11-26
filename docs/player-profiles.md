@@ -1,9 +1,9 @@
 # Player equipment profiles
 
-Native pause-menu profiles and optional extension-page groundwork are described
-in [native pause menus](native-pause-menus.md). Their runtime presentation and
-original input buffering are still in progress; the equipment panel documented
-below remains the current running UI.
+Native pause-menu profiles are described in [native pause menus](native-pause-menus.md).
+X2 now has a native runtime display/cursor backed by its optional asset package.
+X1/X3 runtime integration, native transition/input timing and extension-page
+presentation remain in progress. The custom equipment panel is still available.
 
 The default is the existing custom buster. Stage identity, player physics and
 buster identity are independent. Choose a buster **before loading a level**:

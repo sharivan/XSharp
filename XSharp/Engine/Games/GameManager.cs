@@ -106,6 +106,13 @@ public abstract class GameManager
     public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level) { }
     public virtual void OnPlayerSpawned(BaseEngine engine) { }
     public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player) => player.Lives--;
+    /// <summary>Authored games own stage exit eligibility. Test/demo sessions have no stage-selection destination.</summary>
+    public virtual bool CanExitLevel(BaseEngine engine) => false;
+    public virtual void ExitLevel(BaseEngine engine)
+    {
+        if (!CanExitLevel(engine) || engine.Player is not { } player) return;
+        player.StopMoving(); player.Invincible = true; player.InputLocked = true; player.StartTeleporting(true);
+    }
     /// <summary>Called after the player's exit teleport and fade have finished.
     /// Campaigns may override this to return to stage selection or advance the game.</summary>
     public virtual void OnPlayerTeleportCompleted(BaseEngine engine) => engine.ReloadLevel();
