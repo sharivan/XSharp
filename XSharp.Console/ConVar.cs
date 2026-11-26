@@ -1,0 +1,98 @@
+using System.Globalization;
+
+namespace XSharp.CommandConsole;
+
+[Flags]
+public enum ConFlags { None = 0, Archive = 1, Cheat = 2, ReadOnly = 4, Hidden = 8, Notify = 16 }
+public enum ConVarType { String, Boolean, Integer, Float }
+
+/// <summary>Engine-global named value with explicit metadata, validation and change notification.</summary>
+public sealed class ConVar
+{
+    private string value;
+    private bool changing;
+    public string Name { get; }
+    public string DefaultValue { get; }
+    public string Help { get; }
+    public ConFlags Flags { get; }
+    public ConVarType Type { get; }
+    public double? Minimum { get; }
+    public double? Maximum { get; }
+    public Func<string>? Getter { get; init; }
+    public Action<string>? Setter { get; init; }
+    public bool AffectsSimulation { get; init; } = true;
+    public string StoredValue => value;
+    public event Action<ConVar, string>? Changed;
+    public string String => Getter?.Invoke() ?? value;
+    public double Float => double.TryParse(String, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n) ? n : 0;
+    public int Int => (int)System.Math.Clamp(Float, int.MinValue, int.MaxValue);
+    public bool Bool => Float != 0;
+
+    public ConVar(string name, string defaultValue, string help = "", ConVarType type = ConVarType.String,
+        ConFlags flags = ConFlags.None, double? minimum = null, double? maximum = null)
+    {
+        DeveloperConsole.ValidateName(name);
+        if (minimum is { } min && !double.IsFinite(min) || maximum is { } max && !double.IsFinite(max)
+            || minimum > maximum) throw new ArgumentException("Invalid convar bounds.");
+        Name = name; Help = help; Type = type; Flags = flags; Minimum = minimum; Maximum = maximum;
+        value = Normalize(defaultValue); DefaultValue = value;
+    }
+
+    public void Set(string text, bool cheats = false, bool force = false)
+    {
+        if (!force && Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{Name} is read only.");
+        if (!force && Flags.HasFlag(ConFlags.Cheat) && !cheats) throw new ConsoleCommandException($"Can't change {Name} without sv_cheats 1.");
+        string next = Normalize(text), previous = value, effectivePrevious = String;
+        if (next == effectivePrevious && next == previous) return;
+        if (changing) throw new ConsoleCommandException($"Recursive change of {Name}.");
+        changing = true; value = next;
+        try { Setter?.Invoke(next); Changed?.Invoke(this, effectivePrevious); }
+        catch { value = previous; Setter?.Invoke(effectivePrevious); throw; }
+        finally { changing = false; }
+    }
+
+    private string Normalize(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Length > 16384 || text.IndexOfAny(['\r', '\n', '\0']) >= 0) throw new ConsoleCommandException("Invalid convar value.");
+        if (Type == ConVarType.String) return text;
+        if (Type == ConVarType.Boolean && bool.TryParse(text, out bool b)) return b ? "1" : "0";
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
+            throw new ConsoleCommandException($"{Name} requires a finite number.");
+        if (Minimum is { } min) number = System.Math.Max(min, number);
+        if (Maximum is { } max) number = System.Math.Min(max, number);
+        return Type switch
+        {
+            ConVarType.Boolean => number == 0 ? "0" : "1",
+            ConVarType.Integer => System.Math.Clamp(System.Math.Truncate(number), int.MinValue, int.MaxValue).ToString("0", CultureInfo.InvariantCulture),
+            _ => number.ToString("R", CultureInfo.InvariantCulture)
+        };
+    }
+}
+
+public sealed class ConsoleCommandException(string message) : Exception(message);
+public enum ConsoleLineKind { Text, Command, Warning, Error }
+public sealed record ConsoleLine(long Sequence, string Text, ConsoleLineKind Kind);
+public sealed record CommandArguments(IReadOnlyList<string> Values, string Raw)
+{
+    public string ArgString
+    {
+        get
+        {
+            bool quoted = false; int i = 0;
+            for (; i < Raw.Length; i++)
+            {
+                if (Raw[i] == '"') quoted = !quoted;
+                else if (!quoted && char.IsWhiteSpace(Raw[i])) break;
+            }
+            return Raw[i..].TrimStart();
+        }
+    }
+    public int Count => Values.Count;
+    public string this[int index] => index >= 0 && index < Count ? Values[index] : "";
+    public string Rest(int start = 1) => string.Join(' ', Values.Skip(start));
+    public void Require(int minimum, int maximum, string usage)
+    { if (Count < minimum || Count > maximum) throw new ConsoleCommandException("Usage: " + usage); }
+}
+public sealed record ConCommand(string Name, string Help, Action<CommandArguments> Execute,
+    ConFlags Flags = ConFlags.None, Func<string, IEnumerable<string>>? Complete = null, bool MutatesWorld = true);

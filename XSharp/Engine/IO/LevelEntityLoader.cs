@@ -152,6 +152,20 @@ internal static class LevelEntityLoader
                     entity.Spawn();
                 });
             }
+            else if (name == "point_console")
+            {
+                string message = properties.TryGetProperty("message", out var messageValue) ? messageValue.GetString() : "";
+                string severityName = properties.TryGetProperty("severity", out var severityValue) ? severityValue.GetString() : "Information";
+                if (message == null || message.Length > 32768 || !Enum.TryParse<EngineLogSeverity>(severityName, true, out var severity) || !Enum.IsDefined(severity))
+                    throw new InvalidDataException("Invalid point_console message or severity.");
+                string target = properties.TryGetProperty("targetname", out var targetValue) ? targetValue.GetString() : null;
+                result.Add(engine =>
+                {
+                    Entities.Logical.PointConsole logger = engine.Entities.Create<Entities.Logical.PointConsole>(new { Message = message, Severity = severity });
+                    if (target != null) logger.TargetName = target;
+                    logger.Spawn();
+                });
+            }
             else if (name == "logic_script")
             {
                 string id = properties.GetProperty("script").GetString();

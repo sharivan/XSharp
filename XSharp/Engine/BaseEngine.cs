@@ -1110,6 +1110,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected virtual void Unload()
     {
+        ShutdownDeveloperConsole();
         UnloadLevel();
 
         foreach (var channel in soundChannels)
@@ -1462,42 +1463,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             keyboard.Poll();
             var state = keyboard.GetCurrentState();
-
-            if (state.IsPressed(Key.Left))
-                keys |= Keys.LEFT;
-
-            if (state.IsPressed(Key.Up))
-                keys |= Keys.UP;
-
-            if (state.IsPressed(Key.Right))
-                keys |= Keys.RIGHT;
-
-            if (state.IsPressed(Key.Down))
-                keys |= Keys.DOWN;
-
-            if (state.IsPressed(Key.V))
-                keys |= Keys.SHOT;
-
-            if (state.IsPressed(Key.C))
-                keys |= Keys.JUMP;
-
-            if (state.IsPressed(Key.X))
-                keys |= Keys.DASH;
-
-            if (state.IsPressed(Key.D))
-                keys |= Keys.WEAPON;
-
-            if (state.IsPressed(Key.L))
-                keys |= Keys.LWS;
-
-            if (state.IsPressed(Key.R))
-                keys |= Keys.RWS;
-
-            if (state.IsPressed(Key.Return))
-                keys |= Keys.START;
-
-            if (state.IsPressed(Key.Escape))
-                keys |= Keys.SELECT;
+            keys |= PollConsoleBindings(state);
+            state = new ConsoleShortcutState(state, Console.Bindings);
 
             if (state.IsPressed(Key.Pause))
             {
@@ -1897,10 +1864,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
                 catch (Exception e)
                 {
-                    ShowErrorMessage(e.Message);
+                    LogWarning("Joystick input disabled: " + e.Message, "Input");
                     joystick = null;
                 }
             }
+        }
+        else
+        {
+            Console.ReleaseKeys();
+            ResetConsoleInput();
         }
 
         return keys;
@@ -2138,14 +2110,23 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         earlyPostThinkEntities.Clear();
         demoFramePending = false;
-        Keys keys = ReadFrameInput(out bool nextFrame);
+        AdvanceConsole();
+        bool nextFrame = !frameAdvance;
+        Keys keys = Console.CapturesInput ? Keys.NONE : ReadFrameInput(out nextFrame);
+        bool consoleStepping = consoleStep;
+        if (consoleStep) { nextFrame = true; consoleStep = false; }
+        if (!consoleStepping && (consoleSkipSimulation || Console.Variables["host_timescale"].Float == 0 || Console.CapturesInput && Console.Variables["con_pause"].Bool)) return false;
 
         if (!nextFrame)
             return false;
 
+        if (Demo.Mode == DemoMode.Playback) ReplayConsoleCommands();
+        else if (!Console.CapturesInput) keys |= ConsoleButtonState;
+
         // Host frame-advance pauses consume no movie rows. EOF holds the simulation until explicitly stopped.
         if (!Demo.TryResolveInput(keys, out keys))
             return false;
+        consolePressedButtons = Keys.NONE;
         lastDemoInput = keys;
         demoFramePending = Demo.Active;
         recording = Demo.Mode == DemoMode.Recording;
@@ -2408,6 +2389,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SpawnX(spawnPos, romLoaded && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
         GameManager?.OnPlayerSpawned(this);
         CurrentLevelDefinition?.OnPlayerSpawned(this);
+        ApplyPlayerConsoleSettings();
         DispatchLevelScriptEvent("OnPlayerSpawned");
         HP?.Spawn();
 
@@ -2647,6 +2629,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
+        delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;
         preparedEntityAssets.Clear();
         UnloadLevelLogic();
@@ -2860,8 +2843,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public abstract void DrawText(string text, IFont font, RectangleF drawRect, FontDrawFlags drawFlags, Matrix transform, Color color, out RectangleF fontDimension, FadingControl fadingControl = null);
 
-    public void ShowInfoMessage(string message, int time = 3000, int fadingTime = 1000)
+    public void ShowInfoMessage(string message, int time = 3000, int fadingTime = 1000, EngineLogSeverity severity = EngineLogSeverity.Information)
     {
+        WriteLog(severity, message, "Engine");
         infoMessage = message;
         infoMessageShowingTime = time;
         infoMessageFadingTime = fadingTime;
@@ -2945,7 +2929,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void Render()
     {
-        RenderSingleFrame();
+        RenderConsoleTimedFrame();
 
         long elapsedTicks = clock.ElapsedTicks;
         long remainingTicks = targetElapsedTime - (elapsedTicks - previousElapsedTicks);
@@ -3785,7 +3769,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
+        string consoleState = null;
+        if (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
+        {
+            if (serializer.ReadString(false) != "xsharp-console:v1") throw new InvalidDataException("Unknown save-state extension.");
+            consoleState = serializer.ReadString(false);
+        }
+
         serializer.Resolve();
+        if (consoleState != null) RestoreConsoleSnapshot(consoleState);
         // A state may remove cached clips, so rebuild bank aliases before resuming playback.
         var nativeContexts = nativeSoundPlayback?.GetKnownContexts();
         nativeSoundPlayback = null;
@@ -3994,6 +3986,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         serializer.WriteBool(BossBattle);
         serializer.WriteBool(BossIntroducing);
 
+        if (developerConsole != null)
+        {
+            serializer.WriteString("xsharp-console:v1", false);
+            serializer.WriteString(CaptureConsoleSnapshot(), false);
+        }
+
         writer.Flush();
     }
 
@@ -4001,7 +3999,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (Demo.Active)
         {
-            ShowInfoMessage("Stop the active demo before loading a state.");
+            ShowInfoMessage("Stop the active demo before loading a state.", severity: EngineLogSeverity.Warning);
             return;
         }
         if (slot == -1)
@@ -4019,7 +4017,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         catch (IOException e)
         {
-            ShowInfoMessage($"Error on loading state #{slot}: {e.Message}");
+            ShowInfoMessage($"Error on loading state #{slot}: {e.Message}", severity: EngineLogSeverity.Error);
         }
     }
 
@@ -4040,7 +4038,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         catch (IOException e)
         {
-            ShowInfoMessage($"Error on saving state #{slot}: {e.Message}");
+            ShowInfoMessage($"Error on saving state #{slot}: {e.Message}", severity: EngineLogSeverity.Error);
         }
     }
 
@@ -6393,7 +6391,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
         {
-            ShowInfoMessage($"Demo error: {error.Message}");
+            ShowInfoMessage($"Demo error: {error.Message}", severity: EngineLogSeverity.Error);
         }
         finally
         {

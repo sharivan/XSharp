@@ -476,6 +476,7 @@
     <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
     <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
     <ProjectReference Include="../XSharp.Scripting/XSharp.Scripting.csproj" />
+    <ProjectReference Include="../XSharp.Console/XSharp.Console.csproj" />
     <ProjectReference Include="../XSharp.Scripting.Lua/XSharp.Scripting.Lua.csproj" />
   </ItemGroup>
 </Project>

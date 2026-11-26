@@ -36,6 +36,7 @@
   <ItemGroup>
     <ProjectReference Include="..\XSharp\XSharp.csproj" />
     <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
+    <ProjectReference Include="../XSharp.Console.WinForms/XSharp.Console.WinForms.csproj" />
   </ItemGroup>
 
 </Project>

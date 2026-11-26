@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net9.0-windows7.0</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>annotations</Nullable></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../XSharp/XSharp.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Update="DeveloperConsoleForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="DeveloperConsoleForm.Designer.cs"><DependentUpon>DeveloperConsoleForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="DeveloperConsoleForm.resx"><DependentUpon>DeveloperConsoleForm.cs</DependentUpon></EmbeddedResource>
+  </ItemGroup>
+</Project>

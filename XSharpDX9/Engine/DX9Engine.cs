@@ -42,6 +42,7 @@ namespace XSharp.Engine;
 
 public class DX9Engine : BaseEngine
 {
+    private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     new public static DX9Engine Engine => (DX9Engine) BaseEngine.Engine;
 
     public const VertexFormat D3DFVF_TLVERTEX = VertexFormat.Position | VertexFormat.Diffuse | VertexFormat.Texture1;
@@ -218,10 +219,12 @@ public class DX9Engine : BaseEngine
         directInput = new DirectInput();
 
         base.Initialize((object) initializers);
+        consoleHost = new XSharp.ConsoleUI.DesktopConsoleHost(Control, this);
     }
 
     protected override void Unload()
     {
+        consoleHost?.Dispose(); consoleHost = null;
         DisposeResource(Direct3D);
 
         base.Unload();

@@ -24,7 +24,7 @@ public static class Bk2MovieFile
         ["P1 L"] = (Keys.LWS, 'l'), ["P1 R"] = (Keys.RWS, 'r')
     };
 
-    private sealed record StateManifest(int Version, Guid EngineBuild, long InitialFrame, string StateSha256);
+    private sealed record StateManifest(int Version, Guid EngineBuild, long InitialFrame, string StateSha256, string ConsoleSha256 = null);
 
     private static Dictionary<string, ZipArchiveEntry> Entries(ZipArchive archive)
     {
@@ -164,7 +164,7 @@ public static class Bk2MovieFile
         var (_, frames) = ReadInput(input);
         if (!entries.TryGetValue("XSharp.Movie.json", out var metadata))
         {
-            if (entries.ContainsKey("XSharp.State"))
+            if (entries.ContainsKey("XSharp.State") || entries.ContainsKey("XSharp.Console.json"))
                 throw new InvalidDataException("The XSharp state has no movie metadata.");
             return new DemoMovie(frames, headers);
         }
@@ -185,7 +185,18 @@ public static class Bk2MovieFile
         byte[] state = stateStream.ToArray();
         if (state.Length == 0 || Convert.ToHexString(SHA256.HashData(state)) != manifest.StateSha256)
             throw new InvalidDataException("The XSharp initial state failed its integrity check.");
-        return new DemoMovie(frames, headers, state, manifest.EngineBuild, manifest.InitialFrame);
+        DemoConsoleCommand[] commands = [];
+        if (entries.TryGetValue("XSharp.Console.json", out var commandEntry))
+        {
+            string json = ReadText(commandEntry);
+            if (manifest.ConsoleSha256 == null || Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))) != manifest.ConsoleSha256)
+                throw new InvalidDataException("The demo console timeline failed its integrity check.");
+            try { commands = JsonSerializer.Deserialize<DemoConsoleCommand[]>(json) ?? throw new JsonException(); }
+            catch (JsonException ex) { throw new InvalidDataException("Invalid demo console timeline.", ex); }
+        }
+        else if (manifest.ConsoleSha256 != null) throw new InvalidDataException("The demo console timeline is missing.");
+        try { return new DemoMovie(frames, headers, state, manifest.EngineBuild, manifest.InitialFrame, commands); }
+        catch (ArgumentException ex) { throw new InvalidDataException("Invalid demo console timeline.", ex); }
     }
 
     private static void WriteText(ZipArchive archive, string name, Action<TextWriter> write)
@@ -245,7 +256,10 @@ public static class Bk2MovieFile
         {
             if (movie.EngineBuild == null)
                 throw new InvalidDataException("The XSharp state requires an engine build identifier.");
-            var metadata = new StateManifest(1, movie.EngineBuild.Value, movie.InitialFrame, Convert.ToHexString(SHA256.HashData(movie.InitialState.Span)));
+            string consoleJson = movie.ConsoleCommands.Count == 0 ? null : JsonSerializer.Serialize(movie.ConsoleCommands);
+            var metadata = new StateManifest(1, movie.EngineBuild.Value, movie.InitialFrame, Convert.ToHexString(SHA256.HashData(movie.InitialState.Span)),
+                consoleJson == null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(consoleJson))));
+            if (consoleJson != null) WriteText(archive, "XSharp.Console.json", writer => writer.Write(consoleJson));
             WriteText(archive, "XSharp.Movie.json", writer => writer.Write(JsonSerializer.Serialize(metadata)));
             using var state = archive.CreateEntry("XSharp.State").Open();
             state.Write(movie.InitialState.Span);
@@ -255,6 +269,7 @@ public static class Bk2MovieFile
     /// <summary>Uses the original core configuration and starting state from a matching BizHawk movie.</summary>
     public static void ExportForBizHawk(Stream output, DemoMovie movie, Stream template)
     {
+        if (movie.ConsoleCommands.Count != 0) throw new InvalidDataException("Engine console commands cannot be represented by an original BizHawk input-only movie.");
         using var source = new ZipArchive(template, ZipArchiveMode.Read, true);
         var entries = Entries(source);
         var headers = ReadHeaders(entries);

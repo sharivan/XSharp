@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace XSharp.Engine.Demos;
 
@@ -15,6 +16,8 @@ public enum DemoMode
 public sealed class DemoSession
 {
     private readonly List<Keys> recordedFrames = [];
+    private readonly List<DemoConsoleCommand> recordedCommands = [];
+    private int consolePosition;
     private DemoMovie movie;
     private byte[] initialState;
     private Guid engineBuild;
@@ -38,6 +41,7 @@ public sealed class DemoSession
         initialFrame = frame;
         headers = metadata == null ? null : new Dictionary<string, string>(metadata);
         recordedFrames.Clear();
+        recordedCommands.Clear();
         Position = 0;
         Mode = DemoMode.Recording;
     }
@@ -49,6 +53,7 @@ public sealed class DemoSession
         if (startFrame < 0 || startFrame > source.FrameCount)
             throw new ArgumentOutOfRangeException(nameof(startFrame));
         movie = source;
+        consolePosition = 0;
         Position = startFrame;
         Mode = Position == source.FrameCount ? DemoMode.Completed : DemoMode.Playback;
     }
@@ -83,7 +88,23 @@ public sealed class DemoSession
     {
         if (Mode != DemoMode.Recording)
             throw new InvalidOperationException("No demo is being recorded.");
-        return new DemoMovie(recordedFrames, headers, initialState, engineBuild, initialFrame);
+        return new DemoMovie(recordedFrames, headers, initialState, engineBuild, initialFrame, recordedCommands.Where(c => c.Frame < recordedFrames.Count));
+    }
+
+    public void RecordConsoleCommand(string command)
+    {
+        if (Mode != DemoMode.Recording) return;
+        if (recordedCommands.Count >= 100000) throw new InvalidOperationException("Demo console event limit exceeded.");
+        recordedCommands.Add(new(Position, command));
+    }
+    public IEnumerable<string> TakeConsoleCommands()
+    {
+        if (Mode != DemoMode.Playback) yield break;
+        while (consolePosition < movie.ConsoleCommands.Count && movie.ConsoleCommands[consolePosition].Frame <= Position)
+        {
+            var command = movie.ConsoleCommands[consolePosition++];
+            if (command.Frame == Position) yield return command.Command;
+        }
     }
 
     public void Stop()
@@ -94,6 +115,7 @@ public sealed class DemoSession
         initialState = null;
         headers = null;
         recordedFrames.Clear();
+        recordedCommands.Clear(); consolePosition = 0;
     }
 
     private void EnsureIdle()

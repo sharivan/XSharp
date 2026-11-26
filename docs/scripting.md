@@ -253,3 +253,9 @@ The [packaged-level validation record](packaged-level-scripting-validation.json)
 also covers the wrapper-free Penguin package, raw source files, manifest file
 aliases, direct engine door events and the Sandbox copy with its original
 resource snapshots preserved.
+
+The [developer console](developer-console.md) can select a `LogicScript` scope,
+run code or precached script files, call functions and send declared entity
+inputs. Scripts share engine globals through `convar_get` / `convar_set` in the
+explicit capability API; readonly and cheat flags still apply, and scripts
+cannot enable `sv_cheats` themselves.

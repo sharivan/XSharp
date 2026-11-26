@@ -770,6 +770,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
     private bool skipDashTransitionMotion;
 
     public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
+    internal void ApplyConsolePhysics(PlayerPhysicsProfile profile) { profile.Validate(); physics = profile; }
 
     private bool UsesOriginalFloorTiming => (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact) &&
         !spawning && !teleporting && !CrossingBossDoor;

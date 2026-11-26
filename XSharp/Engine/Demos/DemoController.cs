@@ -93,6 +93,8 @@ public sealed class DemoController
 
     /// <summary>Consumes one input row only when the host accepts a simulation tick.</summary>
     public bool TryResolveInput(Keys liveInput, out Keys input) => session.TryResolveInput(liveInput, out input);
+    public void RecordConsoleCommand(string command) => session.RecordConsoleCommand(command);
+    public System.Collections.Generic.IEnumerable<string> TakeConsoleCommands() => session.TakeConsoleCommands();
 
     private void EnsureIdle()
     {

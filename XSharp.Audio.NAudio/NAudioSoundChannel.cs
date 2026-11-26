@@ -15,6 +15,22 @@ public class NAudioSoundChannel : SoundChannel
     private float playbackGain = 1;
     private ChannelVolumeProvider volumeProvider;
     private bool muted;
+    private bool consoleMuted;
+    private float masterVolume = 1;
+    public override float MasterVolume
+    {
+        get { lock (playbackControl) return masterVolume; }
+        set
+        {
+            if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl) { masterVolume = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume); }
+        }
+    }
+    public override bool ConsoleMuted
+    {
+        get { lock (playbackControl) return consoleMuted; }
+        set { lock (playbackControl) { consoleMuted = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume); } }
+    }
     /// <summary>Output-only host policy. Playback, decoding, logical volume and saved cursors continue unchanged.</summary>
     public bool Muted
     {
@@ -65,7 +81,7 @@ public class NAudioSoundChannel : SoundChannel
         }
     }
 
-    private float EffectiveVolume(float baseVolume) => muted ? 0 : System.Math.Clamp(baseVolume * playbackGain, 0, 1);
+    private float EffectiveVolume(float baseVolume) => muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume, 0, 1);
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
 

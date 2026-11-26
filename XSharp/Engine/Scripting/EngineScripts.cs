@@ -83,6 +83,23 @@ public sealed class EngineScriptService
         var api = new ScriptApi();
         var engine = Entity.Engine;
         api.Register("frame", a => { Count(a, 0); return ScriptValue.From(engine.FrameCounter); });
+        api.Register("log", a => { Count(a, 1); engine.Log(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
+        api.Register("log_warning", a => { Count(a, 1); engine.LogWarning(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
+        api.Register("log_error", a => { Count(a, 1); engine.LogError(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
+        api.Register("convar_get", a =>
+        {
+            Count(a, 1);
+            return engine.Console.Variables.TryGetValue(a[0].AsString(), out var variable)
+                ? ScriptValue.From(variable.String) : ScriptValue.Nil;
+        });
+        api.Register("convar_set", a =>
+        {
+            Count(a, 2); string name = a[0].AsString();
+            if (name.Equals("sv_cheats", StringComparison.OrdinalIgnoreCase)) throw new ScriptException("Scripts cannot enable sv_cheats.");
+            if (!engine.Console.Variables.TryGetValue(name, out var variable)) throw new ScriptException("Console variable is not defined.");
+            variable.Set(a[1].AsString(), engine.Console.Cheats);
+            return ScriptValue.Nil;
+        });
         api.Register("random_int", a =>
         {
             Count(a, 1); int max = a[0].AsInt();
