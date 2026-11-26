@@ -2924,6 +2924,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     public abstract void DrawTexture(Box destBox, ITexture texture, Palette palette = null, bool linear = false);
+    /// <summary>Optional renderer postprocess for five-bit SNES master brightness.
+    /// Return false to retain the host's alpha fade. Invoked only for native pause transitions.</summary>
+    protected virtual bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness) => false;
 
     private void RenderSingleFrame()
     {
@@ -3057,7 +3060,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         SetRenderTarget(0, backBuffer);
-        DrawTexture(stageTexture, null, SAMPLER_STATE_LINEAR);
+        nativePauseStageBrightnessApplied = NativePauseStageBrightness is int brightness && brightness < 15 &&
+            TryDrawTextureWithSnesBrightness(stageTexture, brightness);
+        if (!nativePauseStageBrightnessApplied) DrawTexture(stageTexture, null, SAMPLER_STATE_LINEAR);
 
         if (nextFrame)
         {

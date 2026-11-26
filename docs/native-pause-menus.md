@@ -381,9 +381,20 @@ remains readable.
 
 The seven native brightness images also verify 401,408 exact menu pixels after
 five-bit master brightness: round each channel to `channel5 * brightness / 15`,
-then expand its bits. Menu pixels use this path during fades. The stage behind
-the menu still uses the host renderer's existing eight-bit fade projection;
-exact stage pixels and other native load/lag paths need separate validation.
+then expand its bits. Menu pixels use this path during fades. The DX9 stage
+copy also uses the same five-bit postprocess during native transitions, with
+point sampling. Its shader is embedded and prepared with the graphics device;
+opening a menu does not read or compile an asset. The renderer hook preserves
+the existing alpha projection on backends that have not implemented this
+postprocess. Other native load/lag contexts still need separate validation.
+
+The muted `--native-brightness` GPU smoke compares all 32,768 SNES colors plus
+authored eight-bit RGB at all 16 brightness levels, including identity at 15.
+It also compares the frozen Penguin stage during opening and closing against
+the portable calculation: 1,777,664 exact GPU pixels in each tested profile.
+Zero-brightness frames cover host diagnostics as well as the stage. The normal
+X1/X2/X3 runtime smoke recreates the graphics device and verifies menu readback,
+checking the shader/constant-table lifetime alongside the existing resources.
 Frontend screenshots can lag an unthrottled emulator frame, so brightness/phase
 **timing** comes from WRAM traces rather than screenshot filenames.
 
@@ -493,7 +504,8 @@ these graphics and bounded original tables into the runtime asset.
 ## Remaining integration
 
 - Extend the measured normal-resume and stage-exit schedules to other native
-  load/lag contexts and verify exact stage fade colors.
+  load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
+  other renderer backends retain their compatibility fallback.
 - Host pages are bound to the X3 runtime; complete settings widgets and other
   layout projections remain host responsibilities.
 - Validate transitions and held/pulsed actions against original captures, then

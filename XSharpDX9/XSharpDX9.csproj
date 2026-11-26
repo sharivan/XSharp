@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="SnesBrightnessShader.hlsl" LogicalName="XSharpDX9.SnesBrightnessShader.hlsl" />
     <None Remove="PaletteShader.hlsl" />
     <None Remove="PixelShader.hlsl" />
   </ItemGroup>
