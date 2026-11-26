@@ -46,9 +46,40 @@ transitions use three pixels per update with a 115-pixel displacement, taking
 39 updates in either direction. The source is `$00:C996..C9EC`, including the
 clamps to `$FF8D` and zero. Custom menus can switch immediately.
 
-The page model is implemented and tested. Binding these pages to the running
-menu, drawing their content, and providing actual settings controllers remain
-pending. No settings screen is added to the original profiles by default.
+The X3 runtime binds optional pages through `IPauseMenuExtension`. During the
+initial configuration or level precache, the host calls:
+
+```csharp
+engine.PauseMenu = PauseMenuProfile.X3 with
+{
+    ExtensionPages = [new("graphics", "Graphics")]
+};
+engine.RegisterPauseMenuExtension("graphics", graphicsPage);
+```
+
+`graphicsPage` is the host's `IPauseMenuExtension` implementation. `Precache`
+runs inside level loading and on device recreation; make it idempotent. `Update`
+receives held/pressed logical keys and the engine, so the host can change its
+input/display settings or enqueue console commands such as
+`engine.Console.Enqueue("toggle r_drawhitboxes")`. `Render` paints a 115-by-192
+ARGB canvas without IO. The engine clips that canvas to the equipment pane,
+leaving the original frame/status panes in place. Supply the host's own text,
+icons and widgets through that canvas. No settings screen is added by default.
+
+RWS opens the next declared page; LWS returns. During the 39-update slide,
+page/equipment actions are isolated. Start from a settled host page follows
+the native close path and commits the current equipment selection. Host pages
+can capture/restore bounded strings through stable IDs; saves never instantiate
+CLR types from their payload. The `v4` save envelope adds page/slide state while
+retaining readers for v1/v2/v3. See the fixture page in
+[`NativePauseMenuSmoke`](../tests/XSharp.LevelSmoke/NativePauseMenuSmoke.cs) for
+a complete minimal implementation. Live panes currently require the X3 layout;
+X1/X2/custom page flows remain portable model support only.
+
+The muted X3 smoke verifies both directions, save/load in the middle of a slide,
+restoration of controller state, device recreation, isolated gameplay/RNG and
+57,344 exact equipment GPU texels after returning. The six compositor tests
+also verify clipped forward/backward offsets and unchanged surrounding panes.
 
 ## Pixel reconstruction
 
@@ -101,7 +132,7 @@ not X2 navigation with different coordinates.
 After reserve drain, X1 restores the equipped weapon's cursor while retaining
 the last preview palette. A subsequent idle menu update must not overwrite that
 palette; `$80:C6B6..C6D1` loads it only when the final cursor actually changes.
-The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v3`.
+The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v4`.
 The former X2 `v1` payload remains readable through an explicit adapter.
 
 The [activation trace](parity/pause-menus/x1-reserve-activation.csv) confirms a
@@ -172,7 +203,7 @@ and `ExitLevel`; native game-specific exit exceptions and the original close/exi
 delays still need integration. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
-X1 stage. An optional `xsharp-pause-menu:v3` save extension preserves the cursor,
+X1 stage. An optional `xsharp-pause-menu:v4` save extension preserves the cursor,
 return weapon and configured weapon-slot bindings. Rendering updates an existing
 texture only when the display view changes. Package IO, decoding, texture
 creation, initial upload and native menu sound preparation occur during precache.
@@ -310,8 +341,8 @@ exact stage pixels and other native load/lag paths need separate validation.
 Frontend screenshots can lag an unthrottled emulator frame, so brightness/phase
 **timing** comes from WRAM traces rather than screenshot filenames.
 
-Save envelope `xsharp-pause-menu:v3` stores the clock phase/frame and pending
-host exit along with inventory selection. Readers retain v1/v2 adapters; old
+Save envelope `xsharp-pause-menu:v4` stores the clock phase/frame and pending
+host exit along with inventory selection. Readers retain v1/v2/v3 adapters; old
 paused snapshots resume in the active equipment phase. The muted DX9 smoke passes for X1/X2/X3, including closing-state save/load,
 early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
@@ -361,8 +392,9 @@ these graphics and bounded original tables into the runtime asset.
   controllers are implemented for X1/X2/X3.
 - Extend the implemented normal-resume clocks to stage-exit paths and other
   native load/lag contexts; verify opening input edges and exact stage fade colors.
-- Bind host extension pages to the engine. Apply plain
-  player-property menu defaults when the matching presentations are available.
+- Apply plain player-property menu defaults when the matching presentations
+  are available. Host pages are bound to the X3 runtime; complete settings
+  widgets and other layout projections remain host responsibilities.
 - Validate transitions and held/pulsed actions against original captures, then
   extend the existing muted runtime checks beyond the measured scenes. Keep
   Zero selection disabled.

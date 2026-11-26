@@ -12,6 +12,11 @@ internal static class NativePauseMenuSmoke
     public static void Configure(BaseEngine engine, OriginalGame game = OriginalGame.X2)
     {
         engine.PauseMenu = PauseMenuProfile.FromName(game.ToString());
+        if (game == OriginalGame.X3)
+        {
+            engine.PauseMenu = engine.PauseMenu with { ExtensionPages = [new("fixture", "Host page fixture")] };
+            engine.RegisterPauseMenuExtension("fixture", new FixturePausePage());
+        }
         engine.CommonAudio = CommonAudioProfile.FromName(game.ToString());
         engine.RegisterSpecialWeapon(new("native-menu-fixture", "Native menu fixture", 28, 1), _ => false);
         engine.BindNativePauseMenuWeapon(1, "native-menu-fixture");
@@ -39,6 +44,33 @@ internal static class NativePauseMenuSmoke
         Require(engine.FrameCounter == beforePauseFrame && engine.RNG.Value == beforePauseRng && player.Origin == beforePausePosition,
             "Native pause entry advanced the stage simulation.");
         long frame = engine.FrameCounter; var rng = engine.RNG.Value; var position = engine.Player.Origin;
+        if (game == OriginalGame.X3)
+        {
+            Press(XSharp.Engine.Keys.RWS);
+            Require(engine.PauseMenuPageTransitioning && engine.PauseMenuPageId == "equipment", "Extension page did not start its native slide.");
+            using var slide = new MemoryStream();
+            using (var writer = new BinaryWriter(slide, Encoding.UTF8, true)) engine.Serialize(writer);
+            for (int i = 0; i < 5; i++) Tick(XSharp.Engine.Keys.NONE);
+            slide.Position = 0;
+            using (var reader = new BinaryReader(slide, Encoding.UTF8, true)) engine.Deserialize(reader);
+            Require(engine.PauseMenuPageTransitioning, "Save/load lost the extension slide.");
+            typeof(BaseEngine).GetMethod("ResetDevice", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null);
+            for (int i = 0; engine.PauseMenuPageTransitioning && i < 40; i++) Tick(XSharp.Engine.Keys.NONE);
+            Require(engine.PauseMenuPageId == "fixture", "Extension slide did not reach its host page.");
+            Press(XSharp.Engine.Keys.SHOT);
+            using var page = new MemoryStream();
+            using (var writer = new BinaryWriter(page, Encoding.UTF8, true)) engine.Serialize(writer);
+            Press(XSharp.Engine.Keys.SHOT);
+            page.Position = 0;
+            using (var reader = new BinaryReader(page, Encoding.UTF8, true)) engine.Deserialize(reader);
+            Tick(XSharp.Engine.Keys.NONE);
+            var panePixels = (uint[])typeof(BaseEngine).GetField("nativePausePixels", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+            Require(panePixels[16 * 256 + 9] == 0xFF113356u, "Host page state or raster was not restored.");
+            Require(engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position, "Host page advanced gameplay.");
+            Press(XSharp.Engine.Keys.LWS);
+            for (int i = 0; engine.PauseMenuPageTransitioning && i < 40; i++) Tick(XSharp.Engine.Keys.NONE);
+            Require(engine.PauseMenuPageId == "equipment" && !engine.PauseMenu.ZeroSelectionEnabled, "Host page return enabled character selection.");
+        }
         Press(XSharp.Engine.Keys.DOWN);
         Require(controller.Cursor == 1 && engine.SelectedSpecialWeapon == null, "Cursor preview changed the equipped weapon before closing.");
         using var saved = new MemoryStream();
@@ -113,9 +145,18 @@ internal static class NativePauseMenuSmoke
         }
 
         Console.WriteLine(JsonSerializer.Serialize(new { nativePause = game.ToString(), stage = engine.CurrentGame.ToString(),
-            precached = true, openingClock = true, closingClock = true, transitionSaveLoad = true, unpauseHistory = true, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
+            precached = true, openingClock = true, closingClock = true, transitionSaveLoad = true, unpauseHistory = true, extensionPages = game == OriginalGame.X3, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
             gpuPixelsCompared = capture == null ? 0 : 256 * 224 }));
         return 0;
+    }
+    private sealed class FixturePausePage : IPauseMenuExtension
+    {
+        private int value;
+        public void Update(BaseEngine engine, XSharp.Engine.Keys held, XSharp.Engine.Keys pressed)
+        { if (pressed.HasFlag(XSharp.Engine.Keys.SHOT)) value++; }
+        public void Render(Span<uint> pixels, int width, int height) => pixels.Fill(0xFF113355u + (uint)value);
+        public string CaptureState() => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public void RestoreState(string state) => value = int.Parse(state, System.Globalization.CultureInfo.InvariantCulture);
     }
     private static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
 }

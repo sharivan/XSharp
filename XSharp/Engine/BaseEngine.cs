@@ -3798,7 +3798,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
-            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3") pauseMenuState = payload;
+            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4") pauseMenuState = payload;
             else throw new InvalidDataException("Unknown save-state extension.");
         }
 
@@ -4028,7 +4028,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (CaptureNativePauseMenuSnapshot() is { } nativeMenuState)
         {
-            serializer.WriteString("xsharp-pause-menu:v3", false);
+            serializer.WriteString("xsharp-pause-menu:v4", false);
             serializer.WriteString(nativeMenuState, false);
         }
 

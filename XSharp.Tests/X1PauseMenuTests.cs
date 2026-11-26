@@ -81,7 +81,7 @@ public sealed class X1PauseMenuTests
         var cursor = Assert.IsType<X2PauseMenuController>(typeof(BaseEngine).GetField("nativePauseController", hidden)!.GetValue(engine));
         Assert.Equal(new(11, 3), cursor.Snapshot);
         string current = (string)typeof(BaseEngine).GetMethod("CaptureNativePauseMenuSnapshot", hidden)!.Invoke(engine, null)!;
-        using var document = JsonDocument.Parse(current); Assert.Equal(3, document.RootElement.GetProperty("Version").GetInt32());
+        using var document = JsonDocument.Parse(current); Assert.Equal(4, document.RootElement.GetProperty("Version").GetInt32());
     }
     public static IEnumerable<object[]> ReserveCases()
     {
