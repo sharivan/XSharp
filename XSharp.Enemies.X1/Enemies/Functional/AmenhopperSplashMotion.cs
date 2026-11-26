@@ -1,4 +1,3 @@
-using System.Text.Json;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed.Geometry;
@@ -14,7 +13,7 @@ namespace XSharp.Enemies.X1;
 [XSharp.Serialization.Serializable]
 internal sealed class AmenhopperSplashMotion
 {
-    internal static OriginalAnimationMetadata Data { get; } = ReadData();
+    internal static OriginalAnimationMetadata Data => AmenhopperSplash.Data.Art.OriginalAnimation;
     internal Vector Origin { get; }
     internal byte Mode { get; private set; }
     internal byte Offset { get; private set; }
@@ -46,12 +45,4 @@ internal sealed class AmenhopperSplashMotion
         if (!RequestsDraw) Finished = true;
     }
 
-    private static OriginalAnimationMetadata ReadData()
-    {
-        using var stream = typeof(AmenhopperSplashMotion).Assembly.GetManifestResourceStream(
-            "XSharp.Enemies.X1.Assets.Enemies.Amenhopper.splash.animations.json")
-            ?? throw new InvalidDataException("Missing Amenhopper splash source animation.");
-        return JsonSerializer.Deserialize<OriginalAnimationMetadata>(stream)
-            ?? throw new InvalidDataException("Invalid Amenhopper splash source animation.");
-    }
 }

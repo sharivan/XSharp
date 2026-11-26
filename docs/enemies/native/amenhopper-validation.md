@@ -229,3 +229,54 @@ variables enabled. This milestone does not change live controller activation,
 engine terrain, global RNG, sprite compositing or audio-device playback. The
 recorded full-suite baseline remains2,640 passes/zero skips/25 unchanged
 failure names from before the isolated projectile/splash additions.
+
+
+## Passive terrain probes and the engine splash bridge
+
+The passive TerrainCapture observer records349 complete service inputs/results
+and2,057 native tile queries in the same grounded interval. All1,800 body rows
+and every grounded projectile input/output remain byte-identical to the prior
+reference. The original DBR is86; the complete collider descriptor is
+02 FE 0D 08 00 FF FC 11 0A 0C. Query records retain previous integer origin,
+flags, airborne state, collision descriptor, scroll and native player-context1F1C (zero for this enemy).
+This native data is retained for the upcoming body terrain adapter. Observed
+codes are00/3B; this capture alone establishes nothing about other tile shapes.
+
+The independent AmenhopperSplash effect is now available to the engine. Its
+own assembly1A atlas has16 original frames and no missing tiles. Graphics18
+uses descriptor86F76F, compressed source9EBA63 (707 bytes), and1,024 decoded
+bytes; every byte matches native VRAMFC00..FFFF from the stage2 state. Palette
+85B7C0 matches all32 bytes of native OBJ palette2 at CGRAM0140. The ROM-enabled
+composition check rebuilds the atlas from original parts and these sources and
+compares every pixel with the embedded PNG, including transparency and pivots.
+An exploratory preview used the wrong game's graphics-size offset and a guessed
+palette; it was rejected. X1 uses descriptor+0 for size, unlike X2/X3's+5.
+
+The effect is explicitly precached through Amenhopper; gameplay opens no ROM or
+asset file. It advances initialization once, participates in the same-update
+late-spawn phase and avoids an extra OnThink tick in its initialization frame.
+Its signed8-bit offset affects Animation.Offset only. A failed initial draw is
+removed after PostSpawn marks the entity alive: an early Kill alone would be
+ignored by Entity's existing lifetime contract. This path is covered by the
+real engine smoke.
+
+Optional X1 compatibility reserves the31 original32-byte slots in1928..1D08,
+retains recycled coordinate fractions, and records offset19 before releasing.
+Default content has fresh unrestricted effects. An X1 effect used in an X2
+stage does not reserve an overlapping X1 WRAM pool, even when the host enables
+X2's original slot policy. The parent remains generic-idle and does not yet
+emit automatically; this bridge introduces no generic projectile or AI.
+
+The selected core/art/actor/inventory suite passes286 checks with the pinned
+ROMs enabled, including39 Amenhopper checks. The smoke build reports zero
+warnings/errors. Three real DX9 component runs pass: X1 stage2/default,
+X1 stage2/original slots, and X2 stage0/original slots with fresh X1 effects.
+They cover own-source art, first animation tick, signed offset, silence,
+42-update termination, allocation failure/full31-slot pool, cleanup/reuse,
+unchanged audio cache and save-state/RNG continuation. Component screenshots
+were inspected. This is not full native/engine compositing or natural-water
+stage parity, and it does not activate the remaining body/projectile bridges.
+
+The narrow resource snapshot is reproducible with MMX1_Amenhopper_Resources.lua
+and the approach's first.State. Its1,024 VRAM bytes and32 CGRAM bytes were
+rechecked against the initial passive snapshot, without changing emulated state.

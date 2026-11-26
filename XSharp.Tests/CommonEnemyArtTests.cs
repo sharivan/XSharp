@@ -68,7 +68,7 @@ public class CommonEnemyArtTests
         }
     }
 
-    private static (int Width,int Height,byte[] Pixels) ReadPng(Stream stream)
+    internal static (int Width,int Height,byte[] Pixels) ReadPng(Stream stream)
     {
         Span<byte> header=stackalloc byte[8];stream.ReadExactly(header);
         Assert.True(header.SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}));

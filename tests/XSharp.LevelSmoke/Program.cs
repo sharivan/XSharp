@@ -29,7 +29,8 @@ internal static class Program
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
                 PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
-                PrepareTrapperAudio = args.Contains("--trapper-native-audio")
+                PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
+                PrepareAmenhopper = args.Contains("--amenhopper-splash")
             };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
@@ -86,6 +87,7 @@ internal static class Program
             if (args.Contains("--cannon-driver-light")) return CannonDriverLightSmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-body")) return CannonDriverBodySmoke.Run(engine,capturePath);
             if (args.Contains("--cannon-driver-ambient")) return CannonDriverAmbientSmoke.Run(engine,capturePath);
+            if (args.Contains("--amenhopper-splash")) return AmenhopperSplashSmoke.Run(engine,capturePath);
             if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
             if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);
@@ -861,11 +863,13 @@ internal static class Program
         public bool PrepareSubTanks { get; init; }
         public bool PrepareJellyAudio { get; init; }
         public bool PrepareTrapperAudio { get; init; }
+        public bool PrepareAmenhopper { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
             if (PrepareSubTanks)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.SmallHealthRecover>();

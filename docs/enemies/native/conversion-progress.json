@@ -17,7 +17,8 @@
       "FocusedValidation": "38 actor/source/capture checks with pinned X1 ROM; conditional context equivalence, not full engine parity",
       "NativeGroundFixture": "1800 body/animation updates;349 terrain contexts;9 RNG returns;6 successful child allocations. Original Stage Select and normal Right/B approach. Conditional model equivalence; live actor remains idle.",
       "NativeProjectileFixture": "Independent type0C selector6;6 natural-ground fuse lives/254 updates plus5 controlled air/water/depth lives/237 updates. Weapon/drop and silent cull native contexts remain pending.",
-      "NativeWaterBranchFixture": "1800 controlled body updates,1250 terrain/20 RNG returns,2 side-probe branches;5 projectile lifecycles/237 updates/5 explosion cues;2 splash lifecycles/84 updates/zero cues. Natural water-stage reference and live adapters pending."
+      "NativeWaterBranchFixture": "1800 controlled body updates,1250 terrain/20 RNG returns,2 side-probe branches;5 projectile lifecycles/237 updates/5 explosion cues;2 splash lifecycles/84 updates/zero cues. Natural water-stage reference and live adapters pending.",
+      "NativeSplashBridge": "Independent own-source sprite/palette and42-update model integrated; DX9 passes default X1, native31-slot X1 and cross-game X2 modes, precache/snapshot/RNG/silence/cleanup. Parent still generic-idle pending its remaining bridges."
     },
     {
       "Game": "X1",

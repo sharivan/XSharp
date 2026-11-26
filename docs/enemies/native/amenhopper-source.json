@@ -133,7 +133,7 @@
     "drop": "LDA1/JSL84A37F selects drop row1; must not be interpreted as audio command1.",
     "pending": [
       "Natural water-section approach and paired engine run",
-      "Live terrain/object-slot/damage/drop/effect adapters; weapon destruction and silent draw culling native contexts"
+      "Live body terrain/object-slot/damage/drop/projectile adapters; weapon destruction and silent projectile draw culling native contexts"
     ]
   },
   "validation": {
@@ -362,12 +362,21 @@
     "type": 12,
     "subtype": 1,
     "animationAssembly": 26,
-    "animationAsset": "XSharp.Enemies.X1/Assets/Enemies/Amenhopper.splash.animations.json",
+    "animationAsset": "XSharp.Enemies.X1/Assets/Enemies/AmenhopperSplash.animations.json",
     "initialization": "Resource-derived tile base, flags25, assembly1A, selector1; advances animation immediately on same update. No movement/health/damage/RNG or source audio cue for subtype1.",
     "waterOffset": "Writes1F2D to draw-offset19 on every update; world origin does not move. Clears offset on animation-end removal; failed draw removes without clearing it.",
     "lifetime": "42 updates,41 draw requests, then native end-marker128 removes before draw.",
     "poolBoundary": "Native allocator writes integer origins only; captured small-slot Y fraction152 was retained from its previous occupant. The independent model accepts the actual origin; a future strict native-slot bridge must model retained bytes.",
-    "boundary": "Only the Amenhopper-used subtype1 path is modeled; moving subtype2+ water effects are separate content."
+    "boundary": "Only the Amenhopper-used subtype1 path is modeled; moving subtype2+ water effects are separate content.",
+    "engineBridge": {
+      "file": "XSharp.Enemies.X1/Enemies/Functional/AmenhopperSplash.cs",
+      "precache": "Parent declares the effect and shared pool controller. Own native PNG/palette/animation prepared during level loading. No runtime ROM, decode or asset loading.",
+      "initialization": "Advance source initializer once in OnSpawn; skip same engine-frame OnThink to avoid a duplicate tick. An initializer removal completes after PostSpawn makes the entity alive.",
+      "draw": "Own Original sequence, source world pivot, signed8-bit water offset through Animation.Offset. Native draw window uses world origin, not shifted display position.",
+      "pool": "X1 optional native small pool1928, stride32, capacity31. Recycled coordinate fractions and offset19 cleanup retained. Default and cross-game content use fresh unbounded effects; no incompatible X2/X3 pool is acquired.",
+      "scheduling": "InitializeInCurrentUpdate participates in the shared late-spawn phase. The parent remains idle and does not yet emit this effect automatically.",
+      "boundary": "Independent effect only. Native parent terrain/projectile/damage/drop adapters and full-stage replay remain pending."
+    }
   },
   "waterBranchFixture": {
     "script": "tools/bizhawk/MMX1_Amenhopper_WaterProbe.lua",
@@ -497,6 +506,105 @@
         "sha256": "B2C9F36721D20F37E5706BD776C9E583FDA0CB1BAC14A09CE1DF2C136EC26767"
       }
     ],
-    "boundary": "Controlled source branches, not unmodified natural-water gameplay or engine/world/global-RNG/render/audio-playback equivalence. Live parent/children remain disabled."
+    "boundary": "Controlled source branches, not unmodified natural-water gameplay or engine/world/global-RNG/render/audio-playback equivalence. The live parent remains idle; independent splash emission is subsequently validated separately."
+  },
+  "splashArt": {
+    "definition": "XSharp.Enemies.X1/Assets/Enemies/AmenhopperSplash.json",
+    "image": "XSharp.Enemies.X1/Assets/Enemies/AmenhopperSplash.png",
+    "assemblyId": 26,
+    "graphicsId": 24,
+    "graphicsDescriptor": "86F76F",
+    "graphicsSource": "9EBA63",
+    "decodedBytes": 1024,
+    "compressedBytes": 707,
+    "paletteAddress": "85B7C0",
+    "capturedVramAddress": "FC00",
+    "capturedVramBytes": 1024,
+    "capturedVramSha256": "25591E240D2DA93B9A939985BFDEC988E8DBDC09ABD05EF1B39E9108DD2A5CA1",
+    "capturedCgramAddress": "0140",
+    "capturedCgramBytes": 32,
+    "capturedCgramSha256": "3E59A9CAE341453C388F6748F87427764C956B09CBDCFC3489D3106B7A6486B5",
+    "resourceTileBase": "E0",
+    "resourceFlags": "29",
+    "effectFlags": "25",
+    "frames": 16,
+    "missingTiles": 0,
+    "method": "Native stage2/frame2307 passive WRAM/VRAM/CGRAM read. All decoded graphics bytes match VRAMFC00..FFFF; palette source bytes match OBJ palette2. Original sprite parts/pivots are composed using these sources; ROM-enabled test checks every embedded PNG pixel.",
+    "correction": "X1 graphics descriptor size is at+0, while X2/X3 use+5. An exploratory private helper used the latter and produced missing tiles; that preview was rejected before any runtime asset was added.",
+    "snapshotScript": "tools/bizhawk/MMX1_Amenhopper_Resources.lua",
+    "snapshotScriptLfSha256": "952EA2AB17B0CEF1D43C258F7B0E1B9F9CF737FEFDB56CDA96EE4B5EE5B2A4AB"
+  },
+  "terrainFixture": {
+    "script": "tools/bizhawk/MMX1_Amenhopper_TerrainCapture.lua",
+    "sourceScriptLfSha256": "0F9C14C53EF638993F5268A2354E0525EBBB216573B628F415DC644EB65373C7",
+    "queries": 349,
+    "tileProbes": 2057,
+    "descriptorAddress": "86CB6A",
+    "descriptorBytes": "02 FE 0D 08 00 FF FC 11 0A 0C",
+    "codesObserved": [
+      0,
+      59
+    ],
+    "phases": "Horizontal, upward/head, downward/floor; input records previous integer position, direction/resource flags, airborne, collider pointer/DBR, scroll and player-context1F1C (zero for these enemy queries).",
+    "instrumentationCheck": "All1800 body rows and all grounded projectile input/output rows remain byte-identical to the preceding ground reference.",
+    "boundary": "Read-only native context for the forthcoming terrain adapter; does not itself implement engine collision or establish parity on unobserved tile shapes.",
+    "hashLineEndings": "LF",
+    "files": [
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-service-descriptors.csv",
+        "sha256": "C7D43FA94F8B88187D9DD4913C98A4EC56A651EBC3D5FD8BE32FBAD29A9759F2"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-service-inputs.csv",
+        "sha256": "A075BC49BD6514D74E69411D64A7EDC2926826746DDA902820AC8231708FA3B6"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-service-results.csv",
+        "sha256": "BFF4A5AAB0C76A0BE2C8218E4E75BD31F688D1D88E037A7DFD5FE38FD4C0EDEE"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-service-tiles.csv",
+        "sha256": "E9A3D25E3E52B43679C774C7BCC06E8F367952B4C2CB274FFA5CD40D13303DF6"
+      },
+      {
+        "path": "docs/enemies/native/captures/amenhopper-terrain-resources.csv",
+        "sha256": "79C0FA29B5E476BDC5A100E163F03CF09B3BC907BCB732A83A7891C7EB818C49"
+      }
+    ],
+    "normalization": "Only input CSV header slopeAssist renamed playerContext to identify1F1C accurately; all captured numeric data unchanged. Current script emits the corrected header."
+  },
+  "splashBridgeValidation": {
+    "selectedCoreChecksPassed": 286,
+    "actorChecksPassed": 39,
+    "sourceRomEnabled": true,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "dx9": [
+      {
+        "stage": "X1/02",
+        "originalObjectSlots": false,
+        "passed": true
+      },
+      {
+        "stage": "X1/02",
+        "originalObjectSlots": true,
+        "passed": true
+      },
+      {
+        "stage": "X2/00",
+        "originalObjectSlots": true,
+        "effectUsesNativeSlots": false,
+        "passed": true
+      }
+    ],
+    "assertions": [
+      "Own original atlas/palette and same-update animation3 remaining on initialization",
+      "Signed water offset255 draws at-1 without changing world origin",
+      "Silent lifecycle and end-marker cleanup",
+      "Native slot release/reuse, cleared offset19,31-slot capacity and failed allocation",
+      "Immediate failed-draw cleanup, including the initializer path",
+      "Unchanged audio cache across playback and exact snapshot continuation of state/RNG"
+    ],
+    "images": "Private local component captures inspected; not a native/engine paired render-compositing proof."
   }
 }
