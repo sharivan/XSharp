@@ -12,6 +12,56 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunResourceTiming(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        Require(engine.PauseMenu.SourceGame == OriginalGame.X2 && engine.CurrentLevelPackage.Stage is 4 or 8,
+            "Resource timing smoke requires the imported X2 Stag or Gator stage.");
+        engine.Player.Invincible = true;
+        var hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        if (engine.CurrentLevelPackage.Stage == 4)
+            typeof(BaseEngine).GetMethod("SetPackageResources", hidden)!.Invoke(engine, [new XSharp.Engine.IO.LevelResourceState(3, 0, 3)]);
+        // Independent native stage captures: Stag Final Climb and post-READY Gator.
+        int expectedFade = engine.CurrentLevelPackage.Stage == 4 ? 50 : 33;
+        int gameplay = expectedFade + 9;
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        NativePauseMenuClock Clock() => (NativePauseMenuClock)typeof(BaseEngine).GetField("nativePauseClock", hidden)!.GetValue(engine)!;
+        Tick(XSharp.Engine.Keys.START);
+        for (int i = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && i < 96; i++) Tick(XSharp.Engine.Keys.NONE);
+        Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.START);
+        Require(engine.NativePausePhase == NativePauseMenuPhase.Closing && Clock().Snapshot.Frame == 0, "Native close was not admitted.");
+        Require(Clock().Timing.ClosingFadeInFirst == expectedFade, "Runtime ignored the source resource workload.");
+        long frame = engine.FrameCounter; var rng = engine.RNG.Value; var position = engine.Player.Origin;
+        using var start = new MemoryStream();
+        using (var writer = new BinaryWriter(start, Encoding.UTF8, true)) engine.Serialize(writer);
+        foreach (bool late in new[] { false, true })
+        {
+            start.Position = 0;
+            using (var reader = new BinaryReader(start, Encoding.UTF8, true)) engine.Deserialize(reader);
+            for (int relative = 1; relative < gameplay; relative++)
+            {
+                Tick(relative >= expectedFade + (late ? 1 : 0) ? XSharp.Engine.Keys.JUMP : XSharp.Engine.Keys.NONE);
+                Require(engine.Paused && engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position,
+                    "Resource restore advanced gameplay before its native return.");
+                int brightness = relative <= 8 ? System.Math.Max(0, 15 - 2 * relative) : relative < expectedFade ? 0 : System.Math.Min(15, 2 * (relative - expectedFade + 1));
+                Require(Clock().Brightness == brightness, "Resource restore brightness disagrees with the independent stage trace.");
+                if (relative == expectedFade - 2)
+                {
+                    using var saved = new MemoryStream();
+                    using (var writer = new BinaryWriter(saved, Encoding.UTF8, true)) engine.Serialize(writer);
+                    Tick(XSharp.Engine.Keys.NONE); saved.Position = 0;
+                    using (var reader = new BinaryReader(saved, Encoding.UTF8, true)) engine.Deserialize(reader);
+                    Require(Clock().Snapshot.Frame == relative && Clock().Timing.ClosingFadeInFirst == expectedFade,
+                        "Save/load lost the selected resource clock.");
+                }
+            }
+            Tick(XSharp.Engine.Keys.JUMP);
+            Require(!engine.Paused && engine.Player.PressedJump == late && engine.FrameCounter == frame + 1,
+                "Resource close changed the native buffered-input boundary.");
+        }
+        Console.WriteLine($"X2 resource restore: stage {engine.CurrentLevelPackage.Stage}, fade {expectedFade}, gameplay {gameplay}; native brightness, input gate, save/load and frozen simulation passed (muted).");
+        return 0;
+    }
+
     public static void ConfigureZeroParts(BaseEngine engine)
     {
         if (engine.PauseMenu.SourceGame != OriginalGame.X2) throw new ArgumentException("Zero-part smoke requires the X2 equipment menu.");

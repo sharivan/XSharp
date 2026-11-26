@@ -31,7 +31,11 @@ public sealed record SnesMenuManifest
     public Dictionary<string, string> Files { get; init; } = new(StringComparer.Ordinal);
     /// <summary>Bounded original tables, extracted with their actual data bank.</summary>
     public Dictionary<string, byte[]> Tables { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>Native restore workloads measured offline; no ROM access or decoding during play.</summary>
+    public SnesMenuRestoreTiming[] RestoreTimings { get; init; } = [];
 }
+
+public sealed record SnesMenuRestoreTiming(int Stage, int ObjectTile, int BackgroundTile, int RestoredAt);
 
 /// <summary>Pre-extracted menu graphics. Loading requires no ROM or engine devices.
 /// A host loads this package during precache, then paints into its own CPU pixel buffer.</summary>
@@ -74,8 +78,15 @@ public sealed class SnesMenuPackage
         var manifest = JsonSerializer.Deserialize<SnesMenuManifest>(Read("manifest.json", 1024 * 1024))
             ?? throw new InvalidDataException("Missing menu metadata.");
         if (manifest.Schema != 1 || manifest.Kind != "xsharp.snes-menu" || manifest.Game is not ("X1" or "X2" or "X3") ||
-            manifest.RomSha1?.Length != 40 || manifest.Scene == null || manifest.Files == null || manifest.Tables == null)
+            manifest.RomSha1?.Length != 40 || manifest.Scene == null || manifest.Files == null || manifest.Tables == null ||
+            manifest.RestoreTimings == null || manifest.RestoreTimings.Length > 4096)
             throw new InvalidDataException("Unsupported menu metadata.");
+        var contexts = new HashSet<(int, int, int)>();
+        foreach (var timing in manifest.RestoreTimings)
+            if (timing == null || timing.Stage is < 0 or > 255 || timing.ObjectTile is < 0 or > 255 ||
+                timing.BackgroundTile is < 0 or > 255 || timing.RestoredAt is < 10 or > 254 ||
+                !contexts.Add((timing.Stage, timing.ObjectTile, timing.BackgroundTile)))
+                throw new InvalidDataException("Invalid or duplicate menu restore workload.");
         var scene = manifest.Scene;
         if ((uint)scene.ScrollY > 511 || scene.ObjectBase is < 0 or > 65535 ||
             scene.ObjectNameOffset is < 0 or > 65535 || (uint)scene.FixedRed > 31 ||

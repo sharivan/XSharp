@@ -4,7 +4,7 @@ using System.Text.Json;
 using XSharp.Graphics.Snes;
 using XSharp.Tools.Enemies;
 
-if (args.Length is < 3 or > 6) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory].");
+if (args.Length is < 3 or > 7) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory] [X2 restore workload capture directory].");
 string root = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[2]);
 if (!output.EndsWith(".xmenu", StringComparison.OrdinalIgnoreCase) ||
     output.Equals(Path.GetFullPath(args[1]), StringComparison.OrdinalIgnoreCase))
@@ -85,7 +85,7 @@ if (args.Length >= 5)
 }
 if (game == "X2")
 {
-    string partsRoot = args.Length == 6 ? Path.GetFullPath(args[5]) : root;
+    string partsRoot = args.Length >= 6 ? Path.GetFullPath(args[5]) : root;
     if (!File.Exists(Path.Combine(partsRoot, "zero-parts-0-0-0-OAM.bin")))
         throw new InvalidDataException("X2 extraction requires the native Zero-part captures (sixth argument).");
     using var partsCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(partsRoot, "manifest.json")));
@@ -192,9 +192,32 @@ if (game == "X3")
     tables["reserve-label-position"] = rom.Read(0x06A07D, 2);
     tables["reserve-label"] = rom.Read(0x06A07F, 5);
 }
+SnesMenuRestoreTiming[] restoreTimings = [];
+if (args.Length >= 7)
+{
+    if (game != "X2") throw new InvalidDataException("Restore workloads currently target X2.");
+    string workloadRoot = Path.GetFullPath(args[6]);
+    using var workloadCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(workloadRoot, "manifest.json")));
+    if (workloadCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1 ||
+        workloadCapture.RootElement.GetProperty("game").GetString() != game)
+        throw new InvalidDataException("Restore workload ROM/game mismatch.");
+    string[] lines = File.ReadAllLines(Path.Combine(workloadRoot, "restore-contexts.csv"));
+    if (lines.Length is < 3 or > 8193 || lines[0] != "stage,objectTile,backgroundTile,repeat,restoredAt,fadeInFirst")
+        throw new InvalidDataException("Invalid restore workload capture.");
+    var groups = lines.Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+    if (groups.Any(row => row.Length != 6 || row[3] is not (1 or 2) || row[5] != row[4] + 1))
+        throw new InvalidDataException("Invalid restore workload row.");
+    restoreTimings = groups.GroupBy(row => (row[0], row[1], row[2])).Select(group =>
+    {
+        var rows = group.ToArray();
+        if (rows.Length != 2 || rows.Select(row => row[3]).Distinct().Count() != 2 || rows[0][4] != rows[1][4])
+            throw new InvalidDataException("Restore workload repetitions disagree.");
+        return new SnesMenuRestoreTiming(group.Key.Item1, group.Key.Item2, group.Key.Item3, rows[0][4]);
+    }).OrderBy(row => row.Stage).ThenBy(row => row.ObjectTile).ThenBy(row => row.BackgroundTile).ToArray();
+}
 var manifest = new SnesMenuManifest
 {
-    Game = game, RomSha1 = rom.Sha1, Scene = scene, Tables = tables,
+    Game = game, RomSha1 = rom.Sha1, Scene = scene, Tables = tables, RestoreTimings = restoreTimings,
     Files = files.ToDictionary(pair => pair.Key, pair => Convert.ToHexString(SHA256.HashData(pair.Value)))
 };
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);

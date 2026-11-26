@@ -6,7 +6,7 @@ bounded original data tables for use without a runtime ROM. It references
 does not initialize graphics, audio or an engine host.
 
 ```powershell
-dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory] [X2-Zero-part-capture-directory]
+dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory] [X2-Zero-part-capture-directory] [X2-restore-workload-capture-directory]
 ```
 
 The base directory comes from `tools/parity/capture_pause_menu.py`. ROM SHA-1
@@ -50,6 +50,17 @@ region against the base menu. It does not copy stage graphics into the menu.
 The compositor prepares all armor/part combinations during precache. The
 32 part-display fixtures cover partial and complete recovery both before and
 after obtaining the eight Maverick weapons, with naked/full X armor.
+
+The optional seventh directory contains `restore-contexts.csv` and its matching
+capture manifest from `capture_pause_menu.py --probe-restore-contexts`.
+The extractor requires two agreeing repetitions per resource context, checks
+the ROM/game and bounded frame range, and packages the normal-close timings in
+the `.xmenu` manifest. This preserves the original decompression/NMI/transfer
+cost without runtime ROM access. The committed X2 package includes all 122
+resource pairs currently imported. These controlled restore transactions are
+not scene/palette references or proof of stage gameplay parity. See
+[`native-pause-menus.md`](../../docs/native-pause-menus.md#x2-resource-dependent-normal-close)
+for the independent native stage traces and remaining Escape timing work.
 
 Validation:
 

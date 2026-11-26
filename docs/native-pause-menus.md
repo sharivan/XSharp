@@ -71,8 +71,8 @@ RWS opens the next declared page; LWS returns. During the 39-update slide,
 page/equipment actions are isolated. Start from a settled host page follows
 the native close path and commits the current equipment selection. Host pages
 can capture/restore bounded strings through stable IDs; saves never instantiate
-CLR types from their payload. The `v7` save envelope includes page/slide and pending native video state while
-retaining readers for v1/v2/v3/v4. See the fixture page in
+CLR types from their payload. The `v8` save envelope includes page/slide, pending native video and the selected resource clock while
+retaining readers for v1 through v7. See the fixture page in
 [`NativePauseMenuSmoke`](../tests/XSharp.LevelSmoke/NativePauseMenuSmoke.cs) for
 a complete minimal implementation. Live panes currently require the X3 layout;
 X1/X2/custom page flows remain portable model support only.
@@ -133,7 +133,7 @@ not X2 navigation with different coordinates.
 After reserve drain, X1 restores the equipped weapon's cursor while retaining
 the last preview palette. A subsequent idle menu update must not overwrite that
 palette; `$80:C6B6..C6D1` loads it only when the final cursor actually changes.
-The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v7`.
+The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v8`.
 The former X2 `v1` payload remains readable through an explicit adapter.
 
 The [activation trace](parity/pause-menus/x1-reserve-activation.csv) confirms a
@@ -219,7 +219,7 @@ and `OnNativePauseMenuExit`, with the native gate and close/exit schedules
 implemented below. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
-X1 stage. An optional `xsharp-pause-menu:v7` save extension preserves the cursor,
+X1 stage. An optional `xsharp-pause-menu:v8` save extension preserves the cursor,
 return weapon and configured weapon-slot bindings. Rendering updates an existing
 texture only when the display view changes. Package IO, decoding, texture
 creation, initial upload and native menu sound preparation occur during precache.
@@ -336,7 +336,7 @@ for the next NMI. A completed X1 transfer changes the logical cursor immediately
 its selection-window command comes from the following active-menu update.
 
 `NativePauseMenuVideo` separates front and queued views/brightness instead of
-painting new CPU state immediately. Its state is saved in envelope v7, with
+painting new CPU state immediately. Its state is saved in envelope v8, with
 readers retained for v1 through v6. The X1 display view also separates raw
 inventory from drawn meters; this permits a visible meter whose ownership was
 borrowed away. The nine underflow image fixtures exercise the delayed HP,
@@ -398,9 +398,10 @@ checking the shader/constant-table lifetime alongside the existing resources.
 Frontend screenshots can lag an unthrottled emulator frame, so brightness/phase
 **timing** comes from WRAM traces rather than screenshot filenames.
 
-Save envelope `xsharp-pause-menu:v7` stores the clock phase/frame and pending
-host exit along with inventory selection. Readers retain v1/v2/v3/v4/v5/v6 adapters; old
-paused snapshots resume in the active equipment phase. The muted DX9 smoke passes for X1/X2/X3, including closing-state save/load,
+Save envelope `xsharp-pause-menu:v8` stores the clock phase/frame and pending
+host exit along with inventory selection. Readers retain v1 through v7 adapters;
+envelopes without a clock resume in the active equipment phase. Older clocks
+retain their baseline schedule. The muted DX9 smoke passes for X1/X2/X3, including closing-state save/load,
 early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
 Transition input and menu clocks remain independent of stage simulation.
@@ -513,7 +514,7 @@ the menu uses the same game family. Demo/sandbox sessions have no implicit
 Stage Select destination. Custom game managers may override both eligibility
 and routing. The engine does not fabricate a native campaign/stage-selection UI.
 
-Envelope v7 saves confirmation/fade/terminal exit states and the pending callback.
+Envelope v8 saves confirmation/fade/terminal exit states, the selected resource clock and the pending callback.
 A terminal state does not fire its callback again after load. Older pending
 normal-close/teleport requests migrate to the native confirmation. Muted DX9
 smokes pass for all three families: denied exit, confirmation/fade saves,
@@ -570,19 +571,10 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- The [Stag trace](parity/pause-menus/x2-stag-timing-pending.json) from the
-  embedded native state in `Stag Final Climb.bk2` exposes a confirmed timing
-  mismatch: closing restores the menu phase at 49, starts stage fade-in at 50
-  and resumes at 59, compared with the current X2 profile's 41/42/51.
-  Opening still matches. Native `$00:C46E` waits on graphics/palette transfer
-  queues `$F5`, `$40` and `$50`; the remaining work must model that restore
-  context rather than add an unexplained stage-specific delay. This trace
-  is evidence of incomplete parity and is not counted as a passing clock case.
-- The [Gator trace](parity/pause-menus/x2-gator-timing-pending.json), after the
-  native READY/spawn sequence, restores at 32, fades in at 33 and resumes at 42.
-  Together with Sponge's 41/42/51 and Stag's 49/50/59, it confirms that one fixed
-  X2 close schedule is insufficient. The capture tool now asserts actual native
-  menu admission, preventing pre-spawn/READY images from being accepted as menus.
+- X2 normal close now uses the captured resource workload described below.
+  Escape retains its separate measured confirmation/restore schedule; extend
+  those measurements to the other source-resource contexts before claiming
+  complete exit-path parity.
 - Extend the measured normal-resume and stage-exit schedules to other native
   load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
   other renderer backends retain their compatibility fallback.
@@ -591,3 +583,58 @@ these graphics and bounded original tables into the runtime asset.
 - Validate transitions and held/pulsed actions against original captures, then
   extend the existing muted runtime checks beyond the measured scenes. Keep
   Zero selection disabled.
+
+## X2 resource-dependent normal close
+
+[The native workload evidence](parity/pause-menus/x2-restore-workloads.json)
+preserves two repetitions of all 122 stage/object/background resource pairs
+present in the imported X2 levels. Each private experiment starts from the same
+opened Sponge menu, changes only the restore selectors, closes through Start,
+and restores the source state as soon as the stage fade begins, before gameplay.
+All repetitions agree. These are **controlled resource transactions**, not
+traversals or valid scene/palette screenshots of those stages.
+
+Three independent native stage references validate this method: Sponge restores
+at 41, fades in at 42 and resumes at 51; Stag Final Climb is 49/50/59; post-READY
+Gator is 32/33/42. Opening remains unchanged. Portable tests compare all 192
+opening/closing rows from each Stag/Gator reference, including brightness and
+the mapped held/previous/pressed words.
+
+The bounded execution traces separate the source costs:
+
+- `$00:C46E..C4EB` restores stage resources. The tilemap rebuild starts at 11,
+  finishes at 19, and starts the object-graphics coroutine at 20 in all three.
+- `$00:AD38..ADC6` reads the six-byte object lists with **DB=$2A** from
+  `$2A:B2D4`; `$1FAD` selects the stage and `$1F18` its object resource set.
+- `$00:B25E..B346` decompresses graphics from the `$06:FAxx` descriptors. Its
+  `$00:8184` checkpoint yields when `$09CE` is negative. This is a native CPU/NMI
+  workload, not a fixed delay proportional only to decompressed byte count.
+- `$00:AE17` queues object VRAM uploads. `$1F38` accounts for the transfer
+  budget; the native layout also contains explicit `$FF` wait barriers.
+- `$00:B0E5..B1A5` reads the **background tile transfer** list selected by
+  `$1F19` from `$06:9D6A`. This is not a CGRAM palette queue. The three reference
+  contexts have empty lists, completing one frame after the object queue.
+
+The extractor packages the measured `RestoreTimings` with the menu graphics;
+the runtime does not execute ROM code or decompress original graphics. It
+selects a workload from the current imported stage/object/background context
+only when the level's `sourceSha1` matches the menu's pinned ROM revision and
+the level/menu game families match. Authored levels and mixed-game menu profiles
+keep their baseline clock unless they supply a matching native context.
+
+The selected clock stays fixed through the transaction and is saved in envelope
+v8. Reading older saves retains their original baseline clock, including closes
+already in progress. A later resource trigger selects a new clock at the next
+pause. Normal-close workload changes do not silently alter Escape timing.
+
+The focused suite passes 1,150 C# tests and ten capture-tool tests. Muted DX9
+checks on the imported Stag/Gator levels verify their independent 50/59 and
+33/42 fade/resume frames, held-jump buffering on both sides of the input gate,
+save/load during closing and frozen stage position/frame/RNG. This is menu
+transition validation, not a claim of full movie or stage-physics parity.
+
+Use `--trace-restore-queues` for bounded source callbacks and
+`--probe-restore-contexts <contexts.json>` for repeated controlled workloads.
+The JSON is an array of `{ "stage": 4, "objectTile": 3, "backgroundTile": 0 }`
+records. Derive its valid pairs from the imported `resources/index.json` files;
+do not invent selector IDs or use this probe as a shortcut for native traversal.
