@@ -71,6 +71,11 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertIn('for inventory=0,1', source)
         with self.assertRaises(ValueError): capture.zero_parts_probe('X3')
 
+    def test_native_capture_rejects_failed_menu_admission(self):
+        source = capture.lua(Path("C:/capture"), 0, False, game='X2')
+        self.assertIn('memory.read_u8(7897,"WRAM")==2', source)
+        self.assertLess(source.index('Native equipment menu did not open'), source.index('dump("opened")'))
+
 
 if __name__ == "__main__":
     unittest.main()

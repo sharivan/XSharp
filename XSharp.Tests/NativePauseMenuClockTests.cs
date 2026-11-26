@@ -35,6 +35,7 @@ public sealed class NativePauseMenuClockTests
     [Theory]
     [InlineData("X1", "base"), InlineData("X1", "full")]
     [InlineData("X2", "base"), InlineData("X2", "full")]
+    [InlineData("X2", "parts")]
     [InlineData("X3", "base"), InlineData("X3", "full")]
     public void BrightnessAndOpeningAdmissionMatchNativeNmiTrace(string game, string inventory)
     {

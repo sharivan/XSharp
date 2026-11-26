@@ -4,7 +4,7 @@ using System.Text.Json;
 using XSharp.Graphics.Snes;
 using XSharp.Tools.Enemies;
 
-if (args.Length is < 3 or > 5) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory].");
+if (args.Length is < 3 or > 6) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory].");
 string root = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[2]);
 if (!output.EndsWith(".xmenu", StringComparison.OrdinalIgnoreCase) ||
     output.Equals(Path.GetFullPath(args[1]), StringComparison.OrdinalIgnoreCase))
@@ -65,7 +65,7 @@ if (args.Length >= 4)
         files[$"armor-{mask}.oam"] = bytes;
     }
 }
-if (args.Length == 5)
+if (args.Length >= 5)
 {
     string previewRoot = Path.GetFullPath(args[4]);
     using var previewCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(previewRoot, "manifest.json")));
@@ -83,6 +83,38 @@ if (args.Length == 5)
         files[$"preview-{cursor}.cgram"] = bytes;
     }
 }
+if (game == "X2")
+{
+    string partsRoot = args.Length == 6 ? Path.GetFullPath(args[5]) : root;
+    if (!File.Exists(Path.Combine(partsRoot, "zero-parts-0-0-0-OAM.bin")))
+        throw new InvalidDataException("X2 extraction requires the native Zero-part captures (sixth argument).");
+    using var partsCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(partsRoot, "manifest.json")));
+    if (partsCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1)
+        throw new InvalidDataException("Zero-part capture/ROM mismatch.");
+    byte[] ReadPart(int mask, string domain)
+    {
+        string file = $"zero-parts-0-0-{mask}-{domain}.bin";
+        byte[] data = File.ReadAllBytes(Path.Combine(partsRoot, file));
+        if (partsCapture.RootElement.GetProperty("files").GetProperty(file).GetString() != Convert.ToHexString(SHA256.HashData(data)))
+            throw new InvalidDataException($"Zero-part capture checksum mismatch: {file}.");
+        return data;
+    }
+    for (int mask = 0; mask < 8; mask++)
+    {
+        byte[] memory = ReadPart(mask, "WRAM");
+        int capturedMask = Enumerable.Range(0, 3).Sum(part => (memory[0x1FD6 + part] & 128) != 0 ? 1 << part : 0);
+        if (capturedMask != mask || (memory[0x1FD0] & 15) != 0 || memory[0x1EE2] != 0 ||
+            Enumerable.Range(0, 8).All(slot => (memory[0x1FBB + slot * 2] & 64) != 0))
+            throw new InvalidDataException("Zero-part capture has an incompatible avatar, cursor or story gate.");
+        // Parts and X use the second OBJ name region. No stage VRAM or palette
+        // replacement is needed: native menu initialization already loads these graphics.
+        if (!ReadPart(mask, "CGRAM").SequenceEqual(files["cgram.bin"]) ||
+            !ReadPart(mask, "VRAM").AsSpan(0xE000, 0x2000).SequenceEqual(files["vram.bin"].AsSpan(0xE000, 0x2000)))
+            throw new InvalidDataException("Zero-part graphics differ from the native menu's precached palette/OBJ tiles.");
+        files[$"zero-parts-{mask}.oam"] = ReadPart(mask, "OAM");
+    }
+}
+else if (args.Length == 6) throw new ArgumentException("Zero-part projections apply only to X2.");
 var scene = new SnesMenuScene
 {
     ScrollY = game == "X2" ? 7 : 1,

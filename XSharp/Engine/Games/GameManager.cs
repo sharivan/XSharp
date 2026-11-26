@@ -15,6 +15,8 @@ public enum ArmorParts { None = 0, Helmet = 1, Body = 2, Arms = 4, Legs = 8 }
 [Flags]
 public enum RideArmorModels { None = 0, Chimera = 1, Kangaroo = 2, Hawk = 4, Frog = 8 }
 public enum PersistentItemKind { HeartTank, SubTank }
+[Flags]
+public enum X2ZeroParts { None = 0, Head = 1, Body = 2, Legs = 4, All = Head | Body | Legs }
 
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext
@@ -84,6 +86,9 @@ public sealed class CampaignContext : SessionContext
     public NativeX1ReserveContext NativeX1Reserves { get; set; }
     /// <summary>Original stage-context variant (X2 $1FAE / X3 $1FAF), independent of checkpoint.</summary>
     public byte NativeStageVariant { get; set; }
+    /// <summary>X2's recovered Zero parts ($1FD6/$1FD7/$1FD8 bit 7). This does not enable Zero as a playable character.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public X2ZeroParts ZeroParts { get; set; }
 
     internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
         .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
@@ -100,7 +105,7 @@ public sealed class CampaignContext : SessionContext
     public override void Validate()
     {
         base.Validate();
-        if (CompletedStages == null || HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
+        if ((ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
             CompletedStages.Concat(HeartTanks).Concat(SubTanks).Any(string.IsNullOrWhiteSpace) ||
             SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32) ||
             SubTankOrder == null || SubTankOrder.Any(id => !SubTanks.Contains(id)) ||

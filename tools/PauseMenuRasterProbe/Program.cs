@@ -16,7 +16,10 @@ if (args.Length is 3 or 4 && args[0] is "--verify-x1" or "--verify-x2" or "--ver
     int preview = 0;
     var colors = SnesTileRenderer.Palette(File.ReadAllBytes(Path.Combine(captureRoot, label + "-CGRAM.bin")));
     preview = Enumerable.Range(0, x1 ? 9 : x3 ? 10 : 11).First(index => package.PreviewPalette(index).Span.SequenceEqual(colors));
-    NativePauseMenuView defaults = x1 ? new X1PauseMenuView() : x3 ? new X3PauseMenuView { RideArmorMask = memory[0x1FD7] & 15 } : new X2PauseMenuView();
+    NativePauseMenuView defaults = x1 ? new X1PauseMenuView() : x3 ? new X3PauseMenuView { RideArmorMask = memory[0x1FD7] & 15 } : new X2PauseMenuView
+    {
+        ZeroPartsMask = Enumerable.Range(0, 3).Sum(part => (memory[0x1FD6 + part] & 128) != 0 ? 1 << part : 0)
+    };
     int weaponBase = x1 ? 0x1F88 : x3 ? 0x1FBC : 0x1FBB, tankBase = x1 ? 0x1F83 : x3 ? 0x1FB7 : 0x1FB6;
     var view = defaults with
     {

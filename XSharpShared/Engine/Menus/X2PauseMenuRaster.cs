@@ -7,7 +7,10 @@ namespace XSharp.Engine.Menus;
 /// <summary>Native display units, not mutable gameplay/session objects. -1 means not acquired.</summary>
 public sealed record X2PauseMenuView : NativePauseMenuView
 {
+    public int ZeroPartsMask { get; init; }
     public X2PauseMenuView() { WeaponEnergy = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; }
+    public override bool VisuallyEquals(NativePauseMenuView other) =>
+        other is X2PauseMenuView view && ZeroPartsMask == view.ZeroPartsMask && base.VisuallyEquals(other);
 }
 
 /// <summary>Original X2 tilemap updates adapted from $00:C838..CB04, DB=$06.
@@ -18,6 +21,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
         view as X2PauseMenuView ?? throw new ArgumentException("An X2 menu view is required.", nameof(view)));
     private readonly SnesMenuPackage package;
     private readonly byte[] vram = new byte[65536], mask = new byte[256 * 224];
+    private readonly byte[][] objectProjections = new byte[16 * 8][];
 
     public X2PauseMenuRaster(SnesMenuPackage package)
     {
@@ -32,7 +36,14 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
         for (int index = 0; index < 12; index++)
             if (!package.Manifest.Tables.TryGetValue($"label-{index}", out var label) || label.Length > 31)
                 throw new ArgumentException("Missing or oversized native menu label.");
-        for (int armor = 0; armor < 16; armor++) _ = package.ArmorObjects(armor);
+        // Compose the optional native overlay during precache, not during menu rendering.
+        for (int parts = 0; parts < 8; parts++) _ = package.ZeroPartObjects(parts);
+        for (int armor = 0; armor < 16; armor++) for (int parts = 0; parts < 8; parts++)
+        {
+            byte[] objects = package.ArmorObjects(armor).ToArray();
+            if (parts != 0) AppendZeroParts(objects, package.ZeroPartObjects(parts).Span);
+            objectProjections[armor * 8 + parts] = objects;
+        }
         for (int weapon = 0; weapon <= 10; weapon++) _ = package.PreviewPalette(weapon);
     }
 
@@ -44,6 +55,22 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
     private int Word(string name, int index)
     {
         byte[] data = package.Manifest.Tables[name]; return data[index * 2] | data[index * 2 + 1] << 8;
+    }
+    private static void AppendZeroParts(Span<byte> target, ReadOnlySpan<byte> source)
+    {
+        int destination = 0;
+        for (int index = 0; index < 128; index++) if (target[index * 4 + 1] < 224) destination = index + 1;
+        for (int index = 0; index < 128; index++)
+        {
+            // $00:C5AB uses OBJ attribute $35 for the three recovered-part boxes;
+            // $33 belongs to X's armor avatar. Preserve flips, priority and size bits.
+            if (source[index * 4 + 1] >= 224 || (source[index * 4 + 3] & 0x3F) != 0x35) continue;
+            if (destination >= 128) throw new ArgumentException("Native Zero-part overlay exceeds OAM capacity.");
+            source.Slice(index * 4, 4).CopyTo(target.Slice(destination * 4, 4));
+            int high = source[512 + index / 4] >> (index % 4 * 2) & 3, shift = destination % 4 * 2;
+            int at = 512 + destination / 4;
+            target[at] = (byte)((target[at] & ~(3 << shift)) | high << shift); destination++;
+        }
     }
     private void Put(int wordAddress, int value)
     {
@@ -65,7 +92,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
     public void Render(Span<uint> pixels, X2PauseMenuView view)
     {
         if (view.HealthCapacity is < 16 or > 32 || view.HealthCapacity % 2 != 0 || view.Health < 0 || view.Health > view.HealthCapacity ||
-            view.Lives is < 0 or > 9 || (uint)view.ArmorMask > 15 || (uint)view.Cursor > 15 || (uint)view.PreviewWeapon > 10 ||
+            view.Lives is < 0 or > 9 || (uint)view.ArmorMask > 15 || (uint)view.ZeroPartsMask > 7 || (uint)view.Cursor > 15 || (uint)view.PreviewWeapon > 10 ||
             view.WeaponEnergy.IsDefault || view.WeaponEnergy.Length != 10 || view.TankEnergy.IsDefault || view.TankEnergy.Length != 4)
             throw new ArgumentException("Invalid native X2 menu display state.", nameof(view));
         package.Vram.Span.CopyTo(vram);
@@ -102,6 +129,11 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
         foreach (byte tile in package.Manifest.Tables["reserve-label"]) { Put(labelAt++, tile | 0x2800); Put(clearAt++, 0); }
         byte[] bounds = SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{view.Cursor}"], 2);
         package.BuildColorMask(bounds, mask);
-        package.Render(pixels, vram, package.ArmorObjects(view.ArmorMask).Span, mask, package.PreviewPalette(view.PreviewWeapon).Span);
+        // $00:C534..C57A hides incomplete parts after all eight Maverick weapons;
+        // the complete set remains visible. This is story inventory, not character selection.
+        bool allWeapons = true;
+        for (int index = 0; index < 8; index++) allWeapons &= view.WeaponEnergy[index] >= 0;
+        int visibleParts = allWeapons && view.ZeroPartsMask != 7 ? 0 : view.ZeroPartsMask;
+        package.Render(pixels, vram, objectProjections[view.ArmorMask * 8 + visibleParts], mask, package.PreviewPalette(view.PreviewWeapon).Span);
     }
 }

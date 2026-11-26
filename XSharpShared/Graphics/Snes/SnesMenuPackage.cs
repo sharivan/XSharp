@@ -88,6 +88,7 @@ public sealed class SnesMenuPackage
             {
                 "vram.bin" => 65536, "cgram.bin" => 512, "window.bin" => Height * 2,
                 "oam.bin" => 544, _ when name.StartsWith("armor-", StringComparison.Ordinal) && name.EndsWith(".oam", StringComparison.Ordinal) => 544,
+                _ when name.StartsWith("zero-parts-", StringComparison.Ordinal) && name.EndsWith(".oam", StringComparison.Ordinal) => 544,
                 _ when name.StartsWith("preview-", StringComparison.Ordinal) && name.EndsWith(".cgram", StringComparison.Ordinal) => 512,
                 _ => throw new InvalidDataException("Unexpected menu graphics entry.")
             };
@@ -103,6 +104,8 @@ public sealed class SnesMenuPackage
 
     public ReadOnlyMemory<byte> ArmorObjects(int mask) => files.TryGetValue($"armor-{mask}.oam", out var result)
         ? result : throw new InvalidDataException($"Missing menu armor projection {mask}.");
+    public ReadOnlyMemory<byte> ZeroPartObjects(int mask) => files.TryGetValue($"zero-parts-{mask}.oam", out var result)
+        ? result : throw new InvalidDataException($"Missing menu Zero-part projection {mask}.");
     public ReadOnlyMemory<uint> PreviewPalette(int weapon) => previewPalettes.TryGetValue(weapon, out var result)
         ? result : throw new InvalidDataException($"Missing menu weapon-preview palette {weapon}.");
 

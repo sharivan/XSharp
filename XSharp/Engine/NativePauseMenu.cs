@@ -186,7 +186,7 @@ public abstract partial class BaseEngine
     }
     private NativePauseMenuView NewNativePauseView(OriginalGame game) => game switch
     {
-        OriginalGame.X1 => new X1PauseMenuView(), OriginalGame.X2 => new X2PauseMenuView(),
+        OriginalGame.X1 => new X1PauseMenuView(), OriginalGame.X2 => new X2PauseMenuView { ZeroPartsMask = (int)(Campaign?.ZeroParts ?? X2ZeroParts.None) },
         OriginalGame.X3 => new X3PauseMenuView { RideArmorMask = (int)(GameManager?.Context.RideArmors ?? RideArmorModels.None) },
         _ => throw new NotSupportedException("Unknown native menu view.")
     };

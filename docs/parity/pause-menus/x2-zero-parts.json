@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "method": "Private muted BizHawk 2.11 BSNESv115+; controlled armor, recovered-part and weapon inventories before native menu initialization. Source ROM/config/state protection checks passed.",
+  "rules": [
+    "Part flags are bit 7 of 1FD6 (Head), 1FD7 (Body), 1FD8 (Legs). Incomplete recovered sets are hidden after acquiring all eight Maverick weapons; the complete set is always visible.",
+    "Zero-part boxes use OBJ attribute 35; the X avatar uses 33. Sprite tiles and CGRAM match the preloaded base menu; only the OAM projection differs.",
+    "This is readonly X2 campaign/story inventory. It does not enable character switching, including X3 Zero selection."
+  ],
+  "sourceSpans": [
+    {
+      "address": "00C534",
+      "length": 70,
+      "sha256": "9AAF33F7B4977EA7375DEACDA46BDFAE05CE71FA5C8E1540EF09F88D769764DA",
+      "purpose": "recovered-part visibility gate"
+    },
+    {
+      "address": "00C5AB",
+      "length": 47,
+      "sha256": "9B42A863AF37FCDD6FCFD9E9BCC3B4CD9957BB2CB3470C31AF85CB5E2816A19C",
+      "purpose": "native recovered-part box setup"
+    },
+    {
+      "address": "00A110",
+      "length": 28,
+      "sha256": "84B2801896E7F2D07D8015AB395ACD8539BA9DF4EB695885E38328F3D88BBEAE",
+      "purpose": "eight Maverick weapon ownership bits"
+    },
+    {
+      "address": "069B9C",
+      "length": 6,
+      "sha256": "678290A87FFA5D532880226F9A3685805449E26FC37FCB505E31915A5218F8C5",
+      "purpose": "part-box positions"
+    }
+  ],
+  "graphicsAsset": {
+    "path": "XSharp.Assets.X2/Menus/equipment.xmenu",
+    "bytes": 50298,
+    "sha256": "513BD2CF245B5A41707316F3136878BAE1FE38061664B5EF07912778494B2EEC",
+    "additionalObjects": 8
+  },
+  "fixture": {
+    "path": "XSharp.Tests/Fixtures/Profiles/x2-zero-parts-views.json",
+    "sha256Lf": "97D10D44FD17B01951D661E1E32693651D5B0078E19496744F14CA1FE30DDF59",
+    "states": 32,
+    "totalExactPixels": 1835008
+  },
+  "captureScriptSha256": "5BB37491A8812BDE7BE6C6A7B260D27A2992F56750398D51C421EC8725D93857",
+  "idle": {
+    "path": "docs/parity/pause-menus/x2-zero-parts-idle.csv",
+    "sha256Lf": "325FB46C648CA1C28EEDAB6F0C719F80949C42A10A6E7B65218A89D0CB6477C9",
+    "sourceTraceSha256": "92D9B421704DF9ACAEB0513AC1044E9005132FAEAEEB3FE2C746BF87538093BD",
+    "scriptSha256": "271EB90ED8DFAE192FE49FB64080F313AEF4024825D14DB796ACEFBF447069BA",
+    "updates": 128,
+    "distinctVisibleObjectLayouts": 1
+  },
+  "runtime": {
+    "renderer": "Direct3D9",
+    "stage": "Imported X1 Penguin",
+    "muted": true,
+    "gpuProjections": 7,
+    "checks": [
+      "partial set",
+      "all-eight-weapon gate",
+      "complete set",
+      "pending NMI save/load",
+      "live view invalidation",
+      "device reset",
+      "frozen stage/RNG",
+      "character selection disabled"
+    ]
+  },
+  "timing": {
+    "trace": "docs/parity/pause-menus/x2-parts-timing.csv",
+    "sha256Lf": "AD2C3E2C0BB9386F001D98A5A7204D1F6CA1B66B4F3469247B4600ACDC8AAE4C",
+    "scriptSha256": "45E9FF6CBABAD6A3E757E8267ACC4EB0483C59083EF88AE68B09526C25CA7580",
+    "frames": 192,
+    "result": "Brightness, phase and mapped-input history match the existing full-inventory clock trace with all three parts recovered."
+  }
+}

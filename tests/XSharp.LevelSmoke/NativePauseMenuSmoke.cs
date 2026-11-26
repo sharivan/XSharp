@@ -12,6 +12,67 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static void ConfigureZeroParts(BaseEngine engine)
+    {
+        if (engine.PauseMenu.SourceGame != OriginalGame.X2) throw new ArgumentException("Zero-part smoke requires the X2 equipment menu.");
+        for (int slot = 2; slot <= 8; slot++)
+        {
+            string id = "zero-parts-fixture-" + slot;
+            engine.RegisterSpecialWeapon(new(id, "Zero-part fixture", 28, 1), _ => false);
+            engine.BindNativePauseMenuWeapon(slot, id);
+        }
+    }
+    public static int RunZeroParts(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        var manager = (CampaignGameManager)engine.GameManager;
+        engine.Player.Invincible = true; Require(engine.TryUnlockWeapon("native-menu-fixture"), "Missing fixture weapon.");
+        manager.Context.ZeroParts = X2ZeroParts.Head | X2ZeroParts.Legs;
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        void Settle() { Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE); }
+        Tick(XSharp.Engine.Keys.START);
+        for (int i = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && i < 96; i++) Tick(XSharp.Engine.Keys.NONE);
+        Settle(); long frame = engine.FrameCounter; var rng = engine.RNG.Value;
+        var raster = (INativePauseMenuRaster)typeof(BaseEngine).GetField("nativePauseRaster", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        X2PauseMenuView View() => (X2PauseMenuView)typeof(BaseEngine).GetMethod("GetNativePauseView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!;
+        string capture = Path.GetTempFileName();
+        void Compare(int expectedParts)
+        {
+            Require(View().ZeroPartsMask == (int)manager.Context.ZeroParts, "Campaign progress did not reach the X2 view.");
+            uint[] expected = new uint[256 * 224]; raster.Render(expected, View() with { ZeroPartsMask = expectedParts });
+            var actual = (uint[])typeof(BaseEngine).GetField("nativePausePixels", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+            Require(expected.AsSpan().SequenceEqual(actual), "Recovered-part presentation did not follow the native story gate.");
+            using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+            SharpDX.Direct3D9.Surface.ToFile(surface, capture, SharpDX.Direct3D9.ImageFileFormat.Png);
+            using var image = new System.Drawing.Bitmap(capture); int sx = image.Width / 256, sy = image.Height / 224;
+            for (int y = 0; y < 224; y++) for (int x = 0; x < 256; x++)
+                Require(unchecked((uint)image.GetPixel(x * sx + sx / 2, y * sy + sy / 2).ToArgb()) == expected[y * 256 + x],
+                    "Recovered-part GPU readback differed from the native raster.");
+        }
+        try
+        {
+            Compare(5);
+            manager.Context.ZeroParts = X2ZeroParts.Body; Tick(XSharp.Engine.Keys.NONE);
+            using var pending = new MemoryStream();
+            using (var writer = new BinaryWriter(pending, Encoding.UTF8, true)) engine.Serialize(writer);
+            Tick(XSharp.Engine.Keys.NONE); Compare(2);
+            pending.Position = 0; using (var reader = new BinaryReader(pending, Encoding.UTF8, true)) engine.Deserialize(reader);
+            Tick(XSharp.Engine.Keys.NONE); Compare(2);
+            for (int slot = 2; slot <= 8; slot++) Require(engine.TryUnlockWeapon("zero-parts-fixture-" + slot), "Could not acquire native story-gate weapon.");
+            Settle(); Compare(0);
+            manager.Context.ZeroParts = X2ZeroParts.All; Settle(); Compare(7);
+            using var complete = new MemoryStream();
+            using (var writer = new BinaryWriter(complete, Encoding.UTF8, true)) engine.Serialize(writer);
+            manager.Context.ZeroParts = X2ZeroParts.None; Settle(); Compare(0);
+            complete.Position = 0; using (var reader = new BinaryReader(complete, Encoding.UTF8, true)) engine.Deserialize(reader);
+            typeof(BaseEngine).GetMethod("ResetDevice", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null);
+            Tick(XSharp.Engine.Keys.NONE); Compare(7);
+            Require(!engine.PauseMenu.ZeroSelectionEnabled && engine.FrameCounter == frame && engine.RNG.Value == rng,
+                "Zero-part inventory enabled character selection or advanced gameplay.");
+            Console.WriteLine("Native X2 Zero parts: partial/complete story gates, live cache invalidation, pending NMI save/load, device reset, seven exact GPU projections and frozen simulation passed (muted).");
+            return 0;
+        }
+        finally { File.Delete(capture); }
+    }
     public static int RunBrightness(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         var dx = (DX9Engine)engine; const int width = 256, height = 224;
