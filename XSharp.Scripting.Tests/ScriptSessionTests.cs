@@ -6,6 +6,27 @@ namespace XSharp.Scripting.Tests;
 
 public sealed class ScriptSessionTests
 {
+    [Fact]
+    public void DirectSnakeCaseAndPascalCaseMethodsUseTheSameJournalAndRestoreWithoutRepeatingWrites()
+    {
+        int writes = 0;
+        var api = new ScriptApi().Register("set_foreground_map", a => { Assert.Equal(3, a.Count); writes++; return ScriptValue.From(a[2].AsInt()); })
+            .Register("scene_columns", _ => ScriptValue.From(32));
+        using var session = new ScriptSession(new LuaScriptLanguage(), api);
+        session.Execute("function Paint() engine.set_foreground_map(16,32,7); return engine.SetForegroundMap(32,32,engine.scene_columns()) end");
+        Assert.Equal(32, session.Call("Paint").AsInt()); Assert.Equal(2, writes);
+        string state = session.CaptureSnapshot();
+        using var restored = ScriptSession.Restore(state, Languages(), api); Assert.Equal(2, writes);
+        Assert.Equal(32, restored.Call("Paint").AsInt()); Assert.Equal(4, writes);
+    }
+    [Fact]
+    public void DirectMethodsExposeOnlyTheFrozenRegisteredApiAndRetainLegacyDispatcher()
+    {
+        var api = new ScriptApi().Register("allowed", a => ScriptValue.From(a[0].AsInt() + 1));
+        using var session = new ScriptSession(new LuaScriptLanguage(), api); api.Register("late", _ => ScriptValue.Nil);
+        session.Execute("function Check() return engine.allowed(4) == engine.call('allowed',4) and engine.late == nil and engine.System == nil end");
+        Assert.True(session.Call("Check").AsBoolean());
+    }
     private static ScriptLanguages Languages()
     {
         var languages = new ScriptLanguages(); languages.Register(new LuaScriptLanguage()); return languages;

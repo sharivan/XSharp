@@ -26,6 +26,8 @@ public interface IScriptLanguage
     /// <summary>Change this identifier when VM semantics or sandbox policy change.</summary>
     string CompatibilityId { get; }
     IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits);
+    IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits, IReadOnlyCollection<string> functions)
+        => Create(callApi, limits);
 }
 
 public interface IScriptRuntime : IDisposable
@@ -43,6 +45,7 @@ public sealed record ScriptLimits(int InstructionsPerCall = 100_000, int SourceC
 public sealed class ScriptApi
 {
     private readonly Dictionary<string, Func<IReadOnlyList<ScriptValue>, ScriptValue>> functions = new(StringComparer.Ordinal);
+    public IReadOnlyCollection<string> Names => functions.Keys.ToArray();
     public ScriptApi Register(string name, Func<IReadOnlyList<ScriptValue>, ScriptValue> function)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

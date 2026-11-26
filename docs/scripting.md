@@ -139,6 +139,16 @@ script initialization. Unknown language adapters fail loading explicitly.
 
 ## Explicit engine API
 
+Registered API functions are available directly in Lua, for example
+`engine.set_foreground_map(x, y, map)` or `engine.SetForegroundMap(x, y, map)`.
+Snake-case names match the registry; PascalCase aliases are provided when they
+do not conflict with an explicitly registered function. Both forms use the same
+argument validation and deterministic API journal as `engine.call(name, ...)`,
+which remains supported by existing scripts and demo/save-state transcripts.
+Only the frozen registered API is exposed; this does not bind arbitrary CLR
+methods or the BaseEngine object. Other language adapters can opt into the
+registered-name overload without changing their existing Create implementation.
+
 Lua calls `engine.call(name, ...)`. No engine, entity, `Type`, CLR delegate or
 arbitrary .NET object is exposed. Only nil, finite numbers, strings and booleans
 cross this boundary. Tables/closures can be used freely **inside** Lua, including
