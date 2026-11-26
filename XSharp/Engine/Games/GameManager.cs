@@ -82,6 +82,8 @@ public sealed class CampaignContext : SessionContext
     public List<string> SubTankOrder { get; set; } = [];
     public SubTankTransfer? ActiveSubTank { get; set; }
     public NativeX1ReserveContext NativeX1Reserves { get; set; }
+    /// <summary>Original stage-context variant (X2 $1FAE / X3 $1FAF), independent of checkpoint.</summary>
+    public byte NativeStageVariant { get; set; }
 
     internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
         .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
@@ -161,6 +163,9 @@ public abstract class GameManager
     /// <summary>Called after the player's exit teleport and fade have finished.
     /// Campaigns may override this to return to stage selection or advance the game.</summary>
     public virtual void OnPlayerTeleportCompleted(BaseEngine engine) => engine.ReloadLevel();
+    /// <summary>The native pause exit has completed its confirmation and black-screen wait.
+    /// Route to the game's destination directly; no player teleport or stage update occurs here.</summary>
+    public virtual void OnNativePauseMenuExit(BaseEngine engine) => OnPlayerTeleportCompleted(engine);
     public virtual void OnBossDefeated(BaseEngine engine, Entities.Player player)
     {
         if (engine.CurrentLevelDefinition != null) CompleteStage(engine.CurrentLevelDefinition.Id);
@@ -217,7 +222,23 @@ public class CampaignGameManager : GameManager
 {
     private CampaignContext context = new();
     public override CampaignContext Context => context;
+    /// <summary>Registered authored stage-selection destination. Without one, Escape is unavailable.</summary>
+    public string StageSelectionLevelId { get; init; }
+    /// <summary>Opt into the original acquired-weapon/variant gate for this campaign.
+    /// Null uses completed authored level identities instead of assuming native stage numbers.</summary>
+    public OriginalGame? NativeExitGame { get; init; }
     public CampaignGameManager(string id, IEnumerable<LevelDefinition> levels, string initialLevel) : base(id, levels, initialLevel) { }
+    public override bool CanExitLevel(BaseEngine engine)
+    {
+        if (string.IsNullOrWhiteSpace(StageSelectionLevelId) || engine.CurrentLevelDefinition == null) return false;
+        if (NativeExitGame is not { } game) return context.CompletedStages.Contains(engine.CurrentLevelDefinition.Id);
+        return engine.CurrentGame == game && NativeStageExitRules.CanExit(game.ToString(), engine.CurrentLevel,
+            context.NativeStageVariant, engine.HasNativeStageExitWeapon(game, engine.CurrentLevel));
+    }
+    public override void OnNativePauseMenuExit(BaseEngine engine)
+    {
+        if (StageSelectionLevelId != null) engine.LoadLevel(ResolveLevel(StageSelectionLevelId), 0);
+    }
     protected override void RestoreContext(SessionContext restored)
     {
         var campaign = (CampaignContext)restored;
@@ -226,7 +247,11 @@ public class CampaignGameManager : GameManager
     }
     public override void CompleteStage(string levelId) => context.CompletedStages.Add(levelId);
     public override void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
-        => engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + context.HeartTanks.Count * 2;
+    {
+        // Resolve configuration during loading, never for the first time on an Escape press.
+        if (StageSelectionLevelId != null) _ = ResolveLevel(StageSelectionLevelId);
+        engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + context.HeartTanks.Count * 2;
+    }
     public override bool TryCollect(PersistentItemKind kind, string itemId)
     {
         if (!base.TryCollect(kind, itemId)) return false;

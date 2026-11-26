@@ -342,27 +342,63 @@ def reserve_activation_probe(game):
 '''
 
 
+def exit_timing_probe(game):
+    stage,cursor,value,pending,bright,menu,player,mapped = {
+      "X1":(0x1F7A,0x1ED2,9,0x1EE9,0xB3,0x1EC8,0xBA8,0xBDE),
+      "X2":(0x1FAD,0x1EE2,30,0x1EFF,0xB4,0x1ED8,0x9D8,0xA0E),
+      "X3":(0x1FAE,0x1EE2,30,0x1EFF,0xB4,0x1ED8,0x9D8,0xA0E)}[game]
+    return """
+ assert(savestate.load(ROOT.."/opened.State",true))
+ local originalStage=memory.read_u8(@STAGE@,"WRAM")
+ -- An intro reference temporarily passes only the paused eligibility read. Restore its stage
+ -- before the wait/fade/resource reload, so no scene is loaded with another stage's context.
+ if originalStage==0 then memory.write_u8(@STAGE@,1,"WRAM") end
+ memory.write_u8(@CURSOR@,@VALUE@,"WRAM")
+ @SET_STATE@
+ step("exit-timing-prepare")
+ local f=assert(io.open(ROOT.."/exit-timing.csv","w"))
+ f:write("relative,lag,brightness,menu_phase,menu_state,pending,d0,d1,d2,d3,player_state,player_substate,x,y,mapped,mapped_previous,mapped_pressed,stage\\n")
+ for relative=0,239 do
+  step("exit-timing",relative==0 and {Start=true} or nil)
+  if relative==0 then
+   assert(memory.read_u8(@PENDING@,"WRAM")~=0,"Native exit was denied")
+   memory.write_u8(@STAGE@,originalStage,"WRAM")
+  end
+  local row={relative,emu.islagged()and 1 or 0,memory.read_u8(@BRIGHT@,"WRAM"),memory.read_u8(@MENU@+1,"WRAM"),
+   memory.read_u8(@MENU@+2,"WRAM"),memory.read_u8(@PENDING@,"WRAM")}
+  for at=0xD0,0xD3 do row[#row+1]=memory.read_u8(at,"WRAM") end
+  row[#row+1]=memory.read_u8(@PLAYER@+2,"WRAM") row[#row+1]=memory.read_u8(@PLAYER@+3,"WRAM")
+  row[#row+1]=memory.read_u24_le(@PLAYER@+4,"WRAM") row[#row+1]=memory.read_u24_le(@PLAYER@+7,"WRAM")
+  for at=@MAPPED@,@MAPPED@+4,2 do row[#row+1]=memory.read_u16_le(at,"WRAM") end
+  row[#row+1]=memory.read_u8(@STAGE@,"WRAM")
+  f:write(table.concat(row,",").."\\n")
+ end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+""".replace("@STAGE@",str(stage)).replace("@CURSOR@",str(cursor)).replace("@VALUE@",str(value)).replace("@PENDING@",str(pending)).replace("@BRIGHT@",str(bright)).replace("@MENU@",str(menu)).replace("@PLAYER@",str(player)).replace("@MAPPED@",str(mapped)).replace("@SET_STATE@", "" if game=="X1" else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
+
+
 def exit_eligibility_probe(game):
     addresses = {"X1": (0x1F7A,0x1F7B,0x1ED2,9,0x1EE9,0x1F88,8),
                  "X2": (0x1FAD,0x1FAE,0x1EE2,30,0x1EFF,0x1FBB,10),
                  "X3": (0x1FAE,0x1FAF,0x1EE2,30,0x1EFF,0x1FBC,9)}[game]
-    stage,checkpoint,cursor,exit_cursor,pending,weapons,count = addresses
+    stage,variant,cursor,exit_cursor,pending,weapons,count = addresses
     return """
  local f=assert(io.open(ROOT.."/exit-eligibility.csv","w"))
- f:write("stage,checkpoint,owns_weapon,allowed\\n")
- for stage=0,14 do for _,checkpoint in ipairs({0,4}) do for _,owned in ipairs({0,1}) do
+ f:write("stage,variant,inventory,allowed\\n")
+ for stage=0,14 do for _,variant in ipairs({0,4}) do for owned=0,@COUNT@+1 do
   assert(savestate.load(ROOT.."/opened.State",true))
   -- Only the paused eligibility reader sees these private context bytes. Restore before any stage transition.
-  memory.write_u8(@STAGE@,stage,"WRAM") memory.write_u8(@CHECKPOINT@,checkpoint,"WRAM")
-  for slot=0,@LAST@ do memory.write_u8(@WEAPONS@+slot*2,owned==1 and 0x5C or 0,"WRAM") end
+  memory.write_u8(@STAGE@,stage,"WRAM") memory.write_u8(@VARIANT@,variant,"WRAM")
+  for slot=0,@LAST@ do memory.write_u8(@WEAPONS@+slot*2,(owned==1 or owned>=2 and slot==owned-2) and 0x5C or 0,"WRAM") end
   memory.write_u8(@CURSOR@,@EXIT_CURSOR@,"WRAM")
   @SET_STATE@
   step("exit-prepare") step("exit-admission",{Start=true})
-  f:write(table.concat({stage,checkpoint,owned,memory.read_u8(@PENDING@,"WRAM")~=0 and 1 or 0},",").."\\n")
+  f:write(table.concat({stage,variant,owned,memory.read_u8(@PENDING@,"WRAM")~=0 and 1 or 0},",").."\\n")
  end end end
  f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-""".replace("@STAGE@",str(stage)).replace("@CHECKPOINT@",str(checkpoint)).replace("@LAST@",str(count-1)).replace("@WEAPONS@",str(weapons)).replace("@CURSOR@",str(cursor)).replace("@EXIT_CURSOR@",str(exit_cursor)).replace("@PENDING@",str(pending)).replace("@SET_STATE@", "" if game=="X1" else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
+""".replace("@STAGE@",str(stage)).replace("@VARIANT@",str(variant)).replace("@COUNT@",str(count)).replace("@LAST@",str(count-1)).replace("@WEAPONS@",str(weapons)).replace("@CURSOR@",str(cursor)).replace("@EXIT_CURSOR@",str(exit_cursor)).replace("@PENDING@",str(pending)).replace("@SET_STATE@", "" if game=="X1" else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
 
 
 def empty_reserve_probe(game):
@@ -502,6 +538,7 @@ def main():
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
     parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
+    parser.add_argument("--probe-exit-timing", action="store_true", help="Record native exit confirmation wait/fade and player return")
     parser.add_argument("--probe-exit-eligibility", action="store_true", help="Trace paused native stage-exit admission without traversing scenes")
     parser.add_argument("--probe-empty-reserve", action="store_true", help="Trace X1 empty-reserve underflow and compaction")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
@@ -565,7 +602,8 @@ def main():
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
                           (reserve_activation_probe(game) if args.probe_reserve else "") +
                           (empty_reserve_probe(game) if args.probe_empty_reserve else "") +
-                          (exit_eligibility_probe(game) if args.probe_exit_eligibility else ""),
+                          (exit_eligibility_probe(game) if args.probe_exit_eligibility else "") +
+                          (exit_timing_probe(game) if args.probe_exit_timing else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
                           inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]

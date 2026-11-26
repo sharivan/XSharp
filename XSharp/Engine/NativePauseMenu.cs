@@ -54,6 +54,17 @@ public abstract partial class BaseEngine
         OriginalGame.X1 => X1MenuWeaponIds, OriginalGame.X3 => X3MenuWeaponIds, _ => X2MenuWeaponIds
     };
     private string NativeMenuWeapon(int slot) => nativeMenuWeaponBindings.GetValueOrDefault(slot, NativeMenuWeaponIds[slot - 1]);
+    /// <summary>Tests the native stage's acquired-weapon bit through the host inventory.
+    /// Menu slot overrides apply only when the menu belongs to that same game.</summary>
+    public bool HasNativeStageExitWeapon(OriginalGame game, int stage)
+    {
+        int slot = NativeStageExitRules.RequiredWeaponSlot(game.ToString(), stage);
+        if (slot < 1) return false;
+        string[] ids = game switch { OriginalGame.X1 => X1MenuWeaponIds, OriginalGame.X2 => X2MenuWeaponIds,
+            OriginalGame.X3 => X3MenuWeaponIds, _ => throw new ArgumentOutOfRangeException(nameof(game)) };
+        string id = PauseMenu?.SourceGame == game ? nativeMenuWeaponBindings.GetValueOrDefault(slot, ids[slot - 1]) : ids[slot - 1];
+        return UnlockedSpecialWeapons.Any(weapon => weapon.Id == id);
+    }
     private static INativePauseMenuController CreateNativePauseController(OriginalGame game) => game switch
     {
         OriginalGame.X1 => new X1PauseMenuController(), OriginalGame.X2 => new X2PauseMenuController(),
@@ -104,8 +115,14 @@ public abstract partial class BaseEngine
         if (nativePauseClock.Phase == NativePauseMenuPhase.Gameplay)
         {
             paused = false;
-            if (pendingNativeStageExit) { pendingNativeStageExit = false; GameManager?.ExitLevel(this); }
             return false; // The normal preparation path samples input and advances gameplay exactly once.
+        }
+        if (nativePauseClock.Phase == NativePauseMenuPhase.ExitReady)
+        {
+            // The native exit has already faded to black. Destination loading belongs to
+            // the game, and must not start the unrelated outgoing-teleport sequence.
+            if (pendingNativeStageExit) { pendingNativeStageExit = false; GameManager?.OnNativePauseMenuExit(this); }
+            return true;
         }
         if (nativePauseClock.SamplesMappedInput) Player.PushKeys(keys);
         if (nativePauseClock.AcceptsMenuInput) UpdatePauseMenu(Player.Keys & ~Player.LastKeys);
@@ -221,7 +238,7 @@ public abstract partial class BaseEngine
                 var id = Campaign?.OrderedSubTanks().ElementAtOrDefault(result.Slot);
                 if (id != null) TryUseSubTank(id); break;
             case NativePauseMenuAction.ExitStage:
-                pendingNativeStageExit = true; ContinueGame(); break;
+                pendingNativeStageExit = true; nativePauseClock.Close(exitStage: true); break;
         }
         return true;
     }
@@ -270,7 +287,7 @@ public abstract partial class BaseEngine
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
-        JsonSerializer.Serialize(new NativePauseSnapshot(5, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
+        JsonSerializer.Serialize(new NativePauseSnapshot(6, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
             nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo()));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
@@ -282,7 +299,7 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version is not (2 or 3 or 4 or 5) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
+        if (state.Version is not (2 or 3 or 4 or 5 or 6) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
@@ -293,7 +310,12 @@ public abstract partial class BaseEngine
             throw new InvalidDataException("Invalid native menu weapon bindings.");
         EnsureNativePauseClock(state.Game);
         var clockState = state.Clock ?? new(paused ? NativePauseMenuPhase.Active : NativePauseMenuPhase.Gameplay, 0);
-        if (paused == (clockState.Phase == NativePauseMenuPhase.Gameplay) || state.PendingExit && clockState.Phase != NativePauseMenuPhase.Closing)
+        // Earlier envelopes queued a generic teleport after normal closing. Migrate that
+        // pending request to the native confirmation rather than resuming gameplay.
+        if (state.Version < 6 && state.PendingExit) clockState = new(NativePauseMenuPhase.Exiting, 0);
+        if (paused == (clockState.Phase == NativePauseMenuPhase.Gameplay) ||
+            state.PendingExit && clockState.Phase is not (NativePauseMenuPhase.Exiting or NativePauseMenuPhase.ExitReady) ||
+            clockState.Phase == NativePauseMenuPhase.Exiting && !state.PendingExit)
             throw new InvalidDataException("Native menu clock disagrees with pause state.");
         nativePauseClock.Restore(clockState); pendingNativeStageExit = state.PendingExit;
         PauseMenu = profile;

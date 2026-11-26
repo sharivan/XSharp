@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "method": "Private muted BizHawk 2.11 BSNESv115+ controlled-memory experiments. Inventory gates restore the same paused state for each stage/variant/weapon. Source ROM/config/state protection checks completed without changes.",
+  "scope": "Exit cleanup timing, not an assertion that the destination Stage Select has finished loading. X3 uses intro resources: stage 1 is visible only to the eligibility read and restored to 0 immediately after acceptance, during the 60-frame wait.",
+  "games": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "sourceSpans": [
+        {
+          "address": "80C952",
+          "length": 28,
+          "sha256": "BC52882274E9851F06AE494DBD1C93A2429468CD334DC8EB389F3393052AB07A"
+        },
+        {
+          "address": "80C71C",
+          "length": 29,
+          "sha256": "8D08EA167D0D048A9F37518F0234BD3853A4977B7DED4566E7D8D0C0F858B52A"
+        },
+        {
+          "address": "80C503",
+          "length": 141,
+          "sha256": "516F256671D41D4CFA4BACF600573ECEB88230B31B75A658918DB7049AD37524"
+        }
+      ],
+      "exitCleanupAt": 185,
+      "captures": [
+        {
+          "path": "docs/parity/pause-menus/x1-exit-eligibility.csv",
+          "sha256Lf": "30AF7A344BA504CF92BA183510D13380AA0A0F366520E204EA7BC6300BB615B7",
+          "scriptSha256": "314786210D9E5E38BAF1E350D7E03BAE9588F30BFA6F4B0C978F03945FB454CD",
+          "sourceStateSha256": "1C276095543D9E83BAB262CED695804021C942F9455B9E4B6192344BDAE72A59"
+        },
+        {
+          "path": "docs/parity/pause-menus/x1-exit-timing.csv",
+          "sha256Lf": "71E753261D00B755D1D76AFC2C8BA5177955088376CE0F2238E8F9D745E6C3E2",
+          "scriptSha256": "1830392BF6E5D600DDA4F4CD772292A0D250818FB6D4E6467DDD80129B82B2B5",
+          "sourceStateSha256": "1C276095543D9E83BAB262CED695804021C942F9455B9E4B6192344BDAE72A59"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "sourceSpans": [
+        {
+          "address": "00C622",
+          "length": 41,
+          "sha256": "F139D5ACD98D0B9163BAF1E70D906114202A67D4A522BF6CC77F57D777015A09"
+        },
+        {
+          "address": "00C331",
+          "length": 143,
+          "sha256": "F648EE8F78B908F2A8FA64F0AF7F63A56B10766A4E6CB0B5C67378EB79515FF5"
+        },
+        {
+          "address": "009948",
+          "length": 40,
+          "sha256": "36BD25323EA2E3EF6D1EF110B4A14480DCF400A4CE8EDC3867371A7AF8388E22"
+        },
+        {
+          "address": "009A36",
+          "length": 81,
+          "sha256": "B77C6AD860AF85A86BCE49D44ECA1806B118F20FB2A2A80FF89880D2E744092C"
+        },
+        {
+          "address": "069BA2",
+          "length": 9,
+          "sha256": "A8F4446043357CD73BDD87255C140F539A1816B8F37F0F67DA12F4A1153D8F57",
+          "byteOffsets": [
+            0,
+            4,
+            10,
+            2,
+            14,
+            12,
+            0,
+            8,
+            6
+          ]
+        }
+      ],
+      "exitCleanupAt": 187,
+      "captures": [
+        {
+          "path": "docs/parity/pause-menus/x2-exit-eligibility.csv",
+          "sha256Lf": "01F1624184642DE8481A12BED8DB1DE0BDE3263E10D2BF1820B9F8E8DC067AC0",
+          "scriptSha256": "71B491DB2582D4723C4BEB9E486BC3ADD754D272F0C0823F0A97E2122673EF12",
+          "sourceStateSha256": "E720105CE7AF26BA56273C98E5687481791B71D8EF2558A9414F2489729C5D5C"
+        },
+        {
+          "path": "docs/parity/pause-menus/x2-exit-timing.csv",
+          "sha256Lf": "441785420620F5B501E6611C9D4D1C4A2B9D6126343E872604DB49275BB28038",
+          "scriptSha256": "4F24408D52AB87093C8D4FFA4E4D94281AA6CADB21353139894DEA8FEAF041B4",
+          "sourceStateSha256": "E720105CE7AF26BA56273C98E5687481791B71D8EF2558A9414F2489729C5D5C"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "sourceSpans": [
+        {
+          "address": "00CEF4",
+          "length": 41,
+          "sha256": "341320D02C81E71C7A5ABDBD1A416765D51D955AF223338BB45633DAEF42376A"
+        },
+        {
+          "address": "00CAD1",
+          "length": 170,
+          "sha256": "4806796BE87FD918CFDB73D7533B871F99381363575E226BEF79411469068D17"
+        },
+        {
+          "address": "06BCBA",
+          "length": 9,
+          "sha256": "FC378529DA45797E44BA6C16063BC561C00E5360A5DBEBBB203F610D3463B952",
+          "byteOffsets": [
+            0,
+            2,
+            12,
+            10,
+            0,
+            4,
+            6,
+            14,
+            8
+          ]
+        }
+      ],
+      "exitCleanupAt": 202,
+      "captures": [
+        {
+          "path": "docs/parity/pause-menus/x3-exit-eligibility.csv",
+          "sha256Lf": "CC3144E855277A2DEED34F32651C105BDD2D9995E67409FAD87610FC0EF0DCB3",
+          "scriptSha256": "908C331BFBC3170D1761F882D146B2FBCB99E3193C7554BD4E18EF49D859F919",
+          "sourceStateSha256": "462444DA3A73D9CCB6362A89CB0DCB6D1502EDEFD9A98E9B06AB81E1BB1D5ABF"
+        },
+        {
+          "path": "docs/parity/pause-menus/x3-exit-timing.csv",
+          "sha256Lf": "C0551817F9787C2E6638DE3058DAAD3069CA48E85E5D47A317F85BEBC24ADBC3",
+          "scriptSha256": "BEBF76C75AC3FD1F1AC7711C3D49902DA63709300FE748C86CC815D24D5A878A",
+          "sourceStateSha256": "462444DA3A73D9CCB6362A89CB0DCB6D1502EDEFD9A98E9B06AB81E1BB1D5ABF"
+        }
+      ]
+    }
+  ]
+}

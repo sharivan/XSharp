@@ -32,6 +32,17 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertIn('buffer-"..action.."-"..style', source)
         self.assertNotIn('@PLAYER@', source)
 
+    def test_exit_probes_keep_variants_separate_and_restore_before_resource_loading(self):
+        for game in ('X1', 'X2', 'X3'):
+            source = capture.exit_eligibility_probe(game)
+            self.assertIn('stage,variant,inventory,allowed', source)
+            self.assertIn('slot==owned-2', source)
+            self.assertNotIn('@', source)
+            timing = capture.exit_timing_probe(game)
+            self.assertIn('if relative==0 then', timing)
+            self.assertIn('originalStage,"WRAM")', timing)
+            self.assertNotIn('@', timing)
+
 
 if __name__ == "__main__":
     unittest.main()
