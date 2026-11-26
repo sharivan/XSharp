@@ -34,6 +34,7 @@ public abstract partial class BaseEngine
             return;
         }
         if (PauseMenu == null) return;
+        if (UpdateNativePauseMenu(pressed)) return;
         if (pressed.HasFlag(Keys.START))
         {
             ContinueGame();
@@ -64,8 +65,10 @@ public abstract partial class BaseEngine
 
     private void RenderPauseEquipmentMenu()
     {
-        if (!Paused || PauseMenu is not { } profile || Player == null || highlightMapTextFont == null)
+        if (!Paused || PauseMenu is not { } profile || Player == null)
             return;
+        if (RenderNativePauseMenu()) return;
+        if (highlightMapTextFont == null) return;
 
         RectangleF viewport = RenderRectangle;
         float width = System.Math.Min(500, viewport.Width - 24);

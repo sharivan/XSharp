@@ -32,6 +32,8 @@
     <None Include="../XSharp.Assets.X2/Profiles/buster.json" Link="Fixtures/X2/buster-profile.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/buster.json" LogicalName="Profiles/Tests/X2/buster.json" />
     <EmbeddedResource Include="Fixtures/Profiles/pause-menu-x3-extensions.json" LogicalName="Profiles/Tests/pause-menu-x3-extensions.json" />
+    <EmbeddedResource Include="../XSharp.Assets.X2/Menus/equipment.xmenu" LogicalName="Menus/X2/equipment.xmenu" />
+    <EmbeddedResource Include="Fixtures/Profiles/x2-native-menu-views.json" LogicalName="Fixtures/x2-native-menu-views.json" />
     <None Include="../docs/objects/x1-ride-armor-source.json" Link="Fixtures/X1/ride-armor-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/X1/*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/Enemies/*" CopyToOutputDirectory="PreserveNewest" />

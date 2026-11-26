@@ -2,7 +2,31 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Graphics.Snes;
+using XSharp.Engine.Menus;
+using System.Collections.Immutable;
 using XSharp.Tools.Enemies;
+
+if (args.Length is 3 or 4 && args[0] == "--verify-x2")
+{
+    using var encoded = File.OpenRead(args[1]); var package = SnesMenuPackage.Load(encoded);
+    string captureRoot = Path.GetFullPath(args[2]), label = args.Length == 4 ? args[3] : "opened";
+    byte[] memory = File.ReadAllBytes(Path.Combine(captureRoot, label + "-WRAM.bin"));
+    var view = new X2PauseMenuView
+    {
+        Health = memory[0x9FF] & 0x7F, HealthCapacity = memory[0x1FD1], Lives = memory[0x1FB3],
+        ArmorMask = memory[0x1FD0] & 15, Cursor = memory[0x1EE2] / 2,
+        PreviewWeapon = memory[0x1EE2] < 22 ? memory[0x1EE2] / 2 : memory[0x1F00] / 2,
+        WeaponEnergy = Enumerable.Range(0, 10).Select(i => (memory[0x1FBB + i * 2] & 64) == 0 ? -1 : memory[0x1FBB + i * 2] & 31).ToImmutableArray(),
+        TankEnergy = Enumerable.Range(0, 4).Select(i => (memory[0x1FB6 + i] & 128) == 0 ? -1 : memory[0x1FB6 + i] & 15).ToImmutableArray()
+    };
+    uint[] pixels = new uint[256 * 224]; new X2PauseMenuRaster(package).Render(pixels, view);
+    byte[] goldBytes = File.ReadAllBytes(Path.Combine(captureRoot, label + ".bgra"));
+    int matches = Enumerable.Range(0, pixels.Length).Count(i => pixels[i] == BinaryPrimitives.ReadUInt32LittleEndian(goldBytes.AsSpan(i * 4, 4)));
+    PngWriter.Write(Path.Combine(captureRoot, label + "-xsharp-menu.png"), 256, 224,
+        pixels.SelectMany(p => new[] { (byte)(p >> 16), (byte)(p >> 8), (byte)p, (byte)(p >> 24) }).ToArray());
+    Console.WriteLine(JsonSerializer.Serialize(new { label, matches, total = pixels.Length, exact = matches == pixels.Length, view }));
+    return matches == pixels.Length ? 0 : 1;
+}
 
 // This probe verifies a declarative native PPU configuration against an original
 // unmodified framebuffer. Searching configurations is research, never runtime UI logic.
@@ -101,3 +125,4 @@ var report = new
 string json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
 File.WriteAllText(Path.Combine(root, "raster-report.json"), json + "\n");
 Console.WriteLine(json);
+return 0;

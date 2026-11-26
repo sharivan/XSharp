@@ -1224,6 +1224,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity is Sprite sprite)
                 sprite.OnDeviceReset();
         }
+        if (nativePausePackage != null) PrecacheNativePauseMenu();
     }
 
     public void SetCheckpoint(Checkpoint value, int objectTile = -1, int backgroundTile = -1, int palette = -1)
@@ -2339,7 +2340,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void PauseGame()
     {
-        if (!paused) showSubTanks = false;
+        if (!paused) { showSubTanks = false; OpenNativePauseMenu(); }
         paused = true;
     }
 
@@ -2862,6 +2863,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void DisposeDevice()
     {
+        DisposeNativePauseMenuTexture();
         foreach (var spriteSheet in spriteSheets)
             DisposeResource(spriteSheet);
 
@@ -3775,16 +3777,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
-        string consoleState = null, outputState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
+            else if (extension == "xsharp-pause-menu:v1") pauseMenuState = payload;
             else throw new InvalidDataException("Unknown save-state extension.");
         }
 
         serializer.Resolve();
+        if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
+        else nativePauseController.Open(0);
         if (consoleState != null) RestoreConsoleSnapshot(consoleState);
         if (outputState != null) EntityOutputs.Restore(outputState);
         else levelOutputSystem?.Bind();
@@ -4005,6 +4010,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-outputs:v1", false);
             serializer.WriteString(levelOutputSystem.Capture(), false);
+        }
+        if (CaptureNativePauseMenuSnapshot() is { } nativeMenuState)
+        {
+            serializer.WriteString("xsharp-pause-menu:v1", false);
+            serializer.WriteString(nativeMenuState, false);
         }
 
         writer.Flush();

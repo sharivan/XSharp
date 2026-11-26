@@ -57,6 +57,7 @@ public abstract partial class BaseEngine
 
     private void CompleteLevelPrecache()
     {
+        PrecacheNativePauseMenu();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);
 

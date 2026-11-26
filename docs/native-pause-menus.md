@@ -1,17 +1,21 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal remains in progress. The game still renders the
-existing custom equipment panel. The identities, CPU graphics decoder and page
-flow below are groundwork; selecting `PauseMenuProfile.X3` does not yet produce
-the complete native X3 menu in the running engine.
+The native pause-menu goal remains in progress. X2 now has a runtime equipment
+display, original cursor navigation, weapon preview palettes, reserve handling
+and menu save-state restoration. Its graphics load from a 46-KiB data package,
+without a runtime ROM. Opening/closing clocks and original unpause input history
+are not integrated yet. X1/X3 still require native runtime integration; requesting
+their native presentation fails during precache rather than silently displaying
+a custom panel. The existing custom equipment menu remains available.
 
 ## Profile and extension policy
 
 `PauseMenuProfile` has separate X1, X2 and X3 descendants and a custom profile.
 Each native `PlayerProfile` exposes its matching menu through a computed
 `PauseMenu` property. This preserves the existing serialized player-profile
-field layout. Automatic application by the engine is pending until the native
-presentation is ready. A host can still select its custom menu independently
+field layout. The X2 asset player bundle now applies its native menu descriptor.
+Automatic menu application from the plain player property, and native X1/X3
+bundle integration, remain pending. A host can select a menu independently
 of the stage's source game.
 
 Zero selection is disabled. The X3 original's character screen and the
@@ -77,6 +81,66 @@ reviewed spans, capture hashes, geometry and comparison reports. These results
 cover three static states with minimal inventory. They do not establish the
 runtime menu, other inventory states, animation or transitions as exact.
 
+### X2 runtime display and input
+
+The source-adapted `X2PauseMenuRaster` paints labels, icons, seven-part weapon
+meters, HP/capacity, the two-tile lives digit, and mirrored reserve halves from
+the current session view. It uses the native selection HDMA tables and the
+armor projections and weapon-preview palettes extracted from original captures.
+The operands in `$00:C838..CB04` refer to **data bank `$06`**, not code bank `$00`.
+The selected reserve pane moves `SUB.T` between BG1 and BG2 (`$00:C96C`). The
+weapon preview changes six colors in X's portrait, even while the equipped
+gameplay weapon stays unchanged.
+
+The [66 native display fixtures](../XSharp.Tests/Fixtures/Profiles/x2-native-menu-views.json)
+cover empty/full inventory, all 16 armor masks, weapon-preview and cursor states,
+and 29 combinations of intermediate weapon/reserve energy, HP, capacity and
+lives. **All 3,784,704 reference pixels match exactly** through SHA-256 comparisons
+of canonical BGRA output. These are original display states, not continuous
+opening/closing movie equivalence. The fixtures retain original PNG hashes and
+their native display values. Full WRAM and save states remain local.
+
+`X2PauseMenuController` follows `$00:C183..C32E`, skips locked weapons and uses
+the original 2-by-2 reserve routing and return column. Closing from a weapon row
+commits its selection; closing from a reserve preserves the prior equipped
+weapon. Cursor and denied-exit cues use native commands `$1C` and `$5A`. Stage
+exit eligibility/destination are host policy through `GameManager.CanExitLevel`
+and `ExitLevel`; native game-specific exit exceptions and the original close/exit
+delays still need integration. Base test/demo managers deny stage exit.
+
+With an X2 menu selected, reserve transfer follows the X2 cadence even on an
+X1 stage. An optional `xsharp-pause-menu:v1` save extension preserves the cursor,
+return weapon and configured weapon-slot bindings. Rendering updates an existing
+texture only when the display view changes. Package IO, decoding, texture
+creation, initial upload and native menu sound preparation occur during precache.
+
+Mount `XSharp.Assets.X2` and either apply `Profiles/X2/player.json`, set
+`engine.PauseMenu = PauseMenuProfile.X2`, or use `XSHARP_PAUSE_MENU=x2`. Canonical
+weapon IDs follow the native row order: `crystal_hunter`, `bubble_splash`,
+`silk_shot`, `spin_wheel`, `sonic_slicer`, `strike_chain`, `magnet_mine`,
+`speed_burner`, `giga_crush`, `item_tracer`. Register/unlock gameplay weapon
+controllers separately. Authored IDs can use `BindNativePauseMenuWeapon(slot,id)`
+for slots 1..10 during configuration. Slot zero is always the buster. The native
+projection uses the originals' 16..32 HP capacities and 0..9 lives; general
+custom displays remain a separate profile.
+
+The muted DX9 smoke loaded an imported X1 Penguin stage with this X2 menu. It
+verified precache, cursor navigation, deferred weapon selection, reserve use,
+save/load and device recreation while paused, and unchanged simulation frame/RNG/player position.
+Its GPU capture matched all **57,344** CPU reference pixels at the center of
+each integer-scaled texel. This verifies one running display state, not all
+native transitions or all renderer backends.
+
+[Runtime capture](parity/pause-menus/x2-runtime.png),
+[original full inventory](parity/pause-menus/x2-full-inventory.png),
+[original reserve selection](parity/pause-menus/x2-reserve-selected.png).
+The [X2 source/runtime record](parity/pause-menus/x2-runtime.json) pins the
+relevant code/data spans, package hash, fixture hash and validation scope.
+
+```powershell
+dotnet run --project tests/XSharp.LevelSmoke -c Debug -- --penguin 0 --native-pause-x2 --asset-package=<XSharp.Assets.X2.dll> --content-root=<XSharp-source-content-root> --capture=<output.png>
+```
+
 ## Native input and unpause investigation
 
 Original input sampling stores current/previous/pressed controller words at
@@ -135,15 +199,22 @@ dotnet run --project tools/PauseMenuRasterProbe -c Release -- <capture-directory
 restores the same native state for each pulse/held action and offset; use
 `--buffer-offset-start 42 --buffer-offset-end 43` for a focused run. Raw save
 states and full PPU/WRAM captures stay local, outside tracked source assets.
+For reviewed X2 inventory experiments, `--full-inventory --probe-armor`,
+`--full-inventory --probe-meters` and `--full-inventory --probe-preview` change
+only the private emulated inventory and capture its native rendering. These
+are explicitly controlled-memory experiments, not controller-only gameplay.
+See [PauseMenuExtractor](../tools/PauseMenuExtractor/README.md) for packaging
+these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- Extract every weapon, armor, reserve, disabled/exit and X3 inventory-page state
-  into per-game data-only asset packages. Runtime menu loading must not need ROMs.
-- Adapt each original menu's cursor rules, availability, sounds and energy bars.
+- Finish X1/X3 inventory/presentation extraction into their data-only packages,
+  including X3 inventory pages. The X2 runtime package is implemented.
+- Adapt X1/X3 cursor rules, availability, sounds and energy bars. Finish native
+  opening/closing and game-specific exit behavior for X2.
 - Implement native opening/closing clocks and input-history handling per game,
   retaining snapshot/demo reproducibility without stage RNG advancement.
-- Bind native presentation and host extension pages to the engine and apply
-  player-bundle defaults only when their native presentation is available.
+- Bind X1/X3 presentation and host extension pages to the engine. Apply plain
+  player-property menu defaults when the matching presentations are available.
 - Validate transitions and held/pulsed actions against original captures, then
   perform muted runtime rendering checks. Keep Zero selection disabled.

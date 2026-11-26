@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "codeBank": "00",
+  "dataBank": "06",
+  "sourceSpans": [
+    {
+      "address": "00C183",
+      "length": 430,
+      "sha256": "5FF29DC629CA40AA51DEAD0D4DC40E5BE948D23DC67DB779F427FFCA43CE8B8B",
+      "purpose": "Equipment/reserve/exit navigation"
+    },
+    {
+      "address": "00C838",
+      "length": 717,
+      "sha256": "DA14CF2559377668BF151ED894825023ED64FDC970E19F58949C52AC25F5C6C5",
+      "purpose": "Weapon, reserve, lives and HP tilemap updates"
+    },
+    {
+      "address": "069BAB",
+      "length": 447,
+      "sha256": "443AD09C2DF0CCC099FB366AE3266A9D3B5595D78865D07596C87EBFF8691979",
+      "purpose": "Native display positions, labels and HDMA window tables"
+    }
+  ],
+  "graphicsAsset": {
+    "path": "XSharp.Assets.X2/Menus/equipment.xmenu",
+    "bytes": 46152,
+    "sha256": "E3D46248ACB77D96F26EBE863F081E3CF794B925EA0374A5C5E1C9A9C5F7A88E"
+  },
+  "fixture": {
+    "path": "XSharp.Tests/Fixtures/Profiles/x2-native-menu-views.json",
+    "sha256Lf": "5187DB27CF015091F51230A12B01D409FED51DBAC25CE26E744BB2D1E20EA341",
+    "states": 66,
+    "pixelsPerState": 57344,
+    "totalExactPixels": 3784704
+  },
+  "runtime": {
+    "renderer": "Direct3D9",
+    "stage": "Imported X1 Penguin",
+    "menu": "X2",
+    "muted": true,
+    "integerScale": 3,
+    "gpuTexelsComparedExactly": 57344,
+    "validated": [
+      "precache",
+      "cursor preview",
+      "deferred weapon selection",
+      "reserve profile independent of source stage",
+      "menu save/load",
+      "frozen simulation frame RNG and player position",
+      "device recreation while paused"
+    ]
+  },
+  "boundary": "Display-state pixel checks and one running DX9 state. Native opening/closing clocks, unpause history, stage-exit restrictions/delays, X1/X3 runtime menus and host extension presentation remain incomplete."
+}

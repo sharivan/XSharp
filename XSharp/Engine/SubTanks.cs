@@ -46,9 +46,10 @@ public abstract partial class BaseEngine
             return false;
 
         bool full = units == CampaignContext.SubTankCapacity;
-        int steps = full && CurrentGame != OriginalGame.X1 ? 2 * units : units;
+        var game = PauseMenu?.SourceGame ?? CurrentGame;
+        int steps = full && game != OriginalGame.X1 ? 2 * units : units;
         campaign.SubTankEnergy[id] = units;
-        var transfer = new SubTankTransfer(id, CurrentGame, full, steps, 0);
+        var transfer = new SubTankTransfer(id, game, full, steps, 0);
         campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.Cadence };
         return true;
     }

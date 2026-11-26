@@ -209,6 +209,10 @@ Select a bundle with `XSHARP_PLAYER` or set individual policies in the initializ
 callback. Games can configure armor, register special weapons, and enable the
 equipment menu with `XSHARP_PAUSE_MENU=1`. [Optional asset assemblies](docs/profile-asset-assemblies.md)
 provide profile descriptors and media for level precache.
+The X2 asset bundle also supplies the [native X2 equipment display](docs/native-pause-menus.md),
+which can be selected independently of the stage with `XSHARP_PAUSE_MENU=x2`
+after mounting that package. Native transition timing and X1/X3 runtime menus
+remain in progress.
 
 [Engine scripting](docs/scripting.md) provides private `LogicScript` scopes,
 Lua as the default language, an explicit capability API, frame-based delayed
