@@ -30,7 +30,14 @@ internal static class NativePauseMenuSmoke
         void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
         void Press(XSharp.Engine.Keys keys) { Tick(keys); Tick(XSharp.Engine.Keys.NONE); }
         var controller = (INativePauseMenuController)typeof(BaseEngine).GetField("nativePauseController", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        long beforePauseFrame = engine.FrameCounter; var beforePauseRng = engine.RNG.Value; var beforePausePosition = player.Origin;
         Press(XSharp.Engine.Keys.START); Require(engine.Paused && controller.Cursor == 0, "Native menu failed to open.");
+        // A Start edge during opening is consumed rather than closing the menu or leaking into gameplay.
+        Press(XSharp.Engine.Keys.START);
+        for (int tick = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && tick < 96; tick++) Tick(XSharp.Engine.Keys.NONE);
+        Require(engine.NativePausePhase == NativePauseMenuPhase.Active, "Native opening clock did not finish.");
+        Require(engine.FrameCounter == beforePauseFrame && engine.RNG.Value == beforePauseRng && player.Origin == beforePausePosition,
+            "Native pause entry advanced the stage simulation.");
         long frame = engine.FrameCounter; var rng = engine.RNG.Value; var position = engine.Player.Origin;
         Press(XSharp.Engine.Keys.DOWN);
         Require(controller.Cursor == 1 && engine.SelectedSpecialWeapon == null, "Cursor preview changed the equipped weapon before closing.");
@@ -82,9 +89,31 @@ internal static class NativePauseMenuSmoke
         else Press(XSharp.Engine.Keys.LEFT);
         Require(controller.Cursor == 1, "Return from reserve lost the weapon cursor.");
         Press(XSharp.Engine.Keys.START);
+        Require(engine.Paused && engine.NativePausePhase == NativePauseMenuPhase.Closing, "Native close bypassed its transition clock.");
+        using var closingSaved = new MemoryStream();
+        using (var writer = new BinaryWriter(closingSaved, Encoding.UTF8, true)) engine.Serialize(writer);
+        for (int tick = 0; tick < 8; tick++) Tick(XSharp.Engine.Keys.NONE);
+        closingSaved.Position = 0;
+        using (var reader = new BinaryReader(closingSaved, Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(engine.NativePausePhase == NativePauseMenuPhase.Closing, "Save/load lost the closing clock.");
+        for (int tick = 0; engine.Paused && tick < 96; tick++) Tick(XSharp.Engine.Keys.NONE);
         Require(!engine.Paused && engine.SelectedSpecialWeapon?.Id == "native-menu-fixture", "Closing did not commit the selected weapon.");
+        int gate = game switch { OriginalGame.X1 => 41, OriginalGame.X2 => 42, _ => 57 };
+        foreach (bool late in new[] { false, true })
+        {
+            closingSaved.Position = 0;
+            using (var reader = new BinaryReader(closingSaved, Encoding.UTF8, true)) engine.Deserialize(reader);
+            int firstHeld = gate + (late ? 1 : 0);
+            // The saved clock is closing frame one; run the same physical input boundary as BizHawk.
+            for (int relative = 2; engine.Paused && relative < 96; relative++)
+                Tick(relative >= firstHeld ? XSharp.Engine.Keys.JUMP : XSharp.Engine.Keys.NONE);
+            Require(!engine.Paused && engine.Player.PressedJump == late,
+                "Unpause input history disagreed with the native sampling boundary.");
+            Require(engine.FrameCounter == frame + 1, "Closing advanced more than one stage frame at resume.");
+        }
+
         Console.WriteLine(JsonSerializer.Serialize(new { nativePause = game.ToString(), stage = engine.CurrentGame.ToString(),
-            precached = true, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
+            precached = true, openingClock = true, closingClock = true, transitionSaveLoad = true, unpauseHistory = true, saveLoad = true, transferSaveLoad = true, deviceReset = true, reserveUsesMenuProfile = true, simulationFrozen = true, selectionCommittedOnClose = true,
             gpuPixelsCompared = capture == null ? 0 : 256 * 224 }));
         return 0;
     }

@@ -211,7 +211,8 @@ equipment menu with `XSHARP_PAUSE_MENU=1`. [Optional asset assemblies](docs/prof
 provide profile descriptors and media for level precache.
 The X1/X2/X3 asset bundles supply [native equipment displays](docs/native-pause-menus.md),
 selected independently of the stage with `XSHARP_PAUSE_MENU=x1|x2|x3`
-after mounting the matching package. Native transition timing remains in progress.
+after mounting the matching package. Native normal-resume clocks and unpause input history are integrated;
+other source paths and stage-exit parity remain in progress.
 
 [Engine scripting](docs/scripting.md) provides private `LogicScript` scopes,
 Lua as the default language, an explicit capability API, frame-based delayed

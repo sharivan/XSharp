@@ -1,0 +1,2345 @@
+{
+  "Schema": 1,
+  "Scope": "Native WRAM clocks and controller experiments. X1 dash excluded because base inventory has no leg armor; shot not inferred from player state. PNG brightness cases verify color math, not frontend display timing.",
+  "Brightness": [
+    {
+      "Game": "X1",
+      "Capture": "opening-26.png",
+      "Brightness": 2,
+      "ExpectedBgraSha256": "10165210C398B4C332C040B814372BDE8B48970B9C1BFEEFBA161C3EC97AEB4E",
+      "OriginalPngSha256": "FD8304A942BFC262C5CBD36C1ABF4545D903CC975961FF0E70460E9E609077A0"
+    },
+    {
+      "Game": "X1",
+      "Capture": "opening-28.png",
+      "Brightness": 8,
+      "ExpectedBgraSha256": "191876369EA82ADA6BA03DF07A80A371BFF6397B4DDC94B0A538F82F43548527",
+      "OriginalPngSha256": "8943E2D5A3561DAA6E38A0C3D09A50A2294A83D96F973D2F4B16B73BACD8E3F4"
+    },
+    {
+      "Game": "X1",
+      "Capture": "opening-32.png",
+      "Brightness": 14,
+      "ExpectedBgraSha256": "F92983E28A7C056393848ACD5F1A74D939EEF31C581C61EAF3BE0E1026E4F3DB",
+      "OriginalPngSha256": "282C7AC6C3421055D63B16208C5CB1F7219DFC81508558ADCDAD0C179C31A63B"
+    },
+    {
+      "Game": "X2",
+      "Capture": "opening-34.png",
+      "Brightness": 6,
+      "ExpectedBgraSha256": "72894B67A581792D7CFE84B8F11AC66367C002805611FCD10BD481511C4BA0B1",
+      "OriginalPngSha256": "BC57DC9D863687DD34C7B7BCD121707970043ABE358CA331EE5CBDC15539174A"
+    },
+    {
+      "Game": "X2",
+      "Capture": "opening-38.png",
+      "Brightness": 12,
+      "ExpectedBgraSha256": "204C0F5E047A87CCEA6B4E44B2F95930BB2256A73F8FBE6C2B404F2812386EC7",
+      "OriginalPngSha256": "76D80DCB9494A64EE9D1FAFD846E2D281D159EE2F691CB8AA384F0B2DE7C3191"
+    },
+    {
+      "Game": "X3",
+      "Capture": "opening-38.png",
+      "Brightness": 2,
+      "ExpectedBgraSha256": "C0D623018BC35D10CE4033AB8446989C847BA47118E0C6D915FD8040E798BB90",
+      "OriginalPngSha256": "64FE856C43A241486991ACC18E2B57DA0A9A1592EB03DF23775957B274A6E6D3"
+    },
+    {
+      "Game": "X3",
+      "Capture": "opening-40.png",
+      "Brightness": 8,
+      "ExpectedBgraSha256": "64DC60CA27AEDBD2B03B5C0AAC6932C461B42A9533B5E82E4E63F8D30CD82414",
+      "OriginalPngSha256": "746F229032E62F0A9259ED5C86358F0F94D67F840C0CAD60DBB69AABEA341F66"
+    }
+  ],
+  "Unpause": [
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 49,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 50,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 42,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 43,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 44,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 45,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 46,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 47,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 48,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 49,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X1",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 50,
+      "FirstActionFrame": 50,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 0,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 1,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 2,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 3,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 4,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 5,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 6,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 7,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 8,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 9,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 10,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 11,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 12,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 13,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 14,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 15,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 16,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 17,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 18,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 19,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 20,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 21,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 22,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 23,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 24,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 25,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 26,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 27,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 28,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 29,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 30,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 31,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 32,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 33,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 34,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 35,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 36,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 37,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 0,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 1,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 2,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 3,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 4,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 5,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 6,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 7,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 8,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 9,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 10,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 11,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 12,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 13,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 14,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 15,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 16,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 17,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 18,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 19,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 20,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 21,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 22,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 23,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 24,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 25,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 26,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 27,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 28,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 29,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 30,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 31,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 32,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 33,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 34,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 35,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 36,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 37,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 43,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 44,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 45,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 46,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 47,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 48,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 52
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 0,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 1,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 2,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 3,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 4,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 5,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 6,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 7,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 8,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 9,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 10,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 11,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 12,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 13,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 14,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 15,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 16,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 17,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 18,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 19,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 20,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 21,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 22,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 23,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 24,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 25,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 26,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 27,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 28,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 29,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 30,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 31,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 32,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 33,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 34,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 35,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 36,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 37,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 0,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 1,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 2,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 3,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 4,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 5,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 6,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 7,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 8,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 9,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 10,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 11,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 12,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 13,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 14,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 15,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 16,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 17,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 18,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 19,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 20,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 21,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 22,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 23,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 24,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 25,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 26,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 27,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 28,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 29,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 30,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 31,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 32,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 33,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 34,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 35,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 36,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 37,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 43,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 44,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 45,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 46,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 47,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X2",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 48,
+      "FirstActionFrame": 51,
+      "FirstPositionChangeFrame": 51
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 49,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 50,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 49,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 50,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 49,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 50,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 38,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 39,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 40,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 41,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 42,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 43,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 44,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 45,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 46,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 47,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 48,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 49,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 50,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 56,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 57,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "pulse",
+      "Offset": 58,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 56,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 57,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "B",
+      "Style": "held",
+      "Offset": 58,
+      "FirstActionFrame": 66,
+      "FirstPositionChangeFrame": 67
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 56,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 57,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "pulse",
+      "Offset": 58,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 56,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 57,
+      "FirstActionFrame": null,
+      "FirstPositionChangeFrame": null
+    },
+    {
+      "Game": "X3",
+      "Action": "A",
+      "Style": "held",
+      "Offset": 58,
+      "FirstActionFrame": 66,
+      "FirstPositionChangeFrame": 66
+    }
+  ]
+}

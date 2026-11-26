@@ -3747,4 +3747,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
+    // Native pause admission runs before the stage simulation. Keep this aligned with gameplay control gates.
+    internal bool CanEnterNativePauseMenu => Alive && !InputLocked && !Freezed && !Dying && !spawning &&
+        !teleporting && !VictoryPosing && !CrossingBossDoor && !ScriptedWalking;
+
 }

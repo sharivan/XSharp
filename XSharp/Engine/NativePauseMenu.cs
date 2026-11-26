@@ -25,6 +25,12 @@ public abstract partial class BaseEngine
     private INativePauseMenuController nativePauseController = new X2PauseMenuController();
     private SnesMenuPackage nativePausePackage;
     private INativePauseMenuRaster nativePauseRaster;
+    private NativePauseMenuClock nativePauseClock;
+    private OriginalGame nativePauseClockGame;
+    private bool pendingNativeStageExit;
+    private int lastNativePauseBrightness = -1;
+    /// <summary>Native transition state; custom menus have no native clock.</summary>
+    public NativePauseMenuPhase? NativePausePhase => PauseMenu?.SourceGame == null ? null : nativePauseClock?.Phase;
     private ITexture nativePauseTexture;
     private NativePauseMenuView lastNativePauseView;
     private readonly uint[] nativePausePixels = new uint[256 * 224];
@@ -59,6 +65,42 @@ public abstract partial class BaseEngine
             game == OriginalGame.X3 && nativePauseController is not X3PauseMenuController)
             nativePauseController = CreateNativePauseController(game);
     }
+    private void EnsureNativePauseClock(OriginalGame game)
+    {
+        if (nativePauseClock != null && nativePauseClockGame == game) return;
+        nativePauseClockGame = game;
+        nativePauseClock = new(game switch
+        {
+            OriginalGame.X1 => NativePauseMenuTiming.X1, OriginalGame.X2 => NativePauseMenuTiming.X2,
+            OriginalGame.X3 => NativePauseMenuTiming.X3, _ => throw new NotSupportedException("Unknown native menu clock.")
+        });
+    }
+    private void ResetNativePauseTransition()
+    {
+        nativePauseClock?.Restore(new(NativePauseMenuPhase.Gameplay, 0)); pendingNativeStageExit = false;
+    }
+    private bool TryOpenNativePauseFromInput(Keys keys)
+    {
+        if (PauseMenu?.SourceGame == null || paused || loadingLevel || Editing || Freezing ||
+            Player is not { CanEnterNativePauseMenu: true } player || !keys.HasFlag(Keys.START) || player.Keys.HasFlag(Keys.START)) return false;
+        // Admit Start before stage RNG, actors and camera advance. The accepted frame is clock zero.
+        player.PushKeys(keys); PauseGame(); return true;
+    }
+    private bool AdvanceNativePauseInput(Keys keys)
+    {
+        if (PauseMenu?.SourceGame is not { } source || !paused || Player == null) return false;
+        EnsureNativePauseClock(source);
+        nativePauseClock.Advance();
+        if (nativePauseClock.Phase == NativePauseMenuPhase.Gameplay)
+        {
+            paused = false;
+            if (pendingNativeStageExit) { pendingNativeStageExit = false; GameManager?.ExitLevel(this); }
+            return false; // The normal preparation path samples input and advances gameplay exactly once.
+        }
+        if (nativePauseClock.SamplesMappedInput) Player.PushKeys(keys);
+        if (nativePauseClock.AcceptsMenuInput) UpdatePauseMenu(Player.Keys & ~Player.LastKeys);
+        return true;
+    }
     private void PrecacheNativePauseMenu()
     {
         if (PauseMenu?.SourceGame is not { } source) return;
@@ -68,7 +110,7 @@ public abstract partial class BaseEngine
             Enumerable.Range(1, count).Select(NativeMenuWeapon).Distinct(StringComparer.Ordinal).Count() != count ||
             nativeMenuWeaponBindings.Values.Any(id => !specialWeapons.ContainsKey(id)))
             throw new InvalidOperationException("Native menu bindings must identify distinct registered weapons.");
-        EnsureNativePauseController(source);
+        EnsureNativePauseController(source); EnsureNativePauseClock(source);
         if (nativePausePackage == null || nativePausePackage.Manifest.Game != source.ToString())
         {
             using var encoded = OpenAssetForPrecache($"Menus/{source}/equipment.xmenu");
@@ -93,7 +135,9 @@ public abstract partial class BaseEngine
     {
         if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3)) return;
         EnsureNativePauseController(PauseMenu.SourceGame.Value);
-        nativePauseController.Open(CurrentNativeWeaponSlot()); lastNativePauseView = null;
+        nativePauseController.Open(CurrentNativeWeaponSlot());
+        EnsureNativePauseClock(PauseMenu.SourceGame.Value); nativePauseClock.Open(); pendingNativeStageExit = false;
+        lastNativePauseView = null; lastNativePauseBrightness = -1;
     }
     private int CurrentNativeWeaponSlot()
     {
@@ -153,7 +197,7 @@ public abstract partial class BaseEngine
                 var id = Campaign?.OrderedSubTanks().ElementAtOrDefault(result.Slot);
                 if (id != null) TryUseSubTank(id); break;
             case NativePauseMenuAction.ExitStage:
-                ContinueGame(); GameManager.ExitLevel(this); break;
+                pendingNativeStageExit = true; ContinueGame(); break;
         }
         return true;
     }
@@ -161,12 +205,22 @@ public abstract partial class BaseEngine
     {
         if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3)) return false;
         if (nativePauseTexture == null || nativePauseRaster == null) throw new InvalidOperationException("Native pause graphics were not precached.");
+        int brightness = nativePauseClock?.Brightness ?? 15;
+        if (nativePauseClock is { ShowsEquipment: false })
+        {
+            // The level remains frozen underneath. Native menu pixels use five-bit brightness;
+            // the host stage uses its own renderer's fade projection.
+            if (brightness < 15) FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
+            return true;
+        }
         var view = GetNativePauseView();
-        bool changed = !view.VisuallyEquals(lastNativePauseView);
+        bool changed = brightness != lastNativePauseBrightness || !view.VisuallyEquals(lastNativePauseView);
         if (changed)
         {
             nativePauseRaster.Render(nativePausePixels, view);
+            SnesMasterBrightness.Apply(nativePausePixels, brightness);
             UploadNativePausePixels();
+            lastNativePauseBrightness = brightness;
             lastNativePauseView = view;
         }
         DrawTexture(nativePauseTexture, linear: false);
@@ -188,10 +242,10 @@ public abstract partial class BaseEngine
     private sealed record NativePauseSnapshotV1(int Version, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
-        string Cursor, Dictionary<int, string> Bindings);
+        string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
-        JsonSerializer.Serialize(new NativePauseSnapshot(2, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings)));
+        JsonSerializer.Serialize(new NativePauseSnapshot(3, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -202,7 +256,7 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version != 2 || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
+        if (state.Version is not (2 or 3) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
@@ -211,6 +265,11 @@ public abstract partial class BaseEngine
         if (state.Bindings.Any(binding => binding.Key < 1 || binding.Key > maximum || string.IsNullOrWhiteSpace(binding.Value)) ||
             state.Bindings.Values.Distinct(StringComparer.Ordinal).Count() != state.Bindings.Count)
             throw new InvalidDataException("Invalid native menu weapon bindings.");
+        EnsureNativePauseClock(state.Game);
+        var clockState = state.Clock ?? new(paused ? NativePauseMenuPhase.Active : NativePauseMenuPhase.Gameplay, 0);
+        if (paused == (clockState.Phase == NativePauseMenuPhase.Gameplay) || state.PendingExit && clockState.Phase != NativePauseMenuPhase.Closing)
+            throw new InvalidDataException("Native menu clock disagrees with pause state.");
+        nativePauseClock.Restore(clockState); pendingNativeStageExit = state.PendingExit;
         PauseMenu = profile;
         nativeMenuWeaponBindings.Clear();
         foreach (var binding in state.Bindings) nativeMenuWeaponBindings.Add(binding.Key, binding.Value);

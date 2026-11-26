@@ -60,6 +60,31 @@ def buffer_probe(game, first_offset=0, last_offset=48):
 '''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset))
 
 
+def timing_probe(game):
+    player, mapped, menu = (0xBA8, 0xBDE, 0x1EC8) if game == "X1" else (0x9D8, 0xA0E, 0x1ED8)
+    return """
+ local f=assert(io.open(ROOT.."/timing.csv","w"))
+ f:write("transition,relative,video,lag,d0,d1,d2,d3,brightness,menu_phase,menu_state,raw,raw_pressed,mapped,mapped_previous,mapped_pressed,x,y,vx,vy\\n")
+ for _,transition in ipairs({"opening","closing"}) do
+  assert(savestate.load(ROOT..(transition=="opening" and "/before.State" or "/opened.State"),true))
+  for relative=0,95 do
+   step("timing-"..transition,relative<2 and {Start=true} or nil)
+   local row={transition,relative,emu.framecount(),emu.islagged()and 1 or 0}
+   for a=0xD0,0xD3 do row[#row+1]=memory.read_u8(a,"WRAM") end
+   row[#row+1]=memory.read_u8(@BRIGHTNESS@,"WRAM")
+   row[#row+1]=memory.read_u8(@MENU@+1,"WRAM") row[#row+1]=memory.read_u8(@MENU@+2,"WRAM")
+   row[#row+1]=memory.read_u16_le(@RAW@,"WRAM") row[#row+1]=memory.read_u16_le(@RAW@+4,"WRAM")
+   for a=@MAPPED@,@MAPPED@+4,2 do row[#row+1]=memory.read_u16_le(a,"WRAM") end
+   row[#row+1]=memory.read_u24_le(@PLAYER@+4,"WRAM") row[#row+1]=memory.read_u24_le(@PLAYER@+7,"WRAM")
+   row[#row+1]=memory.read_s16_le(@PLAYER@+26,"WRAM") row[#row+1]=memory.read_s16_le(@PLAYER@+28,"WRAM")
+   f:write(table.concat(row,",").."\\n")
+  end
+ end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+""".replace("@PLAYER@", str(player)).replace("@MAPPED@", str(mapped)).replace("@RAW@", str(0xA7 if game == "X1" else 0xA8)).replace("@MENU@", str(menu)).replace("@BRIGHTNESS@", str(0xB3 if game == "X1" else 0xB4))
+
+
 def control_trace(game):
     player = 0xBA8 if game == "X1" else 0x9D8
     return '''
@@ -415,6 +440,7 @@ def main():
     parser.add_argument("--buffer-offset-start", type=int, default=0)
     parser.add_argument("--buffer-offset-end", type=int, default=48)
     parser.add_argument("--probe-pages", action="store_true")
+    parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--trace-control", action="store_true")
     parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
@@ -477,7 +503,7 @@ def main():
         state_lua = "assert(savestate.load([[" + state_copy.as_posix() + "]],true))"
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
                           (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
-                          (page_probe() if args.probe_pages else "") + (armor_probe(game) if args.probe_armor else "") +
+                          (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +

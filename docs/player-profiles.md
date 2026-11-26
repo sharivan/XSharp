@@ -2,8 +2,8 @@
 
 Native pause-menu profiles are described in [native pause menus](native-pause-menus.md).
 X1/X2/X3 have native runtime displays/cursors backed by optional asset packages.
-Native transition/input timing and extension-page
-presentation remain in progress. The custom equipment panel is still available.
+Normal-resume timing/input gates are integrated. Stage-exit parity and
+extension-page presentation remain in progress. The custom equipment panel is still available.
 
 The default is the existing custom buster. Stage identity, player physics and
 buster identity are independent. Choose a buster **before loading a level**:
