@@ -22,6 +22,7 @@ public interface IGameContentModule
 }
 
 public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, Vector origin);
+public sealed record RegisteredObjectPlacement(OriginalGame Game, ushort EventId, ushort? Subtype);
 
 /// <summary>Explicit, per-engine game content. Referencing the engine never loads a game module.</summary>
 public sealed class EnemyContentRegistry
@@ -35,6 +36,10 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
+    /// <summary>Metadata for tools; enumerating placements never constructs a gameplay entity.</summary>
+    public IReadOnlyList<RegisteredObjectPlacement> RegisteredObjects => System.Linq.Enumerable.ToArray(
+        System.Linq.Enumerable.Concat(System.Linq.Enumerable.Select(factories.Keys, k => new RegisteredObjectPlacement(k.Game, k.Event, null)),
+            System.Linq.Enumerable.Select(subtypeFactories.Keys, k => new RegisteredObjectPlacement(k.Game, k.Event, k.Subtype))));
 
     public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory)
     {

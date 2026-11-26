@@ -6179,7 +6179,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal MethodInfo GetInputByTarget(Entity target, string inputName)
     {
         Type type = target.GetType();
-        if (entityInputs.TryGetValue((type, inputName), out var method))
+        if (entityInputs != null && entityInputs.TryGetValue((type, inputName), out var method))
             return method;
 
         return null;
@@ -6188,7 +6188,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal EventInfo GetOutputByTarget(Entity target, string outputName)
     {
         Type type = target.GetType();
-        if (entityOutputs.TryGetValue((type, outputName), out var @event))
+        if (entityOutputs != null && entityOutputs.TryGetValue((type, outputName), out var @event))
             return @event;
 
         return null;
