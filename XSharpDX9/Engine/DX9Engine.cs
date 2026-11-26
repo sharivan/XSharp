@@ -110,7 +110,7 @@ public class DX9Engine : BaseEngine
     {
         get
         {
-            var size = Control.Size;
+            var size = Control.ClientSize;
             return new Size2F(size.Width, size.Height);
         }
     }
@@ -127,6 +127,8 @@ public class DX9Engine : BaseEngine
 
     protected override void InitGraphicDevice()
     {
+        presentationParams.BackBufferWidth = System.Math.Max(1, Control.ClientSize.Width);
+        presentationParams.BackBufferHeight = System.Math.Max(1, Control.ClientSize.Height);
         // Creates the Device
         var device = new Device9(Direct3D, 0, DeviceType.Hardware, Control.Handle, CreateFlags.HardwareVertexProcessing | CreateFlags.FpuPreserve | CreateFlags.Multithreaded, presentationParams);
         Device = device;
@@ -510,6 +512,13 @@ public class DX9Engine : BaseEngine
     {
         if (Device == null)
             return false;
+        if (Control.ClientSize.Width > 0 && Control.ClientSize.Height > 0 &&
+            (presentationParams.BackBufferWidth != Control.ClientSize.Width || presentationParams.BackBufferHeight != Control.ClientSize.Height))
+        {
+            UpdateScale();
+            ResetDevice(); // Rebuild render targets and menu canvases inside the precache scope.
+            return false;
+        }
 
         var hr = Device.TestCooperativeLevel();
         if (hr.Success)

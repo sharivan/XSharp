@@ -12,6 +12,84 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunResponsive(BaseEngine engine, Action<XSharp.Engine.Keys> input, string? capture, Action<Action?> beforePresent)
+    {
+        var dx=(DX9Engine)engine; var hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+        void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        Tick(XSharp.Engine.Keys.START);
+        for(int i=0;engine.NativePausePhase!=NativePauseMenuPhase.Active && i<96;i++) Tick(XSharp.Engine.Keys.NONE);
+        Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE);
+        Require(engine.Paused,"Responsive menu failed to open.");
+        long frame=engine.FrameCounter; var rng=engine.RNG.Value; var position=engine.Player.Origin;
+        string temporary=Path.GetTempFileName(); long compared=0;
+        try
+        {
+            foreach(var size in new[]{new System.Drawing.Size(1280,720),new System.Drawing.Size(600,900),new System.Drawing.Size(768,672)})
+            {
+                bool sliding=engine.PauseMenuPageTransitioning;
+                dx.Control.ClientSize=size; Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.NONE);
+                if(sliding) Require(engine.PauseMenuPageTransitioning,"Resize lost the in-progress host-page slide.");
+                string path=capture==null?temporary:Path.Combine(Path.GetDirectoryName(capture)!,Path.GetFileNameWithoutExtension(capture)+$"-{size.Width}x{size.Height}.png");
+                // SWAPEFFECT_DISCARD makes the backbuffer undefined after Present.
+                // Capture the completed scene before presentation, including after resize.
+                bool captured=false;
+                beforePresent(()=>
+                {
+                    using var surface=dx.Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface,path,SharpDX.Direct3D9.ImageFileFormat.Png);captured=true;
+                });
+                Tick(XSharp.Engine.Keys.NONE);beforePresent(null);
+                Require(captured,"No completed scene was captured before Present.");
+                using var image=new System.Drawing.Bitmap(path);
+                Require(image.Width==size.Width && image.Height==size.Height,"Resize retained the old backbuffer.");
+                var pixels=(uint[]?)typeof(BaseEngine).GetField("nativePauseViewportPixels",hidden)!.GetValue(engine);
+                int width,height;
+                if(pixels==null)
+                { pixels=(uint[])typeof(BaseEngine).GetField("nativePausePixels",hidden)!.GetValue(engine)!; width=256;height=224; }
+                else
+                {
+                    width=(int)typeof(BaseEngine).GetField("nativePauseViewportWidth",hidden)!.GetValue(engine)!;
+                    height=(int)typeof(BaseEngine).GetField("nativePauseViewportHeight",hidden)!.GetValue(engine)!;
+                }
+                // Sample every logical texel at its projected center. D3D9's
+                // point sampler may choose either side of an exact UV boundary.
+                for(int y=0;y<height;y++) for(int x=0;x<width;x++)
+                {
+                    int px=(int)((x+0.5)*image.Width/width), py=(int)((y+0.5)*image.Height/height);
+                    uint actual=unchecked((uint)image.GetPixel(px,py).ToArgb());
+                    uint expected=pixels[y*width+x];
+                    if(actual!=expected)
+                    {
+                        File.WriteAllBytes(path+".expected.bgra",MemoryMarshal.AsBytes(pixels.AsSpan()).ToArray());
+                        throw new InvalidOperationException($"Responsive GPU texel mismatch at {x},{y}, sample {px},{py}, canvas {width}x{height}, expected {expected:X8}, actual {actual:X8} in {size.Width}x{size.Height}.");
+                    }
+                    compared++;
+                }
+                Require(engine.FrameCounter==frame && engine.RNG.Value==rng && engine.Player.Origin==position,"Resizing advanced paused gameplay.");
+                if(size.Width==600 && engine.PauseMenu.SourceGame==OriginalGame.X3)
+                {
+                    Tick(XSharp.Engine.Keys.RWS);for(int i=0;i<8;i++)Tick(XSharp.Engine.Keys.NONE);
+                    Require(engine.PauseMenuPageTransitioning,"X3 host-page slide did not start before resizing.");
+                }
+            }
+            void ConfigureLayout(NativePauseLayoutMode mode)
+            {
+                // Profile configuration belongs to loading, just like state restoration.
+                using var scope=(IDisposable)typeof(BaseEngine).GetMethod("BeginAssetPrecache",hidden)!.Invoke(engine,null)!;
+                engine.PauseMenu=engine.PauseMenu with {NativeLayout=mode};
+            }
+            ConfigureLayout(NativePauseLayoutMode.Original);
+            using var saved=new MemoryStream();
+            using(var writer=new BinaryWriter(saved,Encoding.UTF8,true))engine.Serialize(writer);
+            ConfigureLayout(NativePauseLayoutMode.Responsive);
+            saved.Position=0;using(var reader=new BinaryReader(saved,Encoding.UTF8,true))engine.Deserialize(reader);
+            Require(engine.PauseMenu.NativeLayout==NativePauseLayoutMode.Original,"Saved menu lost its layout policy.");
+            Console.WriteLine($"{engine.PauseMenu.SourceGame} responsive layout: wide, portrait, native return, live resize, saved layout and {compared} exact GPU pixels passed (muted).");
+            return 0;
+        }
+        finally{beforePresent(null);File.Delete(temporary);}
+    }
+
     public static int RunResourceTiming(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         Require(engine.PauseMenu.SourceGame == OriginalGame.X2 && engine.CurrentLevelPackage.Stage is 4 or 8,

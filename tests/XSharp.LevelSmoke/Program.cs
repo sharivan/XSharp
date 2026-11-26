@@ -40,6 +40,7 @@ internal static class Program
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke;
             GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
+            if (args.Contains("--native-responsive")) form.ClientSize = new System.Drawing.Size(1280, 720);
             dynamic init = new ExpandoObject(); init.control = form;
             string[] assetAssemblies=args.Where(a=>a.StartsWith("--asset-package=")).Select(a=>Path.GetFullPath(a[16..])).ToArray();
             const string profileOption = "--player-profile-asset=";
@@ -86,6 +87,8 @@ internal static class Program
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (nativeMenuSmoke && args.Contains("--native-zero-parts")) return NativePauseMenuSmoke.RunZeroParts(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
+            if (nativeMenuSmoke && args.Contains("--native-responsive")) return NativePauseMenuSmoke.RunResponsive(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,capturePath,
+                callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
             if (nativeMenuSmoke && args.Contains("--native-resource-timing")) return NativePauseMenuSmoke.RunResourceTiming(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-brightness")) return NativePauseMenuSmoke.RunBrightness(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-opening-input")) return NativePauseMenuSmoke.RunOpeningInput(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,nativeMenuGame);
@@ -896,6 +899,8 @@ internal static class Program
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
+        public Action? BeforePresent { get; set; }
+        protected override void Present() { BeforePresent?.Invoke(); base.Present(); }
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
         public XSharp.Engine.Keys Input { get; set; }

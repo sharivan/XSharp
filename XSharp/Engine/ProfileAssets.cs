@@ -249,6 +249,8 @@ public abstract partial class BaseEngine
         var profile = defaults with
         {
             Name = Text("name", defaults.Name),
+            NativeLayout = root.TryGetProperty("nativeLayout", out var layout)
+                ? Enum.Parse<XSharp.Engine.Menus.NativePauseLayoutMode>(layout.GetString(), ignoreCase: true) : defaults.NativeLayout,
             Title = Text("title", defaults.Title), BusterLabel = Text("busterLabel", defaults.BusterLabel),
             ResumeLabel = Text("resumeLabel", defaults.ResumeLabel),
             ExtensionPages = root.TryGetProperty("extensionPages", out var pages)
