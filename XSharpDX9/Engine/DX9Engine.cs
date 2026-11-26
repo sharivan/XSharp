@@ -55,6 +55,9 @@ public class DX9Engine : BaseEngine
     private EffectHandle psFadingColorHandle;
     private EffectHandle plsFadingLevelHandle;
     private EffectHandle plsFadingColorHandle;
+    private PixelShader snesBrightnessShader;
+    private ShaderBytecode snesBrightnessBytecode;
+    private EffectHandle snesBrightnessHandle;
 
     private DirectInput directInput;
 
@@ -139,6 +142,13 @@ public class DX9Engine : BaseEngine
 
         plsFadingLevelHandle = PaletteShader.Function.ConstantTable.GetConstantByName(null, "fadingLevel");
         plsFadingColorHandle = PaletteShader.Function.ConstantTable.GetConstantByName(null, "fadingColor");
+
+        // Compile device resources during initialization, never on the first menu frame.
+        using (var source = new StreamReader(typeof(DX9Engine).Assembly.GetManifestResourceStream("XSharpDX9.SnesBrightnessShader.hlsl")!))
+            snesBrightnessBytecode = ShaderBytecode.Compile(source.ReadToEnd(), "main", "ps_2_0", ShaderFlags.None);
+        // SharpDX retains Function for its constant table; it must outlive the shader.
+        snesBrightnessShader = new PixelShader(device, snesBrightnessBytecode);
+        snesBrightnessHandle = snesBrightnessShader.Function.ConstantTable.GetConstantByName(null, "brightness");
 
         device.VertexShader = null;
         device.PixelShader = PixelShader;
@@ -241,6 +251,8 @@ public class DX9Engine : BaseEngine
 
         DisposeResource(PixelShader);
         DisposeResource(PaletteShader);
+        DisposeResource(snesBrightnessShader);
+        DisposeResource(snesBrightnessBytecode);
         DisposeResource(sprite);
         DisposeResource(VertexBuffer);
         DisposeResource(Device);
@@ -732,12 +744,28 @@ public class DX9Engine : BaseEngine
     }
 
     public override void DrawTexture(Box destBox, ITexture texture, Palette palette = null, bool linear = false)
+        => DrawTextureCore(destBox, texture, palette, linear);
+
+    protected override bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness)
+    {
+        if ((uint)brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
+        snesBrightnessShader.Function.ConstantTable.SetValue(Device, snesBrightnessHandle, (float)brightness);
+        DrawTextureCore((0, 0, StageSize.X, StageSize.Y), texture, null, false, snesBrightnessShader);
+        return true;
+    }
+
+    private void DrawTextureCore(Box destBox, ITexture texture, Palette palette, bool linear, PixelShader overrideShader = null)
     {
         Device.PixelShader = PixelShader;
         Device.VertexShader = null;
 
-        PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, FadingControl.FadingLevel);
-        PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, FadingControl.FadingColor.ToVector4());
+        // Pixel-shader registers are shared across shader objects. Writing the
+        // legacy fade constants here would overwrite the SNES brightness register.
+        if (overrideShader == null)
+        {
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, FadingControl.FadingLevel);
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, FadingControl.FadingColor.ToVector4());
+        }
 
         var matScaling = DX9Matrix.Scaling(1, 1, 1);
         var matTranslation = DX9Matrix.Translation(-1 * (float) destBox.Width * 0.5F, +1 * (float) destBox.Height * 0.5F, 1);
@@ -760,7 +788,7 @@ public class DX9Engine : BaseEngine
             shader = PixelShader;
         }
 
-        Device.PixelShader = shader;
+        Device.PixelShader = overrideShader ?? shader;
         Device.VertexShader = null;
 
         Device.SetSamplerState(0, SamplerState.MagFilter, linear ? TextureFilter.Linear : TextureFilter.Point);

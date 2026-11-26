@@ -30,6 +30,9 @@ public abstract partial class BaseEngine
     private bool pendingNativeStageExit;
     private NativePauseMenuVideo nativePauseVideo;
     private bool nativeX1ReserveCompletedThisFrame;
+    private bool nativePauseStageBrightnessApplied;
+    private int? NativePauseStageBrightness => Paused && PauseMenu?.SourceGame != null &&
+        nativePauseVideo?.Front.ShowsEquipment == false ? nativePauseVideo.Front.Brightness : null;
     private int lastNativePauseBrightness = -1;
     /// <summary>Native transition state; custom menus have no native clock.</summary>
     public NativePauseMenuPhase? NativePausePhase => PauseMenu?.SourceGame == null ? null : nativePauseClock?.Phase;
@@ -249,9 +252,10 @@ public abstract partial class BaseEngine
         int brightness = nativePauseVideo?.Front.Brightness ?? nativePauseClock?.Brightness ?? 15;
         if (nativePauseVideo?.Front.ShowsEquipment == false || nativePauseVideo == null && nativePauseClock is { ShowsEquipment:false })
         {
-            // The level remains frozen underneath. Native menu pixels use five-bit brightness;
-            // the host stage uses its own renderer's fade projection.
-            if (brightness < 15) FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
+            // Renderers with the SNES postprocess already faded the frozen stage copy.
+            // Other backends retain their existing alpha projection until they implement it.
+            if (brightness < 15 && (brightness == 0 || !nativePauseStageBrightnessApplied))
+                FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
             return true;
         }
         var view = nativePauseVideo?.Front.View ?? GetNativePauseView();

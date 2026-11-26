@@ -1,14 +1,92 @@
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Games;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
+using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunBrightness(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        var dx = (DX9Engine)engine; const int width = 256, height = 224;
+        uint[] colors = new uint[width * height];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            int r = i < 32768 ? ((i >> 10 & 31) * 8 + (i >> 12 & 7)) : i * 37 & 255;
+            int g = i < 32768 ? ((i >> 5 & 31) * 8 + (i >> 7 & 7)) : i * 73 & 255;
+            int b = i < 32768 ? ((i & 31) * 8 + (i >> 2 & 7)) : i * 19 & 255;
+            colors[i] = 0xFF000000u | (uint)r << 16 | (uint)g << 8 | (uint)b;
+        }
+        using var texture = engine.CreateEmptyTexture(width, height, XSharp.Graphics.Format.A8R8G8B8);
+        var rectangle = texture.LockRectangle();
+        try
+        {
+            int[] row = new int[width];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++) row[x] = unchecked((int)colors[y * width + x]);
+                Marshal.Copy(row, 0, IntPtr.Add(rectangle.DataPointer, y * rectangle.Pitch), width);
+            }
+        }
+        finally { texture.UnlockRectangle(); }
+        string capture = Path.GetTempFileName(); long compared = 0;
+        uint[] ReadBack()
+        {
+            using var surface = dx.Device.GetRenderTarget(0);
+            SharpDX.Direct3D9.Surface.ToFile(surface, capture, SharpDX.Direct3D9.ImageFileFormat.Png);
+            using var image = new System.Drawing.Bitmap(capture);
+            Require(image.Width % width == 0 && image.Height % height == 0, "Noninteger brightness probe viewport.");
+            int sx = image.Width / width, sy = image.Height / height; var pixels = new uint[width * height];
+            for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
+                pixels[y * width + x] = unchecked((uint)image.GetPixel(x * sx + sx / 2, y * sy + sy / 2).ToArgb());
+            return pixels;
+        }
+        void Compare(uint[] source, int brightness)
+        {
+            var expected = (uint[])source.Clone(); SnesMasterBrightness.Apply(expected, brightness);
+            var actual = ReadBack();
+            for (int i = 0; i < expected.Length; i++)
+                Require(expected[i] == actual[i], $"GPU brightness {brightness} differed at {i}: {actual[i]:X8}/{expected[i]:X8}.");
+            compared += expected.Length;
+        }
+        try
+        {
+            var draw = typeof(DX9Engine).GetMethod("TryDrawTextureWithSnesBrightness", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            for (int brightness = 0; brightness <= 15; brightness++)
+            {
+                dx.Device.BeginScene();
+                try { Require((bool)draw.Invoke(engine, [texture, brightness])!, "DX9 did not support native brightness."); }
+                finally { dx.Device.EndScene(); }
+                Compare(colors, brightness);
+            }
+            void Tick(XSharp.Engine.Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+            Tick(XSharp.Engine.Keys.START); // Front video still shows the frozen stage at full brightness.
+            uint[] frozen = ReadBack();
+            var applied = typeof(BaseEngine).GetField("nativePauseStageBrightnessApplied", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            foreach (int brightness in new[] { 13, 11, 9, 7, 5, 3, 1, 0 })
+            {
+                Tick(XSharp.Engine.Keys.NONE);
+                Require((bool)applied.GetValue(engine)!, "Native stage fade did not use the renderer postprocess.");
+                Compare(frozen, brightness);
+            }
+            for (int i = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && i < 96; i++) Tick(XSharp.Engine.Keys.NONE);
+            Tick(XSharp.Engine.Keys.NONE); Tick(XSharp.Engine.Keys.START);
+            int fadeIn = engine.PauseMenu.SourceGame switch { OriginalGame.X1 => 41, OriginalGame.X2 => 42, _ => 57 };
+            for (int relative = 1; relative < fadeIn + 8; relative++)
+            {
+                Tick(XSharp.Engine.Keys.NONE);
+                if (relative > fadeIn) Compare(frozen, 2 * (relative - fadeIn));
+            }
+            Console.WriteLine($"Native brightness: all 32768 SNES colors plus authored RGB at all 16 levels, opening/closing stage integration; {compared} exact GPU pixels passed (muted).");
+            return 0;
+        }
+        finally { File.Delete(capture); }
+    }
     public static int RunOpeningInput(BaseEngine engine, Action<XSharp.Engine.Keys> input, OriginalGame game)
     {
         engine.Player.Invincible = true; Require(engine.TryUnlockWeapon("native-menu-fixture"), "Missing fixture weapon.");
