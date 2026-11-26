@@ -38,7 +38,7 @@ public sealed class ScriptSession : IDisposable
         if (this.limits.InstructionsPerCall <= 0 || this.limits.JournalEvents <= 0 || this.limits.SourceCharacters <= 0
             || this.limits.ApiCallsPerEvent <= 0 || this.limits.StringCharacters <= 0)
             throw new ArgumentOutOfRangeException(nameof(limits));
-        runtime = language.Create(CallApi, this.limits);
+        runtime = language.Create(CallApi, this.limits, this.api.Names);
     }
 
     public void Execute(string source, string name = "script")

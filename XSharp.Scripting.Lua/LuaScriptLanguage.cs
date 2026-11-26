@@ -9,7 +9,9 @@ public sealed class LuaScriptLanguage : IScriptLanguage
     public string Id => "lua";
     public string CompatibilityId => "moonsharp-2.0-xsharp-1";
     public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits)
-        => new Runtime(callApi, limits);
+        => new Runtime(callApi, limits, []);
+    public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits, IReadOnlyCollection<string> functions)
+        => new Runtime(callApi, limits, functions);
 
     private sealed class NoLoader : ScriptLoaderBase
     {
@@ -21,7 +23,7 @@ public sealed class LuaScriptLanguage : IScriptLanguage
     {
         private readonly Script script;
         private readonly ScriptLimits limits;
-        internal Runtime(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits)
+        internal Runtime(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits, IReadOnlyCollection<string> functions)
         {
             this.limits = limits;
             script = new Script(CoreModules.Basic | CoreModules.TableIterators | CoreModules.Math | CoreModules.Bit32);
@@ -41,6 +43,20 @@ public sealed class LuaScriptLanguage : IScriptLanguage
                 try { return ToLua(callApi(args[0].String, values)); }
                 catch (Exception ex) { throw new ScriptRuntimeException(ex.Message); }
             }));
+            foreach (string name in functions)
+            {
+                if (name == "call") continue; // Preserve the existing dispatcher, including an API literally named call.
+                var method = DynValue.NewCallback((_, args) =>
+                {
+                    var values = new ScriptValue[args.Count];
+                    for (int i = 0; i < values.Length; i++) values[i] = FromLua(args[i]);
+                    try { return ToLua(callApi(name, values)); }
+                    catch (Exception error) { throw new ScriptRuntimeException(error.Message); }
+                });
+                engine.Set(name, method);
+                string alias = string.Concat(name.Split('_').Select(part => part.Length == 0 ? "" : char.ToUpperInvariant(part[0]) + part[1..]));
+                if (alias != "Call" && engine.Get(alias).IsNil() && !functions.Contains(alias)) engine.Set(alias, method);
+            }
             script.Globals.Set("engine", DynValue.NewTable(engine));
         }
 
