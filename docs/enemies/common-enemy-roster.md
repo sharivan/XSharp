@@ -75,7 +75,7 @@ entity factory; they are not additional original object-event IDs.
 | DeathRogumerCannon | `50` | Native preparation/turn/reload and own projectile13; calibration deferred |
 | DodgeBlaster | `13` | Stationary / Horizontal |
 | FlamePillar | `47` | Stationary / None |
-| Flamer | `38` | Stationary / Beam |
+| Flamer | `38` | Native player-facing body, linked four-part flames and independent fade; calibration deferred |
 | GroundSineFaller | `10` | Hop / None |
 | Gulpfer | `1D` | Swim / None |
 | Hotarion | `37` | Wave / Drop |

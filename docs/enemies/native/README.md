@@ -196,6 +196,18 @@ map writes use prepared level maps and local placement patches. Exact native
 slots, lag, resource priority, debris, shake and terrain-edge cases remain later
 calibration; no complete original-runtime parity certification is added.
 
+[Flamer](flamer-source.json) now runs its source facing/proximity body and four
+separate object38 flame links using group5A scripts0..3. The body waits3, attacks
+for80 and reloads60; each link extends in turn, holds its own offset, follows a
+separate Y-history slot and fades silently when expired or orphaned. Body HP6,
+contact3, selector3 weapon damage and drop0-before-explosion are connected;
+flames have contact2 and ignore shots. No direct firing sound exists in the
+reviewed path; common11/3C/23 use prepared native assets. The 230 selected checks
+and a DX9 imported-stage5 smoke pass, including all four own-art links, silent
+attack, hit/destruction cues, no added audio loads and save/RNG continuation.
+Native pool pressure, detailed global scheduling and original-stage frame parity
+remain deferred. The data-only source record is mirrored into HunterBaseStudio.
+
 [Death Rogumer Cannon](death-rogumer-cannon-source.json) now uses source spawn
 facing, script-controlled preparation, contact-cone/turn gating, reload90 and
 a separate two-pixel hostile-pool13 projectile with countdown96. The projectile

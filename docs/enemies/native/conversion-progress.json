@@ -178,9 +178,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/38-object-38",
       "Entry": "83DF7F",
-      "Status": "pending native translation",
+      "Status": "Source-derived facing/attack body and independently animated four-part flame chain enabled; native damage/drop and common audio connected; fine tuning pending",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "flamer-source.json",
+      "FocusedValidation": "230 selected tests and DX9 imported-stage5 smoke pass: four own-art links, native damage/drop, silent attack, common11/23, prepared audio and full save/RNG continuation. Original replay parity not verified."
     },
     {
       "Game": "X1",

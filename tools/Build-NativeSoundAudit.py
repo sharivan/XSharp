@@ -124,6 +124,7 @@ def build(rom_root):
         "docs/enemies/native/compressor-source.json",
         "docs/enemies/native/crusher-source.json",
         "docs/enemies/native/death-rogumer-cannon-source.json",
+        "docs/enemies/native/flamer-source.json",
     ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
         game, name = review["game"], review["actor"]

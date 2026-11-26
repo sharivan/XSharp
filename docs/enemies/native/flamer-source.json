@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Flamer",
+  "eventId": 56,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "83DF7F",
+  "sourcePacket": "x1/38-object-38",
+  "spans": [
+    {
+      "address": "83DF7F",
+      "length": 573,
+      "sha256": "8E5099B4069C172FC4568F5F862B9BDEE98957CD0016C1AF7B4A5EC14AB0282C",
+      "purpose": "Complete body/child controller and integer history attachment helper"
+    },
+    {
+      "address": "84AC9B",
+      "length": 25,
+      "sha256": "3A5C30AF8A8990D7DE6114BA3DF37667097375E00ADA1EF5016B52FC584F4012",
+      "purpose": "Player-facing helper; equality faces right; no sound or RNG"
+    },
+    {
+      "address": "82827D",
+      "length": 47,
+      "sha256": "83864F1AFF56B1CB4892A03F3D4E25DA8AAFD71D2B92602D3E0FF5CEDF0AC6B5",
+      "purpose": "Common enemy initializer selects damage3"
+    },
+    {
+      "address": "86D14E",
+      "length": 8,
+      "sha256": "23A7657F252932C51055206BAA36E738560A6D4F03E6278F66B157794F3C2F7F",
+      "purpose": "Separate body and flame combat shapes"
+    },
+    {
+      "address": "86EF37",
+      "length": 8,
+      "sha256": "75DE7137EE2987683DDE6A8429D6E9E95197F5A3F194AF33509B2611F3A0F029",
+      "purpose": "Damage-selector directory; selector3 points at EFD7"
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "purpose": "Native weapon damage row selected by3"
+    },
+    {
+      "address": "86BB9F",
+      "length": 8,
+      "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4",
+      "purpose": "Literal drop0 distribution"
+    },
+    {
+      "address": "849B43",
+      "length": 59,
+      "sha256": "B9AF8D584EB298F9EA3FDB959FA4C9481CF99F87A3924C452094CDC7245BAB0C",
+      "purpose": "Shared weapon receiver; child30=1 bypasses damage"
+    },
+    {
+      "address": "849E10",
+      "length": 213,
+      "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+      "purpose": "Common weapon hit/punch audio and damage dispatch"
+    },
+    {
+      "address": "84A4AB",
+      "length": 27,
+      "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+      "purpose": "Shared centered explosion23 queue"
+    }
+  ],
+  "auditStatus": "Source-derived body/four linked flames, native damage/drop and prepared common audio enabled;230 focused tests and DX9 imported-stage5 smoke pass. Native runtime parity remains unverified.",
+  "body": {
+    "health": 6,
+    "contactDamage": 3,
+    "collider": "86D14E: center(3,0), half(12,11)",
+    "damageSelector": 3,
+    "weaponRow": "86EFD7",
+    "initialWait": 3,
+    "attackGate": "Unsigned integer absolute DX<96 and DY<32; allocation failure retries next update.",
+    "facing": "Mode2 faces X every update, equality right; mode4 retains its firing direction.",
+    "attack": "First linked object38/subtype1, script1 and wait80; on expiry script0 and cooldown60.",
+    "attachment": "Subtype80 copies carrier integer X and Y-19 after its state action, preserving own fractions. Optional Carrier binding provided; unbound1..4 stage records removed.",
+    "history": "Shift four integer Y words33/35/37/39 on every active body update.",
+    "death": "Subtype0 calls native drop0 BEFORE explosion23; subtype80 omits drop. Child links fade silently."
+  },
+  "flames": {
+    "pool": "main-enemy object38; subtypes1..4",
+    "script": 2,
+    "fadeScript": 3,
+    "health": 1,
+    "contactDamage": 2,
+    "collider": "86D152: center(0,0), half(5,5)",
+    "weapons": "Source30=1; ignore incoming shots.",
+    "initialization": "First link distance15 and wait1; successors inherit distance and wait16; each inherits body facing.",
+    "extension": "Increment distance byte; position X=owner.X +/- (distance+8), Y=owner history[part-1]-3.",
+    "successor": "After extension countdown, allocate next subtype except4, even if allocation fails proceed to hold.",
+    "hold": "Duration ((4-part)<<4)+30, extension byte fixed but position still follows body/history.",
+    "fade": "Mode10/script3 after hold expiry or invalid owner. Transition update still contacts player; subsequent fade updates do not. Animation end removes silently.",
+    "art": "Own active frames4..7, fade6/8/9/10; body frames0..3 never used as projectiles."
+  },
+  "drops": {
+    "argument": 0,
+    "address": "86BB9F",
+    "bands": [
+      207,
+      16,
+      16,
+      8,
+      8,
+      1
+    ],
+    "choices": [
+      "none",
+      "small health",
+      "big health",
+      "small ammo",
+      "big ammo",
+      "life"
+    ],
+    "rng": "Exactly one reviewed shared drop RNG request; no RNG in body/chain state control."
+  },
+  "audio": {
+    "directActionQueues": [],
+    "finding": "No direct sound queue in83DF7F..E1BB, face helper or group5A animation scripts. Do not invent generic beam/fire cue.",
+    "shared": "Nonlethal weapon11, Ride Armor punch3C, centered destruction23. Existing native/common asset profiles are used.",
+    "newRenames": []
+  },
+  "limits": [
+    "Native main-enemy slot allocation pressure and global frame scheduling remain optional host behavior, not matched by functional unlimited pool.",
+    "No paired original-stage capture, GPU composition or complete replay parity claim.",
+    "Body camera/event culling and per-frame collision dispatch order remain host adapters.",
+    "Subtype80 binding is available but the carrier creator itself may still be unreviewed."
+  ],
+  "validation": {
+    "selectedTests": 230,
+    "failed": 0,
+    "skipped": 0,
+    "romChecks": "All retained source spans, animation bytes, selector3 directory/weapon row, shapes and drop0 weights match the pinned X1 ROM.",
+    "headless": "Body attack gates/timers/facing, four link extension/hold/fade paths, owner loss, carrier history, own art, failed allocation, model save restore and all256 drop bytes. Existing art/inventory/native common audio and remaining59 generic-idle actor tests pass.",
+    "dx9": "Imported X1 stage5, player/buster/physics/common-audio X1. Four independent links with source frames, silent attack, normal buster1 damage, common11/23, orphan cleanup, no added cached sounds during gameplay and full-engine save/RNG continuation pass.",
+    "build": "LevelSmoke zero warnings/errors.",
+    "notRun": "No full-suite rerun or new paired BizHawk capture."
+  }
+}

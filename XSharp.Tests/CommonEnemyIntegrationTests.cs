@@ -47,6 +47,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition)actorType.GetProperty("Data")!.GetValue(null)!;
+        if(actorType==typeof(XSharp.Enemies.X1.Flamer))
+            Get<Dictionary<string,PrecacheAction>>("precacheActions")[typeof(XSharp.Enemies.X1.FlamerFlame).AssemblyQualifiedName!]=
+                new PrecacheAction(typeof(XSharp.Enemies.X1.FlamerFlame)){Called=true};
         if(actorType==typeof(XSharp.Enemies.X1.DeathRogumerCannon))
             Get<Dictionary<string,PrecacheAction>>("precacheActions")[typeof(XSharp.Enemies.X1.DeathRogumerCannonShot).AssemblyQualifiedName!]=
                 new PrecacheAction(typeof(XSharp.Enemies.X1.DeathRogumerCannonShot)){Called=true};

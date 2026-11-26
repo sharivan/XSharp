@@ -800,11 +800,107 @@
     {
       "game": "X1",
       "actor": "Flamer",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "83DF7F",
+          "length": 573,
+          "sha256": "8E5099B4069C172FC4568F5F862B9BDEE98957CD0016C1AF7B4A5EC14AB0282C",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "84AC9B",
+          "length": 25,
+          "sha256": "3A5C30AF8A8990D7DE6114BA3DF37667097375E00ADA1EF5016B52FC584F4012",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "82827D",
+          "length": 47,
+          "sha256": "83864F1AFF56B1CB4892A03F3D4E25DA8AAFD71D2B92602D3E0FF5CEDF0AC6B5",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "86D14E",
+          "length": 8,
+          "sha256": "23A7657F252932C51055206BAA36E738560A6D4F03E6278F66B157794F3C2F7F",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "86EF37",
+          "length": 8,
+          "sha256": "75DE7137EE2987683DDE6A8429D6E9E95197F5A3F194AF33509B2611F3A0F029",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "86BB9F",
+          "length": 8,
+          "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "849B43",
+          "length": 59,
+          "sha256": "B9AF8D584EB298F9EA3FDB959FA4C9481CF99F87A3924C452094CDC7245BAB0C",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 213,
+          "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+          "source": "docs/enemies/native/flamer-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+          "source": "docs/enemies/native/flamer-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "849E65",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 60,
+              "context": "Common",
+              "name": "Ride Armor Punch Impact"
+            }
+          ]
+        },
+        {
+          "address": "849E79",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 17,
+              "context": "Common",
+              "name": "Enemy Damage"
+            }
+          ]
+        },
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Source-derived body/four linked flames, native damage/drop and prepared common audio enabled;230 focused tests and DX9 imported-stage5 smoke pass. Native runtime parity remains unverified.",
       "eventId": 56,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Flamer.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Flamer.json",
+      "semanticReview": "docs/enemies/native/flamer-source.json"
     },
     {
       "game": "X1",
@@ -3651,7 +3747,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 61,
-    "queueCandidateReferences": 63
+    "entriesWithSourceSpans": 62,
+    "queueCandidateReferences": 66
   }
 }

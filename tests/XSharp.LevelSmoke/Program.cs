@@ -30,7 +30,8 @@ internal static class Program
                 PrepareSubTanks = args.Contains("--sub-tank"),
                 PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
-                PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body")
+                PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
+                PrepareFlamer = args.Contains("--flamer")
             };
             bool campaign = args.Contains("--campaign");
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
@@ -76,6 +77,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--spawn-landing"))
             {
                 if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)
@@ -875,12 +877,14 @@ internal static class Program
         public bool PrepareJellyAudio { get; init; }
         public bool PrepareTrapperAudio { get; init; }
         public bool PrepareAmenhopper { get; init; }
+        public bool PrepareFlamer { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
             if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
+            if(PrepareFlamer)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
             if (PrepareSubTanks)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.SmallHealthRecover>();
