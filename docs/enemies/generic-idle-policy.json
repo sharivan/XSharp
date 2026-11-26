@@ -2,7 +2,6 @@
   "schema": 1,
   "policy": "Extracted actors that still depend on the common generic brain are held in Idle until their own native controller is reviewed. This is independent of art/HP/audio source review and is not a native parity claim.",
   "idleActors": [
-    "XSharp.Enemies.X1.Compressor",
     "XSharp.Enemies.X1.Crusher",
     "XSharp.Enemies.X1.DeathRogumerCannon",
     "XSharp.Enemies.X1.Flamer",

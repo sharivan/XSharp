@@ -178,3 +178,10 @@ has no sound queues; shared hit11/punch3C and destruction23 are covered by the
 existing X1 audio profile. Lethal damage drops before explosion, while embedded
 self-destruction skips drops. Functional delivery precedes paired native-stage
 fine tuning; the complete-parity count remains unchanged.
+
+[Compressor](compressor-source.json) now runs its original proximity/pressure
+activation, twenty-update tremor, gravity80 descent, command3D impact, hold44
+and fixed upward return. Logical origin (placementY-17) and draw offset(+48)
+remain separate. The wide plate is solid; the tall column has its own bounded
+contact/weapon pass. Native shake, pressure/support object2A and exact native
+contact/carry timing remain explicit integration/calibration work.

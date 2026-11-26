@@ -3,7 +3,7 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 63 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 62 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 The policy stops automatic movement, gravity integration, patrols, jumps, attacks,
@@ -34,7 +34,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 63 idle actor types executes 240 complete lifecycle updates with solid
+Each of the 62 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
@@ -58,3 +58,6 @@ from the generic-idle inventory. Whole-stage native fidelity remains separate.
 
 Ball de Voux now uses its reviewed X1 fall/bounce, unfolding and ball controller;
 it is excluded from the generic-idle inventory. Detailed runtime calibration is deferred.
+
+Compressor now runs its reviewed proximity/tremor/descent/return cycle. Impact3D
+is queued only by the native descent-impact branch, not generic OnLanded.

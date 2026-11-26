@@ -1,0 +1,23 @@
+{
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "AssemblyId": 88,
+  "Table": 11520633,
+  "Entries": [
+    11520637,
+    11520642
+  ],
+  "Segments": [
+    {
+      "Address": 11520633,
+      "Bytes": "BAAJAASAAP3/BAAABAABBAACBAADBAACBAABDAAECIAA6P8="
+    },
+    {
+      "Address": 8835414,
+      "Bytes": "ADAeEAAAMB4QAADsDTYAAOwNNgA="
+    },
+    {
+      "Address": 8843193,
+      "Bytes": "gICAgICAgICAgICAgICAgICAgICAgICAgICAfxCA"
+    }
+  ]
+}

@@ -92,9 +92,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/39-compressor",
       "Entry": "83E1BC",
-      "Status": "pending native translation",
+      "Status": "Source-derived live proximity/tremor/descent/impact/return controller enabled; separate contact shapes adapted to engine, detailed native-stage calibration deferred",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "compressor-source.json",
+      "FocusedValidation": "237 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Includes timers/motion/snapshot, source spans/scripts and headless impact cue/hold/reflection. Exact native contact/carry and whole-stage fidelity remain unverified."
     },
     {
       "Game": "X1",

@@ -1,18 +1,74 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-/// <summary>Functional Compressor controller. Health initialization at $83E215; Damage initialization at $83E21B
-/// See docs/enemies/common-enemy-roster.md for native-data coverage and remaining fine parity.</summary>
-public sealed class Compressor : ContentEnemy
+/// <summary>X1 $83:E1BC: proximity, twenty-update tremor, accelerated descent,
+/// command3D impact and delayed return. Column and plate remain separate shapes.</summary>
+public sealed class Compressor : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Compressor), new(EnemyMotion.Drop, EnemyAttack.None, EnemyDefense.Armored, Health: 1, Damage: 4, Speed: 3, Range: 192, Period: 160, Active: 56, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(Compressor), new(EnemyMotion.Drop,
+        Defense:EnemyDefense.Armored,Health:1,Damage:4,Solid:true),nativeAnimation:true);
     public override EnemyDefinition Definition => Data;
+    internal CompressorMotion Motion { get; private set; }=null!;
+    /// <summary>Optional level binding for original active object2A within forty X pixels.</summary>
+    public bool PressureActorPresent { get; set; }
+    private byte terrainBelow,terrainSide;
     [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
-    protected override void OnLanded()
+    protected override void OnCreate(){base.OnCreate();SpawnFacedToPlayer=false;}
+    protected override void InitializeOriginalControl()
     {
-        base.OnLanded();
-        PlayNativeSound(0x3D, "Compressor ground impact"); // $83:E369, descent collision/shake branch.
+        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=CheckTouchingEntities=false;
+        terrainBelow=terrainSide=0;Motion=new(Origin);Origin=Motion.Origin;OriginalAnimation=Motion.Animation;
     }
+    protected override void OnSpawn(){base.OnSpawn();CurrentAnimation.Offset=(0,48);}
+    protected override void OnThink(){base.OnThink();CurrentAnimation.Offset=(0,48);}
+    protected override void ThinkOriginalControl()
+    {
+        var player=Engine.Player;
+        Motion.Advance(unchecked((ushort)(player?.Origin.X.Floor()??0)),unchecked((ushort)(player?.Origin.Y.Floor()??0)),
+            PressureActorPresent,Resolve,PushPlayer);
+        Origin=Motion.Origin;Velocity=(0,FixedSingle.FromSubpixels(-Motion.Upward));
+        foreach(var shot in Engine.Entities.OfType<Weapon>())
+            if(shot.Alive&&!shot.MarkedToRemove&&shot.Shooter==player&&shot.Hitbox.RoundOriginToFloor().IsOverlaping(ColumnBox))shot.Hit(this);
+        if(Motion.RequestsImpact)PlayNativeSound(0x3D,"Compressor ground impact");
+    }
+    private X1TerrainResult Resolve(CompressorTerrainQuery q)
+    {
+        var r=X1EnemyTerrain.Resolve(q.Moved,unchecked((ushort)q.Previous.X.Floor()),unchecked((ushort)q.Previous.Y.Floor()),
+            q.Upward,80,0,false,new(0,48,30,16,0),
+            p=>(byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X,p.Y)+Consts.WORLD_OFFSET)?.CollisionData??0),terrainBelow,terrainSide);
+        terrainBelow=r.Below;terrainSide=r.Side;return r;
+    }
+    private Box ColumnBox=>Motion.Origin+new Box(-13,-74,26,108);
+    private void PushPlayer()
+    {
+        if(Engine.Player is not {Alive:true,NoClip:false} player)return;
+        // Source82:D7D0 resolves the tall column and wide plate independently.
+        // Preserve bounded axis pushouts instead of making their empty corners solid.
+        foreach(var box in new[]{ColumnBox,Motion.Origin+new Box(-30,32,60,32)})
+        {
+            var target=player.Hitbox.RoundOriginToFloor();if(!box.IsOverlaping(target))continue;
+            var dx=target.Center.X-box.Center.X;var dy=target.Center.Y-box.Center.Y;
+            int overlapX=(box.Width/2+target.Width/2-dx.Abs).Floor();
+            int overlapY=(box.Height/2+target.Height/2-dy.Abs).Floor();
+            if(overlapY>=8)
+                player.Origin+=(System.Math.Max(0,System.Math.Min(overlapX,7)-1)*(dx<0?-1:1),0);
+            else if(dy<0)
+            player.Origin+=(0,-System.Math.Max(0,System.Math.Min(overlapY,3)-1));
+            else
+            {
+                player.Origin+=(0,System.Math.Max(0,System.Math.Min(overlapY,3)));
+                if(Motion.Mode==6&&player.Landed)Hurt(player,ContactDamage);
+            }
+        }
+    }
+    protected override Box GetHitbox()=>new(-30,32,60,32);
+    protected override Box GetCollisionBox()=>new(-30,32,60,32);
 }

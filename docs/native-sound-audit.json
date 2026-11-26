@@ -373,11 +373,55 @@
     {
       "game": "X1",
       "actor": "Compressor",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "83E1BC",
+          "length": 584,
+          "sha256": "FE176AE4AC91A379C6E5B203730261CEC2980D7A6E9726B83F3DC669991700DC",
+          "source": "docs/enemies/native/compressor-source.json"
+        },
+        {
+          "address": "86D156",
+          "length": 20,
+          "sha256": "6E4E336E43F9575D243EAB550B6F6FAB6EBF2489A4EF8023AA65F7F30617869D",
+          "source": "docs/enemies/native/compressor-source.json"
+        },
+        {
+          "address": "86EFB9",
+          "length": 30,
+          "sha256": "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427",
+          "source": "docs/enemies/native/compressor-source.json"
+        },
+        {
+          "address": "82D7D0",
+          "length": 165,
+          "sha256": "7F3B1C397CB0D5A1663E17538FF450CEBA4FEE518D25A495BCACF415261F4B82",
+          "source": "docs/enemies/native/compressor-source.json"
+        },
+        {
+          "address": "82825D",
+          "length": 32,
+          "sha256": "E6858B13A7D4C5B5FA10FB4CC82DD4B240A9D76A2C3A7FC7B5DEDC69645A0146",
+          "source": "docs/enemies/native/compressor-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "83E369",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 61,
+              "context": "Common",
+              "name": "Compressor Ground Impact"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Live source-derived proximity/tremor/descent/impact/return controller enabled;237 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass. Source3D impact is requested once at the correct state branch. Fine native-stage contact/carry, pressure2A, shake and exceptional-weapon details remain explicit follow-up work.",
       "eventId": 57,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Compressor.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Compressor.json",
+      "semanticReview": "docs/enemies/native/compressor-source.json"
     },
     {
       "game": "X1",
@@ -3425,7 +3469,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 58,
-    "queueCandidateReferences": 58
+    "entriesWithSourceSpans": 59,
+    "queueCandidateReferences": 59
   }
 }

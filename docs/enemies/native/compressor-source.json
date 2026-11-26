@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Compressor",
+  "eventId": 57,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "83E1BC",
+  "sourcePacket": "x1/39-compressor",
+  "spans": [
+    {
+      "address": "83E1BC",
+      "length": 584,
+      "sha256": "FE176AE4AC91A379C6E5B203730261CEC2980D7A6E9726B83F3DC669991700DC",
+      "purpose": "Complete body, two weapon boxes, proximity/pressure activation, tremor/descent/impact/return and contact calls"
+    },
+    {
+      "address": "86D156",
+      "length": 20,
+      "sha256": "6E4E336E43F9575D243EAB550B6F6FAB6EBF2489A4EF8023AA65F7F30617869D",
+      "purpose": "Separate plate/column combat and terrain descriptors"
+    },
+    {
+      "address": "86EFB9",
+      "length": 30,
+      "sha256": "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427",
+      "purpose": "Source selector0 reflects standard weapon columns"
+    },
+    {
+      "address": "82D7D0",
+      "length": 165,
+      "sha256": "7F3B1C397CB0D5A1663E17538FF450CEBA4FEE518D25A495BCACF415261F4B82",
+      "purpose": "Shared bounded-axis player contact resolution used independently for column and plate"
+    },
+    {
+      "address": "82825D",
+      "length": 32,
+      "sha256": "E6858B13A7D4C5B5FA10FB4CC82DD4B240A9D76A2C3A7FC7B5DEDC69645A0146",
+      "purpose": "Fixed upward return integration without gravity"
+    }
+  ],
+  "auditStatus": "Live source-derived proximity/tremor/descent/impact/return controller enabled;237 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass. Source3D impact is requested once at the correct state branch. Fine native-stage contact/carry, pressure2A, shake and exceptional-weapon details remain explicit follow-up work.",
+  "states": {
+    "2": "Wait until player is strictly within32 integer X pixels and at/below logical Y, or active nearby object2A",
+    "4": "Twenty updates of alternating low-byte X tremor; then descent",
+    "6": "MoveClock-gated gravity80 descent, imported NPC terrain and nonzero-below impact; queue3D once, select animation1 and set hold44/upward384",
+    "8": "Forty-four-update first hold, then fixed1.5-pixel upward travel until integer Y crosses home; wait state retains next-move gate32"
+  },
+  "initialization": {
+    "health": 1,
+    "damage": 4,
+    "damageSelector": 0,
+    "logicalYAdjustment": -17,
+    "drawYOffset": 48,
+    "upward": -512,
+    "gravity": 80,
+    "shakeClock": 20,
+    "moveClock": 1
+  },
+  "shapes": {
+    "plate": "D156 center(0,48), half(30,16); same terrain descriptor",
+    "column": "D160 center(0,-20), half(13,54); separate weapon/player contact pass"
+  },
+  "audio": {
+    "command": 61,
+    "name": "Compressor Ground Impact",
+    "queueAddress": "83E369",
+    "condition": "Descent terrain result below byte is nonzero, before entering hold/return state. Not a generic OnLanded callback.",
+    "nameRule": "AudioExtractor/Data/native-sound-names.json already retains command3D/name/evidence; no asset or manifest rename needed."
+  },
+  "pressureActor": "Source scans main slots for type2A with flags0F bit2 clear and absolute X distance below40. Host exposes PressureActorPresent for that not-yet-bound actor trigger.",
+  "boundaries": [
+    "Functional live adaptation, not original-stage or paired-movie fidelity.",
+    "Player solid/carry semantics use engine plate collision plus bounded separate-column pushouts; exact original contact/carry/order/crush flags need later calibration.",
+    "Native shake helper84A333 and exceptional weapon columns1B/1C are not fully adapted.",
+    "Dynamic support2A six-pixel adjustment and native slot/culling budgets are pending original-world integration."
+  ],
+  "nativeRuntimeParity": "not verified",
+  "validation": {
+    "selectedPassed": 237,
+    "selectedFailed": 0,
+    "selectedSkipped": 0,
+    "sourceRomEnabled": true,
+    "audioAuditPassed": 6,
+    "liveChecks": "Headless engine reaches impact/hold, requests X1 Common3D exactly once, retains draw offset48 and standard shot reflection; source hashes and all retained animation/data bytes match pinned ROM.",
+    "boundary": "No paired BizHawk stage, GPU geometry, waveform playback or precise moving-solid contact/carry certification."
+  }
+}

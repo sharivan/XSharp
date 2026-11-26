@@ -68,7 +68,7 @@ entity factory; they are not additional original object-event IDs.
 | BallDeVoux | `27` | Native fall/bounce, unfolding attack and ball travel; calibration deferred |
 | BattonBone | `2D` | Dive / None |
 | BattonM501 | `2D` | Dive / None |
-| Compressor | `39` | Drop / None |
+| Compressor | `39` | Native proximity, tremor, descent/impact and delayed return; calibration deferred |
 | CragMan | `34` | Proximity drop, rebound and linked falling-rock/throw cycle; body debris and support probes pending |
 | Creeper | `1F` | Generated native air/ground procedures; host parity pending |
 | Crusher | `0F` | Wave / Drop |
