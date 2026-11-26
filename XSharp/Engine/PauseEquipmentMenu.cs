@@ -21,6 +21,7 @@ public abstract partial class BaseEngine
         {
             RequireAssetPrecache(nameof(PauseMenu));
             value?.Validate();
+            if (!ReferenceEquals(pauseMenu, value)) pauseMenuPages = null;
             pauseMenu = value;
         }
     }
@@ -37,6 +38,7 @@ public abstract partial class BaseEngine
             return;
         }
         if (PauseMenu == null) return;
+        if (UpdatePauseMenuExtensions(pressed)) return;
         if (UpdateNativePauseMenu(pressed)) return;
         if (pressed.HasFlag(Keys.START))
         {

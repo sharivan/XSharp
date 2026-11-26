@@ -110,7 +110,7 @@ public abstract partial class BaseEngine
             Enumerable.Range(1, count).Select(NativeMenuWeapon).Distinct(StringComparer.Ordinal).Count() != count ||
             nativeMenuWeaponBindings.Values.Any(id => !specialWeapons.ContainsKey(id)))
             throw new InvalidOperationException("Native menu bindings must identify distinct registered weapons.");
-        EnsureNativePauseController(source); EnsureNativePauseClock(source);
+        EnsureNativePauseController(source); EnsureNativePauseClock(source); PrecachePauseMenuExtensions();
         if (nativePausePackage == null || nativePausePackage.Manifest.Game != source.ToString())
         {
             using var encoded = OpenAssetForPrecache($"Menus/{source}/equipment.xmenu");
@@ -137,6 +137,7 @@ public abstract partial class BaseEngine
         EnsureNativePauseController(PauseMenu.SourceGame.Value);
         nativePauseController.Open(CurrentNativeWeaponSlot());
         EnsureNativePauseClock(PauseMenu.SourceGame.Value); nativePauseClock.Open(); pendingNativeStageExit = false;
+        pauseMenuPages?.Restore(new(0, 0, 0));
         lastNativePauseView = null; lastNativePauseBrightness = -1;
     }
     private int CurrentNativeWeaponSlot()
@@ -214,10 +215,12 @@ public abstract partial class BaseEngine
             return true;
         }
         var view = GetNativePauseView();
-        bool changed = brightness != lastNativePauseBrightness || !view.VisuallyEquals(lastNativePauseView);
+        bool changed = pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment") ||
+            brightness != lastNativePauseBrightness || !view.VisuallyEquals(lastNativePauseView);
         if (changed)
         {
             nativePauseRaster.Render(nativePausePixels, view);
+            RenderPauseMenuExtensions();
             SnesMasterBrightness.Apply(nativePausePixels, brightness);
             UploadNativePausePixels();
             lastNativePauseBrightness = brightness;
@@ -242,10 +245,10 @@ public abstract partial class BaseEngine
     private sealed record NativePauseSnapshotV1(int Version, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
-        string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false);
+        string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
-        JsonSerializer.Serialize(new NativePauseSnapshot(3, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit));
+        JsonSerializer.Serialize(new NativePauseSnapshot(4, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages()));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -256,7 +259,7 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version is not (2 or 3) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
+        if (state.Version is not (2 or 3 or 4) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
@@ -274,6 +277,6 @@ public abstract partial class BaseEngine
         nativeMenuWeaponBindings.Clear();
         foreach (var binding in state.Bindings) nativeMenuWeaponBindings.Add(binding.Key, binding.Value);
         EnsureNativePauseController(state.Game);
-        nativePauseController.RestoreCapture(cursor.Capture()); lastNativePauseView = null;
+        nativePauseController.RestoreCapture(cursor.Capture()); RestorePauseMenuPages(state.Pages); lastNativePauseView = null;
     }
 }

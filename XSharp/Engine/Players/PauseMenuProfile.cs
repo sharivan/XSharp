@@ -34,7 +34,7 @@ public record PauseMenuProfile
             string.IsNullOrWhiteSpace(ResumeLabel))
             throw new ArgumentException("Invalid pause menu profile.");
         ExtensionSlide.Validate();
-        if (ExtensionPages.IsDefault) throw new ArgumentException("Missing extension page collection.");
+        if (ExtensionPages.IsDefault || ExtensionPages.Length > 32) throw new ArgumentException("Missing extension page collection.");
         var names = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal) { "equipment", "zero" };
         foreach (var page in ExtensionPages)
         {
