@@ -19,9 +19,10 @@ public partial class LevelEditorForm
             string path = Path.Combine(root, "Source.xproject"); ProjectTemplate.Create(path, "Editor smoke", 32, 16);
             using var form = new LevelEditorForm(); form.catalog = EditorCatalog.Load(); form.FilterCatalog(); form.LoadProject(path);
             var document = form.document!;
-            Need(form.catalog.Count > 200, "Catalog misses installed content.");
-            Need(EntitySchema.BuiltinClassNames.All(n => form.catalog.Any(c => c.ClassName == n)), "A built-in class is missing.");
-            Need(form.catalog.Any(c => c.Name.Contains("RideArmor") && c.Defaults["subid"]?.ToString() == "1"), "Neutral Ride Armor placement is missing.");
+            foreach (var data in XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
+                Need(form.catalog.Any(c => c.Schema?.Type == data.ActorType), "Catalog misses " + data.ActorType.Name);
+            Need(EntitySchema.BuiltinClassNames.Where(n => n != "original_object").All(n => form.catalog.Any(c => c.ClassName == n)), "A built-in class is missing.");
+            Need(form.catalog.Any(c => c.ClassName == "vehicle_ride_armor" && c.Definition?.Defaults["subid"]?.ToString() == "1"), "Neutral Ride Armor placement is missing.");
             form.catalogCategory.SelectedItem = "Engine/Logic"; Need(form.catalogList.Items.Cast<CatalogItem>().All(c => c.Group == "Engine/Logic"), "Entity category filtering failed.");
             form.tileCategory.SelectedItem = "Interaction/Ladders"; Need(form.visibleTiles.SequenceEqual(new[] { 2, 3 }), "Tile category filtering lost native map IDs.");
             form.tileCategory.SelectedItem = "All tiles";
@@ -70,9 +71,10 @@ public partial class LevelEditorForm
             document.Undo(); Need(!document.Assets.ContainsKey(dev.Notices[0]), "Library import was not undoable."); document.Redo(); document.Build(Path.Combine(root, "WithDevTiles.xlevel"));
             RunSettingsSmoke(form);
             RunEntityAudioSmoke(form);
+            RunEntitySpriteSmoke(form);
             using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
             form.SelectEntity(null); form.document!.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build. No engine/audio/render devices were initialized.";
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews. No engine/audio/render devices were initialized.";
         }
         finally
         {
@@ -80,6 +82,61 @@ public partial class LevelEditorForm
             if (!target.StartsWith(temp, StringComparison.OrdinalIgnoreCase) || !Path.GetFileName(target).StartsWith("xsharp-editor-smoke-")) throw new IOException("Unexpected smoke cleanup directory.");
             Directory.Delete(target, true);
         }
+    }
+    private static void RunEntitySpriteSmoke(LevelEditorForm form)
+    {
+        var project = form.document!.Project; var report = new List<object>(); int drawn = 0;
+        foreach (var item in form.catalog)
+        {
+            var image = form.entitySprites!.Get(new ProjectEntity { ClassName = item.ClassName }, project);
+            if (image != null)
+            {
+                bool visible = false;
+                for (int y = 0; y < image.Bitmap.Height && !visible; y++) for (int x = 0; x < image.Bitmap.Width && !visible; x++) visible = image.Bitmap.GetPixel(x, y).A != 0;
+                if (!visible) throw new InvalidOperationException("Idle preview contains no visible pixels: " + item.ClassName);
+                drawn++;
+            }
+            if (item.Art != null && image == null) throw new InvalidOperationException("Native idle preview is missing: " + item.ClassName);
+            report.Add(new { item.ClassName, Type = item.Schema?.Type.FullName, Drawn = image != null });
+        }
+        File.WriteAllText(Path.Combine(Path.GetTempPath(), "xsharp-editor-sprite-coverage.json"), JsonSerializer.Serialize(new { Drawn = drawn, Classes = report, form.entitySprites!.Diagnostics }, LevelProject.JsonOptions));
+        if (form.entitySprites!.Diagnostics.Count != 0) throw new InvalidOperationException(string.Join("\n", form.entitySprites.Diagnostics));
+        if (drawn < 100) throw new InvalidOperationException("Incomplete entity sprite presentation coverage: " + drawn);
+        var scriver = form.catalog.Single(c => c.ClassName == "enemy_scriver");
+        var enemy = new ProjectEntity { ClassName = scriver.ClassName, X = 240, Y = 80 };
+        form.document.AddEntity(enemy, scriver.Definition);
+        if (form.document.Project.EntityClasses.All(c => c.Name != "enemy_scriver")) throw new InvalidOperationException("Named class placement omitted its adapter.");
+        var inspector = new EntityInspector(form.document, enemy.Id, scriver.Schema); var properties = inspector.GetProperties();
+        if (new[] { "Subtype", "Subid", "NativeEventPlacement", "id", "subid", "game" }.Any(p => properties[p] != null)) throw new InvalidOperationException("Native adapter internals leaked into the inspector.");
+        if (properties["facing"]!.GetValue(inspector)?.ToString() != "Left") throw new InvalidOperationException("Initial facing decoding failed.");
+        properties["facing"]!.SetValue(inspector, "Right"); properties["behavior"]!.SetValue(inspector, "Proximity drilling");
+        var updated = form.document.Project.Entities.Single(e => e.Id == enemy.Id);
+        if (EntityClassKeyValues.RuntimeProperties(updated, scriver.Definition)["subid"]!.GetValue<int>() != 65) throw new InvalidOperationException("Typed behavior did not encode to runtime flags.");
+        form.document.Undo();
+        if (properties["behavior"]!.GetValue(inspector)?.ToString() != "Jumping") throw new InvalidOperationException("Behavior editing did not undo.");
+        form.document.Redo();
+        // Legacy imports without an explicit game use the project context, retain opaque bits and aliases.
+        var imported = new LevelProject { Metadata = new() { ["game"] = "X2" }, Entities = [new() { ClassName = "original_object", Properties = new() { ["id"] = 9, ["subid"] = 0xC1 } }] };
+        EditorCatalog.ResolveImportedClasses(imported, form.catalog);
+        if (imported.Entities[0].ClassName != "enemy_scriver" || imported.Entities[0].RuntimeProperties["subid"]!.GetValue<int>() != 0xC1 || imported.Entities[0].Properties.Count != 0)
+            throw new InvalidOperationException("Contextual native import did not preserve the original flags.");
+        var penguin = new LevelProject { Metadata = new() { ["game"] = "X1" }, Entities = new[] { 0x0B, 0x19, 0x51, 0x53 }.Select(id => new ProjectEntity { ClassName = "original_object", Properties = new() { ["id"] = id, ["subid"] = 0 } }).ToList() };
+        EditorCatalog.ResolveImportedClasses(penguin, form.catalog);
+        if (!penguin.Entities.Select(e => e.ClassName).SequenceEqual(new[] { "enemy_axe_max", "enemy_bomb_been", "enemy_raybit", "enemy_snow_shooter" }) || penguin.Entities.Any(e => form.entitySprites.Get(e, penguin) == null))
+            throw new InvalidOperationException("Legacy Chill Penguin actors were not resolved to named sprite previews.");
+        var soldier = new ProjectEntity { ClassName = "enemy_armor_soldier" };
+        var armoredSoldier = new ProjectEntity { ClassName = soldier.ClassName, Properties = new() { ["starts_armored"] = true } };
+        if (form.entitySprites.Get(soldier, project)?.Bitmap.Height >= form.entitySprites.Get(armoredSoldier, project)?.Bitmap.Height)
+            throw new InvalidOperationException("Armor Soldier pilot preview did not follow the armored property.");
+        foreach (string name in new[] { "small_health_recover", "big_health_recover", "small_ammo_recover", "big_ammo_recover", "life_up", "heart_tank", "sub_tank", "boss_door", "vehicle_ride_armor" })
+            if (form.entitySprites.Get(new ProjectEntity { ClassName = name }, project) == null) throw new InvalidOperationException("Object preview is missing: " + name);
+        if (form.entitySprites.Get(new ProjectEntity { ClassName = "func_lift_platform", Properties = new() { ["route"] = "Left, right" } }, project) == null)
+            throw new InvalidOperationException("Route-specific platform preview is missing.");
+        // Keep a representative source map for an isolated desktop inspection.
+        form.document.AddEntity(new ProjectEntity { ClassName = "vehicle_ride_armor", X = 120, Y = 128 }, form.catalog.Single(c => c.ClassName == "vehicle_ride_armor").Definition);
+        string visual = Path.Combine(Path.GetTempPath(), "xsharp-editor-classes-visual/Entities.xproject");
+        form.document.Save(visual);
+        form.document.Save(); form.document.Build(Path.Combine(Path.GetTempPath(), "xsharp-editor-named-classes-smoke.xlevel"));
     }
 
     private sealed class AudioPropertyProbe : XSharp.Engine.Entities.Logical.LogicalEntity

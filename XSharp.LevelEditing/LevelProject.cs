@@ -17,6 +17,8 @@ public sealed class LevelProject
     public List<ProjectAsset> Assets { get; set; } = [];
     public List<TileLayer> Layers { get; set; } = [];
     public List<ProjectEntity> Entities { get; set; } = [];
+    /// <summary>Public editor classnames and their runtime adapters, independent of CLR type names.</summary>
+    public List<EntityClassDefinition> EntityClasses { get; set; } = [];
     public List<TerrainSet> Terrains { get; set; } = [];
     public JsonArray Checkpoints { get; set; } = [];
     public static JsonSerializerOptions JsonOptions { get; } = new()
@@ -44,9 +46,28 @@ public sealed class LevelProject
         foreach (var asset in Assets)
             Need(IsEntryName(asset.Entry) && !string.IsNullOrWhiteSpace(asset.File), "Invalid external asset reference.");
         Need(Entities!.Count <= 1788 && Entities.Select(e => e.Id).Distinct().Count() == Entities.Count, "Duplicate entity IDs or too many entities.");
+        Need(EntityClasses != null && EntityClasses.Select(c => c.Name).Distinct(StringComparer.Ordinal).Count() == EntityClasses.Count, "Duplicate entity class definitions.");
+        foreach (var definition in EntityClasses)
+        {
+            Need(!string.IsNullOrWhiteSpace(definition.Name) && definition.Name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.')
+                && !string.IsNullOrWhiteSpace(definition.RuntimeClass) && definition.Defaults != null, "Invalid entity class definition.");
+            Need(definition.KeyValues != null && definition.KeyValues.Select(k => k.Name).Distinct().Count() == definition.KeyValues.Count, "Duplicate entity keyvalues.");
+            int used = 0;
+            foreach (var key in definition.KeyValues)
+            {
+                Need(!string.IsNullOrWhiteSpace(key.Name) && key.Mask is > 0 and <= 255 && key.Shift is >= 0 and <= 7 && (used & key.Mask) == 0
+                    && key.Type is "bool" or "choice" or "integer", "Invalid native keyvalue binding."); used |= key.Mask;
+                Need(key.Choices != null && (key.Type != "choice" || key.Choices.Count != 0), "A choice keyvalue must declare its choices.");
+                foreach (var choice in key.Choices)
+                {
+                    long bits = key.Nonzero ? choice.Value == 0 ? 0 : key.Mask & -key.Mask : (long)choice.Value << key.Shift;
+                    Need(!string.IsNullOrWhiteSpace(choice.Key) && choice.Value >= 0 && (!key.Nonzero || choice.Value <= 1) && (bits & ~key.Mask) == 0, "Invalid entity keyvalue choice.");
+                }
+            }
+        }
         foreach (var entity in Entities)
         {
-            Need(entity.Id != Guid.Empty && !string.IsNullOrWhiteSpace(entity.ClassName) && entity.Properties != null, "Invalid entity.");
+            Need(entity.Id != Guid.Empty && !string.IsNullOrWhiteSpace(entity.ClassName) && entity.Properties != null && entity.RuntimeProperties != null, "Invalid entity.");
             Need(double.IsFinite(entity.X) && double.IsFinite(entity.Y) && System.Math.Abs(entity.X) <= 65536 && System.Math.Abs(entity.Y) <= 65536, "Entity position is outside engine bounds.");
             foreach (var output in entity.Outputs)
                 Need(output.Id != Guid.Empty && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400, "Invalid entity output.");
@@ -60,6 +81,23 @@ public sealed class LevelProject
 }
 
 public sealed class ProjectAsset { public string Entry { get; set; } = ""; public string File { get; set; } = ""; }
+public sealed class EntityClassDefinition
+{
+    public string Name { get; set; } = "";
+    public string RuntimeClass { get; set; } = "";
+    public JsonObject Defaults { get; set; } = [];
+    public List<EntityKeyValueDefinition> KeyValues { get; set; } = [];
+}
+public sealed class EntityKeyValueDefinition
+{
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Type { get; set; } = "choice";
+    public int Mask { get; set; }
+    public int Shift { get; set; }
+    public Dictionary<string, int> Choices { get; set; } = [];
+    public bool Nonzero { get; set; }
+}
 public sealed class TileLayer
 {
     public string Name { get; set; } = "ForegroundLayout";
@@ -87,6 +125,8 @@ public sealed class ProjectEntity
     public double X { get; set; }
     public double Y { get; set; }
     public JsonObject Properties { get; set; } = [];
+    /// <summary>Opaque adapter data retained from imports; never presented as authoring keyvalues.</summary>
+    public JsonObject RuntimeProperties { get; set; } = [];
     public List<EntityOutput> Outputs { get; set; } = [];
     [JsonIgnore] public string TargetName => Properties["targetname"]?.GetValue<string>() ?? "";
 }

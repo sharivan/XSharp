@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Content Include="Assets/Tiles/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets/Entities/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../XSharp.LevelEditing/XSharp.LevelEditing.csproj" />
     <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />

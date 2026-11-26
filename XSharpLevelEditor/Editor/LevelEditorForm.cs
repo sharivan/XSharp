@@ -13,6 +13,7 @@ public partial class LevelEditorForm : Form
 {
     private MapDocument? document;
     private MapImages? images;
+    private EntitySprites? entitySprites;
     private IReadOnlyList<CatalogItem> catalog = [];
     private bool updating;
     private readonly string? initialPath;
@@ -53,9 +54,11 @@ public partial class LevelEditorForm : Form
     }
     internal void LoadProject(string path)
     {
-        var next = MapDocument.Open(path); ProjectCompiler.Compile(next.Project, next.Assets); var nextImages = new MapImages(next); images?.Dispose();
+        var project = ProjectStorage.Load(path); EditorCatalog.ResolveImportedClasses(project, catalog);
+        var next = new MapDocument(project, path); ProjectCompiler.Compile(next.Project, next.Assets); var nextImages = new MapImages(next); images?.Dispose();
         if (document != null) document.Changed -= DocumentChanged; document = next; images = nextImages; document.Changed += DocumentChanged;
         canvas.Document = document; canvas.Images = images; canvas.SelectedEntity = null; updating = true;
+        entitySprites ??= new EntitySprites(catalog); canvas.EntitySprites = entitySprites;
         layers.Items.Clear(); foreach (var layer in document.Project.Layers) layers.Items.Add(layer.Name); layers.SelectedIndex = 0; updating = false;
         LayerChanged(this, EventArgs.Empty); RefreshDocument();
         var camera = document.Project.Metadata["camera"]; canvas.ViewAt(LevelSettingsEditor.Number(camera?["x"]), LevelSettingsEditor.Number(camera?["y"]));
@@ -152,9 +155,7 @@ public partial class LevelEditorForm : Form
     { int slot = (e.Y - palette.AutoScrollPosition.Y) / 36 * 6 + e.X / 36; if (slot >= 0 && slot < visibleTiles.Count && e.X / 36 < 6) { canvas.Tile = visibleTiles[slot]; palette.Invalidate(); state.Text = $"Selected map {canvas.Tile}: {tileNames.GetValueOrDefault(canvas.Tile, "unnamed")}"; if (e.Clicks > 1) EditSelectedMap(); } }
     private CatalogItem? Definition(ProjectEntity entity)
     {
-        if (entity.ClassName == "original_object" && entity.Properties["id"] is { } id)
-            return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName && c.Defaults["id"]?.ToString() == id.ToString() && c.Defaults["game"]?.ToString() == entity.Properties["game"]?.ToString());
-        return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
+        return document == null ? null : EditorCatalog.Resolve(entity, document.Project, catalog);
     }
     private ProjectEntity? Selected => document?.Project.Entities.FirstOrDefault(e => e.Id == canvas.SelectedEntity);
     private void SelectEntity(Guid? id)
@@ -177,7 +178,7 @@ public partial class LevelEditorForm : Form
             var scripts = JsonNode.Parse(Encoding.UTF8.GetString(definitions).TrimStart('\uFEFF'))!.AsArray(); if (scripts.Count == 0) throw new InvalidOperationException("Add a Lua script first.");
             entity.Properties["script"] = scripts[0]!["id"]!.ToString();
         }
-        document.AddEntity(entity); SelectEntity(entity.Id); SelectTool(MapTool.Select);
+        document.AddEntity(entity, item.Definition); SelectEntity(entity.Id); SelectTool(MapTool.Select);
     });
     private void SetSpawn(Point p) => Safe(() =>
     {

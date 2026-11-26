@@ -1,7 +1,7 @@
 # Level editor implementation
 
 The level editor provides a Windows editing host over the portable
-XSharp.LevelEditing API. The editor itself initializes no game, graphics device
+XSharp.LevelEditing API. The editor itself initializes no game or graphics
 device. The music picker opens audio output only on an explicit Preview request.
 F5 builds the current document and opens a separate muted
 LevelSandbox process.
@@ -67,11 +67,31 @@ dimensions remain independent.
 
 The searchable catalog includes all currently exposed built-in package classes,
 attributed entities, enemy rosters and registered object/subtype placements from
-installed X1/X2/X3 content modules (284 entries in the validated build).
-Enumeration constructs no actors. Original placements can carry an explicit
-source game and subtype, including neutral Ride Armor. This is a catalog of
+installed X1/X2/X3 content modules (173 public entries in the validated build).
+The previous generic entries and duplicate native aliases are consolidated under
+public classnames; the smoke explicitly checks every roster actor remains present.
+Enumeration constructs no actors. This is a catalog of
 implemented content, not a claim that missing game bosses have been implemented.
 Unreviewed generic enemy controllers remain idle.
+
+Classnames are public authoring names such as `trigger_teleport`,
+`enemy_scriver` and `vehicle_ride_armor`, independent of CLR namespaces/types.
+Recognized native imports resolve to those named entries automatically. Hidden
+adapter definitions retain source IDs and unknown subtype bits; authors select
+intelligible Behavior properties such as facing, ceiling mounting or a movement
+route. Only confirmed masks are exposed. Building/reimporting retains public
+names, properties and opaque native flags. Older runtime adapters remain valid.
+See [native keyvalue meanings and evidence](editor-native-keyvalues.md).
+
+Placed actors display the first declared idle frame, with their original pivot,
+alpha, orientation and appropriate composite parts. Direction changes repaint
+the sprite immediately and are undoable. Selection/hit testing follows the
+sprite bounds, and dragging previews the sprite at its new origin. The editor
+reads existing art/metadata without running gameplay precache or AI; logical
+entities, tile-based scenery and stubs without a sprite keep markers. The current
+smoke covers visible previews for 137 public classes, including native rosters,
+legacy enemies, Ride Armor, pickups and the boss door. Previewing is not gameplay
+or original-game frame-parity validation.
 
 Select an entity on the map or the Placed entities tab. PropertyGrid edits are
 typed, undoable document changes. Unset engine defaults stay visibly unset;

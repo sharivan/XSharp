@@ -25,7 +25,7 @@ partial class LevelEditorForm
     private TreeView settingsTree = null!;
     private ToolStripMenuItem undoItem = null!, redoItem = null!;
     protected override void Dispose(bool disposing)
-    { if (disposing) { images?.Dispose(); components?.Dispose(); } base.Dispose(disposing); }
+    { if (disposing) { images?.Dispose(); entitySprites?.Dispose(); components?.Dispose(); } base.Dispose(disposing); }
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container(); menu = new MenuStrip(); tools = new ToolStrip(); status = new StatusStrip();

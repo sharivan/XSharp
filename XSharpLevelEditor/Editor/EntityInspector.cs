@@ -27,10 +27,16 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             new Field(this, "targetname", "Identity", typeof(string))
         };
         var existing = Entity.Properties.Select(p => p.Key).Where(k => !k.Equals("origin", StringComparison.OrdinalIgnoreCase) && !k.Equals("targetname", StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var definition = document.Project.EntityClasses.FirstOrDefault(c => c.Name == Entity.ClassName);
+        foreach (var key in definition?.KeyValues ?? []) { fields.Add(new KeyValueField(this, definition!, key)); existing.Remove(key.Name); }
         if (Entity.ClassName == "ambient_generic") existing.UnionWith(["file", "name"]);
         foreach (var property in schema?.Properties ?? [])
         {
+            if (property.Name is "Subtype" or "Subid" or "NativeEventPlacement") continue;
+            if (property.Name is "Direction" or "DefaultDirection" && definition?.KeyValues.Any(k => k.Name == "facing") == true) continue;
+            if (property.Name == "UpsideDown" && definition?.KeyValues.Any(k => k.Name == "upside_down") == true) continue;
             string key = property.GetCustomAttribute<PropertyAttribute>()?.Name ?? property.Name;
+            if (definition?.KeyValues.Any(k => k.Name.Equals(key, StringComparison.OrdinalIgnoreCase)) == true) continue;
             if (!key.Equals("origin", StringComparison.OrdinalIgnoreCase) && !key.Equals("targetname", StringComparison.OrdinalIgnoreCase)
                 && !(Entity.ClassName == "ambient_generic" && property.Name == "SoundName")) existing.Add(key);
         }
@@ -42,6 +48,30 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             fields.Add(new Field(this, key, present ? "Configured properties" : "Engine defaults (unset)", present && type != null && (type.IsEnum || type == typeof(bool)) ? type : typeof(string), property: property));
         }
         return new(fields.ToArray());
+    }
+    private sealed class ChoiceConverter(EntityKeyValueDefinition key) : StringConverter
+    {
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => true;
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context) => new(key.Choices.Keys.ToArray());
+    }
+    private sealed class KeyValueField(EntityInspector owner, EntityClassDefinition definition, EntityKeyValueDefinition key)
+        : PropertyDescriptor(key.Name, [new CategoryAttribute("Behavior"), new DescriptionAttribute(key.Description)])
+    {
+        public override Type ComponentType => typeof(EntityInspector);
+        public override Type PropertyType => key.Type == "bool" ? typeof(bool) : key.Type == "choice" ? typeof(string) : typeof(int);
+        public override TypeConverter Converter => key.Type == "choice" ? new ChoiceConverter(key) : base.Converter;
+        public override bool IsReadOnly => false;
+        public override bool CanResetValue(object component) => true;
+        public override bool ShouldSerializeValue(object component) => false;
+        public override object GetValue(object? component) => EntityClassKeyValues.Value(owner.Entity, definition, key);
+        public override void SetValue(object? component, object? value)
+        {
+            var candidate = LevelProject.Clone(owner.Entity); candidate.Properties[key.Name] = System.Text.Json.JsonSerializer.SerializeToNode(value, PropertyType);
+            _ = EntityClassKeyValues.RuntimeProperties(candidate, definition);
+            owner.document.UpdateEntity(owner.id, e => e.Properties[key.Name] = candidate.Properties[key.Name]!.DeepClone());
+        }
+        public override void ResetValue(object component) => owner.document.UpdateEntity(owner.id, e => e.Properties.Remove(key.Name));
     }
     private sealed class Field(EntityInspector owner, string name, string category, Type? type, bool readOnly = false, PropertyInfo? property = null)
         : PropertyDescriptor(name, [new CategoryAttribute(category), new DescriptionAttribute(property == null ? name : property.PropertyType.Name + "; Reset removes the override and restores the engine default.")])

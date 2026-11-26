@@ -1,0 +1,133 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using XSharp.Enemies.Common;
+using XSharp.LevelEditing;
+using XSharp.Objects.Common;
+using Vector = XSharp.Math.Fixed.Geometry.Vector;
+using Box = XSharp.Math.Fixed.Geometry.Box;
+using EngineColor = XSharp.Graphics.Color;
+
+namespace XSharp.Editor;
+
+/// <summary>Reads presentation data only. Never creates actors or runs a gameplay precache/controller.</summary>
+internal sealed class EntitySprites : IDisposable
+{
+    internal sealed record Image(Bitmap Bitmap, double PivotX, double PivotY);
+    private readonly IReadOnlyList<CatalogItem> catalog;
+    private readonly Dictionary<string, Image?> cache = [];
+    private readonly Dictionary<string, LegacyFrame> legacy;
+    internal readonly List<string> Diagnostics = [];
+    private sealed class LegacyFrame
+    {
+        public string Type { get; set; } = ""; public string Assembly { get; set; } = ""; public string Resource { get; set; } = "";
+        public int X { get; set; } public int Y { get; set; } public int Width { get; set; } public int Height { get; set; }
+        public double PivotX { get; set; } public double PivotY { get; set; }
+        public string Origin { get; set; } = ""; public string Palette { get; set; } = "";
+    }
+    internal EntitySprites(IReadOnlyList<CatalogItem> catalog)
+    {
+        this.catalog = catalog; string file = Path.Combine(AppContext.BaseDirectory, "Assets/Entities/LegacySprites.json");
+        legacy = JsonSerializer.Deserialize<LegacyFrame[]>(File.ReadAllBytes(file), LevelProject.JsonOptions)!.ToDictionary(f => f.Type);
+    }
+    internal Image? Get(ProjectEntity entity, LevelProject project)
+    {
+        var item = EditorCatalog.Resolve(entity, project, catalog); if (item?.Schema?.Type is not Type type) return null;
+        if (item.ClassName == "boss_door") type = typeof(XSharp.Engine.Entities.Entity).Assembly.GetTypes().First(t => t.Name == "BossDoorSprite");
+        if (type == typeof(XSharp.Engine.Entities.Entity)) return null;
+        var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName) ?? item.Definition;
+        int subtype = (int)LevelSettingsEditor.Number(EntityClassKeyValues.RuntimeProperties(entity, definition)["subid"]);
+        string key = type.FullName + ":" + subtype + ":" + project.Metadata["stageId"];
+        if (cache.TryGetValue(key, out var cached)) return cached;
+        try
+        {
+            var frame = Read(type, item, subtype); if (frame == null) { cache[key] = null; return null; }
+            if (type.Name == "RideArmor" && LevelSettingsEditor.Number(project.Metadata["stageId"]) == 8)
+            {
+                var data = ((OriginalObjectDefinition)type.GetProperty("Data")!.GetValue(null)!).Art;
+                uint Pixel(int[] c) => unchecked((uint)Color.FromArgb(c[3], c[0], c[1], c[2]).ToArgb());
+                var remap = data.Palette.Select((c, i) => (Color: Pixel(c), Index: i)).Where(p => p.Index != 0).ToDictionary(p => p.Color, p => Pixel(XSharp.Objects.X1.NativeRideArmorData.GreenPalette[p.Index]));
+                for (int i = 0; i < frame.Pixels.Length; i++) if (remap.TryGetValue(frame.Pixels[i], out uint color)) frame.Pixels[i] = color;
+            }
+            var bitmap = new Bitmap(frame.Width, frame.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            var bits = bitmap.LockBits(new(0, 0, frame.Width, frame.Height), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
+            try { System.Runtime.InteropServices.Marshal.Copy(frame.Pixels.Select(p => unchecked((int)p)).ToArray(), 0, bits.Scan0, frame.Pixels.Length); } finally { bitmap.UnlockBits(bits); }
+            return cache[key] = new(bitmap, frame.PivotX, frame.PivotY);
+        }
+        catch (Exception error) { Diagnostics.Add(item.ClassName + ": " + error.Message); cache[key] = null; return null; }
+    }
+    private EntitySpriteFrame? Read(Type type, CatalogItem item, int subtype)
+    {
+        if ((item.Art ?? type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as EnemyDefinition) is EnemyDefinition data)
+        {
+            if (type.Name == "ArmorSoldier" && (subtype & 128) == 0)
+                data = (EnemyDefinition)type.Assembly.GetTypes().First(t => t.Name == "ArmorSoldierPilot").GetProperty("Data", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
+            var frame = data.Art.Frames[data.Art.Idle[0]];
+            return Crop(data.ActorType.Assembly, "Enemies." + data.ActorType.Name + ".png", frame.Left, frame.Top, frame.Width, frame.Height, frame.OriginX, frame.OriginY);
+        }
+        if (type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is OriginalObjectDefinition obj)
+        {
+            int index = 0;
+            if (type.Name == "RideArmor") { var clock = new OriginalObjectAnimation(); clock.Set(9, OriginalObjectAnimationData.Load(type)); index = clock.Frame; }
+            if (type.Name == "LiftPlatform")
+            {
+                using var stream = type.Assembly.GetManifestResourceStream("XSharp.Objects.X2.Assets.Objects.LiftPlatform.control.json")!;
+                using var route = JsonDocument.Parse(stream); int step = route.RootElement.GetProperty("Routes")[subtype][0].GetInt32();
+                index = route.RootElement.GetProperty("Steps")[step - 1].GetProperty("IdleFrame").GetInt32();
+            }
+            var frame = obj.Art.Frames[index];
+            return Crop(type.Assembly, "Objects." + type.Name + ".png", frame.Left, frame.Top, frame.Width, frame.Height, frame.OriginX, frame.OriginY);
+        }
+        if (type.Name == "Scriver") return Crop(type.Assembly, "Sprites.Enemies.X2.scriver-native.png", 0, 0, 36, 24, 23, 12);
+        if (type.Name == "Aclanda") return ReadAclanda(type);
+        if (!legacy.TryGetValue(type.FullName!, out var source)) return null;
+        if (type.Name == "AxeMax") return EntitySpriteFrame.Compose(new[]
+        {
+            (Legacy(legacy[type.FullName + ":TrunkBase"], type), 0.0, 0.0),
+            (Legacy(legacy[type.FullName + ":TrunkIdle"], type), 0.0, -16.0),
+            (Legacy(legacy[type.FullName + ":TrunkIdle"], type), 0.0, -32.0),
+            (Legacy(source, type), 32.0, -14.0)
+        });
+        return Legacy(source, type);
+    }
+    private static EntitySpriteFrame Legacy(LegacyFrame source, Type type)
+    {
+        var offset = Origin(source.Origin, type);
+        return Crop(Assembly.Load(source.Assembly), source.Resource, source.X, source.Y, source.Width, source.Height, source.PivotX + (double)offset.X, source.PivotY + (double)offset.Y, Palette(source.Palette, type));
+    }
+    private static object? Static(string name, Type context)
+    {
+        int split = name.LastIndexOf('.'); Type type = context; string field = name;
+        if (split >= 0) { string owner = name[..split]; field = name[(split + 1)..]; type = context.Assembly.GetTypes().First(t => t.FullName == owner || t.Name == owner); }
+        return type.GetField(field, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+    }
+    private static Vector Origin(string expression, Type context)
+    {
+        Vector value = Vector.NULL_VECTOR;
+        foreach (Match match in Regex.Matches(expression, @"([+-]?)\s*([\w.]+)\.(Origin|Mins|Maxs)"))
+        {
+            var box = (Box)(Static(match.Groups[2].Value, context) ?? throw new InvalidDataException("Missing frame origin field " + expression));
+            var vector = match.Groups[3].Value switch { "Origin" => box.Origin, "Mins" => box.Mins, _ => box.Maxs };
+            value += match.Groups[1].Value == "-" ? -vector : vector;
+        }
+        return value;
+    }
+    private static EngineColor[]? Palette(string expression, Type context) => expression.Length == 0 ? null : Static(expression, context) as EngineColor[];
+    private static EntitySpriteFrame Crop(Assembly assembly, string resource, int x, int y, int width, int height, double pivotX, double pivotY, EngineColor[]? palette = null)
+    {
+        using var stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".Assets." + resource)
+            ?? assembly.GetManifestResourceStream(resource) ?? throw new InvalidDataException("Missing preview sprite " + resource);
+        using var bitmap = new Bitmap(stream); if (x < 0 || y < 0 || x + width > bitmap.Width || y + height > bitmap.Height) throw new InvalidDataException("Preview crop exceeds the source image.");
+        var allowed = palette?.Skip(1).Select(c => unchecked((uint)Color.FromArgb(c.A, c.R, c.G, c.B).ToArgb())).ToHashSet(); var pixels = new uint[width * height];
+        for (int iy = 0; iy < height; iy++) for (int ix = 0; ix < width; ix++)
+        { uint color = unchecked((uint)bitmap.GetPixel(x + ix, y + iy).ToArgb()); pixels[iy * width + ix] = color >> 24 == 0 || allowed != null && !allowed.Contains(color) ? 0 : color; }
+        return new(width, height, pivotX, pivotY, pixels);
+    }
+    private static EntitySpriteFrame ReadAclanda(Type type)
+    {
+        var frames = (Array)type.Assembly.GetType(type.Namespace + ".AclandaSpriteFrames")!.GetField("Frames", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        EntitySpriteFrame Part(int index) { var frame = ((int Left, int Top, int Width, int Height, int OriginX, int OriginY))frames.GetValue(index)!; return Crop(type.Assembly, "Sprites.Enemies.X2.aclanda-native.png", frame.Left, frame.Top, frame.Width, frame.Height, frame.OriginX, frame.OriginY); }
+        return EntitySpriteFrame.Compose(new[] { (Part(0), 0.0, 0.0), (Part(23), 0.0, 0.0) });
+    }
+    public void Dispose() { foreach (var image in cache.Values) image?.Bitmap.Dispose(); cache.Clear(); }
+}
