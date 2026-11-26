@@ -657,11 +657,101 @@
     {
       "game": "X1",
       "actor": "DeathRogumerCannon",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "87D3AF",
+          "length": 600,
+          "sha256": "D283C5932BD96490980FB5714E2C0D7ED5665FB26EAF9574975FB40D502EC6A3",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "83A652",
+          "length": 98,
+          "sha256": "ECFB5A65E5B61FA5445C1C8959B6D3373C135BF3C240BC1EF88D091C0B18BDB8",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "879ED4",
+          "length": 30,
+          "sha256": "D5ED6D5CF9FF19564A0D266608C232154E2C60577FA02085F561AC0328FFBA6C",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "81EFF1",
+          "length": 143,
+          "sha256": "A2DCEC9CECA689A8B87E2538AC5C313E4FC75E35883908ED9463532217C4E3FC",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "86D3E8",
+          "length": 10,
+          "sha256": "A6380E3C9617006592B492C18AD562134E6150E2E125F572E5A8C1597CDCB64E",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "86BB5A",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "86EF7D",
+          "length": 30,
+          "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 213,
+          "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+          "source": "docs/enemies/native/death-rogumer-cannon-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "849E65",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 60,
+              "context": "Common",
+              "name": "Ride Armor Punch Impact"
+            }
+          ]
+        },
+        {
+          "address": "849E79",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 17,
+              "context": "Common",
+              "name": "Enemy Damage"
+            }
+          ]
+        },
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Source-derived live cannon and own-script projectile enabled;263 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass. Reviewed firing body/projectile/smoke paths have no direct sound queue; common11/3C/23 apply. Native cosmetics and complete stage fidelity remain deferred.",
       "eventId": 80,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/DeathRogumerCannon.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/DeathRogumerCannon.json",
+      "semanticReview": "docs/enemies/native/death-rogumer-cannon-source.json"
     },
     {
       "game": "X1",
@@ -3561,7 +3651,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 60,
-    "queueCandidateReferences": 60
+    "entriesWithSourceSpans": 61,
+    "queueCandidateReferences": 63
   }
 }

@@ -195,3 +195,12 @@ Crusher Terrain Break with reversible audio/manifest mappings. Optional source
 map writes use prepared level maps and local placement patches. Exact native
 slots, lag, resource priority, debris, shake and terrain-edge cases remain later
 calibration; no complete original-runtime parity certification is added.
+
+[Death Rogumer Cannon](death-rogumer-cannon-source.json) now uses source spawn
+facing, script-controlled preparation, contact-cone/turn gating, reload90 and
+a separate two-pixel hostile-pool13 projectile with countdown96. The projectile
+uses group28/script2 frames6..9, ignores weapons and has no world sweep. Timeout
+or player overlap explode; draw culling removes silently. Source firing paths
+have no direct action queue; common damage/explosion cues apply. Generic drops
+are disabled. Muzzle/death cosmetics and allocation-dependent debris RNG remain
+explicit deferred integration, distinct from functional control delivery.

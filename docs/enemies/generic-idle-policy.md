@@ -3,7 +3,7 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 61 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 60 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 The policy stops automatic movement, gravity integration, patrols, jumps, attacks,
@@ -34,7 +34,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 61 idle actor types executes 240 complete lifecycle updates with solid
+Each of the 60 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
@@ -65,3 +65,6 @@ is queued only by the native descent-impact branch, not generic OnLanded.
 Crusher now uses a reviewed source-derived carrier/head model and silent own-art
 link/burst entities. The extracted generic drop-shot controller is disabled;
 complete original-stage and native slot-budget calibration remains separate.
+
+Death Rogumer Cannon now uses its reviewed preparation/turn/reload script and
+separate hostile-pool13 projectile; detailed native cosmetics/timing remain deferred.
