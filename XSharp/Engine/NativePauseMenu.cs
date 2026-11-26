@@ -19,6 +19,8 @@ public abstract partial class BaseEngine
         "storm_tornado", "electric_spark", "boomerang_cutter", "shotgun_ice"];
     private static readonly string[] X2MenuWeaponIds = ["crystal_hunter", "bubble_splash", "silk_shot", "spin_wheel",
         "sonic_slicer", "strike_chain", "magnet_mine", "speed_burner", "giga_crush", "item_tracer"];
+    private static readonly string[] X3MenuWeaponIds = ["acid_burst", "parasitic_bomb", "triad_thunder", "spinning_blade",
+        "ray_splasher", "gravity_well", "frost_shield", "tornado_fang", "hyper_charge"];
     private readonly Dictionary<int, string> nativeMenuWeaponBindings = new();
     private INativePauseMenuController nativePauseController = new X2PauseMenuController();
     private SnesMenuPackage nativePausePackage;
@@ -29,7 +31,7 @@ public abstract partial class BaseEngine
     private readonly int[] nativePauseRow = new int[256];
 
     /// <summary>Bind an authored weapon to an original menu slot before loading a level.
-    /// X1 uses slots 1..8, X2 uses 1..10; slot zero is always the buster.</summary>
+    /// X1 uses slots 1..8, X2 uses 1..10, X3 uses 1..9; slot zero is always the buster.</summary>
     public void BindNativePauseMenuWeapon(int slot, string weaponId)
     {
         RequireAssetPrecache(nameof(BindNativePauseMenuWeapon));
@@ -39,24 +41,28 @@ public abstract partial class BaseEngine
             throw new ArgumentException("The weapon is already bound to another menu slot.", nameof(weaponId));
         nativeMenuWeaponBindings[slot] = weaponId;
     }
-    private string[] NativeMenuWeaponIds => PauseMenu?.SourceGame == OriginalGame.X1 ? X1MenuWeaponIds : X2MenuWeaponIds;
+    private string[] NativeMenuWeaponIds => PauseMenu?.SourceGame switch
+    {
+        OriginalGame.X1 => X1MenuWeaponIds, OriginalGame.X3 => X3MenuWeaponIds, _ => X2MenuWeaponIds
+    };
     private string NativeMenuWeapon(int slot) => nativeMenuWeaponBindings.GetValueOrDefault(slot, NativeMenuWeaponIds[slot - 1]);
     private static INativePauseMenuController CreateNativePauseController(OriginalGame game) => game switch
     {
         OriginalGame.X1 => new X1PauseMenuController(), OriginalGame.X2 => new X2PauseMenuController(),
+        OriginalGame.X3 => new X3PauseMenuController(),
         _ => throw new NotSupportedException("This native menu controller is not implemented yet.")
     };
     private void EnsureNativePauseController(OriginalGame game)
     {
         if (game == OriginalGame.X1 && nativePauseController is not X1PauseMenuController ||
-            game == OriginalGame.X2 && nativePauseController is not X2PauseMenuController)
+            game == OriginalGame.X2 && nativePauseController is not X2PauseMenuController ||
+            game == OriginalGame.X3 && nativePauseController is not X3PauseMenuController)
             nativePauseController = CreateNativePauseController(game);
     }
     private void PrecacheNativePauseMenu()
     {
         if (PauseMenu?.SourceGame is not { } source) return;
-        if (source is not (OriginalGame.X1 or OriginalGame.X2))
-            throw new NotSupportedException($"Native {source} menu runtime integration is still in progress. Use the custom menu until its native implementation is available.");
+
         int count = NativeMenuWeaponIds.Length;
         if (nativeMenuWeaponBindings.Keys.Any(slot => slot > count) ||
             Enumerable.Range(1, count).Select(NativeMenuWeapon).Distinct(StringComparer.Ordinal).Count() != count ||
@@ -67,10 +73,14 @@ public abstract partial class BaseEngine
         {
             using var encoded = OpenAssetForPrecache($"Menus/{source}/equipment.xmenu");
             nativePausePackage = SnesMenuPackage.Load(encoded);
-            nativePauseRaster = source == OriginalGame.X1 ? new X1PauseMenuRaster(nativePausePackage) : new X2PauseMenuRaster(nativePausePackage);
+            nativePauseRaster = source switch
+            {
+                OriginalGame.X1 => new X1PauseMenuRaster(nativePausePackage), OriginalGame.X2 => new X2PauseMenuRaster(nativePausePackage),
+                OriginalGame.X3 => new X3PauseMenuRaster(nativePausePackage), _ => throw new NotSupportedException("Unknown native menu.")
+            };
         }
         nativePauseTexture ??= CreateEmptyTexture(256, 224, Format.A8R8G8B8);
-        nativePauseRaster.Render(nativePausePixels, source == OriginalGame.X1 ? new X1PauseMenuView() : new X2PauseMenuView());
+        nativePauseRaster.Render(nativePausePixels, NewNativePauseView(source));
         UploadNativePausePixels();
         PrecacheNativeSoundContext(source);
         lastNativePauseView = null;
@@ -81,7 +91,7 @@ public abstract partial class BaseEngine
     }
     private void OpenNativePauseMenu()
     {
-        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2)) return;
+        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3)) return;
         EnsureNativePauseController(PauseMenu.SourceGame.Value);
         nativePauseController.Open(CurrentNativeWeaponSlot()); lastNativePauseView = null;
     }
@@ -92,6 +102,12 @@ public abstract partial class BaseEngine
             for (int index = 1; index <= NativeMenuWeaponIds.Length; index++) if (NativeMenuWeapon(index) == selected.Id) { slot = index; break; }
         return slot;
     }
+    private NativePauseMenuView NewNativePauseView(OriginalGame game) => game switch
+    {
+        OriginalGame.X1 => new X1PauseMenuView(), OriginalGame.X2 => new X2PauseMenuView(),
+        OriginalGame.X3 => new X3PauseMenuView { RideArmorMask = (int)(GameManager?.Context.RideArmors ?? RideArmorModels.None) },
+        _ => throw new NotSupportedException("Unknown native menu view.")
+    };
     private NativePauseMenuView GetNativePauseView()
     {
         int capacity = System.Math.Clamp(HealthCapacity.Floor(), 16, 32) & ~1;
@@ -109,7 +125,7 @@ public abstract partial class BaseEngine
             string[] ids = campaign.OrderedSubTanks().Take(4).ToArray();
             for (int index = 0; index < ids.Length; index++) reserves[index] = campaign.GetSubTankEnergy(ids[index]);
         }
-        NativePauseMenuView defaults = PauseMenu.SourceGame == OriginalGame.X1 ? new X1PauseMenuView() : new X2PauseMenuView();
+        NativePauseMenuView defaults = NewNativePauseView(PauseMenu.SourceGame.Value);
         return defaults with
         {
             Health = System.Math.Clamp(Player.Health.Floor(), 0, capacity), HealthCapacity = capacity,
@@ -120,7 +136,7 @@ public abstract partial class BaseEngine
     }
     private bool UpdateNativePauseMenu(Keys pressed)
     {
-        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2)) return false;
+        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3)) return false;
         ushort mapped = (ushort)((pressed.HasFlag(Keys.START) ? 0x1000 : 0) | (pressed.HasFlag(Keys.SHOT) ? 0x4000 : 0) |
             (pressed.HasFlag(Keys.LEFT) ? 0x0200 : 0) | (pressed.HasFlag(Keys.RIGHT) ? 0x0100 : 0) |
             (pressed.HasFlag(Keys.UP) ? 0x0800 : 0) | (pressed.HasFlag(Keys.DOWN) ? 0x0400 : 0));
@@ -143,7 +159,7 @@ public abstract partial class BaseEngine
     }
     private bool RenderNativePauseMenu()
     {
-        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2)) return false;
+        if (PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3)) return false;
         if (nativePauseTexture == null || nativePauseRaster == null) throw new InvalidOperationException("Native pause graphics were not precached.");
         var view = GetNativePauseView();
         bool changed = !view.VisuallyEquals(lastNativePauseView);
@@ -173,7 +189,7 @@ public abstract partial class BaseEngine
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings);
-    private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2) ? null :
+    private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
         JsonSerializer.Serialize(new NativePauseSnapshot(2, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
             nativePauseController.Capture(), new(nativeMenuWeaponBindings)));
     private void RestoreNativePauseMenuSnapshot(string json)
@@ -186,12 +202,12 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version != 2 || state.Game is not (OriginalGame.X1 or OriginalGame.X2) || state.Bindings == null)
+        if (state.Version != 2 || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
         var cursor = CreateNativePauseController(state.Game); cursor.RestoreCapture(state.Cursor);
-        int maximum = state.Game == OriginalGame.X1 ? 8 : 10;
+        int maximum = state.Game switch { OriginalGame.X1 => 8, OriginalGame.X3 => 9, _ => 10 };
         if (state.Bindings.Any(binding => binding.Key < 1 || binding.Key > maximum || string.IsNullOrWhiteSpace(binding.Value)) ||
             state.Bindings.Values.Distinct(StringComparer.Ordinal).Count() != state.Bindings.Count)
             throw new InvalidDataException("Invalid native menu weapon bindings.");

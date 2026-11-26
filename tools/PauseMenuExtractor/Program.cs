@@ -30,6 +30,10 @@ if (game == "X1" && (wram[0x1F9A] != 16 || wram[0x1ED2] != 0 ||
     Enumerable.Range(0, 8).Any(i => (wram[0x1F88 + i * 2] & 64) != 0) ||
     Enumerable.Range(0, 4).Any(i => (wram[0x1F83 + i] & 128) != 0)))
     throw new InvalidDataException("The X1 base must have initial HP capacity, buster cursor and empty weapon/reserve inventory.");
+if (game == "X3" && (wram[0x1FD2] != 16 || wram[0x1EE2] != 0 || wram[0x1F11] != 4 ||
+    wram[0x1FD7] != 0 || Enumerable.Range(0, 10).Any(i => (wram[0x1FBC + i * 2] & 64) != 0) ||
+    Enumerable.Range(0, 4).Any(i => (wram[0x1FB7 + i] & 128) != 0)))
+    throw new InvalidDataException("The X3 base requires initial HP, empty inventory and the native unavailable-Zero presentation.");
 if ((dma[112] & 0x47) != 1 || dma[113] != 0x26) throw new InvalidDataException("Expected native direct window HDMA.");
 int address = dma[114] | dma[115] << 8 | dma[116] << 16;
 byte[] hdma = (address >> 16) switch
@@ -67,7 +71,7 @@ if (args.Length == 5)
     using var previewCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(previewRoot, "manifest.json")));
     if (previewCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1)
         throw new InvalidDataException("Weapon preview capture/ROM mismatch.");
-    int lastPreview = game == "X1" ? 8 : 10;
+    int lastPreview = game switch { "X1" => 8, "X3" => 9, _ => 10 };
     for (int cursor = 0; cursor <= lastPreview; cursor++)
     {
         string file = $"preview-{cursor}-CGRAM.bin"; byte[] bytes = File.ReadAllBytes(Path.Combine(previewRoot, file));
@@ -134,6 +138,27 @@ if (game == "X2")
         int pointer = rom.Number(0x069BAB + cursor * 2) | rom.Number(0x069BAC + cursor * 2) << 8;
         tables[$"window-{cursor}"] = rom.Read(0x060000 | pointer, 14);
     }
+}
+if (game == "X3")
+{
+    // $00:D113..D5B8 reads DB=$06, not its code bank.
+    tables["bar-positions"] = rom.Read(0x069FAA, 22);
+    tables["label-positions"] = rom.Read(0x069FD8, 24);
+    tables["icon-positions"] = rom.Read(0x069FC0, 24);
+    tables["icon-tiles"] = rom.Read(0x069FF0, 24);
+    tables["tank-positions"] = rom.Read(0x069FA2, 8);
+    tables["ride-armor-positions"] = rom.Read(0x069F9A, 8);
+    tables["ride-armor-tiles"] = rom.Read(0x06A008, 8);
+    tables["cursor-row-indices"] = rom.Read(0x069F65, 11);
+    for (int index = 0; index < 12; index++)
+    {
+        int pointer = rom.Number(0x06A010 + index * 2, 2);
+        byte[] label = rom.Read(0x060000 | pointer, 32); int end = Array.IndexOf(label, (byte)0);
+        if (end < 0) throw new InvalidDataException("Unterminated X3 menu label.");
+        tables[$"label-{index}"] = label[..end];
+    }
+    tables["reserve-label-position"] = rom.Read(0x06A07D, 2);
+    tables["reserve-label"] = rom.Read(0x06A07F, 5);
 }
 var manifest = new SnesMenuManifest
 {

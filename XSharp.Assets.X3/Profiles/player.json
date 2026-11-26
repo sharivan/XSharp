@@ -4,6 +4,7 @@
   "base": "x3",
   "name": "x3",
   "physicsAsset": "Profiles/X3/physics.json",
+  "pauseMenu": "Profiles/X3/pause-menu.json",
   "buster": "Profiles/X3/buster.json",
   "commonAudio": "Profiles/X3/common-audio.json",
   "spriteSheet": "X",

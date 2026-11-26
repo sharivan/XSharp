@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "codeBank": "00",
+  "dataBank": "06",
+  "sourceSpans": [
+    {
+      "address": "00C6D6",
+      "length": 704,
+      "sha256": "3FAF61387FF407D754C5D5282A5CDE4D496CE4833DD1A5E71C2197D6E575114A",
+      "purpose": "Equipment navigation, action priority and reserve activation"
+    },
+    {
+      "address": "00D113",
+      "length": 1190,
+      "sha256": "38D907F17B6FFE6F87D8C8040F6512E0DB7F690D4118F18B994057CF275B0450",
+      "purpose": "Tilemap palettes, labels, icons, HP/lives and energy"
+    },
+    {
+      "address": "069F65",
+      "length": 288,
+      "sha256": "09B75DD4ABDBE326580C62CBC11BB931CC462CAA6155C6B81342DDD1681B058D",
+      "purpose": "Cursor row lookup, icon/bar/tank positions and label tables"
+    },
+    {
+      "address": "00E49E",
+      "length": 61,
+      "sha256": "5F9E4B77BB7B69ABDA69E529FD4DFA2F583B27B97E8E6C72704C46B070B9EE66",
+      "purpose": "Mapped controller input and edge calculation"
+    }
+  ],
+  "graphicsAsset": {
+    "path": "XSharp.Assets.X3/Menus/equipment.xmenu",
+    "bytes": 43405,
+    "sha256": "697FC2497EC99FFD2A3BDDE841A2EA183F51D5F125C7E915A87488FDA8731BE2"
+  },
+  "fixture": {
+    "path": "XSharp.Tests/Fixtures/Profiles/x3-native-menu-views.json",
+    "sha256Lf": "F26AC72071F979513261CBE8A39753492EBBB56E26D575778BC24F768F616C75",
+    "states": 96,
+    "pixelsPerState": 57344,
+    "totalExactPixels": 5505024
+  },
+  "navigation": {
+    "path": "docs/parity/pause-menus/x3-navigation.csv",
+    "sha256Lf": "C9C9B651BD09CE503182B6E827FC9C22A8F6814FE688E2F4F18F378BE0847447",
+    "transitions": 270,
+    "includesActualMappedAndRawInput": true
+  },
+  "runtime": {
+    "renderer": "Direct3D9",
+    "stage": "Imported X1 Penguin",
+    "muted": true,
+    "gpuTexelsComparedExactly": 57344,
+    "validated": [
+      "precache",
+      "navigation",
+      "preview",
+      "selection on close",
+      "save/load",
+      "reserve transfer save/load",
+      "device recreation",
+      "frozen simulation RNG/position"
+    ]
+  },
+  "zeroSelectionEnabled": false,
+  "boundary": "Equipment page only. Opening/closing/unpause clocks, native stage-exit eligibility/delay and live host extension pages remain incomplete. Other source revisions require separate validation."
+}

@@ -879,5 +879,26 @@
     "Command": 90,
     "Name": "Stage Exit Unavailable",
     "Evidence": "00C642;00C644"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 28,
+    "Name": "Menu Cursor Move",
+    "Evidence": "00C7DF;00C7E1;00C898;00C89A"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 29,
+    "Name": "Stage Exit Confirmation",
+    "Evidence": "00C6FA;00C6FC"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 90,
+    "Name": "Stage Exit Unavailable",
+    "Evidence": "00CF14;00CF16"
   }
 ]

@@ -105,8 +105,16 @@ def inventory_setup(game):
  memory.write_u8(0x1F9A,0x20,"WRAM")
  memory.write_u8(0xBCF,0x20,"WRAM")
 '''
+    if game == "X3":
+        return """
+ for slot=0,8 do memory.write_u8(0x1FBC+slot*2,0x5C,"WRAM") end
+ for slot=0,3 do memory.write_u8(0x1FB7+slot,0x8E,"WRAM") end
+ memory.write_u8(0x1FD1,0x0F,"WRAM")
+ memory.write_u8(0x1FD2,0x20,"WRAM")
+ memory.write_u8(0x9FF,0x20,"WRAM")
+"""
     if game != "X2":
-        raise ValueError("Full-inventory offsets are currently reviewed for X2 only")
+        raise ValueError("Unsupported full-inventory game")
     return '''
  for slot=0,9 do memory.write_u8(0x1FBB+slot*2,0x5C,"WRAM") end
  for slot=0,3 do memory.write_u8(0x1FB6+slot,0x8E,"WRAM") end
@@ -117,8 +125,8 @@ def inventory_setup(game):
 
 
 def armor_probe(game):
-    if game not in ("X1", "X2"):
-        raise ValueError("Armor pose experiments are currently reviewed for X1/X2 only")
+    if game not in ("X1", "X2", "X3"):
+        raise ValueError("Unsupported armor game")
     return '''
  for mask=0,15 do
   assert(savestate.load(ROOT.."/before.State",true))
@@ -128,7 +136,7 @@ def armor_probe(game):
   dump("armor-"..mask)
  end
  assert(savestate.load(ROOT.."/opened.State",true))
-'''.replace("@ARMOR@", str(0x1F99 if game == "X1" else 0x1FD0))
+'''.replace("@ARMOR@", str({"X1": 0x1F99, "X2": 0x1FD0, "X3": 0x1FD1}[game]))
 
 
 def meter_probe(game):
@@ -148,8 +156,10 @@ def meter_probe(game):
  end
  assert(savestate.load(ROOT.."/opened.State",true))
 '''
+    if game == "X3":
+        return meter_probe("X2").replace("0x1FBB", "0x1FBC").replace("0x1FB6", "0x1FB7").replace("0x1FD1", "0x1FD2").replace("0x1FB3", "0x1FB4")
     if game != "X2":
-        raise ValueError("Meter layout experiments are currently reviewed for X2 only")
+        raise ValueError("Unsupported meter game")
     return '''
  for value=0,28 do
   assert(savestate.load(ROOT.."/before.State",true))
@@ -184,8 +194,8 @@ def preview_probe(game):
  end
  assert(savestate.load(ROOT.."/opened.State",true))
 '''
-    if game != "X2":
-        raise ValueError("Weapon preview experiments are currently reviewed for X2 only")
+    if game not in ("X2", "X3"):
+        raise ValueError("Unsupported preview game")
     return '''
  assert(savestate.load(ROOT.."/opened.State",true))
  dump("preview-0")
@@ -199,6 +209,41 @@ def preview_probe(game):
 
 
 def navigation_probe(game):
+    if game == "X3":
+        return """
+ local f=assert(io.open(ROOT.."/navigation.csv","w"))
+ f:write("layout,from,button,to,phase,mapped,raw\\n")
+ local observedMapped,observedRaw=0,0
+ for _,pc in ipairs({0x00C75E,0x00C83C,0x00C93F}) do
+  event.on_bus_exec(function()
+   observedMapped=observedMapped|memory.read_u16_le(0x0A12,"WRAM")
+   observedRaw=observedRaw|memory.read_u16_le(0x00A8,"WRAM")
+  end,pc,"X3 mapped menu input "..pc,"System Bus")
+ end
+ local buttons={{"up",{Up=true}},{"down",{Down=true}},{"left",{Left=true}},{"right",{Right=true}},
+  {"up-down",{Up=true,Down=true}},{"left-right",{Left=true,Right=true}}}
+ for _,layout in ipairs({"full","sparse","no-tanks"}) do
+  for cursor=0,15 do if cursor~=10 then for _,button in ipairs(buttons) do
+   assert(savestate.load(ROOT.."/opened.State",true))
+   for slot=0,8 do
+    memory.write_u8(0x1FBC+slot*2,layout=="sparse" and (slot==0 or slot==2 or slot==6) and 0x5C or layout=="sparse" and 0 or 0x5C,"WRAM")
+   end
+   for slot=0,3 do
+    memory.write_u8(0x1FB7+slot,layout=="no-tanks" and 0 or layout=="sparse" and (slot%2==0 and 0x80 or 0x87) or 0x8E,"WRAM")
+   end
+   memory.write_u8(0x1EE2,cursor*2,"WRAM")
+   memory.write_u8(0x1EDA,cursor<11 and 0 or cursor<15 and 2 or 4,"WRAM")
+   memory.write_u8(0x1EDB,0,"WRAM") memory.write_u8(0x1F00,0,"WRAM")
+   step("navigation-prepare")
+   observedMapped=0 observedRaw=0
+   for i=1,2 do step("navigation-"..button[1],button[2]) end
+   f:write(table.concat({layout,cursor,button[1],memory.read_u8(0x1EE2,"WRAM")/2,memory.read_u8(0x1ED9,"WRAM"),observedMapped,observedRaw},",").."\\n")
+  end end end
+ end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+"""
+
     if game != "X1":
         raise ValueError("Cursor table experiments are currently reviewed for X1 only")
     return '''
@@ -225,6 +270,21 @@ def navigation_probe(game):
  f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''
+
+
+def ride_armor_probe(game):
+    if game != "X3":
+        raise ValueError("Ride Armor menu icons are reviewed for X3 only")
+    return """
+ for mask=0,15 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  memory.write_u8(0x1FD7,mask,"WRAM")
+  for i=1,2 do step("ride-armor-open",{Start=true}) end
+  for i=1,90 do step("ride-armor-settle") end
+  dump("ride-armor-"..mask)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+"""
 
 
 def reserve_activation_probe(game):
@@ -360,6 +420,7 @@ def main():
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
+    parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
     parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
@@ -419,6 +480,7 @@ def main():
                           (page_probe() if args.probe_pages else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
+                          (ride_armor_probe(game) if args.probe_ride_armor else "") +
                           (reserve_activation_probe(game) if args.probe_reserve else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
                           inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
@@ -446,7 +508,7 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering else 180)
+                process.wait(timeout=600 if args.probe_buffering or args.probe_meters else 180)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()

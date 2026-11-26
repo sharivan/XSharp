@@ -15,7 +15,7 @@ public abstract record NativePauseMenuView
     public ImmutableArray<int> WeaponEnergy { get; init; } = [];
     public ImmutableArray<int> TankEnergy { get; init; } = [-1, -1, -1, -1];
 
-    public bool VisuallyEquals(NativePauseMenuView other) => other != null && GetType() == other.GetType() &&
+    public virtual bool VisuallyEquals(NativePauseMenuView other) => other != null && GetType() == other.GetType() &&
         Health == other.Health && HealthCapacity == other.HealthCapacity && Lives == other.Lives && ArmorMask == other.ArmorMask &&
         Cursor == other.Cursor && PreviewWeapon == other.PreviewWeapon && WeaponEnergy.AsSpan().SequenceEqual(other.WeaponEnergy.AsSpan()) &&
         TankEnergy.AsSpan().SequenceEqual(other.TankEnergy.AsSpan());
