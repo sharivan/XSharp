@@ -76,6 +76,29 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertIn('memory.read_u8(7897,"WRAM")==2', source)
         self.assertLess(source.index('Native equipment menu did not open'), source.index('dump("opened")'))
 
+    def test_restore_trace_distinguishes_object_decompression_from_background_transfers(self):
+        source = capture.restore_queue_probe('X2')
+        self.assertIn('0x818C,"decompression-yield"', source)
+        self.assertIn('0xAE17,"graphics-upload"', source)
+        self.assertIn('0xB123,"background-entry"', source)
+        self.assertIn('decompressed_remaining,scheduler_signal', source)
+        self.assertIn('memory.read_u8(at,"WRAM")', source)
+        self.assertNotIn('memory.write', source)
+        with self.assertRaises(ValueError): capture.restore_queue_probe('X3')
+
+    def test_restore_workloads_are_bounded_repeated_and_restore_before_gameplay(self):
+        source = capture.restore_context_probe('X2', [dict(stage=4, objectTile=3, backgroundTile=0)])
+        self.assertIn('ipairs({{4,3,0}})', source)
+        self.assertIn('repeatIndex=1,2', source)
+        self.assertIn('for relative=0,255', source)
+        self.assertIn('fade=relative break', source)
+        self.assertNotIn('@', source)
+        for cases in ([], [dict(stage=13, objectTile=0, backgroundTile=0)],
+                      [dict(stage=2, objectTile=-1, backgroundTile=0)],
+                      [dict(stage=2, objectTile=True, backgroundTile=0)]):
+            with self.assertRaises(ValueError): capture.restore_context_probe('X2', cases)
+        with self.assertRaises(ValueError): capture.restore_context_probe('X1', [dict(stage=0, objectTile=0, backgroundTile=0)])
+
 
 if __name__ == "__main__":
     unittest.main()

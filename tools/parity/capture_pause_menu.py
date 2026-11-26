@@ -170,6 +170,72 @@ def opening_input_probe(game):
 '''.replace("@MAPPED@",str(mapped)).replace("@ACTIVE@",str(active))
 
 
+def restore_queue_probe(game):
+    if game != "X2": raise ValueError("Restore queue tracing currently targets the pinned X2 driver")
+    return r'''
+ assert(savestate.load(ROOT.."/opened.State",true))
+ local trace=assert(io.open(ROOT.."/restore-queues.csv","w"))
+ trace:write("relative,label,pc,dp,a,x,y,p,f5,q40,q50,object_selector,background_selector,transfer_budget,gfx_id,gfx_destination,gfx_destination_high,stage,palette_selector,decompressed_remaining,scheduler_signal\n")
+ local relative=-1 local active=true
+ local points={{0xC46E,"enter"},{0xC484,"background-init"},{0xC487,"background-start"},
+  {0xC491,"background-done"},{0xC4A1,"stage-palette"},{0xC4A5,"graphics-start"},
+  {0xC4B0,"graphics-done"},{0xC4BB,"dynamic-done"},{0xC4E8,"done"},
+  {0xAD66,"graphics-entry"},{0xADC9,"graphics-chunk"},{0xAE17,"graphics-upload"},
+  {0xB123,"background-entry"},{0xB13C,"background-chunk"},
+  {0x818C,"decompression-yield"},{0x815F,"wait"}}
+ for _,point in ipairs(points) do
+  local label=point[2]
+  event.on_bus_exec(function()
+   if not active then return end
+   local row={relative,label,emu.getregister("PC"),emu.getregister("D"),emu.getregister("A"),emu.getregister("X"),emu.getregister("Y"),emu.getregister("P")}
+   for _,at in ipairs({0xF5,0x40,0x50,0x1F18,0x1F19,0x1F38,0x98}) do row[#row+1]=memory.read_u8(at,"WRAM") end
+   row[#row+1]=memory.read_u16_le(0x48,"WRAM")
+   for _,at in ipairs({0x49,0x1FAD,0x1F1A}) do row[#row+1]=memory.read_u8(at,"WRAM") end
+   row[#row+1]=memory.read_u16_le(0xFB,"WRAM") row[#row+1]=memory.read_u8(0x9CE,"WRAM")
+   trace:write(table.concat(row,",").."\n")
+  end,point[1],"Restore queue "..label,"System Bus")
+ end
+ for frame=0,95 do relative=frame step("restore-queues",frame<2 and {Start=true} or nil) end
+ active=false trace:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def restore_context_probe(game, contexts):
+    """Controlled transfer workloads, not native stage traversal or scene references."""
+    if game != "X2": raise ValueError("Restore contexts currently target the pinned X2 driver")
+    rows = []
+    for case in contexts:
+        values = [case[name] for name in ("stage", "objectTile", "backgroundTile")]
+        if any(type(value) is not int or value < 0 or value > 255 for value in values) or values[0] > 12:
+            raise ValueError("Invalid X2 resource context")
+        rows.append("{" + ",".join(map(str, values)) + "}")
+    if not rows or len(rows) > 256: raise ValueError("Expected 1..256 bounded restore contexts")
+    return r'''
+ local f=assert(io.open(ROOT.."/restore-contexts.csv","w"))
+ f:write("stage,objectTile,backgroundTile,repeat,restoredAt,fadeInFirst\n")
+ for _,context in ipairs({@CONTEXTS@}) do for repeatIndex=1,2 do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  -- Only the private restore transaction sees these selectors. Restore before
+  -- gameplay; these images are never classified as valid native stage scenes.
+  memory.write_u8(0x1FAD,context[1],"WRAM")
+  memory.write_u8(0x1F18,context[2],"WRAM")
+  memory.write_u8(0x1F19,context[3],"WRAM")
+  local restored=nil local fade=nil
+  for relative=0,255 do
+   step("restore-context",relative<2 and {Start=true} or nil)
+   local phase=memory.read_u8(0x1ED9,"WRAM")
+   if relative>10 and phase==0 and restored==nil then restored=relative end
+   if restored and memory.read_u8(0xB4,"WRAM")==2 then fade=relative break end
+  end
+  assert(restored and fade,"Resource restore failed to finish within its budget")
+  f:write(table.concat({context[1],context[2],context[3],repeatIndex,restored,fade},",").."\n") f:flush()
+ end end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''.replace("@CONTEXTS@", ",".join(rows))
+
+
 def timing_probe(game):
     player, mapped, menu = (0xBA8, 0xBDE, 0x1EC8) if game == "X1" else (0x9D8, 0xA0E, 0x1ED8)
     return """
@@ -644,6 +710,8 @@ def main():
     parser.add_argument("--probe-pages", action="store_true")
     parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
+    parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
+    parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled X2 stage/objectTile/backgroundTile transfer workloads; not scene captures")
     parser.add_argument("--trace-control", action="store_true")
     parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
@@ -717,6 +785,8 @@ def main():
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
                           (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
                           (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") +
+                          (restore_queue_probe(game) if args.trace_restore_queues else "") +
+                          (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
@@ -753,7 +823,7 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer else 180)
+                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts else 180)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()
@@ -772,11 +842,14 @@ def main():
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
+                    controlledRestoreContexts=bool(args.probe_restore_contexts),
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),
                     files={p.name: digest(p) for p in sorted(output.glob("*.bin"))},
-                    scope="Original menu with controller input; state/PPU captures are evidence, not a C# implementation.")
+                    traces={p.name: digest(p) for p in sorted(output.glob("*.csv"))},
+                    scope=("Controlled native restore transactions only; temporary resource selectors are restored before gameplay. Not stage-scene references."
+                           if args.probe_restore_contexts else "Original menu with controller input; state/PPU captures are evidence, not a C# implementation."))
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(game, "pause capture complete:", output)
 

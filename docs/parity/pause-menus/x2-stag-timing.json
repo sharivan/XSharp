@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "Pending runtime timing adaptation",
+  "status": "Normal-close resource timing integrated; Escape workload remains separate",
   "game": "X2",
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "nativeStage": 4,
@@ -11,8 +11,8 @@
   "sha256Lf": "B02BB963904FD285D9F933B6C6BFC0742CCEE158E36CCFA5FBCA799C6162F0F4",
   "scriptSha256": "2F05E096890DC9A139676692A62A9DCB04AAEF6452DE926B0A17F9806E1E4A14",
   "observedClosingFadeInFirst": 50,
-  "currentProfileClosingFadeInFirst": 42,
-  "sourceLead": "Native $00:C46E restore waits on graphics/palette queue counters $F5/$40/$50; inspect these waits rather than patching a per-stage delay.",
+  "sourceLead": "Native $00:C46E waits for object decompression/upload and background-tile transfer coroutines. See x2-restore-workloads.json for repeated native transactions and the runtime resource schedule.",
   "observedMenuRestoreAt": 49,
-  "observedGameplayAt": 59
+  "observedGameplayAt": 59,
+  "runtimeClosingFadeInFirst": 50
 }

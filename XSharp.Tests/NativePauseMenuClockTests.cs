@@ -4,6 +4,10 @@ using System.Text.Json;
 using XSharp.Engine.Menus;
 using XSharp.Graphics.Snes;
 using Xunit;
+using System.Reflection;
+using Moq;
+using XSharp.Engine;
+using XSharp.Engine.Content;
 
 namespace XSharp.Tests;
 
@@ -12,6 +16,31 @@ public sealed class NativePauseMenuClockTests
     private static NativePauseMenuTiming Timing(string game) => game switch
     { "X1" => NativePauseMenuTiming.X1, "X2" => NativePauseMenuTiming.X2, "X3" => NativePauseMenuTiming.X3, _ => throw new InvalidDataException() };
     private static Stream Resource(string name) => typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream("Fixtures/" + name)!;
+    [Theory]
+    [InlineData(7, 49, 42)] [InlineData(8, 55, 50)]
+    public void SavedTransitionKeepsItsOwnResourceClockAndOldEnvelopesKeepTheirBaseline(int version, int frame, int expectedFade)
+    {
+        var engine = new Mock<BaseEngine>().Object;
+        var hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(BaseEngine).GetField("paused", hidden)!.SetValue(engine, true);
+        string saved = JsonSerializer.Serialize(new { Version = version, Game = OriginalGame.X2, Name = "x2",
+            Extensions = Array.Empty<object>(), Cursor = JsonSerializer.Serialize(new X2PauseMenuController.State(0, 0)),
+            Bindings = new Dictionary<int, string>(), Clock = new NativePauseMenuClock.State(NativePauseMenuPhase.Closing, frame),
+            Timing = version == 8 ? NativePauseMenuTiming.X2.WithNormalRestore(49) : null });
+        typeof(BaseEngine).GetMethod("RestoreNativePauseMenuSnapshot", hidden)!.Invoke(engine, [saved]);
+        typeof(BaseEngine).GetMethod("EnsureNativePauseClock", hidden)!.Invoke(engine, [OriginalGame.X2]);
+        var clock = (NativePauseMenuClock)typeof(BaseEngine).GetField("nativePauseClock", hidden)!.GetValue(engine)!;
+        Assert.Equal(expectedFade, clock.Timing.ClosingFadeInFirst); Assert.Equal(frame, clock.Snapshot.Frame);
+    }
+    private static NativePauseMenuTiming ContextTiming(string game, string context)
+    {
+        if (context is not ("stag" or "gator")) return Timing(game);
+        using var stream = typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
+        var timings = SnesMenuPackage.Load(stream).Manifest.RestoreTimings;
+        var workload = timings.Single(row => row.Stage == (context == "stag" ? 4 : 8) &&
+            row.ObjectTile == (context == "stag" ? 3 : 0) && row.BackgroundTile == 0);
+        return NativePauseMenuTiming.X2.WithNormalRestore(workload.RestoredAt);
+    }
     [Theory]
     [InlineData("X1", 5328), InlineData("X2", 7568), InlineData("X3", 9408)]
     public void OpeningMappedHistoryMatchesOriginalPulseAndHeldSweeps(string game, int expectedRows)
@@ -36,11 +65,13 @@ public sealed class NativePauseMenuClockTests
     [InlineData("X1", "base"), InlineData("X1", "full")]
     [InlineData("X2", "base"), InlineData("X2", "full")]
     [InlineData("X2", "parts")]
+    [InlineData("X2", "stag"), InlineData("X2", "gator")]
     [InlineData("X3", "base"), InlineData("X3", "full")]
     public void BrightnessAndOpeningAdmissionMatchNativeNmiTrace(string game, string inventory)
     {
         using var reader = new StreamReader(Resource($"{game.ToLowerInvariant()}-{inventory}-menu-timing.csv")); _ = reader.ReadLine();
-        var clock = new NativePauseMenuClock(Timing(game)); clock.Open();
+        var timing = ContextTiming(game, inventory);
+        var clock = new NativePauseMenuClock(timing); clock.Open();
         string transition = "opening"; int held = 0, previous = 0, pressed = 0;
         while (reader.ReadLine() is { } line)
         {
@@ -51,8 +82,8 @@ public sealed class NativePauseMenuClockTests
             Assert.Equal(originalBrightness == 128 ? 0 : originalBrightness, clock.Brightness);
             if (clock.SamplesMappedInput) { previous = held; held = int.Parse(row[11]) & 4096; pressed = held & ~previous; }
             Assert.Equal(int.Parse(row[13]), held); Assert.Equal(int.Parse(row[14]), previous); Assert.Equal(int.Parse(row[15]), pressed);
-            if (transition == "opening") Assert.Equal(relative > Timing(game).ActiveAt, clock.AcceptsMenuInput);
-            var restored = new NativePauseMenuClock(Timing(game)); restored.Restore(clock.Snapshot);
+            if (transition == "opening") Assert.Equal(relative > timing.ActiveAt, clock.AcceptsMenuInput);
+            var restored = new NativePauseMenuClock(timing); restored.Restore(clock.Snapshot);
             Assert.Equal(clock.Brightness, restored.Brightness); Assert.Equal(clock.SamplesMappedInput, restored.SamplesMappedInput);
         }
     }
@@ -102,5 +133,9 @@ public sealed class NativePauseMenuClockTests
         Assert.Throws<ArgumentException>(() => clock.Restore(new(NativePauseMenuPhase.Opening, 45)));
         Assert.Throws<ArgumentException>(() => clock.Restore(new((NativePauseMenuPhase)100, 0)));
         Assert.Throws<ArgumentOutOfRangeException>(() => SnesMasterBrightness.Apply(new uint[1], 16));
+        Assert.Throws<ArgumentOutOfRangeException>(() => NativePauseMenuTiming.X2.WithNormalRestore(255));
+        var workload = NativePauseMenuTiming.X2.WithNormalRestore(49);
+        Assert.Equal(NativePauseMenuTiming.X2.ExitSceneWaitFirst, workload.ExitSceneWaitFirst);
+        Assert.Equal(NativePauseMenuTiming.X2.ExitReadyAt, workload.ExitReadyAt);
     }
 }

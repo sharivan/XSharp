@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "Pending runtime timing adaptation",
+  "status": "Normal-close resource timing integrated; Escape workload remains separate",
   "game": "X2",
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "nativeStage": 8,
@@ -13,6 +13,6 @@
   "observedMenuRestoreAt": 32,
   "observedClosingFadeInFirst": 33,
   "observedGameplayAt": 42,
-  "currentProfileClosingFadeInFirst": 42,
-  "sourceLead": "Native C46E graphics/palette queue waits; compare Sponge, Stag and Gator before defining a portable restore-cost model."
+  "sourceLead": "Native $00:C46E waits for object decompression/upload and background-tile transfer coroutines. See x2-restore-workloads.json for repeated native transactions and the runtime resource schedule.",
+  "runtimeClosingFadeInFirst": 33
 }

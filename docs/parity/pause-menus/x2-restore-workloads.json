@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "scriptSha256": "2DD087CFF93193222A9232292D37B5A4FB0DB67494699F42700CE6EF9F40D10F",
+  "status": "Native normal-close workloads; Escape remains separately calibrated",
+  "method": "Private copy of the native Sponge menu. For each imported resource selector pair, change only stage/object/background selectors after opening. Close via Start twice from the same state. Restore immediately at the first stage fade-in, before gameplay. These are controlled transfer workloads, not stage scene references.",
+  "contexts": 122,
+  "repetitions": 244,
+  "csv": "x2-restore-contexts.csv",
+  "sha256Lf": "A8AF893EBD1273233D924F6C5CAD5E15E8A33A76DEC41584498470B366D4A273",
+  "independentStageReferences": {
+    "Sponge": {
+      "stage": 2,
+      "objectTile": 0,
+      "backgroundTile": 0,
+      "restoredAt": 41,
+      "fadeInFirst": 42,
+      "gameplayAt": 51
+    },
+    "Stag": {
+      "stage": 4,
+      "objectTile": 3,
+      "backgroundTile": 0,
+      "restoredAt": 49,
+      "fadeInFirst": 50,
+      "gameplayAt": 59
+    },
+    "Gator": {
+      "stage": 8,
+      "objectTile": 0,
+      "backgroundTile": 0,
+      "restoredAt": 32,
+      "fadeInFirst": 33,
+      "gameplayAt": 42
+    }
+  },
+  "queueTraces": [
+    {
+      "context": "sponge",
+      "csv": "x2-sponge-restore-queues.csv",
+      "sha256Lf": "1287F3441910FC80B81D7FF9925CF6CB3387A019664C0FE4E949BBFC0C41941F",
+      "scriptSha256": "21D660E4037DBD48F267F7CAD0ECCA01A5C243E74196E98F2A11BAFB92383634"
+    },
+    {
+      "context": "stag",
+      "csv": "x2-stag-restore-queues.csv",
+      "sha256Lf": "CA30AF36D1AB183456E4C09BAB3969A8E4B0248E9C249B0D3FE9E938F4DF2C5F",
+      "scriptSha256": "3712A85ABA784FA4BCCFA2731C3DCE9559BE4A9CB4099AAA358E2E50536AFC87"
+    },
+    {
+      "context": "gator",
+      "csv": "x2-gator-restore-queues.csv",
+      "sha256Lf": "0BA3596D4D621F9203E9958F6F28FD58281D8072D01930E0B58B5DF92446C4DC",
+      "scriptSha256": "C005405E3F705851261D46F87EADE1A1407E907A7770A6E798FC36F808E207DE"
+    }
+  ],
+  "runtimeValidation": {
+    "headlessFocusedTests": 1150,
+    "pythonCaptureTests": 10,
+    "mutedDx9": [
+      "Imported Stag, object selector 3: fade 50, gameplay 59",
+      "Imported Gator, object selector 0: fade 33, gameplay 42"
+    ],
+    "checks": [
+      "Brightness for every normal-close frame",
+      "Held jump across each native mapped-input gate",
+      "Save/load before the stage fade, retaining the resource clock",
+      "Stage frame, RNG and player position frozen until native return"
+    ],
+    "scope": "Menu restoration and input history, not full-stage or movie gameplay parity."
+  }
+}

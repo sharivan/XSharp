@@ -81,15 +81,29 @@ public abstract partial class BaseEngine
             game == OriginalGame.X3 && nativePauseController is not X3PauseMenuController)
             nativePauseController = CreateNativePauseController(game);
     }
+    private static NativePauseMenuTiming BaseNativePauseTiming(OriginalGame game) => game switch
+    {
+        OriginalGame.X1 => NativePauseMenuTiming.X1, OriginalGame.X2 => NativePauseMenuTiming.X2,
+        OriginalGame.X3 => NativePauseMenuTiming.X3, _ => throw new NotSupportedException("Unknown native menu clock.")
+    };
     private void EnsureNativePauseClock(OriginalGame game)
     {
-        if (nativePauseClock != null && nativePauseClockGame == game) return;
-        nativePauseClockGame = game;
-        nativePauseClock = new(game switch
+        // A transaction and any save made inside it retain their original clock.
+        // Resource triggers can choose a different workload at the next menu entry.
+        if (nativePauseClock != null && nativePauseClockGame == game && nativePauseClock.Phase != NativePauseMenuPhase.Gameplay) return;
+        var timing = BaseNativePauseTiming(game);
+        if (CurrentLevelPackage is { } level && level.Game == game &&
+            nativePausePackage?.Manifest.Game == level.Game.ToString() &&
+            level.Entries["level.json"].TryGetProperty("sourceSha1", out var source) && source.GetString() == nativePausePackage.Manifest.RomSha1)
         {
-            OriginalGame.X1 => NativePauseMenuTiming.X1, OriginalGame.X2 => NativePauseMenuTiming.X2,
-            OriginalGame.X3 => NativePauseMenuTiming.X3, _ => throw new NotSupportedException("Unknown native menu clock.")
-        });
+            var resources = CurrentResourceState;
+            var workload = nativePausePackage.Manifest.RestoreTimings.FirstOrDefault(entry => entry.Stage == level.Stage &&
+                entry.ObjectTile == resources.ObjectTile && entry.BackgroundTile == resources.BackgroundTile);
+            if (workload != null) timing = timing.WithNormalRestore(workload.RestoredAt);
+        }
+        if (nativePauseClock != null && nativePauseClockGame == game && nativePauseClock.Timing == timing) return;
+        nativePauseClockGame = game;
+        nativePauseClock = new(timing);
     }
     private void ResetNativePauseTransition()
     {
@@ -289,10 +303,11 @@ public abstract partial class BaseEngine
     private sealed record NativePauseSnapshotV1(int Version, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
-        string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null);
+        string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null,
+        NativePauseMenuTiming Timing = null);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
-        JsonSerializer.Serialize(new NativePauseSnapshot(7, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo()));
+        JsonSerializer.Serialize(new NativePauseSnapshot(8, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -303,7 +318,7 @@ public abstract partial class BaseEngine
             state = new(2, OriginalGame.X2, old.Name, old.Extensions, JsonSerializer.Serialize(old.Cursor), old.Bindings);
         }
         else state = JsonSerializer.Deserialize<NativePauseSnapshot>(json) ?? throw new InvalidDataException("Missing native pause state.");
-        if (state.Version is not (2 or 3 or 4 or 5 or 6 or 7) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null)
+        if (state.Version is not (2 or 3 or 4 or 5 or 6 or 7 or 8) || state.Game is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) || state.Bindings == null || state.Version == 8 && state.Timing == null)
             throw new InvalidDataException("Unsupported native pause state.");
         var profile = Players.PauseMenuProfile.FromName(state.Game.ToString()) with { Name = state.Name, ExtensionPages = state.Extensions };
         profile.Validate();
@@ -312,7 +327,10 @@ public abstract partial class BaseEngine
         if (state.Bindings.Any(binding => binding.Key < 1 || binding.Key > maximum || string.IsNullOrWhiteSpace(binding.Value)) ||
             state.Bindings.Values.Distinct(StringComparer.Ordinal).Count() != state.Bindings.Count)
             throw new InvalidDataException("Invalid native menu weapon bindings.");
-        EnsureNativePauseClock(state.Game);
+        var restoredTiming = state.Version < 8 ? BaseNativePauseTiming(state.Game) : state.Timing;
+        if (nativePauseClock == null || nativePauseClockGame != state.Game || nativePauseClock.Timing != restoredTiming)
+            nativePauseClock = new(restoredTiming);
+        nativePauseClockGame = state.Game;
         var clockState = state.Clock ?? new(paused ? NativePauseMenuPhase.Active : NativePauseMenuPhase.Gameplay, 0);
         // Earlier envelopes queued a generic teleport after normal closing. Migrate that
         // pending request to the native confirmation rather than resuming gameplay.

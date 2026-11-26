@@ -17,6 +17,40 @@ public sealed class X2PauseMenuTests
         using var stream = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
         return SnesMenuPackage.Load(stream);
     }
+    [Fact]
+    public void PackagedRestoreWorkloadsMatchBothNativeRepetitions()
+    {
+        var timings = Package().Manifest.RestoreTimings; Assert.Equal(122, timings.Length);
+        using var reader = new StreamReader(typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-restore-contexts.csv")!);
+        _ = reader.ReadLine(); int count = 0;
+        while (reader.ReadLine() is { } line)
+        {
+            int[] row = line.Split(',').Select(int.Parse).ToArray();
+            var timing = timings.Single(value => value.Stage == row[0] && value.ObjectTile == row[1] && value.BackgroundTile == row[2]);
+            Assert.Equal(row[4], timing.RestoredAt); Assert.Equal(row[5], timing.RestoredAt + 1); count++;
+        }
+        Assert.Equal(244, count);
+    }
+
+    [Fact]
+    public void PackageRejectsAmbiguousOrInvalidRestoreWorkloads()
+    {
+        foreach (var timings in new SnesMenuRestoreTiming[][] { [new(4, 3, 0, 49), new(4, 3, 0, 50)],
+            [new(4, -1, 0, 49)], [new(4, 3, 0, 255)], [null!] })
+        {
+            using var original = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
+            using var copy = new MemoryStream(); original.CopyTo(copy);
+            using (var archive = new ZipArchive(copy, ZipArchiveMode.Update, true))
+            {
+                var entry = archive.GetEntry("manifest.json")!;
+                SnesMenuManifest manifest;
+                using (var bytes = entry.Open()) manifest = JsonSerializer.Deserialize<SnesMenuManifest>(bytes)!;
+                entry.Delete(); using var replacement = archive.CreateEntry("manifest.json").Open();
+                JsonSerializer.Serialize(replacement, manifest with { RestoreTimings = timings });
+            }
+            copy.Position = 0; Assert.Throws<InvalidDataException>(() => SnesMenuPackage.Load(copy));
+        }
+    }
     public static IEnumerable<object[]> Cases()
     {
         foreach (string name in new[] { "x2-native-menu-views.json", "x2-zero-parts-views.json" })

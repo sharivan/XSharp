@@ -7,14 +7,22 @@ public enum NativePauseMenuPhase { Gameplay, Opening, Active, Closing, Exiting, 
 /// <summary>Revision-pinned native NMI schedule, with Zero unavailable in X3.
 /// ExitReadyAt ends the captured black-screen cleanup; destination loading belongs to the host.</summary>
 public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt, int ClosingFadeInFirst, int GameplayAt,
-    int ExitReadyAt = 0, int OpeningLoadInputAt = 11)
+    int ExitReadyAt = 0, int OpeningLoadInputAt = 11, int ExitLoadInputAt = 0)
 {
     public static NativePauseMenuTiming X1 { get; } = new(25, 33, 41, 50, 185, 10);
     public static NativePauseMenuTiming X2 { get; } = new(32, 40, 42, 51, 187);
     public static NativePauseMenuTiming X3 { get; } = new(37, 45, 57, 66, 202);
     // The native mapped-input update immediately precedes the blocked brightness ramp.
-    public int ExitSceneWaitFirst => ClosingFadeInFirst + 82;
+    public int ExitSceneWaitFirst => ExitLoadInputAt != 0 ? ExitLoadInputAt : ClosingFadeInFirst + 82;
     public int LastClosingInputSample => ClosingFadeInFirst;
+    /// <summary>Normal close uses the selected stage-resource workload. Escape has a separate
+    /// confirmation/restore transaction and retains its measured schedule until reviewed.</summary>
+    public NativePauseMenuTiming WithNormalRestore(int restoredAt)
+    {
+        if (restoredAt is < 10 or > 254) throw new ArgumentOutOfRangeException(nameof(restoredAt));
+        return this with { ClosingFadeInFirst = restoredAt + 1, GameplayAt = restoredAt + 10,
+            ExitLoadInputAt = ExitSceneWaitFirst };
+    }
 }
 
 /// <summary>Portable pause transition clock; no IO, game simulation, audio or graphics device.
@@ -23,6 +31,7 @@ public sealed class NativePauseMenuClock
 {
     public readonly record struct State(NativePauseMenuPhase Phase, int Frame);
     private readonly NativePauseMenuTiming timing;
+    public NativePauseMenuTiming Timing => timing;
     public State Snapshot { get; private set; }
     public NativePauseMenuPhase Phase => Snapshot.Phase;
     // Active frame zero is the return from the blocking fade. The dispatcher
@@ -57,6 +66,7 @@ public sealed class NativePauseMenuClock
         if (timing.OpeningFadeInFirst < 9 || timing.ActiveAt != timing.OpeningFadeInFirst + 8 ||
             timing.ClosingFadeInFirst < 10 || timing.GameplayAt != timing.ClosingFadeInFirst + 9 ||
             timing.OpeningLoadInputAt < 8 || timing.OpeningLoadInputAt >= timing.OpeningFadeInFirst ||
+            timing.ExitLoadInputAt < 0 || timing.ExitLoadInputAt > 1024 ||
             timing.ExitReadyAt != 0 && timing.ExitReadyAt <= timing.ExitSceneWaitFirst)
             throw new ArgumentException("Invalid native pause transition schedule.");
         this.timing = timing;
