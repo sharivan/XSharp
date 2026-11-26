@@ -2594,7 +2594,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     customLevel?.ApplyEntities(this);
                     if (customLevel?.CheckpointCount > 0)
                         CurrentCheckpoint = checkpoints[checkpoint];
-                    foreach (var controller in Content.CreateLevelControllers(CurrentGame, currentLevel, this)) controller.Spawn();
+                    if (CurrentLevelPackage?.NativeControllersEnabled != false)
+                        foreach (var controller in Content.CreateLevelControllers(CurrentGame, currentLevel, this)) controller.Spawn();
                     if (CurrentLevelDefinition != null) GameManager?.OnLevelLoaded(this, CurrentLevelDefinition);
                     levelLogicLoaded = CurrentLevelDefinition != null;
                     CurrentLevelDefinition?.OnLoaded(this);

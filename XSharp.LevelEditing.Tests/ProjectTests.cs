@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json.Nodes;
 using XSharp.Engine.IO;
+using XSharp.Exporter;
 using Xunit;
 
 namespace XSharp.LevelEditing.Tests;
@@ -86,6 +87,53 @@ public sealed class ProjectTests : IDisposable
         d.Paint("ForegroundLayout", 0, 0, 10000);
         Assert.ThrowsAny<Exception>(() => d.Build(target)); Assert.Equal(old, File.ReadAllBytes(target));
         Assert.Throws<IOException>(() => d.Build(d.FilePath));
+    }
+    [Fact]
+    public void ImportAndEditingRetainIndependentBackgroundDimensionsAndNativeStageIdentity()
+    {
+        var d = New(); var background = d.Project.Layers[1]; background.Width = 16; background.Height = 16; background.Cells = Enumerable.Repeat(-1, 256).ToArray();
+        d.Paint(background.Name, 15, 15, 1); d.Paint(background.Name, 16, 15, 1); d.Build(PathFor("sizes.xlevel"));
+        using (var input = File.OpenRead(PathFor("sizes.xlevel"))) { var package = LevelPackage.Read(input); Assert.Equal(8, package.Stage); Assert.False(package.NativeControllersEnabled); }
+        var imported = ProjectStorage.Import(PathFor("sizes.xlevel"), PathFor("sizes.xproject"));
+        Assert.Equal(16, imported.Layers[1].Width); Assert.Equal(256, imported.Layers[1].Cells.Length); Assert.Equal(1, imported.Layers[1].Cells[^1]);
+    }
+    [Theory]
+    [InlineData(LevelExportFormat.Runtime)][InlineData(LevelExportFormat.Editable)][InlineData(LevelExportFormat.Both)]
+    public void ExportToolSupportsRuntimeEditableAndBothFormatsWithoutChangingTheInput(LevelExportFormat format)
+    {
+        var d = New(); string original = PathFor("original.xlevel"); d.Build(original); byte[] bytes = File.ReadAllBytes(original);
+        using var input = File.OpenRead(original); var result = LevelExport.Convert(input, PathFor("converted.xlevel"), format);
+        Assert.True(input.CanRead); Assert.Equal(bytes, File.ReadAllBytes(original));
+        Assert.Equal(format != LevelExportFormat.Editable, result.RuntimeFile != null);
+        Assert.Equal(format != LevelExportFormat.Runtime, result.ProjectFile != null);
+        if (result.RuntimeFile != null) Assert.Equal(bytes, File.ReadAllBytes(result.RuntimeFile));
+        if (result.ProjectFile != null) { var project = MapDocument.Open(result.ProjectFile); project.Build(PathFor("recompiled.xlevel")); Assert.NotEmpty(project.Project.Assets); }
+    }
+    [Fact]
+    public void BomPrefixedNativeAssetsRemainEditableAndExamplesShareAssets()
+    {
+        var d = New(); string tilemap = d.Project.Assets.First(a => a.Entry.StartsWith("tilemaps/")).Entry;
+        d.Assets[tilemap] = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(d.Assets[tilemap]).ToArray();
+        d.UpdateJsonAsset(tilemap, node => node["maps"]![1]!["collision"] = 0x53); d.Undo(); d.Save(); d.Build(PathFor("template.xlevel"));
+        var examples = ProjectExamples.CreatePenguin(PathFor("template.xlevel"), PathFor("examples"));
+        var full = MapDocument.Open(examples.Full); var practice = MapDocument.Open(examples.Practice);
+        Assert.Equal(64, practice.Project.Width); Assert.Empty(practice.Project.Entities);
+        foreach (var asset in practice.Project.Assets) Assert.Equal(ProjectStorage.AssetPath(examples.Full, full.Project.Assets.Single(a => a.Entry == asset.Entry)), ProjectStorage.AssetPath(examples.Practice, asset));
+        practice.Build(PathFor("practice.xlevel"));
+    }
+    [Fact]
+    public void ImportedCameraTriggersUseTheirBoundsOriginAndMovingThemPreservesTheirShape()
+    {
+        var d = New(); d.AddEntity(new() { ClassName = "trigger_camera_lock", X = 32, Y = 48, Properties = new()
+        {
+            ["boudingBox"] = new JsonObject { ["origin"] = ProjectTemplate.Position(32, 48), ["mins"] = ProjectTemplate.Position(0, 0), ["maxs"] = ProjectTemplate.Position(31, 64) },
+            ["extensions"] = new JsonArray(ProjectTemplate.Position(0, 128))
+        } });
+        d.Build(PathFor("camera.xlevel")); var imported = ProjectStorage.Import(PathFor("camera.xlevel"), PathFor("camera.xproject"));
+        Assert.Equal(32, imported.Entities.Single().X); Assert.Equal(48, imported.Entities.Single().Y);
+        imported.Entities.Single().X = 80; new MapDocument(imported, PathFor("camera.xproject")).Build(PathFor("moved.xlevel"));
+        using var stream = File.OpenRead(PathFor("moved.xlevel")); var props = LevelPackage.Read(stream).Entries["entities/entities.json"][0].GetProperty("Properties");
+        Assert.False(props.TryGetProperty("origin", out _)); Assert.Equal(80, props.GetProperty("boudingBox").GetProperty("origin").GetProperty("x").GetDouble());
     }
     [Theory]
     [InlineData(0, 16)][InlineData(4097, 16)][InlineData(4096, 4096)]

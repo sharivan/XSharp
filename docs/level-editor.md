@@ -61,3 +61,15 @@ dialogs, complete entity catalog/property/output UI, generic runtime entity
 loading and persistent output scheduling, validation feedback, launching authored
 levels in a muted test host, and native UI/play verification. The goal remains
 active until those paths work together.
+
+The next validated milestone adds `ROMExporter --format runtime|editable|both`,
+package-to-project conversion, project compilation and two shared-asset
+[Chill Penguin examples](../Examples/ChillPenguin/README.md). Native foreground
+and background dimensions are retained independently, UTF-8 BOM-prefixed assets
+remain editable, and camera trigger positions come from their bounds origin.
+Authored maps can disable automatic original-game stage controllers with
+`nativeControllers: false`; imported native stages retain the default behavior.
+The examples' validation record compares geometry, checkpoints, all 92 entity
+descriptors and eleven resource entries, and records successful muted native
+startup/landing for both compiled projects. Full-stage completion and the new
+editor UI are still pending.

@@ -1,0 +1,2 @@
+# Imported asset hashes and pinned script/snapshot bytes must survive every checkout.
+ChillPenguin.assets/** -text whitespace=trailing-space,space-before-tab,cr-at-eol

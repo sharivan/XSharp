@@ -68,6 +68,7 @@ public sealed class MapDocument
         if (old.Count != 0) Push(name, () => Apply(old), () => Apply(next), old.Count);
     }
     private TileLayer Layer(string name) => Project.Layers.Single(l => l.Name == name);
+    public (int Width, int Height) Size(TileLayer layer) => (layer.Width == 0 ? Project.Width : layer.Width, layer.Height == 0 ? Project.Height : layer.Height);
     private static (int Tile, Guid? Terrain) State(TileLayer layer, int index) => (layer.Cells[index], layer.TerrainCells.TryGetValue(index, out var terrain) ? terrain : null);
     private void Apply(Dictionary<(string, int), (int, Guid?)> changes)
     { foreach (var (key, value) in changes) Assign(Layer(key.Item1), key.Item2, value.Item1, value.Item2); }
@@ -75,15 +76,17 @@ public sealed class MapDocument
     { layer.Cells[index] = tile; if (terrain.HasValue) layer.TerrainCells[index] = terrain.Value; else layer.TerrainCells.Remove(index); }
     private void Set(TileLayer layer, int x, int y, int tile, Guid? terrain)
     {
-        if (x < 0 || y < 0 || x >= Project.Width || y >= Project.Height) return;
+        var (width, height) = Size(layer);
+        if (x < 0 || y < 0 || x >= width || y >= height) return;
         if (layer.Locked) throw new InvalidOperationException("The selected layer is locked.");
-        int index = y * Project.Width + x;
+        int index = y * width + x;
         stroke.TryAdd((layer.Name, index), State(layer, index)); Assign(layer, index, tile, terrain);
     }
     public void Paint(string layerName, int x, int y, int tile)
     {
         bool own = strokeName == null; if (own) BeginStroke(); var layer = Layer(layerName);
-        Guid? old = x >= 0 && y >= 0 && x < Project.Width && y < Project.Height ? State(layer, y * Project.Width + x).Terrain : null;
+        var (width, height) = Size(layer);
+        Guid? old = x >= 0 && y >= 0 && x < width && y < height ? State(layer, y * width + x).Terrain : null;
         Set(layer, x, y, tile, null); if (old.HasValue) Reflow(layer, x, y, old.Value); if (own) EndStroke();
     }
     public void PaintTerrain(string layerName, int x, int y, Guid terrainId)
@@ -91,7 +94,8 @@ public sealed class MapDocument
         bool own = strokeName == null; if (own) BeginStroke("Paint terrain"); var layer = Layer(layerName);
         var terrain = Project.Terrains.Single(t => t.Id == terrainId);
         if (terrain.Tilemap != layer.Tilemap) throw new InvalidOperationException("Terrain belongs to another layer tilemap.");
-        Guid? previous = x >= 0 && y >= 0 && x < Project.Width && y < Project.Height ? State(layer, y * Project.Width + x).Terrain : null;
+        var (width, height) = Size(layer);
+        Guid? previous = x >= 0 && y >= 0 && x < width && y < height ? State(layer, y * width + x).Terrain : null;
         Set(layer, x, y, terrain.Tiles.GetValueOrDefault(15), terrainId); Reflow(layer, x, y, terrainId);
         if (previous.HasValue && previous.Value != terrainId) Reflow(layer, x, y, previous.Value);
         if (own) EndStroke();
@@ -99,7 +103,8 @@ public sealed class MapDocument
     private void Reflow(TileLayer layer, int x, int y, Guid id)
     {
         var terrain = Project.Terrains.SingleOrDefault(t => t.Id == id); if (terrain == null) return;
-        bool Has(int cx, int cy) => cx >= 0 && cy >= 0 && cx < Project.Width && cy < Project.Height && layer.TerrainCells.GetValueOrDefault(cy * Project.Width + cx) == id;
+        var (width, height) = Size(layer);
+        bool Has(int cx, int cy) => cx >= 0 && cy >= 0 && cx < width && cy < height && layer.TerrainCells.GetValueOrDefault(cy * width + cx) == id;
         foreach (var (cx, cy) in new[] { (x, y), (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
         {
             if (!Has(cx, cy)) continue;
@@ -123,12 +128,12 @@ public sealed class MapDocument
     }
     public void Fill(string layerName, int x, int y, int tile)
     {
-        var layer = Layer(layerName); if (x < 0 || y < 0 || x >= Project.Width || y >= Project.Height) return;
-        int target = layer.Cells[y * Project.Width + x]; if (target == tile) return;
+        var layer = Layer(layerName); var (width, height) = Size(layer); if (x < 0 || y < 0 || x >= width || y >= height) return;
+        int target = layer.Cells[y * width + x]; if (target == tile) return;
         bool own = strokeName == null; if (own) BeginStroke("Flood fill"); var queue = new Queue<(int X, int Y)>(); var seen = new HashSet<int>(); queue.Enqueue((x, y));
         while (queue.TryDequeue(out var p))
         {
-            if (p.X < 0 || p.Y < 0 || p.X >= Project.Width || p.Y >= Project.Height) continue; int index = p.Y * Project.Width + p.X;
+            if (p.X < 0 || p.Y < 0 || p.X >= width || p.Y >= height) continue; int index = p.Y * width + p.X;
             if (!seen.Add(index) || layer.Cells[index] != target) continue; Paint(layerName, p.X, p.Y, tile);
             queue.Enqueue((p.X - 1, p.Y)); queue.Enqueue((p.X + 1, p.Y)); queue.Enqueue((p.X, p.Y - 1)); queue.Enqueue((p.X, p.Y + 1));
         }
@@ -137,8 +142,8 @@ public sealed class MapDocument
     public TileStamp Copy(string layerName, int x, int y, int width, int height)
     {
         if (width <= 0 || height <= 0 || (long)width * height > 1048576) throw new ArgumentOutOfRangeException(nameof(width));
-        var layer = Layer(layerName); var cells = new int[width * height];
-        for (int cy = 0; cy < height; cy++) for (int cx = 0; cx < width; cx++) cells[cy * width + cx] = x + cx >= 0 && y + cy >= 0 && x + cx < Project.Width && y + cy < Project.Height ? layer.Cells[(y + cy) * Project.Width + x + cx] : -1;
+        var layer = Layer(layerName); var (lw, lh) = Size(layer); var cells = new int[width * height];
+        for (int cy = 0; cy < height; cy++) for (int cx = 0; cx < width; cx++) cells[cy * width + cx] = x + cx >= 0 && y + cy >= 0 && x + cx < lw && y + cy < lh ? layer.Cells[(y + cy) * lw + x + cx] : -1;
         return new(width, height, cells);
     }
     public void Paste(string layer, int x, int y, TileStamp stamp)
@@ -157,7 +162,7 @@ public sealed class MapDocument
     }
     public void UpdateJsonAsset(string entry, Action<JsonObject> edit)
     {
-        byte[] old = Assets[entry]; var node = JsonNode.Parse(old)!.AsObject(); edit(node); byte[] next = ProjectCompiler.Bytes(node);
+        byte[] old = Assets[entry]; var node = ProjectStorage.ReadJsonAsset(old); edit(node); byte[] next = ProjectCompiler.Bytes(node);
         Edit("Edit asset", () => Assets[entry] = old, () => Assets[entry] = next);
     }
     public void Build(string output)
