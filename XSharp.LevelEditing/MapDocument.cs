@@ -1,0 +1,171 @@
+using System.Text.Json.Nodes;
+
+namespace XSharp.LevelEditing;
+
+public sealed record TileStamp(int Width, int Height, int[] Cells);
+
+/// <summary>Editor commands and sparse stroke history, independent of any UI or render device.</summary>
+public sealed class MapDocument
+{
+    private sealed record Change(string Name, Guid Before, Guid After, Action Undo, Action Redo, int Weight);
+    private readonly Stack<Change> undo = [], redo = [];
+    private Guid revision = Guid.NewGuid(), saved;
+    private readonly Dictionary<(string Layer, int Index), (int Tile, Guid? Terrain)> stroke = [];
+    private string? strokeName;
+    public LevelProject Project { get; }
+    public Dictionary<string, byte[]> Assets { get; }
+    public string FilePath { get; private set; }
+    public event Action? Changed;
+    public bool Dirty => revision != saved || stroke.Count != 0;
+    public bool CanUndo => undo.Count != 0;
+    public bool CanRedo => redo.Count != 0;
+    public string UndoName => undo.TryPeek(out var c) ? c.Name : "";
+    public string RedoName => redo.TryPeek(out var c) ? c.Name : "";
+    public MapDocument(LevelProject project, string path)
+    { project.Validate(); Project = project; FilePath = Path.GetFullPath(path); Assets = ProjectStorage.ReadAssets(project, path); saved = revision; }
+    public static MapDocument Open(string path) => new(ProjectStorage.Load(path), path);
+    public void Save(string? path = null)
+    {
+        EndStroke(); path = Path.GetFullPath(path ?? FilePath);
+        if (path != FilePath)
+        {
+            string root = Path.GetDirectoryName(path)!, folder = Path.GetFileNameWithoutExtension(path) + ".assets";
+            foreach (var asset in Project.Assets)
+            {
+                string relative = folder + "/" + asset.Entry;
+                ProjectStorage.AtomicWrite(Path.Combine(root, relative), s => s.Write(Assets[asset.Entry]));
+            }
+            foreach (var asset in Project.Assets) asset.File = folder + "/" + asset.Entry;
+            FilePath = path;
+        }
+        else foreach (var asset in Project.Assets)
+        {
+            string target = ProjectStorage.AssetPath(FilePath, asset);
+            if (!File.Exists(target) || !File.ReadAllBytes(target).AsSpan().SequenceEqual(Assets[asset.Entry]))
+                ProjectStorage.AtomicWrite(target, s => s.Write(Assets[asset.Entry]));
+        }
+        ProjectStorage.Save(Project, FilePath); saved = revision; Changed?.Invoke();
+    }
+    public void Edit(string name, Action undoAction, Action redoAction)
+    { EndStroke(); redoAction(); Push(name, undoAction, redoAction); }
+    private void Push(string name, Action undoAction, Action redoAction, int weight = 1)
+    {
+        Guid next = Guid.NewGuid(); undo.Push(new(name, revision, next, undoAction, redoAction, weight)); revision = next; redo.Clear();
+        var newest = undo.ToArray(); int keep = 0, total = 0;
+        while (keep < newest.Length && keep < 200 && (keep == 0 || (long)total + newest[keep].Weight <= 262144)) total += newest[keep++].Weight;
+        if (keep != newest.Length) { undo.Clear(); foreach (var edit in newest.Take(keep).Reverse()) undo.Push(edit); }
+        Changed?.Invoke();
+    }
+    public void Undo() { EndStroke(); if (undo.TryPop(out var c)) { c.Undo(); revision = c.Before; redo.Push(c); Changed?.Invoke(); } }
+    public void Redo() { EndStroke(); if (redo.TryPop(out var c)) { c.Redo(); revision = c.After; undo.Push(c); Changed?.Invoke(); } }
+    public void BeginStroke(string name = "Paint tiles") { if (strokeName != null) return; strokeName = name; stroke.Clear(); }
+    public void EndStroke()
+    {
+        if (strokeName == null) return; string name = strokeName; strokeName = null;
+        var old = new Dictionary<(string, int), (int, Guid?)>(stroke);
+        var next = old.Keys.ToDictionary(k => k, k => State(Layer(k.Item1), k.Item2)); stroke.Clear();
+        foreach (var key in old.Keys.Where(k => old[k] == next[k]).ToArray()) { old.Remove(key); next.Remove(key); }
+        if (old.Count != 0) Push(name, () => Apply(old), () => Apply(next), old.Count);
+    }
+    private TileLayer Layer(string name) => Project.Layers.Single(l => l.Name == name);
+    private static (int Tile, Guid? Terrain) State(TileLayer layer, int index) => (layer.Cells[index], layer.TerrainCells.TryGetValue(index, out var terrain) ? terrain : null);
+    private void Apply(Dictionary<(string, int), (int, Guid?)> changes)
+    { foreach (var (key, value) in changes) Assign(Layer(key.Item1), key.Item2, value.Item1, value.Item2); }
+    private static void Assign(TileLayer layer, int index, int tile, Guid? terrain)
+    { layer.Cells[index] = tile; if (terrain.HasValue) layer.TerrainCells[index] = terrain.Value; else layer.TerrainCells.Remove(index); }
+    private void Set(TileLayer layer, int x, int y, int tile, Guid? terrain)
+    {
+        if (x < 0 || y < 0 || x >= Project.Width || y >= Project.Height) return;
+        if (layer.Locked) throw new InvalidOperationException("The selected layer is locked.");
+        int index = y * Project.Width + x;
+        stroke.TryAdd((layer.Name, index), State(layer, index)); Assign(layer, index, tile, terrain);
+    }
+    public void Paint(string layerName, int x, int y, int tile)
+    {
+        bool own = strokeName == null; if (own) BeginStroke(); var layer = Layer(layerName);
+        Guid? old = x >= 0 && y >= 0 && x < Project.Width && y < Project.Height ? State(layer, y * Project.Width + x).Terrain : null;
+        Set(layer, x, y, tile, null); if (old.HasValue) Reflow(layer, x, y, old.Value); if (own) EndStroke();
+    }
+    public void PaintTerrain(string layerName, int x, int y, Guid terrainId)
+    {
+        bool own = strokeName == null; if (own) BeginStroke("Paint terrain"); var layer = Layer(layerName);
+        var terrain = Project.Terrains.Single(t => t.Id == terrainId);
+        if (terrain.Tilemap != layer.Tilemap) throw new InvalidOperationException("Terrain belongs to another layer tilemap.");
+        Guid? previous = x >= 0 && y >= 0 && x < Project.Width && y < Project.Height ? State(layer, y * Project.Width + x).Terrain : null;
+        Set(layer, x, y, terrain.Tiles.GetValueOrDefault(15), terrainId); Reflow(layer, x, y, terrainId);
+        if (previous.HasValue && previous.Value != terrainId) Reflow(layer, x, y, previous.Value);
+        if (own) EndStroke();
+    }
+    private void Reflow(TileLayer layer, int x, int y, Guid id)
+    {
+        var terrain = Project.Terrains.SingleOrDefault(t => t.Id == id); if (terrain == null) return;
+        bool Has(int cx, int cy) => cx >= 0 && cy >= 0 && cx < Project.Width && cy < Project.Height && layer.TerrainCells.GetValueOrDefault(cy * Project.Width + cx) == id;
+        foreach (var (cx, cy) in new[] { (x, y), (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+        {
+            if (!Has(cx, cy)) continue;
+            int mask = (Has(cx, cy - 1) ? 1 : 0) | (Has(cx + 1, cy) ? 2 : 0) | (Has(cx, cy + 1) ? 4 : 0) | (Has(cx - 1, cy) ? 8 : 0);
+            Set(layer, cx, cy, terrain.Tiles.GetValueOrDefault(mask, terrain.Tiles.GetValueOrDefault(15)), id);
+        }
+    }
+    public void Line(string layer, int x0, int y0, int x1, int y1, int tile)
+    {
+        bool own = strokeName == null; if (own) BeginStroke("Paint line");
+        int dx = System.Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -System.Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1, error = dx + dy;
+        while (true) { Paint(layer, x0, y0, tile); if (x0 == x1 && y0 == y1) break; int e = 2 * error; if (e >= dy) { error += dy; x0 += sx; } if (e <= dx) { error += dx; y0 += sy; } }
+        if (own) EndStroke();
+    }
+    public void Rectangle(string layer, int x0, int y0, int x1, int y1, int tile)
+    {
+        bool own = strokeName == null; if (own) BeginStroke("Fill rectangle");
+        for (int y = System.Math.Max(0, System.Math.Min(y0, y1)); y <= System.Math.Min(Project.Height - 1, System.Math.Max(y0, y1)); y++)
+            for (int x = System.Math.Max(0, System.Math.Min(x0, x1)); x <= System.Math.Min(Project.Width - 1, System.Math.Max(x0, x1)); x++) Paint(layer, x, y, tile);
+        if (own) EndStroke();
+    }
+    public void Fill(string layerName, int x, int y, int tile)
+    {
+        var layer = Layer(layerName); if (x < 0 || y < 0 || x >= Project.Width || y >= Project.Height) return;
+        int target = layer.Cells[y * Project.Width + x]; if (target == tile) return;
+        bool own = strokeName == null; if (own) BeginStroke("Flood fill"); var queue = new Queue<(int X, int Y)>(); var seen = new HashSet<int>(); queue.Enqueue((x, y));
+        while (queue.TryDequeue(out var p))
+        {
+            if (p.X < 0 || p.Y < 0 || p.X >= Project.Width || p.Y >= Project.Height) continue; int index = p.Y * Project.Width + p.X;
+            if (!seen.Add(index) || layer.Cells[index] != target) continue; Paint(layerName, p.X, p.Y, tile);
+            queue.Enqueue((p.X - 1, p.Y)); queue.Enqueue((p.X + 1, p.Y)); queue.Enqueue((p.X, p.Y - 1)); queue.Enqueue((p.X, p.Y + 1));
+        }
+        if (own) EndStroke();
+    }
+    public TileStamp Copy(string layerName, int x, int y, int width, int height)
+    {
+        if (width <= 0 || height <= 0 || (long)width * height > 1048576) throw new ArgumentOutOfRangeException(nameof(width));
+        var layer = Layer(layerName); var cells = new int[width * height];
+        for (int cy = 0; cy < height; cy++) for (int cx = 0; cx < width; cx++) cells[cy * width + cx] = x + cx >= 0 && y + cy >= 0 && x + cx < Project.Width && y + cy < Project.Height ? layer.Cells[(y + cy) * Project.Width + x + cx] : -1;
+        return new(width, height, cells);
+    }
+    public void Paste(string layer, int x, int y, TileStamp stamp)
+    {
+        BeginStroke("Paste tiles"); for (int cy = 0; cy < stamp.Height; cy++) for (int cx = 0; cx < stamp.Width; cx++) Paint(layer, x + cx, y + cy, stamp.Cells[cy * stamp.Width + cx]); EndStroke();
+    }
+    public void AddEntity(ProjectEntity entity)
+    { int index = Project.Entities.Count; Edit("Add entity", () => Project.Entities.RemoveAll(e => e.Id == entity.Id), () => Project.Entities.Insert(index, LevelProject.Clone(entity))); }
+    public void RemoveEntity(Guid id)
+    { int index = Project.Entities.FindIndex(e => e.Id == id); if (index < 0) return; var old = LevelProject.Clone(Project.Entities[index]); Edit("Delete entity", () => Project.Entities.Insert(index, LevelProject.Clone(old)), () => Project.Entities.RemoveAll(e => e.Id == id)); }
+    public void UpdateEntity(Guid id, Action<ProjectEntity> change, string name = "Edit entity")
+    {
+        var old = LevelProject.Clone(Project.Entities.Single(e => e.Id == id)); var next = LevelProject.Clone(old); change(next);
+        void Apply(ProjectEntity value) { int i = Project.Entities.FindIndex(e => e.Id == id); Project.Entities[i] = LevelProject.Clone(value); }
+        Edit(name, () => Apply(old), () => Apply(next));
+    }
+    public void UpdateJsonAsset(string entry, Action<JsonObject> edit)
+    {
+        byte[] old = Assets[entry]; var node = JsonNode.Parse(old)!.AsObject(); edit(node); byte[] next = ProjectCompiler.Bytes(node);
+        Edit("Edit asset", () => Assets[entry] = old, () => Assets[entry] = next);
+    }
+    public void Build(string output)
+    {
+        EndStroke();
+        if (Path.GetFullPath(output).Equals(FilePath, StringComparison.OrdinalIgnoreCase) || Project.Assets.Any(a => ProjectStorage.AssetPath(FilePath, a).Equals(Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase)))
+            throw new IOException("A runtime build cannot overwrite project sources.");
+        var entries = ProjectCompiler.Compile(Project, Assets);
+        ProjectStorage.AtomicWrite(output, s => ProjectCompiler.WriteArchive(entries, s));
+    }
+}
