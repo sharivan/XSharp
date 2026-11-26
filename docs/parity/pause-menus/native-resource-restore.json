@@ -12,11 +12,11 @@
     },
     "X3": {
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
-      "scriptSha256": "B3B209AC8BDA9385F38398EBB98D8176CA467625B421FDDAD6D38C8E936D2519",
-      "contexts": 2,
-      "repetitions": 4,
+      "scriptSha256": "8D1FA4CBCCAF3ABDD879F9EDD09CBE6E0CCBEE46600D4138C88F1965C00EDFDF",
+      "contexts": 131,
+      "repetitions": 262,
       "csv": "x3-restore-contexts.csv",
-      "sha256Lf": "E6599D3DD5D24B006811E33DA46A7301FBD7002FD22C27B474893FB378E05CE9"
+      "sha256Lf": "5F807824457ADC60D33ED1CC7AF4A112FB8FDFEF4FEFA63F16AF21F35CB38F2C"
     }
   },
   "escape": {
@@ -40,7 +40,7 @@
     }
   },
   "limitations": [
-    "X3 full sweep from the intro source state stops at stage 2/object 0; those unfinished results are not packaged. Its focused stage 1/8 transactions completed normally."
+    "Controlled resource transactions measure restoration costs, not scene traversal or palette correctness. Escape has seven measured contexts; broader native lag paths and non-DX9 brightness backends remain separate validation work."
   ],
   "assets": {
     "X1": {
@@ -52,13 +52,14 @@
       "sha256": "A05BBCDB7FF0BE1833EC570CD6B78F7EDD15EF92BD059DED97BF0D7897EDCD5C"
     },
     "X3": {
-      "bytes": 43473,
-      "sha256": "80B94D600A0231D81115841E860225F59D0E7815C7CB09FDEFB5BBE2DD8C5E62"
+      "bytes": 44153,
+      "sha256": "C9C9C95307BF1A788AF405D2C556C72AA84D6D0EB72E0A6D6FCF0B005BB59AE4"
     }
   },
   "validation": {
-    "headlessResourceAndMenuTests": 1155,
-    "captureToolTests": 11,
-    "mutedRuntime": "Imported X2 Gator Escape: cleanup frame 178, save/load and single game-manager handoff passed."
+    "headlessResourceAndMenuTests": 1171,
+    "captureToolTests": 13,
+    "mutedRuntime": "Imported X2 Gator Escape: cleanup frame 178, save/load and single game-manager handoff passed.",
+    "mutedSceneLighting": "X3-profile scene brightness 0/7/15, admission/resume, paused save/load, frozen simulation and 644 exact scene GPU samples passed on DX9."
   }
 }

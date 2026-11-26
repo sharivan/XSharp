@@ -224,6 +224,7 @@ def restore_context_probe(game, contexts):
   memory.write_u8(@STAGE@,context[1],"WRAM")
   memory.write_u8(@OBJECT@,context[2],"WRAM")
   memory.write_u8(@BACKGROUND@,context[3],"WRAM")
+  @RESTORE_CONTEXT@
   local restored=nil local fade=nil
   for relative=0,255 do
    step("restore-context",relative<2 and {Start=true} or nil)
@@ -231,12 +232,18 @@ def restore_context_probe(game, contexts):
    if relative>10 and phase==0 and restored==nil then restored=relative end
    if restored and memory.read_u8(@BRIGHT@,"WRAM")==2 then fade=relative break end
   end
-  assert(restored and fade,"Resource restore failed to finish within its budget")
+  if not restored or not fade then
+   dump("restore-failed")
+   error(string.format("Resource restore timeout: stage=%d object=%d background=%d repeat=%d restored=%s phase=%d brightness=%d F5=%d Q40=%d Q50=%d music=%d PC=%X",
+    context[1],context[2],context[3],repeatIndex,tostring(restored),memory.read_u8(@MENU@,"WRAM"),memory.read_u8(@BRIGHT@,"WRAM"),
+    memory.read_u8(0xF5,"WRAM"),memory.read_u8(0x40,"WRAM"),memory.read_u8(0x50,"WRAM"),memory.read_u8(0x1F60,"WRAM"),emu.getregister("PC")))
+  end
   f:write(table.concat({context[1],context[2],context[3],repeatIndex,restored,fade},",").."\n") f:flush()
  end end
  f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-'''.replace("@CONTEXTS@", ",".join(rows)).replace("@STAGE@", str(stage)).replace("@OBJECT@", str(obj)).replace("@BACKGROUND@", str(background)).replace("@MENU@", str(menu)).replace("@BRIGHT@", str(bright))
+'''.replace("@CONTEXTS@", ",".join(rows)).replace("@STAGE@", str(stage)).replace("@OBJECT@", str(obj)).replace("@BACKGROUND@", str(background)).replace("@MENU@", str(menu)).replace("@BRIGHT@", str(bright)).replace("@RESTORE_CONTEXT@",
+    '-- X3 $00:A32A..A335 saves this on admission; the intro source did not.\n  if context[1]==2 then memory.write_u8(0x1F5B,15,"WRAM") end' if game == 'X3' else '')
 
 
 def exit_restore_context_probe(game, contexts):
@@ -280,6 +287,45 @@ def exit_restore_context_probe(game, contexts):
  f:close() trace:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''.replace('@CONTEXTS@', ','.join(rows)).replace('@STAGE@', str(stage)).replace('@OBJECT@', str(obj)).replace('@BACKGROUND@', str(background)).replace('@CURSOR@', str(cursor)).replace('@EXIT_CURSOR@', str(exit_cursor)).replace('@PENDING@', str(pending)).replace('@BRIGHT@', str(bright)).replace('@MAPPED@', str(mapped)).replace('@SET_STATE@', '' if game == 'X1' else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
+
+
+def lighting_probe(game):
+    if game != 'X3': raise ValueError('Saved scene brightness currently targets the reviewed X3 stage-2 branch')
+    return r'''
+ local f=assert(io.open(ROOT.."/scene-brightness.csv","w"))
+ f:write("target,transition,relative,brightness,menu_phase,mapped,mapped_previous,mapped_pressed,saved_target\n")
+ local savedAvailability=nil local lightingActive=true
+ -- Match the engine's explicit unavailable-Zero policy through the native
+ -- availability branch, then restore its condition before any gameplay runs.
+ event.on_bus_exec(function()
+  if not lightingActive then return end
+  savedAvailability=memory.read_u8(0x1F5D,"WRAM")
+  memory.write_u8(0x1F5D,savedAvailability|0x80,"WRAM")
+ end,0xCBB2,"Lighting: unavailable Zero","System Bus")
+ event.on_bus_exec(function()
+  if savedAvailability==nil then return end
+  memory.write_u8(0x1F5D,savedAvailability,"WRAM") savedAvailability=nil
+ end,0xCC03,"Lighting: restore availability condition","System Bus")
+ for target=0,15 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  -- Admission itself must save the stage-2 brightness ($00:A32A..A335).
+  memory.write_u8(0x1FAE,2,"WRAM") memory.write_u8(0xB4,target,"WRAM")
+  for _,transition in ipairs({"opening","closing"}) do
+   for relative=0,95 do
+    step("scene-brightness",relative<2 and {Start=true} or nil)
+    local row={target,transition,relative,memory.read_u8(0xB4,"WRAM"),memory.read_u8(0x1ED9,"WRAM")}
+    for at=0xA0E,0xA12,2 do row[#row+1]=memory.read_u16_le(at,"WRAM") end
+    row[#row+1]=memory.read_u8(0x1F5B,"WRAM")
+    f:write(table.concat(row,",").."\n")
+   end
+   if transition=="opening" then
+    assert(memory.read_u8(0x1ED9,"WRAM")==2,"Lighting experiment did not enter the native menu")
+    assert(memory.read_u8(0x1F5B,"WRAM")==target,"Native admission did not preserve the requested brightness")
+   end
+  end
+ end
+ lightingActive=false f:close() assert(savestate.load(ROOT.."/opened.State",true))
+'''
 
 
 def timing_probe(game):
@@ -756,6 +802,7 @@ def main():
     parser.add_argument("--probe-pages", action="store_true")
     parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
+    parser.add_argument("--probe-scene-brightness", action="store_true", help="Trace all 16 saved X3 scene brightness values through native admission and return")
     parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
     parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled stage/objectTile/backgroundTile transfer workloads; not scene captures")
     parser.add_argument("--probe-exit-restore-contexts", type=Path, help="Controlled Escape restore workloads, requires full inventory and eligible stages")
@@ -839,6 +886,7 @@ def main():
                           (restore_queue_probe(game) if args.trace_restore_queues else "") +
                           (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
                           (exit_restore_context_probe(game, json.loads(args.probe_exit_restore_contexts.read_text(encoding="utf-8"))) if args.probe_exit_restore_contexts else "") +
+                          (lighting_probe(game) if args.probe_scene_brightness else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +

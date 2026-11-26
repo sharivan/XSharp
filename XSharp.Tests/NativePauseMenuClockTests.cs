@@ -16,6 +16,39 @@ public sealed class NativePauseMenuClockTests
     private static NativePauseMenuTiming Timing(string game) => game switch
     { "X1" => NativePauseMenuTiming.X1, "X2" => NativePauseMenuTiming.X2, "X3" => NativePauseMenuTiming.X3, _ => throw new InvalidDataException() };
     private static Stream Resource(string name) => typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream("Fixtures/" + name)!;
+    [Fact]
+    public void AllSavedSceneIntensitiesMatchOriginalX3PauseInputAndBrightness()
+    {
+        using var encoded=typeof(NativePauseMenuClockTests).Assembly.GetManifestResourceStream("Menus/X3/equipment.xmenu")!;
+        int restoredAt=SnesMenuPackage.Load(encoded).Manifest.RestoreTimings.Single(row=>row.Stage==2 && row.ObjectTile==0 && row.BackgroundTile==0).RestoredAt;
+        using var reader=new StreamReader(Resource("x3-scene-brightness.csv"));_=reader.ReadLine();
+        NativePauseMenuClock clock=null!;int held=0,previous=0,pressed=0,count=0;
+        while(reader.ReadLine() is {} line)
+        {
+            string[] row=line.Split(',');int target=int.Parse(row[0]),relative=int.Parse(row[2]);
+            if(relative==0 && row[1]=="opening")
+            {clock=new(NativePauseMenuTiming.X3.WithResourceRestore(restoredAt).WithSceneBrightness(target));clock.Open();held=previous=pressed=0;}
+            else if(relative==0)clock.Close();
+            else clock.Advance();
+            if(clock.SamplesMappedInput){previous=held;held=relative<2?4096:0;pressed=held&~previous;}
+            int original=int.Parse(row[3]);Assert.Equal(original==128?0:original,clock.Brightness);
+            Assert.Equal(int.Parse(row[5]),held);Assert.Equal(int.Parse(row[6]),previous);Assert.Equal(int.Parse(row[7]),pressed);
+            Assert.Equal(target,int.Parse(row[8]));
+            var copy=new NativePauseMenuClock(clock.Timing);copy.Restore(clock.Snapshot);Assert.Equal(clock.Brightness,copy.Brightness);count++;
+        }
+        Assert.Equal(3072,count);
+    }
+    [Fact]
+    public void SceneLightingValidatesItsRangeAndTimingComposition()
+    {
+        var engine=new Mock<BaseEngine>().Object;Assert.Equal(15,engine.SceneBrightness);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>engine.SceneBrightness=-1);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>engine.SceneBrightness=16);
+        var first=NativePauseMenuTiming.X3.WithResourceRestore(61).WithSceneBrightness(7);
+        var second=NativePauseMenuTiming.X3.WithSceneBrightness(7).WithResourceRestore(61);
+        Assert.Equal(first,second);Assert.Equal(67,first.GameplayAt);
+        Assert.Equal(NativePauseMenuTiming.X3.WithResourceRestore(61),first.WithSceneBrightness(15));
+    }
     [Theory]
     [InlineData(7, 49, 42)] [InlineData(8, 55, 50)]
     public void SavedTransitionKeepsItsOwnResourceClockAndOldEnvelopesKeepTheirBaseline(int version, int frame, int expectedFade)

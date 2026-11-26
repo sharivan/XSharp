@@ -7,7 +7,7 @@ public enum NativePauseMenuPhase { Gameplay, Opening, Active, Closing, Exiting, 
 /// <summary>Revision-pinned native NMI schedule, with Zero unavailable in X3.
 /// ExitReadyAt ends the captured black-screen cleanup; destination loading belongs to the host.</summary>
 public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt, int ClosingFadeInFirst, int GameplayAt,
-    int ExitReadyAt = 0, int OpeningLoadInputAt = 11, int ExitLoadInputAt = 0)
+    int ExitReadyAt = 0, int OpeningLoadInputAt = 11, int ExitLoadInputAt = 0, int SceneBrightness = 15)
 {
     public static NativePauseMenuTiming X1 { get; } = new(25, 33, 41, 50, 185, 10);
     public static NativePauseMenuTiming X2 { get; } = new(32, 40, 42, 51, 187);
@@ -20,7 +20,7 @@ public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt,
     public NativePauseMenuTiming WithNormalRestore(int restoredAt)
     {
         if (restoredAt is < 10 or > 254) throw new ArgumentOutOfRangeException(nameof(restoredAt));
-        return this with { ClosingFadeInFirst = restoredAt + 1, GameplayAt = restoredAt + 10,
+        return this with { ClosingFadeInFirst = restoredAt + 1, GameplayAt = restoredAt + (SceneBrightness + 1) / 2 + 2,
             ExitLoadInputAt = ExitSceneWaitFirst };
     }
     /// <summary>The native normal/Escape close branches rejoin the same restore routine.
@@ -31,6 +31,16 @@ public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt,
         int delta = result.ClosingFadeInFirst - ClosingFadeInFirst;
         return result with { ExitLoadInputAt = ExitSceneWaitFirst + delta,
             ExitReadyAt = ExitReadyAt == 0 ? 0 : ExitReadyAt + delta };
+    }
+    /// <summary>X3 $00:A32A saves the scene brightness; $00:A5A6 restores it.
+    /// Opening fades the scene out, but equipment and Escape always use full brightness.</summary>
+    public NativePauseMenuTiming WithSceneBrightness(int brightness)
+    {
+        if ((uint)brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
+        int delta = (brightness + 1) / 2 - (SceneBrightness + 1) / 2;
+        return this with { SceneBrightness = brightness, OpeningFadeInFirst = OpeningFadeInFirst + delta,
+            ActiveAt = ActiveAt + delta, OpeningLoadInputAt = OpeningLoadInputAt + delta,
+            GameplayAt = ClosingFadeInFirst + (brightness + 1) / 2 + 1 };
     }
 }
 
@@ -61,20 +71,21 @@ public sealed class NativePauseMenuClock
         Phase == NativePauseMenuPhase.Exiting && Snapshot.Frame <= 90;
     public int Brightness => Phase switch
     {
+        NativePauseMenuPhase.Gameplay => timing.SceneBrightness,
         NativePauseMenuPhase.Exiting => Snapshot.Frame <= 60 ? 15 : Snapshot.Frame <= 90 ? System.Math.Max(0, 15 - (Snapshot.Frame - 59) / 2) : 0,
         NativePauseMenuPhase.ExitReady => 0,
-        NativePauseMenuPhase.Opening => Snapshot.Frame < 8 ? System.Math.Max(0, 13 - 2 * Snapshot.Frame) :
+        NativePauseMenuPhase.Opening => Snapshot.Frame < (timing.SceneBrightness + 1) / 2 ? System.Math.Max(0, timing.SceneBrightness - 2 - 2 * Snapshot.Frame) :
             Snapshot.Frame < timing.OpeningFadeInFirst ? 0 : System.Math.Min(15, 2 * (Snapshot.Frame - timing.OpeningFadeInFirst + 1)),
         NativePauseMenuPhase.Closing => Snapshot.Frame <= 8 ? System.Math.Max(0, 15 - 2 * Snapshot.Frame) :
-            Snapshot.Frame < timing.ClosingFadeInFirst ? 0 : System.Math.Min(15, 2 * (Snapshot.Frame - timing.ClosingFadeInFirst + 1)),
+            Snapshot.Frame < timing.ClosingFadeInFirst ? 0 : System.Math.Min(timing.SceneBrightness, 2 * (Snapshot.Frame - timing.ClosingFadeInFirst + 1)),
         _ => 15
     };
     public NativePauseMenuClock(NativePauseMenuTiming timing)
     {
         ArgumentNullException.ThrowIfNull(timing);
         if (timing.OpeningFadeInFirst < 9 || timing.ActiveAt != timing.OpeningFadeInFirst + 8 ||
-            timing.ClosingFadeInFirst < 10 || timing.GameplayAt != timing.ClosingFadeInFirst + 9 ||
-            timing.OpeningLoadInputAt < 8 || timing.OpeningLoadInputAt >= timing.OpeningFadeInFirst ||
+            (uint)timing.SceneBrightness > 15 || timing.ClosingFadeInFirst < 10 || timing.GameplayAt != timing.ClosingFadeInFirst + (timing.SceneBrightness + 1) / 2 + 1 ||
+            timing.OpeningLoadInputAt < 0 || timing.OpeningLoadInputAt >= timing.OpeningFadeInFirst ||
             timing.ExitLoadInputAt < 0 || timing.ExitLoadInputAt > 1024 ||
             timing.ExitReadyAt != 0 && timing.ExitReadyAt <= timing.ExitSceneWaitFirst)
             throw new ArgumentException("Invalid native pause transition schedule.");

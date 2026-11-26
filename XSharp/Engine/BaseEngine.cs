@@ -2543,6 +2543,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         selectedSubTank = 0;
         paused = false;
         ResetNativePauseTransition();
+        SceneBrightness = 15;
         lock (this)
         {
             loadingLevel = true;
@@ -3060,9 +3061,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         SetRenderTarget(0, backBuffer);
-        nativePauseStageBrightnessApplied = NativePauseStageBrightness is int brightness && brightness < 15 &&
+        int brightness = NativePauseStageBrightness ?? SceneBrightness;
+        nativePauseStageBrightnessApplied = brightness < 15 &&
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
-        if (!nativePauseStageBrightnessApplied) DrawTexture(stageTexture, null, SAMPLER_STATE_LINEAR);
+        if (!nativePauseStageBrightnessApplied)
+        {
+            DrawTexture(stageTexture, null, SAMPLER_STATE_LINEAR);
+            if (NativePauseStageBrightness == null && brightness < 15)
+                FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
+        }
 
         if (nextFrame)
         {
@@ -3798,16 +3805,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = serializer.ReadBool();
 
         string consoleState = null, outputState = null, pauseMenuState = null;
+        int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
             else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8") pauseMenuState = payload;
+            else if (extension == "xsharp-scene-brightness:v1" && int.TryParse(payload, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out var intensity) && intensity is >= 0 and <= 15) restoredSceneBrightness = intensity;
             else throw new InvalidDataException("Unknown save-state extension.");
         }
 
         serializer.Resolve();
+        SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
         else nativePauseController.Open(0);
         if (consoleState != null) RestoreConsoleSnapshot(consoleState);
@@ -4035,6 +4046,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-pause-menu:v8", false);
             serializer.WriteString(nativeMenuState, false);
+        }
+        if (SceneBrightness != 15)
+        {
+            serializer.WriteString("xsharp-scene-brightness:v1", false);
+            serializer.WriteString(SceneBrightness.ToString(System.Globalization.CultureInfo.InvariantCulture), false);
         }
 
         writer.Flush();
