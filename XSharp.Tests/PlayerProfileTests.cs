@@ -20,8 +20,11 @@ public sealed class PlayerProfileTests
         var engine=new Mock<BaseEngine>().Object;
         engine.PlayerProfile=profile;
         Assert.Equal(profile.Physics,engine.PlayerPhysics); Assert.Equal(profile.Buster,engine.PlayerBuster); Assert.Equal(profile.Audio,engine.CommonAudio);
+        Assert.Equal(game, engine.PauseMenu.SourceGame);
+        engine.PauseMenu = PauseMenuProfile.Custom;
         engine.PlayerBuster=BusterProfile.Custom;
         Assert.Equal(profile.Physics,engine.PlayerPhysics); Assert.Equal(BusterProfile.Custom,engine.PlayerBuster);
+        Assert.Equal(PauseMenuProfile.Custom, engine.PauseMenu);
         using var stream=new MemoryStream();
         using(var writer=new BinaryWriter(stream,System.Text.Encoding.UTF8,true))
         using(var output=new EngineBinarySerializer(writer)) output.WriteValue(typeof(PlayerProfile),profile);
@@ -29,6 +32,19 @@ public sealed class PlayerProfileTests
         using var reader=new BinaryReader(stream);
         using var input=new EngineBinarySerializer(reader);
         Assert.Equal(profile,input.ReadValue(typeof(PlayerProfile)));
+    }
+    [Theory]
+    [InlineData("x1"), InlineData("x2"), InlineData("x3")]
+    public void RestoringPlayerBundleRetainsIndependentHostMenuUntilItsOwnEnvelopeIsRead(string name)
+    {
+        var engine = new Mock<BaseEngine>().Object;
+        var menu = PauseMenuProfile.X3 with { Name = "independent-host-menu" };
+        engine.PauseMenu = menu;
+        typeof(BaseEngine).GetMethod("ApplyPlayerProfile", System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, [PlayerProfile.FromName(name), false]);
+        Assert.Same(menu, engine.PauseMenu);
+        engine.PlayerProfile = PlayerProfile.FromName(name);
+        Assert.Equal(PlayerProfile.FromName(name).PauseMenu, engine.PauseMenu);
     }
     [Fact]
     public void CustomBundleRetainsHostPhysicsUnlessItExplicitlySuppliesOne()

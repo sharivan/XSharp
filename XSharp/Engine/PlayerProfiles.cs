@@ -30,19 +30,23 @@ public abstract partial class BaseEngine
     }
 
     /// <summary>Applies the bundle before loading a level. The host may subsequently override
-    /// physics, buster or common audio independently during the same configuration phase.</summary>
+    /// physics, buster, common audio or pause menu independently during the same configuration phase.</summary>
     public PlayerProfile PlayerProfile
     {
         get => playerProfile;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value); value.Validate();
-            if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
-                throw new InvalidOperationException("Select the player profile before loading the level.");
-            PlayerBuster = value.Buster;
-            CommonAudio = value.Audio;
-            if (value.Physics != null) PlayerPhysics = value.Physics;
-            playerProfile = value;
-        }
+        set => ApplyPlayerProfile(value, applyPauseMenu: true);
+    }
+    private void ApplyPlayerProfile(PlayerProfile value, bool applyPauseMenu)
+    {
+        ArgumentNullException.ThrowIfNull(value); value.Validate();
+        if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
+            throw new InvalidOperationException("Select the player profile before loading the level.");
+        PlayerBuster = value.Buster;
+        CommonAudio = value.Audio;
+        if (value.Physics != null) PlayerPhysics = value.Physics;
+        // Native menu state restores separately, including a menu from another family.
+        // Older saves did not encode this default and must retain the host's presentation.
+        if (applyPauseMenu) PauseMenu = value.PauseMenu;
+        playerProfile = value;
     }
 }

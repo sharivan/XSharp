@@ -76,7 +76,8 @@ internal static class NativePauseMenuSmoke
     }
     public static void Configure(BaseEngine engine, OriginalGame game = OriginalGame.X2)
     {
-        engine.PauseMenu = PauseMenuProfile.FromName(game.ToString());
+        // Exercise the plain C# bundle default, rather than assigning its menu separately.
+        engine.PlayerProfile = PlayerProfile.FromName(game.ToString());
         if (game == OriginalGame.X3)
         {
             engine.PauseMenu = engine.PauseMenu with { ExtensionPages = [new("fixture", "Host page fixture")] };
