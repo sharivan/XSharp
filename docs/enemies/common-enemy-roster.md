@@ -65,7 +65,7 @@ entity factory; they are not additional original object-event IDs.
 | Amenhopper | `20` | Hop / None |
 | ArmorSoldier | `2F` | Native foot/boarding/armored controller |
 | ArmorSoldierPilot | `2F` | Native foot gunner / straight orb |
-| BallDeVoux | `27` | Hop / None |
+| BallDeVoux | `27` | Native fall/bounce, unfolding attack and ball travel; calibration deferred |
 | BattonBone | `2D` | Dive / None |
 | BattonM501 | `2D` | Dive / None |
 | Compressor | `39` | Drop / None |

@@ -169,3 +169,12 @@ steps. Preserve this distinction in editor integrations and progress reporting.
 [Armor Soldier and its on-foot variant](../../objects/x1-ride-armor.md) now use the
 original boarding/occupied/gunner states. Their direct adaptation does not change
 the zero count of complete native runtime parity certifications.
+
+[Ball de Voux](ball-de-voux-source.json) now runs a direct source-derived live
+controller: gravity/bounce, ground deceleration, script-entry unfolding/contact,
+ball displacement/turning and alternate damage/terrain shapes. Five native
+selectors and movement/probe tables are embedded data. Its own bounded control
+has no sound queues; shared hit11/punch3C and destruction23 are covered by the
+existing X1 audio profile. Lethal damage drops before explosion, while embedded
+self-destruction skips drops. Functional delivery precedes paired native-stage
+fine tuning; the complete-parity count remains unchanged.

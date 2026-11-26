@@ -188,11 +188,83 @@
     {
       "game": "X1",
       "actor": "BallDeVoux",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "82D1DE",
+          "length": 827,
+          "sha256": "918F5B1375668023AC14A9CD9343107267062EAFF675FF25B55614B1D427F0F6",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        },
+        {
+          "address": "86CD48",
+          "length": 50,
+          "sha256": "F4CBD99AEA70C9E5B74F4B3F1C01AB004FD5AF5743B26A2F3D5A2BF757C0A9A2",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        },
+        {
+          "address": "86EF7D",
+          "length": 30,
+          "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 213,
+          "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 27,
+          "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+          "source": "docs/enemies/native/ball-de-voux-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "849E65",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 60,
+              "context": "Common",
+              "name": "Ride Armor Punch Impact"
+            }
+          ]
+        },
+        {
+          "address": "849E79",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 17,
+              "context": "Common",
+              "name": "Enemy Damage"
+            }
+          ]
+        },
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Direct source-derived live body enabled. Own bounded control has no sound queue calls; shared receiver11/3C and destruction23 apply.221 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass; detailed original-stage calibration deferred.",
       "eventId": 39,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/BallDeVoux.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/BallDeVoux.json",
+      "semanticReview": "docs/enemies/native/ball-de-voux-source.json"
     },
     {
       "game": "X1",
@@ -3353,7 +3425,7 @@
   ],
   "summary": {
     "entries": 119,
-    "entriesWithSourceSpans": 57,
-    "queueCandidateReferences": 55
+    "entriesWithSourceSpans": 58,
+    "queueCandidateReferences": 58
   }
 }

@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "BallDeVoux",
+  "eventId": 39,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "82D1DE",
+  "sourcePacket": "x1/27-ball-de-voux",
+  "spans": [
+    {
+      "address": "82D1DE",
+      "length": 827,
+      "sha256": "918F5B1375668023AC14A9CD9343107267062EAFF675FF25B55614B1D427F0F6",
+      "purpose": "Complete dispatch, initialization, fall/bounce, deceleration, unfolding, rolling/turning and embedded checks"
+    },
+    {
+      "address": "86CD48",
+      "length": 50,
+      "sha256": "F4CBD99AEA70C9E5B74F4B3F1C01AB004FD5AF5743B26A2F3D5A2BF757C0A9A2",
+      "purpose": "Two combat/terrain descriptors, extra attack shape and movement/support probe tables"
+    },
+    {
+      "address": "86EF7D",
+      "length": 30,
+      "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+      "purpose": "Damage selector1 used in ball mode"
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "purpose": "Damage selector3 used in fall/unfold modes"
+    },
+    {
+      "address": "849E10",
+      "length": 213,
+      "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA",
+      "purpose": "Shared weapon receiver: ordinary hit11 and Ride Armor punch3C"
+    },
+    {
+      "address": "84A4AB",
+      "length": 27,
+      "sha256": "7BF81770B4B5E60D963F5C73D9A902F1D0E84CE762DA2CB9D584E5AE0338CEE2",
+      "purpose": "Shared centered explosion queues23 before visual allocation"
+    }
+  ],
+  "auditStatus": "Direct source-derived live body enabled. Own bounded control has no sound queue calls; shared receiver11/3C and destruction23 apply.221 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass; detailed original-stage calibration deferred.",
+  "states": {
+    "2": "Falling bounce (phase0), then directional six-subpixel deceleration (phase2)",
+    "4": "Unfold/attack sequence; discrete native frame-entry displacements and support checks",
+    "6": "Native ball travel, alternate hit/terrain box and damage selector; turning animation or fall transition"
+  },
+  "subtypes": "0 keeps resource default facing left; other low-byte values face X; bit80 starts in ball mode with selector0/colliderCD52/damage row1.",
+  "physics": {
+    "gravity": 48,
+    "bounceThreshold": -640,
+    "bounceImpulse": 512,
+    "groundSpeed": 384,
+    "deceleration": 6,
+    "fallClamp": "D29F is A9 1C 00 (LDA #$001C), not an actor Upward read. BPL always skips the apparent -1280 assignment; preserve literal behavior.",
+    "terrain": "Reviewed X1 NPC terrain resolver; imported collision samples use WORLD_OFFSET. Falling box(-1,0,11,9,7), ball box(-1,16,9,25,10)."
+  },
+  "animation": {
+    "assemblyId": 49,
+    "table": "AFBB3E",
+    "selectors": 5,
+    "frameCount": 44,
+    "scriptFile": "XSharp.Enemies.X1/Assets/Enemies/BallDeVoux.animations.json",
+    "events": "Raw frame-entry bit17 controls displacement; it is independent of script flags0F. Repeated rendered frames must not apply displacement/contact again."
+  },
+  "combat": {
+    "health": 4,
+    "contact": 1,
+    "selectors": {
+      "3": [
+        1,
+        2,
+        4
+      ],
+      "1": [
+        2,
+        4,
+        6
+      ]
+    },
+    "wideContact": "On unfolding frame-entry flags40 only, descriptorCD5C center(-26,+6), half(15,4).",
+    "deathOrder": "Lethal weapon: drop1 then explosion23. Embedded self-destruction: explosion23 without drop."
+  },
+  "boundaries": [
+    "No original-stage or paired BizHawk replay comparison is claimed.",
+    "Shared core explosion graphics, native slot ordering, weapon hitstop and global clock remain later calibration.",
+    "Custom/cross-game weapon profiles retain configured damage; X1 native weapon indices use reviewed tables."
+  ],
+  "nativeRuntimeParity": "not verified",
+  "validation": {
+    "selectedPassed": 221,
+    "selectedFailed": 0,
+    "selectedSkipped": 0,
+    "sourceRomEnabled": true,
+    "audioAuditPassed": 6,
+    "liveChecks": "Headless engine reaches unfolding and ball mode, performs one native physics step, uses own original animation and does not spawn generic shots or invent action cues.",
+    "boundary": "Not a GPU/BizHawk paired-stage or sound-waveform validation."
+  }
+}
