@@ -1,0 +1,317 @@
+[
+  {
+    "Game": "X2",
+    "Name": "second-full-hp31-0",
+    "ExpectedBgraSha256": "3F709AA179F5231D24BBC1B2F823CFD33CBC3EA503E01C5BBD08D0BED338FD34",
+    "OriginalPngSha256": "E7A61D4F8347754296FE9D252D1BE205503AD83F4A6A6FCA756E0036B68EEBDE",
+    "View": {
+      "Health": 31,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        14,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X2",
+    "Name": "second-full-hp31-2",
+    "ExpectedBgraSha256": "3F709AA179F5231D24BBC1B2F823CFD33CBC3EA503E01C5BBD08D0BED338FD34",
+    "OriginalPngSha256": "E7A61D4F8347754296FE9D252D1BE205503AD83F4A6A6FCA756E0036B68EEBDE",
+    "View": {
+      "Health": 31,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        14,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X2",
+    "Name": "second-full-hp31-28",
+    "ExpectedBgraSha256": "F47BB5F006C4C16DB4CB62B5EA3CEEB44F23664B3211FCCA33087EA66328714C",
+    "OriginalPngSha256": "D278D59BA9634F8179FB843DC1853B9B9FD0A552164FD3319EAC22CFB20CEAFB",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        7,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X2",
+    "Name": "second-full-hp31-56",
+    "ExpectedBgraSha256": "FBA68AD9F83E71B37A4594A90FC5250907F65ADBCF07B54C5E903E2D135A7B79",
+    "OriginalPngSha256": "EFB4DFEA8BEBF57D67D580AEB9279B703BED74AF24609A2E3D6B83C938CBEA43",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        0,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X2",
+    "Name": "second-full-hp31-60",
+    "ExpectedBgraSha256": "0C2F92F9F4B399E38BC5354F490F8CECDB597299BFDC0B7B56799635B0C05FEA",
+    "OriginalPngSha256": "56A78FA4FB50B07CE02E21740DFA1B6E79BB12491E0BB80983DB3BF46FB2B4A2",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        10,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X3",
+    "Name": "second-full-hp31-0",
+    "ExpectedBgraSha256": "EEFF177122F3B4458771F219B81D395892CCE08EC8C4F17C6897F19896D9C4CA",
+    "OriginalPngSha256": "91F80BD7E8CC81ACC63064CE22920C28D2845C3134197FE6A17ECCC1FF0A1D03",
+    "View": {
+      "Health": 31,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        14,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X3",
+    "Name": "second-full-hp31-2",
+    "ExpectedBgraSha256": "EEFF177122F3B4458771F219B81D395892CCE08EC8C4F17C6897F19896D9C4CA",
+    "OriginalPngSha256": "91F80BD7E8CC81ACC63064CE22920C28D2845C3134197FE6A17ECCC1FF0A1D03",
+    "View": {
+      "Health": 31,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        14,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X3",
+    "Name": "second-full-hp31-28",
+    "ExpectedBgraSha256": "7AA829130A0FA6BF64648FDF4FDB1C82EF925CD992EF35187E0B2C31577D2515",
+    "OriginalPngSha256": "B14624F24CE12C2F376487603425E6438601558F33E6300C0BBD57D61D7E4DB2",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        7,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X3",
+    "Name": "second-full-hp31-56",
+    "ExpectedBgraSha256": "8861703FBD6B2F4E4AF4DC7A9F65A0B09BE15C251D22C5373A437488AB3E210B",
+    "OriginalPngSha256": "F2EE054B0EFF9D37AEAAA08E50CF4A8B8938CC5AB3E95CAB7F7D5C0EDB1C6C73",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        7,
+        0,
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "Game": "X3",
+    "Name": "second-full-hp31-60",
+    "ExpectedBgraSha256": "A44CD67CDF5F6447BDDFFD6FD78A844B700FB6A14D9E79F9DF74A9F7FBF95889",
+    "OriginalPngSha256": "BE9BD584B3E3DD494686A4FB960DCEED9BE9E57428637A358C4350B461A67143",
+    "View": {
+      "Health": 32,
+      "HealthCapacity": 32,
+      "Lives": 2,
+      "ArmorMask": 15,
+      "Cursor": 12,
+      "PreviewWeapon": 0,
+      "WeaponEnergy": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "TankEnergy": [
+        10,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+]

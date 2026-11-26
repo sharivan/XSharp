@@ -60,6 +60,77 @@ def buffer_probe(game, first_offset=0, last_offset=48):
 '''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset))
 
 
+def zero_parts_probe(game):
+    if game != "X2": raise ValueError("Zero-part collection targets the X2 equipment menu")
+    return r'''
+ for _,armor in ipairs({0,15}) do for inventory=0,1 do for parts=0,7 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  for slot=0,9 do memory.write_u8(0x1FBB+slot*2,inventory==1 and 0x5C or 0,"WRAM") end
+  memory.write_u8(0x1FD0,armor,"WRAM")
+  for part=0,2 do memory.write_u8(0x1FD6+part,parts&(1<<part)~=0 and 0x80 or 0,"WRAM") end
+  for i=1,2 do step("zero-parts-open",{Start=true}) end
+  for i=1,60 do step("zero-parts-settle") end
+  dump("zero-parts-"..armor.."-"..inventory.."-"..parts)
+ end end end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def reserve_transfer_probe(game, images_only=False):
+    if game not in ("X2", "X3"):
+        raise ValueError("This transfer probe targets the X2/X3 reserve dispatcher")
+    tanks, capacity, sound = (0x1FB6,0x1FD1,0x008549) if game == "X2" else (0x1FB7,0x1FD2,0x01802B)
+    return r'''
+ local f=assert(io.open(ROOT.."/reserve-transfer.csv","w"))
+ f:write("layout,health,action,selected,relative,hp,tank0,tank1,tank2,tank3,cursor,substate,countdown,remaining,full,lock,mapped,previous,pressed,cues\n")
+ local cues={}
+ event.on_bus_exec(function() cues[#cues+1]=emu.getregister("A")&255 end,@SOUND@,"Reserve sound commands","System Bus")
+ local layouts={
+  {name="first-full",values={14,7,3,0},selected=0},
+  {name="first-partial",values={7,14,3,0},selected=0},
+  {name="second-full",values={7,14,3,0},selected=1},
+  {name="third-partial",values={7,14,3,0},selected=2},
+  {name="empty",values={7,14,3,0},selected=3},
+  {name="ownership-gap",values={7,-1,14,3},selected=2}}
+ for _,layout in ipairs(@LAYOUTS@) do for _,hp in ipairs(@HEALTH@) do
+  for _,action in ipairs(@ACTIONS@) do
+   assert(savestate.load(ROOT.."/before.State",true))
+   for slot=0,3 do local value=layout.values[slot+1] memory.write_u8(@TANKS@+slot,value<0 and 0 or 0x80|value,"WRAM") end
+   memory.write_u8(0x09FF,hp,"WRAM") memory.write_u8(@CAPACITY@,32,"WRAM")
+   for i=1,2 do step("transfer-open",{Start=true}) end
+   for i=1,@OPEN_WAIT@ do step("transfer-opening") end
+   -- Enter the reserve pane through its native navigation so label layers,
+   -- palette attributes and window state are updated, not only the cursor byte.
+   local path={"Right"}
+   if layout.selected%2==1 then path[#path+1]="Right" end
+   if layout.selected>=2 then path[#path+1]="Down" end
+   for _,button in ipairs(path) do step("transfer-navigate",{[button]=true}) step("transfer-release") end
+   for i=1,4 do step("transfer-prepare") end
+   assert(memory.read_u8(0x1EE2,"WRAM")==2*(11+layout.selected),"Native reserve route selected the wrong slot")
+   for relative=0,63 do
+    cues={}
+    local pad={Y=relative==0}
+    if action=="held-start" and relative>=4 then pad.Start=true end
+    if action=="pulse-down" and relative==4 then pad.Down=true end
+    step("transfer",pad)
+    local row={layout.name,hp,action,layout.selected,relative,memory.read_u8(0x09FF,"WRAM")}
+    for slot=0,3 do row[#row+1]=memory.read_u8(@TANKS@+slot,"WRAM") end
+    row[#row+1]=memory.read_u8(0x1EE2,"WRAM")/2
+    for _,at in ipairs({0x1EDB,0x1F02,0x1F03,0x1F05,0x1F0C}) do row[#row+1]=memory.read_u8(at,"WRAM") end
+    for at=0xA0E,0xA12,2 do row[#row+1]=memory.read_u16_le(at,"WRAM") end
+    row[#row+1]=table.concat(cues,"|")
+    f:write(table.concat(row,",").."\n")
+    if layout.name=="second-full" and hp==31 and action=="none" and (relative==0 or relative==2 or relative==28 or relative==56 or relative==60) then
+     dump("transfer-second-full-"..relative)
+    end
+   end
+  end
+ end end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''.replace("@LAYOUTS@", "{layouts[3]}" if images_only else "layouts").replace("@HEALTH@", "{31}" if images_only else "{1,31,32}").replace("@ACTIONS@", '{"none"}' if images_only else '{"none","held-start","pulse-down"}').replace("@OPEN_WAIT@",str(42 if game=="X2" else 47)).replace("@TANKS@",str(tanks)).replace("@CAPACITY@",str(capacity)).replace("@SOUND@",str(sound))
+
+
 def opening_input_probe(game):
     mapped = 0xBDE if game == "X1" else 0xA0E
     active = {"X1": 33, "X2": 40, "X3": 45}[game]
@@ -561,11 +632,15 @@ def main():
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
+    parser.add_argument("--probe-zero-parts", action="store_true", help="Capture X2 Zero-part display masks before/after all eight stage weapons")
     parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
     parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
     parser.add_argument("--probe-exit-timing", action="store_true", help="Record native exit confirmation wait/fade and player return")
     parser.add_argument("--probe-exit-eligibility", action="store_true", help="Trace paused native stage-exit admission without traversing scenes")
     parser.add_argument("--probe-empty-reserve", action="store_true", help="Trace X1 empty-reserve underflow and compaction")
+    parser.add_argument("--accurate-video", action="store_true", help="Throttle the private emulator to render dynamic reference frames without fast-forward skipping")
+    parser.add_argument("--probe-reserve-images", action="store_true", help="Capture a focused X2/X3 reserve display sequence")
+    parser.add_argument("--probe-reserve-transfer", action="store_true", help="Trace X2/X3 reserve transfer, compaction, mapped input and sound")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
@@ -595,8 +670,8 @@ def main():
             p = output / "paths" / entry["System"] / entry["Type"].replace("/", "_")
             p.mkdir(parents=True, exist_ok=True)
             entry["Path"] = str(p)
-    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=False,
-                  VSyncThrottle=False, Unthrottled=True, RunInBackground=True,
+    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=args.accurate_video,
+                  VSyncThrottle=False, Unthrottled=not args.accurate_video, SpeedPercent=100, RunInBackground=True,
                   AcceptBackgroundInput=False, SingleInstanceMode=False, StartPaused=True,
                   SkipLagFrame=False, FrameSkip=0, AutoMinimizeSkipping=False)
     for key, value in config.items():
@@ -626,7 +701,9 @@ def main():
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
+                          (zero_parts_probe(game) if args.probe_zero_parts else "") +
                           (reserve_activation_probe(game) if args.probe_reserve else "") +
+                          (reserve_transfer_probe(game, args.probe_reserve_images) if args.probe_reserve_transfer or args.probe_reserve_images else "") +
                           (empty_reserve_probe(game) if args.probe_empty_reserve else "") +
                           (exit_eligibility_probe(game) if args.probe_exit_eligibility else "") +
                           (exit_timing_probe(game) if args.probe_exit_timing else ""),
@@ -656,7 +733,7 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input else 180)
+                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer else 180)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()
@@ -674,7 +751,7 @@ def main():
         raise RuntimeError("Expected a native 256x224 reference; disable display scaling/filters in the private config")
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
-    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory,
+    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),

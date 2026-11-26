@@ -7,6 +7,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
+using XSharp.Engine.Sound;
 using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
@@ -198,7 +199,7 @@ internal static class NativePauseMenuSmoke
             engine.PauseMenu = engine.PauseMenu with { ExtensionPages = [new("fixture", "Host page fixture")] };
             engine.RegisterPauseMenuExtension("fixture", new FixturePausePage());
         }
-        engine.CommonAudio = CommonAudioProfile.FromName(game.ToString());
+        engine.CommonAudio = CommonAudioProfile.X1; // Exercise X2/X3 menu cues independently of common gameplay audio.
         engine.RegisterSpecialWeapon(new("native-menu-fixture", "Native menu fixture", 28, 1), _ => false);
         engine.BindNativePauseMenuWeapon(1, "native-menu-fixture");
     }
@@ -206,6 +207,11 @@ internal static class NativePauseMenuSmoke
     {
         var manager = (CampaignGameManager)engine.GameManager;
         var player = engine.Player;
+        var reserveCues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += request =>
+        {
+            if (request.Action is "Health recovery tick" or "Native reserve health tick") reserveCues.Add(request);
+        };
         player.Invincible = true;
         Require(engine.LevelAssetsPrecached && engine.TryUnlockWeapon("native-menu-fixture"), "Native equipment was not prepared.");
         Require(manager.TryCollect(PersistentItemKind.SubTank, "native-menu-tank"), "Failed to acquire a reserve.");
@@ -277,7 +283,11 @@ internal static class NativePauseMenuSmoke
         using (var reader = new BinaryReader(transferSaved, Encoding.UTF8, true)) engine.Deserialize(reader);
         Require(game == OriginalGame.X1 ? manager.Context.NativeX1Reserves?.Bank.Selected >= 0 && manager.Context.NativeX1Reserves.Bank.Gain == 1 : manager.Context.ActiveSubTank?.Game == game,
             "Save/load lost native reserve activation state.");
+        reserveCues.Clear();
         for (int tick = 0; tick < 64; tick++) Tick(XSharp.Engine.Keys.NONE);
+        Require(reserveCues.Count == (game == OriginalGame.X1 ? 14 : 28) && reserveCues.All(cue =>
+            cue.Game == game && cue.Context == "Common" && cue.Command == (game == OriginalGame.X1 ? 0x0C : 0x15)),
+            "Reserve cues followed the common audio profile instead of the native menu.");
         Require(engine.Player.Health == engine.HealthCapacity && manager.Context.ActiveSubTank == null && (game != OriginalGame.X1 || manager.Context.NativeX1Reserves.Bank.Selected == -1), "Native reserve transfer did not finish.");
         Require(engine.FrameCounter == frame && engine.RNG.Value == rng && engine.Player.Origin == position,
             "Menu input advanced the stage simulation.");

@@ -405,6 +405,35 @@ early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
 Transition input and menu clocks remain independent of stage simulation.
 
+## X2/X3 reserve-transfer audit
+
+[The transfer record](parity/pause-menus/native-reserve-transfers.json) and two
+CSV traces retain 6,912 native frames with HP, raw reserve bytes, remaining/countdown
+fields, input history and sound commands. Headless campaign tests compare 1,920
+normal-inventory rows directly against the engine: activation denial, two-update
+cadence, partial/full drain, compaction and one native `$15` cue per HP tick.
+The full reserve continues to drain after reaching full HP. Menu tick audio now
+uses the menu's source game independently of the common gameplay audio profile.
+Muted X2/X3 runtime smokes deliberately use X1 common audio and verify the menu's
+28 native tick requests after transfer save/load.
+
+Ten focused transfer images compare 573,440 exact pixels, including activation,
+healing, drain, compaction and settled display. The displayed values trail CPU
+state by one NMI. A cursor-only forced setup was rejected for graphics because
+it missed native label/palette updates; the retained probe enters the pane with
+actual Right/Down input. Likewise, an unthrottled X3 screenshot was observed to
+retain an older meter while same-frame VRAM was correct. `--accurate-video`
+uses the private configuration's clock throttle to capture each dynamic image;
+all ten throttled image comparisons agree. This is an observed capture limit,
+not evidence of a different X3 drain algorithm. The [BizHawk 2.11 client API](https://github.com/TASEmulators/BizHawk/blob/427556b5ef3ac437eba754d90c5e7e9096c9a8df/src/BizHawk.Client.Common/Api/Classes/EmuClientApi.cs)
+separates frame advancement/rendering and frontend screenshot capture.
+
+The raw ownership-gap experiment is retained separately from normal inventory:
+X2/X3 sum only the contiguous owned prefix, clear all four energy fields and
+repack from slot zero. Native pickup acquisition uses the first unowned slot,
+which keeps ordinary ownership contiguous. The engine's authored inventory maps
+that acquisition order to contiguous menu slots.
+
 ## Native stage exit
 
 [Exit evidence](parity/pause-menus/native-exits.json) pins the source gates,
@@ -481,6 +510,9 @@ dotnet run --project tools/PauseMenuRasterProbe -c Release -- <capture-directory
 
 `--probe-empty-reserve` opens each controlled X1 inventory through the native
 menu initializer, then records the full drain and selected PPU snapshots.
+`--probe-reserve-transfer` records X2/X3 transfer/cue/input sweeps.
+`--probe-reserve-images --accurate-video` captures the focused transfer images.
+`--probe-zero-parts` captures X2 part masks before/after acquiring all eight stage weapons.
 `--probe-opening-input` sweeps pulse/held Down and Start from each entry offset.
 `--probe-timing` records 96 opening and 96 closing video-frame rows with
 brightness, lag, phases, raw/mapped input and player state. X1 brightness is
