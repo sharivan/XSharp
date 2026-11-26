@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "kind": "pause-menu",
+  "base": "x3",
+  "name": "test-x3-extensions",
+  "title": "Pause",
+  "extensionPages": [
+    { "id": "input", "title": "Controls" },
+    { "id": "graphics", "title": "Graphics" }
+  ]
+}

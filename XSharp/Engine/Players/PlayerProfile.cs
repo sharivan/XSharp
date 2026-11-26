@@ -21,6 +21,9 @@ public abstract record PlayerProfile
     public CommonAudioProfile Audio { get; init; } = CommonAudioProfile.Custom;
     public string SpriteSheetName { get; init; } = "X";
     public string NormalPaletteName { get; init; } = "x1NormalPalette";
+    /// <summary>Menu supplied by this player bundle. Computed to preserve the
+    /// serialized field layout of existing player-profile save envelopes.</summary>
+    public virtual PauseMenuProfile PauseMenu => PauseMenuProfile.Custom;
     /// <summary>The built-in legacy projection is not native X1/X2/X3 OAM/armor art.</summary>
     public bool UsesLegacyVisualProjection => SpriteSheetName == "X";
     public void Validate()
@@ -39,13 +42,16 @@ public abstract record PlayerProfile
 [Serializable] public record CustomPlayerProfile : PlayerProfile;
 [Serializable] public sealed record MegaManXPlayerProfile : PlayerProfile
 {
+    public override PauseMenuProfile PauseMenu => PauseMenuProfile.X1;
     public MegaManXPlayerProfile() { Name = "x1"; SourceGame = OriginalGame.X1; Physics = PlayerPhysicsProfile.MegaManX; Buster = BusterProfile.X1; Audio = CommonAudioProfile.X1; }
 }
 [Serializable] public sealed record MegaManX2PlayerProfile : PlayerProfile
 {
+    public override PauseMenuProfile PauseMenu => PauseMenuProfile.X2;
     public MegaManX2PlayerProfile() { Name = "x2"; SourceGame = OriginalGame.X2; Physics = PlayerPhysicsProfile.MegaManX2; Buster = BusterProfile.X2; Audio = CommonAudioProfile.X2; }
 }
 [Serializable] public sealed record MegaManX3PlayerProfile : PlayerProfile
 {
+    public override PauseMenuProfile PauseMenu => PauseMenuProfile.X3;
     public MegaManX3PlayerProfile() { Name = "x3"; SourceGame = OriginalGame.X3; Physics = PlayerPhysicsProfile.MegaManX3; Buster = BusterProfile.X3; Audio = CommonAudioProfile.X3; }
 }
