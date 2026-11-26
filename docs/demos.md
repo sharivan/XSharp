@@ -125,3 +125,10 @@ The second argument is optional. The probe records 360 ticks with movement, jump
 Local validation also loaded an exported 7,600-frame Mega Man X2 USA movie through the installed BizHawk 2.11 `BasicMovieInfo` reader. This establishes archive recognition and input-count preservation. Running that export in the original game and measuring XSharp/original physics parity remain separate checks. No ROM, original movie or complete native state/trace is committed. Selected controller observations and source hashes are retained as regression evidence under `docs/parity`.
 
 BK2 reference implementation: [BizHawk movie code](https://github.com/TASEmulators/BizHawk/tree/master/src/BizHawk.Client.Common/movie/bk2).
+
+The [developer console](developer-console.md) also records successful world-changing
+commands in an optional integrity-checked `XSharp.Console.json` timeline. Replay
+executes them once before the corresponding upcoming input frame, using the
+initial console snapshot. Live world edits are blocked during replay. Movies
+with these XSharp-only commands cannot be exported as original-game input-only
+movies; older movies without the timeline remain supported.

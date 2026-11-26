@@ -9,6 +9,26 @@ namespace XSharp.Audio.Tests;
 public sealed partial class OutputRestartTests
 {
     [Fact]
+    public void ConsoleMixingPreservesChannelVolumeAndCannotOverrideHostMute()
+    {
+        var first = new DeferredOutput { FinishStopsImmediately = true };
+        var second = new DeferredOutput { FinishStopsImmediately = true };
+        var devices = new Queue<IWavePlayer>(new[] { first, second });
+        using var channel = new NAudioSoundChannel(() => devices.Dequeue(), 0.5f) { MasterVolume = 0.4f };
+        using var a = Sound("X1/a.wav");
+        using var b = new PrecachedSound("second", "X1/b.flac", new NAudioWaveStream(
+            new RawSourceWaveStream(new MemoryStream(new byte[32040 * 4]), new WaveFormat(32040, 16, 2))));
+        channel.Play(a); Assert.Equal(0.2f, ((ChannelVolumeProvider)first.Provider).Volume);
+        channel.ConsoleMuted = true; Assert.True(channel.Playing); Assert.Equal(0, channel.OutputVolume);
+        channel.Play(b); Assert.Equal(0, ((ChannelVolumeProvider)second.Provider).Volume);
+        channel.Muted = true; channel.ConsoleMuted = false; channel.MasterVolume = 1;
+        Assert.Equal(0, channel.OutputVolume); Assert.Equal(0.5f, channel.Volume);
+        channel.Muted = false; Assert.Equal(0.5f, channel.OutputVolume);
+        Assert.Throws<ArgumentOutOfRangeException>(() => channel.MasterVolume = float.NaN);
+        Assert.Throws<ArgumentOutOfRangeException>(() => channel.MasterVolume = 2);
+    }
+
+    [Fact]
     public void OutputMuteSurvivesVolumeRestoreAndFormatChangesWithoutStoppingPlayback()
     {
         var first = new DeferredOutput { FinishStopsImmediately = true };

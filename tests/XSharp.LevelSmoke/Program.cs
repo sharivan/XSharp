@@ -46,6 +46,7 @@ internal static class Program
             bool packagedEquipment = pauseEquipment && profileAsset != null;
             Action<BaseEngine> configure=host=>
             {
+                host.ConsoleAutoConfig = false;
                 if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
                 if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
@@ -80,6 +81,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--console") || args.Contains("--console-interactive")) return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
             if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);

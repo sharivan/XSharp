@@ -150,6 +150,7 @@ public class LogicScript : LogicalEntity
     private void Fail(Exception ex)
     {
         LastError = ex.Message;
+        Engine.LogError(LastError, TargetName ?? ScriptId ?? "logic_script");
         Disable();
         OnScriptError?.Invoke(this);
     }

@@ -35,10 +35,13 @@ You can control the X using the following keys:
   - L / R: Previous / next weapon.
   - Escape: Select.
 
-Support to joypad was added (tested using DS4 joypad with DS4Windows only), but there is no support to bind custom keys for now. You can use joy2key or similar key mapping applications for map your keyboard or joypad with your prefered config if you want.
+Keyboard actions can be rebound through the [developer console](docs/developer-console.md),
+for example with `bind space +jump`. Joypad support uses the existing controller
+mapping (tested with a DS4 through DS4Windows).
 
 Shortcut Keys:
 
+  - ` (backtick): Toggle the developer console. Its Undock/Dock button switches between the in-game window and a separate popup.
   - Pause/Break: Toggle frame advance.
   - |: Next frame, if in frame advance mode. Otherwise, start the frame advance mode.
   - F5: Save state.

@@ -21,6 +21,7 @@ namespace XSharp.Engine;
 
 public abstract class SdlEngine : BaseEngine
 {
+    private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     private DirectInput directInput;
     private IRenderTarget currentTarget;
     protected abstract string RendererDriver { get; }
@@ -34,10 +35,12 @@ public abstract class SdlEngine : BaseEngine
         Control = initializers.control;
         directInput = new DirectInput();
         base.Initialize((object)initializers);
+        consoleHost = new XSharp.ConsoleUI.DesktopConsoleHost(Control, this);
     }
 
     protected override void Unload()
     {
+        consoleHost?.Dispose(); consoleHost = null;
         try { base.Unload(); }
         finally { directInput?.Dispose(); }
     }

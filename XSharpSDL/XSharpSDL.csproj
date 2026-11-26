@@ -12,6 +12,7 @@
     <PackageReference Include="ppy.SDL2-CS" Version="1.0.741-alpha" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
     <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
+    <ProjectReference Include="../XSharp.Console.WinForms/XSharp.Console.WinForms.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../XSharpDX9/Engine/Input/*.cs" Link="Input/%(Filename)%(Extension)" />

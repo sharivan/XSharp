@@ -137,8 +137,12 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     public EntityReference Create(Type type, dynamic initParams)
     {
-        if (Count == MAX_ENTITIES)
-            throw new IndexOutOfRangeException("Max entities reached the limit.");
+        if (Count >= MAX_ENTITIES)
+        {
+            string message = $"Cannot create '{type?.Name}': the entity list is full ({Count}/{MAX_ENTITIES}).";
+            BaseEngine.Engine.LogWarning(message, "EntityFactory");
+            throw new EntityCapacityException(message);
+        }
 
         if (!type.IsAssignableTo(typeof(Entity)))
             throw new ArgumentException($"Type '{type}' is not a derived class from Entity class.");
@@ -204,6 +208,13 @@ public class EntityFactory : IndexedNamedFactory<Entity>
     public EntityReference<T> Create<T>() where T : Entity, new()
     {
         return Create<T>(null);
+    }
+
+    /// <summary>Optional spawns can fail without exceptions when the pool is full; a warning is still logged.</summary>
+    public bool TryCreate<T>(out EntityReference<T> reference, object initParams = null) where T : Entity, new()
+    {
+        try { reference = Create<T>(initParams); return true; }
+        catch (EntityCapacityException) { reference = null; return false; }
     }
 
     internal void Remove(Entity entity)

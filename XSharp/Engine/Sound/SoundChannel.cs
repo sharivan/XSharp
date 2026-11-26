@@ -40,6 +40,9 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
     /// <summary>Source-category gain, separate from the channel/user volume. Backends apply it to output only.</summary>
     public virtual float PlaybackGain { get; protected set; } = 1;
+    /// <summary>Host master mix policy; separate from per-channel volume and save cursors.</summary>
+    public virtual float MasterVolume { get; set; } = 1;
+    public virtual bool ConsoleMuted { get; set; }
 
     public float SavedVolume
     {

@@ -1,0 +1,64 @@
+{
+  "schema": "xsharp.developer-console-validation/v1",
+  "date": "2026-11-26",
+  "environment": "Local Windows desktop, .NET 9",
+  "unitTests": [
+    { "project": "XSharp.Console.Tests", "passed": 16, "failed": 0, "skipped": 0 },
+    {
+      "project": "XSharp.Tests",
+      "filter": "ConsoleMovieTests, LadderGapPhysicsTests, PlayerPhysics, WeaponScheduling, LevelPackage, LevelReader, LevelAudio, CommonAudioProfile, CollectionAudioProfile, SourceScript, Demo",
+      "passed": 512, "failed": 0, "skipped": 1
+    },
+    { "project": "XSharp.Audio.Tests", "passed": 98, "failed": 0, "skipped": 7 },
+    { "project": "XSharp.Scripting.Tests", "passed": 29, "failed": 0, "skipped": 0 }
+  ],
+  "builds": {
+    "XSharp.LevelSandbox": "passed",
+    "tests/XSharp.ConsoleSmoke": "passed",
+    "solutionEncoding": "UTF-8 without BOM, ASCII project display names"
+  },
+  "nativeIntegration": {
+    "host": "tests/XSharp.ConsoleSmoke",
+    "renderers": { "dx9": "passed", "dx11": "passed", "opengl": "passed" },
+    "level": "Packaged X1 Penguin level with its embedded Lua scope; no runtime ROM loading",
+    "audio": "All eight output channels muted; logical playback and cursors still run",
+    "checks": [
+      "Backtick opens the console; autorepeat does not toggle repeatedly",
+      "Docked form, separate popup and redocking preserve the input draft",
+      "Submit and Undock/Dock buttons remain within the command panel",
+      "Typed submission updates the engine registry",
+      "Console pause, one-frame stepping, zero/half/double timescale",
+      "C# log API, Lua log capability and registered point_console Warning input",
+      "Full engine save restores global values and a partially executed wait buffer",
+      "A saved point_console entity survives full state and movie restoration",
+      "BK2 recording/replay applies world-changing console commands at their recorded frame",
+      "Every observed replay frame matches frame counter, RNG, player position/velocity, noclip, custom global and gravity",
+      "No unexpected console error and no audible channel"
+    ],
+    "replayFramesComparedPerRenderer": 24
+  },
+  "manualDesktopInspection": {
+    "renderer": "dx9",
+    "method": "Native Windows UI input and observed screenshots, output muted",
+    "verified": [
+      "Backtick opens the in-game console",
+      "Undock creates a separate popup; Dock returns it inside the game",
+      "Real keyboard entry and Enter execute status and show map/player/camera/RNG/session information",
+      "Tab completes r_drawh to r_drawhitboxes",
+      "A real Lua log_warning call prints a yellow warning with its script source"
+    ]
+  },
+  "requirementEvidence": [
+    { "requirement": "Extensible Source-style commands and globals", "evidence": ["XSharp.Console/DeveloperConsole.cs", "XSharp.Console/ConVar.cs", "XSharp.Console.Tests/ConsoleTests.cs"] },
+    { "requirement": "Control and inspect the live engine, level, entities and scripts", "evidence": ["XSharp/Engine/Console/EngineConsole.cs", "XSharp.Tests/EngineConsoleTests.cs", "nativeIntegration", "manualDesktopInspection"] },
+    { "requirement": "Backtick shortcut and optional separate popup with persisted docking preference", "evidence": ["XSharp.Console.WinForms/DesktopConsoleHost.cs", "XSharp.Console.WinForms/DeveloperConsoleForm.cs", "ConsoleStartupLoadsArchivedPopupPreferenceBeforeAutoexecAndArchivesOnShutdown", "nativeIntegration", "manualDesktopInspection"] },
+    { "requirement": "C#, scripting and entity I/O diagnostics; nonfatal warnings/errors", "evidence": ["XSharp/Engine/Diagnostics/EngineLog.cs", "XSharp/Engine/Entities/Logical/PointConsole.cs", "XSharp.Tests/EngineLogTests.cs", "nativeIntegration"] },
+    { "requirement": "A full entity pool is diagnosed and handled without crashing ordinary entity updates", "evidence": ["XSharp/Engine/Entities/EntityFactory.cs", "XSharp/Engine/Entities/Entity.cs", "FullEntityPoolRejectsAllocationsWithWarningsAndKeepsControllerCallbacksNonfatal"] }
+  ],
+  "boundaries": [
+    "The command catalog acts on XSharp capabilities; Source networking/server administration and binary plugin compatibility are outside this console API",
+    "Eight pre-existing conditional tests were skipped; they are not counted as passed",
+    "This record does not claim original-game physics parity, exhaustive third-party command validation, or Visual Studio visual Designer validation",
+    "Strict Create outside recoverable entity callbacks can throw EntityCapacityException; optional host spawns should use TryCreate"
+  ]
+}

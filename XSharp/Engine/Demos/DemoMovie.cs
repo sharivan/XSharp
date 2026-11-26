@@ -5,9 +5,12 @@ using System.Linq;
 
 namespace XSharp.Engine.Demos;
 
+public sealed record DemoConsoleCommand(int Frame, string Command);
+
 /// <summary>Controller input indexed by simulation tick, with an optional XSharp starting state.</summary>
 public sealed class DemoMovie
 {
+    public IReadOnlyList<DemoConsoleCommand> ConsoleCommands { get; }
     public const int MaximumFrames = 2_000_000;
     private readonly Keys[] frames;
     private readonly byte[] initialState;
@@ -20,7 +23,7 @@ public sealed class DemoMovie
     public ReadOnlyMemory<byte> InitialState => initialState;
 
     public DemoMovie(IEnumerable<Keys> frames, IReadOnlyDictionary<string, string> headers = null,
-        byte[] initialState = null, Guid? engineBuild = null, long initialFrame = 0)
+        byte[] initialState = null, Guid? engineBuild = null, long initialFrame = 0, IEnumerable<DemoConsoleCommand> consoleCommands = null)
     {
         ArgumentNullException.ThrowIfNull(frames);
         this.frames = frames.Take(MaximumFrames + 1).ToArray();
@@ -37,6 +40,17 @@ public sealed class DemoMovie
                 if (string.IsNullOrEmpty(header.Key) || header.Key.Any(char.IsWhiteSpace) || header.Value == null || header.Value.IndexOfAny(['\r', '\n']) >= 0)
                     throw new ArgumentException("Invalid demo header.", nameof(headers));
         this.initialState = initialState?.ToArray() ?? [];
+        var events = consoleCommands?.Take(100001).ToArray() ?? [];
+        if (events.Length > 100000 || events.Any(e => e == null || e.Frame < 0 || e.Frame >= this.frames.Length || string.IsNullOrEmpty(e.Command) || e.Command.Length > 16384)
+            || events.Zip(events.Skip(1), (a, b) => a.Frame <= b.Frame).Any(ordered => !ordered))
+            throw new ArgumentException("Invalid console command timeline.", nameof(consoleCommands));
+        ConsoleCommands = Array.AsReadOnly(events);
+        if (events.Length != 0 && this.initialState.Length == 0) throw new ArgumentException("Console events require an XSharp initial state.", nameof(consoleCommands));
+        try
+        {
+            if (events.Any(e => XSharp.CommandConsole.CommandParser.Parse(e.Command).Count != 1)) throw new ArgumentException("A console movie event must contain one command.", nameof(consoleCommands));
+        }
+        catch (XSharp.CommandConsole.ConsoleCommandException ex) { throw new ArgumentException("Malformed console movie event.", nameof(consoleCommands), ex); }
         EngineBuild = engineBuild;
         InitialFrame = initialFrame;
         Headers = new ReadOnlyDictionary<string, string>(headers == null

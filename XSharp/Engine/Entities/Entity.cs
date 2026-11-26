@@ -802,7 +802,8 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void DoFrame()
     {
-        OnFrame();
+        try { OnFrame(); }
+        catch (EntityCapacityException) { /* Allocation was logged; skip this callback, keep other actors updating. */ }
     }
 
     protected virtual void OnFrame()
@@ -913,7 +914,8 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PreThink()
     {
-        doThink = Alive && !MarkedToRemove && OnPreThink();
+        try { doThink = Alive && !MarkedToRemove && OnPreThink(); }
+        catch (EntityCapacityException) { doThink = false; }
     }
 
     protected virtual bool OnPreThink()
@@ -929,7 +931,8 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PostThink()
     {
-        OnPostThink();
+        try { OnPostThink(); }
+        catch (EntityCapacityException) { /* Optional spawn failed without stopping the simulation. */ }
     }
 
     protected virtual void OnPostThink()
