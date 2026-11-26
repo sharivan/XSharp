@@ -151,8 +151,12 @@ public sealed class MapDocument
     {
         BeginStroke("Paste tiles"); for (int cy = 0; cy < stamp.Height; cy++) for (int cx = 0; cx < stamp.Width; cx++) Paint(layer, x + cx, y + cy, stamp.Cells[cy * stamp.Width + cx]); EndStroke();
     }
-    public void AddEntity(ProjectEntity entity)
-    { int index = Project.Entities.Count; Edit("Add entity", () => Project.Entities.RemoveAll(e => e.Id == entity.Id), () => Project.Entities.Insert(index, LevelProject.Clone(entity))); }
+    public void AddEntity(ProjectEntity entity, EntityClassDefinition? definition = null)
+    {
+        bool addDefinition = definition != null && Project.EntityClasses.All(c => c.Name != definition.Name); int index = Project.Entities.Count;
+        Edit("Add entity", () => { Project.Entities.RemoveAll(e => e.Id == entity.Id); if (addDefinition) Project.EntityClasses.RemoveAll(c => c.Name == definition!.Name); },
+            () => { if (addDefinition) Project.EntityClasses.Add(LevelProject.Clone(definition!)); Project.Entities.Insert(index, LevelProject.Clone(entity)); });
+    }
     public void RemoveEntity(Guid id)
     { int index = Project.Entities.FindIndex(e => e.Id == id); if (index < 0) return; var old = LevelProject.Clone(Project.Entities[index]); Edit("Delete entity", () => Project.Entities.Insert(index, LevelProject.Clone(old)), () => Project.Entities.RemoveAll(e => e.Id == id)); }
     public void UpdateEntity(Guid id, Action<ProjectEntity> change, string name = "Edit entity")

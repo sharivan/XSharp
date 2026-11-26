@@ -149,7 +149,8 @@ Only the frozen registered API is exposed; this does not bind arbitrary CLR
 methods or the BaseEngine object. Other language adapters can opt into the
 registered-name overload without changing their existing Create implementation.
 
-Lua calls `engine.call(name, ...)`. No engine, entity, `Type`, CLR delegate or
+Lua calls registered methods on the `engine` table, or `engine.call(name, ...)`.
+No engine instance, entity, `Type`, CLR delegate or
 arbitrary .NET object is exposed. Only nil, finite numbers, strings and booleans
 cross this boundary. Tables/closures can be used freely **inside** Lua, including
 cyclic/aliased tables; they cannot be passed as CLR objects.

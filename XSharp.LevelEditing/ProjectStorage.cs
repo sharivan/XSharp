@@ -95,10 +95,14 @@ public static class ProjectStorage
             project.Entities.Add(new()
             {
                 Id = entity.TryGetProperty("EditorId", out var editorId) && Guid.TryParse(editorId.GetString(), out var id) ? id : Guid.NewGuid(),
-                ClassName = entity.GetProperty("ClassName").GetString()!, Properties = props, X = N("x"), Y = N("y"),
+                ClassName = entity.TryGetProperty("EditorClassName", out var editorClass) ? editorClass.GetString()! : entity.GetProperty("ClassName").GetString()!,
+                Properties = entity.TryGetProperty("EditorProperties", out var editorProps) ? JsonNode.Parse(editorProps.GetRawText())!.AsObject() : props,
+                RuntimeProperties = entity.TryGetProperty("EditorRuntimeProperties", out var adapterProps) ? JsonNode.Parse(adapterProps.GetRawText())!.AsObject() : new(), X = N("x"), Y = N("y"),
                 Outputs = entity.TryGetProperty("Outputs", out var outputs) ? JsonSerializer.Deserialize<List<EntityOutput>>(outputs.GetRawText(), LevelProject.JsonOptions) ?? [] : []
             });
         }
+        if (package.Entries.TryGetValue("authoring/entities/classes.json", out var classDefinitions))
+            project.EntityClasses = JsonSerializer.Deserialize<List<EntityClassDefinition>>(classDefinitions.GetRawText(), LevelProject.JsonOptions) ?? [];
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints)) project.Checkpoints = JsonNode.Parse(checkpoints.GetRawText())!.AsArray();
         EnsureTileDefinitions(project, projectPath);
         project.Validate(); Save(project, projectPath); return project;

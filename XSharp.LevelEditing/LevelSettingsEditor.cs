@@ -28,7 +28,7 @@ public static class LevelSettingsEditor
         var source = document.Project;
         LevelProject Copy() => new() { Name = source.Name, Width = source.Width, Height = source.Height,
             Metadata = (JsonObject)source.Metadata.DeepClone(), Checkpoints = (JsonArray)source.Checkpoints.DeepClone(),
-            Entities = LevelProject.Clone(source.Entities), Assets = source.Assets, Layers = source.Layers, Terrains = source.Terrains };
+            Entities = LevelProject.Clone(source.Entities), EntityClasses = source.EntityClasses, Assets = source.Assets, Layers = source.Layers, Terrains = source.Terrains };
         var before = Copy(); var after = Copy(); change(after);
         Validate(after); ProjectCompiler.Compile(after, document.Assets);
         if (before.Name == after.Name && JsonNode.DeepEquals(before.Metadata, after.Metadata) && JsonNode.DeepEquals(before.Checkpoints, after.Checkpoints)

@@ -1,0 +1,422 @@
+[
+  {
+    "game": "X1",
+    "id": 1,
+    "actor": "Hoganmer",
+    "factory": "AddHoganmer",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 2,
+    "actor": "ChillPenguin",
+    "factory": "AddChillPenguin",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 3,
+    "actor": "ThunderSlimer",
+    "factory": "AddThunderSlimer",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 4,
+    "actor": "Flammingle",
+    "factory": "AddFlammingle",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 5,
+    "actor": "BoomerKuwanger",
+    "factory": "AddBoomerKuwanger",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 6,
+    "actor": "Planty",
+    "factory": "AddPlanty",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 7,
+    "actor": "LaunchOctupus",
+    "factory": "AddLaunchOctupus",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 10,
+    "actor": "StingChameleon",
+    "factory": "AddStingChameleon",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 11,
+    "actor": "AxeMax",
+    "factory": "AddAxeMax",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 12,
+    "actor": "FlameMammoth",
+    "factory": "AddFlameMammoth",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 13,
+    "actor": "RushRoader",
+    "factory": "AddRushRoader",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 15,
+    "actor": "Crusher",
+    "factory": "AddCrusher",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 17,
+    "actor": "RoadAttacker",
+    "factory": "AddRoadAttacker",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 19,
+    "actor": "DodgeBlaster",
+    "factory": "AddDodgeBlaster",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 20,
+    "actor": "ArmoredArmadillo",
+    "factory": "AddArmoredArmadillo",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 21,
+    "actor": "Spiky",
+    "factory": "AddSpiky",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 22,
+    "actor": "HoverPlatform",
+    "factory": "AddHoverPlatform",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 23,
+    "actor": "TurnCannon",
+    "factory": "AddTurnCannon",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 25,
+    "actor": "BombBeen",
+    "factory": "AddBombBeen",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 29,
+    "actor": "Gulpfer",
+    "factory": "AddGulpfer",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 30,
+    "actor": "MadPecker",
+    "factory": "AddMadPecker",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 32,
+    "actor": "Amenhopper",
+    "factory": "AddAmenhopper",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 34,
+    "actor": "BeeBlader",
+    "factory": "AddBeeBlader",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 39,
+    "actor": "BallDeVoux",
+    "factory": "AddBallDeVoux",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 41,
+    "actor": "GunVolt",
+    "factory": "AddGunVolt",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 43,
+    "actor": "MineCart",
+    "factory": "AddMineCart",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 44,
+    "actor": "MoleBorer",
+    "factory": "AddMoleBorer",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X2",
+    "id": 44,
+    "actor": "Probe8201U",
+    "factory": "AddProbe8201U",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 45,
+    "actor": "BattonBoneG",
+    "factory": "AddBattonBoneG",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 46,
+    "actor": "MetallC15",
+    "factory": "AddMetallC15",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 48,
+    "actor": "DigLabour",
+    "factory": "AddDigLabour",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 49,
+    "actor": "SparkMandrill",
+    "factory": "AddSparkMandrill",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 54,
+    "actor": "Jamminger",
+    "factory": "AddJamminger",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 55,
+    "actor": "Hotarion",
+    "factory": "AddHotarion",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 57,
+    "actor": "Compressor",
+    "factory": "AddCompressor",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 58,
+    "actor": "Tombot",
+    "factory": "AddTombot",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 59,
+    "actor": "LadderYadder",
+    "factory": "AddLadderYadder",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 61,
+    "actor": "BKElevator",
+    "factory": "AddBKElevator",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 64,
+    "actor": "Coil",
+    "factory": "AddCoil",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 66,
+    "actor": "RayField",
+    "factory": "AddRayField",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 68,
+    "actor": "RayTrap",
+    "factory": "AddRayTrap",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 70,
+    "actor": "Missiles",
+    "factory": "AddMissiles",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 71,
+    "actor": "FlamePillar",
+    "factory": "AddFlamePillar",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 73,
+    "actor": "SkyClaw",
+    "factory": "AddSkyClaw",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 76,
+    "actor": "DrippingLava",
+    "factory": "AddDrippingLava",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 79,
+    "actor": "RollingGabyoall",
+    "factory": "AddRollingGabyoall",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 80,
+    "actor": "DeathRogumerCannon",
+    "factory": "AddDeathRogumerCannon",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X2",
+    "id": 80,
+    "actor": "BattonBoneG",
+    "factory": "AddBattonBoneG",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 81,
+    "actor": "RayBit",
+    "factory": "AddRayBit",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 83,
+    "actor": "SnowShooter",
+    "factory": "AddSnowShooter",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 84,
+    "actor": "Snowball",
+    "factory": "AddSnowball",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 87,
+    "actor": "Igloo",
+    "factory": "AddIgloo",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 89,
+    "actor": "LiftCannon",
+    "factory": "AddLiftCannon",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 91,
+    "actor": "MegaTortoise",
+    "factory": "AddMegaTortoise",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 93,
+    "actor": "RangdaBangda",
+    "factory": "AddRangdaBangda",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 98,
+    "actor": "DRex",
+    "factory": "AddDRex",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 100,
+    "actor": "PrisionCapsule",
+    "factory": "AddPrisionCapsule",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 101,
+    "actor": "JediSigma",
+    "factory": "AddJediSigma",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 102,
+    "actor": "Vile",
+    "factory": "AddVile",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  },
+  {
+    "game": "X1",
+    "id": 103,
+    "actor": "RideArmorVile",
+    "factory": "AddRideArmorVile",
+    "source": "XSharp/Engine/BaseEngine.cs"
+  }
+]

@@ -13,6 +13,8 @@ internal sealed partial class MapCanvas : Control
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal MapImages? Images { get; set; }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal EntitySprites? EntitySprites { get; set; }
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal TileLayer? Layer { get; set; }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal MapTool Tool { get; set; } = MapTool.Pencil;
@@ -87,10 +89,16 @@ internal sealed partial class MapCanvas : Control
         {
             float x = (float)entity.X, y = (float)entity.Y;
             if (dragEntity.HasValue && SelectedEntity == entity.Id) { x = dragEntity.Value.X; y = dragEntity.Value.Y; }
-            if (x < top.X - 64 || x > bottom.X + 64 || y < top.Y - 32 || y > bottom.Y + 32) continue;
+            var image = EntitySprites?.Get(entity, Document.Project); var bounds = EntityBounds(entity, image, x, y);
+            if (bounds.Right < top.X || bounds.Left > bottom.X || bounds.Bottom < top.Y || bounds.Top > bottom.Y) continue;
+            if (image != null)
+            {
+                var state = g.Save(); g.TranslateTransform(x, y); g.ScaleTransform(Mirrored(entity) ? -1 : 1, Flipped(entity) ? -1 : 1);
+                g.DrawImage(image.Bitmap, (float)-image.PivotX, (float)-image.PivotY, image.Bitmap.Width, image.Bitmap.Height); g.Restore(state);
+            }
             using var pen = new Pen(SelectedEntity == entity.Id ? Color.Yellow : Color.Cyan, 1 / Zoom);
-            g.DrawRectangle(pen, x - 8, y - 8, 16, 16); g.DrawLine(pen, x - 12, y, x + 12, y); g.DrawLine(pen, x, y - 12, x, y + 12);
-            if (Zoom >= 1.5f) { using var font = new Font(Font.FontFamily, 8 / Zoom); g.DrawString(entity.ClassName, font, Brushes.White, x + 10, y); }
+            if (image == null || SelectedEntity == entity.Id) { g.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width, bounds.Height); g.DrawLine(pen, x - 6, y, x + 6, y); g.DrawLine(pen, x, y - 6, x, y + 6); }
+            if (Zoom >= 1.5f) { using var font = new Font(Font.FontFamily, 8 / Zoom); g.DrawString(entity.ClassName, font, Brushes.White, bounds.Right + 3, bounds.Top); }
         }
         if (Document.Project.Metadata["spawn"] is { } spawn)
         { float x = (float)LevelSettingsEditor.Number(spawn["x"]), y = (float)LevelSettingsEditor.Number(spawn["y"]); using var pen = new Pen(Color.Lime, 2 / Zoom); g.DrawEllipse(pen, x - 6, y - 10, 12, 20); }
@@ -113,7 +121,7 @@ internal sealed partial class MapCanvas : Control
         if (Tool == MapTool.Spawn) { SetSpawn?.Invoke(World(e.Location)); return; }
         if (Tool == MapTool.Select)
         {
-            var world = World(e.Location); var hit = Document.Project.Entities.LastOrDefault(t => System.Math.Abs(t.X - world.X) <= 10 && System.Math.Abs(t.Y - world.Y) <= 10);
+            var world = World(e.Location); var hit = Document.Project.Entities.LastOrDefault(t => EntityBounds(t, EntitySprites?.Get(t, Document.Project), (float)t.X, (float)t.Y).Contains(world));
             SelectedEntity = hit?.Id; EntitySelected?.Invoke(hit?.Id);
             if (hit != null) { oldX = hit.X; oldY = hit.Y; dragEntity = new((float)hit.X, (float)hit.Y); }
         }
@@ -162,4 +170,15 @@ internal sealed partial class MapCanvas : Control
     public void Copy() { if (Document != null && Layer != null && !Selection.IsEmpty) ClipboardStamp = Document.Copy(Layer.Name, Selection.X, Selection.Y, Selection.Width, Selection.Height); }
     public void Paste() { if (Document != null && Layer != null && ClipboardStamp != null) TryEdit(() => Document.Paste(Layer.Name, last.X, last.Y, ClipboardStamp)); Invalidate(); }
     public void EraseSelection() { if (Document != null && Layer != null && !Selection.IsEmpty) TryEdit(() => Document.Rectangle(Layer.Name, Selection.Left, Selection.Top, Selection.Right - 1, Selection.Bottom - 1, -1)); }
+    private object? KeyValue(ProjectEntity entity, string name)
+    {
+        var definition = Document?.Project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName); var key = definition?.KeyValues.FirstOrDefault(k => k.Name == name);
+        return key == null ? null : EntityClassKeyValues.Value(entity, definition!, key);
+    }
+    private bool Mirrored(ProjectEntity entity) => KeyValue(entity, "facing") is string facing ? facing == "Right"
+        : entity.Properties.FirstOrDefault(p => p.Key.Equals("Direction", StringComparison.OrdinalIgnoreCase)).Value?.ToString().Contains("RIGHT", StringComparison.OrdinalIgnoreCase) == true;
+    private bool Flipped(ProjectEntity entity) => KeyValue(entity, "upside_down") is bool upsideDown ? upsideDown : entity.Properties.FirstOrDefault(p => p.Key.Equals("Flipped", StringComparison.OrdinalIgnoreCase)).Value?.GetValue<bool>() == true;
+    private RectangleF EntityBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y)
+        => image == null ? new(x - 8, y - 8, 16, 16) : new(x - (float)(Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
+            y - (float)(Flipped(entity) ? image.Bitmap.Height - image.PivotY : image.PivotY), image.Bitmap.Width, image.Bitmap.Height);
 }

@@ -1,6 +1,17 @@
 {
   "date": "2026-11-26",
   "scope": "Level authoring API, Windows editor, editable/runtime extraction and authored entity I/O",
+  "publicEntityClasses": {
+    "status": "passed",
+    "catalogEntries": 173,
+    "classesWithVisiblePreviews": 137,
+    "legacyFrameDeclarations": 38,
+    "legacyNativePlacementBindings": 60,
+    "checks": ["public classnames instead of raw original_object selection or CLR names", "every installed native roster actor remains represented", "contextual import of Scriver and legacy Penguin enemies", "typed facing/behavior editing without native ID fields", "preserved unknown subtype bits and reversible changes", "adapter/source/package/reimport roundtrip", "visible pixels in every returned preview and no sprite diagnostics", "route-specific platform art, Armor Soldier pilot/body, neutral green Ride Armor, pickups and boss door", "composite pivots, alpha and offsets", "source-derived metadata regenerates deterministically"],
+    "desktop": "An isolated temporary source map displayed Scriver and green Ride Armor. Clicking the Scriver sprite selected its full bounds and public classname; Behavior showed facing and drilling mode. Changing Right to Left mirrored the sprite immediately, and Ctrl+Z restored Right and the saved revision.",
+    "deviceInitialization": false,
+    "evidenceBoundary": "Bindings reuse the existing ROM-derived controllers and declarative art; no new original-ROM/BizHawk investigation or gameplay parity is claimed. Logic-only entities and stubs without art retain markers."
+  },
   "entityAudioPicker": {
     "status": "passed",
     "checks": ["ambient_generic.file and attributed string paths expose the existing audio picker", "unrelated strings and runtime cache names do not expose a file picker", "an entity selection leaves level music, routing and outputs unchanged", "file/name/timing update is one undoable command", "same-file selection preserves configured timing", "relative path and metadata survive source save/reopen and production package preflight", "invalid paths leave history unchanged"],
@@ -34,7 +45,7 @@
     {
       "name": "Authoring and extraction tests",
       "project": "XSharp.LevelEditing.Tests",
-      "passed": 30,
+      "passed": 34,
       "failed": 0,
       "covers": ["deterministic builds and production package preflight", "external resource preservation and Save As", "terrain painting, reflow and exact undo", "independent layer dimensions", "indexed art and tile definition libraries", "invalid build preserves existing output"]
     },
@@ -49,7 +60,7 @@
       "name": "Windows STA editor smoke",
       "command": "XSharpLevelEditor.exe --self-test",
       "status": "passed",
-      "catalogEntries": 284,
+      "catalogEntries": 173,
       "covers": ["tile/entity category filters", "catalog placement and neutral Ride Armor subtype", "typed PropertyGrid edits", "editable input dropdown and custom names", "output grid persistence", "undo/redo and Save/Save As/reopen", "runtime compilation", "parameterless form construction", "full-form painting", "dev library import, undo, redo and notice retention"],
       "deviceInitialization": false
     },

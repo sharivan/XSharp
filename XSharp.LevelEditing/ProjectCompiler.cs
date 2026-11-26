@@ -71,13 +71,18 @@ public static class ProjectCompiler
         var entities = new JsonArray();
         foreach (var entity in project.Entities)
         {
-            var properties = entity.Properties.DeepClone().AsObject();
+            var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName);
+            var properties = EntityClassKeyValues.RuntimeProperties(entity, definition);
             if (properties["boundingBox"] is JsonObject bounds || properties["boudingBox"] is JsonObject)
                 ((JsonObject)(properties["boundingBox"] ?? properties["boudingBox"])!)["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
             else if (properties.ContainsKey("origin") || entity.X != 0 || entity.Y != 0 || entity.ClassName is not ("logic_script" or "point_console" or "ambient_generic"))
                 properties["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
-            entities.Add(new JsonObject { ["ClassName"] = entity.ClassName, ["Properties"] = properties, ["EditorId"] = entity.Id.ToString(), ["Outputs"] = JsonSerializer.SerializeToNode(entity.Outputs, LevelProject.JsonOptions) });
+            entities.Add(new JsonObject { ["ClassName"] = definition?.RuntimeClass ?? entity.ClassName, ["EditorClassName"] = entity.ClassName,
+                ["EditorProperties"] = entity.Properties.DeepClone(), ["EditorRuntimeProperties"] = entity.RuntimeProperties.DeepClone(),
+                ["Properties"] = properties, ["EditorId"] = entity.Id.ToString(), ["Outputs"] = JsonSerializer.SerializeToNode(entity.Outputs, LevelProject.JsonOptions) });
         }
+        if (project.EntityClasses.Count != 0) entries["authoring/entities/classes.json"] = JsonSerializer.SerializeToUtf8Bytes(project.EntityClasses, LevelProject.JsonOptions);
+        else entries.Remove("authoring/entities/classes.json");
         entries["level.json"] = Bytes(metadata); entries["blocks/blocks.json"] = Bytes(blocks); entries["scenes/scenes.json"] = Bytes(scenes); entries["layouts/layouts.json"] = Bytes(layouts);
         entries["entities/entities.json"] = Bytes(entities);
         if (project.Checkpoints.Count != 0) entries["checkpoints/checkpoints.json"] = Bytes(project.Checkpoints); else entries.Remove("checkpoints/checkpoints.json");

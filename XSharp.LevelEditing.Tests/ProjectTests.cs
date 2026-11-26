@@ -9,6 +9,58 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void AdapterDefinitionsRejectOverlappingAndUnrepresentableChoices()
+    {
+        var d = New(); var definition = new EntityClassDefinition { Name = "enemy_example", RuntimeClass = "original_object",
+            KeyValues = [new() { Name = "pattern", Mask = 14, Shift = 1, Choices = new() { ["A"] = 0, ["B"] = 7 } }] };
+        d.Project.EntityClasses.Add(definition); d.Project.Validate();
+        definition.KeyValues[0].Choices["Out of range"] = 8;
+        Assert.Throws<InvalidDataException>(d.Project.Validate); definition.KeyValues[0].Choices.Remove("Out of range");
+        definition.KeyValues.Add(new() { Name = "overlap", Type = "bool", Mask = 2, Nonzero = true });
+        Assert.Throws<InvalidDataException>(d.Project.Validate);
+        definition.KeyValues.RemoveAt(1); definition.KeyValues[0].Choices.Clear();
+        Assert.Throws<InvalidDataException>(d.Project.Validate);
+    }
+    [Fact]
+    public void NamedEditorClassesCompileThroughAdaptersAndPreserveTheirKeyvaluesOnReimport()
+    {
+        var d = New(); var definition = new EntityClassDefinition { Name = "enemy_scriver", RuntimeClass = "original_object", Defaults = new() { ["game"] = "X2", ["id"] = 9, ["subid"] = 0 },
+            KeyValues = [new() { Name = "facing", Mask = 64, Nonzero = true, Choices = new() { ["Left"] = 0, ["Right"] = 1 } }, new() { Name = "behavior", Mask = 15, Nonzero = true, Choices = new() { ["Jumping"] = 0, ["Proximity drilling"] = 1 } }] };
+        var entity = new ProjectEntity { ClassName = "enemy_scriver", X = 80, Y = 96, RuntimeProperties = new() { ["subid"] = 0xA0 }, Properties = new() { ["facing"] = "Right", ["behavior"] = "Proximity drilling" } };
+        d.AddEntity(entity, definition); d.Build(PathFor("named.xlevel"));
+        using var input = File.OpenRead(PathFor("named.xlevel")); var package = LevelPackage.Read(input); var runtime = package.Entries["entities/entities.json"][0];
+        Assert.Equal("original_object", runtime.GetProperty("ClassName").GetString()); Assert.Equal("enemy_scriver", runtime.GetProperty("EditorClassName").GetString());
+        Assert.Equal(0xE1, runtime.GetProperty("Properties").GetProperty("subid").GetInt32()); Assert.False(runtime.GetProperty("Properties").TryGetProperty("behavior", out _));
+        var imported = ProjectStorage.Import(PathFor("named.xlevel"), PathFor("named.xproject"));
+        Assert.Equal("enemy_scriver", imported.Entities.Single().ClassName); Assert.Equal("Right", imported.Entities.Single().Properties["facing"]!.GetValue<string>());
+        Assert.Equal(0xA0, imported.Entities.Single().RuntimeProperties["subid"]!.GetValue<int>()); Assert.Single(imported.EntityClasses);
+        var roundtrip = ProjectCompiler.Compile(imported, ProjectStorage.ReadAssets(imported, PathFor("named.xproject"))); Assert.NotEmpty(roundtrip);
+        d.Undo(); Assert.Empty(d.Project.Entities); Assert.Empty(d.Project.EntityClasses); d.Redo(); Assert.Single(d.Project.EntityClasses);
+    }
+    [Fact]
+    public void AdapterKeyvalueDecodingPreservesUnknownNativeBitsUntilAnExplicitEdit()
+    {
+        var definition = new EntityClassDefinition { Name = "example", RuntimeClass = "original_object", Defaults = new() { ["game"] = "X1", ["id"] = 1, ["subid"] = 0 },
+            KeyValues = [new() { Name = "upside_down", Type = "bool", Mask = 128, Nonzero = true }] };
+        var entity = new ProjectEntity { ClassName = "example", RuntimeProperties = new() { ["subid"] = 0x95 } };
+        Assert.Equal(true, EntityClassKeyValues.Value(entity, definition, definition.KeyValues[0]));
+        Assert.Equal(0x95, EntityClassKeyValues.RuntimeProperties(entity, definition)["subid"]!.GetValue<int>());
+        entity.Properties["upside_down"] = false; Assert.Equal(0x15, EntityClassKeyValues.RuntimeProperties(entity, definition)["subid"]!.GetValue<int>());
+        definition.KeyValues = [new() { Name = "pattern", Type = "integer", Mask = 14, Shift = 1 }];
+        entity.Properties.Clear(); entity.Properties["pattern"] = int.MaxValue;
+        Assert.Throws<InvalidDataException>(() => EntityClassKeyValues.RuntimeProperties(entity, definition));
+        entity.Properties["pattern"] = -1;
+        Assert.Throws<InvalidDataException>(() => EntityClassKeyValues.RuntimeProperties(entity, definition));
+    }
+    [Fact]
+    public void EditorSpriteCompositionPreservesPivotsTransparencyAndLayerOffsets()
+    {
+        var a = new EntitySpriteFrame(2, 1, 1, 0, [0xFFFF0000, 0]); var b = new EntitySpriteFrame(1, 1, 0, 0, [0xFF00FF00]);
+        var combined = EntitySpriteFrame.Compose(new[] { (a, 0d, 0d), (b, 2d, -1d) });
+        Assert.Equal(4, combined.Width); Assert.Equal(2, combined.Height); Assert.Equal(1, combined.PivotX); Assert.Equal(1, combined.PivotY);
+        Assert.Equal(0xFF00FF00u, combined.Pixels[3]); Assert.Equal(0xFFFF0000u, combined.Pixels[4]); Assert.Equal(0u, combined.Pixels[5]);
+    }
+    [Fact]
     public void EntityAudioSelectionUpdatesAmbientCacheIdentityWithoutChangingLevelMusicOrRouting()
     {
         var d = New(); d.Project.Metadata["music"] = new JsonObject { ["file"] = "OST/level.mp3" };
