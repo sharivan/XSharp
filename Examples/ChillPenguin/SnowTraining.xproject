@@ -2508,6 +2508,7 @@
         "targetname": "training_timer",
         "Interval": 180
       },
+      "runtimeProperties": {},
       "outputs": [
         {
           "id": "b31103c5-3992-4e1d-88c5-4b676433ec06",
@@ -2539,7 +2540,121 @@
         "message": "Snow Training: authored entity outputs are running.",
         "severity": "Information"
       },
+      "runtimeProperties": {},
       "outputs": []
+    },
+    {
+      "id": "132c82f3-e35f-432e-b1dc-a1112054b805",
+      "className": "enemy_victoroid",
+      "x": 960,
+      "y": 88,
+      "properties": {},
+      "runtimeProperties": {},
+      "outputs": []
+    },
+    {
+      "id": "666169de-02a8-4cb1-b0b1-830d72bb0403",
+      "className": "enemy_walk_blaster",
+      "x": 784,
+      "y": 160,
+      "properties": {},
+      "runtimeProperties": {},
+      "outputs": []
+    }
+  ],
+  "entityClasses": [
+    {
+      "name": "enemy_victoroid",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 30,
+        "subid": 0
+      },
+      "keyValues": []
+    },
+    {
+      "name": "enemy_trapper",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 61,
+        "subid": 0
+      },
+      "keyValues": [
+        {
+          "name": "upside_down",
+          "description": "Use the inverted mounting orientation.",
+          "type": "bool",
+          "mask": 128,
+          "shift": 0,
+          "choices": {},
+          "nonzero": true
+        },
+        {
+          "name": "attack_range",
+          "description": "Original charge detection range.",
+          "type": "choice",
+          "mask": 127,
+          "shift": 0,
+          "choices": {
+            "128 pixels": 0,
+            "96 pixels": 1,
+            "64 pixels": 2
+          },
+          "nonzero": false
+        }
+      ]
+    },
+    {
+      "name": "enemy_tombort",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 31,
+        "subid": 0
+      },
+      "keyValues": []
+    },
+    {
+      "name": "enemy_snow_rider",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 35,
+        "subid": 0
+      },
+      "keyValues": []
+    },
+    {
+      "name": "enemy_notor_banger",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 8,
+        "subid": 0
+      },
+      "keyValues": [
+        {
+          "name": "jump_after_burst",
+          "description": "After its firing burst, enter the original jumping phase.",
+          "type": "bool",
+          "mask": 1,
+          "shift": 0,
+          "choices": {},
+          "nonzero": true
+        }
+      ]
+    },
+    {
+      "name": "enemy_walk_blaster",
+      "runtimeClass": "original_object",
+      "defaults": {
+        "game": "X3",
+        "id": 40,
+        "subid": 0
+      },
+      "keyValues": []
     }
   ],
   "terrains": [

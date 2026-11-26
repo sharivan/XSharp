@@ -65,6 +65,28 @@
         "XSHARP_PLAYER": "x2",
         "XSHARP_BUSTER": "x2"
       }
+    },
+    "X2 Crab": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X2 --stage=3",
+      "environmentVariables": {
+        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PHYSICS": "x2",
+        "XSHARP_COMMON_AUDIO": "x2",
+        "XSHARP_PLAYER": "x2",
+        "XSHARP_BUSTER": "x2"
+      }
+    },
+    "X2 Moth": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X2 --stage=1",
+      "environmentVariables": {
+        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PHYSICS": "x2",
+        "XSHARP_COMMON_AUDIO": "x2",
+        "XSHARP_PLAYER": "x2",
+        "XSHARP_BUSTER": "x2"
+      }
     }
   }
 }
