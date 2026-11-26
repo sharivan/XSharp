@@ -69,9 +69,10 @@ public partial class LevelEditorForm
             form.ImportTileDefinitions(library); Need(document.Assets.ContainsKey(dev.Notices[0]) && form.tilemaps.Items.Contains(dev.Tilemap), "Bundled library import dropped notices or tile-set selection.");
             document.Undo(); Need(!document.Assets.ContainsKey(dev.Notices[0]), "Library import was not undoable."); document.Redo(); document.Build(Path.Combine(root, "WithDevTiles.xlevel"));
             RunSettingsSmoke(form);
+            RunEntityAudioSmoke(form);
             using var bitmap = new Bitmap(form.Width, form.Height); form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
-            form.SelectEntity(null); document.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence. No engine/audio/render devices were initialized.";
+            form.SelectEntity(null); form.document!.Save(); // Disposal must not show an unsaved-work prompt.
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build. No engine/audio/render devices were initialized.";
         }
         finally
         {
@@ -79,6 +80,35 @@ public partial class LevelEditorForm
             if (!target.StartsWith(temp, StringComparison.OrdinalIgnoreCase) || !Path.GetFileName(target).StartsWith("xsharp-editor-smoke-")) throw new IOException("Unexpected smoke cleanup directory.");
             Directory.Delete(target, true);
         }
+    }
+
+    private sealed class AudioPropertyProbe : XSharp.Engine.Entities.Logical.LogicalEntity
+    {
+        [XSharp.Engine.Entities.AudioAsset, XSharp.Engine.Entities.Property("audio_path")] public string Clip { get; set; } = "";
+    }
+    private static void RunEntityAudioSmoke(LevelEditorForm form)
+    {
+        void Need(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+        var document = form.document!; string? levelMusic = document.Project.Metadata["music"]?.ToJsonString();
+        form.catalogCategory.SelectedItem = "Engine/Audio"; form.FilterCatalog();
+        form.catalogList.SelectedItem = form.catalog.Single(c => c.ClassName == "ambient_generic"); form.PlaceEntity(new(100, 100));
+        var entity = form.Selected!; var fields = (EntityInspector)form.inspector.SelectedObject!;
+        var file = fields.GetProperties()["file"]!;
+        Need(file.GetEditor(typeof(System.Drawing.Design.UITypeEditor)) is EntityAudioAssetEditor, "Ambient file has no audio picker.");
+        Need(fields.GetProperties()["SoundName"] == null, "Runtime cache name should not be offered as an unset file selector.");
+        file.SetValue(fields, "Native/X1/Sfx/Common/test.flac");
+        var changed = document.Project.Entities.Single(e => e.Id == entity.Id); Need(changed.Properties["name"]!.ToString().Contains(entity.Id.ToString("N")), "Entity cache identity was not assigned.");
+        Need(document.Project.Metadata["music"]?.ToJsonString() == levelMusic, "Selecting an entity sound changed level music.");
+        document.Undo(); Need(document.Project.Entities.Single(e => e.Id == entity.Id).Properties["file"]!.GetValue<string>() == "", "Entity audio selection was not a single undo."); document.Redo();
+        var custom = new ProjectEntity { ClassName = "point_console", Properties = new() { ["message"] = "Probe" } }; document.AddEntity(custom);
+        var inspector = new EntityInspector(document, custom.Id, EntitySchema.Describe("point_console", typeof(AudioPropertyProbe)));
+        Need(inspector.GetProperties()["audio_path"]!.GetEditor(typeof(System.Drawing.Design.UITypeEditor)) is EntityAudioAssetEditor, "Attributed/aliased audio paths did not get the same picker.");
+        inspector.GetProperties()["audio_path"]!.SetValue(inspector, "Custom/clip.wav");
+        Need(document.Project.Entities.Single(e => e.Id == custom.Id).Properties["audio_path"]!.GetValue<string>() == "Custom/clip.wav", "Audio property alias was not persisted.");
+        Need(inspector.GetProperties()["targetname"]!.GetEditor(typeof(System.Drawing.Design.UITypeEditor)) == null, "Unrelated strings received an audio picker.");
+        document.RemoveEntity(custom.Id); document.Save(); var reopened = MapDocument.Open(document.FilePath);
+        ProjectCompiler.Compile(reopened.Project, reopened.Assets); Need(reopened.Project.Entities.Single(e => e.Id == entity.Id).Properties["file"]!.GetValue<string>() == "Native/X1/Sfx/Common/test.flac", "Entity audio selection was not persisted.");
+        form.SelectEntity(null);
     }
 
     private static void RunSettingsSmoke(LevelEditorForm form)

@@ -13,8 +13,24 @@ internal sealed class MusicAssetEditor(MapDocument document) : UITypeEditor
     internal static bool Choose(MapDocument document, IWin32Window? owner)
     {
         string current = document.Project.Metadata["music"]?["file"]?.GetValue<string>() ?? "";
-        using var picker = new MusicPickerForm(MusicPickerForm.SoundRoot(document.FilePath), current);
-        if (picker.ShowDialog(owner) != DialogResult.OK || picker.SelectedTrack == null) return false;
-        AudioLibrary.ApplyMusic(document, picker.SelectedTrack); return true;
+        var selected = AudioAssetPicker.Choose(document, current, owner, "Choose level music");
+        if (selected == null) return false;
+        AudioLibrary.ApplyMusic(document, selected); return true;
     }
+}
+
+internal static class AudioAssetPicker
+{
+    internal static AudioLibraryEntry? Choose(MapDocument document, string current, IWin32Window? owner, string title, string? category = null)
+    {
+        using var picker = new MusicPickerForm(MusicPickerForm.SoundRoot(document.FilePath), current, category) { Text = title };
+        return picker.ShowDialog(owner) == DialogResult.OK ? picker.SelectedTrack : null;
+    }
+}
+
+internal sealed class EntityAudioAssetEditor(MapDocument document) : UITypeEditor
+{
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) => UITypeEditorEditStyle.Modal;
+    public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
+        => AudioAssetPicker.Choose(document, value?.ToString() ?? "", Form.ActiveForm, "Choose entity audio asset", "All audio")?.RelativePath ?? value;
 }

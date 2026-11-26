@@ -10,11 +10,12 @@ internal partial class MusicPickerForm : Form
     private readonly MusicPreview preview = new();
     private CancellationTokenSource? scanCancellation, previewCancellation;
     private string initialSelection = "";
+    private string? defaultCategory;
     internal AudioLibraryEntry? SelectedTrack => tracks.SelectedItems.Count == 0 ? null : tracks.SelectedItems[0].Tag as AudioLibraryEntry;
     public MusicPickerForm() { InitializeComponent(); }
-    internal MusicPickerForm(string soundRoot, string selected) : this()
+    internal MusicPickerForm(string soundRoot, string selected, string? category = null) : this()
     {
-        root.Text = soundRoot; initialSelection = selected;
+        root.Text = soundRoot; initialSelection = selected; defaultCategory = category;
         Shown += async (_, _) => await LoadLibrary();
     }
     internal static string SoundRoot(string projectPath)
@@ -45,7 +46,7 @@ internal partial class MusicPickerForm : Form
     {
         entries = values; initialSelection = selected.Replace('\\', '/');
         kind.Items.Clear(); kind.Items.AddRange(["All audio", "Music", "Effects", "Other audio"]);
-        kind.SelectedItem = values.FirstOrDefault(v => v.RelativePath.Equals(initialSelection, StringComparison.OrdinalIgnoreCase))?.Kind ?? (values.Any(v => v.Kind == "Music") ? "Music" : "All audio");
+        kind.SelectedItem = values.FirstOrDefault(v => v.RelativePath.Equals(initialSelection, StringComparison.OrdinalIgnoreCase))?.Kind ?? defaultCategory ?? (values.Any(v => v.Kind == "Music") ? "Music" : "All audio");
         folders.Items.Clear(); folders.Items.Add("All folders"); folders.Items.AddRange(values.Select(v => v.Folder).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(v => v).Cast<object>().ToArray());
         folders.SelectedIndex = 0; FilterTracks();
     }

@@ -27,10 +27,12 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             new Field(this, "targetname", "Identity", typeof(string))
         };
         var existing = Entity.Properties.Select(p => p.Key).Where(k => !k.Equals("origin", StringComparison.OrdinalIgnoreCase) && !k.Equals("targetname", StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (Entity.ClassName == "ambient_generic") existing.UnionWith(["file", "name"]);
         foreach (var property in schema?.Properties ?? [])
         {
             string key = property.GetCustomAttribute<PropertyAttribute>()?.Name ?? property.Name;
-            if (!key.Equals("origin", StringComparison.OrdinalIgnoreCase) && !key.Equals("targetname", StringComparison.OrdinalIgnoreCase)) existing.Add(key);
+            if (!key.Equals("origin", StringComparison.OrdinalIgnoreCase) && !key.Equals("targetname", StringComparison.OrdinalIgnoreCase)
+                && !(Entity.ClassName == "ambient_generic" && property.Name == "SoundName")) existing.Add(key);
         }
         foreach (string key in existing.OrderBy(k => k))
         {
@@ -46,6 +48,8 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
     {
         private readonly string name = name;
         public override Type ComponentType => typeof(EntityInspector);
+        public override object? GetEditor(Type editorBaseType) => !readOnly && editorBaseType == typeof(System.Drawing.Design.UITypeEditor)
+            && EntityAudioAssets.IsAudioProperty(owner.Entity.ClassName, name, property) ? new EntityAudioAssetEditor(owner.document) : base.GetEditor(editorBaseType);
         public override Type PropertyType => type ?? typeof(string);
         public override bool IsReadOnly => readOnly;
         public override bool CanResetValue(object component) => !readOnly && name is not "X" and not "Y";
@@ -64,6 +68,7 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             if (readOnly) return;
             if (name is "X" or "Y") { double n = Convert.ToDouble(value, CultureInfo.InvariantCulture); if (!double.IsFinite(n) || System.Math.Abs(n) > 65536) throw new ArgumentOutOfRangeException(name); owner.document.UpdateEntity(owner.id, e => { if (name == "X") e.X = n; else e.Y = n; }); return; }
             string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""; JsonNode? node;
+            if (EntityAudioAssets.IsAudioProperty(owner.Entity.ClassName, name, property)) { EntityAudioAssets.Apply(owner.document, owner.id, name, text); return; }
             Type? target = property?.PropertyType;
             if (target == typeof(string) || typeof(Entity).IsAssignableFrom(target ?? typeof(object)) || name == "targetname") node = JsonValue.Create(text);
             else { try { node = JsonNode.Parse(text); } catch (JsonException) { node = JsonValue.Create(text); } }

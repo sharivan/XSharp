@@ -1,6 +1,12 @@
 {
   "date": "2026-11-26",
   "scope": "Level authoring API, Windows editor, editable/runtime extraction and authored entity I/O",
+  "entityAudioPicker": {
+    "status": "passed",
+    "checks": ["ambient_generic.file and attributed string paths expose the existing audio picker", "unrelated strings and runtime cache names do not expose a file picker", "an entity selection leaves level music, routing and outputs unchanged", "file/name/timing update is one undoable command", "same-file selection preserves configured timing", "relative path and metadata survive source save/reopen and production package preflight", "invalid paths leave history unchanged"],
+    "build": "Validated through a temporary output directory because Visual Studio held PDB files in the normal editor output. Final incremental build: zero warnings and zero errors.",
+    "audioOutput": "No new playback implementation or physical output was needed; the shared picker retains its previously validated muted WAV/MP3/FLAC preview."
+  },
   "musicPicker": {
     "status": "passed",
     "command": "XSharpLevelEditor.exe --self-test-music --device",
@@ -28,7 +34,7 @@
     {
       "name": "Authoring and extraction tests",
       "project": "XSharp.LevelEditing.Tests",
-      "passed": 28,
+      "passed": 30,
       "failed": 0,
       "covers": ["deterministic builds and production package preflight", "external resource preservation and Save As", "terrain painting, reflow and exact undo", "independent layer dimensions", "indexed art and tile definition libraries", "invalid build preserves existing output"]
     },
