@@ -26,6 +26,10 @@ if (game == "X2" && (wram[0x1FD1] != 16 || wram[0x1EE2] != 0 ||
     Enumerable.Range(0, 10).Any(i => (wram[0x1FBB + i * 2] & 64) != 0) ||
     Enumerable.Range(0, 4).Any(i => (wram[0x1FB6 + i] & 128) != 0)))
     throw new InvalidDataException("The X2 base must have initial HP capacity, buster cursor and empty weapon/reserve inventory.");
+if (game == "X1" && (wram[0x1F9A] != 16 || wram[0x1ED2] != 0 ||
+    Enumerable.Range(0, 8).Any(i => (wram[0x1F88 + i * 2] & 64) != 0) ||
+    Enumerable.Range(0, 4).Any(i => (wram[0x1F83 + i] & 128) != 0)))
+    throw new InvalidDataException("The X1 base must have initial HP capacity, buster cursor and empty weapon/reserve inventory.");
 if ((dma[112] & 0x47) != 1 || dma[113] != 0x26) throw new InvalidDataException("Expected native direct window HDMA.");
 int address = dma[114] | dma[115] << 8 | dma[116] << 16;
 byte[] hdma = (address >> 16) switch
@@ -63,13 +67,14 @@ if (args.Length == 5)
     using var previewCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(previewRoot, "manifest.json")));
     if (previewCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1)
         throw new InvalidDataException("Weapon preview capture/ROM mismatch.");
-    for (int cursor = 0; cursor <= 10; cursor++)
+    int lastPreview = game == "X1" ? 8 : 10;
+    for (int cursor = 0; cursor <= lastPreview; cursor++)
     {
         string file = $"preview-{cursor}-CGRAM.bin"; byte[] bytes = File.ReadAllBytes(Path.Combine(previewRoot, file));
         byte[] memory = File.ReadAllBytes(Path.Combine(previewRoot, $"preview-{cursor}-WRAM.bin"));
         if (previewCapture.RootElement.GetProperty("files").GetProperty(file).GetString() != Convert.ToHexString(SHA256.HashData(bytes)) ||
             previewCapture.RootElement.GetProperty("files").GetProperty($"preview-{cursor}-WRAM.bin").GetString() != Convert.ToHexString(SHA256.HashData(memory)) ||
-            memory[0x1EE2] != cursor * 2)
+            memory[game == "X1" ? 0x1ED2 : 0x1EE2] != cursor * (game == "X1" ? 1 : 2))
             throw new InvalidDataException($"Weapon preview checksum or cursor mismatch: {file}.");
         files[$"preview-{cursor}.cgram"] = bytes;
     }
@@ -84,6 +89,26 @@ var scene = new SnesMenuScene
     FixedRed = wram[0xCB] & 31, FixedGreen = wram[0xCC] & 31, FixedBlue = wram[0xCD] & 31
 };
 var tables = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+if (game == "X1")
+{
+    tables["bar-positions"] = rom.Read(0x86A0F3, 18);
+    tables["icon-tiles"] = rom.Read(0x86A10D, 9);
+    tables["tank-positions"] = rom.Read(0x86A105, 8);
+    byte[] positions = new byte[18];
+    for (int index = 0; index < 9; index++)
+    {
+        int pointer = rom.Number(0x86A116 + index * 2) | rom.Number(0x86A117 + index * 2) << 8;
+        byte[] command = rom.Read(0x860000 | pointer, 5);
+        positions[index * 2] = command[0]; positions[index * 2 + 1] = command[1];
+        tables[$"label-patch-{index}"] = rom.Read(0x860000 | command[2] | command[3] << 8, command[4]);
+    }
+    tables["label-positions"] = positions;
+    for (int cursor = 0; cursor < 14; cursor++)
+    {
+        int pointer = rom.Number(0x86A03F + cursor * 2) | rom.Number(0x86A040 + cursor * 2) << 8;
+        tables[$"window-{cursor}"] = rom.Read(0x860000 | pointer, 32);
+    }
+}
 if (game == "X2")
 {
     // Indexed operands in $00:C838..CA78 use DB=$06. The code bank is $00.

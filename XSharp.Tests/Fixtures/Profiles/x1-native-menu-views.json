@@ -1,0 +1,2096 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Scope": "Original native display states. Does not establish transition, unpause or complete movie parity.",
+  "Cases": [
+    {
+      "Name": "X1-dma/input-Down-2240",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-Down-2254",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-Down-2282",
+      "ExpectedBgraSha256": "9A6F87A1CD7E240F6BF458FBCDCC8DEE5D2BB681D4D9BA0BEA8B3FF30C77DE6C",
+      "OriginalPngSha256": "6AAC608ED062F30D80EC97E54DA09BA76797A7CD59C4C0DDABDBE677F0F8BA2F",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 9,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-L-2324",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-Left-2296",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-R-2338",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-Right-2268",
+      "ExpectedBgraSha256": "9A6F87A1CD7E240F6BF458FBCDCC8DEE5D2BB681D4D9BA0BEA8B3FF30C77DE6C",
+      "OriginalPngSha256": "6AAC608ED062F30D80EC97E54DA09BA76797A7CD59C4C0DDABDBE677F0F8BA2F",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 9,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/input-Up-2310",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-dma/opened",
+      "ExpectedBgraSha256": "5DB4ADA98C8F6A5FA12709C50E601FCE528532A30F6EBB5761D56B338FB4EDDC",
+      "OriginalPngSha256": "EB8148F3053A3DC053C53C60B0D3BF603F223DD7C0685E5B046AFB3ABDDB54C6",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "TankEnergy": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-0",
+      "ExpectedBgraSha256": "BDD487606640FDFC0C4347D734C792B79D77189E0278867CAB6093E32C8A3208",
+      "OriginalPngSha256": "17A72339C00C320B95CB9E21622EC3FFA0A17D5CD8C2AA5E01963DCA1C119A98",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 0,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-1",
+      "ExpectedBgraSha256": "987C0331B6F7BD9575D6A983D098A21ED37A1B17F1666073A4D67B472990314A",
+      "OriginalPngSha256": "61948B86BA3B22FF47E40471D382145A08D13AE5142222C9A060A11136C2E509",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 1,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-10",
+      "ExpectedBgraSha256": "546AE9C3F1CC380C84CD0A0B36C6FB72EED5B07646E2B27802D1E81257FF176B",
+      "OriginalPngSha256": "AF7CCE752A632176CE32918B4AB4369B83C91FF640FA55C1E72D84B878DF6556",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 10,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-11",
+      "ExpectedBgraSha256": "5B1614EFDB1665FB6CFBD8B25C750F28FD1D91E94D42934B3304D5CE9C877E3C",
+      "OriginalPngSha256": "9FC333AFE6A6EA87EBB061126025A35063FCDB8E9B6A260FE92C3680C7D199E9",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 11,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-12",
+      "ExpectedBgraSha256": "860C374F187A7DF0047FFA6A32F6A6289D03F98B4773ACD295D37EB9AB495CA2",
+      "OriginalPngSha256": "356F64B61EBBE08C6A3ACD7EB0650522BE1058B2A5DEEE8340F8C97BAAC5C551",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 12,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-13",
+      "ExpectedBgraSha256": "36A7F3ED234C2496412FF68147140B346C94898DF226DD531C6CECB0ABE3287A",
+      "OriginalPngSha256": "6DCD38BBEC39C5F355D49ECDE501D9FDFC1DCAA2277E124EE4BDBCD93D7BF8FB",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 13,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-14",
+      "ExpectedBgraSha256": "8CFE1D2CA71A00C5399D92AA88D02CA2CCCE6DCAB2A50FA29E97742E635DD450",
+      "OriginalPngSha256": "203A83466512CF1D5763EA34ED902D6A901CF7D247ED82899092AC832085C813",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 14,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-15",
+      "ExpectedBgraSha256": "501939E1EBE4760113C9B06210D748DC91759832D02C0FC96291E791C793F7AF",
+      "OriginalPngSha256": "F320CFCB21FA497138CCB5C47D0FF0453DE0CA03A47570D2776CAD7DDB76B9ED",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-2",
+      "ExpectedBgraSha256": "44275E295DE610F384579453C7FC4F4120E2317A03950AEF5E0C6C149F090F47",
+      "OriginalPngSha256": "55FDCF92200194E9EA9948C66C1433CA79A0A9520FED11CF94E3D014A645B72D",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 2,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-3",
+      "ExpectedBgraSha256": "7809835C4011A930B94A84504F9ACA64CA4A2146D870852D134196BB4D6DC0C1",
+      "OriginalPngSha256": "7CD2A3EA5CB42BD6250235E7C18652E31297CE5E999EAC580ECD4AAF1FDF4B1D",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 3,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-4",
+      "ExpectedBgraSha256": "A7E4FB3FBD2F483ED2D885B183FA79977BF458C3D95177B1B9A7D7B8AA6CD2C2",
+      "OriginalPngSha256": "033AFDE3D5A3B4817E4D0F064703C6A42A95BDCAEACC08053A39EE8059195BFE",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 4,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-5",
+      "ExpectedBgraSha256": "A5F96F335A0A855BEFE8622B4C7F4680C5E899F19B0300167AFEEF545957FE50",
+      "OriginalPngSha256": "856BA19B2C176700A53595E769D4BD183B6E39DB9B14726F66AF1A18D7660F20",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 5,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-6",
+      "ExpectedBgraSha256": "02AC624F246A8BBDF955B4C82F5D17000CB2F2411C0FC38A8AC6812ABC75F2AE",
+      "OriginalPngSha256": "DDE8DCE30974A518CF062332D2EA9F469007FACA32548189D42C78EE5D519430",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 6,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-7",
+      "ExpectedBgraSha256": "4B4B3173B0BC195D10307F98D9B5C53CCEB57072A0A514AA9EDA688CB1C92823",
+      "OriginalPngSha256": "7F18C64AB9A76F8EA7C85D4EAAE77231A4DC0D27CCE43157383FAD077157244F",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 7,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-8",
+      "ExpectedBgraSha256": "D8498E025048355ADFFDD7D19BE033FF81B47B4EE90464EED1DC099100B683AC",
+      "OriginalPngSha256": "64606D8124D9C124E20E0CD34C497037F2223121B93318173E32EA41BE631D61",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 8,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/armor-9",
+      "ExpectedBgraSha256": "55E8D9DB4E69E5AAA8BBE15FA75363A4E7ABA21EB727975D486C116473111A50",
+      "OriginalPngSha256": "1156A30257586A97CA44A75F8064D11758DF02874ED0D2EE5400A5E3DB0BCEDC",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 9,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Down-2242",
+      "ExpectedBgraSha256": "4812826BA7F903A9ECA61B59F9B4643DD8BA914FE060FF69962D366D139E82B8",
+      "OriginalPngSha256": "68463BB28D1C2B3700C9344D2FC1E99D5AD6961252D9025B3AA6C4DA270975DE",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 1,
+        "PreviewWeapon": 1,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Down-2256",
+      "ExpectedBgraSha256": "D1BC937C35267DC4FA7DE3BE4C87C3380EDFB3DACF07BD2E83B7624BA522934C",
+      "OriginalPngSha256": "8032DA6BD6FFE64023CF9E93334EAB953A80F60AB56707C7D5D35F1D46E4B638",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 2,
+        "PreviewWeapon": 2,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Down-2284",
+      "ExpectedBgraSha256": "EC14BD3BA00535BA97C3E8B61D97B913319DB0A5161046D90D5513094BF46876",
+      "OriginalPngSha256": "4440527F6322C9618A68F44BABACB58B03B04F51543BD6B4D1DA0B95EE05831D",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 8,
+        "PreviewWeapon": 8,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-L-2326",
+      "ExpectedBgraSha256": "D1BC937C35267DC4FA7DE3BE4C87C3380EDFB3DACF07BD2E83B7624BA522934C",
+      "OriginalPngSha256": "8032DA6BD6FFE64023CF9E93334EAB953A80F60AB56707C7D5D35F1D46E4B638",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 2,
+        "PreviewWeapon": 2,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Left-2298",
+      "ExpectedBgraSha256": "72190963D7F99CAE721AA86A307660DC4E16A070AB4ED635E626AA7558D2C855",
+      "OriginalPngSha256": "9B0E02DC10DE4C11BCB818698CD4EC88B3703D733E98465C2D3D6E35B079456C",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 3,
+        "PreviewWeapon": 3,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-R-2340",
+      "ExpectedBgraSha256": "D1BC937C35267DC4FA7DE3BE4C87C3380EDFB3DACF07BD2E83B7624BA522934C",
+      "OriginalPngSha256": "8032DA6BD6FFE64023CF9E93334EAB953A80F60AB56707C7D5D35F1D46E4B638",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 2,
+        "PreviewWeapon": 2,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Right-2270",
+      "ExpectedBgraSha256": "DB8F89D8298A1AF7A9B6987BAEB991896B4BF39BBC598DE5DCDCDD0AC2403402",
+      "OriginalPngSha256": "B5A140802EB696D9AE44CF99592E263DF2FE40B206BBB648467F32B577E7A893",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 7,
+        "PreviewWeapon": 7,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/input-Up-2312",
+      "ExpectedBgraSha256": "D1BC937C35267DC4FA7DE3BE4C87C3380EDFB3DACF07BD2E83B7624BA522934C",
+      "OriginalPngSha256": "8032DA6BD6FFE64023CF9E93334EAB953A80F60AB56707C7D5D35F1D46E4B638",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 2,
+        "PreviewWeapon": 2,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-0",
+      "ExpectedBgraSha256": "83603818C6861C6BD0D25EA85F9C6FA23B91108FF7DD6A15759EFEED187B68C4",
+      "OriginalPngSha256": "ADBF369B748A1EF6B4061E67C6D3608DC341FDC19110C9D756B9B6C27048CAA1",
+      "View": {
+        "Health": 1,
+        "HealthCapacity": 16,
+        "Lives": 0,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "TankEnergy": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-1",
+      "ExpectedBgraSha256": "7C357BBD25C908073E8C25E78110D9901032A8E8EAD5A45275348C709FA89F06",
+      "OriginalPngSha256": "6F74F0F0C1D52F7663D83D85966F6282536EF406CC3A05F83AC7913616785F9F",
+      "View": {
+        "Health": 2,
+        "HealthCapacity": 18,
+        "Lives": 1,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "TankEnergy": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-10",
+      "ExpectedBgraSha256": "C8684A5EA3F4434774C13A6F07B71204CFB281EC1B019D264B00F51F00621D66",
+      "OriginalPngSha256": "8D15B50442CC5A3E93FB9B78D5B5461D629DB9990CB608EA872B4E6BF2AC7916",
+      "View": {
+        "Health": 11,
+        "HealthCapacity": 18,
+        "Lives": 0,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "TankEnergy": [
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-11",
+      "ExpectedBgraSha256": "8868D9B5BCC3A4B741B9850C5710B2478D687599A981EB36B6424FC8660CB804",
+      "OriginalPngSha256": "5C304BD1CB8EE8564AE8A692EE63C7ECD52C447AD3510E5B21AC87A78041E018",
+      "View": {
+        "Health": 12,
+        "HealthCapacity": 20,
+        "Lives": 1,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "TankEnergy": [
+          11,
+          11,
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-12",
+      "ExpectedBgraSha256": "35D4634C9F977450C702FF48563348A6DB38949C4A6F55623E84AB679002428C",
+      "OriginalPngSha256": "9450BBDD03DD412448707FDF0EC7FA77C38E53BBDA507085E6B152637FD1975F",
+      "View": {
+        "Health": 13,
+        "HealthCapacity": 22,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "TankEnergy": [
+          12,
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-13",
+      "ExpectedBgraSha256": "F0D27BF015DEB2EEBF12C1C3B8D55BE0FAC59538FC9F247E1DB1D5A18D98E30C",
+      "OriginalPngSha256": "D4DE762ECADCC455DFAB465778A5330CAC5CFE778368563256CBC21A6E2684FC",
+      "View": {
+        "Health": 14,
+        "HealthCapacity": 24,
+        "Lives": 3,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ],
+        "TankEnergy": [
+          13,
+          13,
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-14",
+      "ExpectedBgraSha256": "D6C12902F2EF1E1DC13009DD6275D3678415DC923FD7717ED8FA6CCED83F96BE",
+      "OriginalPngSha256": "6C35723985306E95DD59D6084AA14530D2D56280B276C198412519C167EA238F",
+      "View": {
+        "Health": 15,
+        "HealthCapacity": 26,
+        "Lives": 4,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-15",
+      "ExpectedBgraSha256": "DC0B744E050EBF878C7EC0A74DDF54E13F78B76D576363B8E1B0D558AD6160CC",
+      "OriginalPngSha256": "BF5B0FAC2DA8C0ECCDE2C7D3BABFE9C6617DEDEAEB0CEF8C08FDDB69FBE314A9",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 28,
+        "Lives": 5,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "TankEnergy": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-16",
+      "ExpectedBgraSha256": "AF94D41750EDC0AD3B9A4E26F52F63DC825854BD7FBAFF7C66848B9F9A59C118",
+      "OriginalPngSha256": "EEB6977CE60103EA41F8C8973920EB6A9F352CA263C4AF56B10C3420A6BEE6D3",
+      "View": {
+        "Health": 17,
+        "HealthCapacity": 30,
+        "Lives": 6,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "TankEnergy": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-17",
+      "ExpectedBgraSha256": "16F51FB84B891EDC0BEE651310A418F066853AE9E6274FB3086DB9188EBB7CE3",
+      "OriginalPngSha256": "F94E24DCFE64EC533A0DDAD236B34D7C8631C9ED24FD59EB4263CD3022A68D93",
+      "View": {
+        "Health": 18,
+        "HealthCapacity": 32,
+        "Lives": 7,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17
+        ],
+        "TankEnergy": [
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-18",
+      "ExpectedBgraSha256": "6238A8F01293BB8F27F146A1603A5E6E9AEE68EB9B974FF9D74A6523E91DCBBF",
+      "OriginalPngSha256": "71CD7887D3393C535C33CA994D8DE53BE6E2B76D7B0DD5774FBF25AB9CF11518",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 8,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "TankEnergy": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-19",
+      "ExpectedBgraSha256": "6A9F8D5C5D548A3DA67145B4B4F2C8E5A5ACDA0D5D408F34BA20780B1E159058",
+      "OriginalPngSha256": "58EE1FA97E66E9E03AE5DEE4584CF4E191204288097BAC66B184A6CE917A1E85",
+      "View": {
+        "Health": 18,
+        "HealthCapacity": 18,
+        "Lives": 9,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "TankEnergy": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-2",
+      "ExpectedBgraSha256": "B5D3DEF2A6E6EB65D325E0F332FE6F0C2EA4966F54CC394D8C6108E36A93D1DF",
+      "OriginalPngSha256": "3206A0804BA13E56A50DE0E5C45B9BD4803643366B2D62A8D9C2C2E8CEBABCF0",
+      "View": {
+        "Health": 3,
+        "HealthCapacity": 20,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "TankEnergy": [
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-20",
+      "ExpectedBgraSha256": "DFFE9C1DDA2B6CEB024579E501F1965F2C2567B76A7C30F2AE23DE9E817E449B",
+      "OriginalPngSha256": "CF68B9D314CA937F564550C017748410B59F68DBBA0955DBABE3088CA6A542E8",
+      "View": {
+        "Health": 20,
+        "HealthCapacity": 20,
+        "Lives": 0,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        "TankEnergy": [
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-21",
+      "ExpectedBgraSha256": "5057C7E4F3D2486F122820919F3C8CD4E33000010CFE3B1B56382741A85123CE",
+      "OriginalPngSha256": "73E7327F3DDA780968F4CB7C1DDB54ADF01DC2F78C1609629C12118893F1C9C9",
+      "View": {
+        "Health": 22,
+        "HealthCapacity": 22,
+        "Lives": 1,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21
+        ],
+        "TankEnergy": [
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-22",
+      "ExpectedBgraSha256": "94BA55149192ADE1193DF825E29CD4670F01BE0CDA6CA37974104C1A4309BDA2",
+      "OriginalPngSha256": "034D4A6C05C58267C6D329C82AF33E03BC821066200A8E0860CB5BD3B682201F",
+      "View": {
+        "Health": 23,
+        "HealthCapacity": 24,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          22,
+          22,
+          22,
+          22,
+          22,
+          22,
+          22,
+          22
+        ],
+        "TankEnergy": [
+          7,
+          7,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-23",
+      "ExpectedBgraSha256": "4D3FFA26EAC34775E1E9FF00B13DEF22B0E79912DA973C2AA98D046CFD35D113",
+      "OriginalPngSha256": "16300BE8EC8AB92FF15B07D50138F4EB387F928CE7A1A10E4A6D70764FC6DD69",
+      "View": {
+        "Health": 24,
+        "HealthCapacity": 26,
+        "Lives": 3,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          23,
+          23,
+          23,
+          23,
+          23,
+          23,
+          23,
+          23
+        ],
+        "TankEnergy": [
+          8,
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-24",
+      "ExpectedBgraSha256": "96F0E1ADEAA49744327F531378D867CEDF18AC20DAB2510D554BE7B004441F21",
+      "OriginalPngSha256": "762A2593AB692946DD448A32A42F30ACDCE6F7003D4943B872319CA0A245780C",
+      "View": {
+        "Health": 25,
+        "HealthCapacity": 28,
+        "Lives": 4,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ],
+        "TankEnergy": [
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-25",
+      "ExpectedBgraSha256": "87F3F7143E09EC7E7327707AC7EFFF59DBB02438AD6F0E5E6DD2EFD68D08DC13",
+      "OriginalPngSha256": "6AE562EDBFCB2756E99B663C2E3F159C77DB10F1D02154F5EA2BC485642B0F20",
+      "View": {
+        "Health": 26,
+        "HealthCapacity": 30,
+        "Lives": 5,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          25,
+          25,
+          25,
+          25,
+          25,
+          25,
+          25,
+          25
+        ],
+        "TankEnergy": [
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-26",
+      "ExpectedBgraSha256": "8B3D13289B36EB07888ABFA1EA3F91F6A94409044FA9DD42AAEE6CFFF4760E3C",
+      "OriginalPngSha256": "8336CCCBD65DAE17A496C01E42F5547D40E4B4A20170E2EAE6F6DBA60E21B4A2",
+      "View": {
+        "Health": 27,
+        "HealthCapacity": 32,
+        "Lives": 6,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          26,
+          26,
+          26,
+          26,
+          26,
+          26,
+          26,
+          26
+        ],
+        "TankEnergy": [
+          11,
+          11,
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-27",
+      "ExpectedBgraSha256": "40225FAFEB9B7AF22F32150C4133DB95D208E14962967E3811FC391E533E8A58",
+      "OriginalPngSha256": "801E7243D3B8DE870737D43A55B1B09BBBB59E50CF8F46BB5D137E8987F45AC3",
+      "View": {
+        "Health": 16,
+        "HealthCapacity": 16,
+        "Lives": 7,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ],
+        "TankEnergy": [
+          12,
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-28",
+      "ExpectedBgraSha256": "F2CC00AA48CE3FDB654CD2A17BDD08EDFE4A0F92CE530348DCB8EDF8B3D3A900",
+      "OriginalPngSha256": "1EFF9C3E6EAACD359F3E18B51E2097C7D4C054E81071F7D40B59CC4BC93DC527",
+      "View": {
+        "Health": 18,
+        "HealthCapacity": 18,
+        "Lives": 8,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          13,
+          13,
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-3",
+      "ExpectedBgraSha256": "1EC5C287182BC5B2AAD45777E8C66884D645C6BB4C6AC92124721154F4DFA579",
+      "OriginalPngSha256": "BF7170011813945362960A19E3AAC71FA9D8AC0C9AF9BBBB9C2AC18756618762",
+      "View": {
+        "Health": 4,
+        "HealthCapacity": 22,
+        "Lives": 3,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "TankEnergy": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-4",
+      "ExpectedBgraSha256": "389A7ECED104EEE9006F0F13453A44580F372AF01FF82E73F9C29A43B9A02CB7",
+      "OriginalPngSha256": "9510A01233DB9D6577AD88EC608F356A1CE662FA77AC7F711B0276B557AD32BD",
+      "View": {
+        "Health": 5,
+        "HealthCapacity": 24,
+        "Lives": 4,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "TankEnergy": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-5",
+      "ExpectedBgraSha256": "92B3B2106FAE719B63ACD532133BCC854E556ACF8804642D282FB82B8E9A0DD2",
+      "OriginalPngSha256": "B4CB418F64C41B2184BF9B3F2200C45ED3CF1FB5F7D276756895F8085C0F9264",
+      "View": {
+        "Health": 6,
+        "HealthCapacity": 26,
+        "Lives": 5,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "TankEnergy": [
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-6",
+      "ExpectedBgraSha256": "A5189BCCE90E6B063FB546F033405D3A0482B4DCBC9B3880CAFE1DD0D8847E0F",
+      "OriginalPngSha256": "1F3F111D9456E589046ED317F6613561803D74C55379828BD83422C86CB2A233",
+      "View": {
+        "Health": 7,
+        "HealthCapacity": 28,
+        "Lives": 6,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "TankEnergy": [
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-7",
+      "ExpectedBgraSha256": "74C38DEC1B775A5EA9632803E113682C8E38B635F3C87B7D06F665F0C3D93247",
+      "OriginalPngSha256": "8743E46010911427253E021FDB7F55C30CD72B187E9694ED04781C78271FBE80",
+      "View": {
+        "Health": 8,
+        "HealthCapacity": 30,
+        "Lives": 7,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "TankEnergy": [
+          7,
+          7,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-8",
+      "ExpectedBgraSha256": "6C6484EF7071D10703C52B7A867E39CC6EE5258EF9E6FE140E3F949C29FE1778",
+      "OriginalPngSha256": "A5C4E3D8A801380B20566D7D0E61D1F87D701092BFBA149DB32273E76E40E014",
+      "View": {
+        "Health": 9,
+        "HealthCapacity": 32,
+        "Lives": 8,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "TankEnergy": [
+          8,
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/meter-9",
+      "ExpectedBgraSha256": "F90ADB1830AF5EFB97DD87DA1A37CBC55CAA90AF24108B43643EBF6B2A568708",
+      "OriginalPngSha256": "268C97DEFA3FF5A0EEC73A41EFB994AAD3545BC1CA80F4FB175C2667269BD73C",
+      "View": {
+        "Health": 10,
+        "HealthCapacity": 16,
+        "Lives": 9,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "TankEnergy": [
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/opened",
+      "ExpectedBgraSha256": "501939E1EBE4760113C9B06210D748DC91759832D02C0FC96291E791C793F7AF",
+      "OriginalPngSha256": "F320CFCB21FA497138CCB5C47D0FF0453DE0CA03A47570D2776CAD7DDB76B9ED",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-0",
+      "ExpectedBgraSha256": "501939E1EBE4760113C9B06210D748DC91759832D02C0FC96291E791C793F7AF",
+      "OriginalPngSha256": "F320CFCB21FA497138CCB5C47D0FF0453DE0CA03A47570D2776CAD7DDB76B9ED",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 0,
+        "PreviewWeapon": 0,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-1",
+      "ExpectedBgraSha256": "4812826BA7F903A9ECA61B59F9B4643DD8BA914FE060FF69962D366D139E82B8",
+      "OriginalPngSha256": "68463BB28D1C2B3700C9344D2FC1E99D5AD6961252D9025B3AA6C4DA270975DE",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 1,
+        "PreviewWeapon": 1,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-2",
+      "ExpectedBgraSha256": "D1BC937C35267DC4FA7DE3BE4C87C3380EDFB3DACF07BD2E83B7624BA522934C",
+      "OriginalPngSha256": "8032DA6BD6FFE64023CF9E93334EAB953A80F60AB56707C7D5D35F1D46E4B638",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 2,
+        "PreviewWeapon": 2,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-3",
+      "ExpectedBgraSha256": "72190963D7F99CAE721AA86A307660DC4E16A070AB4ED635E626AA7558D2C855",
+      "OriginalPngSha256": "9B0E02DC10DE4C11BCB818698CD4EC88B3703D733E98465C2D3D6E35B079456C",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 3,
+        "PreviewWeapon": 3,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-4",
+      "ExpectedBgraSha256": "2202C4605C1FBF256E32A8EA916B4ED1E80B3AB8C88DF79CF2300D48C53924AE",
+      "OriginalPngSha256": "99CE3F9D3D99F2DBA71260B2E0F0BD3566F042CFF26047D863D9121E42D9E844",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 4,
+        "PreviewWeapon": 4,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-5",
+      "ExpectedBgraSha256": "C1C6664856CC2762A1018A7BB009EB8F3172BD07C34BBAFC25E8FF8F649521FA",
+      "OriginalPngSha256": "39132423BCACDBCE9278306B0F3E153FD1DE918DEF8D049000322A746F0786A9",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 5,
+        "PreviewWeapon": 5,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-6",
+      "ExpectedBgraSha256": "504F5604E389DC0BDDFA9E09B4F4AFEBB820622F63C135F75401767FB198F0E5",
+      "OriginalPngSha256": "284CBCD7B7E90EE57550AEB373BE59FFD61B7276109486D008FD91F5F355668C",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 6,
+        "PreviewWeapon": 6,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-7",
+      "ExpectedBgraSha256": "DB8F89D8298A1AF7A9B6987BAEB991896B4BF39BBC598DE5DCDCDD0AC2403402",
+      "OriginalPngSha256": "B5A140802EB696D9AE44CF99592E263DF2FE40B206BBB648467F32B577E7A893",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 7,
+        "PreviewWeapon": 7,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "Name": "X1-inventory-variants/preview-8",
+      "ExpectedBgraSha256": "EC14BD3BA00535BA97C3E8B61D97B913319DB0A5161046D90D5513094BF46876",
+      "OriginalPngSha256": "4440527F6322C9618A68F44BABACB58B03B04F51543BD6B4D1DA0B95EE05831D",
+      "View": {
+        "Health": 32,
+        "HealthCapacity": 32,
+        "Lives": 2,
+        "ArmorMask": 15,
+        "Cursor": 8,
+        "PreviewWeapon": 8,
+        "WeaponEnergy": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "TankEnergy": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    }
+  ]
+}

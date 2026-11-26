@@ -1,5 +1,6 @@
 using System.Linq;
 using XSharp.Engine.Games;
+using XSharp.Engine.Content;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Geometry;
@@ -31,6 +32,8 @@ public abstract partial class BaseEngine
         {
             showSubTanks = true;
             AdvanceSubTankTransfer(campaign, transfer);
+            if (campaign.ActiveSubTank == null && PauseMenu?.SourceGame == OriginalGame.X1)
+                nativePauseController.ReserveCompleted(CurrentNativeWeaponSlot());
             return;
         }
         if (PauseMenu == null) return;

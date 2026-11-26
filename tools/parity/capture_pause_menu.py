@@ -97,6 +97,14 @@ def page_probe():
 
 def inventory_setup(game):
     # Controlled inventory experiment, not a controller-only gameplay route.
+    if game == "X1":
+        return '''
+ for slot=0,7 do memory.write_u8(0x1F88+slot*2,0x5C,"WRAM") end
+ for slot=0,3 do memory.write_u8(0x1F83+slot,0x8E,"WRAM") end
+ memory.write_u8(0x1F99,0x0F,"WRAM")
+ memory.write_u8(0x1F9A,0x20,"WRAM")
+ memory.write_u8(0xBCF,0x20,"WRAM")
+'''
     if game != "X2":
         raise ValueError("Full-inventory offsets are currently reviewed for X2 only")
     return '''
@@ -109,21 +117,37 @@ def inventory_setup(game):
 
 
 def armor_probe(game):
-    if game != "X2":
-        raise ValueError("Armor pose experiments are currently reviewed for X2 only")
+    if game not in ("X1", "X2"):
+        raise ValueError("Armor pose experiments are currently reviewed for X1/X2 only")
     return '''
  for mask=0,15 do
   assert(savestate.load(ROOT.."/before.State",true))
-  memory.write_u8(0x1FD0,mask,"WRAM")
+  memory.write_u8(@ARMOR@,mask,"WRAM")
   for i=1,2 do step("armor-open",{Start=true}) end
   for i=1,90 do step("armor-settle") end
   dump("armor-"..mask)
  end
  assert(savestate.load(ROOT.."/opened.State",true))
-'''
+'''.replace("@ARMOR@", str(0x1F99 if game == "X1" else 0x1FD0))
 
 
 def meter_probe(game):
+    if game == "X1":
+        return '''
+ for value=0,28 do
+  assert(savestate.load(ROOT.."/before.State",true))
+  for slot=0,7 do memory.write_u8(0x1F88+slot*2,0x40|value,"WRAM") end
+  for slot=0,3 do memory.write_u8(0x1F83+slot,0x80|(value%15),"WRAM") end
+  local capacity=16+2*(value%9)
+  memory.write_u8(0x1F9A,capacity,"WRAM")
+  memory.write_u8(0xBCF,math.min(capacity,math.max(1,value+1)),"WRAM")
+  memory.write_u8(0x1F80,value%10,"WRAM")
+  for i=1,2 do step("meter-open",{Start=true}) end
+  for i=1,90 do step("meter-settle") end
+  dump("meter-"..value)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
     if game != "X2":
         raise ValueError("Meter layout experiments are currently reviewed for X2 only")
     return '''
@@ -144,6 +168,22 @@ def meter_probe(game):
 
 
 def preview_probe(game):
+    if game == "X1":
+        return '''
+ for cursor=0,8 do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  if cursor>=5 then
+   for i=1,2 do step("preview-right",{Right=true}) end
+   for i=1,12 do step("preview-settle") end
+  end
+  for row=1,cursor>=5 and cursor-5 or cursor do
+   for i=1,2 do step("preview-down",{Down=true}) end
+   for i=1,12 do step("preview-settle") end
+  end
+  dump("preview-"..cursor)
+ end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
     if game != "X2":
         raise ValueError("Weapon preview experiments are currently reviewed for X2 only")
     return '''
@@ -154,6 +194,65 @@ def preview_probe(game):
   for i=1,12 do step("preview-settle") end
   dump("preview-"..cursor)
  end
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def navigation_probe(game):
+    if game != "X1":
+        raise ValueError("Cursor table experiments are currently reviewed for X1 only")
+    return '''
+ local f=assert(io.open(ROOT.."/navigation.csv","w"))
+ f:write("layout,from,button,to,phase\\n")
+ local buttons={
+  {"up",{Up=true}},{"down",{Down=true}},{"left",{Left=true}},{"right",{Right=true}},
+  {"up-down",{Up=true,Down=true}},{"left-right",{Left=true,Right=true}}}
+ for _,layout in ipairs({"full","sparse","no-tanks"}) do
+  for cursor=0,13 do for _,button in ipairs(buttons) do
+   assert(savestate.load(ROOT.."/opened.State",true))
+   for slot=0,7 do
+    memory.write_u8(0x1F88+slot*2,layout=="sparse" and (slot==0 or slot==2 or slot==6) and 0x5C or layout=="sparse" and 0 or 0x5C,"WRAM")
+   end
+   for slot=0,3 do
+    memory.write_u8(0x1F83+slot,layout=="no-tanks" and 0 or layout=="sparse" and (slot%2==0 and 0x80 or 0x87) or 0x8E,"WRAM")
+   end
+   memory.write_u8(0x1ED2,cursor,"WRAM")
+   step("navigation-prepare")
+   for i=1,2 do step("navigation-"..button[1],button[2]) end
+   f:write(table.concat({layout,cursor,button[1],memory.read_u8(0x1ED2,"WRAM"),memory.read_u8(0x1EC9,"WRAM")},",").."\\n")
+  end end
+ end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
+def reserve_activation_probe(game):
+    if game != "X1":
+        raise ValueError("Reserve activation experiments are currently reviewed for X1 only")
+    return '''
+ local f=assert(io.open(ROOT.."/reserve-activation.csv","w"))
+ f:write("health,index,loaded,health_per_step,first_gain,updates_until_gain\\n")
+ local index,loaded,perStep
+ event.on_bus_exec(function()
+  index=emu.getregister("X")%256 loaded=emu.getregister("A")%256
+ end,0x80C706,"X1 reserve activation read","System Bus")
+ event.on_bus_exec(function() perStep=memory.read_u8(0x1ED9,"WRAM") end,0x80C70E,"X1 reserve activation result","System Bus")
+ for health=1,31 do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  memory.write_u8(0xBCF,health,"WRAM") memory.write_u8(0x1ED2,10,"WRAM")
+  index=nil loaded=nil perStep=nil
+  step("reserve-prepare") step("reserve-activate",{Y=true})
+  local gain,age=0,0
+  for i=1,16 do
+   step("reserve-drain")
+   gain=memory.read_u8(0xBCF,"WRAM")%128-health age=i
+   if gain~=0 then break end
+  end
+  assert(index~=nil and loaded~=nil and perStep~=nil,"Native reserve activation hook did not execute")
+  f:write(table.concat({health,index,loaded,perStep,gain,age},",").."\\n") f:flush()
+ end
+ f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''
 
@@ -257,10 +356,12 @@ def main():
     parser.add_argument("--buffer-offset-end", type=int, default=48)
     parser.add_argument("--probe-pages", action="store_true")
     parser.add_argument("--trace-control", action="store_true")
-    parser.add_argument("--full-inventory", action="store_true", help="Controlled X2 inventory flags; not a controller-only route")
-    parser.add_argument("--probe-armor", action="store_true", help="Capture the sixteen reviewed X2 armor combinations")
-    parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed X2 HP, capacity, lives and energy meter combinations")
-    parser.add_argument("--probe-preview", action="store_true", help="Capture X2 weapon-preview palettes; requires full inventory")
+    parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
+    parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
+    parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
+    parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
+    parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
+    parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
@@ -316,7 +417,9 @@ def main():
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
                           (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
                           (page_probe() if args.probe_pages else "") + (armor_probe(game) if args.probe_armor else "") +
-                          (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else ""),
+                          (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
+                          (navigation_probe(game) if args.probe_navigation else "") +
+                          (reserve_activation_probe(game) if args.probe_reserve else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
                           inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]

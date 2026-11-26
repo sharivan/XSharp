@@ -1,20 +1,21 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal remains in progress. X2 now has a runtime equipment
-display, original cursor navigation, weapon preview palettes, reserve handling
-and menu save-state restoration. Its graphics load from a 46-KiB data package,
-without a runtime ROM. Opening/closing clocks and original unpause input history
-are not integrated yet. X1/X3 still require native runtime integration; requesting
-their native presentation fails during precache rather than silently displaying
-a custom panel. The existing custom equipment menu remains available.
+The native pause-menu goal remains in progress. X1 and X2 now have runtime
+equipment displays, source-adapted cursor navigation, weapon preview palettes,
+reserve handling and menu save-state restoration. Their graphics load from
+approximately 42/46-KiB data packages, without runtime ROMs. Opening/closing
+clocks and original unpause input history are not integrated yet. X3 still
+requires native runtime integration; requesting its native presentation fails
+during precache rather than silently displaying a custom panel. The existing
+custom equipment menu remains available.
 
 ## Profile and extension policy
 
 `PauseMenuProfile` has separate X1, X2 and X3 descendants and a custom profile.
 Each native `PlayerProfile` exposes its matching menu through a computed
 `PauseMenu` property. This preserves the existing serialized player-profile
-field layout. The X2 asset player bundle now applies its native menu descriptor.
-Automatic menu application from the plain player property, and native X1/X3
+field layout. The X1/X2 asset player bundles apply their native menu descriptors.
+Automatic menu application from the plain player property, and native X3
 bundle integration, remain pending. A host can select a menu independently
 of the stage's source game.
 
@@ -81,6 +82,71 @@ reviewed spans, capture hashes, geometry and comparison reports. These results
 cover three static states with minimal inventory. They do not establish the
 runtime menu, other inventory states, animation or transitions as exact.
 
+### X1 runtime display and input
+
+`X1PauseMenuRaster` adapts `$80:CA96..CDB6`, using the original **data bank `$86`**.
+The two weapon columns use native label DMA payloads, icon tiles and seven-part
+meters. HP, the two-tile lives digit and reserve halves use their own X1 glyphs,
+attributes and positions. Armor and preview projections are assets; their ROM
+tables are read by the extractor, never by the running engine.
+
+The [72 X1 display fixtures](../XSharp.Tests/Fixtures/Profiles/x1-native-menu-views.json)
+match **4,128,768 pixels** exactly. They cover empty/full inventories, all 16 armor
+masks, intermediate HP/capacity/lives/energy values, preview palettes and cursor
+states. The [native navigation table](parity/pause-menus/x1-navigation.csv) adds
+**252 original transitions**: every cursor, six direction combinations, and
+full/sparse/no-reserve inventories. X1 applies horizontal navigation before
+vertical navigation, gives Up priority over Down, and skips empty reserves in
+its vertical paths. Horizontal reserve transitions have different rules and
+can reach an empty owned reserve. These are direct original-code adaptations,
+not X2 navigation with different coordinates.
+
+After reserve drain, X1 restores the equipped weapon's cursor while retaining
+the last preview palette. A subsequent idle menu update must not overwrite that
+palette; `$80:C6B6..C6D1` loads it only when the final cursor actually changes.
+The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v2`.
+The former X2 `v1` payload remains readable through an explicit adapter.
+
+The [activation trace](parity/pause-menus/x1-reserve-activation.csv) confirms a
+revision-specific quirk in `$80:C6E9..C70C`: the healing step reads
+`$1F83 + byte(HP - 10)`, rather than the selected reserve. At HP 1..9 the
+unmapped read latches `$1F`; HP 10..13 reads the reserve slots. Higher HP reaches
+reviewed zero padding/high bytes, weapon energy bytes, and the buster byte.
+The low nibble determines a one- or two-HP step, captured once at activation.
+All **31 non-full HP values** were traced in the original with full inventory;
+each first gain occurred after four updates. Thus a full selected tank does
+not always imply a two-HP step, and a partial tank does not always imply one.
+
+The native X1 menu uses this scoped activation policy and saves its result in
+the in-progress reserve transfer. The custom menu retains its existing logical
+full/partial policy. The alias model uses the reviewed zero padding/high bytes;
+other native revisions or nonstandard inventory bytes need separate evidence.
+Empty-reserve activation reached through horizontal navigation still requires
+dedicated runtime parity verification: the generic engine API rejects empty
+reserves. This remains part of the full fidelity audit.
+
+Canonical X1 weapon IDs, in slots 1..8, are `homing_torpedo`, `chameleon_sting`,
+`rolling_shield`, `fire_wave`, `storm_tornado`, `electric_spark`,
+`boomerang_cutter`, `shotgun_ice`. Slot zero is the buster and cursor 9 is Escape.
+The shared host-facing contracts do not merge the game-specific controller rules.
+
+The muted DX9 smoke verifies X1/X2 navigation, deferred selection, menu and
+in-progress transfer save/load, device recreation, frozen simulation/RNG/player
+position, and all 57,344 GPU texels of each captured running state. X2 remains
+covered after the shared host-contract refactor. [X1 runtime](parity/pause-menus/x1-runtime.png),
+[original full inventory](parity/pause-menus/x1-full-inventory.png), and
+[source/runtime evidence](parity/pause-menus/x1-runtime.json) preserve the scope.
+
+Use `--native-pause-x1` with the X1 asset assembly in the smoke command below,
+or select the mounted menu through `XSHARP_PAUSE_MENU=x1` /
+`engine.PauseMenu = PauseMenuProfile.X1`.
+
+Original menu sounds identified in this work are named reproducibly in the
+audio extractor catalog: X1 `$2C/$2D/$74` and X2 `$1C/$1D/$5A` are cursor move,
+stage-exit confirmation and unavailable-exit cues. Audio and matching individual
+manifests were renamed together; encoded/PCM identity and the original filename
+map remain preserved. Reapplying the naming pass moves zero files.
+
 ### X2 runtime display and input
 
 The source-adapted `X2PauseMenuRaster` paints labels, icons, seven-part weapon
@@ -109,7 +175,7 @@ and `ExitLevel`; native game-specific exit exceptions and the original close/exi
 delays still need integration. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
-X1 stage. An optional `xsharp-pause-menu:v1` save extension preserves the cursor,
+X1 stage. An optional `xsharp-pause-menu:v2` save extension preserves the cursor,
 return weapon and configured weapon-slot bindings. Rendering updates an existing
 texture only when the display view changes. Package IO, decoding, texture
 creation, initial upload and native menu sound preparation occur during precache.
@@ -208,13 +274,13 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- Finish X1/X3 inventory/presentation extraction into their data-only packages,
-  including X3 inventory pages. The X2 runtime package is implemented.
-- Adapt X1/X3 cursor rules, availability, sounds and energy bars. Finish native
-  opening/closing and game-specific exit behavior for X2.
+- Finish X3 inventory/presentation extraction into its data-only package,
+  including inventory pages. X1/X2 runtime packages are implemented.
+- Adapt X3 cursor rules, availability, sounds and energy bars. Finish native
+  opening/closing and game-specific exit behavior for X1/X2, including X1 empty-reserve edge cases.
 - Implement native opening/closing clocks and input-history handling per game,
   retaining snapshot/demo reproducibility without stage RNG advancement.
-- Bind X1/X3 presentation and host extension pages to the engine. Apply plain
+- Bind X3 presentation and host extension pages to the engine. Apply plain
   player-property menu defaults when the matching presentations are available.
 - Validate transitions and held/pulsed actions against original captures, then
   perform muted runtime rendering checks. Keep Zero selection disabled.

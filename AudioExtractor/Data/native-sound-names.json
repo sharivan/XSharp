@@ -837,5 +837,47 @@
     "Command": 38,
     "Name": "Crusher Terrain Break",
     "Evidence": "828AA7;828AA9;Crusher solid terrain destruction helper"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 44,
+    "Name": "Menu Cursor Move",
+    "Evidence": "80C6D3;80C6D5"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 45,
+    "Name": "Stage Exit Confirmation",
+    "Evidence": "80C723;80C725"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 116,
+    "Name": "Stage Exit Unavailable",
+    "Evidence": "80C965;80C967"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 28,
+    "Name": "Menu Cursor Move",
+    "Evidence": "00C231;00C233"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 29,
+    "Name": "Stage Exit Confirmation",
+    "Evidence": "00C19E;00C1A0"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 90,
+    "Name": "Stage Exit Unavailable",
+    "Evidence": "00C642;00C644"
   }
 ]

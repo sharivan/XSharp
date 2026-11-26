@@ -6,20 +6,29 @@ using XSharp.Engine.Menus;
 using System.Collections.Immutable;
 using XSharp.Tools.Enemies;
 
-if (args.Length is 3 or 4 && args[0] == "--verify-x2")
+if (args.Length is 3 or 4 && args[0] is "--verify-x1" or "--verify-x2")
 {
     using var encoded = File.OpenRead(args[1]); var package = SnesMenuPackage.Load(encoded);
     string captureRoot = Path.GetFullPath(args[2]), label = args.Length == 4 ? args[3] : "opened";
     byte[] memory = File.ReadAllBytes(Path.Combine(captureRoot, label + "-WRAM.bin"));
-    var view = new X2PauseMenuView
+    bool x1 = args[0] == "--verify-x1";
+    int cursor = x1 ? memory[0x1ED2] : memory[0x1EE2] / 2;
+    int preview = x1 ? 0 : cursor <= 10 ? cursor : memory[0x1F00] / 2;
+    if (x1)
     {
-        Health = memory[0x9FF] & 0x7F, HealthCapacity = memory[0x1FD1], Lives = memory[0x1FB3],
-        ArmorMask = memory[0x1FD0] & 15, Cursor = memory[0x1EE2] / 2,
-        PreviewWeapon = memory[0x1EE2] < 22 ? memory[0x1EE2] / 2 : memory[0x1F00] / 2,
-        WeaponEnergy = Enumerable.Range(0, 10).Select(i => (memory[0x1FBB + i * 2] & 64) == 0 ? -1 : memory[0x1FBB + i * 2] & 31).ToImmutableArray(),
-        TankEnergy = Enumerable.Range(0, 4).Select(i => (memory[0x1FB6 + i] & 128) == 0 ? -1 : memory[0x1FB6 + i] & 15).ToImmutableArray()
+        var colors = SnesTileRenderer.Palette(File.ReadAllBytes(Path.Combine(captureRoot, label + "-CGRAM.bin")));
+        preview = Enumerable.Range(0, 9).First(index => package.PreviewPalette(index).Span.SequenceEqual(colors));
+    }
+    NativePauseMenuView defaults = x1 ? new X1PauseMenuView() : new X2PauseMenuView();
+    var view = defaults with
+    {
+        Health = memory[x1 ? 0xBCF : 0x9FF] & 0x7F, HealthCapacity = memory[x1 ? 0x1F9A : 0x1FD1], Lives = memory[x1 ? 0x1F80 : 0x1FB3],
+        ArmorMask = memory[x1 ? 0x1F99 : 0x1FD0] & 15, Cursor = cursor, PreviewWeapon = preview,
+        WeaponEnergy = Enumerable.Range(0, x1 ? 8 : 10).Select(i => (memory[(x1 ? 0x1F88 : 0x1FBB) + i * 2] & 64) == 0 ? -1 : memory[(x1 ? 0x1F88 : 0x1FBB) + i * 2] & 31).ToImmutableArray(),
+        TankEnergy = Enumerable.Range(0, 4).Select(i => (memory[(x1 ? 0x1F83 : 0x1FB6) + i] & 128) == 0 ? -1 : memory[(x1 ? 0x1F83 : 0x1FB6) + i] & 15).ToImmutableArray()
     };
-    uint[] pixels = new uint[256 * 224]; new X2PauseMenuRaster(package).Render(pixels, view);
+    INativePauseMenuRaster renderer = x1 ? new X1PauseMenuRaster(package) : new X2PauseMenuRaster(package);
+    uint[] pixels = new uint[256 * 224]; renderer.Render(pixels, view);
     byte[] goldBytes = File.ReadAllBytes(Path.Combine(captureRoot, label + ".bgra"));
     int matches = Enumerable.Range(0, pixels.Length).Count(i => pixels[i] == BinaryPrimitives.ReadUInt32LittleEndian(goldBytes.AsSpan(i * 4, 4)));
     PngWriter.Write(Path.Combine(captureRoot, label + "-xsharp-menu.png"), 256, 224,

@@ -8,8 +8,8 @@ corresponding audio collection already present under
 `XSharp/Assets/Sounds/Native`. The projects define no gameplay types and
 reference no engine or backend. Build the desired projects individually.
 
-The X2 package also embeds `Menus/X2/equipment.xmenu` and the native pause-menu
-descriptor selected by `Profiles/X2/player.json`. The menu graphics are
+The X1/X2 packages also embed `Menus/X1/equipment.xmenu` and `Menus/X2/equipment.xmenu`
+and the native pause-menu descriptors selected by their player bundles. The menu graphics are
 pre-extracted and do not require a ROM at runtime. See
 [native menus](native-pause-menus.md) for the validated display scope and timing
 work that remains, and [PauseMenuExtractor](../tools/PauseMenuExtractor/README.md)

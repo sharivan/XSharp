@@ -35,7 +35,9 @@ internal static class Program
                 PrepareScripts = args.Contains("--scripting"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller")
             };
-            bool campaign = args.Contains("--campaign") || args.Contains("--native-pause-x2");
+            bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2");
+            var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : XSharp.Engine.Content.OriginalGame.X2;
+            bool campaign = args.Contains("--campaign") || nativeMenuSmoke;
             GameManager manager = campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
             dynamic init = new ExpandoObject(); init.control = form;
@@ -50,7 +52,7 @@ internal static class Program
                 if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
                 if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
-                if (args.Contains("--native-pause-x2")) NativePauseMenuSmoke.Configure(host);
+                if (nativeMenuSmoke) NativePauseMenuSmoke.Configure(host, nativeMenuGame);
                 if (packagedEquipment)
                 {
                     host.ApplyPlayerProfileAsset(profileAsset!, weapon => weapon.Id == "fixture" ? new(
@@ -82,7 +84,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
-            if (args.Contains("--native-pause-x2")) return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
+            if (nativeMenuSmoke) return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath, nativeMenuGame);
             if (args.Contains("--console") || args.Contains("--console-interactive")) return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
             if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
