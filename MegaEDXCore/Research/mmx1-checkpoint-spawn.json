@@ -10,6 +10,19 @@
   "SourceMethod": "Static inspection of revision-pinned original ROM and MMXCore collision extraction; no native runtime capture",
   "Checkpoints": [
     {
+      "level": 0,
+      "checkpoint": 0,
+      "spawn": [
+        128,
+        0
+      ],
+      "y_offset": 256,
+      "delay": 14,
+      "checkpoint_address": "86A7F2",
+      "checkpoint_bytes": "0000008000000100000001000000000000001B00010001000080FF000E",
+      "checkpoint_sha256": "5BB801536E0EAC59A533FC6D7C2EE816E6273FFBBC5A29158967638DCCC8A61D"
+    },
+    {
       "level": 6,
       "checkpoint": 0,
       "checkpoint_address": "86AA19",
@@ -78,5 +91,17 @@
     "X1 interpretation only; X2/X3 semantics not verified",
     "Native entry scheduling, beam animation and sound not ported",
     "Existing engine flat-floor one-pixel separation retained"
-  ]
+  ],
+  "EngineSpawnContact": {
+    "Case": "X1 intro checkpoint 0, collision delay 14, spawn Y 256, floor Y 384 (34/35)",
+    "Rule": "Restore collision when the counter expires, including a floor already reached at expiry; consume that support as a spawn landing even if integration stops before a sweep.",
+    "Regression": "The previous floor-contact heuristic disabled collision again and the spawning branch skipped abyss death.",
+    "Recovery": "XSharp applies its ordinary abyss boundary during unsupported spawn descent, except no-clip; not an original-game parity claim.",
+    "FixtureProfiles": [
+      "x1",
+      "x2",
+      "x3",
+      "legacy"
+    ]
+  }
 }

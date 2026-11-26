@@ -117,7 +117,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(3, 3));
         Set("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new Sheet();
-        foreach (string name in new[] { "Spawn", "SpawnEnd", "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing" })
+        foreach (string name in new[] { "Spawn", "SpawnEnd", "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing", "Dying" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
                 name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing" ? 8 : name == "PreWalking" ? 5 : 4,
                 name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing"));
@@ -171,6 +171,47 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         // The existing collider keeps one pixel of separation from flat world cells.
         Assert.Equal((FixedSingle)((applyDelay ? lower : upper) - 1), player.CollisionBox.Bottom);
         if (applyDelay) Assert.True(player.Hitbox.Top > upper);
+    }
+
+    [Theory]
+    [InlineData("x1")]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    [InlineData("legacy")]
+    public void X1IntroTeleportLandsWhenTheCollisionDelayExpiresAtTheFloor(string profile)
+    {
+        using var data = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X1", "checkpoint-spawn.json")));
+        var stage = data.RootElement.GetProperty("stages").EnumerateArray().Single(s => s.GetProperty("level").GetInt32() == 0);
+        foreach (var cell in stage.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(profile);
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(engine.PlayerPhysics);
+        player.Origin = (128, 0);
+        player.BeginTeleport((byte)stage.GetProperty("delay").GetInt32());
+        var trace = new List<string>();
+        for (int frame = 0; frame < 40 && player.PlayerSpawning; frame++)
+        {
+            player.Tick(Keys.NONE);
+            trace.Add($"{frame}: y={player.Origin.Y}, bottom={player.CollisionBox.Bottom}, collision={player.CheckCollisionWithWorld}, landed={player.Landed}, vy={player.Velocity.Y}");
+        }
+        Assert.True(!player.PlayerSpawning, string.Join(Environment.NewLine, trace));
+        Assert.True(player.Landed);
+        Assert.Equal((FixedSingle)127, player.CollisionBox.Bottom);
+    }
+
+    [Fact]
+    public void TeleportWithoutSupportDiesAtTheOrdinaryAbyssBoundary()
+    {
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(PlayerPhysicsProfile.MegaManX);
+        player.Origin = (128, 0);
+        player.BeginTeleport(14);
+        for (int frame = 0; frame < 100 && !player.Dying; frame++)
+            player.Tick(Keys.NONE);
+        Assert.True(player.DeadByAbiss);
+        Assert.True(player.Dying);
+        Assert.Equal((FixedSingle)0, player.Health);
     }
 
     [Fact]

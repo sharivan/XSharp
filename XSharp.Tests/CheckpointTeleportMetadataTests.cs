@@ -7,6 +7,7 @@ namespace XSharp.Tests;
 public sealed class CheckpointTeleportMetadataTests
 {
     [Theory]
+    [InlineData(0)]
     [InlineData(6)]
     [InlineData(7)]
     public void MegaEdxReadsTheTeleportCounterFromTheSelectedCheckpoint(int level)

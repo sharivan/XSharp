@@ -15,7 +15,7 @@ if (sha1 != expectedSha1) throw new InvalidDataException("The reviewed X1 USA RO
 using var core = new CollisionProbe();
 core.LoadNewRom(new MemoryStream(payload)); core.CheckROM();
 var records = new List<object>();
-foreach (ushort level in new ushort[] { 6, 7 })
+foreach (ushort level in new ushort[] { 0, 6, 7 })
 {
     core.SetLevel(level, 0); core.LoadLevel();
     records.Add(core.Record(level));
@@ -25,7 +25,7 @@ File.WriteAllText(args[1], JsonSerializer.Serialize(new {
     source = "MMXCore.LoadLevel: original checkpoint bytes, sceneLayout -> mapping -> pCollisions; USA ROM; no render/audio/emulator dependency",
     stages = records
 }, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine("Extracted the reviewed Mandrill/Kuwanger checkpoint and collision fixtures.");
+Console.WriteLine("Extracted the reviewed Intro/Mandrill/Kuwanger checkpoint and collision fixtures.");
 return 0;
 
 sealed class CollisionProbe : MMXCore

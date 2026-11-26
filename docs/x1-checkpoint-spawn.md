@@ -34,10 +34,11 @@ the same amount. The operands above were checked against the ROM itself.
 
 | Stage | Initial checkpoint record | Spawn X/Y | Collision delay | Upper platform Y | Intended floor Y |
 |---|---|---|---|---|---|
+| Intro (0) | 86A7F2 | 128 / 256 | 14 | none | 384 |
 | Spark Mandrill (6) | 86AA19 | 128 / 768 | 8 | 800 | 928 |
 | Boomer Kuwanger (7) | 86AA70 | 128 / 5888 | 8 | 5952 | 6064 |
 
-Both platform rows come from the original collision map (3B), not from guessed
+The Mandrill/Kuwanger platform rows come from the original collision map (3B), not from guessed
 visual dimensions. Fixture Y values are normalized to the start of their 256px
 scene; `y_offset` restores original world coordinates.
 
@@ -61,8 +62,46 @@ assertions retain that policy. This fixes platform selection, without claiming
 original frame timing, beam rendering, damage windows, sound or full spawn parity.
 The focused metadata/spawn cases and existing `LadderGapPhysicsTests` passed
 together (194 cases). The demo project compiled with zero warnings/errors.
-Regenerating the fixture with the checked-in console tool reproduced SHA256
-`8D72373F32C78FB00CE6AA8ED1F4413EADDD09AD4183CE10233E9A006960DDAC`.
+The fixture now includes the intro as well as Mandrill/Kuwanger. Its collision
+codes and checkpoint bytes are regenerated from the same pinned ROM.
+
+### Intro regression: floor contact at countdown expiry
+
+The intro's initial checkpoint has delay 14 and a highway floor at Y=384
+(collision codes 34/35). With the engine's eight-pixel teleport speed and
+collision-box foot offset of 16, X reaches that floor exactly as collision
+suppression expires. The previous `WorldCollider.Landed` heuristic disabled
+collision again whenever it found a floor at that point. X therefore passed
+through the highway and remained in the descending spawn state.
+
+Countdown expiry must restore collision unconditionally: the counter already
+determines which platforms to bypass. An existing floor contact must also invoke
+the teleport's landing transition. Otherwise vertical integration clears the
+downward velocity before a sweep, and the zero-displacement path can return
+without a new `OnLanded` callback. The player would stop but remain a beam.
+Normal physics still applies the engine's one-pixel separation (feet at Y=383).
+
+The ordinary abyss boundary now also applies to descending spawns, with the
+existing no-clip exemption, so a custom level with no supporting floor cannot
+leave the player descending forever. This is an engine recovery rule; no claim
+is made that an invalid original checkpoint follows the same death sequence.
+
+Regression coverage uses the actual intro cells and checkpoint counter with
+X1, X2, X3 and legacy player profiles, retains both delayed/undelayed
+Mandrill/Kuwanger cases and checks death for an unsupported teleport. The
+`XSharp.LevelSmoke` host's `--spawn-landing` option additionally requires a
+standing, grounded player with zero vertical speed after normal startup of an
+imported package, without loading a ROM into the runtime.
+
+The focused physics/metadata run passed 286 tests (zero failures/skips). The
+DX9 startup smoke passed on the imported intro with profile `x1`: player X=128,
+Y=367, feet Y=383, standing and grounded after 420 engine frames. The LevelSandbox
+and smoke host built with zero warnings/errors. The same imported-level startup
+check passed Mandrill (feet Y=927) and Kuwanger (feet Y=6063), retaining the
+intended lower floors. This verifies the reported
+landing regression, not a frame-paired comparison with the original game.
+The regenerated three-stage fixture SHA256 is
+`FC56057C7B51A12EBC3BE421B16FD103456E187D05164F2FB1079F6032401A8E`.
 
 Regenerate the fixture using a local ROM, without distributing the ROM:
 

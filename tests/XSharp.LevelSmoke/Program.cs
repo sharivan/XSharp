@@ -76,6 +76,15 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--spawn-landing"))
+            {
+                if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)
+                    throw new InvalidOperationException($"Level startup did not complete teleport landing: origin={engine.Player.Origin}, velocity={engine.Player.Velocity}, spawning={engine.Player.PlayerSpawning}, landed={engine.Player.Landed}.");
+                Console.WriteLine(JsonSerializer.Serialize(new { spawnLanding = true, standalone = engine.ROMPath == null,
+                    checkpoint = engine.CurrentCheckpoint.Point, x = (double)engine.Player.Origin.X, y = (double)engine.Player.Origin.Y,
+                    feet = (double)engine.Player.CollisionBox.Bottom, profile = engine.Player.Physics.Name }));
+                return 0;
+            }
             if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
             if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine, capturePath);
             if (args.Contains("--hanged-reploid")) return HangedReploidSmoke.Run(engine, capturePath);

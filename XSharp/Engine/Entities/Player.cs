@@ -1602,19 +1602,30 @@ public class Player : Sprite, IFSMEntity<PlayerState>
                 }
                 else if (!CheckCollisionWithWorld)
                 {
+                    // The checkpoint countdown already selects which platforms to
+                    // pass through. A floor at its expiry is valid support, not
+                    // another platform to ignore (notably X1's intro checkpoint).
                     CheckCollisionWithWorld = true;
-                    var collider = WorldCollider;
-                    if (!collider.Landed)
-                        CheckCollisionWithSolidSprites = true;
-                    else
-                        CheckCollisionWithWorld = false;
-
+                    CheckCollisionWithSolidSprites = true;
+                    // Restored support can stop vertical integration before a
+                    // sweep occurs, so it must also finish the descending beam.
+                    if (Landed)
+                        OnLanded();
                 }
             }
             else
             {
                 CheckCollisionWithWorld = true;
                 CheckCollisionWithSolidSprites = true;
+            }
+
+            // A missing floor must not leave a descending teleport alive forever.
+            // Keep the ordinary abyss boundary and the no-clip exemption during spawn.
+            if (!NoClip && Origin.Y >= Engine.Camera.Top + SCENE_SIZE)
+            {
+                DeadByAbiss = true;
+                Die();
+                return;
             }
 
             if (NoClip)
@@ -1636,13 +1647,6 @@ public class Player : Sprite, IFSMEntity<PlayerState>
             }
             else if (!spawning)
             {
-                if (Origin.Y >= Engine.Camera.Top + SCENE_SIZE)
-                {
-                    DeadByAbiss = true;
-                    Die();
-                    return;
-                }
-
                 Direction lastDirection = Direction;
                 if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked)
                 {
