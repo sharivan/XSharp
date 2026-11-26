@@ -58,7 +58,7 @@ public partial class LevelEditorForm : Form
         canvas.Document = document; canvas.Images = images; canvas.SelectedEntity = null; updating = true;
         layers.Items.Clear(); foreach (var layer in document.Project.Layers) layers.Items.Add(layer.Name); layers.SelectedIndex = 0; updating = false;
         LayerChanged(this, EventArgs.Empty); RefreshDocument();
-        var camera = document.Project.Metadata["camera"]; canvas.ViewAt(camera?["x"]?.GetValue<double>() ?? 0, camera?["y"]?.GetValue<double>() ?? 0);
+        var camera = document.Project.Metadata["camera"]; canvas.ViewAt(LevelSettingsEditor.Number(camera?["x"]), LevelSettingsEditor.Number(camera?["y"]));
     }
     private bool SaveProject(bool saveAs)
     {
@@ -111,7 +111,7 @@ public partial class LevelEditorForm : Form
         entityList.BeginUpdate(); entityList.Items.Clear(); foreach (var entity in document.Project.Entities) entityList.Items.Add(new EntityChoice(entity.Id, $"{entity.ClassName}  {entity.TargetName}  ({entity.X}, {entity.Y})"));
         entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == selected); entityList.EndUpdate();
         assetList.Items.Clear(); foreach (string key in document.Assets.Keys.OrderBy(k => k)) assetList.Items.Add(key);
-        updating = false; RefreshTileCategories(); RefreshSelection(); canvas.Invalidate(); palette.Invalidate();
+        updating = false; RefreshTileCategories(); RefreshSettingsTree(); RefreshSelection(); canvas.Invalidate(); palette.Invalidate();
     }
     private void FilterCatalog()
     {
@@ -124,7 +124,9 @@ public partial class LevelEditorForm : Form
     }
     private void ToolClick(object? sender, EventArgs e) { if (sender is ToolStripButton { Tag: MapTool tool }) SelectTool(tool); }
     private void SelectTool(MapTool tool)
-    { canvas.Tool = tool; foreach (var button in tools.Items.OfType<ToolStripButton>().Where(b => b.Tag is MapTool)) button.Checked = (MapTool)button.Tag! == tool; state.Text = tool == MapTool.Entity ? "Choose a catalog entry, then click the map to place it." : tool.ToString(); canvas.Focus(); }
+    { canvas.Tool = tool; foreach (var button in tools.Items.OfType<ToolStripButton>().Where(b => b.Tag is MapTool)) button.Checked = (MapTool)button.Tag! == tool;
+        state.Text = tool switch { MapTool.Entity => "Choose a catalog entry, then click the map to place it.", MapTool.CameraBounds => "Drag handles to resize, inside to move, outside to draw. Ctrl: 1 pixel. Esc: cancel.",
+            MapTool.CheckpointSpawn => "Click to place the selected checkpoint's spawn.", MapTool.CheckpointCamera => "Click to place the selected checkpoint's initial camera.", _ => tool.ToString() }; canvas.Focus(); }
     private void LayerChanged(object? sender, EventArgs e)
     {
         if (updating || document == null || layers.SelectedItem is not string name) return;
@@ -156,12 +158,13 @@ public partial class LevelEditorForm : Form
     }
     private ProjectEntity? Selected => document?.Project.Entities.FirstOrDefault(e => e.Id == canvas.SelectedEntity);
     private void SelectEntity(Guid? id)
-    { canvas.SelectedEntity = id; updating = true; entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == id); updating = false; RefreshSelection(); canvas.Invalidate(); }
+    { canvas.SelectedEntity = id; if (id.HasValue && SettingsMode) tabs.SelectedIndex = 1; updating = true; entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == id); updating = false; RefreshSelection(); canvas.Invalidate(); }
     private void EntityListChanged(object? sender, EventArgs e) { if (!updating) SelectEntity((entityList.SelectedItem as EntityChoice)?.Id); }
     private void RefreshSelection()
     {
-        updating = true; var selected = Selected; inspector.SelectedObject = selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema);
-        outputs.Rows.Clear(); if (selected != null) foreach (var o in selected.Outputs) { int i = outputs.Rows.Add(o.Output, o.Target, o.Input, o.Parameter, o.Delay.ToString(CultureInfo.InvariantCulture), o.Once); outputs.Rows[i].Tag = o.Id; }
+        updating = true; var selected = Selected; inspector.SelectedObject = SettingsMode && document != null ? new LevelSettingsInspector(document, settingsSelection)
+            : selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema);
+        outputs.Rows.Clear(); if (selected != null && !SettingsMode) foreach (var o in selected.Outputs) { int i = outputs.Rows.Add(o.Output, o.Target, o.Input, o.Parameter, o.Delay.ToString(CultureInfo.InvariantCulture), o.Once); outputs.Rows[i].Tag = o.Id; }
         updating = false;
     }
     private void PlaceEntity(Point p) => Safe(() =>
@@ -182,10 +185,10 @@ public partial class LevelEditorForm : Form
         void Apply() { document.Project.Metadata["spawn"] = ProjectTemplate.Position(p.X, p.Y); if (document.Project.Checkpoints.Count != 0) document.Project.Checkpoints[0]!["spawn"] = ProjectTemplate.Position(p.X, p.Y); }
         document.Edit("Set player spawn", () => { document.Project.Metadata = (JsonObject)before.DeepClone(); document.Project.Checkpoints = (JsonArray)checkpoints.DeepClone(); }, Apply);
     });
-    private void CenterOnSpawn() { if (document?.Project.Metadata["spawn"] is { } p) canvas.CenterAt(p["x"]?.GetValue<double>() ?? 0, p["y"]?.GetValue<double>() ?? 0); }
+    private void CenterOnSpawn() { if (document?.Project.Metadata["spawn"] is { } p) canvas.CenterAt(LevelSettingsEditor.Number(p["x"]), LevelSettingsEditor.Number(p["y"])); }
     private void CenterOnSelection() { if (Selected is { } e) canvas.CenterAt(e.X, e.Y); }
-    private void DuplicateEntity() { if (Selected is not { } source || document == null) return; var clone = LevelProject.Clone(source); clone.Id = Guid.NewGuid(); clone.X += 16; clone.Y += 16; foreach (var o in clone.Outputs) o.Id = Guid.NewGuid(); document.AddEntity(clone); SelectEntity(clone.Id); }
-    private void DeleteSelection() { if (Selected is { } entity && document != null) { document.RemoveEntity(entity.Id); SelectEntity(null); } else canvas.EraseSelection(); }
+    private void DuplicateEntity() { if (SettingsMode && settingsSelection.Kind == "checkpoint") { AddCheckpoint(true); return; } if (SettingsMode && settingsSelection.Kind == "metadata") return; if (Selected is not { } source || document == null) return; var clone = LevelProject.Clone(source); clone.Id = Guid.NewGuid(); clone.X += 16; clone.Y += 16; foreach (var o in clone.Outputs) o.Id = Guid.NewGuid(); document.AddEntity(clone); SelectEntity(clone.Id); }
+    private void DeleteSelection() { if (SettingsMode && settingsSelection.Kind == "checkpoint") { RemoveCheckpoint(); return; } if (SettingsMode && settingsSelection.Kind == "metadata") return; if (Selected is { } entity && document != null) { document.RemoveEntity(entity.Id); SelectEntity(null); } else canvas.EraseSelection(); }
     private void AddOutput()
     {
         if (Selected is not { } entity || document == null) return; string output = Definition(entity)?.Schema?.Outputs.FirstOrDefault().Name ?? "OnSpawn";
@@ -214,14 +217,8 @@ public partial class LevelEditorForm : Form
         if (e.Control is not TextBox text) return;
         text.AutoCompleteCustomSource.Clear(); text.AutoCompleteCustomSource.AddRange(choices.Distinct().ToArray()); text.AutoCompleteMode = AutoCompleteMode.SuggestAppend; text.AutoCompleteSource = AutoCompleteSource.CustomSource;
     }
-    private void EditMetadata() => EditProjectJson("Level metadata, spawn and music", document?.Project.Metadata, n => document!.Project.Metadata = n.AsObject());
-    private void EditCheckpoints() => EditProjectJson("Checkpoints and camera bounds", document?.Project.Checkpoints, n => document!.Project.Checkpoints = n.AsArray());
-    private void EditProjectJson(string title, JsonNode? current, Action<JsonNode> setter)
-    {
-        if (document == null || current == null) return; var before = current.DeepClone();
-        using var form = new TextAssetForm(title, current.ToJsonString(LevelProject.JsonOptions), text => { var next = JsonNode.Parse(text)!; setter(next); try { ProjectCompiler.Compile(document.Project, document.Assets); } finally { setter(before.DeepClone()); } });
-        if (form.ShowDialog(this) == DialogResult.OK) { var next = JsonNode.Parse(form.SourceText)!; document.Edit(title, () => setter(before.DeepClone()), () => setter(next.DeepClone())); }
-    }
+    private void EditMetadata() => OpenSettings(false);
+    private void EditCheckpoints() => OpenSettings(true);
     private void ResizeMap()
     {
         if (document == null) return; string json = new JsonObject { ["width"] = document.Project.Width, ["height"] = document.Project.Height }.ToJsonString();

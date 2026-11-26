@@ -21,6 +21,8 @@ partial class LevelEditorForm
     private DataGridView outputs = null!;
     private Panel palette = null!;
     private TabControl tabs = null!;
+    private TabPage settingsTab = null!;
+    private TreeView settingsTree = null!;
     private ToolStripMenuItem undoItem = null!, redoItem = null!;
     protected override void Dispose(bool disposing)
     { if (disposing) { images?.Dispose(); components?.Dispose(); } base.Dispose(disposing); }
@@ -90,7 +92,17 @@ partial class LevelEditorForm
         catalogList.Dock = DockStyle.Fill; catalogList.DoubleClick += (_, _) => SelectTool(MapTool.Entity); catalogTab.Controls.Add(catalogList); catalogTab.Controls.Add(catalogSearch); catalogTab.Controls.Add(catalogCategory);
         var entitiesTab = new TabPage("Placed entities"); entityList.Dock = DockStyle.Fill; entityList.SelectedIndexChanged += EntityListChanged; entityList.DoubleClick += (_, _) => CenterOnSelection(); entitiesTab.Controls.Add(entityList);
         var assetsTab = new TabPage("Assets"); assetList.Dock = DockStyle.Fill; assetList.DoubleClick += (_, _) => EditAsset(); assetsTab.Controls.Add(assetList);
-        tabs.TabPages.AddRange([catalogTab, entitiesTab, assetsTab]); sidebar.Panel1.Controls.Add(tabs);
+        settingsTab = new TabPage("Level settings"); settingsTree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, AccessibleName = "Level metadata and checkpoints" };
+        settingsTree.AfterSelect += SettingsSelected;
+        var settingsTools = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 100, AutoScroll = true };
+        void SettingsButton(string text, Action action) { var button = new Button { Text = text, AutoSize = true }; button.Click += (_, _) => Safe(action); settingsTools.Controls.Add(button); }
+        SettingsButton("Add checkpoint", () => AddCheckpoint(false)); SettingsButton("Duplicate", () => AddCheckpoint(true)); SettingsButton("Remove checkpoint", RemoveCheckpoint);
+        SettingsButton("Center", CenterOnSettings); SettingsButton("Fit limits", () => canvas.FitCameraRegion()); SettingsButton("Edit bounds", () => SettingsTool(MapTool.CameraBounds));
+        SettingsButton("Place spawn", () => SettingsTool(MapTool.CheckpointSpawn)); SettingsButton("Place camera", () => SettingsTool(MapTool.CheckpointCamera));
+        SettingsButton("Add camera lock", AddCameraLock); SettingsButton("+ extension", () => AddCameraExtension(false)); SettingsButton("- extension", () => AddCameraExtension(true));
+        settingsTab.Controls.Add(settingsTree); settingsTab.Controls.Add(settingsTools);
+        tabs.TabPages.AddRange([catalogTab, entitiesTab, assetsTab, settingsTab]); sidebar.Panel1.Controls.Add(tabs);
+        tabs.SelectedIndexChanged += (_, _) => { if (document != null) { SyncSettingsCanvas(); RefreshSelection(); canvas.Invalidate(); } };
         var propertyTabs = new TabControl { Dock = DockStyle.Fill }; var props = new TabPage("Properties"); inspector.Dock = DockStyle.Fill; inspector.PropertyValueChanged += (_, _) => RefreshSelection(); props.Controls.Add(inspector);
         var io = new TabPage("Outputs"); outputs.Dock = DockStyle.Fill; outputs.AutoGenerateColumns = false; outputs.AllowUserToAddRows = false; outputs.RowHeadersVisible = false; outputs.SelectionMode = DataGridViewSelectionMode.FullRowSelect; outputs.MultiSelect = false; outputs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
         outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Output", HeaderText = "Output" }); outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Target", HeaderText = "Target / GUID" });

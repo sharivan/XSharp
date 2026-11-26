@@ -29,6 +29,12 @@ available under `Examples/ChillPenguin`.
   dropdown: suggestions do not prevent custom input names.
 - Ctrl+S saves source and external assets. Ctrl+B builds a runtime package.
   F5 builds and starts a separate **muted** LevelSandbox process.
+- **Level > Metadata / music / spawn** opens visual settings in the right-hand
+  tree and Properties panel. Expand points/music to edit individual fields.
+  Select a checkpoint to add, duplicate, remove or place its spawn/camera point.
+  **Edit bounds** enables eight resize handles; drag inside to move, outside to
+  draw a replacement. **Fit limits** frames the region. Ctrl uses one-pixel
+  precision and Esc cancels the current drag. All changes support undo/redo.
 
 The runtime diagnoses and isolates a broken output connection once instead of
 stopping the game or flooding its console. Structural project errors are still
