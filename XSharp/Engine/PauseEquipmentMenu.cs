@@ -29,6 +29,7 @@ public abstract partial class BaseEngine
     internal void UpdatePauseMenu(Keys pressed)
     {
         if (!Paused) return;
+        if (AdvanceNativeX1ReserveTransfer()) return;
         if (Campaign is { ActiveSubTank: { } transfer } campaign)
         {
             showSubTanks = true;

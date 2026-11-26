@@ -1,0 +1,87 @@
+{
+  "Schema": 1,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Cases": [
+    {
+      "Name": "empty-all-empty-4",
+      "Layout": "all-empty",
+      "Relative": 4,
+      "Health": 11,
+      "Cursor": 10,
+      "ExpectedBgraSha256": "1901AEFF0632BB84EDB4D11D62E3D5707D8E588872CC2EA75D6E322EA50C46CE",
+      "OriginalPngSha256": "E6D97855D5D1B262C18BCC6A7CA6227930D4B7320D1C27C0112397CC3AFBCAF4"
+    },
+    {
+      "Name": "empty-all-empty-60",
+      "Layout": "all-empty",
+      "Relative": 60,
+      "Health": 25,
+      "Cursor": 10,
+      "ExpectedBgraSha256": "CB51515C6F7A41B55A931D9A96A6F253AC513FA376EA3789044D242A2F5FE3FA",
+      "OriginalPngSha256": "F38A81BF09FF20C3046467652BAB4EF12065D1B3FAE800203E7E2DA458E51B9E"
+    },
+    {
+      "Name": "empty-all-empty-64",
+      "Layout": "all-empty",
+      "Relative": 64,
+      "Health": 26,
+      "Cursor": 0,
+      "ExpectedBgraSha256": "5956888DC84286942E25D82B019E9A5E08AC172B3AFFA65EA83041BAAA6F97AB",
+      "OriginalPngSha256": "0EFC14DDDA82430738D3557F850477874E1397F0C7AB4A50ADE5D2987273287C"
+    },
+    {
+      "Name": "empty-before-fill-4",
+      "Layout": "before-fill",
+      "Relative": 4,
+      "Health": 11,
+      "Cursor": 10,
+      "ExpectedBgraSha256": "0597501717D2F84C8CE5FFB20316AC3939B58834094965A244C3761AB17AADC6",
+      "OriginalPngSha256": "818C7367F5F75211FADDFB0B19923115A8305713215EF7838E1E55B5B51AF171"
+    },
+    {
+      "Name": "empty-before-fill-60",
+      "Layout": "before-fill",
+      "Relative": 60,
+      "Health": 25,
+      "Cursor": 10,
+      "ExpectedBgraSha256": "8D504A8E2D490A5B0AE2425BCC54F1D01FDD6AB8DCB3B6A9BFD89D84590ABAC9",
+      "OriginalPngSha256": "20F9951D197A8FE3C865108CF08C7135B6805F1E3907BAA966AB706AEF56D401"
+    },
+    {
+      "Name": "empty-before-fill-64",
+      "Layout": "before-fill",
+      "Relative": 64,
+      "Health": 26,
+      "Cursor": 0,
+      "ExpectedBgraSha256": "07C1EEC0DDFE3D0E7CC3405C304C5D640C88BCD1D4782EF5E2896E54FB894A1D",
+      "OriginalPngSha256": "B29CDF0AD35651BE5D14D7E4D2E7560B05585F20EE305242CBABF909883BED99"
+    },
+    {
+      "Name": "empty-last-empty-4",
+      "Layout": "last-empty",
+      "Relative": 4,
+      "Health": 11,
+      "Cursor": 13,
+      "ExpectedBgraSha256": "661AB3355230C4A359670F617387A6FF031AA243E87D84FA1F74FD5379A25A0B",
+      "OriginalPngSha256": "F31478D29D479DCC127AE9D1009D3A90F85C99F2BE3CE905EBB18FA5ABC13716"
+    },
+    {
+      "Name": "empty-last-empty-60",
+      "Layout": "last-empty",
+      "Relative": 60,
+      "Health": 25,
+      "Cursor": 13,
+      "ExpectedBgraSha256": "07C5FAF0D130CA46E63C0A3B57EFCD40B6F3D964F7AF54E7DB3BF068DC12CA52",
+      "OriginalPngSha256": "606C388464D5DCFEB80A8D0E134EF6409FF0DDED30605C7A40DE67BBC8AEEC3A"
+    },
+    {
+      "Name": "empty-last-empty-64",
+      "Layout": "last-empty",
+      "Relative": 64,
+      "Health": 26,
+      "Cursor": 0,
+      "ExpectedBgraSha256": "36CE6F4291A54F3E64A0C137643903BCCA61E845C2E9C11E05996ECFF17D6C6D",
+      "OriginalPngSha256": "7FC88DAEAC631B6647250E676DA41D0A96F7D265E6327A053B0B4C2EDC36E7CA"
+    }
+  ]
+}

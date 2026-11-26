@@ -16,7 +16,7 @@ public sealed class X1PauseMenuController : INativePauseMenuController
             throw new ArgumentException("Invalid X1 reserve activation view.");
         int value = 0;
         if (view.Health < 10) value = 0x1F;
-        else if (view.Health < 14) value = System.Math.Max(0, view.TankEnergy[view.Health - 10]);
+        else if (view.Health < 14) value = view.NativeTankBytes.Length == 4 ? view.NativeTankBytes[view.Health-10] : System.Math.Max(0, view.TankEnergy[view.Health - 10]);
         else if (view.Health is >= 15 and <= 29 && view.Health % 2 != 0)
             value = System.Math.Max(0, view.WeaponEnergy[(view.Health - 15) / 2]);
         else if (view.Health == 31) value = 28; // Buster byte $1F98.
@@ -48,7 +48,8 @@ public sealed class X1PauseMenuController : INativePauseMenuController
         if (state is not X1PauseMenuView view || view.WeaponEnergy.Length != 8 || view.TankEnergy.Length != 4)
             throw new ArgumentException("An X1 menu inventory is required.");
         bool Weapon(int cursor) => cursor == 0 || cursor == 9 || cursor is >= 1 and <= 8 && view.WeaponEnergy[cursor - 1] >= 0;
-        bool Tank(int cursor) => cursor is >= 10 and <= 13 && view.TankEnergy[cursor - 10] > 0;
+        bool Tank(int cursor) => cursor is >= 10 and <= 13 && (view.NativeTankBytes.Length == 4
+            ? (view.NativeTankBytes[cursor-10]&128)!=0 && (view.NativeTankBytes[cursor-10]&63)!=0 : view.TankEnergy[cursor-10]>0);
         int Across(int cursor)
         {
             if (cursor < 5)

@@ -342,6 +342,60 @@ def reserve_activation_probe(game):
 '''
 
 
+def exit_eligibility_probe(game):
+    addresses = {"X1": (0x1F7A,0x1F7B,0x1ED2,9,0x1EE9,0x1F88,8),
+                 "X2": (0x1FAD,0x1FAE,0x1EE2,30,0x1EFF,0x1FBB,10),
+                 "X3": (0x1FAE,0x1FAF,0x1EE2,30,0x1EFF,0x1FBC,9)}[game]
+    stage,checkpoint,cursor,exit_cursor,pending,weapons,count = addresses
+    return """
+ local f=assert(io.open(ROOT.."/exit-eligibility.csv","w"))
+ f:write("stage,checkpoint,owns_weapon,allowed\\n")
+ for stage=0,14 do for _,checkpoint in ipairs({0,4}) do for _,owned in ipairs({0,1}) do
+  assert(savestate.load(ROOT.."/opened.State",true))
+  -- Only the paused eligibility reader sees these private context bytes. Restore before any stage transition.
+  memory.write_u8(@STAGE@,stage,"WRAM") memory.write_u8(@CHECKPOINT@,checkpoint,"WRAM")
+  for slot=0,@LAST@ do memory.write_u8(@WEAPONS@+slot*2,owned==1 and 0x5C or 0,"WRAM") end
+  memory.write_u8(@CURSOR@,@EXIT_CURSOR@,"WRAM")
+  @SET_STATE@
+  step("exit-prepare") step("exit-admission",{Start=true})
+  f:write(table.concat({stage,checkpoint,owned,memory.read_u8(@PENDING@,"WRAM")~=0 and 1 or 0},",").."\\n")
+ end end end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+""".replace("@STAGE@",str(stage)).replace("@CHECKPOINT@",str(checkpoint)).replace("@LAST@",str(count-1)).replace("@WEAPONS@",str(weapons)).replace("@CURSOR@",str(cursor)).replace("@EXIT_CURSOR@",str(exit_cursor)).replace("@PENDING@",str(pending)).replace("@SET_STATE@", "" if game=="X1" else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
+
+
+def empty_reserve_probe(game):
+    if game != "X1":
+        raise ValueError("Empty reserve underflow is reviewed for X1 only")
+    return """
+ local f=assert(io.open(ROOT.."/empty-reserve.csv","w"))
+ f:write("layout,health,selected,relative,hp,cursor,state,gain_step,tank0,tank1,tank2,tank3\\n")
+ local layouts={{name="all-empty",selected=0,values={0,0,0,0}},
+  {name="before-fill",selected=0,values={0,7,0,0}},
+  {name="last-empty",selected=3,values={7,7,7,0}}}
+ for _,layout in ipairs(layouts) do for _,hp in ipairs({1,10,12,31}) do
+  assert(savestate.load(ROOT.."/before.State",true))
+  for slot=0,3 do memory.write_u8(0x1F83+slot,0x80|layout.values[slot+1],"WRAM") end
+  memory.write_u8(0xBCF,hp,"WRAM")
+  for i=1,2 do step("empty-reserve-open",{Start=true}) end
+  for i=1,90 do step("empty-reserve-opening") end
+  memory.write_u8(0x1ED2,10+layout.selected,"WRAM")
+  step("empty-reserve-prepare")
+  for relative=0,68 do
+   step("empty-reserve-transfer",relative==0 and {Y=true} or nil)
+   local row={layout.name,hp,layout.selected,relative,memory.read_u8(0xBCF,"WRAM"),memory.read_u8(0x1ED2,"WRAM"),
+    memory.read_u8(0x1ECA,"WRAM"),memory.read_u8(0x1ED9,"WRAM")}
+   for slot=0,3 do row[#row+1]=memory.read_u8(0x1F83+slot,"WRAM") end
+   f:write(table.concat(row,",").."\\n")
+   if hp==10 and (relative==4 or relative==60 or relative==64) then dump("empty-"..layout.name.."-"..relative) end
+  end
+ end end
+ f:close()
+ assert(savestate.load(ROOT.."/opened.State",true))
+"""
+
+
 def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory=""):
     root = output.as_posix()
     if "]]" in root:
@@ -448,6 +502,8 @@ def main():
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
     parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
+    parser.add_argument("--probe-exit-eligibility", action="store_true", help="Trace paused native stage-exit admission without traversing scenes")
+    parser.add_argument("--probe-empty-reserve", action="store_true", help="Trace X1 empty-reserve underflow and compaction")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
@@ -507,7 +563,9 @@ def main():
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
-                          (reserve_activation_probe(game) if args.probe_reserve else ""),
+                          (reserve_activation_probe(game) if args.probe_reserve else "") +
+                          (empty_reserve_probe(game) if args.probe_empty_reserve else "") +
+                          (exit_eligibility_probe(game) if args.probe_exit_eligibility else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
                           inventory_setup(game) if args.full_inventory else ""), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]

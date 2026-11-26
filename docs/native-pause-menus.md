@@ -70,8 +70,8 @@ RWS opens the next declared page; LWS returns. During the 39-update slide,
 page/equipment actions are isolated. Start from a settled host page follows
 the native close path and commits the current equipment selection. Host pages
 can capture/restore bounded strings through stable IDs; saves never instantiate
-CLR types from their payload. The `v4` save envelope adds page/slide state while
-retaining readers for v1/v2/v3. See the fixture page in
+CLR types from their payload. The `v5` save envelope includes page/slide and pending native video state while
+retaining readers for v1/v2/v3/v4. See the fixture page in
 [`NativePauseMenuSmoke`](../tests/XSharp.LevelSmoke/NativePauseMenuSmoke.cs) for
 a complete minimal implementation. Live panes currently require the X3 layout;
 X1/X2/custom page flows remain portable model support only.
@@ -132,7 +132,7 @@ not X2 navigation with different coordinates.
 After reserve drain, X1 restores the equipped weapon's cursor while retaining
 the last preview palette. A subsequent idle menu update must not overwrite that
 palette; `$80:C6B6..C6D1` loads it only when the final cursor actually changes.
-The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v4`.
+The menu cursor, preview and weapon bindings persist in `xsharp-pause-menu:v5`.
 The former X2 `v1` payload remains readable through an explicit adapter.
 
 The [activation trace](parity/pause-menus/x1-reserve-activation.csv) confirms a
@@ -149,9 +149,24 @@ The native X1 menu uses this scoped activation policy and saves its result in
 the in-progress reserve transfer. The custom menu retains its existing logical
 full/partial policy. The alias model uses the reviewed zero padding/high bytes;
 other native revisions or nonstandard inventory bytes need separate evidence.
-Empty-reserve activation reached through horizontal navigation still requires
-dedicated runtime parity verification: the generic engine API rejects empty
-reserves. This remains part of the full fidelity audit.
+The [empty-reserve investigation](parity/pause-menus/x1-empty-reserve.json)
+now covers 12 complete cases and 828 native updates. `$80:C6DF..C70E` does not
+reject empty selected bytes. `$80:C76A` decrements the entire byte: an owned
+empty `$80` becomes `$7F`, loses ownership and runs through sixteen decrement
+steps to `$70`. HP still clamps while the drain continues. A following
+nonempty owned slot can be shifted over it; an intervening empty/unowned slot
+stops that shift. The selected meter remains drawn even after ownership is
+lost, while reopening the menu stops drawing at the first ownership gap.
+
+`X1ReserveBank` preserves these raw bytes, display lifetimes, cadence and
+compaction without engine devices. The optional `CampaignContext.NativeX1Reserves`
+stores its state and stable slot IDs; logical inventory reflects the ownership
+bits, including their loss. The native X1 menu uses this path. Custom menus
+retain their safe empty-reserve rejection and logical full/partial policy.
+All 828 state rows and nine original images (516,096 pixels) agree. The muted
+X1 runtime also reaches the empty slot through normal directional input,
+verifies underflow save/load, completion, retained tail, reopening and frozen
+stage state. Run `--native-pause-x1 --native-empty-reserve` in LevelSmoke.
 
 Canonical X1 weapon IDs, in slots 1..8, are `homing_torpedo`, `chameleon_sting`,
 `rolling_shield`, `fire_wave`, `storm_tornado`, `electric_spark`,
@@ -203,7 +218,7 @@ and `ExitLevel`; native game-specific exit exceptions and the original close/exi
 delays still need integration. Base test/demo managers deny stage exit.
 
 With an X2 menu selected, reserve transfer follows the X2 cadence even on an
-X1 stage. An optional `xsharp-pause-menu:v4` save extension preserves the cursor,
+X1 stage. An optional `xsharp-pause-menu:v5` save extension preserves the cursor,
 return weapon and configured weapon-slot bindings. Rendering updates an existing
 texture only when the display view changes. Package IO, decoding, texture
 creation, initial upload and native menu sound preparation occur during precache.
@@ -310,6 +325,22 @@ the later one produces a new mapped edge. This is not a general queue of every
 button pressed during the fade. Wider native load/lag paths remain to be
 checked. The measured normal-resume history gate is now integrated into XSharp for all three menu profiles.
 
+## Native presentation queue
+
+Native CPU state and the displayed tilemap have separate lifetimes. For example,
+at the fourth empty-reserve update the original has already set HP to 11, but
+captured VRAM still contains the bar for 10. Health/reserve commands are queued
+for the next NMI. A completed X1 transfer changes the logical cursor immediately;
+its selection-window command comes from the following active-menu update.
+
+`NativePauseMenuVideo` separates front and queued views/brightness instead of
+painting new CPU state immediately. Its state is saved in envelope v5, with
+readers retained for v1 through v4. The X1 display view also separates raw
+inventory from drawn meters; this permits a visible meter whose ownership was
+borrowed away. The nine underflow image fixtures exercise the delayed HP,
+meter and final-compaction states. Wider dynamic and transition-image checks
+remain part of the full fidelity audit.
+
 ## Native normal-resume clocks
 
 The [clock evidence record](parity/pause-menus/native-clocks.json) pins the ROM
@@ -341,8 +372,8 @@ exact stage pixels and other native load/lag paths need separate validation.
 Frontend screenshots can lag an unthrottled emulator frame, so brightness/phase
 **timing** comes from WRAM traces rather than screenshot filenames.
 
-Save envelope `xsharp-pause-menu:v4` stores the clock phase/frame and pending
-host exit along with inventory selection. Readers retain v1/v2/v3 adapters; old
+Save envelope `xsharp-pause-menu:v5` stores the clock phase/frame and pending
+host exit along with inventory selection. Readers retain v1/v2/v3/v4 adapters; old
 paused snapshots resume in the active equipment phase. The muted DX9 smoke passes for X1/X2/X3, including closing-state save/load,
 early/late held Jump at the native gate, one stage update at resume, device
 recreation and menu/transfer saves. Each also compares 57,344 GPU texels exactly.
@@ -370,6 +401,8 @@ The capture writes `opened.bgra` automatically. Run the raster comparison with:
 dotnet run --project tools/PauseMenuRasterProbe -c Release -- <capture-directory> <scroll-y> <matching-ROM>
 ```
 
+`--probe-empty-reserve` opens each controlled X1 inventory through the native
+menu initializer, then records the full drain and selected PPU snapshots.
 `--probe-timing` records 96 opening and 96 closing video-frame rows with
 brightness, lag, phases, raw/mapped input and player state. X1 brightness is
 `$B3`; X2/X3 use `$B4`. `--trace-control` records bounded write callbacks with
@@ -387,8 +420,8 @@ these graphics and bounded original tables into the runtime asset.
 
 ## Remaining integration
 
-- Finish native stage-exit behavior for all three profiles, including X1
-  empty-reserve edge cases. Equipment packages and cursor
+- Finish native stage-exit behavior for all three profiles. X1 empty-reserve
+  underflow/compaction is implemented and verified; equipment packages and cursor
   controllers are implemented for X1/X2/X3.
 - Extend the implemented normal-resume clocks to stage-exit paths and other
   native load/lag contexts; verify opening input edges and exact stage fade colors.

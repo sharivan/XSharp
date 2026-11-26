@@ -84,6 +84,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (nativeMenuSmoke && args.Contains("--native-empty-reserve")) return NativePauseMenuSmoke.RunEmptyReserve(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke) return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath, nativeMenuGame);
             if (args.Contains("--console") || args.Contains("--console-interactive")) return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
             if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
