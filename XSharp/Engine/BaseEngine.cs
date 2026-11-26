@@ -2135,10 +2135,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (paused && (PauseMenu != null || SubTankTransferActive) && Player is { } menuPlayer)
         {
-            menuPlayer.PushKeys(keys);
-            UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
-            return false;
+            if (PauseMenu?.SourceGame != null)
+            {
+                if (AdvanceNativePauseInput(keys)) return false;
+            }
+            else
+            {
+                menuPlayer.PushKeys(keys);
+                UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
+                return false;
+            }
         }
+
+        if (TryOpenNativePauseFromInput(keys)) return false;
 
         RNG.NextValue();
 
@@ -2346,8 +2355,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void ContinueGame()
     {
-        if (!SubTankTransferActive)
-            paused = false;
+        if (SubTankTransferActive) return;
+        if (paused && PauseMenu?.SourceGame != null && nativePauseClock != null)
+        {
+            if (nativePauseClock.AcceptsMenuInput) nativePauseClock.Close();
+            return;
+        }
+        paused = false;
     }
 
     public void NextLevel()
@@ -2528,6 +2542,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         showSubTanks = false;
         selectedSubTank = 0;
         paused = false;
+        ResetNativePauseTransition();
         lock (this)
         {
             loadingLevel = true;
@@ -3783,7 +3798,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
-            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2") pauseMenuState = payload;
+            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3") pauseMenuState = payload;
             else throw new InvalidDataException("Unknown save-state extension.");
         }
 
@@ -4013,7 +4028,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (CaptureNativePauseMenuSnapshot() is { } nativeMenuState)
         {
-            serializer.WriteString("xsharp-pause-menu:v2", false);
+            serializer.WriteString("xsharp-pause-menu:v3", false);
             serializer.WriteString(nativeMenuState, false);
         }
 

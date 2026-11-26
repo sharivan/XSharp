@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "method": "Muted private BizHawk BSNESv115+ from unchanged native states; zero-based accepted Start frame. Initial/full inventories produce identical WRAM brightness/phase schedules.",
+  "games": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "sourceSpans": [
+        {
+          "address": "808979",
+          "length": 68,
+          "sha256": "3DBC1926C17D1E6ACC5AB8F7D0ED0B744ACBB6B5613C682E9EB20E2F90E1EA75"
+        },
+        {
+          "address": "80C503",
+          "length": 141,
+          "sha256": "516F256671D41D4CFA4BACF600573ECEB88230B31B75A658918DB7049AD37524"
+        }
+      ],
+      "openingFadeInFirst": 25,
+      "activeAt": 33,
+      "closingFadeInFirst": 41,
+      "lastClosingMappedSample": 41,
+      "gameplayAt": 50,
+      "timingTraces": [
+        {
+          "path": "docs/parity/pause-menus/x1-base-timing.csv",
+          "sha256Lf": "80EBC894FE7A5666F9FC4A069815FC8B994C1C8B400A946423DC0B9135367301"
+        },
+        {
+          "path": "docs/parity/pause-menus/x1-full-timing.csv",
+          "sha256Lf": "80EBC894FE7A5666F9FC4A069815FC8B994C1C8B400A946423DC0B9135367301"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "sourceSpans": [
+        {
+          "address": "0085FD",
+          "length": 68,
+          "sha256": "AFF506E8F98E35A5DEEB3465964E087DD99458029091E197F5DCBBA17CA0EF6E"
+        },
+        {
+          "address": "00C331",
+          "length": 143,
+          "sha256": "F648EE8F78B908F2A8FA64F0AF7F63A56B10766A4E6CB0B5C67378EB79515FF5"
+        }
+      ],
+      "openingFadeInFirst": 32,
+      "activeAt": 40,
+      "closingFadeInFirst": 42,
+      "lastClosingMappedSample": 42,
+      "gameplayAt": 51,
+      "timingTraces": [
+        {
+          "path": "docs/parity/pause-menus/x2-base-timing.csv",
+          "sha256Lf": "EF8F8BD08F8AE8B22CCFB65FCAC66922916FEA4E880846643A1B4B2CCF8B57BE"
+        },
+        {
+          "path": "docs/parity/pause-menus/x2-full-timing.csv",
+          "sha256Lf": "EF8F8BD08F8AE8B22CCFB65FCAC66922916FEA4E880846643A1B4B2CCF8B57BE"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "sourceSpans": [
+        {
+          "address": "008625",
+          "length": 68,
+          "sha256": "335AEA4D497C9EF5FCC098F256C18505FFA2666C5CBB0F2B398A5FF8E502374A"
+        },
+        {
+          "address": "00CAD1",
+          "length": 170,
+          "sha256": "4806796BE87FD918CFDB73D7533B871F99381363575E226BEF79411469068D17"
+        }
+      ],
+      "openingFadeInFirst": 37,
+      "activeAt": 45,
+      "closingFadeInFirst": 57,
+      "lastClosingMappedSample": 57,
+      "gameplayAt": 66,
+      "timingTraces": [
+        {
+          "path": "docs/parity/pause-menus/x3-base-timing.csv",
+          "sha256Lf": "9BCC37C64ACA93961AB4BFD5BC298DA0DB167919A51261B34A6146E38786CB4A"
+        },
+        {
+          "path": "docs/parity/pause-menus/x3-full-timing.csv",
+          "sha256Lf": "9BCC37C64ACA93961AB4BFD5BC298DA0DB167919A51261B34A6146E38786CB4A"
+        }
+      ]
+    }
+  ],
+  "unpauseCases": 286,
+  "masterBrightnessCases": 7,
+  "masterBrightnessPixels": 401408,
+  "fixtureSha256Lf": "3B89106588E840162AF8EB1FF82101940BB2242CDE477AC688D9785A485C3855",
+  "inputRule": "Sample mapped history through the first stage brightness-ramp update, then freeze it until the first gameplay update. Do not queue pulses during the freeze.",
+  "runtimeSnapshotVersion": 3,
+  "boundary": "Normal resume schedules from these six source states, not all stage-specific load paths. Master brightness matches the seven captured menu images; frontend screenshots can be stale and are not used to infer frame timing. The host stage fade remains an 8-bit renderer projection. Stage-exit delay/eligibility and opening-input edges beyond these traces remain separate checks.",
+  "runtimeSmoke": {
+    "menus": [
+      "X1",
+      "X2",
+      "X3"
+    ],
+    "stage": "Imported X1 Penguin",
+    "muted": true,
+    "validated": [
+      "native Start admission before RNG/camera/entities",
+      "opening and closing clocks",
+      "save/load during close",
+      "held Jump at gate and gate+1",
+      "single gameplay update on resume",
+      "save/load during reserve use",
+      "device recreation"
+    ],
+    "gpuTexelsComparedExactlyPerMenu": 57344
+  }
+}
