@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using XSharp.Graphics;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 using static XSharp.Engine.Functions;
@@ -12,6 +13,16 @@ namespace XSharp.Engine.World;
 
 public abstract partial class Layout
 {
+    /// <summary>Break one placed metatile using its prepared successor. Shared
+    /// scene/block templates, neighboring placements and asset caches stay intact.</summary>
+    public bool TryBreakMap(Vector position)
+    {
+        if (position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height) return false;
+        Map map = GetMapFrom(position);
+        if (map?.CollisionData != CollisionData.BREAKABLE) return false;
+        SetMapLocal(position, map.BrokenReplacement);
+        return true;
+    }
     private sealed record MapChange(int Row, int Col, int Map);
     private readonly Dictionary<Cell, Scene> originalPatchScenes = [];
     private readonly Dictionary<Cell, Block> localPatchBlocks = [];

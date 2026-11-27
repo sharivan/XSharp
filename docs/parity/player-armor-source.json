@@ -12,6 +12,69 @@
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "ranges": [
         {
+          "address": "8184BC",
+          "length": 97,
+          "bytes": "A55E8908F01720979EF00FA9048503A9028584A90F2233A384604C5896641A641B641F207899A51D10062058964C1D85A5378980D0062058964C1D858908F00C20B19FD007A92A854E4CE5962274818220009DA9234C3695C684D004A902850360",
+          "sha256": "FC784DA7E56EBC0244053B472BC047ACF0AF0584FF4E2E0AE0BF68E02E468FB5",
+          "interpretation": "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and animation0F without clearing VY; two following countdown updates do not move."
+        },
+        {
+          "address": "8198F2",
+          "length": 56,
+          "bytes": "AD991F8908F030C231A52929FF00898000F0030900FF65058D0000A508186908008D02002229918422D7B880E23020089FA92322CD888060",
+          "sha256": "08693A1CFCAB1E3966A1ADECB068A45BBFE9D5F43503D55557AA0AB77C86DAFE",
+          "interpretation": "Boot wall-jump helper: armor08, signed side probe+29 and Y+08; increment placed map, refresh, request sound23, allocate debris."
+        },
+        {
+          "address": "819E97",
+          "length": 113,
+          "bytes": "A904147EAD991F8901F042A9ED852AA908852922A09084C93CD013C221A5056908008D000020E99EE220A904047EA9F8852922A09084C93CD013C221A50569F8FF8D000020E99EE220A904047EA57E890460A5081869EDFF8D02002229918422D7B880E220A92322CD8880200E9FC22060",
+          "sha256": "4311DBE58C641F5D85E013644BC041F83FB42FC2A14CD0A11BE1BBE275F6A20E",
+          "interpretation": "Helmet01 probes X+08 thenX-08 atY-13hex. Each collision3C replaces that placed map by its successor, refreshes it and requests sound23. Return flag04 indicates at least one break."
+        },
+        {
+          "address": "849129",
+          "length": 27,
+          "bytes": "202D916B080BC230A900005B206A91BF00207E1A9F00207E2B2860",
+          "sha256": "17F081511542DBBB0354B0D00F0D470FF8F234C01D7EB7692E9B160DB717D547",
+          "interpretation": "Breakable map replacement increments the16-bit placed map index at7E2000, not a pixel tile or transparent slot."
+        },
+        {
+          "address": "849A24",
+          "length": 137,
+          "bytes": "22369A84B00922439A849005A0406BA0006BE220C211A620BD07006908800EE221C210A620BD070049FF1AE908187D050085296481BD0600187D080038FD0900852A20A490293FC93CF039C934B028E681A620BD0600852A20A490293FC934B016E681A620BD060038FD0800852A20A490293FC9349009C936F005E211C2406BE210186BE2506BA900",
+          "sha256": "8B2482E5091ACDACE10A07B8FC71CC46A169117056BA3B8EB615B61DDE7D5072",
+          "interpretation": "Wall jump side test adds08 to the seven-pixel collision half width; the footward probe admits3C with overflow, which requests the boot break."
+        },
+        {
+          "address": "8499A0",
+          "length": 15,
+          "bytes": "C93CD009AD991F8901F002186B386B",
+          "sha256": "07C53FE3DC83DC4ADE72DE9C4571BA5DDDEFFE6AF51F865855BFC81E0934BF22",
+          "interpretation": "Wall-kick headroom exception: collision3C is admitted only with helmet01. Other solid ceiling kinds retain the blocking carry result."
+        },
+        {
+          "address": "819F08",
+          "length": 167,
+          "bytes": "A902047E8004A902147EC210A0040022D38282F0034CAE9FFE0000A92B9D0A00228690842903188D00005AA900EBAD7A1F0A0A6D0000A8B9DABA9D0B00A9309D1100C221A0EDFFA57E890200F003A008008C0000A5086D00009D08009E0C00A00800A57E890200F003A01000982428100449FFFF1A1865059D0500A930009D1E0022869084290C00A8B969CE9D1A0022869084290C00A8B971CE9D1C007AE2208830034C179FE2",
+          "sha256": "8259F04B3F5C8CDA2AB4BD72316D3A3B77C0CD4B0371B4D8BD2AE0771A2588A3",
+          "interpretation": "Head/boot debris helper: up to5 actors2B, abort on first failed small-slot allocation. Each successful actor consumes3 RNG calls: stage*4 plus low2 bits selects subid, then independent AND000C indices select VX/VY. Head/boot placement offsets differ."
+        },
+        {
+          "address": "86BADA",
+          "length": 52,
+          "bytes": "00000000000000002E2F303132333435323334353233343500000000000000000000000000000000000000000000000000000000",
+          "sha256": "B5126264015769622FEC899FDB5A59EAC7D2F7200CFA0FD56DE3479C6F882312",
+          "interpretation": "Debris subid table:13 stage groups of4 random variants. Following bytes BB0E belong to weapon sound routing, not debris."
+        },
+        {
+          "address": "86CE69",
+          "length": 22,
+          "bytes": "0001000300FF00FE000300058001000200051B0E0000",
+          "sha256": "D55F5EED0819BBA80387EC80AD13ED704A6CAE8CAA3498EDAA63CB7394B55452",
+          "interpretation": "Debris velocity lookup bytes: VX baseCE69, VY baseCE71; independent RNG masks000C select offsets0/4/8/12 (not contiguous word indices). Native VY is positive upward."
+        },
+        {
           "address": "819789",
           "length": 63,
           "bytes": "AD991F8908F0F8AD231FD0F3A53A8980F0EDA502C902F00CC908F008C910F004C912D00FA52C300622249A849005A90A855660206D97D0C7A940047E4CB996",

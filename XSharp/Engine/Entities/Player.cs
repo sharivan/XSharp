@@ -994,6 +994,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnBlockedUp()
     {
         base.OnBlockedUp();
+        if (QueueArmorHeadContact()) return;
 
         if (CrossingBossDoor || teleporting || Dying)
             return;
@@ -1204,6 +1205,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        ResetArmorTerrain();
         ResetHelmetRecovery();
         ResetBodyBarrier();
         nativeChargeControl = null;
@@ -1259,6 +1261,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        ResetArmorTerrain();
         ResetHelmetRecovery();
         ResetBodyBarrier();
         ReleaseCaptureCore(false);
@@ -1470,6 +1473,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        armorHeadMotionStopped = false;
         AdvanceHelmetRecovery();
         nativeArmMotionPrepared=false;
         armorAirDashMotionPrepared = false;
@@ -1491,6 +1495,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
             }
         }
+        if (UpdateArmorHeadBonk()) return;
         if (!Engine.Paused && initializeFallAfterTransition)
         {
             // X2's $08/00 falling entry clears the old slide/ladder speed on
@@ -2081,6 +2086,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
                                     PrepareOriginalWallSlideSpeeds();
                                 WallJumping = true;
+                                BreakArmorBootTerrain(wallJumpDir);
                                 wallJumpFrameCounter = 0;
                                 Direction = wallJumpDir;
                                 // $08:BA4D..BA50 reuses idle's +4F counter as the
@@ -2646,9 +2652,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // independent of fall speed or a deferred ceiling-contact event.
         // Original grid coordinates map into the engine through WORLD_OFFSET.
         Box box = WorldCollider.Box.TruncateOrigin();
-        bool BlockedAt(FixedSingle x) => Engine.World.GetCollisionFlags(
-            new Box(new Vector(x, box.Top - 2) + WORLD_OFFSET, 1, 1), CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
-            true, false, this).CanBlockTheMove(Direction.UP);
+        bool BlockedAt(FixedSingle x)
+        {
+            Vector point = new Vector(x, box.Top - 2) + WORLD_OFFSET;
+            // X1 $84:99A0..99AC admits3C headroom when helmet01 is present;
+            // the head controller is allowed to break it after kick admission.
+            if (Engine.PlayerArmorEquipment.Helmet?.Game == XSharp.Engine.Content.OriginalGame.X1 &&
+                Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData == CollisionData.BREAKABLE) return false;
+            return Engine.World.GetCollisionFlags(new Box(point, 1, 1), CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
+                true, false, this).CanBlockTheMove(Direction.UP);
+        }
         return !BlockedAt(box.Origin.X) && !BlockedAt(box.Right) && !BlockedAt(box.Left);
     }
 
@@ -3122,6 +3135,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public override FixedSingle GetGravity()
     {
+        if (armorHeadMotionStopped) return 0;
         if (armorAirDashControl?.Active == true) return 0;
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
     }
@@ -3298,6 +3312,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (armorHeadMotionStopped) return Vector.NULL_VECTOR;
         if(nativeArmMotionPrepared)return nativeArmMotion;
         if (armorAirDashMotionPrepared) return ArmorAirDash.Motion;
         bool finishDashMotion = completeDashMotion;

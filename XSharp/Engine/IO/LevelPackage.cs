@@ -240,6 +240,8 @@ public sealed class LevelPackage
             foreach (var map in IdArray(tilemap.GetProperty("maps")))
             {
                 Require(map.GetProperty("collision").TryGetByte(out _), "Invalid collision value.");
+                if (map.TryGetProperty("breaksTo", out var broken))
+                    Require(broken.ValueKind == JsonValueKind.Number && broken.TryGetInt32(out int replacement) && replacement >= -1 && replacement < tilemap.GetProperty("maps").GetArrayLength(), "Invalid broken-map replacement.");
                 foreach (var cell in Matrix(map.GetProperty("cells"), Consts.SIDE_TILES_PER_MAP, Consts.SIDE_TILES_PER_MAP))
                 {
                     int tile = cell.GetProperty("tile").GetInt32();

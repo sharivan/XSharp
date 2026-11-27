@@ -108,6 +108,10 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
             byte colisionByte = rom[pCollisions + i];
             map.CollisionData = (CollisionData) colisionByte;
+            // $84:912D increments the placed 16-bit map word in X1. Keep
+            // that successor explicit in authored packages; it is not tile0.
+            if (Type == 0 && !background && colisionByte == 0x3C && i + 1 < 0x400)
+                map.BrokenReplacementID = i + 1;
 
             uint tileData = ReadWord(pMap);           
             byte palette = (byte) ((tileData >> 10) & 7);

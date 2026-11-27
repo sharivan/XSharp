@@ -35,6 +35,7 @@ public abstract partial class BaseEngine
         if (PlayerArmorEquipment.Arms != equipment.Arms) Player?.OnArmorEquipmentChanging();
         if (PlayerArmorEquipment.Body != equipment.Body) Player?.ResetBodyBarrier();
         if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetHelmetRecovery();
+        if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetArmorTerrain();
         session.ArmorEquipment = equipment;
         Player?.RefreshEquipmentPalette();
     }

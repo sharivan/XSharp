@@ -97,6 +97,7 @@ internal static class Program
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--x3-buster-trails")) return X3BusterTrailSmoke.Run(engine, capturePath);
             if (args.Contains("--x3-helmet-recovery")) return X3HelmetRecoverySmoke.Run(engine, capturePath);
+            if (args.Contains("--x1-armor-terrain")) return X1ArmorTerrainSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--demo-native-music")) return NativePauseMenuSmoke.RunMusic(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--demo-native-menu")) return NativePauseMenuSmoke.RunDemoDefault(engine,
                 keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);

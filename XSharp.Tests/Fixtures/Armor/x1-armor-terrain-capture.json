@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "method": "Controlled placed-map experiment after entering Penguin through native Stage Select. Inventory and two/five map words only; no position/camera/palette writes. Not a natural traversal.",
+  "traceSha256": "0148f79218d985339fb20f5249064b3b8ed374dafbd6c7d1d87c6a761088dddf",
+  "luaSha256": "9e9e1639ffbb9203efc98705b64eccb49d6bf799a24da5a6acc1fa30388b1c35",
+  "sourceStateSha256": "5508f1d31d376becc2e2baa366883bc03daa337171ededd603cbce74565210ce",
+  "updates": 364,
+  "limitations": [
+    "Only source head-pause and accepted boot-break protocol is compared. Not full host/native movement equivalence."
+  ]
+}
