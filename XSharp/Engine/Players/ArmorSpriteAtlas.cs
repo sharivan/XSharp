@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
@@ -10,6 +11,39 @@ namespace XSharp.Engine.Players;
 public static class ArmorSpriteAtlas
 {
     public static bool TrySource(Box source, ArmorParts slot, OriginalGame game, out Box result)
+        => TrySource(source, slot, game, out result, PoseCell(source, Array.Empty<Box>()));
+
+    /// <summary>Allows protruding armor inside its packed pose cell. A blind halo
+    /// crosses into neighboring poses in the dash/landing rows of this atlas.</summary>
+    public static Box PoseCell(Box source, IEnumerable<Box> poses)
+    {
+        int left = source.Left.Floor() - 4, top = source.Top.Floor() - 4;
+        int right = source.Right.Floor() + 4, bottom = source.Bottom.Floor() + 4;
+        foreach (var other in poses)
+        {
+            if (other.Left == source.Left && other.Top == source.Top && other.Right == source.Right && other.Bottom == source.Bottom) continue;
+            if (other.Top < source.Bottom && other.Bottom > source.Top)
+            {
+                if (other.Right <= source.Left) left = System.Math.Max(left, (source.Left.Floor() + other.Right.Floor() + 1) / 2);
+                if (other.Left >= source.Right) right = System.Math.Min(right, (source.Right.Floor() + other.Left.Floor()) / 2);
+            }
+            if (other.Left < source.Right && other.Right > source.Left)
+            {
+                if (other.Bottom <= source.Top) top = System.Math.Max(top, (source.Top.Floor() + other.Bottom.Floor() + 1) / 2);
+                if (other.Top >= source.Bottom) bottom = System.Math.Min(bottom, (source.Bottom.Floor() + other.Top.Floor()) / 2);
+            }
+        }
+        // Common panels end at369; the next row contains another complete pose
+        // family rather than transparent padding.
+        if (source.Left >= 0 && source.Right <= 473 && source.Top >= 0 && source.Bottom < 369)
+        {
+            left = System.Math.Max(0, left); right = System.Math.Min(473, right);
+            top = System.Math.Max(0, top); bottom = System.Math.Min(369, bottom);
+        }
+        return new Box(left, top, right - left, bottom - top);
+    }
+
+    public static bool TrySource(Box source, ArmorParts slot, OriginalGame game, out Box result, Box poseCell)
     {
         int family = (int)game;
         int layer = slot switch { ArmorParts.Helmet => 0, ArmorParts.Arms => 1, ArmorParts.Legs => 2, ArmorParts.Body => 3, _ => -1 };
@@ -33,9 +67,7 @@ public static class ArmorSpriteAtlas
             if (y - sourceTop + source.Height >= panelHeight) { result = default; return false; }
             offset = (column - sourceColumn, 1845 + layer * panelHeight - sourceTop);
         }
-        // Armor can protrude beyond the original blue sprite's tight crop. The
-        // neighboring atlas cells leave room for this transparent margin.
-        result = new Box(source.Origin + offset, source.Mins - (4,4), source.Maxs + (4,4));
+        result = new Box(source.Origin + offset, poseCell.LeftTop - source.Origin, poseCell.RightBottom - source.Origin);
         return true;
     }
 }

@@ -8,6 +8,41 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void DashArmorHaloDoesNotCaptureThePreviousPoseOrTheNextPanel()
+    {
+        var dash=new Box(48,348,34,341,38,26);
+        var cell=ArmorSpriteAtlas.PoseCell(dash,[new Box(4,335,28,31),dash,new Box(76,335,37,31)]);
+        Assert.Equal(new Box(33,337,41,32),cell);
+        Assert.True(ArmorSpriteAtlas.TrySource(dash,ArmorParts.Legs,OriginalGame.X2,out var crop,cell));
+        Assert.Equal((cell.Left+473,cell.Top+1107),(crop.Left,crop.Top));
+        Assert.Equal(cell.LeftTop-dash.Origin,crop.Mins);
+        Assert.Equal(cell.RightBottom-dash.Origin,crop.Maxs);
+        Assert.Equal(dash.Origin+new Vector(473,1107),crop.Origin);
+    }
+
+    [Fact]
+    public void PlayerArmorPrecacheUsesNeighborBoundsWithoutMovingTheDashPivot()
+    {
+        var source = new MemorySheet();
+        var dash = source.AddFrame(new Box(48, 348, 34, 341, 38, 26), Box.EMPTY_BOX);
+        source.AddFrame(new Box(4, 335, 28, 31), Box.EMPTY_BOX);
+        source.AddFrame(new Box(76, 335, 37, 31), Box.EMPTY_BOX);
+        var armor = new MemorySheet();
+        engine.BuildPlayerArmorGraphics(source, armor);
+        foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+        {
+            var part = new ArmorPartEquipment(game);
+            var equipment = new ArmorLoadout { Helmet = part, Arms = part, Legs = part, Body = part };
+            Assert.True(engine.TryGetPlayerArmorLayers(dash, equipment, out var layers));
+            foreach (var frame in new[] { layers.Base, layers.Arms, layers.Legs, layers.Body })
+            {
+                Assert.Equal(new Vector(-15, -11), frame.SourceBox.Mins);
+                Assert.Equal(new Vector(26, 21), frame.SourceBox.Maxs);
+                Assert.Equal(dash.Hitbox, frame.Hitbox);
+            }
+        }
+    }
     [Theory]
     [InlineData(OriginalGame.X1,0)] [InlineData(OriginalGame.X2,473)] [InlineData(OriginalGame.X3,947)]
     public void ArmorAtlasPreservesThePosePivotAndSelectsEverySourceFamily(OriginalGame game,int column)

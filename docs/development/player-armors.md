@@ -763,6 +763,21 @@ cancellation. These tests validate state and audio requests; they do not claim
 new live BizHawk audio/PPU parity captures or completed native charge-particle
 colors and firing-pose presentation.
 
+The packed common-pose atlas needs a bounded armor margin. The blue dash crop
+is `(34,341,38,26)`; expanding it blindly by four pixels samples the preceding
+pose and crosses row369 into the next panel. During precache, the armor builder
+now bounds the margin by midpoints to adjacent disjoint poses and by the common
+panel edge. It retains the original pose pivot, so the extra armor area does
+not shift the layer. Source-box tests exercise the production builder, and the
+Direct3D9 indexed-crop checks use the bounded dash cell. A composed-atlas image
+confirmed removal of the neighboring fragments. This scoped repair does not
+complete the native upgraded firing or upward-dash pose adapters.
+
+![Bounded dash layers: X1, X2 and X3 rows; base, arms, boots, body and composite columns](images/player-armor-dash-layers.png)
+
+This image composes source-atlas pixels for crop inspection; it is not an
+in-game screenshot or a new native-game parity capture.
+
 The optional `xsharp-player-buster:v1` payload now tags `SourceGame`; old payloads
 default to X3. A pre-integration untagged basic charge with X2 arms can migrate
 the common phase0..6 subset. Stored slots/firing scripts are never reinterpreted
