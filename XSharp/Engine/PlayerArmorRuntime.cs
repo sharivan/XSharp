@@ -15,29 +15,34 @@ public abstract partial class BaseEngine
     private sealed record ArmorRuntimeState(ArmorAirDashPhase Phase, bool Right, bool Initialized,
         byte Timer, byte RecoveryRemaining, int Vx, int Vy, int Dx, int Dy,
         OriginalGame Game = OriginalGame.X2, bool Upward = false, byte AnimationEntry = 0,
-        byte AnimationRemaining = 0, bool BudgetInitialized = false, bool ExtraReady = false, bool SoundRequested = false);
+        byte AnimationRemaining = 0, bool BudgetInitialized = false, bool ExtraReady = false, bool SoundRequested = false,
+        X3BodyBarrierControl.State Body = default);
 
     private string CapturePlayerArmorRuntime()
     {
-        if (Player == null || Player.ArmorAirDashState == default) return null;
+        if (Player == null || Player.ArmorAirDashState == default && Player.BodyBarrierState == default) return null;
         var state = Player.ArmorAirDashState;
         return JsonSerializer.Serialize(new ArmorRuntimeState(state.Phase, state.Right, state.Initialized,
             state.Timer, state.RecoveryRemaining, state.Velocity.X.RawValue, state.Velocity.Y.RawValue,
             state.Motion.X.RawValue, state.Motion.Y.RawValue, state.Game, state.Upward,
-            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested));
+            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested, Player.BodyBarrierState));
     }
 
     private void RestorePlayerArmorRuntime(string json)
     {
-        if (json == null) { Player?.RestoreArmorAirDash(default); return; }
+        if (json == null) { Player?.RestoreArmorAirDash(default); Player?.RestoreBodyBarrier(default); return; }
         var state = JsonSerializer.Deserialize<ArmorRuntimeState>(json) ?? throw new InvalidDataException("Missing armor runtime state.");
         if (Player == null) throw new InvalidDataException("Armor runtime state requires a player.");
         try
         {
-            Player.RestoreArmorAirDash(new(state.Phase, state.Right, state.Initialized, state.Timer, state.RecoveryRemaining,
+            var dash = new ArmorAirDashControl.State(state.Phase, state.Right, state.Initialized, state.Timer, state.RecoveryRemaining,
                 new Vector(FixedSingle.FromRawValue(state.Vx), FixedSingle.FromRawValue(state.Vy)),
                 new Vector(FixedSingle.FromRawValue(state.Dx), FixedSingle.FromRawValue(state.Dy)), state.Game, state.Upward,
-                state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested));
+                state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested);
+            new ArmorAirDashControl().Restore(dash);
+            new X3BodyBarrierControl().Restore(state.Body);
+            Player.RestoreArmorAirDash(dash);
+            Player.RestoreBodyBarrier(state.Body);
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor runtime state.", error); }
     }

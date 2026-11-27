@@ -32,6 +32,11 @@ SOURCES = {
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
         (0x04CE3C, 0x04CE8F, "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."),
+        (0x048680, 0x0486CD, "Hurt recovery calls barrier allocation at the animation marker or directional interruption; this is not an every-update allocator."),
+        (0x04874E, 0x048783, "Additional hurt-recovery exit calls the same barrier allocator after its animation marker."),
+        (0x0487F6, 0x048836, "Barrier requests80/20 allocate effect04 and set40/10, respectively; a matching existing allocation clears requestsA0. Failure retains the request."),
+        (0x018671, 0x01873D, "Barrier effect04: sprite65, formation then normal/enhanced selectors1/2, lifetime012C, render every third loop update; normal requires request80, enhanced ignores request20 after initialization. Cleanup clears F0."),
+        (0x3FD84D, 0x3FD880, "Barrier animation table and selectors0/1/2: formation 2x5 with terminal marker, normal/enhanced 3x4 loops."),
         (0x0482D0, 0x0482F8, "Idle initialization resets chip usage (+C2 bit 01), loads its image and returns before testing fresh Jump. This entry must finish before a one-frame preparation Jump."),
         (0x04A95B, 0x04A994, "X-only air-dash admission. Boots bit 08 and jump/fall state required; +5C=0375 consumes the enhanced-boots opportunity (+1FD7/80, +C2/01), before the facing-side collision query."),
         (0x04A994, 0x04A9E0, "Fresh Dash accepts a grounded request first; otherwise airborne request chooses upward 68 when Up is held, horizontal 54 otherwise."),
@@ -62,10 +67,10 @@ def extract(rom_dir):
                            "interpretation": interpretation})
         games[game] = {"romSha1": sha1, "ranges": ranges}
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
-            "limitations": ["X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
+            "limitations": ["X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
                             "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
                             "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. The X2 counterpart is captured but not yet integrated.",
-                            "Visual armor overlays, X1/X2 upgraded busters, Giga Crush, chip effects and capsules remain separate work."],
+                            "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1/X2 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."],
             "games": games}
 
 

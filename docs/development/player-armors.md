@@ -123,7 +123,8 @@ are **not implemented by the initial-hit damage rules**.
 - X2 Neon Jump. X3 same-frame charge-release Jump is implemented and compared
   against the scoped original trace below; its remaining wall/underwater paths
   still need dedicated comparison.
-- X2 Giga Crush energy/weapon and X3 timed barrier, recovery and chip effects.
+- X2 Giga Crush energy/weapon and remaining X3 chip abilities. The body barrier
+  and its enhancement are implemented below.
 - Blue/pink capsule controller integration and campaign chip restrictions.
 - Original-game traces of each ability and mixed-loadout regression coverage.
 
@@ -544,6 +545,74 @@ sound07 at BE6D. These tables must be read from DB06, not the executing code's
 bank08. Exact byte ranges and interpretations are retained by
 `extract_armor_source.py`; translating these X2-specific controllers remains
 the next implementation step.
+
+## X3 body barrier and enhancement
+
+An equipped X3 body now uses `X3BodyBarrierControl` for accepted damage, regardless
+of the base player's family. The controller is device-free. The ordinary body
+halves positive integer damage, rounds down and clamps to one; that hit sets a
+pending barrier request. The request itself grants no extra protection. The host
+calls the native allocation protocol when the existing hurt reaction ends,
+including its wall-contact exit. It is deliberately not called on every update.
+
+Native `$04:CE3C` uses request/allocation bits80/40 for the normal barrier and
+20/10 for the enhanced barrier. When both normal bits are set, the next accepted
+hit subtracts another point after halving, consumes80 and lets the effect retire.
+When both enhanced bits are set, the damage helper subtracts another two points
+without consuming20. Minimum damage remains one. There is a further native
+nuance: the hurt-recovery allocator clears both request bitsA0 if the matching
+allocation already exists. The enhanced effect continues counting down even
+after20 is cleared; recovery does not restart its lifetime. This flag protocol,
+rather than a permanent additional percentage reduction, determines later hits.
+
+Effect04 (`$01:8671`) runs sprite65's formation script until the marker is seen
+on entry, then selects its normal or enhanced loop. There are eight formation
+updates before the transition update. The loop's timer starts at012C (300) and
+is decremented on subsequent updates; both loops submit a render every third
+update. The normal effect additionally requires request80. Death, respawn and
+changing/removing the body clear the controller/effect. Pending requests survive
+an unavailable allocation attempt, as in `$04:87FA`. The host currently uses the
+engine's entity capacity; it does not reproduce the original twelve-slot small
+effect pool or its retained slot fractions.
+
+`X3BodyBarrierEffect` follows the player's integer position independently of
+player invincibility blinking. Thirteen 64x64 images are packaged in the common
+resource-only assembly so that mixed equipment needs no X3 executable module.
+They were composed from the pinned ROM's OAM assembly, frame-aligned VRAM and
+CGRAM, with OBJ tile baseC000/offset38 and palette2. Every assembly is checked
+against the captured PPU OAM before export. No background/screenshot pixels are
+used. The 5,684-byte atlas and all frame crops load during level precache, including
+when X3 body is granted later through a console command.
+
+`xsharp-player-armor:v1` has an optional additive `Body` object for request flags,
+phase, countdown, animation address/countdown and visibility. Existing payloads
+default it to empty. Both dash and barrier states are validated before either
+live controller changes. No serializable fields were added to legacy Player.
+
+The retained [capture receipt](../../XSharp.Tests/Fixtures/Armor/x3-body-barrier-capture.json)
+and CSV contain 1,524 original-game updates across ordinary/enhanced expiry and
+ordinary request consumption. The native experiment writes only inventory,
+request flags and the hurt-entry state; it does not move X or change stages,
+cameras, graphics or palettes. Consumption is an explicit bit-clear experiment,
+not a natural enemy-hit replay. Source arithmetic is reviewed separately at
+`$04:CE3C`. All captured request/allocation flags, effect phases, lifetime,
+flicker countdowns, image IDs and animation pointers/countdowns match the
+headless controller, including a snapshot round trip after every update.
+
+Reproduce the muted capture and asset verification:
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X3-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-X3-state> --output <empty-directory> --wait-frames 0 --probe-armor-body
+python tools/parity/extract_x3_barrier.py --rom <X3-USA-ROM> --capture <capture-directory> --check
+```
+
+The extraction receipt retains each PPU buffer's fingerprint; the large private
+states/buffers remain outside Git. The runtime integration tests cover accepted
+damage policy, recovery allocation, equipment changes and optional snapshots.
+Real D3D9 crop/readback checks compare all thirteen RGBA frames pixel for pixel.
+The wider equipment/buster/precache/ladder selection passed817 tests with one
+existing optional skip; the render-image selection passed13 cases. These are
+scoped validations, not whole-level or full native armor parity.
 
 ## Initial milestone validation
 

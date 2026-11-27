@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "frameSize": 64,
+  "origin": [
+    31,
+    31
+  ],
+  "frames": [
+    {
+      "image": 0,
+      "assembly": "10B295",
+      "parts": 4,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "5da4cc6ec7caa530d09bd2215c89940eee474c4ec26c533ad3fa22dd72795834",
+        "CGRAM": "a2465c21b4bfd808b8272b0a9800906aa6ca0cd59d9ff2c629b06f7e145ab787",
+        "OAM": "6748da02a1db031c5c24187c7f50ee1dab6e905745c7063c6cf500b932876e52"
+      }
+    },
+    {
+      "image": 1,
+      "assembly": "10B2A6",
+      "parts": 8,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "1f2a787a4a9781d1b03d3de7b9eaee07bb6eb44576751474ea99b43a75038cb6",
+        "CGRAM": "a2465c21b4bfd808b8272b0a9800906aa6ca0cd59d9ff2c629b06f7e145ab787",
+        "OAM": "7ab3e647d5928c14691cd2dfb6b51c889175039693100d4bac9fa75c2219fbfa"
+      }
+    },
+    {
+      "image": 2,
+      "assembly": "0DD397",
+      "parts": 4,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "5483b7da50da3b06c07ebac299aac06eeeb13cae7d374e909a948134cf6d8204",
+        "CGRAM": "86b77d3dd7d8efb6d597991e5d465be3e5e368136985f0d9897d8ba03fdac5b7",
+        "OAM": "3e68ae90e2d361e87a088d14990238823579f4f342114cb237365c534e5559c9"
+      }
+    },
+    {
+      "image": 3,
+      "assembly": "0DD3A8",
+      "parts": 4,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "1f2a787a4a9781d1b03d3de7b9eaee07bb6eb44576751474ea99b43a75038cb6",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "029317ccd76b061c97313581f216c133e384781c3c89fbbfe71b96147aab5d45"
+      }
+    },
+    {
+      "image": 4,
+      "assembly": "0DD3B9",
+      "parts": 4,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "3af0d215aa08ded2cb93a2745d4b54719ada60c8450b481e3f7db676ca9e4be4",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "2c1183eb8559a037d8b9bf33ddd7e7a28e64802e3f8f744d32a5c590bda69384"
+      }
+    },
+    {
+      "image": 5,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "9035b4021ded9527dad0bc89b7fbb10601b27dbdab6c328b1cebe31b43cd73e7",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "28f6f46b488c8ec6415ad69549a2e6fda923756db43e367c124caef764809d5b"
+      }
+    },
+    {
+      "image": 6,
+      "assembly": "10B2F8",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "ade6730c77d6779a3cce06c83c18f03691ff065ea5b7cb3d6d08a09977b8775d",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "3e9c2f1091af7323ef46f9765537945b99f086ba05aa6f3e81d44fd569a0a743"
+      }
+    },
+    {
+      "image": 7,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "7bc219ecf553dca94981cfc02ff008bffc9d43b3566c977685692a21692867e2",
+        "CGRAM": "1a14d0bbb405bd01a0b3b926c4623fd18fd43ee017ef3518b648ca0fb9e4783b",
+        "OAM": "28f6f46b488c8ec6415ad69549a2e6fda923756db43e367c124caef764809d5b"
+      }
+    },
+    {
+      "image": 8,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "bb0df90ef18165ec2b2e0773ee02533860056cf1cf76a621950fe6453839462f",
+        "CGRAM": "1a14d0bbb405bd01a0b3b926c4623fd18fd43ee017ef3518b648ca0fb9e4783b",
+        "OAM": "3e9c2f1091af7323ef46f9765537945b99f086ba05aa6f3e81d44fd569a0a743"
+      }
+    },
+    {
+      "image": 9,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "9de9db7b1e45205d6039d88eb7172fd20dddfed18cc01f37f4d168c3662ed544",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "28f6f46b488c8ec6415ad69549a2e6fda923756db43e367c124caef764809d5b"
+      }
+    },
+    {
+      "image": 10,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "52a99ef803afbc36c6853d362e35c8403c6cbcb264203c69cd0a3b35b3b539d9",
+        "CGRAM": "61ccb35d971b589dc7b67947e4203cd101cbddad8d8c66e9d4ff6b35206f0af2",
+        "OAM": "3e9c2f1091af7323ef46f9765537945b99f086ba05aa6f3e81d44fd569a0a743"
+      }
+    },
+    {
+      "image": 11,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "d8fed9c7976748a60c5f41a973e3b31c8a55515b6f2f6f7ef0786c26c2949286",
+        "CGRAM": "1a14d0bbb405bd01a0b3b926c4623fd18fd43ee017ef3518b648ca0fb9e4783b",
+        "OAM": "28f6f46b488c8ec6415ad69549a2e6fda923756db43e367c124caef764809d5b"
+      }
+    },
+    {
+      "image": 12,
+      "assembly": "10B2C7",
+      "parts": 12,
+      "oamOrigin": [
+        85,
+        175
+      ],
+      "ppuSha256": {
+        "VRAM": "4476678f3dfe2dfdf3e278cd07254ecc79e48d8d43b38109aa55c27dba765de2",
+        "CGRAM": "1a14d0bbb405bd01a0b3b926c4623fd18fd43ee017ef3518b648ca0fb9e4783b",
+        "OAM": "3e9c2f1091af7323ef46f9765537945b99f086ba05aa6f3e81d44fd569a0a743"
+      }
+    }
+  ],
+  "method": "Native OAM assembly with frame-aligned PPU tiles/palette; no screenshot pixels.",
+  "pngSha256": "b22b67ed75085b9059cf10359cb69da9f2a81f4cdf65cc13f43588680153b281"
+}

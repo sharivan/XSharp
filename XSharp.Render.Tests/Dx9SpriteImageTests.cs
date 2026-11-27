@@ -18,6 +18,35 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Fact]
+    public void NativeX3BarrierFramesRetainTheirColorAndTransparencyThroughRealGpuCrops() => WithDevice((engine,device) =>
+    {
+        using var stream=engine.OpenAssetForPrecache("Sprites.X.X3BodyBarrier.png");
+        using var bitmap=new System.Drawing.Bitmap(stream);
+        using var sheet=engine.NewSheet();
+        sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.X3BodyBarrier.png");
+        for(int image=0;image<13;image++)
+        {
+            var frame=sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image*64+31,31,image*64,0,64,64),XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+            using var source=((DX9Texture)frame.Texture).GetSurfaceLevel(0);
+            using var readback=Surface.CreateOffscreenPlain(device,64,64,SharpDX.Direct3D9.Format.A8R8G8B8,Pool.SystemMemory);
+            Surface.FromSurface(readback,source,Filter.None,0);
+            var data=readback.LockRectangle(LockFlags.ReadOnly);int opaque=0;
+            try
+            {
+                for(int y=0;y<64;y++)for(int x=0;x<64;x++)
+                {
+                    var pixel=bitmap.GetPixel(image*64+x,y);
+                    Assert.Equal(pixel.ToArgb(),Marshal.ReadInt32(data.DataPointer+y*data.Pitch+x*4));
+                    if(pixel.A!=0)opaque++;
+                }
+            }
+            finally{readback.UnlockRectangle();}
+            Assert.True(opaque>0,$"Empty barrier image {image}");
+        }
+        sheet.ReleaseCurrentTexture();
+    });
+
     [Theory]
     [InlineData(226,29,30,34)] [InlineData(50,67,20,34)] [InlineData(56,146,19,46)]
     [InlineData(137,261,26,48)] [InlineData(34,341,38,26)] [InlineData(478,157,25,36)]

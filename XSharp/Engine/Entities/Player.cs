@@ -1204,6 +1204,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        ResetBodyBarrier();
         nativeX3BusterChargeControl = null;
         nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
         armorAirDashControl?.Cancel(resetBudget: true);
@@ -1255,6 +1256,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        ResetBodyBarrier();
         ReleaseCaptureCore(false);
         if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
         // TODO : Implement the remaining
@@ -2760,6 +2762,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void OnKnockbackEnd()
     {
+        RecoverBodyBarrier();
         MakeInvincible(60, true);
         SetStandState(0, false);
 
@@ -3375,7 +3378,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
         if (damage > 0)
         {
-            damage = Engine.ApplyPlayerArmorDamage(damage);
+            damage = ApplyArmorDamage(damage);
             if (damage == 0) return false;
         }
         DoHurtAnimation(direction, attacker?.KnockPlayerOnHurt ?? true);
