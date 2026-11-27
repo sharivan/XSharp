@@ -3358,7 +3358,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
         if (damage > 0)
         {
-            damage = Engine.PlayerArmor.DamageTaken(Engine.PlayerArmorParts, damage);
+            damage = Engine.ApplyPlayerArmorDamage(damage);
             if (damage == 0) return false;
         }
         DoHurtAnimation(direction, attacker?.KnockPlayerOnHurt ?? true);

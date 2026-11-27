@@ -21,6 +21,8 @@ public sealed class ConVar
     public Func<string>? Getter { get; init; }
     public Action<string>? Setter { get; init; }
     public bool AffectsSimulation { get; init; } = true;
+    /// <summary>Optional startup environment binding. Import never evaluates console command text.</summary>
+    public string? EnvironmentVariable { get; init; }
     public string StoredValue => value;
     public event Action<ConVar, string>? Changed;
     public string String => Getter?.Invoke() ?? value;

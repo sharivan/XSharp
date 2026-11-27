@@ -110,6 +110,22 @@ public abstract partial class BaseEngine
         using var document = ReadProfileAsset(path, "player");
         var root = document.RootElement;
         var player = ReadPlayerProfile(root);
+        ArmorLoadout initialArmor = null;
+        if (root.TryGetProperty("initialArmor", out var equipment))
+        {
+            if (GameManager == null) throw new InvalidOperationException("Initial armor requires a game session.");
+            initialArmor = ArmorLoadout.Empty;
+            foreach (var entry in equipment.EnumerateObject())
+            {
+                var slot = entry.Name switch
+                {
+                    "helmet" => Games.ArmorParts.Helmet, "body" => Games.ArmorParts.Body,
+                    "arms" => Games.ArmorParts.Arms, "legs" => Games.ArmorParts.Legs,
+                    _ => throw new InvalidDataException($"Unknown armor slot '{entry.Name}'.")
+                };
+                initialArmor = initialArmor.With(slot, ArmorPartEquipment.Parse(entry.Value.GetString()));
+            }
+        }
         var armor = root.TryGetProperty("armor", out var armorAsset)
             ? armorAsset.ValueKind == JsonValueKind.Null ? ArmorProfile.Default : LoadArmorProfileAsset(armorAsset.GetString())
             : null;
@@ -140,6 +156,7 @@ public abstract partial class BaseEngine
 
         PlayerProfile = player;
         if (armor != null) PlayerArmor = armor;
+        if (initialArmor != null) EquipArmor(initialArmor);
         if (hasMenu) PauseMenu = menu;
         for (int i = 0; i < definitions.Length; i++)
             RegisterSpecialWeapon(definitions[i], controllers[i].Fire, controllers[i].Precache);
@@ -212,11 +229,18 @@ public abstract partial class BaseEngine
     {
         using var document = ReadProfileAsset(path, "armor");
         var root = document.RootElement;
-        var profile = new ArmorProfile
+        var profile = root.TryGetProperty("base", out var baseName) ? baseName.GetString() switch
         {
-            DashRequiresLegs = root.TryGetProperty("dashRequiresLegs", out var requiresLegs) && requiresLegs.GetBoolean(),
-            BodyDamagePercent = root.TryGetProperty("bodyDamagePercent", out var damage) ? damage.GetInt32() : 100,
-            BodyPaletteName = root.TryGetProperty("bodyPaletteName", out var palette) ? palette.GetString() : null
+            "x1" => ArmorProfile.X1, "x2" => ArmorProfile.X2, "x3" => ArmorProfile.X3,
+            "custom" => ArmorProfile.Default,
+            _ => throw new InvalidDataException("Unknown base armor profile.")
+        } : ArmorProfile.Default;
+        profile = profile with
+        {
+            DashRequiresLegs = root.TryGetProperty("dashRequiresLegs", out var requiresLegs) ? requiresLegs.GetBoolean() : profile.DashRequiresLegs,
+            BodyDamagePercent = root.TryGetProperty("bodyDamagePercent", out var damage) ? damage.GetInt32() : profile.BodyDamagePercent,
+            UseSourceDamageRules = !root.TryGetProperty("bodyDamagePercent", out _),
+            BodyPaletteName = root.TryGetProperty("bodyPaletteName", out var palette) ? palette.GetString() : profile.BodyPaletteName
         };
         profile.Validate();
         return profile;

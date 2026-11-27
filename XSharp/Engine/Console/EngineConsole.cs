@@ -9,6 +9,8 @@ using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Input;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Scripting;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
 
 namespace XSharp.Engine;
 
@@ -29,9 +31,10 @@ public abstract partial class BaseEngine
     {
         var c = new DeveloperConsole();
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
-            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null)
+            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
-            { Getter = get, Setter = set, AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal) });
+            { Getter = get, Setter = set, EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
+                AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal) });
         void Cmd(string name, string help, Action<CommandArguments> action, bool cheat = false, bool mutation = true,
             Func<string, IEnumerable<string>> completion = null)
             => c.Register(new ConCommand(name, help, action, cheat ? ConFlags.Cheat : ConFlags.None, completion, mutation));
@@ -60,6 +63,13 @@ public abstract partial class BaseEngine
         Var("snd_mute", "0", "Mute physical output without stopping playback.", flags: ConFlags.Archive);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
+        foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Body, ArmorParts.Arms, ArmorParts.Legs })
+        {
+            string name = slot.ToString().ToLowerInvariant();
+            Var("player_armor_" + name, "none", "Equipped " + name + ": none, x1, x2, x3 or x3:enhanced.",
+                ConVarType.String, ConFlags.Cheat, get: () => PlayerArmorEquipment.Get(slot)?.ToString() ?? "none",
+                set: text => EquipArmor(slot, ArmorPartEquipment.Parse(text)), environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
+        }
         Cmd("version", "Print the engine build.", _ => c.Print("XSharp " + typeof(BaseEngine).Assembly.GetName().Version + " / " + typeof(BaseEngine).Module.ModuleVersionId), mutation: false);
         Cmd("status", "Print level, session, entities, checkpoint, player, camera and RNG.", _ =>
             c.Print($"map: {CurrentLevelDefinition?.Id ?? ROMPath}\nframe: {FrameCounter}  RNG: {RNG?.Value:X4}  entities: {Entities?.Count}\ncheckpoint: {CurrentCheckpoint?.Point}\nplayer: {Player?.Origin}  velocity: {Player?.Velocity}  HP: {Player?.Health}\ncamera: {Camera?.LeftTop}\npaused: {Paused}  demo: {Demo.Mode}"), mutation: false);

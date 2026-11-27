@@ -48,6 +48,24 @@ public sealed class DeveloperConsole
     }
     public ConVar Register(ConVar variable)
     { CheckUnused(variable.Name); variables.Add(variable.Name, variable); return variable; }
+    /// <summary>Trusted host startup hook. Call before simulation/recording, after host defaults.
+    /// Explicit bindings may initialize cheat variables, but cannot write read-only variables.</summary>
+    public void ApplyEnvironment(Func<string, string?>? read = null)
+    {
+        read ??= Environment.GetEnvironmentVariable;
+        foreach (var variable in variables.Values.ToArray())
+        {
+            if (variable.EnvironmentVariable is not { Length: > 0 } name) continue;
+            try
+            {
+                string? text = read(name);
+                if (text == null) continue;
+                if (variable.Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{variable.Name} is read only.");
+                variable.Set(text, force: true);
+            }
+            catch (Exception error) { Print($"{name}: {error.Message}", ConsoleLineKind.Warning); }
+        }
+    }
     public void Register(ConCommand command)
     { ValidateName(command.Name); CheckUnused(command.Name); commands.Add(command.Name, command); }
     private void CheckUnused(string name)
