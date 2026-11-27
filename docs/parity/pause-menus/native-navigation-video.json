@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "method": "Muted private BSNESv115+ with accurate video and controlled full inventory. Compare controller cursor and every displayed BGRA pixel on consecutive frames, preserving CPU and NMI lifetimes separately.",
+  "totalFrames": 51,
+  "totalPixels": 2924544,
+  "x2ReviewedSource": [
+    {
+      "address": "00C65C",
+      "length": 100,
+      "sha256": "E9E9A3D8AF364F17C4A9804666DEE8DF1BE57565A663613E63DEEEF73B770C7C",
+      "purpose": "Alternate HDMA tables and publish previous window"
+    },
+    {
+      "address": "00C1F6",
+      "length": 18,
+      "sha256": "5C6D8E746E59CB545CB338EE9BC7C375575F64A9E84B1C1AA99A1B2ABC321E2C",
+      "purpose": "Queue weapon preview palette independently"
+    },
+    {
+      "address": "00C183",
+      "length": 49,
+      "sha256": "4BBADA1811F4AAB38C65AB981C0B98CDF0978AAB0A5FD8B7603C9BC4F4CF2191",
+      "purpose": "Start branch bypasses active navigation/window update"
+    },
+    {
+      "address": "00C331",
+      "length": 36,
+      "sha256": "1B5241F5CDAAB20203686A3E586F0F21AE4379949F23A9AC1D113311706C5EE2",
+      "purpose": "Enter blocking normal or Escape fade"
+    }
+  ],
+  "profiles": [
+    {
+      "game": "X1",
+      "fixture": "XSharp.Tests/Fixtures/Profiles/x1-native-menu-navigation-video.json",
+      "sha256Lf": "D88A3F3DFE0FC7EB802C3D699FF3BFC9293E16CBD4D768B992CA49607A6E651D",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "scriptSha256": "4186C34D742D86FCAA7749F586AE5C696E11F23DE697154CE70B72CC6AED4977",
+      "navigationFrames": 15,
+      "immediateCloseFrames": 0
+    },
+    {
+      "game": "X2",
+      "fixture": "XSharp.Tests/Fixtures/Profiles/x2-native-menu-navigation-video.json",
+      "sha256Lf": "75A0EFF3DE4CA6017F6344A1BAC02C73BD57DF719535629BE4987C5685649316",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "scriptSha256": "1F4D90702AD54429F99D87EE5A812652848D936179579188AFE48D22EFB5183B",
+      "navigationFrames": 15,
+      "immediateCloseFrames": 6
+    },
+    {
+      "game": "X3",
+      "fixture": "XSharp.Tests/Fixtures/Profiles/x3-native-menu-navigation-video.json",
+      "sha256Lf": "EA1849A8F788CD9428AD09438CBE67441ED14EA470006537C471CEC65DD8A723",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "scriptSha256": "EC32E2FCC6E819EC3889B9DB3BA98237B391803FBE82E7BF9877BC4D4D00FEB9",
+      "navigationFrames": 15,
+      "immediateCloseFrames": 0
+    }
+  ],
+  "validation": {
+    "headlessFocusedTests": 1175,
+    "captureToolTests": 14,
+    "mutedX2Runtime": "Native opening/closing clocks, input history, in-progress transition/transfer save-load, graphics device reset, frozen stage and committed selection passed on DX9."
+  }
+}

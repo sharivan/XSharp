@@ -394,6 +394,36 @@ borrowed away. The nine underflow image fixtures exercise the delayed HP,
 meter and final-compaction states. Wider dynamic and transition-image checks
 remain part of the full fidelity audit.
 
+The [consecutive navigation audit](parity/pause-menus/native-navigation-video.json)
+adds 45 original images from five directional commands in all three games,
+plus six X2 images when closing immediately after moving the cursor. All
+2,924,544 pixels match, including serialized front/queued views between updates.
+The private captures use accurate video rather than fast-forward screenshots.
+Their CPU cursor/input words are recorded separately from the displayed image.
+
+This uncovered an X2-only timing difference: `$00:C65C..C6BF` alternates the
+window tables at `$7F:C640/$7F:C740`. It copies the previous table into the
+active HDMA buffer at `$00:0952` before rebuilding the alternate table from
+the new cursor. Thus the highlight window appears two NMIs after navigation,
+while preview CGRAM and label writes appear after one. `$00:C1F6..C207`
+queues the new preview palette independently. X1 and X3 match their existing
+single-NMI presentation path in the same experiment.
+
+`X2PauseMenuView.HdmaCursor` represents this displayed selection independently
+of `Cursor` and `PreviewWeapon`; -1 retains the settled/static projection.
+The video queue advances it only while the active menu dispatcher runs.
+`$00:C183..C1B3` takes the Start branch before `$C65C`, and `$00:C331..C354`
+enters a blocking fade, so closing immediately after navigation retains the
+last published window while palette/brightness updates continue. Both normal
+closing and Escape preserve that published selection. Save envelope v8 already
+stores typed views and therefore preserves the extra cursor without changing
+the envelope version; older payloads default to their original projection.
+
+Capture with `--full-inventory --probe-navigation-video --accurate-video` and
+regenerate fixtures with `tools/parity/build_pause_menu_video_fixtures.py`.
+The generator checks native WRAM/input-trace hashes, keeps source PNG hashes,
+and refuses non-accurate video captures or missing consecutive frames.
+
 ## Native normal-resume clocks
 
 The [clock evidence record](parity/pause-menus/native-clocks.json) pins the ROM

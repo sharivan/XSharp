@@ -289,6 +289,35 @@ def exit_restore_context_probe(game, contexts):
 '''.replace('@CONTEXTS@', ','.join(rows)).replace('@STAGE@', str(stage)).replace('@OBJECT@', str(obj)).replace('@BACKGROUND@', str(background)).replace('@CURSOR@', str(cursor)).replace('@EXIT_CURSOR@', str(exit_cursor)).replace('@PENDING@', str(pending)).replace('@BRIGHT@', str(bright)).replace('@MAPPED@', str(mapped)).replace('@SET_STATE@', '' if game == 'X1' else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
 
 
+def navigation_video_probe(game):
+    """Record CPU input/cursors and consecutive, accurately rendered NMI images."""
+    cursor, mapped = (0x1ED2, 0xBDE) if game == 'X1' else (0x1EE2, 0xA0E)
+    return r'''
+ assert(savestate.load(ROOT.."/opened.State",true))
+ local f=assert(io.open(ROOT.."/navigation-video.csv","w"))
+ f:write("index,button,relative,pressed,cursor\n")
+ local index=0
+ for _,button in ipairs({"Down","Right","Down","Left","Up"}) do
+  for relative=0,2 do
+   index=index+1 step("navigation-video",relative==0 and {[button]=true} or nil)
+   f:write(table.concat({index,button,relative,memory.read_u16_le(@MAPPED@+4,"WRAM"),memory.read_u8(@CURSOR@,"WRAM")@DIVISOR@},",").."\n")
+   dump("navigation-video-"..string.format("%02d",index))
+  end
+ end
+ f:close() assert(savestate.load(ROOT.."/opened.State",true))
+ @CLOSING@
+'''.replace('@MAPPED@',str(mapped)).replace('@CURSOR@',str(cursor)).replace('@DIVISOR@','' if game=='X1' else '//2').replace('@CLOSING@',r'''
+ local closing=assert(io.open(ROOT.."/navigation-close.csv","w"))
+ closing:write("index,pressed,cursor\n")
+ for index=1,6 do
+  step("navigation-close",index==1 and {Down=true} or index==2 and {Start=true} or nil)
+  closing:write(table.concat({index,memory.read_u16_le(0xA12,"WRAM"),memory.read_u8(0x1EE2,"WRAM")//2},",").."\n")
+  dump("navigation-close-"..string.format("%02d",index))
+ end
+ closing:close() assert(savestate.load(ROOT.."/opened.State",true))
+''' if game=='X2' else '')
+
+
 def lighting_probe(game):
     if game != 'X3': raise ValueError('Saved scene brightness currently targets the reviewed X3 stage-2 branch')
     return r'''
@@ -803,6 +832,7 @@ def main():
     parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--probe-scene-brightness", action="store_true", help="Trace all 16 saved X3 scene brightness values through native admission and return")
+    parser.add_argument("--probe-navigation-video", action="store_true", help="Capture consecutive CPU cursor and native NMI navigation images; requires accurate video")
     parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
     parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled stage/objectTile/backgroundTile transfer workloads; not scene captures")
     parser.add_argument("--probe-exit-restore-contexts", type=Path, help="Controlled Escape restore workloads, requires full inventory and eligible stages")
@@ -824,6 +854,8 @@ def main():
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
+    if args.probe_navigation_video and not args.accurate_video:
+        raise ValueError("Consecutive navigation images require --accurate-video")
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
     payload = rom.read_bytes()
     if len(payload) % 32768 == 512:
@@ -887,6 +919,7 @@ def main():
                           (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
                           (exit_restore_context_probe(game, json.loads(args.probe_exit_restore_contexts.read_text(encoding="utf-8"))) if args.probe_exit_restore_contexts else "") +
                           (lighting_probe(game) if args.probe_scene_brightness else "") +
+                          (navigation_video_probe(game) if args.probe_navigation_video else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +

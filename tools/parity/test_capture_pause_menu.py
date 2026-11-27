@@ -131,6 +131,16 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertNotIn('@', source)
         with self.assertRaises(ValueError): capture.lighting_probe('X2')
 
+    def test_navigation_video_captures_consecutive_frames_with_cpu_input_separate(self):
+        for game in ('X1','X2','X3'):
+            source = capture.navigation_video_probe(game)
+            self.assertIn('for relative=0,2 do', source)
+            self.assertIn('relative==0 and {[button]=true}', source)
+            self.assertIn('memory.read_u16_le', source)
+            self.assertIn('dump("navigation-video-"', source)
+            self.assertNotIn('memory.write', source)
+            self.assertNotIn('@', source)
+
 
 if __name__ == "__main__":
     unittest.main()

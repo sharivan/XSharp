@@ -149,7 +149,8 @@ public abstract partial class BaseEngine
         }
         if (nativePauseClock.SamplesMappedInput) Player.PushKeys(keys);
         if (nativePauseClock.AcceptsMenuInput) UpdatePauseMenu(Player.Keys & ~Player.LastKeys);
-        nativePauseVideo.Queue(new(GetNativePauseView(),nativePauseClock.ShowsEquipment,nativePauseClock.Brightness),nativeX1ReserveCompletedThisFrame);
+        nativePauseVideo.Queue(new(GetNativePauseView(),nativePauseClock.ShowsEquipment,nativePauseClock.Brightness),nativeX1ReserveCompletedThisFrame,
+            updateHdma: nativePauseClock.Phase == NativePauseMenuPhase.Active);
         return true;
     }
     private void PrecacheNativePauseMenu()
