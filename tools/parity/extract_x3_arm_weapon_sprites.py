@@ -62,7 +62,8 @@ def main():
                root / "docs/parity/armor-poses/x3-arm-weapon-sprites.json": (json.dumps(receipt, indent=2) + "\n").encode()}
     for path, data in outputs.items():
         if args.check:
-            if path.read_bytes() != data:
+            equal = json.loads(path.read_text(encoding="utf-8")) == json.loads(data) if path.suffix == ".json" else path.read_bytes() == data
+            if not equal:
                 raise ValueError(f"Stale native sprite output: {path.name}")
         else:
             path.write_bytes(data)
