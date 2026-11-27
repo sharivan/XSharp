@@ -8,9 +8,18 @@ namespace XSharp.Physics.Tests;
 public sealed class VerticalPhysicsTests
 {
     [Theory]
+    [InlineData(-19, 45)] [InlineData(45, 109)] [InlineData(109, 173)] [InlineData(1453, 1472)]
+    public void ControllerCanRetainTheApexRemainderAndStillCapFallSpeed(int before, int expected)
+    {
+        var step = VerticalPhysics.Step(FixedSingle.FromSubpixels(before), FixedSingle.FromSubpixels(64),
+            FixedSingle.FromSubpixels(1472), false, false, false);
+        Assert.Equal(FixedSingle.FromSubpixels(expected), step.Velocity);
+    }
+
+    [Theory]
     [InlineData(0, 64)] [InlineData(-1363, -1299)] [InlineData(-19, 45)]
     [InlineData(45, 64)] [InlineData(64, 128)] [InlineData(1408, 1472)] [InlineData(1472, 1472)]
-    public void GravityUsesOriginalX2SubpixelStepsAndMaximum(int before, int after) =>
+    public void LegacyIntegrationNormalizesTheFirstDownwardRemainderAndCapsFallSpeed(int before, int after) =>
         Assert.Equal(FixedSingle.FromSubpixels(after), VerticalPhysics.Integrate(FixedSingle.FromSubpixels(before),
             PlayerPhysicsProfile.MegaManX2.Gravity, PlayerPhysicsProfile.MegaManX2.MaximumFallSpeed));
 

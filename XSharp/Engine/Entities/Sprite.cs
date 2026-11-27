@@ -2017,7 +2017,7 @@ public abstract class Sprite : Entity, IRenderable
     {
         FixedSingle gravity = Gravity;
         FixedSingle limit = gravity != 0 && !(landed && Velocity.Y < 0) ? TerminalDownwardSpeed : 0;
-        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp);
+        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp, NormalizeDownwardRemainder);
         if (step.Updated)
         {
             Velocity = (Velocity.X, step.Velocity);
@@ -2213,4 +2213,7 @@ public abstract class Sprite : Entity, IRenderable
     {
         ExternalVelocity -= velocity;
     }
+
+    // Appended to preserve existing legacy callback method ordinals.
+    protected virtual bool NormalizeDownwardRemainder => true;
 }
