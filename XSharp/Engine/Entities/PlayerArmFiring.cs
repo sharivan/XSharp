@@ -25,7 +25,15 @@ public partial class Player
     private SnesArmFiringControl NativeArmFiring => nativeArmFiring?.Game == NativeChargeGame ? nativeArmFiring :
         nativeArmFiring = NativeChargeGame == Content.OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
     internal SnesArmFiringControl.State NativeArmFiringState => nativeArmFiring?.Snapshot ?? default;
-    internal byte? NativeArmGunImage => nativeArmFiring?.Active == true ? nativeArmFiring.Image : null;
+    internal byte? NativeArmGunImage
+    {
+        get
+        {
+            if (nativeArmFiring?.Active == true) return nativeArmFiring.Image;
+            if (!HasNativeArmUpgrade || !WallSliding || !Shooting) return null;
+            return (byte)(44 + NativeWallShotPhase);
+        }
+    }
     internal void RestoreNativeArmFiring(SnesArmFiringControl.State state)
     { NativeArmFiring.Restore(state); nativeArmMotionPrepared = false; }
 
@@ -94,7 +102,8 @@ public partial class Player
     {
         byte level = second ? NativeBusterChargeState.SecondStored : NativeBusterChargeState.FirstStored;
         if (level == 0) return;
-        byte x2Pose = OnLadderOnly ? (byte)62 : (byte)(second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
+        byte x2Pose = WallSliding ? (byte)(48 + 2 * NativeWallShotPhase) :
+            OnLadderOnly ? (byte)62 : (byte)(second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
         bool emitted = HasX2ArmUpgrade
             ? Engine.FireX2StoredArmShot(this,second,level,x2Pose)
             : Engine.FireX3StoredArmShot(this,second,level,image);
@@ -103,4 +112,9 @@ public partial class Player
 
     // Called before changing equipment, while the old charge/audio policy is still selected.
     internal void OnArmorEquipmentChanging() => CancelBusterCharge();
+
+    // Native wall-slide flag41 turns X after the initial pose. A request made
+    // before that turn can still travel toward the wall; do not erase this nuance.
+    internal Direction NativeArmShotDirection => WallSliding && NativeWallShotPhase != 0 ? Direction.Oposite() : Direction;
+    private int NativeWallShotPhase => wallSlideFrameCounter switch { < 5 => 0, < 11 => 1, _ => 2 };
 }

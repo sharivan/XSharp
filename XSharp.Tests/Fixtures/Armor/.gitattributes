@@ -10,3 +10,4 @@ x2-arm-buster.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr
 x1-arm-charge.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x1-arm-shots.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x1-arm-history.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+x2-wall-arm-fire.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

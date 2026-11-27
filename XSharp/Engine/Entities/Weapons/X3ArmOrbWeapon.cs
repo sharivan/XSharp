@@ -24,7 +24,7 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); Direction = PlayerOwner.WallSliding ? PlayerOwner.Direction.Oposite() : PlayerOwner.Direction;
+        base.OnSpawn(); Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection;
         ReflectionSoundGame = OriginalGame.X3;
         DefaultDirection = Direction.RIGHT; CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         if (Variant == 0)
@@ -34,7 +34,7 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
             {
                 if (!Engine.CanAllocateX3ArmPart(PlayerOwner)) break;
                 X3ArmOrbWeapon child = Engine.Entities.Create<X3ArmOrbWeapon>(new
-                { PlayerOwner, Core = this, Variant = variant, Origin = control.Origin.RoundToFloor() }); child.Spawn();
+                { PlayerOwner, Core = this, Variant = variant, Origin = control.Origin.RoundToFloor(), InitialDirection = Direction }); child.Spawn();
             }
             Engine.PlayNativeSound(OriginalGame.X3, 5, "Upgraded arm shot", GetType().FullName, channelIndex: 1);
         }

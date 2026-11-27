@@ -37,6 +37,10 @@ def buster_arms_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("buster_arms_probe.py")))["buster_arms_probe"](game)
 
 
+def player_armor_pose_probe(game):
+    return runpy.run_path(str(Path(__file__).with_name("player_armor_pose_probe.py")))["player_armor_pose_probe"](game)
+
+
 def armor_neon_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("armor_neon_probe.py")))["armor_neon_probe"](game)
 
@@ -894,6 +898,7 @@ def main():
     parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
     parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X1/X2/X3 arm-upgrade projectile dispatch traces")
+    parser.add_argument("--probe-player-armor-poses", action="store_true", help="Capture native upgraded firing and X3 upward-dash image/PPU pairs")
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
@@ -985,6 +990,7 @@ def main():
                           (buster_probe(game) if args.probe_buster else "") +
                           (buster_charge_probe(game) if args.probe_buster_charge else "") +
                           (buster_arms_probe(game) if args.probe_buster_arms else "") +
+                          (player_armor_pose_probe(game) if args.probe_player_armor_poses else "") +
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
@@ -1043,6 +1049,7 @@ def main():
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
+                    controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),

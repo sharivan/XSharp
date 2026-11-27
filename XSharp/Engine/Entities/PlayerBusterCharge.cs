@@ -40,6 +40,15 @@ public partial class Player
         if (result.ArmRequest != 0)
         {
             if (OnLadderOnly) EmitNativeArmShot(result.ArmRequest == 2, 84);
+            else if (WallSliding)
+            {
+                // X2 $08:BD9A and X3 $04:ADEB classify wall states separately
+                // from ground/air charge poses. Keep wall support and use the
+                // wall firing request rather than entering the airborne script.
+                Shooting = true; shotFrameCounter = 0;
+                RefreshAnimation();
+                EmitNativeArmShot(result.ArmRequest == 2, NativeArmGunImage.Value);
+            }
             else
             {
                 bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);

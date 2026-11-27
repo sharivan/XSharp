@@ -8,6 +8,18 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_player_armor_images_are_input_driven_and_only_change_inventory(self):
+        for game, address, writes in [("X2", "0x1FD0", 1), ("X3", "0x1FD1", 2)]:
+            source = capture.player_armor_pose_probe(game)
+            self.assertEqual(writes, source.count("memory.write_"))
+            self.assertIn(f'memory.write_u8({address},equipment,"WRAM")', source)
+            self.assertIn("local p=previous", source)
+            self.assertIn("previous=cpuPose()", source)
+            self.assertIn('captureStep(case,{Y=i==17,B=case=="air"})', source)
+            self.assertNotIn("@", source)
+        with self.assertRaises(ValueError):
+            capture.player_armor_pose_probe("X1")
+
     def test_x1_arm_capture_uses_its_own_slots_and_only_writes_inventory(self):
         source = capture.buster_arms_probe("X1")
         self.assertIn('local p=0xBA8', source)

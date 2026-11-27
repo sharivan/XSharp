@@ -21,4 +21,9 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     };
     protected string Sequence(string name) => Profile.Sequence(name);
     protected void PlayShotSound() => Engine.PlayBusterShot(Profile, Kind, GetType().FullName);
+
+    /// <summary>Spawn-only direction captured with the gun request. Later player
+    /// turns must not change a shot queued for the late-spawn phase.</summary>
+    [field: XSharp.Serialization.NotSerializable]
+    public Direction? InitialDirection { get; set; }
 }
