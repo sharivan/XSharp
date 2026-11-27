@@ -258,7 +258,7 @@ python tools/parity/capture_pause_menu.py --rom XSharp/Assets/ROMs/ZeroIsJegue.m
 ```
 
 The muted capture clears only armor/chip inventory before ordinary Shot input.
-It uses the weapon pool at `$10D8` (eight 64-byte slots), actual image field
+It samples the first eight weapon slots at `$10D8`, actual image field
 `+17`, and the player's gun-bearing image at `$09EF`. The test fixture contains
 **158 original states** across five projectile lifetimes in three charging
 cases. Tests compare initial integer gun placement, position, dispatcher state,
@@ -346,6 +346,71 @@ translated and captured with the matching arm/boots equipment present.
 This milestone passes 126 focused engine tests, 19 capture-tool tests, both
 source-receipt checks and Demo/Sandbox builds. The upgraded-arm capture rows are
 research evidence; their presence does not imply implemented arm-upgrade parity.
+
+## X3 upgraded-arm projectile controllers
+
+The next simulation layer is implemented in `X3ArmOrbControl` and
+`X3CrossShotControl`. These are reusable headless controllers; **Player input
+and native presentation do not activate these arm upgrades yet**. The charge
+continuation, firing poses and engine adapters remain required before treating
+the equipped arms as a finished ability.
+
+Weapon1D dispatches at `$01:C0E8`. Variant0 is the core; variants3,2,1 are
+allocated in that order. The core starts at `0080/256` speed, initially adds
+`0008/256`, then changes acceleration to `0040/256` when its 16-update timer
+expires. Movement happens before clamping the stored speed at `0500/256`.
+The orbiters use six-byte entries at `$06:BB37`: duration, render class, signed
+X speed and signed Y speed. Their seed cursors are different, but the zero
+duration sentinel loops each cursor to zero. Every update adds only the core's
+**integer** X displacement, retaining each slot's fractions. The initial offsets
+at BB22 are applied without a direction mirror. Orbiting pieces are damage
+disabled. A nonlethal/reflected core hit detaches variants2/3 with signed
+acceleration; variant1 drains its trail instead. The 30-update drain is retained
+after the orbiters stop moving, rather than deleting them immediately.
+
+`$01:C42F` tests a flying basic full charge (id03, routine02/06, state02) against
+the core. It copies only that projectile's integer coordinates, retaining the
+core's fractions, and displaces the consumed shot outside camera bounds. Sprite84
+selector0 then supplies the fusion clock. Its nonzero flag emits five pieces,
+once, at `$01:C49D`. Weapon1F/variant0 is the center; weapon20/variants4..1 are the
+four rays. Signed acceleration, the velocity cap **before** acceleration, source
+animation and the ten-update removal delay are implemented. Sprite58 supplies
+the ray/orb scripts. Sprite84 has two reviewed selectors; following a guessed
+third selector enters unrelated data and is deliberately excluded.
+
+The fusion scan's end address `$1318` proves that X3's weapon slots span
+`$10D8..12D8`: **nine 64-byte slots**. The first arm probe sampled only eight and
+missed the center piece in slot8. The corrected probe captures all nine. Its
+`x3-arm-orbs.csv` fixture retains 1,277 rows; tests compare **819 core/orbiter
+states and 325 fused-shot states**, including fusion eligibility, position,
+stored velocity, state/routine, flags, pattern/animation clocks and cleanup.
+Core animation bytes are intentionally uninitialized until fusion/impact and
+are excluded before that point. The native counter starts at 38 in this input
+state; the center's periodic trail request is compared using that independent
+seed. Snapshot tests also resume orbiters and fused shots without a device.
+
+Reproduce with `--probe-buster-arms` on the existing private capture host. It
+equips native arm bit02 before ordinary charging/second presses and clears the
+chips. No player coordinate, camera, stage, collision or palette writes prepare
+the scene. The capture manifest pins the source-state, generated Lua and raw CSV
+hashes. The source extractor now retains the dispatchers, orbit tables, collision
+and animation metadata. Private WRAM trail-history rendering, original slot
+allocation in the host, live enemy impact comparisons and OAM composition remain
+outside this controller milestone.
+
+Static review also refines the Neon Jump lead: ground-charge states4A/4C test
+fresh Jump at `$04:942C/94A9`, call `$04:986B`, and request air-charge4E/50. That
+helper stores the animation subphase in +90, sets +2F to08, gravity to40 and
+upward speed to0553. An upgraded release from air-dash54/56 can enter the ground
+charge state through ADEB/A873, providing a reviewed route to this impulse.
+This is direct code evidence; controller-only Neon Jump captures and its Player
+integration remain pending. Both the ground-charge handlers and impulse helper
+are retained in the ROM receipt for that next step.
+
+This controller milestone passes 137 focused engine tests, 20 capture-tool tests
+and source-receipt verification. Demo and Sandbox builds pass. The 1,144 compared
+projectile states prove the scoped model behavior, not an equipped Player's
+complete upgraded firing sequence or its graphics.
 
 ## Initial milestone validation
 

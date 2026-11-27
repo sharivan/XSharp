@@ -253,6 +253,185 @@
         ]
       ],
       "loop": 5
+    },
+    {
+      "sheet": 58,
+      "selector": 0,
+      "address": 4183344,
+      "entries": [
+        [
+          16,
+          0,
+          0
+        ],
+        [
+          16,
+          128,
+          1
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 58,
+      "selector": 1,
+      "address": 4183352,
+      "entries": [
+        [
+          16,
+          128,
+          1
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 58,
+      "selector": 2,
+      "address": 4183357,
+      "entries": [
+        [
+          2,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          0,
+          4
+        ],
+        [
+          2,
+          0,
+          5
+        ],
+        [
+          2,
+          128,
+          6
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 58,
+      "selector": 3,
+      "address": 4183374,
+      "entries": [
+        [
+          16,
+          128,
+          7
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 58,
+      "selector": 4,
+      "address": 4183379,
+      "entries": [
+        [
+          16,
+          128,
+          8
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 58,
+      "selector": 5,
+      "address": 4183384,
+      "entries": [
+        [
+          2,
+          0,
+          9
+        ],
+        [
+          2,
+          0,
+          10
+        ],
+        [
+          2,
+          128,
+          11
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 84,
+      "selector": 0,
+      "address": 4183399,
+      "entries": [
+        [
+          9,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          1
+        ],
+        [
+          7,
+          1,
+          2
+        ],
+        [
+          6,
+          0,
+          3
+        ],
+        [
+          4,
+          0,
+          4
+        ],
+        [
+          4,
+          128,
+          5
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 84,
+      "selector": 1,
+      "address": 4183419,
+      "entries": [
+        [
+          2,
+          0,
+          6
+        ],
+        [
+          2,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          8
+        ],
+        [
+          2,
+          128,
+          9
+        ]
+      ],
+      "loop": 0
     }
   ],
   "gunImages": [
@@ -455,6 +634,205 @@
     13,
     9
   ],
+  "armOrbHitboxes": [
+    254,
+    0,
+    15,
+    18,
+    0,
+    0,
+    8,
+    8
+  ],
+  "armOrbOffsets": [
+    4,
+    250,
+    8,
+    0,
+    0,
+    7
+  ],
+  "armOrbSeeds": [
+    0,
+    0,
+    24,
+    48
+  ],
+  "armOrbDetach": [
+    16,
+    240
+  ],
+  "armOrbPattern": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    255,
+    1,
+    2,
+    0,
+    0,
+    0,
+    254,
+    1,
+    2,
+    0,
+    0,
+    0,
+    250,
+    1,
+    2,
+    0,
+    0,
+    0,
+    253,
+    1,
+    2,
+    0,
+    0,
+    0,
+    253,
+    1,
+    2,
+    0,
+    0,
+    0,
+    250,
+    1,
+    2,
+    0,
+    0,
+    0,
+    254,
+    1,
+    2,
+    0,
+    0,
+    0,
+    255,
+    1,
+    6,
+    0,
+    0,
+    0,
+    1,
+    1,
+    6,
+    0,
+    0,
+    0,
+    2,
+    1,
+    6,
+    0,
+    0,
+    0,
+    6,
+    1,
+    6,
+    0,
+    0,
+    0,
+    3,
+    1,
+    6,
+    0,
+    0,
+    0,
+    3,
+    1,
+    6,
+    0,
+    0,
+    0,
+    6,
+    1,
+    6,
+    0,
+    0,
+    0,
+    2,
+    1,
+    6,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "armCrossHitboxes": [
+    0,
+    0,
+    16,
+    16,
+    0,
+    0,
+    8,
+    9
+  ],
+  "armCrossMotion": [
+    0,
+    24,
+    0,
+    0,
+    0,
+    0,
+    6,
+    0,
+    0,
+    127,
+    0,
+    8,
+    128,
+    1,
+    6,
+    0,
+    0,
+    127,
+    0,
+    8,
+    128,
+    254,
+    6,
+    0,
+    0,
+    96,
+    0,
+    6,
+    192,
+    0,
+    4,
+    0,
+    0,
+    96,
+    0,
+    6,
+    64,
+    255,
+    4,
+    0
+  ],
+  "armCrossStart": [
+    84,
+    1,
+    45,
+    221,
+    58,
+    0,
+    240,
+    220
+  ],
+  "armCrossImpact": [
+    158,
+    3,
+    117,
+    220,
+    58,
+    5,
+    240,
+    220
+  ],
   "source": [
     {
       "address": "0188D2",
@@ -481,6 +859,42 @@
       "interpretation": "Basic fully charged shot dispatch, anchoring, flight, impact and visual trail emission."
     },
     {
+      "address": "01C0E8",
+      "length": 789,
+      "bytes": "A50BF0034C52C2A6017CF4C000C18FC11CC289C11CC248C2A9002256A504A9028501A9FF8510EE550A6430A9108538A90C8512ADE90929700906851122998B01C220A9800024107003A980FF851A641CA90008851EA91ABB8520A9F0DC8531E220C210A0030022C4D802D02BFE0000A91D9D0A00989D0B00A5119D1100A5189D1800C2207B9D0C00A5059D0500A5089D0800E22088D0CFE210A93A85165C36D602A90285016430A502D068202FC49024E602A90285126418E630A9548516A92D8531A9DD8532A9002267B90422A2BC045C36D602A50ED005A90A85016BA538F008C638D004A940851F2411701122F8D602C220A900FBC51A3013851A800F2219D702C220A90005C51A1002851AE2205C36D602A50EF004A50F1006A90A8501800FF009A503D005E603209DC4224AB9045C36D602A602D00CE602A9028512A9022267B904A50F1004A90A8501224AB90422A2BC045C36D602A90A85015C57D704CE0D0ACE550A5C33D902A6017C57C263C2FBC26DC3F5C240C28EC3A9028501A9FF8510EE0D0AEE550AE630A60BBD28BB8537A9018538A60BA90E1411BD2CBB0411C220A50B29FF003A0AAABD22BB29FF00898000F0030900FF1865058505BD23BB29FF00898000F0030900FF1865088508A91EBB8520A9F0DC8531A50B29FF003AEB186900B88539E2202028C520F2C4643D20BEC3A93A8516A9032267B904A50BC901D00422A2BC045C36D602A90285016430A50ED007A90A850164026BA602FC12C320D0C45C36D60216C368C320FDC3F0439006A50BC901D007A90A8501640260A90285026430A50B3A3AAAA92022A48C01851FBD30BB851EC230A60CBD05008505BD08008508A9000222A48C01851A641CE2306020BEC3228ED7024CEAC322C2D70260A602D008E602A9052267B904A50F1006A90A85016402224AB90420D0C45C36D602A602D017E602A91E8538C220F47F06ABA43DA9FFFF9139ABE2206BA53D186908853DC638D0F4CE0D0ACE550A5C33D902C638D027A637BD37BBD004643780F58538BD38BB8512C220BD39BB851ABD3BBB851CE220A537186906853760C230A60CBD050038FD22001865058505E23060",
+      "interpretation": "Arm orb id1D: core plus three orbiters, delayed acceleration, parent attachment, detached motion and trail-drain lifetime."
+    },
+    {
+      "address": "01C3FD",
+      "length": 211,
+      "bytes": "C210A60CBD0000F023BD0A00C50AD01CBD0100C904F00FC908F00BBD0200D00CE210A9001860E210A9013860E210A9011860C230A2D810BD000029FF00F00BBD0A0029FF00C90300F00D8A18694000C918131048AA80E0E220BD0100C902F004C906D038BD0200C902D031225CCC04902BC220BD05008505BD080085083C1000500CAD5D1E38E980009D0500800AAD5D1E186980019D0500E2303860E2301860E220C210A0040022C4D802D023FE0000B932BB9D0A00989D0B00A5119D1100C220A5059D0500A5089D0800E2208810D7E21060",
+      "interpretation": "Orb parent validity, collision with eligible flying id03 full shot, fusion animation and five-piece emission."
+    },
+    {
+      "address": "01C4D0",
+      "length": 125,
+      "bytes": "C220F47F06ABA43DA5059139C8C8A5089139C8C8E220A5129139AB98186904853D60C210A001002259D802D028A9889D0000A9329D0A00A5119D1100989D0B00A5189D1800C2207B9D0C00A5399D1A00E2208810D2E21060C230F47F06ABA0FE00A900009139888891398888A9007F913988889139888810E8ABE23060",
+      "interpretation": "Private WRAM per-orbiter trail ring initialization, recording, and small-object trail allocation; retained for the future presentation adapter."
+    },
+    {
+      "address": "01C54D",
+      "length": 384,
+      "bytes": "A601FC53C56B5FC510C666C60AC666C6A8C6A90285016430EE550AA9FF851064126437A914853CA50A38E91F8538AA0A85020AA8BDC8BB8518B9CABB8516B9CCBB8531B9CDBB8532B9CBBB2267B904A50BC902100422A2BC04A50B0A0A0AAABDA0BB22A48C01851EBDA1BB22A48C01851FBDA6BB853BA5112970053B8511C220BDA2BB22A48C01851ABDA4BB851CA53829FF000A0A186998BB8520A50B29FF00F0183A643D643EC22029FF00EB4A186900B8853920B7A3200DC7E22060A90285016430C22024107009A900F8C51A300B8007A90008C51A1002851AE22022C2D702224AB904A50BC902100422A2BC042236D602A602FC52C6A50ED008A90A8501640285306056C663C6ADCB092903D00520CDC6E637604C4BA3A6027C6BC66FC68AC6C230A5338505A5358508E230E630A90285022236D6022043C78016A50F1006A90A850164022236D602224AB90422A2BC04A50BF0032069A360A6027CADC6B1C6BAC6A90A8537E602E60260A50BF0032069A3C637D007CE550A2233D90260",
+      "interpretation": "Cross-shot id1F/20 initialization, signed acceleration, pre-movement velocity cap, impact and delayed removal."
+    },
+    {
+      "address": "01C6CD",
+      "length": 118,
+      "bytes": "C230E220AD820AC91010322259D802D02CFE0000A9349D0A00A5119D1100A5379D0B00A5189D1800A9029D1000C2207B9D0C00A5059D0500A5089D0800E22060C210A001002259D802D028A90F9D0A00FE0000A5119D1100A5189D18009809109D0B00C2207B9D0C00A5399D1A00E2208810D2E21060",
+      "interpretation": "Periodic cross-shot trail emission and history references; retained separately from device-free projectile motion."
+    },
+    {
+      "address": "01C743",
+      "length": 32,
+      "bytes": "A5380A0AA8B9D2BB8516B9D4BB8531B9D5BB8532B9D3BB2267B90422A2BC0460",
+      "interpretation": "Cross-shot impact selects an independent sprite/script family from BBD2."
+    },
+    {
       "address": "04D781",
       "length": 266,
       "bytes": "08E220225CCC048E10009BBE20009BA620E220B90200CD0400906F4E05006E0400AD01003031BD00002411500349FF1AC900C220300529FF0080030900FF1865058D0800BD020029FF00186D080038ED04008D00008040BD00002411500349FF1AC900C220300529FF0080030900FF18650548BD020029FF008D08006838ED0800186D04008D0000800DC2205AAC1000B905008D00007AE220B90300CD0600905D4E07006E0600AD03003028BD0100C220300529FF0080030900FF1865088D0800BD030029FF00186D080038ED06008D02008035BD0100C220300529FF0080030900FF18650848BD030029FF008D08006838ED0800186D06008D0200800BC220AC1000B908008D020028",
@@ -499,6 +913,18 @@
       "interpretation": "Charge release state admission, upgraded stored-shot continuation and two-update palette clock."
     },
     {
+      "address": "0493FC",
+      "length": 238,
+      "bytes": "A5AC8901D00AA53B8940F004A9020487A6037C119417942C948094A9028503A901047E203CA6A93018659020F4B86490A53B8980F006206B984C88A8A55E8904D00A206B98641C641D4C88A8240F501322C4D802D00D20869CA9609D3C008D441FE210A50F8910F00EA5878902F008202AA664904C7AA8A50F100620F79C4CEAA64CFBB860A6037C86948C94A994E994A9028503A901047EA236A9022487F0041487A22A8A18659020F4B86490A53B8980F006206B984C8FA8A55E8904D00A206B98641C641D4C8FA8240F501322C4D802D00D20A69CA96C9D3C008D441FE210A50F100620F79C4CEAA64CFBB860",
+      "interpretation": "Ground charge states4A/4C: fresh Jump invokes 986B and requests air charge4E/50, including when entered from an air-dash release."
+    },
+    {
+      "address": "04986B",
+      "length": 26,
+      "bytes": "A50F29078590A908852FA940851EC220A95305851CE2204C05B9",
+      "interpretation": "Charge-state jump stores animation subphase in +90, +2F=08, gravity40, upward velocity0553, then resets motion state."
+    },
+    {
       "address": "02D636",
       "length": 125,
       "bytes": "C22038A505ED5D1E18692000C94001B00F38A508ED601E18692000C920019005E220640E6BE220A981850EE230A6121002A20A7C6CD68FD6A4D6B9D6CED6E3D67AD68ED6ADE800C920B00D0AAAC2207B9D0007E220EEE8006BADE900C920B00D0AAAC2207B9D4007E220EEE9006BADEA00C920B00D0AAAC2207B9D8007",
@@ -509,6 +935,12 @@
       "length": 66,
       "bytes": "08C22038A51E29FF00E51C49FFFF1A851C38A51F29FF00E51A49FFFF1A851A807608C22038A51E29FF00E51C49FFFF1A851C18A51F29FF00651A851A805908C22018",
       "interpretation": "Accelerate, then move; caller clamps the stored velocity afterward."
+    },
+    {
+      "address": "02D7C2",
+      "length": 49,
+      "bytes": "08C22038A51E29FF00898000F0030900FFE51C49FFFF1A851C38A51F29FF00898000F0030900FFE51A49FFFF1A851A809C",
+      "interpretation": "Signed per-axis acceleration used by detached orbiters and fused rays."
     }
   ]
 }

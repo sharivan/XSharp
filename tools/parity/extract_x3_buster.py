@@ -14,11 +14,20 @@ SPANS = [
     (0x018AE9, 0x018B6B, "Dash lemon id06: immediate +/-0600 velocity, no horizontal acceleration, reflected shot gains 0040 downward gravity before motion."),
     (0x018B6B, 0x018C24, "X/Zero gun-position lookup; integer writes retain weapon-slot fractions."),
     (0x018FA2, 0x019143, "Basic fully charged shot dispatch, anchoring, flight, impact and visual trail emission."),
+    (0x01C0E8, 0x01C3FD, "Arm orb id1D: core plus three orbiters, delayed acceleration, parent attachment, detached motion and trail-drain lifetime."),
+    (0x01C3FD, 0x01C4D0, "Orb parent validity, collision with eligible flying id03 full shot, fusion animation and five-piece emission."),
+    (0x01C4D0, 0x01C54D, "Private WRAM per-orbiter trail ring initialization, recording, and small-object trail allocation; retained for the future presentation adapter."),
+    (0x01C54D, 0x01C6CD, "Cross-shot id1F/20 initialization, signed acceleration, pre-movement velocity cap, impact and delayed removal."),
+    (0x01C6CD, 0x01C743, "Periodic cross-shot trail emission and history references; retained separately from device-free projectile motion."),
+    (0x01C743, 0x01C763, "Cross-shot impact selects an independent sprite/script family from BBD2."),
     (0x04D781, 0x04D88B, "Integer impact positioning: half the inclusive overlap from the nearer enemy edge; retain projectile coordinate on the fallback branch."),
     (0x04AB61, 0x04AD88, "Charge dispatcher: palette first; charged-shot (+7D)/death/control gates; held counter at +57; intermediate 14, full 50, arm double 8C and cross C8 transitions. Native arm branches require armor bit02."),
     (0x04ADCA, 0x04AF67, "Charge release state admission, upgraded stored-shot continuation and two-update palette clock."),
+    (0x0493FC, 0x0494EA, "Ground charge states4A/4C: fresh Jump invokes 986B and requests air charge4E/50, including when entered from an air-dash release."),
+    (0x04986B, 0x049885, "Charge-state jump stores animation subphase in +90, +2F=08, gravity40, upward velocity0553, then resets motion state."),
     (0x02D636, 0x02D6B3, "Shared camera-relative object bounds."),
     (0x02D6F8, 0x02D73A, "Accelerate, then move; caller clamps the stored velocity afterward."),
+    (0x02D7C2, 0x02D7F3, "Signed per-axis acceleration used by detached orbiters and fused rays."),
 ]
 
 
@@ -38,7 +47,7 @@ def extract(rom):
         return int.from_bytes(read(address, count), "little")
 
     animations = []
-    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4))]:
+    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2))]:
         table = number(0x3F8000 + sheet * 3, 3)
         for selector in selectors:
             address = (table & 0xFF0000) | ((table + number(table + selector * 2, 2)) & 65535)
@@ -59,6 +68,11 @@ def extract(rom):
     data = dict(schema=1, romSha1=SHA1, animations=animations,
                 gunImages=list(read(0x399000, 100)), gunOffsets=list(read(0x399064, 60)),
                 semiHitboxes=list(read(0x06B7FF, 24)), chargedHitboxes=list(read(0x06B867, 8)),
+                armOrbHitboxes=list(read(0x06BB1A,8)), armOrbOffsets=list(read(0x06BB22,6)),
+                armOrbSeeds=list(read(0x06BB28,4)), armOrbDetach=list(read(0x06BB30,2)),
+                armOrbPattern=list(read(0x06BB37,97)),
+                armCrossHitboxes=list(read(0x06BB98,8)), armCrossMotion=list(read(0x06BBA0,40)),
+                armCrossStart=list(read(0x06BBCA,8)), armCrossImpact=list(read(0x06BBD2,8)),
                 source=[dict(address=f"{start:06X}", length=end-start,
                              bytes=read(start, end-start).hex().upper(), interpretation=note)
                         for start, end, note in SPANS])
@@ -77,7 +91,11 @@ def render(data):
         text.append(f"        ({anim['sheet']}, {anim['selector']}) => new(0x{anim['address'] & 65535:04X}, [{entries}], {anim['loop']}),")
     text += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))", "    };"]
     for name, key in [("GunImages", "gunImages"), ("GunOffsets", "gunOffsets"),
-                      ("SemiHitboxes", "semiHitboxes"), ("ChargedHitboxes", "chargedHitboxes")]:
+                      ("SemiHitboxes", "semiHitboxes"), ("ChargedHitboxes", "chargedHitboxes"),
+                      ("ArmOrbHitboxes","armOrbHitboxes"), ("ArmOrbOffsets","armOrbOffsets"),
+                      ("ArmOrbSeeds","armOrbSeeds"), ("ArmOrbDetach","armOrbDetach"), ("ArmOrbPattern","armOrbPattern"),
+                      ("ArmCrossHitboxes","armCrossHitboxes"), ("ArmCrossMotion","armCrossMotion"),
+                      ("ArmCrossStart","armCrossStart"), ("ArmCrossImpact","armCrossImpact")]:
         text.append(f"    internal static readonly byte[] {name} = [{', '.join(map(str, data[key]))}];")
     return "\n".join(text + ["}", ""])
 
