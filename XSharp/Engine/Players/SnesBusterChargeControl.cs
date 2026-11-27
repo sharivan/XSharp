@@ -17,6 +17,11 @@ public abstract class SnesBusterChargeControl
     public bool Charging => state.Phase != 0;
     public bool VisibleCharge => state.PaletteLevel != 0;
     public int EffectLevel => state.Phase >= 6 || state.FirstStored != 0 || state.SecondStored != 0 ? 2 : 1;
+    // Source palette indices 0/4/12 select a charge program; 2/6/14 restore
+    // normal colors. Testing only Index == 0 loses the stored-shot blink.
+    public bool HighlightPalette => state.PaletteLevel != 0 && (state.PaletteIndex & 2) == 0;
+    public int PlayerPaletteLevel => (state.PaletteIndex & ~2) switch
+    { 4 => Game == OriginalGame.X3 ? 4 : 2, 12 => 2, _ => 1 };
 
     public void Restore(State value)
     {
@@ -52,7 +57,7 @@ public abstract class SnesBusterChargeControl
             timer = unchecked((byte)(timer - 1));
             if (timer == 0) { timer = 2; palette ^= 2; }
         }
-        bool storedSound = Game == OriginalGame.X2 && level == 1 && first == 0 && second != 0 && (nativeCounter & 15) == 0;
+        bool storedSound = level == 1 && first == 0 && second != 0 && (nativeCounter & 15) == 0;
         if (arms && pressed && !firing && first == 0 && second != 0 && canFire) armRequest = 2;
         PlayerWeaponKind? shot = pressed && canFire && !firing && armRequest == 0 ? PlayerWeaponKind.Lemon : null;
         bool startSound = false, stopSound = false;

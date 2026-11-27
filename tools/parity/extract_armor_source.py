@@ -31,6 +31,8 @@ SOURCES = {
         (0x08ADAC, 0x08B0AD, "X2 air charge states4E/50 and emission helpers: first weapon from DB06 AFF4, second from AFF7, stored slots cleared independently, shared sound06."),
         (0x08BD9A, 0x08BDC6, "X2 release classification includes air dash54/56 among ground charge routes, admitting the same-frame fresh Jump before support loss."),
         (0x08C669, 0x08C673, "X2 charge jump/support-loss helper resets stored horizontal speed to0178, independently of observed VX on the transition update."),
+        (0x08BE18, 0x08BE74, "X2 palette clock: XOR02 pairs a charge program with normal; stored second slot with empty first slot requests sound07 every16 updates of09CC."),
+        (0x06AF88, 0x06AF90, "X2 player palette program pairs: 0136/0000 and0138/0000. Index0 is highlighted; index2 is normal, not the reverse."),
         (0x0898AB, 0x0898CD, "X2 fall entry: ordinary route reloads velocities through BE74; flag87 bit04 skips that reload, consumes the bit and selects animation4F. Native arm flight and its fall continuation must not use unconditional apex normalization."),
         (0x08BE74, 0x08BE9B, "X2 ordinary state velocity initialization: index state*3 into DB06 AE5D, load signed facing VX, VY and gravity; distinct from gravity-only continuation."),
         (0x06AFF4, 0x06AFFA, "X2 DB06 stored-shot tables: first 00/01/03; second 00/1D/1D. The X3 green-core-first ordering must not be reused for X2."),
@@ -39,6 +41,9 @@ SOURCES = {
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
         (0x04CE3C, 0x04CE8F, "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."),
+        (0x04AF13, 0x04AF67, "X3 palette clock and stored-second sound07: empty first, nonempty second/saber, living X,09CC mod16==0. The sound is not X2-only."),
+        (0x06B3B4, 0x06B3C4, "X3 palette program pairs: 0136/0000,0144/0000,013A/0000,0138/0000. Max arm charge uses red program0144; the zero companion restores normal colors."),
+        (0x8CA5A0, 0x8CA5C0, "Sixteen BGR555 colors for X3 program0144: max-charge player red palette. Color0 remains transparent for sprite composition."),
         (0x048680, 0x0486CD, "Hurt recovery calls barrier allocation at the animation marker or directional interruption; this is not an every-update allocator."),
         (0x04874E, 0x048783, "Additional hurt-recovery exit calls the same barrier allocator after its animation marker."),
         (0x0487F6, 0x048836, "Barrier requests80/20 allocate effect04 and set40/10, respectively; a matching existing allocation clears requestsA0. Failure retains the request."),

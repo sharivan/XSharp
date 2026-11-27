@@ -36,7 +36,7 @@ public partial class Player
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
-        if (result.StoredSound) Engine.PlayNativeSound(OriginalGame.X2,7,"Stored arm charge","Player",channelIndex:2);
+        if (result.StoredSound) Engine.PlayNativeSound(NativeChargeGame,7,"Stored arm charge","Player",channelIndex:2);
         if (result.ArmRequest != 0)
         {
             if (OnLadderOnly) EmitNativeArmShot(result.ArmRequest == 2, 84);
@@ -83,8 +83,8 @@ public partial class Player
             ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
             return;
         }
-        PaletteName = state.PaletteIndex == 0 ? Engine.NormalPlayerPalette :
-            NativeCharge.EffectLevel == 2 ? "chargeLevel2Palette" : "chargeLevel1Palette";
+        PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
+            NativeCharge.PlayerPaletteLevel switch { 4 => "chargeLevel4Palette", 2 => "chargeLevel2Palette", _ => "chargeLevel1Palette" };
         if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
         if (ChargingEffect != null) ChargingEffect.Level = NativeCharge.EffectLevel;
     }

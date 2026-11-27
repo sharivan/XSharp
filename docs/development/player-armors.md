@@ -738,6 +738,31 @@ effect stop a different family's charge sound. The periodic request uses the
 host simulation counter; absolute alignment to a native lag/global-counter
 stream remains a separate high-precision-host concern.
 
+The stored-second readiness indication is shared by X2 and X3. The original
+palette handlers at `$08:BE18..BE74` and `$04:AF13..AF67` request sound07 when
+the first slot is empty and the second remains occupied, on updates where
+`$09CC & 15 == 0`. X3 also checks that X is alive and controllable. The host
+requests the equipped arms' native sound on channel2; mixing the arms with a
+different basic buster does not change that source. The audio naming rules call
+this cue `Buster Stored Shot Ready` for each game and regenerate the matching
+clip/manifest names.
+
+Palette indices0/4/12 select a highlighted palette and2/6/14 restore the normal
+player palette. The clock toggles the pair every two simulation updates. X2's
+stored shot uses the purple program0138. X3's lower upgraded tier also uses
+program0138, while its highest tier uses red program0144, whose colors are
+retained from `$8C:A5A0`. The source receipts include both palette tables.
+Consuming the second stock ends the indication. Cancelling or changing arms
+also clears the palette and charge-effect entity even though a stored second
+shot has charge phase0 and `charging == false`.
+
+Focused controller tests cover both stock tiers, the sound cadence, empty/full
+slots and consumption/cancellation. Hosted Player tests cover palette selection,
+the native sound request through a mixed loadout, counter wrap and equipment
+cancellation. These tests validate state and audio requests; they do not claim
+new live BizHawk audio/PPU parity captures or completed native charge-particle
+colors and firing-pose presentation.
+
 The optional `xsharp-player-buster:v1` payload now tags `SourceGame`; old payloads
 default to X3. A pre-integration untagged basic charge with X2 arms can migrate
 the common phase0..6 subset. Stored slots/firing scripts are never reinterpreted

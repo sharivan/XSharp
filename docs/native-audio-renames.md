@@ -67,6 +67,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61.flac` | `x2-01-light-projectile-launch.flac` |
 | X2 | `b55fea0916c1282be95e47cf368bd2b2527b27323746e3e7d7fcc548ed977a23.flac` | `x2-04-buster-semi-charged-shot.flac` |
 | X2 | `395647ba426b9f71b9e68c234dbe0b4e9dadb34c56ab24fdb04391b9e1f9ca91.flac` | `x2-05-buster-charged-shot.flac` |
+| X2 | `b415fe0119ef52c6c090e876a52366353d299a6d937216dad4a273433ae47063.flac` | `x2-07-buster-stored-shot-ready.flac` |
 | X2 | `611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37.flac` | `x2-08-x-jump.flac` |
 | X2 | `d1f817c6b392211264ad2050f99cd241dec3f81461bdd426d6304cbad5ba4d76.flac` | `x2-09-enemy-landing.flac` |
 | X2 | `225965c18cf8805d15a84338f3703b31154687424852c2ff25d21cdbe4f73708.flac` | `x2-0B-lift-platform-rider-movement.flac` |
@@ -112,6 +113,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `ecc162984fa45a642c375576f5ae17da9472c911e83ec56b2a5b9a47998ff3c6.flac` | `x3-01-light-projectile-launch.flac` |
 | X3 | `04320fd6ab99a256a81a7f127f1f9495d07221e907d362ed00c90d97b6f3558b.flac` | `x3-04-buster-semi-charged-shot.flac` |
 | X3 | `b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895.flac` | `x3-05-buster-charged-shot.flac` |
+| X3 | `1c1da1086d49d6ed3ae6a03d55fbdcf2f7e1ddda264d3119ee5eb42bafbae329.flac` | `x3-07-buster-stored-shot-ready.flac` |
 | X3 | `169e1afa9381f700d5aa9e29b7649f22055675a33c7b8a7703afa564cd0b19c5.flac` | `x3-08-x-jump.flac` |
 | X3 | `1d541b7e6f26e1a035fa795339b4ad8621dc4c5a5b9518e87caffa12bfe9d525.flac` | `x3-13-enemy-projectile-launch.flac` |
 | X3 | `2a2922a27ddce7fd7787d3f680cfe1f98a42890de599e8d96dd14603f2f30682.flac` | `x3-15-health-and-weapon-energy-fill-tick.flac` |
@@ -134,4 +136,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 
-Current inventory: 121 renamed audio files and 121 renamed individual manifests.
+Current inventory: 123 renamed audio files and 123 renamed individual manifests.

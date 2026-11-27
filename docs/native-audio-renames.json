@@ -556,6 +556,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/b415fe0119ef52c6c090e876a52366353d299a6d937216dad4a273433ae47063.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-07-buster-stored-shot-ready.flac",
+      "originalManifest": "X2/Sfx/Clips/b415fe0119ef52c6c090e876a52366353d299a6d937216dad4a273433ae47063.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-07-buster-stored-shot-ready.flac.clip.json",
+      "sha256": "F7F6ADE1FF66D067FA96564173E662DC9AF9BD03665260E674266BEF2857D6AB",
+      "pcmSha256": "96582A0A42540ED4350DF28469165080E09C391B906B09CB064F8ABCF6048125",
+      "deduplicationKey": "b415fe0119ef52c6c090e876a52366353d299a6d937216dad4a273433ae47063"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37.flac",
       "renamedFile": "X2/Sfx/Clips/x2-08-x-jump.flac",
       "originalManifest": "X2/Sfx/Clips/611102597ee2e49c44c839d3b546560e321134a3d56cc6f23fe71bc44436dc37.flac.clip.json",
@@ -1003,6 +1013,16 @@
       "sha256": "72C7C192FE4970D941A2191176445AD5B8EBF6C810A923BBFA673217EAB6F954",
       "pcmSha256": "693D1799EA96C93DBECA487C41C361636EA03E15BBE8CD3203CB2E9EADD20E61",
       "deduplicationKey": "b0922bf1190237ddfdcc816b51099110871303c3aaa79ba9d358727206675895"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/1c1da1086d49d6ed3ae6a03d55fbdcf2f7e1ddda264d3119ee5eb42bafbae329.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-07-buster-stored-shot-ready.flac",
+      "originalManifest": "X3/Sfx/Clips/1c1da1086d49d6ed3ae6a03d55fbdcf2f7e1ddda264d3119ee5eb42bafbae329.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-07-buster-stored-shot-ready.flac.clip.json",
+      "sha256": "DF6D232F77DA654878D506D21A06FF912F92A159BC1FD3D50AA71829B40AFF12",
+      "pcmSha256": "C27EC6AF8664CBC3F6499DEEBBA921238325A6CE21D6A65F1AFF1CB7F4173CE7",
+      "deduplicationKey": "1c1da1086d49d6ed3ae6a03d55fbdcf2f7e1ddda264d3119ee5eb42bafbae329"
     },
     {
       "game": "X3",
