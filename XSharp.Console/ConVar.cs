@@ -11,6 +11,8 @@ public sealed class ConVar
 {
     private string value;
     private bool changing;
+    private bool importingEnvironment;
+    private string? environmentArchiveValue;
     public string Name { get; }
     public string DefaultValue { get; }
     public string Help { get; }
@@ -24,6 +26,7 @@ public sealed class ConVar
     /// <summary>Optional startup environment binding. Import never evaluates console command text.</summary>
     public string? EnvironmentVariable { get; init; }
     public string StoredValue => value;
+    internal string ArchiveString => environmentArchiveValue ?? String;
     public event Action<ConVar, string>? Changed;
     public string String => Getter?.Invoke() ?? value;
     public double Float => double.TryParse(String, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n) ? n : 0;
@@ -45,12 +48,30 @@ public sealed class ConVar
         if (!force && Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{Name} is read only.");
         if (!force && Flags.HasFlag(ConFlags.Cheat) && !cheats) throw new ConsoleCommandException($"Can't change {Name} without sv_cheats 1.");
         string next = Normalize(text), previous = value, effectivePrevious = String;
-        if (next == effectivePrevious && next == previous) return;
+        if (next == effectivePrevious && next == previous)
+        {
+            if (!importingEnvironment) environmentArchiveValue = null;
+            return;
+        }
         if (changing) throw new ConsoleCommandException($"Recursive change of {Name}.");
         changing = true; value = next;
-        try { Setter?.Invoke(next); Changed?.Invoke(this, effectivePrevious); }
+        try
+        {
+            Setter?.Invoke(next); Changed?.Invoke(this, effectivePrevious);
+            if (!importingEnvironment) environmentArchiveValue = null;
+        }
         catch { value = previous; Setter?.Invoke(effectivePrevious); throw; }
         finally { changing = false; }
+    }
+
+    /// <summary>Process startup overrides affect this session. They do not replace
+    /// archived user preferences unless a later explicit Set confirms the value.</summary>
+    internal void SetFromEnvironment(string text)
+    {
+        string archived = ArchiveString;
+        importingEnvironment = true;
+        try { Set(text, force: true); environmentArchiveValue = archived; }
+        finally { importingEnvironment = false; }
     }
 
     private string Normalize(string text)

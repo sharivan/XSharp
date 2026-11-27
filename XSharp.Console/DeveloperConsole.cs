@@ -61,7 +61,7 @@ public sealed class DeveloperConsole
                 string? text = read(name);
                 if (text == null) continue;
                 if (variable.Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{variable.Name} is read only.");
-                variable.Set(text, force: true);
+                variable.SetFromEnvironment(text);
             }
             catch (Exception error) { Print($"{name}: {error.Message}", ConsoleLineKind.Warning); }
         }
@@ -193,7 +193,7 @@ public sealed class DeveloperConsole
     public string ExportConfig()
     {
         var rows = variables.Values.Where(v => v.Flags.HasFlag(ConFlags.Archive) && !v.Flags.HasFlag(ConFlags.ReadOnly))
-            .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).Select(v => v.Name + " " + CommandParser.Quote(v.String)).ToList();
+            .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).Select(v => v.Name + " " + CommandParser.Quote(v.ArchiveString)).ToList();
         rows.AddRange(aliases.OrderBy(p => p.Key).Select(p => "alias " + p.Key + " " + CommandParser.Quote(p.Value)));
         rows.AddRange(bindings.OrderBy(p => p.Key).Select(p => "bind " + CommandParser.Quote(p.Key) + " " + CommandParser.Quote(p.Value)));
         return string.Join('\n', rows) + "\n";

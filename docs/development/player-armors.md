@@ -79,6 +79,14 @@ selectors retain their existing startup hooks. Order is player environment
 selection, host/profile configuration, then convar environment overrides.
 Saved-state loading does not reimport the environment.
 
+Environment imports are session overrides. `writecfg` and automatic console
+shutdown preserve the previously archived preference instead of persisting the
+environment value. An explicit console/C# `Set` remains persistent, including
+setting the same value intentionally. This prevents a muted validation launch
+from leaving `snd_mute 1` in the shared configuration for later Sandbox runs.
+Use the host's `--mute` flag for unattended visual tests; it mutes physical output
+without changing the console preference.
+
 ## Compatibility and source receipts
 
 Session snapshots keep the legacy `Armor` mask. An optional `ArmorEquipment`
