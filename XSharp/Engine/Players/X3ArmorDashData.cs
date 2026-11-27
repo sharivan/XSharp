@@ -1,0 +1,10 @@
+namespace XSharp.Engine.Players;
+
+/// <summary>X3 USA sprite 33/34, selector 20: $3F:D248..D25F. The vertical
+/// controller indexes $06:B346 by the pre-animation +0F low nibble.</summary>
+internal static class X3ArmorDashData
+{
+    internal static readonly byte[] Durations = [3,3,3,8,2,2,2];
+    internal static readonly byte[] Flags = [0,1,2,3,0x44,5,0x86];
+    internal static readonly ushort[] UpwardSpeeds = [120,120,120,120,120,120,1280];
+}

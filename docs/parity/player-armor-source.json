@@ -3,7 +3,7 @@
   "method": "Static original-ROM code review; no live armor parity claim.",
   "limitations": [
     "X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
-    "X2 horizontal air dash has source-trace and hosted motion coverage; X3 air dash, double-tap continuation and Neon Jump need further review.",
+    "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation, native OAM and Neon Jump remain separate work.",
     "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."
   ],
   "games": {
@@ -89,6 +89,62 @@
           "bytes": "AD8E0AD04DADD11F8904F0464E0000ADFF1F29C0C9C0D00ACE0000A9801CFF1F8024ADFF1F2930C930D008CE0000CE00008013ADD71F8940D007A9800CFF1F8005A9200CFF1FAD0000F0021005A9018D000060",
           "sha256": "B667151BC273CCE24288E1F49CD282719A205D2D6E651A3FCAD70669384F7019",
           "interpretation": "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."
+        },
+        {
+          "address": "0482D0",
+          "length": 40,
+          "bytes": "A9028503A901147E04C2A91014A52045B62067AFE2202005B9203CA6A90018656F18657320F4B860",
+          "sha256": "35BCD577065904A96A3F8EE39259DB98330FC2CDD46091D7D28F274D97E2DE23",
+          "interpretation": "Idle initialization resets chip usage (+C2 bit 01), loads its image and returns before testing fresh Jump. This entry must finish before a one-frame preparation Jump."
+        },
+        {
+          "address": "04A95B",
+          "length": 57,
+          "bytes": "A5B6D011ADD11F8908F00AA502C906F007C908F003A90160C220A55CC97503E220D00DADD71F8980F0EBA90114C2F0E522E3C904B0DFA90060",
+          "sha256": "974B79A5E9C1D9AB2232D46EF657331D3CC9C571F760420238C7F617B163903B",
+          "interpretation": "X-only air-dash admission. Boots bit 08 and jump/fall state required; +5C=0375 consumes the enhanced-boots opportunity (+1FD7/80, +C2/01), before the facing-side collision query."
+        },
+        {
+          "address": "04A994",
+          "length": 76,
+          "bytes": "AD361FD0FAA53A8980F0F4A502C902F00CC908F008C910F004C912D00EA52C30062252CA049004A90A8556203FA9D007A940047E4C9AA7205BA9D0C3A940047EA5378908D0034CA1A74CBCA7",
+          "sha256": "EA2E37569878DD47F2F9E912B00C21F360CE6FB2A19A7F4E6E1BEC8EB3F2C17F",
+          "interpretation": "Fresh Dash accepts a grounded request first; otherwise airborne request chooses upward 68 when Up is held, horizontal 54 otherwise."
+        },
+        {
+          "address": "048AB6",
+          "length": 122,
+          "bytes": "A603D036E603A9FF851D6475A90A222B8001203CA6A91618656F20F4B8A9408555A9108552C220A97503855C24687003A98BFC851A2058B6E220A55E2404F002642FA559D006A53B8940F005A916202FA3A90124697002A902245ED0052063B5D0034CAFA72062B8C65230F6240F5005A9022097B4A9664CD9A5",
+          "sha256": "32009B87563EFFD31F19B98590086F39F0B11F025BE317B6067DED075E777A00",
+          "interpretation": "X3 horizontal dash: 10 timer, +5C/+1A=0375, retained VY low byte, horizontal-only motion."
+        },
+        {
+          "address": "048B7A",
+          "length": 80,
+          "bytes": "A603D022E603C220641A641C2045B6E220641FA940851EA908854E203CA6A91E18656F20F4B8A559D006A53B8940F005A91E2007A4C64ED009644FA90404874C5BA7A5378903D0F1206CB8A95A4C17A6",
+          "sha256": "1DB77B58F45EEAF99F0ABC9A46F1022BCAA083D9051B55A12B51D806CE035BF8",
+          "interpretation": "Horizontal/upward recovery clears velocity, counts eight updates and resumes falling without movement on expiry or horizontal input."
+        },
+        {
+          "address": "048C05",
+          "length": 110,
+          "bytes": "A603D02CE603A9FF851D6475208AA6A9201865B220F4B8A9408555A9208552C220A97503855CA934D385312058B6E220A55E2404F002642FA908245ED005205AB5D0034CC3A7A50F290F0AAAC220BD46B3851C2067B8E220C65230E7240F500BA90A222B8001A9032097B44CFBB8",
+          "sha256": "1E0EF590EA3137ADD83162AF4C9828B06042724D5EE1EF284453C067BE76D228",
+          "interpretation": "Upward dash 68: 20 timer; ceiling admission, velocity from pre-animation flags at 06:B346, vertical-only motion. Flag40 requests Common0A and effect03 before animation advancement."
+        },
+        {
+          "address": "06B346",
+          "length": 32,
+          "bytes": "7800780078007800780078000005000100010001000100010001000100010004",
+          "sha256": "0F1D36017269B19DF877186D51CA0C91BA6C275BE366946352A4527793B84335",
+          "interpretation": "Upward velocity table: low animation flag nibble indexes signed 8.8 displacement; reached entries 0..5=0078 and 6=0500."
+        },
+        {
+          "address": "3FD248",
+          "length": 23,
+          "bytes": "03001603011703021808031902441A02051B02861CFDFF",
+          "sha256": "6523807DD1FFDF4EA39B4D560DE37EEAF0A4ACFE5D74BD6DAE0CDE00303CD61E",
+          "interpretation": "Sprite33/34 animation20: durations 3,3,3,8,2,2,2; flags 00,01,02,03,44,05,86. Terminal entry loops to itself."
         }
       ]
     }
