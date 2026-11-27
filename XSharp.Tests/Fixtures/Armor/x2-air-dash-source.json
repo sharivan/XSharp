@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "sourceStateSha256": "D7B9341B8DCA560FC896A2B860E325259778A4EA4FDE6B82D83C47DA8E23FE2E",
+  "captureScriptSha256": "84AA30374723FB66FC79AA8665A9F7D8998485806493A2D13998C40074EFB86F",
+  "fixtureSha256": "CAD0E5915376D2A0D63D506D6CCCA504532A3696C22D9771008189E12DCF537C",
+  "preparation": "Previously naturally initialized intro-stage state. Controlled equipment mask; scripted ordinary Right/Jump/Dash input; no coordinate, collision, camera or palette writes.",
+  "cases": [
+    "no-boots",
+    "horizontal",
+    "release",
+    "repeat"
+  ],
+  "verifiedScope": "63 native updates from air-dash admission through recovery, including position, stored velocity, state/substate and timer. No whole-stage or graphics parity claim."
+}

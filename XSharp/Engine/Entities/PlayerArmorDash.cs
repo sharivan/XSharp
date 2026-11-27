@@ -1,0 +1,63 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    [XSharp.Serialization.NotSerializable]
+    private ArmorAirDashControl armorAirDashControl;
+    [XSharp.Serialization.NotSerializable]
+    private bool armorAirDashMotionPrepared;
+    private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();
+    public bool AirDashing => armorAirDashControl?.Phase == ArmorAirDashPhase.Dash;
+    public bool RecoveringAirDash => armorAirDashControl?.Phase == ArmorAirDashPhase.Recovery;
+    private bool ArmorAirDashUsesDashPose => armorAirDashControl?.UsesDashPose == true;
+    internal ArmorAirDashControl.State ArmorAirDashState => armorAirDashControl?.Snapshot ?? default;
+    internal void RestoreArmorAirDash(ArmorAirDashControl.State state)
+    {
+        ArmorAirDash.Restore(state);
+        armorAirDashMotionPrepared = false;
+    }
+
+    private bool UpdateArmorAirDash()
+    {
+        armorAirDashMotionPrepared = false;
+        if (Engine.Paused) return false;
+        if (NoClip || spawning || teleporting || TakingDamage || Dying || OnLadder || WallJumping || WallSliding ||
+            CrossingBossDoor || ScriptedWalking || ForcedState != PlayerState.NONE || Landed ||
+            MountedVehicle != null || IsCaptured)
+        {
+            armorAirDashControl?.Cancel();
+            return false;
+        }
+        bool started = false;
+        if (armorAirDashControl?.Active != true)
+        {
+            if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling) ||
+                (Direction == Direction.LEFT ? BlockedLeft : BlockedRight)) return false;
+            started = ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, Direction == Direction.RIGHT, Velocity);
+            if (!started) return false;
+            jumping = false; WallJumping = false;
+            baseHSpeed = ArmorAirDashControl.Speed;
+            if (!Engine.PlayNativeSound(OriginalGame.X2, 0x0A, "Armor air dash", "Player", channelIndex: 0))
+                PlaySound("X Dash");
+        }
+        bool right = ArmorAirDash.Snapshot.Right;
+        ArmorAirDash.Advance(!InputLocked && Keys.HasFlag(Keys.DASH),
+            !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
+            !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
+            Underwater ? Physics.WaterGravity : Physics.Gravity,
+            Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed);
+        Velocity = ArmorAirDash.Velocity;
+        armorAirDashMotionPrepared = true;
+        // Keep the serialized player-state layout and use the existing precached
+        // dash/fall projection. Native armor/OAM poses are a separate visual concern.
+        SetState(PlayerState.FALL, right ? Direction.RIGHT : Direction.LEFT, started ? 0 : -1);
+        UpdateWeaponInput();
+        UpdateBusterChargeEffects();
+        if (PressedStart) Engine.PauseGame();
+        return true;
+    }
+}

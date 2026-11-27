@@ -3805,12 +3805,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
-        string consoleState = null, outputState = null, pauseMenuState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
+            else if (extension == "xsharp-player-armor:v1") armorRuntimeState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
             else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8") pauseMenuState = payload;
             else if (extension == "xsharp-scene-brightness:v1" && int.TryParse(payload, System.Globalization.NumberStyles.None,
@@ -3819,6 +3820,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         serializer.Resolve();
+        RestorePlayerArmorRuntime(armorRuntimeState);
         SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
         else { nativePauseController.Open(0); nativePauseMusic.Reset(); ApplyNativePauseMusicGain(); }
@@ -4052,6 +4054,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-scene-brightness:v1", false);
             serializer.WriteString(SceneBrightness.ToString(System.Globalization.CultureInfo.InvariantCulture), false);
+        }
+        if (CapturePlayerArmorRuntime() is { } armorRuntimeState)
+        {
+            serializer.WriteString("xsharp-player-armor:v1", false);
+            serializer.WriteString(armorRuntimeState, false);
         }
 
         writer.Flush();
