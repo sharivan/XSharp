@@ -53,6 +53,10 @@ def armor_body_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("armor_body_probe.py")))["armor_body_probe"](game)
 
 
+def armor_head_probe(game):
+    return runpy.run_path(str(Path(__file__).with_name("armor_head_probe.py")))["armor_head_probe"](game)
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
@@ -908,6 +912,7 @@ def main():
     parser.add_argument("--armor-pose-checkpoint", type=int, help="Select an original checkpoint within the already initialized stage during armor pose reload")
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
+    parser.add_argument("--probe-armor-head", action="store_true", help="Controlled X3 helmet-chip health and reserve recovery")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
@@ -1005,6 +1010,7 @@ def main():
                           (player_armor_pose_probe(game, args.reload_armor_pose_stage, args.armor_pose_checkpoint) if args.probe_player_armor_poses else "") +
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
+                          (armor_head_probe(game) if args.probe_armor_head else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +

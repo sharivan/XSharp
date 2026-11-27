@@ -1204,6 +1204,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        ResetHelmetRecovery();
         ResetBodyBarrier();
         nativeChargeControl = null;
         nativeX1Charge = null;
@@ -1258,6 +1259,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        ResetHelmetRecovery();
         ResetBodyBarrier();
         ReleaseCaptureCore(false);
         if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
@@ -1468,6 +1470,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        AdvanceHelmetRecovery();
         nativeArmMotionPrepared=false;
         armorAirDashMotionPrepared = false;
         skipWalkingTransitionMotion = false;

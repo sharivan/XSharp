@@ -1,0 +1,701 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "method": "ROM assembly must match consecutive native OAM; colors/tiles from captured CGRAM/VRAM. Undrawn initialization image0 omitted.",
+  "pngSha256": "641b1f9c9a0350621cd6f120de13cc79cd83cbabeb58f56230aae9e172cbd5a6",
+  "frames": [
+    {
+      "image": 1,
+      "index": 0,
+      "capture": {
+        "name": "head-flash-1",
+        "cpu_frame": "3929",
+        "ppu_frame": "3930",
+        "sheet": "100",
+        "image": "1",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B054",
+          "bytes": "00F2F0D2",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "82285d94eaac182f337e28be42d74ed782a9ddd77ae16a11d233ed1bc902761f",
+        "OAM": "0bdceb3bd72b3d2a337fc16237745a0849e9e3afe9a1bf4fe40ac6d162d274c9"
+      },
+      "opaquePixels": 12
+    },
+    {
+      "image": 2,
+      "index": 1,
+      "capture": {
+        "name": "head-flash-2",
+        "cpu_frame": "3930",
+        "ppu_frame": "3931",
+        "sheet": "100",
+        "image": "2",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B059",
+          "bytes": "00FFF6D200F2EFD2",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "82285d94eaac182f337e28be42d74ed782a9ddd77ae16a11d233ed1bc902761f",
+        "OAM": "d19fd3e5f9a833ec19aec968dcee81892d7d5ed2dfe1b7c223cbf19395408687"
+      },
+      "opaquePixels": 24
+    },
+    {
+      "image": 3,
+      "index": 2,
+      "capture": {
+        "name": "head-flash-3",
+        "cpu_frame": "3931",
+        "ppu_frame": "3932",
+        "sheet": "100",
+        "image": "3",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B062",
+          "bytes": "00FFF5D200F2EED2",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "82285d94eaac182f337e28be42d74ed782a9ddd77ae16a11d233ed1bc902761f",
+        "OAM": "a8ef7f2ca37d52a33f55c92c1a084d73e231765d5f587290aa7d107e6f8aeec2"
+      },
+      "opaquePixels": 24
+    },
+    {
+      "image": 4,
+      "index": 3,
+      "capture": {
+        "name": "head-flash-4",
+        "cpu_frame": "3932",
+        "ppu_frame": "3933",
+        "sheet": "100",
+        "image": "4",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B06B",
+          "bytes": "0002FAD200EEF9D200FFF4D200F2EDD3",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "82285d94eaac182f337e28be42d74ed782a9ddd77ae16a11d233ed1bc902761f",
+        "OAM": "5b3c730fbce90b8f6212581bc1385cd7f95836189835bf9f4c51d21d018e6c11"
+      },
+      "opaquePixels": 45
+    },
+    {
+      "image": 5,
+      "index": 4,
+      "capture": {
+        "name": "head-flash-5",
+        "cpu_frame": "3933",
+        "ppu_frame": "3934",
+        "sheet": "100",
+        "image": "5",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B07C",
+          "bytes": "00FAEDD200F00AD20002F9D200EEF8D200FFF3D200F2ECD3",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "639d68498ea9ec90614b696da54d894865024ad853e639b12afdf4ad6be1bad5",
+        "CGRAM": "82285d94eaac182f337e28be42d74ed782a9ddd77ae16a11d233ed1bc902761f",
+        "OAM": "6c44811956aff2e4c33cc6ad0c72e9be6139f8e3dae37ccdbfce235d957a3133"
+      },
+      "opaquePixels": 69
+    },
+    {
+      "image": 6,
+      "index": 5,
+      "capture": {
+        "name": "head-flash-6",
+        "cpu_frame": "3934",
+        "ppu_frame": "3935",
+        "sheet": "100",
+        "image": "6",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B095",
+          "bytes": "00FAECD200F009D20002F8D200EEF7D200FFF2D300F2EBD3",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "639d68498ea9ec90614b696da54d894865024ad853e639b12afdf4ad6be1bad5",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "3d7afe7c7ee4505b286a2f177786718dc6e916bf309b991f537ee8f73d3e8b60"
+      },
+      "opaquePixels": 66
+    },
+    {
+      "image": 7,
+      "index": 6,
+      "capture": {
+        "name": "head-flash-7",
+        "cpu_frame": "3935",
+        "ppu_frame": "3936",
+        "sheet": "100",
+        "image": "7",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B0AE",
+          "bytes": "000609D2000103D200F2FBD200FAEBD200F008D20002F7D200EEF6D200FFF1D300F2EAF9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "481f3ea12010ff552c8603cb3443cf39cd8223efc21834cc72f06cdfdef2777a"
+      },
+      "opaquePixels": 97
+    },
+    {
+      "image": 8,
+      "index": 7,
+      "capture": {
+        "name": "head-flash-8",
+        "cpu_frame": "3936",
+        "ppu_frame": "3937",
+        "sheet": "100",
+        "image": "8",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B0D3",
+          "bytes": "000608D2000102D200F2FAD200FAEAD200F007D20002F6D300EEF5D300FFF0D300F2E9F9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "8864d8dfb30aa4caa7ed665b4d4390f67be73188077ad4dc205e066fe58ac2d2"
+      },
+      "opaquePixels": 91
+    },
+    {
+      "image": 9,
+      "index": 8,
+      "capture": {
+        "name": "head-flash-9",
+        "cpu_frame": "3937",
+        "ppu_frame": "3938",
+        "sheet": "100",
+        "image": "9",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B0F8",
+          "bytes": "000405D200F501D200F4ECD2000607D2000101D200F2F9D200FAE9D300F006D30002F5D300EEF4D300FFEFF900F2E8FA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "dde366fda968436fe4bc0e3b8364a100dd20c47af1054a300f5a2f12d16f44d6"
+      },
+      "opaquePixels": 111
+    },
+    {
+      "image": 10,
+      "index": 9,
+      "capture": {
+        "name": "head-flash-10",
+        "cpu_frame": "3938",
+        "ppu_frame": "3939",
+        "sheet": "100",
+        "image": "10",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B129",
+          "bytes": "000404D200F500D200F4EBD2000606D2000100D200F2F8D200FAE8D300F005D30002F4D300EEF3D300FFEEF9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "f951f663e61e6eb4ea6fced9cd5c229a66ac0333a00d86cd3d31070cbe493dde"
+      },
+      "opaquePixels": 110
+    },
+    {
+      "image": 11,
+      "index": 10,
+      "capture": {
+        "name": "head-flash-11",
+        "cpu_frame": "3939",
+        "ppu_frame": "3940",
+        "sheet": "100",
+        "image": "11",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B156",
+          "bytes": "000403D200F5FFD200F4EAD2000605D30001FFD300F2F7D300FAE7D300F004D30002F3F900EEF2F900FFEDFA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "c1d20b5cd2c261d9d8f438967e92765daf57556c14a4d7e5d69c1238d2d6128a"
+      },
+      "opaquePixels": 89
+    },
+    {
+      "image": 12,
+      "index": 11,
+      "capture": {
+        "name": "head-flash-12",
+        "cpu_frame": "3940",
+        "ppu_frame": "3941",
+        "sheet": "100",
+        "image": "12",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B183",
+          "bytes": "00FBF4D200F307D2000402D200F5FED200F4E9D2000604D30001FED300F2F6D300FAE6F900F003F90002F2F900EEF1F9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "5b536007fe54b25b7bb367d064a3ea160bf8ddf6c7f464962d5add6ab7a4dd80"
+      },
+      "opaquePixels": 102
+    },
+    {
+      "image": 13,
+      "index": 12,
+      "capture": {
+        "name": "head-flash-13",
+        "cpu_frame": "3941",
+        "ppu_frame": "3942",
+        "sheet": "100",
+        "image": "13",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B1B4",
+          "bytes": "00FBF3D200F306D2000401D300F5FDD300F4E8D3000603D30001FDD300F2F5D300FAE5F900F002F90002F1FA00EEF0FA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "639d68498ea9ec90614b696da54d894865024ad853e639b12afdf4ad6be1bad5",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "3009ba3992903c73ad42170a10600fb7428ea557b7791dde7e78786276fd4da5"
+      },
+      "opaquePixels": 87
+    },
+    {
+      "image": 14,
+      "index": 13,
+      "capture": {
+        "name": "head-flash-14",
+        "cpu_frame": "3942",
+        "ppu_frame": "3943",
+        "sheet": "100",
+        "image": "14",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B1E5",
+          "bytes": "00FBF2D200F305D2000400D300F5FCD300F4E7D3000602F90001FCF900F2F4F900FAE4FA00F001FA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "639d68498ea9ec90614b696da54d894865024ad853e639b12afdf4ad6be1bad5",
+        "CGRAM": "98f6ac836784da00de95e9363ddc0609241fb54d73f181ea58bd65aee001a683",
+        "OAM": "cbbf2b73338f1f031caa2f17fb61bdf6c59e440391f6436d6ff1b23ccc039d77"
+      },
+      "opaquePixels": 65
+    },
+    {
+      "image": 15,
+      "index": 14,
+      "capture": {
+        "name": "head-flash-15",
+        "cpu_frame": "3943",
+        "ppu_frame": "3944",
+        "sheet": "100",
+        "image": "15",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B20E",
+          "bytes": "00FBF1D200F304D20004FFD300F5FBD300F4E6D3000601F90001FBF900F2F3F9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "98f6ac836784da00de95e9363ddc0609241fb54d73f181ea58bd65aee001a683",
+        "OAM": "c5e8f2957d36d523006bdb0f2b4af5205d80475fad3a8c68a9d3e8708b25968d"
+      },
+      "opaquePixels": 63
+    },
+    {
+      "image": 16,
+      "index": 15,
+      "capture": {
+        "name": "head-flash-16",
+        "cpu_frame": "3944",
+        "ppu_frame": "3945",
+        "sheet": "100",
+        "image": "16",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B22F",
+          "bytes": "00FBF0D300F303D30004FEF900F5FAF900F4E5F9000600FA0001FAFA00F2F2FA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "c4da965e6e3c991d5c0f8d751a85b077d7242a022cfe59cd81184822e2e6a91f"
+      },
+      "opaquePixels": 33
+    },
+    {
+      "image": 17,
+      "index": 16,
+      "capture": {
+        "name": "head-flash-17",
+        "cpu_frame": "3945",
+        "ppu_frame": "3946",
+        "sheet": "100",
+        "image": "17",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B250",
+          "bytes": "00FBEFD300F302D30004FDF900F5F9F900F4E4F9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "65b5984890f4edd783a458ba7dd2311cbd9d395eeeb7f64bcd88fd4202f69964"
+      },
+      "opaquePixels": 30
+    },
+    {
+      "image": 18,
+      "index": 17,
+      "capture": {
+        "name": "head-flash-18",
+        "cpu_frame": "3946",
+        "ppu_frame": "3947",
+        "sheet": "100",
+        "image": "18",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B265",
+          "bytes": "00FBEED300F301D30004FCFA00F5F8FA00F4E3FA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dcb244f441da1eea4485bebb0ac75f00298b7f1055cfd844c0af8f1574b1ca23",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "f997692ed4a932d426e0ca210bb68d7eba979f05e9cbaf301f3a341d5a705b14"
+      },
+      "opaquePixels": 21
+    },
+    {
+      "image": 19,
+      "index": 18,
+      "capture": {
+        "name": "head-flash-19",
+        "cpu_frame": "3947",
+        "ppu_frame": "3948",
+        "sheet": "100",
+        "image": "19",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B27A",
+          "bytes": "00FBEDF900F300F9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "3d21f8edf3afdce952e58f823a771ee65e7739be72bb5f7e879721c609a9248d"
+      },
+      "opaquePixels": 8
+    },
+    {
+      "image": 20,
+      "index": 19,
+      "capture": {
+        "name": "head-flash-20",
+        "cpu_frame": "3948",
+        "ppu_frame": "3949",
+        "sheet": "100",
+        "image": "20",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B283",
+          "bytes": "00FBECF900F3FFF9",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1904b00bd07b7f7b3063a58ffedb17afe36f22f8bb5a7996842690770f0317e2",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "ac2fa0e3f1eb3a6a606ebb644f42ca37328c8b3b2ae069de8b660aa07d3d343f"
+      },
+      "opaquePixels": 8
+    },
+    {
+      "image": 21,
+      "index": 20,
+      "capture": {
+        "name": "head-flash-21",
+        "cpu_frame": "3949",
+        "ppu_frame": "3950",
+        "sheet": "100",
+        "image": "21",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "2656",
+        "y": "1199",
+        "camera_x": "2560",
+        "camera_y": "1024"
+      },
+      "assemblies": [
+        {
+          "sheet": 100,
+          "address": "10B28C",
+          "bytes": "00FBEBFA00F3FEFA",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "639d68498ea9ec90614b696da54d894865024ad853e639b12afdf4ad6be1bad5",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "fd99312f350e992546b9240b6179a55bfe5bb9dd3d17a67a66f083a45a6fd377"
+      },
+      "opaquePixels": 2
+    }
+  ]
+}

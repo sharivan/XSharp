@@ -211,6 +211,34 @@
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "ranges": [
         {
+          "address": "04823C",
+          "length": 8,
+          "bytes": "20E0A9A602FC4B82",
+          "sha256": "1E3A20D4961F3F379F920F0F1526D123B6D86FB08840643F250629A62B5A2C37",
+          "interpretation": "Helmet recovery is called before the player state dispatcher, after the general weapon/input handlers."
+        },
+        {
+          "address": "04A9E0",
+          "length": 102,
+          "bytes": "A5B6D011ADD71F8910F00AA5360537D004A502F00764C164BF64C060A5C1D009E6C1C220A9340185BFC220C6BFD034A9B40085BFE220A527297FCDD21F1004E6278017A200BDB71F1009C98EB005FEB71F8007E8E00490ED8009A916222B800120A7B6E22060",
+          "sha256": "86482306A8CC77D436A36DC44B6BE5A485BC33C76354BFA9EF1410CC3377D3CF",
+          "interpretation": "Helmet chip10: reject Zero (+B6), any held input (+36/+37), or non-idle state. Initialize +BF to0134 and decrement on entry; at expiry reload00B4. Increment HP first, otherwise first owned reserve80..8D. Both request sound16 and effect07/subid01, even on the final reserve point."
+        },
+        {
+          "address": "04B6A7",
+          "length": 28,
+          "bytes": "A9018D00002273D802D00EDE0000A9079D0A00AD00009D0B00E21060",
+          "sha256": "33637FE0729E37D54EBD2A13B616246DC7F218FDF98F9C40A0A896843CE2E438",
+          "interpretation": "Recovery notification allocates small effect07/subid01. Allocation failure does not roll back HP/reserve increments or sound16."
+        },
+        {
+          "address": "018851",
+          "length": 129,
+          "bytes": "AD8E0AD012ADDA09C92CF00BC976F007ADFF09297FD0045C28D902A501D022E601A9800400A9028512ADE9092970090485116418A50B1869638516A9005C67B904A9F014112DE9090411C220ADDD098505ADE0098508E220A50BD015AD840A8904F01AAD0B0AC912F00BA9041C840A800CA50F3008224AB9045C36D6025C28D902",
+          "sha256": "C32C99E4F2D7B962C90DE95AEED91A6E819D13A21D6800638B2A2819C6083BE6",
+          "interpretation": "Effect07/subid01: cancel for Zero/death; init sheet64 selector00 without drawing. Thereafter follow integer Player XY, copy facing/render-class flags, advance/draw through terminal marker, then remove on the following update."
+        },
+        {
           "address": "04CE3C",
           "length": 83,
           "bytes": "AD8E0AD04DADD11F8904F0464E0000ADFF1F29C0C9C0D00ACE0000A9801CFF1F8024ADFF1F2930C930D008CE0000CE00008013ADD71F8940D007A9800CFF1F8005A9200CFF1FAD0000F0021005A9018D000060",

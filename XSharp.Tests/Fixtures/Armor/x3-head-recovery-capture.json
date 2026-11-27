@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "method": "Controlled equipment, HP/capacity and reserves; one Up input interruption. No position, camera, palette or stage writes.",
+  "traceSha256": "2183fde2329ea29680469bca4286ba9b1314386c5c6e87720bc4e820d4cba1ac",
+  "effectTraceSha256": "97a9a58067bc18b1cfcc52981167cff967774ec7c030895d150e8c6a56e9f2d1",
+  "luaSha256": "073636954d7d8db2d75d42408cb342f8660ed875ff59482f4a5d1c1bf8766e74",
+  "sourceStateSha256": "18028b889e5f1670da03fc879561eab024f277f2c78ca9937e265e75b97af9cf",
+  "updates": 3604
+}

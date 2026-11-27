@@ -34,6 +34,7 @@ public abstract partial class BaseEngine
         var session = GameManager?.Context ?? throw new InvalidOperationException("No game session is loaded.");
         if (PlayerArmorEquipment.Arms != equipment.Arms) Player?.OnArmorEquipmentChanging();
         if (PlayerArmorEquipment.Body != equipment.Body) Player?.ResetBodyBarrier();
+        if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetHelmetRecovery();
         session.ArmorEquipment = equipment;
         Player?.RefreshEquipmentPalette();
     }

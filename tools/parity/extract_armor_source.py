@@ -42,6 +42,10 @@ SOURCES = {
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
+        (0x04823C, 0x048244, "Helmet recovery is called before the player state dispatcher, after the general weapon/input handlers."),
+        (0x04A9E0, 0x04AA46, "Helmet chip10: reject Zero (+B6), any held input (+36/+37), or non-idle state. Initialize +BF to0134 and decrement on entry; at expiry reload00B4. Increment HP first, otherwise first owned reserve80..8D. Both request sound16 and effect07/subid01, even on the final reserve point."),
+        (0x04B6A7, 0x04B6C3, "Recovery notification allocates small effect07/subid01. Allocation failure does not roll back HP/reserve increments or sound16."),
+        (0x018851, 0x0188D2, "Effect07/subid01: cancel for Zero/death; init sheet64 selector00 without drawing. Thereafter follow integer Player XY, copy facing/render-class flags, advance/draw through terminal marker, then remove on the following update."),
         (0x04CE3C, 0x04CE8F, "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."),
         (0x04AF13, 0x04AF67, "X3 palette clock and stored-second sound07: empty first, nonempty second/saber, living X,09CC mod16==0. The sound is not X2-only."),
         (0x04ADEB, 0x04AE1F, "X3 charge release classification: ground routes clear overflow; wall jump10 and wall slide12 set overflow; unsupported states remain distinct."),
