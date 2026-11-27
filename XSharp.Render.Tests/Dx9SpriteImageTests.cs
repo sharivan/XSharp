@@ -19,16 +19,20 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
-    [Fact]
-    public void ExtractedX3FusionAndOrbitersPreserveAllNativeRgbaPixelsThroughGpuCrops() => WithDevice((engine, device) =>
+    [Theory]
+    [InlineData("Sprites.X.X3ArmBuster.png", 9, 1)]
+    [InlineData("Sprites.X.X2ChargeParticles.png", 22, 3)]
+    [InlineData("Sprites.X.X3ChargeParticles.png", 22, 3)]
+    public void ExtractedArmAndChargeEffectsPreserveAllNativeRgbaPixelsThroughGpuCrops(string resource, int columns, int rows) => WithDevice((engine, device) =>
     {
-        using var stream = engine.OpenAssetForPrecache("Sprites.X.X3ArmBuster.png");
+        using var stream = engine.OpenAssetForPrecache(resource);
         using var bitmap = new System.Drawing.Bitmap(stream);
         using var sheet = engine.NewSheet();
-        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.X3ArmBuster.png");
-        for (int image = 0; image < 9; image++)
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset(resource);
+        for (int row = 0; row < rows; row++)
+        for (int image = 0; image < columns; image++)
         {
-            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * 64 + 31, 31, image * 64, 0, 64, 64),
+            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * 64 + 31, row * 64 + 31, image * 64, row * 64, 64, 64),
                 XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
             using var source = ((DX9Texture)frame.Texture).GetSurfaceLevel(0);
             using var readback = Surface.CreateOffscreenPlain(device, 64, 64, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
@@ -38,7 +42,7 @@ public sealed class Dx9SpriteImageTests
             {
                 for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
                 {
-                    var pixel = bitmap.GetPixel(image * 64 + x, y);
+                    var pixel = bitmap.GetPixel(image * 64 + x, row * 64 + y);
                     Assert.Equal(pixel.ToArgb(), Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4));
                     if (pixel.A != 0) opaque++;
                 }

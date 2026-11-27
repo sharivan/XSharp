@@ -85,9 +85,10 @@ stop commands are distinct and must not be inferred from numeric shot order.
 
 This checkpoint provides functional unarmored buster profiles. Full native OAM,
 animation/charge timing, armored double/cross shots, native damage tables and
-whole-game replay parity are not certified. The existing charge effect retains
-its prepared legacy sustained audio while the native sustain/stop lifecycle and
-extracted sustained-SFX loop metadata are investigated.
+whole-game replay parity are not certified. Equipped X2 arms and X3 native charging use their
+source sustain/stop and stored-shot audio lifecycle; their source particle sprites and stage/clock
+projection are documented in [player-armors.md](development/player-armors.md).
+Custom legacy charging retains its original procedural presentation/audio.
 
 [Validation](player-profiles-validation.json) records 608 selected core tests,
 90 audio tests (one optional fixture skipped), all three real DX9 profile/bank

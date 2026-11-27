@@ -8,6 +8,17 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_charge_particle_probe_only_sets_inventory_and_labels_the_previous_draw(self):
+        for game, writes in (("X2", 1), ("X3", 2)):
+            source = capture.charge_particle_probe(game)
+            self.assertEqual(writes, source.count("memory.write_"))
+            self.assertIn('for _,p in ipairs(previous)', source)
+            self.assertIn('p.frame,emu.framecount()', source)
+            self.assertIn('memory.read_u8(at+1,"WRAM")==1', source)
+            self.assertIn('tick<=225', source)
+            self.assertNotIn('@', source)
+        with self.assertRaises(ValueError): capture.charge_particle_probe("X1")
+
     def test_player_armor_images_are_input_driven_and_only_change_inventory(self):
         for game, address, writes in [("X2", "0x1FD0", 1), ("X3", "0x1FD1", 2)]:
             source = capture.player_armor_pose_probe(game)
