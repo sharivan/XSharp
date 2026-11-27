@@ -5,6 +5,7 @@ namespace XSharp.Engine.Players;
 internal static class X3ArmorDashData
 {
     internal static readonly byte[] Durations = [3,3,3,8,2,2,2];
+    internal static readonly byte[] Images = [22,23,24,25,26,27,28];
     internal static readonly byte[] Flags = [0,1,2,3,0x44,5,0x86];
     internal static readonly ushort[] UpwardSpeeds = [120,120,120,120,120,120,1280];
 }

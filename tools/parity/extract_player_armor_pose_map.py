@@ -18,7 +18,7 @@ REVISIONS = {"X2": "637079014421563283CDED6AEAA0604597B2E33C",
              "X3": "B226F7EC59283B05C1E276E2F433893F45027CAC"}
 
 
-def native_pixels(rom, row, capture):
+def native_pixels(rom, row, capture, include_player_parts=False):
     if int(row["ppu_frame"]) != int(row["cpu_frame"]) + 1:
         raise ValueError("PPU capture must follow its labelled CPU request by one frame")
     def read(address, count):
@@ -43,12 +43,21 @@ def native_pixels(rom, row, capture):
         observed.append((x | (high & 1) * 256, y, tile, flags, 16 if high & 2 else 8))
     attributes, tile_offset = int(row["attributes"]), int(row["tile_offset"])
     origin = (int(row["x"]) // 256 - int(row["camera_x"]), int(row["y"]) // 256 - int(row["camera_y"]))
-    # Upward dash selects sheet33 without upgraded arms, or sheet34 with them.
-    # They are alternative complete assemblies, not simultaneous body layers.
+    # Upward dash uses alternative base sheets33/34. Equipment overlays have
+    # their own assemblies (35/36/37), rather than being part of that body.
     sheets = [int(row["sheet"])]
+    if include_player_parts:
+        armor = int(row["armor"]) & 15
+        upward = sheets[0] in (0x33, 0x34)
+        # Both pinned games use 5D/5E/5F for arm/body/boot draws. X3's
+        # upward family uses 35/36/37. Each must validate against its own
+        # consecutive native OAM draw, including its original priority.
+        sheets += [sheet for sheet, bit in zip((0x35, 0x36, 0x37) if upward else (0x5D, 0x5E, 0x5F), (2, 4, 8)) if armor & bit]
     expected = []
     receipts = []
+    indexed_parts = []
     for sheet in sheets:
+        expected = []
         table = number(0x8D8000 + sheet * 3, 3)
         address = number(table + int(row["image"]) * 3, 3)
         count = number(address, 1)
@@ -66,15 +75,16 @@ def native_pixels(rom, row, capture):
                 y = -y - size
             flags = ((flags & 0xC1) ^ (attributes & 0xC0)) | (attributes & 0x3E)
             expected.append((x, y, (tile + tile_offset) & 255, flags, size))
-    available = Counter(observed)
-    indexed_parts = []
-    for x, y, tile, flags, size in expected:
-        part = ((origin[0] + x) & 511, (origin[1] + y) & 255, tile, flags, size)
-        if available[part] == 0:
-            raise ValueError(f"{row['name']}: labelled ROM assembly is absent from captured OAM: {part}")
-        available[part] -= 1
-        indices = [i for i, entry in enumerate(observed) if entry == part and i not in {p[0] for p in indexed_parts}]
-        indexed_parts.append((indices[0], x, y, tile, flags, size))
+        translated = [((origin[0] + x) & 511, (origin[1] + y) & 255, tile, flags, size)
+                      for x, y, tile, flags, size in expected]
+        starts = [index for index in range(129 - len(expected)) if observed[index:index + len(expected)] == translated]
+        if not starts:
+            raise ValueError(f"{row['name']}: labelled ROM assembly is absent from captured OAM as a consecutive draw (sheet {sheet:02X})")
+        # A dash afterimage may duplicate body parts. Select the last complete
+        # draw, not a union of pieces from several ghost actors.
+        start = starts[-1]
+        receipts[-1]["oamBodyStarts"] = starts
+        indexed_parts += [(start + index, *part) for index, part in enumerate(expected)]
     pixels = {}
     for _, x, y, tile, flags, size in sorted(indexed_parts, reverse=True):
         for py in range(size):
@@ -101,17 +111,31 @@ def load_atlas(repo):
     return width, height, pixels, colors
 
 
-def atlas_indices(repo, game, upward):
+def player_palette(cgram):
+    if len(cgram) != 512:
+        raise ValueError("Expected a complete native CGRAM snapshot")
+    colors = {}
+    for index in range(1, 16):
+        value = int.from_bytes(cgram[288 + index * 2:290 + index * 2], "little")
+        colors[tuple(((value >> shift) & 31) * 8 for shift in (0, 5, 10)) + (255,)] = index
+    return colors
+
+
+def atlas_indices(repo, game, upward, native_colors=None, armor_mask=None):
     width, height, pixels, colors = load_atlas(repo)
+    if native_colors is not None:
+        colors = native_colors
     column, top, panel_height = (473, 141, 201) if game == "X2" else (947, 0, 362)
-    overlay = (1845 + (2 if upward else 1) * panel_height) - top
+    armor_mask = (8 if upward else 2) if armor_mask is None else armor_mask
+    overlay_rows = [1845 + layer * panel_height - top for layer, bit in enumerate((1, 2, 8, 4)) if armor_mask & bit]
     indexed = {}
     for y in range(top, top + panel_height):
         for x in range(column, min(width, column + 473)):
             base = colors.get(pixels[y * width + x], 0)
-            armor = colors.get(pixels[(y + overlay) * width + x], 0)
-            if armor or base:
-                indexed[x, y] = armor or base
+            for offset in overlay_rows:
+                base = colors.get(pixels[(y + offset) * width + x], 0) or base
+            if base:
+                indexed[x, y] = base
     return indexed, (column, top, min(width, column + 473), top + panel_height)
 
 
@@ -147,6 +171,7 @@ def main():
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--include-player-parts", action="store_true", help="Validate and include the ROM arm/body/boot assemblies selected by the equipment")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[2]
     rom = args.rom.read_bytes()
@@ -156,17 +181,24 @@ def main():
         raise ValueError("Unsupported source ROM revision")
     rows = list(csv.DictReader((args.capture / "player-armor-poses.csv").open()))
     atlas_cache = {}
+    normal_cgram = (args.capture / "before-CGRAM.bin").read_bytes()
+    normal_colors = player_palette(normal_cgram)
     results = []
     for row in rows:
-        native, assemblies, hashes = native_pixels(rom, row, args.capture)
+        native, assemblies, hashes = native_pixels(rom, row, args.capture, args.include_player_parts)
         upward = int(row["sheet"]) in (0x33, 0x34)
-        if upward not in atlas_cache:
-            atlas_cache[upward] = atlas_indices(repo, game, upward)
-        match = best_match(native, *atlas_cache[upward])
+        armor = int(row["armor"]) & 15
+        if armor not in atlas_cache:
+            ready_palette = args.capture / f"armor-ready-{armor}-CGRAM.bin"
+            colors = player_palette(ready_palette.read_bytes()) if ready_palette.exists() else normal_colors
+            atlas_cache[armor] = atlas_indices(repo, game, upward, colors, armor)
+        match = best_match(native, *atlas_cache[armor])
         results.append(dict(capture=row, assemblies=assemblies, ppuSha256=hashes, **match))
         print(row["name"], "mismatches", match["mismatchedPixels"], "origin", match["origin"])
     args.output.write_text(json.dumps(dict(schema=1, game=game, romSha1=sha1,
-        method="ROM assembly validated against captured OAM; indexed tile comparison with the existing layered atlas.",
+        method="ROM body assembly validated against captured OAM; indexed tile comparison with the existing layered atlas.",
+        includeObservedPlayerParts=args.include_player_parts,
+        normalPaletteSha256=hashlib.sha256(normal_cgram).hexdigest(),
         frames=results), indent=2) + "\n", encoding="utf-8")
 
 

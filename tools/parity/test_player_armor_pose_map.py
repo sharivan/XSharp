@@ -68,6 +68,52 @@ class PlayerArmorPoseTests(unittest.TestCase):
         self.assertGreater(match["mismatchedPixels"], 0)
         self.assertEqual(0, match["exactCandidates"])
 
+    def test_equipment_layers_must_match_their_own_source_assembly(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            rom, row = self.fixture(root, True)
+            def write(address, data):
+                offset = ((address >> 16) & 127) * 32768 + (address & 32767)
+                rom[offset:offset + len(data)] = data
+            write(0x8D8000 + 0x5D * 3, (0x8D8300).to_bytes(3, "little"))
+            write(0x8D8300, (0x8D8400).to_bytes(3, "little"))
+            write(0x8D8400, bytes([1, 0, 0, 240, 3]))
+            oam = bytearray((root / "synthetic-OAM.bin").read_bytes())
+            oam[60:64] = bytes([56, 48, 3, 0x62])
+            (root / "synthetic-OAM.bin").write_bytes(oam)
+            vram = bytearray((root / "synthetic-VRAM.bin").read_bytes())
+            for y in range(8): vram[0xC000 + 3 * 32 + y * 2] = 255
+            (root / "synthetic-VRAM.bin").write_bytes(vram)
+            pixels, receipts, _ = poses.native_pixels(rom, row | {"armor": "2"}, root, True)
+            self.assertEqual(320, len(pixels))
+            self.assertEqual([0, 0x5D], [r["sheet"] for r in receipts])
+            self.assertEqual(1, pixels[-8, -16])
+            oam[60] += 1
+            (root / "synthetic-OAM.bin").write_bytes(oam)
+            with self.assertRaisesRegex(ValueError, "sheet 5D"):
+                poses.native_pixels(rom, row | {"armor": "2"}, root, True)
+
+    def test_duplicate_ghost_draws_do_not_replace_the_last_complete_body(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            rom, row = self.fixture(root, True)
+            oam = bytearray((root / "synthetic-OAM.bin").read_bytes())
+            oam[40:44] = oam[64:68]
+            oam[514] = 2 << 4
+            (root / "synthetic-OAM.bin").write_bytes(oam)
+            pixels, receipts, _ = poses.native_pixels(rom, row, root)
+            self.assertEqual([10, 16], receipts[0]["oamBodyStarts"])
+            self.assertEqual(256, len(pixels))
+
+    def test_normal_native_palette_preserves_the_atlas_white_color_identity(self):
+        cgram = bytearray(512)
+        cgram[290:292] = (30 | 30 << 5 | 30 << 10).to_bytes(2, "little")
+        cgram[314:316] = (28 | 28 << 5 | 28 << 10).to_bytes(2, "little")
+        colors = poses.player_palette(cgram)
+        self.assertEqual(1, colors[240, 240, 240, 255])
+        self.assertEqual(13, colors[224, 224, 224, 255])
+        with self.assertRaises(ValueError): poses.player_palette(cgram[:-1])
+
 
 if __name__ == "__main__":
     unittest.main()

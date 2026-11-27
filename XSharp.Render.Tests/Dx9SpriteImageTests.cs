@@ -20,6 +20,50 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
+    public void NativeArmAndUpwardPoseCropsPreserveTheirIndexedPixelsAndOriginalPivot() => WithDevice((engine, device) =>
+    {
+        using var stream = engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        var colors = XSharp.Engine.Entities.Player.PALETTE;
+        using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+        using var palette = engine.NewPalette(paletteTexture, colors.Length);
+        for (int i = 0; i < colors.Length; i++) palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet(); sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        engine.BuildNativePlayerArmorGraphics(sheet);
+        int frameCount = sheet.FrameCount;
+        foreach (var pose in NativeArmorPoseAtlas.Poses.Keys)
+        {
+            var equipment = ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs | ArmorParts.Body, pose.Game);
+            Assert.True(engine.TryGetNativePlayerArmorLayers(pose, equipment, out var layers));
+            foreach (var frame in new[] { layers.Base, layers.Arms, layers.Legs, layers.Body })
+            {
+                var box = frame.SourceBox;
+                Assert.Equal(NativeArmorPoseAtlas.Poses[pose].Mins, box.Mins);
+                var data = frame.Texture.LockRectangle(); int opaque = 0;
+                try
+                {
+                    for (int y = 0; y < box.Height.Floor(); y++) for (int x = 0; x < box.Width.Floor(); x++)
+                    {
+                        var pixel = bitmap.GetPixel(box.Left.Floor() + x, box.Top.Floor() + y);
+                        int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                        byte expected = (byte)(index < 0 ? 0 : index);
+                        Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                        if (expected != 0) opaque++;
+                    }
+                }
+                finally { frame.Texture.UnlockRectangle(); }
+                // Some dedicated charged poses bake their upgraded arm into
+                // the base; their additive arm patch is intentionally empty.
+                if (ReferenceEquals(frame, layers.Base))
+                    Assert.True(opaque > 0, $"Empty native base pose {pose} at {box}");
+            }
+        }
+        Assert.Equal(frameCount, sheet.FrameCount);
+        sheet.ReleaseCurrentTexture();
+    });
+
+    [Fact]
     public void X2ArmProjectileAtlasCropsRetainVisibleSourcePixels() => WithDevice((engine,device) =>
     {
         using var stream=engine.OpenAssetForPrecache("Sprites.X.Weapons.png");

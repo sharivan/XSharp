@@ -21,6 +21,8 @@ public sealed class ArmorAirDashControl
     public ArmorAirDashPhase Phase => state.Phase;
     public bool Active => state.Phase != ArmorAirDashPhase.Inactive;
     public bool UsesDashPose => !state.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !state.Initialized);
+    public bool UsesUpwardPose => state.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !state.Initialized);
+    public byte UpwardImage => X3ArmorDashData.Images[state.AnimationEntry];
     public bool Upward => state.Upward;
     public OriginalGame Game => state.Game;
     public bool ExtraDashReady => !state.BudgetInitialized || state.ExtraReady;
