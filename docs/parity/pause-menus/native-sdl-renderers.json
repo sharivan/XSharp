@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "status": "Passed",
+  "method": "Real SDL native drivers; read completed scenes before Present. Compare all five-bit colors plus authored RGB at 16 intensities and every logical menu texel at projected centers.",
+  "totalBrightnessPixels": 5505024,
+  "totalResponsiveMenuTexels": 1470144,
+  "headlessFocusedTests": 1171,
+  "captureToolTests": 13,
+  "scope": "Backend projection/color verification of the native menu implementation; not stage gameplay or full movie parity.",
+  "runs": [
+    {
+      "driver": "direct3d11",
+      "game": "X1",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    },
+    {
+      "driver": "direct3d11",
+      "game": "X2",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    },
+    {
+      "driver": "direct3d11",
+      "game": "X3",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    },
+    {
+      "driver": "opengl",
+      "game": "X1",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    },
+    {
+      "driver": "opengl",
+      "game": "X2",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    },
+    {
+      "driver": "opengl",
+      "game": "X3",
+      "passed": true,
+      "brightnessPixels": 917504,
+      "responsiveMenuTexels": 245024,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          600,
+          900
+        ],
+        [
+          768,
+          672
+        ]
+      ],
+      "muted": true,
+      "saveLoad": true,
+      "pausedSimulationFrozen": true,
+      "nativeSceneFade": true
+    }
+  ]
+}

@@ -14,6 +14,7 @@ internal static class Program
     {
         try
         {
+            if (args.Any(arg => arg.StartsWith("--native-sdl="))) return SdlNativePauseMenuSmoke.Run(args);
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
             ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture

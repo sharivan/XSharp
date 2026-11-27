@@ -37,6 +37,7 @@
     <EmbeddedResource Include="Fixtures/Profiles/x2-native-menu-views.json" LogicalName="Fixtures/x2-native-menu-views.json" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Menus/equipment.xmenu" LogicalName="Menus/X3/equipment.xmenu" />
     <EmbeddedResource Include="Fixtures/Profiles/native-menu-clocks.json" LogicalName="Fixtures/native-menu-clocks.json" />
+    <EmbeddedResource Include="Fixtures/Profiles/*-native-menu-navigation-video.json"><LogicalName>Fixtures/Profiles/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Fixtures/Profiles/native-reserve-transfer-views.json" LogicalName="Fixtures/native-reserve-transfer-views.json" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-reserve-transfer.csv" LogicalName="Fixtures/x2-reserve-transfer.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-reserve-transfer.csv" LogicalName="Fixtures/x3-reserve-transfer.csv" />

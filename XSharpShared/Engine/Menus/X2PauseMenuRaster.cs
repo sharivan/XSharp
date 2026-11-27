@@ -8,9 +8,12 @@ namespace XSharp.Engine.Menus;
 public sealed record X2PauseMenuView : NativePauseMenuView
 {
     public int ZeroPartsMask { get; init; }
+    /// <summary>Presented HDMA selection; -1 uses Cursor for a settled/static view.
+    /// X2 alternates two window tables, one NMI behind its palette/tile updates.</summary>
+    public int HdmaCursor { get; init; } = -1;
     public X2PauseMenuView() { WeaponEnergy = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]; }
     public override bool VisuallyEquals(NativePauseMenuView other) =>
-        other is X2PauseMenuView view && ZeroPartsMask == view.ZeroPartsMask && base.VisuallyEquals(other);
+        other is X2PauseMenuView view && ZeroPartsMask == view.ZeroPartsMask && HdmaCursor == view.HdmaCursor && base.VisuallyEquals(other);
 }
 
 /// <summary>Original X2 tilemap updates adapted from $00:C838..CB04, DB=$06.
@@ -92,7 +95,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
     public void Render(Span<uint> pixels, X2PauseMenuView view)
     {
         if (view.HealthCapacity is < 16 or > 32 || view.HealthCapacity % 2 != 0 || view.Health < 0 || view.Health > view.HealthCapacity ||
-            view.Lives is < 0 or > 9 || (uint)view.ArmorMask > 15 || (uint)view.ZeroPartsMask > 7 || (uint)view.Cursor > 15 || (uint)view.PreviewWeapon > 10 ||
+            view.Lives is < 0 or > 9 || (uint)view.ArmorMask > 15 || (uint)view.ZeroPartsMask > 7 || (uint)view.Cursor > 15 || view.HdmaCursor is < -1 or > 15 || (uint)view.PreviewWeapon > 10 ||
             view.WeaponEnergy.IsDefault || view.WeaponEnergy.Length != 10 || view.TankEnergy.IsDefault || view.TankEnergy.Length != 4)
             throw new ArgumentException("Invalid native X2 menu display state.", nameof(view));
         package.Vram.Span.CopyTo(vram);
@@ -127,7 +130,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
         int labelMode = view.Cursor is >= 11 and <= 14 ? 1 : 0;
         int labelAt = Word("reserve-label-positions", labelMode), clearAt = Word("reserve-label-positions", labelMode + 1);
         foreach (byte tile in package.Manifest.Tables["reserve-label"]) { Put(labelAt++, tile | 0x2800); Put(clearAt++, 0); }
-        byte[] bounds = SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{view.Cursor}"], 2);
+        byte[] bounds = SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{(view.HdmaCursor < 0 ? view.Cursor : view.HdmaCursor)}"], 2);
         package.BuildColorMask(bounds, mask);
         // $00:C534..C57A hides incomplete parts after all eight Maverick weapons;
         // the complete set remains visible. This is story inventory, not character selection.
