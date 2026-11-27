@@ -119,7 +119,8 @@ are **not implemented by the initial-hit damage rules**.
 
 - Native OAM/pose-clock parity and per-part pixel comparison for all special
   poses. Independent trilogy atlas layers are now active, as described below.
-- X1/X2 helmet abilities, X3 stage scanner and terrain-breaking interactions.
+- X2 helmet abilities and X3 stage scanner; X1 head-bonk presentation and native
+  terrain debris/RNG. X1 helmet/boot terrain interactions are implemented below.
   X3 enhanced-helmet passive recovery is implemented below.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
@@ -140,6 +141,71 @@ are **not implemented by the initial-hit damage rules**.
 
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
+
+## X1 helmet and boot terrain interaction (2026-11-27)
+
+Equipped X1 helmets break collision3C metatiles during a rising head contact.
+The source `$81:9E97..9F07` samples integer X+8, then X-8, at Y-19. The host
+converts original map coordinates through `WORLD_OFFSET` before querying
+terrain. At the last pixel of a tile, omitting the level's one-pixel origin shift
+would select the next row accidentally.
+
+A successful head hit is consumed on the following controller update. It keeps
+the existing upward speed and freezes displacement on that update and the two
+following countdown updates (`$81:84BC..851C`, substate04, timer02). Resuming
+the jump applies ordinary gravity to the retained speed. Input, charging and
+pause admission remain available through the general Player update. Ordinary
+solid ceilings and helmets from other games retain their existing behavior.
+The optional armor-runtime extension stores queued contact and remaining pause;
+respawn, death and helmet changes reset them.
+
+Equipped X1 boots break terrain on an accepted wall jump. The side probe is
+15 pixels toward the wall (seven-pixel half width plus native reach8), at Y+8.
+This happens at kick admission, before preparation and launch. Merely standing
+against a breakable wall or owning X2/X3 boots does not break it. Both interactions
+request native X1 sound23, independently of the common audio profile. Parts
+remain independently usable in mixed loadouts.
+
+The source also admits collision3C headroom for a wall kick when helmet01 is
+equipped (`$84:99A0..99AE`). The host applies this exception only to breakable
+terrain; an ordinary solid ceiling still rejects the kick.
+
+Original `$84:912D..9143` increments a placed16-bit metatile index, rather than
+deleting the map. Imported X1 tile definitions now emit `breaksTo` with that
+successor ID. The loader recovers this relationship for older packages only when
+their source hash identifies the reviewed USA X1 ROM. Explicit `breaksTo` always
+wins, including -1 for a cleared cell. Authored packages without that provenance
+do not acquire an inferred neighboring-map relationship.
+
+`Layout.TryBreakMap` applies the prepared replacement through `SetMapLocal`,
+preserving other instances of shared scene/block/map templates. The placed-map
+save extension preserves these changes. Invalid replacement indices are rejected
+while reading a package. No runtime ROM access or asset loading is involved;
+the same metadata can describe custom destructible terrain.
+
+The controlled muted BizHawk experiment enters Penguin through the native Stage
+Select route. It changes equipment and two/five placed map words to create
+repeatable ceiling/wall cases using a3C metatile from the loaded stage's actual
+collision table. It does not force player position, camera, stage resources or
+palettes. The retained364 updates include equipped/unequipped controls. Tests
+check the native two-update countdown, retained position/speed, two head probes
+and accepted boot probe, together with production Player input and map mutation.
+
+The engine smoke loads an older imported Penguin package without a ROM, performs
+a real jump, verifies the successor tile and pause, then saves/loads and checks
+the terrain change and resumed ascent. This milestone does not claim full Player
+trace equivalence. Native head-bonk artwork and the five source debris actors
+(including their RNG advances and small-slot allocation competition) remain to
+be integrated. They are not replaced with generic physics particles or hidden
+cosmetic RNG consumption. Reproduce the protocol capture with
+`capture_pause_menu.py --x1-stage 1 --probe-armor-terrain`; fingerprints are in
+`Fixtures/Armor/x1-armor-terrain-capture.json`.
+
+For the pending debris adapter, `$81:9F08..9FAE` attempts five small actors2B and
+returns immediately on the first allocation failure. Each successful actor
+consumes three RNG advances: stage*4 plus low two bits selects a subid through
+`$86:BADA`; independent masks000C index VX atCE69 and VY atCE71, with stride4
+(offsets0/4/8/12). The receipt retains these bytes and the13x4 variant table.
 
 ## X3 enhanced helmet recovery (2026-11-27)
 

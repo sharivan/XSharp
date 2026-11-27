@@ -34,6 +34,10 @@ internal class MapProperties(TilemapProperties tilemap, int id)
     [JsonPropertyName("collision")]
     public CollisionData CollisionData { get; internal set; }
 
+    [JsonPropertyName("breaksTo")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? BrokenReplacementID { get; internal set; }
+
     public bool IsEmpty()
     {
         for (int row = 0; row < SIDE_TILES_PER_MAP; row++)

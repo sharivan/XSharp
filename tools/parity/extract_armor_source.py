@@ -11,6 +11,15 @@ from pathlib import Path
 
 SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
+        (0x8184BC, 0x81851D, "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and animation0F without clearing VY; two following countdown updates do not move."),
+        (0x8198F2, 0x81992A, "Boot wall-jump helper: armor08, signed side probe+29 and Y+08; increment placed map, refresh, request sound23, allocate debris."),
+        (0x819E97, 0x819F08, "Helmet01 probes X+08 thenX-08 atY-13hex. Each collision3C replaces that placed map by its successor, refreshes it and requests sound23. Return flag04 indicates at least one break."),
+        (0x849129, 0x849144, "Breakable map replacement increments the16-bit placed map index at7E2000, not a pixel tile or transparent slot."),
+        (0x849A24, 0x849AAD, "Wall jump side test adds08 to the seven-pixel collision half width; the footward probe admits3C with overflow, which requests the boot break."),
+        (0x8499A0, 0x8499AF, "Wall-kick headroom exception: collision3C is admitted only with helmet01. Other solid ceiling kinds retain the blocking carry result."),
+        (0x819F08, 0x819FAF, "Head/boot debris helper: up to5 actors2B, abort on first failed small-slot allocation. Each successful actor consumes3 RNG calls: stage*4 plus low2 bits selects subid, then independent AND000C indices select VX/VY. Head/boot placement offsets differ."),
+        (0x86BADA, 0x86BB0E, "Debris subid table:13 stage groups of4 random variants. Following bytes BB0E belong to weapon sound routing, not debris."),
+        (0x86CE69, 0x86CE7F, "Debris velocity lookup bytes: VX baseCE69, VY baseCE71; independent RNG masks000C select offsets0/4/8/12 (not contiguous word indices). Native VY is positive upward."),
         (0x819789, 0x8197C8, "Dash request checks armor bit 08 before accepting input; boots required."),
         (0x849D3C, 0x849D4B, "Body armor bit 04: LSR damage; increment if carry (odd damage rounds upward)."),
         (0x8197C8, 0x8198F2, "X1 charge dispatcher: countdown B4, visible charge at96, ordinary full tier tests the pre-decrement50 value, arm tier tests post-decrement01. Entry into phase04 falls through for a second decrement. Charged/dead gates precede palette; control lock follows palette. Sound03 starts,17 stops."),

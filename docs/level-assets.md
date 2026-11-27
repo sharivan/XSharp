@@ -1,5 +1,13 @@
 # Imported level assets and game sessions
 
+Breakable map definitions may specify `breaksTo`, an ID in their own tilemap
+(or -1 to clear the placed cell). Replacements are prepared with the level and
+are applied locally, so other instances of shared templates remain unchanged.
+The importer emits the original successor ID for X1 collision3C metatiles;
+older USA X1 imports recover that rule from their pinned `sourceSha1` metadata.
+An explicit `breaksTo` overrides migration. Custom maps without that property
+clear the broken cell. The existing placed-map save extension records the result.
+
 Production hosts load `.xlevel` assets, not original ROMs. `ROMExporter` is the
 standalone .NET 9 import console/API (`XSharp.Exporter.LevelWriter`). It references
 MegaEDXCore, shared data/math and the device-free level authoring/package API,

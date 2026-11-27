@@ -108,6 +108,17 @@ internal sealed class JsonLevelLoader
         if (record?.Length != 64 || record.Any(c => !Uri.IsHexDigit(c))) return delay;
         return Convert.FromHexString(record)[29];
     }
+
+    internal static int? ReadBrokenMapID(Content.OriginalGame game, JsonElement level, JsonElement map, int count)
+    {
+        if (map.TryGetProperty("breaksTo", out var value)) return value.GetInt32();
+        // Migration for older imported packages only. Authored/custom maps keep
+        // their explicit semantics and are never guessed from a neighboring ID.
+        int id = map.GetProperty("id").GetInt32();
+        return game == Content.OriginalGame.X1 && map.GetProperty("collision").GetByte() == 0x3C && id + 1 < count &&
+            level.TryGetProperty("sourceSha1", out value) && value.GetString() == "449A00631208FBCC8D58209E66D0D488674B7FB1"
+                ? id + 1 : null;
+    }
     internal Vector Camera => ReadPosition("camera", Vector.NULL_VECTOR);
 
     private Vector ReadPosition(string name, Vector fallback)
@@ -180,6 +191,10 @@ internal sealed class JsonLevelLoader
                         }
                     maps.Add((offset.Key, source.GetProperty("id").GetInt32()), map);
                 }
+                var definitions = tilemap.GetProperty("maps");
+                foreach (var source in definitions.EnumerateArray())
+                    if (ReadBrokenMapID(Game, package.Entries["level.json"], source, definitions.GetArrayLength()) is {} replacement)
+                        maps[(offset.Key, source.GetProperty("id").GetInt32())].BrokenReplacement = replacement < 0 ? null : maps[(offset.Key, replacement)];
             }
 
             var blockSources = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();

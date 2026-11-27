@@ -30,6 +30,10 @@ public class Map
         set;
     }
 
+    /// <summary>Prepared metatile placed after BREAKABLE terrain is destroyed.
+    /// Null clears the cell. Imported X1 maps use the native next-map rule.</summary>
+    public Map BrokenReplacement { get; set; }
+
     public MapCell this[int row, int col] => cells[row, col];
 
     public bool IsNull
