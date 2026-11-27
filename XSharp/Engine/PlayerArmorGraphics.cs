@@ -28,14 +28,17 @@ public abstract partial class BaseEngine
         var explosion = source.GetFrameSequence("DyingExplosion");
         var excluded = explosion == null ? new HashSet<SpriteSheet.Frame>() :
             new(Enumerable.Range(0, explosion.Count).Select(i => explosion[i]));
+        var poses = Enumerable.Range(0, source.FrameCount).Select(source.GetFrame).Where(frame => !excluded.Contains(frame))
+            .Select(frame => frame.SourceBox).ToArray();
         for (int i = 0; i < source.FrameCount; i++)
         {
             var frame = source.GetFrame(i);
             if (excluded.Contains(frame)) continue;
             var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
+            var cell = ArmorSpriteAtlas.PoseCell(frame.SourceBox, poses);
             foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
                 foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
-                    if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box))
+                    if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box, cell))
                     {
                         var image = armor.AddFrame(box, frame.Hitbox);
                         image.SourceBox = box;

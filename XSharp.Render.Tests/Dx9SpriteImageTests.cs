@@ -95,10 +95,13 @@ public sealed class Dx9SpriteImageTests
         using var sheet=engine.NewSheet();sheet.CurrentPalette=palette;
         sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
         var source=new XSharp.Math.Fixed.Geometry.Box(left,top,width,height);
+        var cell = ArmorSpriteAtlas.PoseCell(source, left == 34 && top == 341
+            ? new[] { new XSharp.Math.Fixed.Geometry.Box(4,335,28,31), source, new XSharp.Math.Fixed.Geometry.Box(76,335,37,31) }
+            : Array.Empty<XSharp.Math.Fixed.Geometry.Box>());
         foreach(var game in new[]{OriginalGame.X1,OriginalGame.X2,OriginalGame.X3})
         foreach(var part in new[]{ArmorParts.Helmet,ArmorParts.Arms,ArmorParts.Legs,ArmorParts.Body})
         {
-            Assert.True(ArmorSpriteAtlas.TrySource(source,part,game,out var crop));
+            Assert.True(ArmorSpriteAtlas.TrySource(source,part,game,out var crop,cell));
             var frame=sheet.AddFrame(crop,XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
             var data=frame.Texture.LockRectangle();int opaque=0;
             try
