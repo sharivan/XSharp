@@ -20,6 +20,13 @@ SOURCES = {
         (0x089D04, 0x089D85, "Horizontal air dash: +1D=FF retains VY low byte, +5C=0375, +1A=+/-0375. Horizontal-only motion, timer 10 decrements after movement and exits on signed underflow."),
         (0x089DD2, 0x089E21, "Air-dash recovery: clear both velocities on entry; decrement eight-update timer; vertical-only gravity motion on first seven updates; horizontal input or expiry requests falling without movement."),
         (0x08C2ED, 0x08C310, "Button-started dash continues with Dash held and without the opposite horizontal direction; double-tap continuation follows a distinct input branch."),
+        (0x08BBD1, 0x08BE74, "X2 charge protocol: palette/second-press handler first, charged-shot gate, counter14/50/8C/C8, two stored slots, ground/air routing and retained-shot sound07."),
+        (0x08A7BA, 0x08A89D, "X2 ground first/second charge states4A/4C: selectors29/2F (buffered23), fresh Jump before support query, flag40 emits and flag10 accepts second-shot buffering."),
+        (0x08AD75, 0x08AD8F, "X2 charge-state Jump: preserve animation subphase, +2F=08, gravity40, upward velocity0553, then reset air speed through C669."),
+        (0x08ADAC, 0x08B0AD, "X2 air charge states4E/50 and emission helpers: first weapon from DB06 AFF4, second from AFF7, stored slots cleared independently, shared sound06."),
+        (0x08BD9A, 0x08BDC6, "X2 release classification includes air dash54/56 among ground charge routes, admitting the same-frame fresh Jump before support loss."),
+        (0x08C669, 0x08C673, "X2 charge jump/support-loss helper resets stored horizontal speed to0178, independently of observed VX on the transition update."),
+        (0x06AFF4, 0x06AFFA, "X2 DB06 stored-shot tables: first 00/01/03; second 00/1D/1D. The X3 green-core-first ordering must not be reused for X2."),
         (0x08D979, 0x08D9CF, "Body bit 04 gates Giga Crush energy accumulation and calls DA15 for mitigation."),
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
     ]),
@@ -56,8 +63,9 @@ def extract(rom_dir):
         games[game] = {"romSha1": sha1, "ranges": ranges}
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
             "limitations": ["X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
-                            "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation, native OAM and Neon Jump remain separate work.",
-                            "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."],
+                            "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
+                            "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. The X2 counterpart is captured but not yet integrated.",
+                            "Visual armor overlays, X1/X2 upgraded busters, Giga Crush, chip effects and capsules remain separate work."],
             "games": games}
 
 

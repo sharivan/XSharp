@@ -18,16 +18,17 @@ public sealed class X3ArmFiringTests
         Assert.True(firing.Air);
     }
 
-    [Fact]
-    public void NeonFixtureFingerprintAndMatchingArmsBootsRemainPinned()
+    [Theory]
+    [InlineData("x2")] [InlineData("x3")]
+    public void NeonFixtureFingerprintAndMatchingArmsBootsRemainPinned(string game)
     {
         string root=Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor");
-        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"x3-neon-jump-capture.json")));
+        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root,game+"-neon-jump-capture.json")));
         var data=manifest.RootElement;Assert.Equal(10,data.GetProperty("armorBits").GetInt32());
         Assert.Equal(0,data.GetProperty("chipBits").GetInt32());
-        string hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"x3-neon-jump.csv"))));
+        string hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(root,game+"-neon-jump.csv"))));
         Assert.Equal(data.GetProperty("traceSha256").GetString(),hash);
-        Assert.Equal(data.GetProperty("rows").GetInt32(),File.ReadLines(Path.Combine(root,"x3-neon-jump.csv")).Count()-1);
+        Assert.Equal(data.GetProperty("rows").GetInt32(),File.ReadLines(Path.Combine(root,game+"-neon-jump.csv")).Count()-1);
     }
 
     [Fact]

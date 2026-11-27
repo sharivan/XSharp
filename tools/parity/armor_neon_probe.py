@@ -1,20 +1,22 @@
-"""X3 Neon Jump input experiment with real upgraded arms and boots equipped."""
+"""X2/X3 Neon Jump input experiment with real upgraded arms and boots equipped."""
 
 
 def armor_neon_probe(game):
-    if game != "X3":
-        raise ValueError("The Neon Jump probe currently targets the pinned X3 revision")
+    if game not in ("X2", "X3"):
+        raise ValueError("The Neon Jump probe targets pinned X2/X3 revisions")
     return r'''
  local file=assert(io.open(ROOT.."/armor-neon.csv","w"))
  file:write("case,step,frame,lag,pad,state,substate,x,y,vx,vy,air_speed,contacts,animation_flags,image,script,remaining,counter,phase,stored_first,stored_second,held,pressed,armor,chips\n")
  for _,case in ipairs({{"release-only",false},{"neon-jump",true}}) do
   assert(savestate.load(ROOT.."/before.State",true))
   -- Reach headroom by normal walking, so scene graphics and triggers run naturally.
-  for i=1,32 do step("neon-walk",{Right=true}) end
-  for i=1,12 do step("neon-settle") end
+  if GAME=="X3" then
+   for i=1,32 do step("neon-walk",{Right=true}) end
+   for i=1,12 do step("neon-settle") end
+  end
   -- Never force an upgraded shot without the matching arms. Chips are disabled.
-  memory.write_u8(0x1FD1,0x0A,"WRAM")
-  memory.write_u8(0x1FD7,0,"WRAM")
+  memory.write_u8(ARMOR,0x0A,"WRAM")
+  if GAME=="X3" then memory.write_u8(0x1FD7,0,"WRAM") end
   local sawDash=false;local sawJump=false
   for tick=0,280 do
    local pad={Y=tick>=10 and tick<224,Right=tick>=211 and tick<255,
@@ -31,8 +33,8 @@ def armor_neon_probe(game):
     memory.read_u8(0xA36,"WRAM"),memory.read_u8(0x9E7,"WRAM"),memory.read_u8(0x9EF,"WRAM"),
     memory.read_u16_le(0x9EC,"WRAM"),memory.read_u8(0x9EB,"WRAM"),memory.read_u8(0xA2F,"WRAM"),
     memory.read_u8(0xA30,"WRAM"),memory.read_u8(0xA66,"WRAM"),memory.read_u8(0xA67,"WRAM"),
-    memory.read_u16_le(0xA0E,"WRAM"),memory.read_u16_le(0xA12,"WRAM"),memory.read_u8(0x1FD1,"WRAM"),
-    memory.read_u8(0x1FD7,"WRAM")},",").."\n")
+    memory.read_u16_le(0xA0E,"WRAM"),memory.read_u16_le(0xA12,"WRAM"),memory.read_u8(ARMOR,"WRAM"),
+    GAME=="X3" and memory.read_u8(0x1FD7,"WRAM") or 0},",").."\n")
   end
   file:flush()
   assert(sawDash,"Neon Jump preparation did not reach the native air dash")
@@ -40,4 +42,4 @@ def armor_neon_probe(game):
  end
  file:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-'''
+'''.replace("GAME", '"' + game + '"').replace("ARMOR", hex(0x1FD0 if game == "X2" else 0x1FD1))
