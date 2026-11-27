@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "method": "Controlled inventory and post-hit request/hurt entry; no position, camera, stage or palette writes. Not a natural-hit controller movie.",
+  "armorBits": 4,
+  "normalRequest": 128,
+  "enhancedRequest": 32,
+  "enhancedChip": 64,
+  "traceSha256": "693e5b5420e0a1692e5c31fd0f3f376ff4245d4d160c43e557897c3cf5b1d6d0",
+  "luaSha256": "ba1b3e487d8b3043909abda3dea910963f7e9411ca1ddfc244fc5554f5675a21",
+  "sourceStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
+  "updates": 1524,
+  "limitations": [
+    "Consumption case directly clears normal request80; damage arithmetic is source-reviewed separately.",
+    "Frame-aligned PPU captures retained outside Git; individual buffer fingerprints are in x3-body-barrier-art.json."
+  ]
+}

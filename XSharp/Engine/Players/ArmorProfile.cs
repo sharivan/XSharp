@@ -66,7 +66,8 @@ public sealed record MegaManX3ArmorProfile : ArmorProfile
 {
     public override OriginalGame? SourceGame => OriginalGame.X3;
     // X3 $04:CE3C: the initial hit is halved, rounded down, minimum one.
-    // This initial-hit policy does not implement the timed barrier/chip state yet.
+    // This stateless policy describes the initial hit. Player's independent
+    // X3BodyBarrierControl handles subsequent hits, hurt recovery and lifetime.
     public override FixedSingle DamageTaken(ArmorParts parts, FixedSingle damage) =>
         !UseSourceDamageRules ? base.DamageTaken(parts, damage) :
         !parts.HasFlag(ArmorParts.Body) || damage <= 0 ? damage : System.Math.Max(1, damage.Floor() / 2);

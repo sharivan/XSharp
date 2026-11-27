@@ -52,7 +52,7 @@ def extract(rom):
         return int.from_bytes(read(address, count), "little")
 
     animations = []
-    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2)), (0,range(42,80))]:
+    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2)), (101,range(3)), (0,range(42,80))]:
         table = number(0x3F8000 + sheet * 3, 3)
         for selector in selectors:
             address = (table & 0xFF0000) | ((table + number(table + selector * 2, 2)) & 65535)

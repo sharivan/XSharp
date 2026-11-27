@@ -3,6 +3,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X[small].png"><LogicalName>Sprites.X.X[small].png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X.png"><LogicalName>Sprites.X.ArmorAtlas.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3BodyBarrier.png"><LogicalName>Sprites.X.X3BodyBarrier.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/Weapons.png"><LogicalName>Sprites.X.Weapons.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/Effects.png"><LogicalName>Sprites.X.Effects.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Profiles/*.json"><LogicalName>Profiles/Custom/%(Filename)%(Extension)</LogicalName></EmbeddedResource>

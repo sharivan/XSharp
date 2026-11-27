@@ -2,10 +2,10 @@
   "schema": 1,
   "method": "Static original-ROM code review; no live armor parity claim.",
   "limitations": [
-    "X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
+    "X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
     "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
     "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. The X2 counterpart is captured but not yet integrated.",
-    "Visual armor overlays, X1/X2 upgraded busters, Giga Crush, chip effects and capsules remain separate work."
+    "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1/X2 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."
   ],
   "games": {
     "X1": {
@@ -139,6 +139,41 @@
           "bytes": "AD8E0AD04DADD11F8904F0464E0000ADFF1F29C0C9C0D00ACE0000A9801CFF1F8024ADFF1F2930C930D008CE0000CE00008013ADD71F8940D007A9800CFF1F8005A9200CFF1FAD0000F0021005A9018D000060",
           "sha256": "B667151BC273CCE24288E1F49CD282719A205D2D6E651A3FCAD70669384F7019",
           "interpretation": "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."
+        },
+        {
+          "address": "048680",
+          "length": 77,
+          "bytes": "C220A980FAC51C3002851CE220A50F102220FA87A93C856BA55E8904F009A909222B80014CEAA6205BA7A9028503A9554CF4B820FBB8A5372903245EF00F202AA6208DA720FA87A93C856B640F",
+          "sha256": "40541D75C876A0E7491E1FB8CA7F16D4427C21B14F24B82F4B78FD8691976116",
+          "interpretation": "Hurt recovery calls barrier allocation at the animation marker or directional interruption; this is not an every-update allocator."
+        },
+        {
+          "address": "04874E",
+          "length": 53,
+          "bytes": "209987900160C220A980FAC51C3002851CE220A55E8904F006642F641C641D240F101220FA87A55E8904F009A9048503A91C4CF4B8",
+          "sha256": "DF3EA412E370A0DEAB1514D0E00687E7D5E9E1DDC9E46BD55E3E17B5E364D2CE",
+          "interpretation": "Additional hurt-recovery exit calls the same barrier allocator after its animation marker."
+        },
+        {
+          "address": "0487F6",
+          "length": 64,
+          "bytes": "20FA876BADFF1F8980D00B8920F02FA9108D00008005A9408D0000AD00002CFF1FF007A9A01CFF1F80142273D802D00EDE0000A9049D0A00AD00000CFF1FE230",
+          "sha256": "44C4FC349D705AEC7392D3F2BB9924DE995F2226F58E1E6EB8444B6D48FF1E01",
+          "interpretation": "Barrier requests80/20 allocate effect04 and set40/10, respectively; a matching existing allocation clears requestsA0. Failure retains the request."
+        },
+        {
+          "address": "018671",
+          "length": 204,
+          "bytes": "A601D036E6016402A9388518A9008512A903851CADE909293009048511C220A92C01851AE220A9658516A9002267B904A50F8510A026222F8700AD8E0AD012ADDA09C92CF00BC976F007ADFF09297FD0034C2187A6027CCA86D086F8861787A50F101DADFF1F8930D00CE602E602A9012267B904800AA9048502A9022267B904202C875C36D602C220C61AE220F021ADFF1F8980F01A202C87C61CF0016BA903851C5C36D602C220C61AE220F00280E6E220A9F01CFF1F5C28D902C220ADDD098505ADE0098508224AB904E2",
+          "sha256": "0D7E1333F0CAD8997F91703EE1B01ECB5BB01772308ABB3D20CC2C0DF8FDE5A2",
+          "interpretation": "Barrier effect04: sprite65, formation then normal/enhanced selectors1/2, lifetime012C, render every third loop update; normal requires request80, enhanced ignores request20 after initialization. Cleanup clears F0."
+        },
+        {
+          "address": "3FD84D",
+          "length": 51,
+          "bytes": "060017002500020000020001020002020003028004FDFF030105030206030307038408F4FF03050903060A03070B03880CF4FF",
+          "sha256": "054E4BC387B9ECB26A70223BCAE1654A235FB21C926183E7CD41861B6CFC58D4",
+          "interpretation": "Barrier animation table and selectors0/1/2: formation 2x5 with terminal marker, normal/enhanced 3x4 loops."
         },
         {
           "address": "0482D0",

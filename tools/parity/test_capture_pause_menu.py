@@ -8,6 +8,16 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_body_barrier_probe_is_explicitly_a_controlled_hurt_protocol(self):
+        source = capture.armor_body_probe("X3")
+        self.assertIn('memory.write_u8(0x1FD1,4,"WRAM")', source)
+        self.assertIn('memory.write_u8(0x9DA,14,"WRAM")', source)
+        self.assertIn('previousImage', source)
+        self.assertIn('0xB48,0xCA8,32', source)
+        self.assertNotIn('memory.write_u16', source)
+        self.assertNotIn('memory.write_u24', source)
+        with self.assertRaises(ValueError): capture.armor_body_probe("X2")
+
     def test_neon_probe_equips_arms_and_boots_and_uses_a_fresh_jump_on_release(self):
         source = capture.armor_neon_probe("X3")
         self.assertIn('memory.write_u8(0x1fd1,0x0A,"WRAM")',source)
