@@ -18,7 +18,7 @@ REVISIONS = {"X2": "637079014421563283CDED6AEAA0604597B2E33C",
              "X3": "B226F7EC59283B05C1E276E2F433893F45027CAC"}
 
 
-def native_pixels(rom, row, capture, include_player_parts=False):
+def native_pixels(rom, row, capture, include_player_parts=False, x1=False):
     if int(row["ppu_frame"]) != int(row["cpu_frame"]) + 1:
         raise ValueError("PPU capture must follow its labelled CPU request by one frame")
     def read(address, count):
@@ -66,7 +66,8 @@ def native_pixels(rom, row, capture, include_player_parts=False):
         data = read(address + 1, count * 4)
         receipts.append(dict(sheet=sheet, address=f"{address:06X}", bytes=data.hex().upper()))
         for part in range(count):
-            flags, x, y, tile = data[part * 4:part * 4 + 4]
+            raw = data[part * 4:part * 4 + 4]
+            x, y, tile, flags = raw if x1 else (raw[1], raw[2], raw[3], raw[0])
             x, y = x if x < 128 else x - 256, y if y < 128 else y - 256
             size = 16 if flags & 32 else 8
             if attributes & 64:

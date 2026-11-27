@@ -78,9 +78,22 @@ Native tile descriptors are exported in row-major quadrant order. See the
 for the foreground/background transpose fixed after the initial integration.
 Packages created by that affected exporter require reimport.
 
-Raw checkpoint records retain unknown X2/X3 control bytes. Only X1 telDwn is
-currently interpreted as a teleport collision delay; that interpretation is not
-applied to the other games without original-code validation. Authored logic can
+Raw checkpoint records retain unknown X2/X3 control bytes. X1 and X3 telDwn are
+interpreted as teleport collision delays. X3 `$04:9216` decrements +64 during
+descent and `$04:B58A` bypasses vertical collision while it is nonzero. Hornet's
+initial checkpoint at `$86:AA4C` contains12 hex (18 updates), allowing X to pass
+the upper structure before landing. X2 remains unreviewed.
+
+New imports mark `level.json.checkpointTeleportTimers=true`, making explicit
+checkpoint timer values authoritative. Old packages from the pinned X3 USA ROM
+can recover an omitted zero timer from byte29 of their retained32-byte native
+record. This migration opens no ROM and does not alter custom/new authored
+zero values or other source games. Hornet's packaged Sandbox level was reimported.
+The source/collision fixture and reproduction script are
+`XSharp.Tests/Fixtures/Armor/x3-hornet-spawn.json` and
+`tools/parity/extract_x3_hornet_spawn.py`.
+
+Authored logic can
 read the immutable source metadata through `engine.CurrentLevelPackage`; current
 selectors and stage identity are also exposed for debugging.
 

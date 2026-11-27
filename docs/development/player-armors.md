@@ -122,9 +122,9 @@ are **not implemented by the initial-hit damage rules**.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- X1 equipped-arm Player/projectile presentation adapter and X3 chip Hyper Charge.
-  The X1 charge/wave simulation is implemented below; normal X2/X3 stored shots
-  and their compound projectile adapters are connected to the host.
+- X1 full gun-pose projection, native charge particles and contact artwork;
+  X3 chip Hyper Charge. X1 charge/wave and normal X2/X3 stored-shot controllers
+  now have host adapters, as described below.
 - X2/X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
   trails and exact native weapon-slot reuse. Basic and upgraded projectile
   simulation are implemented below; the optional eight/nine-part family capacity gates do
@@ -171,8 +171,8 @@ while the explicit semi/full branches at `$81:9FFA` select04/02.
 Twelve focused tests cover those boundaries, the phase-entry double decrement,
 gate ordering, rejected emission, cancellation and binary save/resume. The pinned
 receipt includes the code and both request/actor/sound tables. The original-game
-capture below now verifies every charge update too. The existing X1 host firing
-path remains in use until its native projectile/pose adapter is connected.
+capture below now verifies every charge update too. Equipped X1 arms select
+this controller in the host; the later runtime milestone describes its scope.
 
 ### X1 arm-wave projectile protocol
 
@@ -194,7 +194,7 @@ that update's gravity; flattening the components into a single straight shot
 loses both this phase change and the staggered launch.
 
 The source stores64 history samples per component in bank7F, at B800/B900/BA00.
-Each sample stores integer X with the vertical-render bit and integer Y; +3A
+Each sample stores integer X with a render-queue class bit and integer Y; +3A
 advances by four modulo256. Four small-object trails sample each component's
 history. Only the core directly renders its ordinary sprite: child +17 therefore
 retains the pending-render bit80, which must not be confused with animation +0F's
@@ -1023,6 +1023,119 @@ simulation update without clock movement. GPU readback compares all132 particle
 cells against the packaged RGBA pixels. Source extraction `--check` reproduces
 both PNGs and receipts. These checks cover the common-buster effect; they do not
 claim all weapon-specific charging behavior or whole-stage replay parity.
+
+## X1 arm-wave runtime adapter (2026-11-27)
+
+Equipped X1 arms select the descending-countdown controller independently of
+the base buster or other equipped parts. A max release requests projectile02,
+which allocates child04 followed by02 at the preparation marker. All three
+components retain separate source delays, velocities, hitboxes, contacts and
+history drains. The root counts as one host shot; the charged lock remains
+until every surviving wave component has retired. The original increments its
+charged-component ownership byte for both child allocations as well as the root.
+Lower charge releases continue through the selected base buster's ordinary
+semi/full factories. Custom/unarmored charge policy remains unchanged.
+
+The optional buster save extension stores a separate `X1Charge` object tagged
+with SourceGame X1. X2/X3 scalar fields must be zero in that representation.
+Malformed or cross-family payloads are rejected before changing live state;
+legacy X2/X3 payloads retain their existing interpretation. Changing arms clears
+the previous family's charge, palette and sound.
+
+The ROM's `$81:A163..A1B4` small-actor controller selects trail animations
+05/05/06/07 and history offsets08/10/18/1C from `$86:BDCF`. The captured small
+actors read the ring head **after** that update's weapon history write. The
+first allocation update selects scripts without submitting a visible draw.
+History bit4000 selects queue class00/02; it never vertically mirrors a sprite.
+The adapter projects four non-damaging history draws per wave without creating
+extra host collision actors. It does not reproduce the original twelve-slot
+small-object allocator or cross-entity queue-priority ordering.
+
+Six preparation/leading/trail images are extracted from the original X1
+x/y/tile/flags assembly format. Twelve observations validate both directions
+against consecutive OAM blocks; colors come from their captured CGRAM/VRAM.
+The resource-only package loads all frames during precache. Rendering supplies
+draw origins without changing the projectile's simulation origin, partition,
+hitbox or animation clock. Child leading images with bit80 are hidden.
+
+```text
+python tools/parity/extract_x1_arm_weapon_sprites.py --rom <X1-USA-ROM> --capture <private-X1-arm-capture> --check
+python tools/parity/extract_x1_arm_buster.py --rom <X1-USA-ROM> --check
+```
+
+Charge sound03 is selected at `$81:986F`; request04 selects wave sound05 via
+`$86:BB0E`. Cancel command17 stops the active charge rather than playing the
+unrelated exported command17 sample. Semantic audio and sidecar names are now
+`x1-03-buster-charge.flac[.clip.json]` and
+`x1-05-buster-arm-wave.flac[.clip.json]`; the reproducible old/new filename map
+is updated. The current exported charge03 clip has no established loop metadata;
+indefinite native looping remains open rather than inventing a loop point.
+
+Scoped tests compare938 original charge states,286 hosted wave updates and534
+visible trail positions, plus render-queue classes in the standalone controller.
+GPU readback checks the six RGBA crops. Source receipts preserve ROM revision,
+code/tables, OAM associations and asset hashes. Original recycled velocities can
+be supplied through the adapter's spawn-only `RetainedVelocity`; the general
+host still starts cleared and does not promise exact native pool recycling.
+
+The initial host emission currently uses standing gun offset00. Full walking,
+wall and ladder gun-pose mapping, native X1 charge-particle art, reflection/contact
+art and whole-stage replay validation remain open. These limits are separate
+from the verified idle-shot controller and history trace.
+
+## X3 ordinary charged/fused shot artwork and common damage (2026-11-27)
+
+`NativeX3Buster` now draws ordinary charged preparation/flight from native sheet9E
+images00..04. The source animation chooses03/04/02 during flight. These images
+come from X3 ROM assemblies and captured VRAM/CGRAM, replacing the previous
+trilogy-atlas projection that still resembled X2. A source shot without an
+initialized animation script submits no draw.
+
+`X3CrossShotWeapon` now draws the fused center from sheet54 images06..09 and
+the four outward components from sheet3A images00/01. Variants01/02 use native
+palette3 and03/04 use palette2; reusing a single static blue sphere for all
+parts lost both the original art and their different colors. The simulation
+script selects the image, so extra render calls cannot advance these animations.
+All13 frames live in resource-only packages and load during precache.
+
+The muted, normally loaded original-stage capture uses inventory writes only:
+arms for the upgraded experiments and no arms for the separate ordinary full
+shot. The probe rejects actors whose draw-visible flag is clear, which excludes
+newborn slots with stale image fields. Image bit80 alone must not reject a draw:
+some shared original sprite-cache requests retain it after rendering. Each
+selected frame must match a consecutive OAM block before asset generation.
+
+```text
+python tools/parity/extract_x3_buster_weapon_sprites.py --rom <X3-USA-ROM> --capture <visible-arm-probe-directory> --check
+python tools/parity/extract_x3_buster_damage.py --rom <X3-USA-ROM> --check
+```
+
+The code at `$04:CEDE..CF69` indexes a receiver-selected row relative to
+`$06:E4A5`, using original weapon +0A. Its default receiver00 points to
+`$06:E537`. The previous X3 profile's1/2/4 values and compound actors' shared4
+damage were too low for that common row:
+
+| Attack | Original weapon column | Previous default | Native common-row damage |
+| --- | ---: | ---: | ---: |
+| Normal | 00 | 1 | 3 |
+| Semi charged | 01 | 2 | 5 |
+| Ordinary charged | 03 | 4 | 8 |
+| Dash normal | 06 | 2 | 5 |
+| Equipped-arm core/orbiters | 1D | 4 | 10 |
+| Combined center | 1F | 4 | 30 |
+| Combined outward components | 20 | 4 | 30 |
+
+The built-in and packaged X3 profiles now agree. The compound actors use their
+own original columns. Custom profiles retain their configured basic damage.
+These are default common-receiver values, not universal boss damage: other rows,
+immunity and high-bit special handlers still need receiver-specific audits.
+The receipt retains the row pointers, full38-byte common row and damage code.
+
+Focused tests cover actual weapon hits against an X3 content enemy, all13
+source-image bindings, distinct outward-component palettes and GPU readback.
+Charged/fused contact art and the combined center's separate trail are still
+open presentation work; this milestone does not claim complete projectile or
+whole-stage pixel parity.
 
 ## Initial milestone validation
 

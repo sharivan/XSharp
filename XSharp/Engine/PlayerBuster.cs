@@ -8,13 +8,13 @@ public abstract partial class BaseEngine
 {
     internal void StartNativeChargeSound(OriginalGame game)
     {
-        if (!PlayNativeSound(game, 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
+        if (!PlayNativeSound(game, game == OriginalGame.X1 ? (byte)3 : (byte)2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
             PlaySound(2,"X Charge",3.350,1.585);
     }
 
     internal void StopNativeChargeSound(OriginalGame game)
     {
-        StopNativeSound(2,game,2);
+        StopNativeSound(2,game,game == OriginalGame.X1 ? (byte)3 : (byte)2);
         if (WaveStreamUtil != null) StopSound(2,"X Charge");
     }
 

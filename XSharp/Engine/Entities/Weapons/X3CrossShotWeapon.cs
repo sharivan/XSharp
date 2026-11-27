@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
@@ -9,6 +10,34 @@ namespace XSharp.Engine.Entities.Weapons;
 [NativeSoundGame(OriginalGame.X3)]
 public sealed class X3CrossShotWeapon : BusterWeapon
 {
+    [Precache]
+    internal new static void Precache()
+    {
+        var sheet = Engine.CreateSpriteSheet("X3 Native Cross Buster", true, true);
+        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X3CrossBuster.png");
+        for (int image = 0; image < 8; image++)
+            sheet.AddFrame(new Box(image * 64 + 31, 31, image * 64, 0, 64, 64), Box.EMPTY_BOX);
+        sheet.ReleaseCurrentTexture();
+    }
+    internal static int? NativePresentationImage(X3CrossShotState state)
+    {
+        if (state.Routine == 10 || state == default) return -1;
+        if (state.Routine is not (2 or 6)) return null;
+        if (state.Variant == 0 && state.Sheet == 84 && state.AnimationFrame is >= 6 and <= 9)
+            return state.AnimationFrame - 6;
+        if (state.Variant is >= 1 and <= 4 && state.Sheet == 58 && (state.AnimationFrame & 127) < 2)
+            return (state.Variant <= 2 ? 4 : 6) + (state.AnimationFrame & 127);
+        return null;
+    }
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (NativePresentationImage(OriginalState) is {} image)
+        {
+            if (image >= 0) animation.Render(target, Engine.GetSpriteSheetByName("X3 Native Cross Buster").GetFrame(image));
+            return;
+        }
+        base.RenderAnimation(target, animation);
+    }
     private X3CrossShotControl control = new();
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public byte Variant { get; set; }
@@ -17,7 +46,7 @@ public sealed class X3CrossShotWeapon : BusterWeapon
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => Variant == 0 ? (byte)31 : (byte)32;
     public X3CrossShotState OriginalState => control.OriginalState;
-    protected override FixedSingle GetBaseDamage() => Profile.ChargedDamage;
+    protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
     {

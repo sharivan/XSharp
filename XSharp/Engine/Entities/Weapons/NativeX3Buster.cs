@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -8,9 +9,33 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 /// <summary>Engine adapter for the unarmored X3 buster. Native simulation owns flight,
-/// preparation and collision; the existing weapon sheet supplies presentation.</summary>
+/// preparation and collision. Charged flight uses native ROM/OAM-derived art.</summary>
 public sealed class NativeX3Buster : BusterWeapon
 {
+    [Precache]
+    internal new static void Precache()
+    {
+        var sheet = Engine.CreateSpriteSheet("X3 Native Charged Buster", true, true);
+        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X3ChargedBuster.png");
+        for (int image = 0; image < 5; image++)
+            sheet.AddFrame(new Box(image * 64 + 31, 31, image * 64, 0, 64, 64), Box.EMPTY_BOX);
+        sheet.ReleaseCurrentTexture();
+    }
+    internal static int? NativePresentationImage(X3BusterState state)
+    {
+        if (state.Id != 3) return null;
+        if (state.Routine == 10 || state.AnimationScript == 0) return -1;
+        return state.Routine is 2 or 6 && state.AnimationFrame < 5 ? state.AnimationFrame : null;
+    }
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (NativePresentationImage(OriginalState) is {} image)
+        {
+            if (image >= 0) animation.Render(target, Engine.GetSpriteSheetByName("X3 Native Charged Buster").GetFrame(image));
+            return;
+        }
+        base.RenderAnimation(target, animation);
+    }
     private X3BusterControl control = new();
     private BusterProfile profile;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
@@ -83,9 +108,9 @@ public sealed class NativeX3Buster : BusterWeapon
             _ => state.Routine == 4 ? "ChargedShotExplode" : state.Routine == 8 && state.State != 4 ? "ChargedShotHit" : state.State == 0 ? "ChargedShotFiring" : "ChargedShot"
         };
         if (CurrentAnimation?.Name != Profile.Sequence(sequence)) SetCurrentAnimationByName(Profile.Sequence(sequence), 0);
-        // Render clock never gates native flight. Existing sheet frames are a
-        // presentation fallback until native X3 OAM composition is imported.
-        Animating = true;
+        // Native charged images read the simulation script. The remaining basic
+        // and contact art retain their previous presentation fallback.
+        Animating = NativePresentationImage(state) == null;
     }
     public override bool CanHit(Enemy enemy) => Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
     public override void Reflect()

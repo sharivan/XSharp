@@ -2402,9 +2402,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         Camera.LeftTop = cameraPos;
 
-        // X1 checkpoints can deliberately descend through an upper platform.
-        // Do not apply X1's field interpretation to unverified X2/X3 spawn controls.
-        SpawnX(spawnPos, romLoaded && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
+        // X1 and X3 checkpoints deliberately descend through upper platforms.
+        // X3 $04:9216/$04:B58A uses the same +64 countdown gate; X2 is unreviewed.
+        SpawnX(spawnPos, romLoaded && CurrentGame is XSharp.Engine.Content.OriginalGame.X1 or XSharp.Engine.Content.OriginalGame.X3
+            ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
         GameManager?.OnPlayerSpawned(this);
         CurrentLevelDefinition?.OnPlayerSpawned(this);
         ApplyPlayerConsoleSettings();

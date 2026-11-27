@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "commonRowAddress": "06E537",
+  "commonRowHex": "03050A0830040580100F19040005801E03003032010005010F10200F010A001E1E0A1E01077F",
+  "weapons": {
+    "normal": 0,
+    "semi": 1,
+    "charged": 3,
+    "dashNormal": 6,
+    "armOrb": 29,
+    "crossCore": 31,
+    "crossRay": 32
+  },
+  "damage": {
+    "normal": 3,
+    "semi": 5,
+    "charged": 8,
+    "dashNormal": 5,
+    "armOrb": 10,
+    "crossCore": 30,
+    "crossRay": 30
+  },
+  "scope": "Default common receiver only. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "source": [
+    {
+      "address": "04CEDE",
+      "bytes": "C2208E301FBD0A0029FF008D0000A52829FF000AA8B9A5E4186D0000A8E2209C0500AD00008D2F1FA9018D0400A900EBB9A5E4100F8E0000297FAAFCE4CFAE00004CA3CFD0039C0400AD2F1FC919F004C91AD006A93422008001A527297F38F9A5E4301AF0188527A92022008001A9089D01009E02009E0300FE3000800E6427A9069D0100A9FF8D04008035",
+      "interpretation": "Receiver +28 selects row; weapon +0A indexes it. Negative entries dispatch special handlers; selected positive damage is subtracted from HP."
+    },
+    {
+      "address": "06E4A5",
+      "bytes": "92009C01B800DE0004012A01",
+      "interpretation": "First six receiver-row offsets, relative to06E4A5."
+    },
+    {
+      "address": "06E537",
+      "bytes": "03050A0830040580100F19040005801E03003032010005010F10200F010A001E1E0A1E01077F",
+      "interpretation": "Default receiver00: basic, dash and compound arm weapon columns."
+    }
+  ]
+}

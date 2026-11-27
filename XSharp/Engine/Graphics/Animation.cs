@@ -287,7 +287,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
 
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
-    internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame)
+    internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null)
     {
         // Se não estiver visível ou não ouver frames então não precisa desenhar nada
         if (!BaseEngine.Engine.Editing && !Visible || Sequence.Count == 0 || RepeatX <= 0 || RepeatY <= 0)
@@ -297,7 +297,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         MMXBox srcBox = frame.BoundingBox;
         ITexture texture = frame.Texture;
 
-        Vector origin = DrawOrigin;
+        Vector origin = presentationOrigin ?? DrawOrigin;
         MMXBox drawBox = origin + srcBox;
         Vector2 translatedOrigin = BaseEngine.Engine.WorldVectorToScreen(drawBox.Origin, true);
         var origin3 = new Vector3(translatedOrigin.X, translatedOrigin.Y, 0);

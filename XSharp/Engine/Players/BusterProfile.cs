@@ -95,6 +95,10 @@ public sealed record MegaManX3BusterProfile : BusterProfile
         Name = "x3"; SourceGame = OriginalGame.X3; SpritePrefix = "X3/";
         MinimumChargeFrames = 20; FullChargeFrames = 80;
         UseRegisteredFactories = false;
-        LemonDamage = 1; SemiChargedDamage = 2; ChargedDamage = 4;
+        // X3 $04:CEDE indexes the receiver's $06:E4A5 row by original weapon id.
+        LemonDamage = X3BusterDamageData.Common(0); SemiChargedDamage = X3BusterDamageData.Common(1);
+        ChargedDamage = X3BusterDamageData.Common(3);
     }
+    public override FixedSingle GetDamage(PlayerWeaponKind kind, bool dash = false)
+        => kind == PlayerWeaponKind.Lemon && dash ? X3BusterDamageData.Common(6) : base.GetDamage(kind, dash);
 }

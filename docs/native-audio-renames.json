@@ -26,6 +26,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/4107f00e1d9ae5f2b3ff0b4130d6cf516f110d457c357d30e664a3a865847911.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-03-buster-charge.flac",
+      "originalManifest": "X1/Sfx/Clips/4107f00e1d9ae5f2b3ff0b4130d6cf516f110d457c357d30e664a3a865847911.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-03-buster-charge.flac.clip.json",
+      "sha256": "D26DC5F2AA1D2DCBA34C9EEE4B25FB901793AF08E4882892CC8C7A3369F1E219",
+      "pcmSha256": "7FC160F4232C7C691C7FCDF60B6BF3D13F32F024818BCD204370751C9B5ECF16",
+      "deduplicationKey": "4107f00e1d9ae5f2b3ff0b4130d6cf516f110d457c357d30e664a3a865847911"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c.flac",
       "renamedFile": "X1/Sfx/Clips/x1-04-buster-semi-charged-shot.flac",
       "originalManifest": "X1/Sfx/Clips/a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c.flac.clip.json",
@@ -33,6 +43,16 @@
       "sha256": "989157E62EA4D97A3127F49EC6DF87DBDD6B5A48C5A0E6A6148F817E7C6027C4",
       "pcmSha256": "67665D04347C5B9437D7BA23742862694917E03E76BFE1DC2ECF5B9B04B7F3F3",
       "deduplicationKey": "a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c"
+    },
+    {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/e5bedcecd9db196c918a72e0083209a8247fe1d12961dc71ed90d28ebe6c00c7.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-05-buster-arm-wave.flac",
+      "originalManifest": "X1/Sfx/Clips/e5bedcecd9db196c918a72e0083209a8247fe1d12961dc71ed90d28ebe6c00c7.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-05-buster-arm-wave.flac.clip.json",
+      "sha256": "4DD44E64FE03909A2AB34950EC6FA680A3F2E29E105506B301E366AF2879E3ED",
+      "pcmSha256": "2F5F05D3117E39B25B9FFCBB6881B375E85192376B9759CC62F27FC638E9BF14",
+      "deduplicationKey": "e5bedcecd9db196c918a72e0083209a8247fe1d12961dc71ed90d28ebe6c00c7"
     },
     {
       "game": "X1",
