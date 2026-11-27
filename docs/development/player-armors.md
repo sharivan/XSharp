@@ -119,7 +119,8 @@ are **not implemented by the initial-hit damage rules**.
 
 - Native OAM/pose-clock parity and per-part pixel comparison for all special
   poses. Independent trilogy atlas layers are now active, as described below.
-- Helmet abilities and terrain-breaking interactions.
+- X1/X2 helmet abilities, X3 stage scanner and terrain-breaking interactions.
+  X3 enhanced-helmet passive recovery is implemented below.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
 - X1 full gun-pose projection, native charge particles and contact artwork;
@@ -139,6 +140,71 @@ are **not implemented by the initial-hit damage rules**.
 
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
+
+## X3 enhanced helmet recovery (2026-11-27)
+
+`X3HelmetRecoveryControl` translates USA `$04:A9E0..AA45`. Equip it with
+`player_armor_helmet x3:enhanced` (after `sv_cheats 1`), or set
+`XSHARP_ARMOR_HELMET=x3:enhanced` before starting the host. The ability follows
+the equipped part even when X's base profile, other parts or common audio come
+from a different game. The ordinary X3 helmet alone does not recover energy.
+
+The native handler runs before the Player state dispatcher. It rejects Zero,
+any held input word, or a state other than idle00; any rejection clears both
+the initialized flag and countdown. First admission loads0134 and immediately
+decrements it, so the first point arrives on eligible update308. Subsequent
+points reload00B4 (180 updates). Filling all energy does not stop the clock;
+it continues at180 and an eligible resource can receive the next scheduled
+point without restarting the initial delay.
+
+HP has priority. At full HP, scan four reserve bytes in slot order and increment
+the first byte80..8D; absent slots and full8E slots are skipped. A point never
+spills across slots. The host maps these bytes to the campaign's ordered tank
+identities; a single-level demo can recover HP without owning a campaign.
+This path does not use pickup freeze, pickup healing cadence, or the full-tank
+jingle. Both kinds of recovery request native X3 sound16, including the point
+that completes a tank. The original command is also used for reserve pickups;
+the existing `x3-16-sub-tank-fill-tick` asset is shared deliberately.
+
+The independent recovery flash follows `$01:8851..88D1`, effect07/subid01.
+Initialization selects sprite64/scriptD809 without drawing image0. Each following
+update follows the player's integer coordinates and draws images1..21 at one
+update each. Image21 has the terminal marker and is still drawn; the next update
+removes the effect. Twenty-one RGBA cells are composed from ROM assemblies that
+must match consecutive captured OAM draws, using the same draws' VRAM/CGRAM.
+The renderer does not advance this clock. Pixels and native audio are prepared
+during level precache, including when the chip is granted later via the console.
+
+The optional armor-runtime extension stores the recovery flag/countdown without
+changing the legacy Player binary layout. Old states clear this clock. Invalid
+helmet state is validated before changing any live dash, barrier or helmet
+state. The new flash entity carries its own serializable animation and owner;
+respawn, death and helmet changes clear the player's pending recovery delay.
+
+Controlled muted BizHawk captures retain3604 updates across HP, reserve,
+input-interruption and missing-chip cases, and242 flash states. Only equipment,
+HP/capacity and reserve inventory were initialized; no position, camera, map or
+palette state was forced. The model tests compare every retained countdown and
+resource byte, and every flash image, remaining duration, script and marker.
+Capture fingerprints are in `Fixtures/Armor/x3-head-recovery-capture.json`.
+This covers the recovery routine; it does not claim complete scene/replay parity
+or exact competition for the SNES's small-object slots. The host respects its
+own entity capacity; failure to allocate a flash does not undo the recovered
+point or sound. X3's ordinary stage scanner remains separate work.
+
+The muted DX9 `XSharp.LevelSmoke --x3-helmet-recovery` check loads the imported
+Hornet level without a ROM, equips the chip during gameplay, recovers its first
+point in308 updates, observes the native flash, and verifies its save/load
+continuation and retirement. The sound cache stays at344 entries throughout.
+Focused armor/buster regression checks pass615 cases (two optional checks are
+skipped); the GPU crop check includes all21 flash images. These numbers describe
+this scoped milestone, not the entire repository test suite.
+
+Regenerate the reference with `capture_pause_menu.py --probe-armor-head`, using
+an already normally loaded X3 stage state, then extract/check pixels with
+`extract_x3_helmet_recovery.py --rom <X3-ROM> --capture <capture-directory>`
+(append `--check` to verify committed output). All research helpers stay separate
+from runtime; the engine requires neither a ROM nor BizHawk to use the ability.
 
 ## X1 charge dispatcher research
 

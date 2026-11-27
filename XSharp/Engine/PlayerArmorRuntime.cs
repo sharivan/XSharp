@@ -16,21 +16,21 @@ public abstract partial class BaseEngine
         byte Timer, byte RecoveryRemaining, int Vx, int Vy, int Dx, int Dy,
         OriginalGame Game = OriginalGame.X2, bool Upward = false, byte AnimationEntry = 0,
         byte AnimationRemaining = 0, bool BudgetInitialized = false, bool ExtraReady = false, bool SoundRequested = false,
-        X3BodyBarrierControl.State Body = default);
+        X3BodyBarrierControl.State Body = default, X3HelmetRecoveryControl.State Helmet = default);
 
     private string CapturePlayerArmorRuntime()
     {
-        if (Player == null || Player.ArmorAirDashState == default && Player.BodyBarrierState == default) return null;
+        if (Player == null || Player.ArmorAirDashState == default && Player.BodyBarrierState == default && Player.HelmetRecoveryState == default) return null;
         var state = Player.ArmorAirDashState;
         return JsonSerializer.Serialize(new ArmorRuntimeState(state.Phase, state.Right, state.Initialized,
             state.Timer, state.RecoveryRemaining, state.Velocity.X.RawValue, state.Velocity.Y.RawValue,
             state.Motion.X.RawValue, state.Motion.Y.RawValue, state.Game, state.Upward,
-            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested, Player.BodyBarrierState));
+            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested, Player.BodyBarrierState, Player.HelmetRecoveryState));
     }
 
     private void RestorePlayerArmorRuntime(string json)
     {
-        if (json == null) { Player?.RestoreArmorAirDash(default); Player?.RestoreBodyBarrier(default); return; }
+        if (json == null) { Player?.RestoreArmorAirDash(default); Player?.RestoreBodyBarrier(default); Player?.RestoreHelmetRecovery(default); return; }
         var state = JsonSerializer.Deserialize<ArmorRuntimeState>(json) ?? throw new InvalidDataException("Missing armor runtime state.");
         if (Player == null) throw new InvalidDataException("Armor runtime state requires a player.");
         try
@@ -41,8 +41,10 @@ public abstract partial class BaseEngine
                 state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested);
             new ArmorAirDashControl().Restore(dash);
             new X3BodyBarrierControl().Restore(state.Body);
+            new X3HelmetRecoveryControl().Restore(state.Helmet);
             Player.RestoreArmorAirDash(dash);
             Player.RestoreBodyBarrier(state.Body);
+            Player.RestoreHelmetRecovery(state.Helmet);
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor runtime state.", error); }
     }
