@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "sourceStateSha256": "4D142524080E24BF465EF7D8825434354FB830FAA379AFBCFEF6D8EEC6785D6D",
+  "captureScriptSha256": "2B7C096D8F2C8029FC47D51012FC75D3D230A9FE58F47481FFC78AF9106DE20B",
+  "fixtureSha256": "23F7A3BBEF960D09A23314B58130BFFF5B6ADFBC2CAC9E7AA0DB7F8005EEA2B3",
+  "preparation": "Normally initialized intro-stage state, ordinary walk and jump input after idle entry finishes. Controlled boots/chip flags only; no position, collision, camera or palette writes.",
+  "cases": [
+    "no-boots",
+    "horizontal",
+    "release",
+    "repeat",
+    "upward",
+    "up-release",
+    "chip-horizontal",
+    "chip-upward"
+  ],
+  "scope": "249 accepted native updates in nine admitted horizontal/upward dash and recovery windows; one rejected unenhanced repeat. Each active window compares positions, stored velocities, state/substate, timer, chip budget and upward animation flags. No whole-stage, OAM or general X3 physics parity claim."
+}

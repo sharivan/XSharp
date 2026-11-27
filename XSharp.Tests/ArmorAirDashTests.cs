@@ -63,6 +63,62 @@ public sealed class ArmorAirDashTests
         c.Cancel();Assert.Equal(default,c.Snapshot);
         Assert.Throws<ArgumentException>(()=>c.Restore(new(ArmorAirDashPhase.Dash,true,true,17,0,default,default)));
     }
+
+    [Fact]
+    public void X3OriginalTracesMatchHorizontalVerticalAndChipReuseWindows()
+    {
+        var rows=File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor","x3-air-dash.csv"))
+            .Skip(1).Select(line=>line.Split(',')).GroupBy(row=>row[0]);int compared=0,starts=0,rejections=0;
+        int N(string[] row,int index)=>int.Parse(row[index],CultureInfo.InvariantCulture);
+        foreach(var group in rows.Where(group=>group.Key!="no-boots"))
+        {
+            var trace=group.ToArray();var control=new ArmorAirDashControl();
+            var boots=new ArmorPartEquipment(OriginalGame.X3,group.Key.StartsWith("chip-"));
+            var position=Vector.NULL_VECTOR;
+            for(int i=1;i<trace.Length;i++)
+            {
+                var row=trace[i];var before=trace[i-1];int pad=N(row,4);
+                bool pressed=(pad&2)!=0&&(N(before,4)&2)==0;
+                if(!control.Active && pressed && N(before,5) is 6 or 8)
+                {
+                    bool accepted=control.TryBegin(boots,FixedSingle.FromSubpixels(N(before,11)),true,
+                        Velocity(N(before,9),N(before,10)),(pad&4)!=0);
+                    if(accepted)
+                    {
+                        starts++;position=new(FixedSingle.FromSubpixels(N(before,7)),FixedSingle.FromSubpixels(N(before,8)));
+                    }
+                    else {rejections++;Assert.DoesNotContain(N(row,5),new[]{84,104});}
+                }
+                if(!control.Active)continue;
+                Assert.Equal(0,N(row,3));
+                control.Advance((pad&2)!=0,false,(pad&8)!=0,(N(before,13)&1)!=0,0.25,6,(N(before,13)&8)!=0);
+                position+=control.Motion;
+                Assert.Equal(N(row,5),control.NativeState);Assert.Equal(N(row,6),control.NativeSubstate);
+                Assert.Equal(N(row,12),control.Snapshot.Timer);Assert.Equal((N(row,15)&1)!=0,control.ExtraDashReady);
+                Assert.Equal(Velocity(N(row,9),N(row,10)),control.Velocity);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(N(row,7)),FixedSingle.FromSubpixels(N(row,8))),position);
+                if(control.Upward && N(row,5)==104)Assert.Equal(N(row,16),control.UpwardAnimationFlags);
+                compared++;
+                var copy=new ArmorAirDashControl();copy.Restore(control.Snapshot);control=copy;
+            }
+        }
+        Assert.Equal(9,starts);Assert.Equal(1,rejections);Assert.Equal(249,compared);
+    }
+
+    [Fact]
+    public void X3ChipBudgetIsConsumedBeforeObstructionAndOnlySupportResetsIt()
+    {
+        var c=new ArmorAirDashControl();var boots=new ArmorPartEquipment(OriginalGame.X3,true);
+        Assert.False(c.TryBegin(boots,ArmorAirDashControl.Speed,true,default,admissionBlocked:true));
+        Assert.False(c.ExtraDashReady);c.Cancel();Assert.False(c.ExtraDashReady);
+        Assert.False(c.TryBegin(boots,ArmorAirDashControl.Speed,true,default));
+        c.ResetUsage();Assert.True(c.ExtraDashReady);
+        Assert.True(c.TryBegin(boots,ArmorAirDashControl.Speed,true,default,upward:true));
+        Assert.False(c.ExtraDashReady);int sounds=0;
+        for(int i=0;i<33;i++) {c.Advance(true,false,false,false,0.25,6);if(c.SoundRequested)sounds++;}
+        Assert.Equal(2,sounds);Assert.Equal(ArmorAirDashPhase.Recovery,c.Phase);
+        c.Cancel(resetBudget:true);Assert.True(c.ExtraDashReady);
+    }
 }
 
 public sealed partial class LadderGapPhysicsTests
@@ -113,5 +169,34 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.NONE);restore.Invoke(engine,[json]);Assert.Equal(expected,player.ArmorAirDashState);
         restore.Invoke(engine,[null]);Assert.Equal(default,player.ArmorAirDashState);
         Assert.Null(capture.Invoke(engine,null));
+    }
+
+    [Theory]
+    [InlineData("custom")] [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    public void X3BootsUpwardDashAndChipWorkInEveryBasePlayerProfile(string profile)
+    {
+        PrepareX2Boots(profile);engine.EquipArmor(ArmorParts.Legs,new(OriginalGame.X3,true));
+        var player=CapturePlayer();player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.Origin=(128,400);player.ClearFloorContact();player.Fall();player.Direction=Direction.RIGHT;
+        player.Velocity=(1,-3);var origin=player.Origin;
+        for(int i=0;i<33;i++)
+        {
+            player.Tick(Keys.DASH|Keys.UP);
+            int traveled=System.Math.Min(i+1,21)*120+System.Math.Max(0,i+1-21)*1280;
+            Assert.Equal(origin-new Vector(0,FixedSingle.FromSubpixels(traveled)),player.Origin);
+            Assert.Equal((FixedSingle)1,player.Velocity.X);
+        }
+        Assert.True(player.RecoveringAirDash);
+        for(int i=0;i<8;i++)player.Tick(Keys.NONE);
+        Assert.False(player.RecoveringAirDash);
+        // The first air dash leaves +5C=0375. The chip admits exactly one more.
+        player.Tick(Keys.DASH|Keys.UP);Assert.True(player.AirDashing);Assert.False(player.ArmorAirDashState.ExtraReady);
+        Set("player",engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        string json=(string)typeof(BaseEngine).GetMethod("CapturePlayerArmorRuntime",flags)!.Invoke(engine,null)!;
+        var state=player.ArmorAirDashState;player.Tick(Keys.NONE);
+        typeof(BaseEngine).GetMethod("RestorePlayerArmorRuntime",flags)!.Invoke(engine,[json]);
+        Assert.Equal(state,player.ArmorAirDashState);Assert.True(player.ArmorAirDashState.Upward);
+        Assert.Equal(OriginalGame.X3,player.ArmorAirDashState.Game);
     }
 }

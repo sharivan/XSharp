@@ -25,6 +25,14 @@ SOURCES = {
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
         (0x04CE3C, 0x04CE8F, "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."),
+        (0x0482D0, 0x0482F8, "Idle initialization resets chip usage (+C2 bit 01), loads its image and returns before testing fresh Jump. This entry must finish before a one-frame preparation Jump."),
+        (0x04A95B, 0x04A994, "X-only air-dash admission. Boots bit 08 and jump/fall state required; +5C=0375 consumes the enhanced-boots opportunity (+1FD7/80, +C2/01), before the facing-side collision query."),
+        (0x04A994, 0x04A9E0, "Fresh Dash accepts a grounded request first; otherwise airborne request chooses upward 68 when Up is held, horizontal 54 otherwise."),
+        (0x048AB6, 0x048B30, "X3 horizontal dash: 10 timer, +5C/+1A=0375, retained VY low byte, horizontal-only motion."),
+        (0x048B7A, 0x048BCA, "Horizontal/upward recovery clears velocity, counts eight updates and resumes falling without movement on expiry or horizontal input."),
+        (0x048C05, 0x048C73, "Upward dash 68: 20 timer; ceiling admission, velocity from pre-animation flags at 06:B346, vertical-only motion. Flag40 requests Common0A and effect03 before animation advancement."),
+        (0x06B346, 0x06B366, "Upward velocity table: low animation flag nibble indexes signed 8.8 displacement; reached entries 0..5=0078 and 6=0500."),
+        (0x3FD248, 0x3FD25F, "Sprite33/34 animation20: durations 3,3,3,8,2,2,2; flags 00,01,02,03,44,05,86. Terminal entry loops to itself."),
     ]),
 }
 
@@ -48,7 +56,7 @@ def extract(rom_dir):
         games[game] = {"romSha1": sha1, "ranges": ranges}
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
             "limitations": ["X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
-                            "X2 horizontal air dash has source-trace and hosted motion coverage; X3 air dash, double-tap continuation and Neon Jump need further review.",
+                            "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation, native OAM and Neon Jump remain separate work.",
                             "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."],
             "games": games}
 

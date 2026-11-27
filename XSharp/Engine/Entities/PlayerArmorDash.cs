@@ -25,6 +25,7 @@ public partial class Player
     {
         armorAirDashMotionPrepared = false;
         if (Engine.Paused) return false;
+        if (Landed || WallJumping || WallSliding) armorAirDashControl?.ResetUsage();
         if (NoClip || spawning || teleporting || TakingDamage || Dying || OnLadder || WallJumping || WallSliding ||
             CrossingBossDoor || ScriptedWalking || ForcedState != PlayerState.NONE || Landed ||
             MountedVehicle != null || IsCaptured)
@@ -35,21 +36,21 @@ public partial class Player
         bool started = false;
         if (armorAirDashControl?.Active != true)
         {
-            if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling) ||
-                (Direction == Direction.LEFT ? BlockedLeft : BlockedRight)) return false;
-            started = ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, Direction == Direction.RIGHT, Velocity);
+            if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling)) return false;
+            started = ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, Direction == Direction.RIGHT, Velocity,
+                Keys.HasFlag(Keys.UP), Direction == Direction.LEFT ? BlockedLeft : BlockedRight);
             if (!started) return false;
             jumping = false; WallJumping = false;
             baseHSpeed = ArmorAirDashControl.Speed;
-            if (!Engine.PlayNativeSound(OriginalGame.X2, 0x0A, "Armor air dash", "Player", channelIndex: 0))
-                PlaySound("X Dash");
         }
         bool right = ArmorAirDash.Snapshot.Right;
         ArmorAirDash.Advance(!InputLocked && Keys.HasFlag(Keys.DASH),
             !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
             Underwater ? Physics.WaterGravity : Physics.Gravity,
-            Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed);
+            Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
+        if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
+            PlaySound("X Dash");
         Velocity = ArmorAirDash.Velocity;
         armorAirDashMotionPrepared = true;
         // Keep the serialized player-state layout and use the existing precached

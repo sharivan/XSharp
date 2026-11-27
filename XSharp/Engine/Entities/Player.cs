@@ -1203,7 +1203,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
-        armorAirDashControl?.Cancel();
+        armorAirDashControl?.Cancel(resetBudget: true);
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
         mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.

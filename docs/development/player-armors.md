@@ -111,8 +111,8 @@ are **not implemented by the initial-hit damage rules**.
 
 - Native armor visuals and independently composed part overlays.
 - Helmet abilities and terrain-breaking interactions.
-- X3 horizontal/upward/double air dash and its source input/state rules; native
-  direction-double-tap admission/continuation. X2 button-started air dash is implemented below.
+- Native direction-double-tap admission/continuation. X2/X3 button-started air
+  dash and X3 enhanced-boots reuse are implemented below.
 - Arm upgrades, X3 basic buster review, cross/combined shots and chip Hyper Charge.
 - Neon Jump: source-backed charge-shot state reset and same-frame jump handling.
 - X2 Giga Crush energy/weapon and X3 timed barrier, recovery and chip effects.
@@ -126,8 +126,8 @@ armor behavior or visual/frame parity.
 
 Equipped X2 boots now select a device-free `ArmorAirDashControl`, independently
 of the base player family. The same controller runs with custom, X1, X2 and X3
-player profiles. X1 boots do not grant an air dash; X3 boots still require their
-separate upward/chip controller integration and are not silently treated as X2.
+player profiles. X1 boots do not grant an air dash. X3 boots use the additional
+upward/chip behavior described below.
 
 The native gate compares stored air speed against `0375`, so an ordinary dash
 jump already uses X2's air-dash opportunity. The airborne dispatcher runs at
@@ -171,9 +171,50 @@ python tools/parity/capture_pause_menu.py --rom XSharp/Assets/ROMs/BestGame.mmx 
 ```
 
 The probe writes only equipment flags, then uses ordinary controller inputs.
-It rejects a setup that does not actually admit a jump/air dash. X3 diagnostic
-captures made from a previous intro state did not admit the preparation jump;
-they are **not** used as airborne-motion proof or committed as parity fixtures.
+It rejects a setup that does not actually admit a jump/air dash. The early X3
+diagnostic attempts did not admit preparation Jump; those failed attempts are
+not parity fixtures. The cause and corrected experiment are documented below.
+
+## X3 boots and enhancement chip
+
+The same source-independent equipment slot now admits X3 horizontal air dash,
+Up + Dash and the enhanced boots' second use. The horizontal branch shares the
+17-update displacement/retained-speed behavior. The upward branch at `$04:8C05`
+uses a `20` timer (33 movement updates). It reads the **pre-animation** low flag
+nibble at `+0F` through `$06:B346`. Sprite33/34 selector20 at `$3F:D248` has
+durations `3,3,3,8,2,2,2` and flags `00,01,02,03,44,05,86`; the terminal entry
+loops to itself. This produces 21 displacements of `0078/256` pixels, followed
+by twelve of `0500/256` pixels. Horizontal position stays fixed while the stored
+horizontal velocity is retained. The source animation clock, not rendering,
+determines these speed changes and the two Common0A requests at flag44.
+
+At `$04:A973`, an already latched `+5C=0375` rejects another ordinary air dash.
+An X3 boots chip (`$1FD7` bit80) instead tests and clears `+C2` bit01 **before**
+testing the facing-side obstruction. A rejected wall-facing request can therefore
+consume that extra use. Ground/landing and the reviewed wall-support states
+restore usage. Damage/capture/vehicle cancellation preserves a consumed budget;
+respawn resets it. A dash jump also sets the `0375` latch, so using an air dash
+after a dash jump consumes the chip opportunity rather than granting two more.
+This flag is saved alongside the source game, upward mode and animation clock
+in the optional armor-runtime extension. Older X2 extension payloads still load.
+
+The X3 capture initially pressed Jump during native idle initialization `/00`.
+`$04:82D0..82F7` initializes idle and returns without testing that fresh press.
+Moving Jump to the already initialized idle update resolved the capture. CPU
+execution hooks confirmed admission at `$04:C988` and `$04:A6FE`. Preparation
+walks within the original scene using ordinary input; no player-coordinate,
+collision, camera or palette changes are made. The X3 fixture records the
+corrected experiment, including no boots, early release, attempted unenhanced
+reuse, full upward dash and both enhanced reuse directions.
+
+`x3-air-dash.csv` adds 249 original updates in nine admitted dash/recovery
+windows, including one correctly rejected unenhanced repeat. The tests compare
+requested position, stored velocity, native state/substate, dash timer, chip
+budget and upward animation flags. Every compared update also round-trips the
+controller state. Real Player tests cover X3 upward/chip behavior under all four
+base player profiles and an in-flight raw-scalar snapshot. Ordinary motion
+between the isolated dash windows is not claimed as complete X3 physics parity.
+Armor graphics, effects and direction-double-tap admission remain pending.
 
 ## Initial milestone validation
 
