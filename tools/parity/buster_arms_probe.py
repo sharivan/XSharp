@@ -12,6 +12,30 @@ def buster_arms_probe(game):
  local writes=assert(io.open(ROOT.."/buster-arms-code.csv","w"))
  writes:write("case,step,frame,address,value,pc,dp\n")
  local active=true;local currentCase="";local currentStep=0
+ local poseOutput=assert(io.open(ROOT.."/arm-weapon-poses.csv","w"))
+ poseOutput:write("name,cpu_frame,ppu_frame,sheet,image,attributes,tile_offset,x,y,camera_x,camera_y,id,variant\n")
+ local previousRequests={}; local seenWeaponPoses={}
+ local function capturePreviousWeaponPoses()
+  for _,p in ipairs(previousRequests) do
+   if not seenWeaponPoses[p.name] then
+    seenWeaponPoses[p.name]=true
+    for _,domain in ipairs({"VRAM","CGRAM","OAM"}) do
+     local f=assert(io.open(ROOT.."/"..p.name.."-"..domain..".bin","wb"))
+     local size=memory.getmemorydomainsize(domain)
+     for offset=0,size-1,1024 do
+      local bytes={}
+      for at=offset,math.min(offset+1023,size-1) do bytes[#bytes+1]=string.char(memory.read_u8(at,domain)) end
+      f:write(table.concat(bytes))
+     end
+     f:close()
+    end
+    poseOutput:write(table.concat({p.name,p.frame,emu.framecount(),p.sheet,p.image,p.attributes,p.tile,
+     p.x,p.y,p.cx,p.cy,p.id,p.variant},",").."\n")
+    poseOutput:flush()
+   end
+  end
+  previousRequests={}
+ end
  -- $01:C42F scans $10D8 through $12D8, stopping before $1318: nine weapon slots.
  for slot=0,LAST_SLOT do
   for _,field in ipairs({1,10}) do
@@ -25,6 +49,7 @@ def buster_arms_probe(game):
  end
  for _,case in ipairs({{"first",141,0},{"double",141,171},{"cross",201,224}}) do
   assert(savestate.load(ROOT.."/before.State",true))
+  previousRequests={}
   -- Arms are equipped before charging. No attacks/states are forced, and no
   -- stage/camera/player-position/palette memory is edited.
   memory.write_u8(ARMOR,2,"WRAM")
@@ -33,6 +58,7 @@ def buster_arms_probe(game):
   for tick=0,case[2]+150 do
    currentStep=tick
    step("arms-"..case[1],{Y=tick>=10 and tick<10+case[2] or case[3]~=0 and tick==case[3]})
+   capturePreviousWeaponPoses()
    for slot=0,LAST_SLOT do local b=0x10D8+slot*64
     if memory.read_u8(b,"WRAM")~=0 then
      local bytes={};for offset=0,63 do bytes[#bytes+1]=string.format("%02X",memory.read_u8(b+offset,"WRAM")) end
@@ -45,12 +71,20 @@ def buster_arms_probe(game):
       memory.read_u8(0xA2F,"WRAM"),memory.read_u8(0xA30,"WRAM"),memory.read_u8(0xA66,"WRAM"),memory.read_u8(0xA67,"WRAM"),
       memory.read_u16_le(0x1E5D,"WRAM"),memory.read_u16_le(0x1E60,"WRAM"),table.concat(bytes)}
      output:write(table.concat(row,",").."\n")
+     if GAME=="X3" and (row[6]==29 or row[6]==3) and (row[8]==2 or row[8]==6) then
+      local image=row[18]&127
+      local attributes=memory.read_u8(b+17,"WRAM")
+      previousRequests[#previousRequests+1]={
+       name=string.format("X3-weapon-%02X-%02X-%02X-v%02X-%02X",row[6],row[15],image,row[7],attributes&0xC0),
+       frame=emu.framecount(),sheet=row[15],image=image,attributes=attributes,
+       tile=memory.read_u8(b+24,"WRAM"),x=row[11],y=row[12],cx=row[31],cy=row[32],id=row[6],variant=row[7]}
+     end
     end
    end
   end
   output:flush();writes:flush()
  end
- active=false;output:close();writes:close()
+ active=false;output:close();writes:close();poseOutput:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''.replace("GAME", '"' + game + '"').replace("LAST_SLOT", "7" if game == "X2" else "8").replace("ARMOR", "0x1FD0" if game == "X2" else "0x1FD1")
 

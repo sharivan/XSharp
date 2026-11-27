@@ -217,6 +217,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.FireX3StoredArmShot(owner, false, 2, 84));
         var core = Assert.Single(engine.Entities.OfType<X3ArmOrbWeapon>());
         StartArmWeapon(core);
+        Assert.Equal(-1, X3ArmOrbWeapon.NativePresentationImage(core.OriginalState));
         var children = engine.Entities.OfType<X3ArmOrbWeapon>().Where(shot => shot != core).ToArray();
         Assert.Equal(new byte[] { 3, 2, 1 }, children.Select(shot => shot.Variant));
         Assert.Equal(1, owner.shots); Assert.True(owner.shootingCharged);

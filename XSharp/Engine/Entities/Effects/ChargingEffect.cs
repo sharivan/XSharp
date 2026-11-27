@@ -55,13 +55,14 @@ public class ChargingEffect : SpriteEffect
         new Color(176, 176, 176, 255), // 14
         new Color(144, 0, 216, 255) // 15
     ];
-    // X3 native palette program324, $8C:A5A0 (SNES five-bit expansion).
+    // X3 native palette program0144, $8C:A5A0 (SNES five-bit expansion).
+    // Authored atlas indices1/13 correspond to native13/1 respectively.
     public static readonly Color[] CHARGE_LEVEL_4_PALETTE =
     [
-        Color.Transparent, new(224,224,224,255), new(232,224,64,255), new(240,64,16,255),
+        Color.Transparent, new(248,208,152,255), new(232,224,64,255), new(240,64,16,255),
         new(248,208,152,255), new(240,160,120,255), new(224,136,40,255), new(248,168,40,255),
         new(224,136,40,255), new(224,72,32,255), new(248,176,128,255), new(184,96,72,255),
-        new(128,64,32,255), new(248,208,152,255), new(240,160,120,255), new(136,0,0,255)
+        new(128,64,32,255), new(224,224,224,255), new(240,160,120,255), new(136,0,0,255)
     ];
     #endregion
 
