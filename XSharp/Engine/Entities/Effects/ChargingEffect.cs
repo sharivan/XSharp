@@ -1,4 +1,6 @@
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Graphics;
 
 namespace XSharp.Engine.Entities.Effects;
@@ -82,6 +84,16 @@ public class ChargingEffect : SpriteEffect
 
         sequence = xChargingEffectsSpriteSheet.AddFrameSquence("ChargingLevel2");
         Engine.AddChargingEffectFrames(sequence, 2);
+        foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
+        {
+            var sheet = Engine.CreateSpriteSheet(game + " Native Charge Particles", true, true);
+            sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X." + game + "ChargeParticles.png");
+            for (int stage = 0; stage < 3; stage++)
+                for (int image = 0; image < NativeChargeParticles.Images; image++)
+                    sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * 64 + 31, stage * 64 + 31,
+                        image * 64, stage * 64, 64, 64), XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+            sheet.ReleaseCurrentTexture();
+        }
     }
     #endregion
 
@@ -94,6 +106,30 @@ public class ChargingEffect : SpriteEffect
     private XSharp.Engine.Content.OriginalGame? chargeSoundGame;
     [XSharp.Serialization.NotSerializable]
     private bool chargeSoundCaptured;
+    private OriginalGame? NativeGame => chargeSoundCaptured ? chargeSoundGame : Charger?.UsesNativeCharge == true ? Charger.NativeChargeGame : null;
+    public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true;
+    internal byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
+    internal int NativeParticleStage => level;
+
+    internal void UpdateNativePresentation()
+    {
+        if (NativeGame is not {} game) return;
+        level = NativeChargeParticles.Stage(game, level, Charger.NativeBusterChargeState);
+        PaletteName = null; // The source sprites carry their own RGBA palettes.
+        Animating = false; // Native presentation reads simulation age, never the render clock.
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (NativeGame is {} game)
+        {
+            if (level > 0 && Charger.NativeBusterChargeState.Phase >= 4)
+                animation.Render(target, Engine.GetSpriteSheetByName(game + " Native Charge Particles")
+                    .GetFrame((level - 1) * NativeChargeParticles.Images + NativeParticleImage));
+            return;
+        }
+        base.RenderAnimation(target, animation);
+    }
 
     public Player Charger
     {
@@ -103,7 +139,7 @@ public class ChargingEffect : SpriteEffect
             charger = value;
             if (value != null)
             {
-                Origin = value.Hitbox.Center;
+                Origin = value.UsesNativeCharge ? value.Origin.RoundToFloor() : value.Hitbox.Center;
                 Direction = value.Direction;
             }
         }
@@ -135,14 +171,15 @@ public class ChargingEffect : SpriteEffect
     {
         base.OnSpawn();
 
-        Origin = Charger.Hitbox.Center;
+        Origin = NativeGame.HasValue ? Charger.Origin.RoundToFloor() : Charger.Hitbox.Center;
         Parent = Charger;
         Direction = Charger.Direction;
 
         chargeSoundGame = Charger.UsesNativeCharge ? Charger.NativeChargeGame : null;
         chargeSoundCaptured = true;
 
-        Level = level is 1 or 2 ? level : 1;
+        if (NativeGame.HasValue) UpdateNativePresentation();
+        else Level = level is 1 or 2 ? level : 1;
     }
 
     protected override void OnThink()
@@ -155,6 +192,16 @@ public class ChargingEffect : SpriteEffect
         }
 
         base.OnThink();
+    }
+
+    protected override void OnPostThink()
+    {
+        base.OnPostThink();
+        if (NativeGame.HasValue && Charger != null)
+        {
+            Origin = Charger.Origin.RoundToFloor();
+            Direction = Charger.Direction;
+        }
     }
 
     protected override void OnDeath()

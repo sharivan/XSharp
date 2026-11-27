@@ -1,0 +1,2276 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "pngSha256": "7bf68451e3ed5943a6a3d59107c47f6ad6f593156a94aa6f628945ecef7f2685",
+  "method": "Each of 66 images validated against a consecutive original OAM assembly, colored from its captured CGRAM palette.",
+  "controller": {
+    "address": "2AC16B",
+    "bytes": "A601D016E6016418A9028512A96F851664116410A9002290C608ADFF09297FF007AD300AC904B009A9011C7D0A5C5CDB00A270AD2F0AC950F018ADD01F8902F017A271AD2F0AC98CD00E8616A906041080068616A9040410C220ADDD098505ADE0098508E220ADE9092970051085112273C6085C59D800",
+    "sha256": "984179fe230ce84fbe48b1f28fd403af12c687404025daa0eb682e8707699ece"
+  },
+  "animations": [
+    {
+      "sheet": 111,
+      "address": "2FD3A5",
+      "bytes": "01000001000101000201000301000401000501000601000701000801000901000A01000B01000C01000D01000E01000F010010010011010012010013010014018015BEFF"
+    },
+    {
+      "sheet": 112,
+      "address": "2FD3A5",
+      "bytes": "01000001000101000201000301000401000501000601000701000801000901000A01000B01000C01000D01000E01000F010010010011010012010013010014018015BEFF"
+    },
+    {
+      "sheet": 113,
+      "address": "2FD3A5",
+      "bytes": "01000001000101000201000301000401000501000601000701000801000901000A01000B01000C01000D01000E01000F010010010011010012010013010014018015BEFF"
+    }
+  ],
+  "traceSha256": "1fc0b8e8c4230a371dcba346bc79def39b57e49e7b906aed45836401c497c2b7",
+  "frames": [
+    {
+      "stage": 1,
+      "image": 0,
+      "capture": {
+        "name": "X2-charge-6F-00-40",
+        "cpu_frame": "343",
+        "ppu_frame": "344",
+        "sheet": "111",
+        "image": "0",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E296",
+          "bytes": "00FA11D400FAE3D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "32001164ba8080facd1ab69ee8d205049e8f166e8011a8ce9431104f31a27e7e",
+        "OAM": "d56cc7313be3c409ca5eb3643a132a9171588204d31dc4e71abc14cd224e48e7"
+      },
+      "opaquePixels": 8,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 1,
+      "capture": {
+        "name": "X2-charge-6F-01-40",
+        "cpu_frame": "322",
+        "ppu_frame": "323",
+        "sheet": "111",
+        "image": "1",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E29F",
+          "bytes": "00FA10D400FAE4D4",
+          "oamBodyStarts": [
+            21
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "1e285e5a3df9ce79eda3171ef3d44903fb666a112d6b94cbf65f9eb6cf31beb4"
+      },
+      "opaquePixels": 8,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 2,
+      "capture": {
+        "name": "X2-charge-6F-02-40",
+        "cpu_frame": "323",
+        "ppu_frame": "324",
+        "sheet": "111",
+        "image": "2",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E2A8",
+          "bytes": "0010FAD400E4FAD400FA0FD400FAE5D4",
+          "oamBodyStarts": [
+            21
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "4234e5d916c5891012e01cef41dc7dfae88c43432b5590cebc676dd26c0077d9"
+      },
+      "opaquePixels": 16,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 3,
+      "capture": {
+        "name": "X2-charge-6F-03-40",
+        "cpu_frame": "324",
+        "ppu_frame": "325",
+        "sheet": "111",
+        "image": "3",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E2B9",
+          "bytes": "000FFAD400E5FAD400FA0ED400FAE6D4",
+          "oamBodyStarts": [
+            21
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "153bcb91fc06ee0a820c541c976caab5382c9673b2baaf65d3eb0c69ea339270"
+      },
+      "opaquePixels": 16,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 4,
+      "capture": {
+        "name": "X2-charge-6F-04-40",
+        "cpu_frame": "325",
+        "ppu_frame": "326",
+        "sheet": "111",
+        "image": "4",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E2CA",
+          "bytes": "00FA0DD5C0FAE7D5000A0AD4000EFAD400E6FAD400EAEAD4",
+          "oamBodyStarts": [
+            21
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "4ef4bd09cc98be0483af2561e3536eb599a35295526ec5dc20c1bb4badc8c942"
+      },
+      "opaquePixels": 18,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 5,
+      "capture": {
+        "name": "X2-charge-6F-05-40",
+        "cpu_frame": "326",
+        "ppu_frame": "327",
+        "sheet": "111",
+        "image": "5",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E2E3",
+          "bytes": "000DFAD400E7FAD400FA0CD5C0FAE8D5000909D400EBEBD4",
+          "oamBodyStarts": [
+            21
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "934ff8f0cea00a2ebb115d3e30a5c6addf39af638c5aee68eddfd38c11e8179d"
+      },
+      "opaquePixels": 18,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 6,
+      "capture": {
+        "name": "X2-charge-6F-06-40",
+        "cpu_frame": "327",
+        "ppu_frame": "328",
+        "sheet": "111",
+        "image": "6",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E2FC",
+          "bytes": "C00CFAD500E8FAD500FA0BD5C0FAE9D500EA0AD4000808D4000AEAD400ECECD4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "35c61fab3dc624f3c524145b7d99eba4b67ab501707190c49a48289a282dd230"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 7,
+      "capture": {
+        "name": "X2-charge-6F-07-40",
+        "cpu_frame": "328",
+        "ppu_frame": "329",
+        "sheet": "111",
+        "image": "7",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E31D",
+          "bytes": "C00BFAD500E9FAD500FA0AD5C0FAEAD500EB09D4000707D40009EBD400EDEDD4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "e199b5fa5b764a1f3d615f8c48e70bddfa3e0bad087882dc360bef8e2f960f53"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 8,
+      "capture": {
+        "name": "X2-charge-6F-08-40",
+        "cpu_frame": "329",
+        "ppu_frame": "330",
+        "sheet": "111",
+        "image": "8",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E33E",
+          "bytes": "400606D580EEEED5C00AFAD500EAFAD500020ED400F2E6D400EC08D40008ECD4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "ee20d1e9d371e25c0249230fadba07091820781b51707488a68b0c94be71b89d"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 9,
+      "capture": {
+        "name": "X2-charge-6F-09-40",
+        "cpu_frame": "330",
+        "ppu_frame": "331",
+        "sheet": "111",
+        "image": "9",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E35F",
+          "bytes": "400505D580EFEFD5C009FAD500EBFAD500020DD400F2E7D400ED07D40007EDD4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "4ae28fbb64889d63a4707dc33ddf042dde1f368edd851f18a586271acb046d85"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 10,
+      "capture": {
+        "name": "X2-charge-6F-0A-40",
+        "cpu_frame": "331",
+        "ppu_frame": "332",
+        "sheet": "111",
+        "image": "10",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E380",
+          "bytes": "C006EED500EE06D5400404D580F0F0D500010CD4000EF2D400F3E8D400E602D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "755eadbcb971465e79b5320d83a8888b7a13c888bba9bbaf632f66a95d32324e"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 11,
+      "capture": {
+        "name": "X2-charge-6F-0B-40",
+        "cpu_frame": "332",
+        "ppu_frame": "333",
+        "sheet": "111",
+        "image": "11",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E3A1",
+          "bytes": "00EF05D5C005EFD5400303D580F1F1D500010BD4000DF2D400F3E9D400E702D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "da9eab52060271bda826b3002b61766ed4c4c369cd43cdede78af96c0bc0d46b"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 12,
+      "capture": {
+        "name": "X2-charge-6F-0C-40",
+        "cpu_frame": "333",
+        "ppu_frame": "334",
+        "sheet": "111",
+        "image": "12",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E3C2",
+          "bytes": "40000AD580F4EAD5C004F0D500F004D500F20ED4000CF2D40002E6D400E801D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "bc8fab54246b49a5deda249b4c38ca60ca4c2a8f3d9d0f9255699ecc16fa11f4"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 13,
+      "capture": {
+        "name": "X2-charge-6F-0D-40",
+        "cpu_frame": "334",
+        "ppu_frame": "335",
+        "sheet": "111",
+        "image": "13",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E3E3",
+          "bytes": "400009D580F4EBD500F103D5C003F1D500F20DD4000BF3D40002E7D400E900D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "74a9128c7f95be92487f1cd163fe1f3ae352a1c73abfbc149dcc558ec930974d"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 14,
+      "capture": {
+        "name": "X2-charge-6F-0E-40",
+        "cpu_frame": "335",
+        "ppu_frame": "336",
+        "sheet": "111",
+        "image": "14",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E404",
+          "bytes": "C00AF3D500EA00D540FF08D580F5ECD5000E02D400F30CD40001E8D400E6F2D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "f0dd4febc0ad61db9b9a1880b49d37439325a86acfa12314866ca5d114fcff71"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 15,
+      "capture": {
+        "name": "X2-charge-6F-0F-40",
+        "cpu_frame": "336",
+        "ppu_frame": "337",
+        "sheet": "111",
+        "image": "15",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E425",
+          "bytes": "C009F4D500EBFFD540FF07D580F5EDD5000D02D400F20BD40002E9D400E7F2D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "7017ca6462a03b3057dc58c08d1ff184e3089d8a91f5d2b5a1671e639563be64"
+      },
+      "opaquePixels": 20,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 16,
+      "capture": {
+        "name": "X2-charge-6F-10-40",
+        "cpu_frame": "337",
+        "ppu_frame": "338",
+        "sheet": "111",
+        "image": "16",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E446",
+          "bytes": "00F40AD5C000EAD5C008F4D500ECFFD5000C01D400E8F3D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "5df095b92abfcc377ec30e70188f57292a74654b6498a3e70fbfa5f00a31535d"
+      },
+      "opaquePixels": 12,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 17,
+      "capture": {
+        "name": "X2-charge-6F-11-40",
+        "cpu_frame": "338",
+        "ppu_frame": "339",
+        "sheet": "111",
+        "image": "17",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E45F",
+          "bytes": "00F409D5C000EBD5C007F5D500EDFED5000B01D400E9F3D4",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "4c18b00b7dec234f8ea893ea3c331f62655794ff234784c9668e03e9880895c6"
+      },
+      "opaquePixels": 12,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 18,
+      "capture": {
+        "name": "X2-charge-6F-12-40",
+        "cpu_frame": "339",
+        "ppu_frame": "340",
+        "sheet": "111",
+        "image": "18",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E478",
+          "bytes": "00F508D5C0FFECD5400A00D580EAF4D5",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "90731f317efae2c007511f4b1f9ad16f49b91651d3e6c1654111a4af1ee753b7"
+      },
+      "opaquePixels": 4,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 19,
+      "capture": {
+        "name": "X2-charge-6F-13-40",
+        "cpu_frame": "340",
+        "ppu_frame": "341",
+        "sheet": "111",
+        "image": "19",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E489",
+          "bytes": "00F507D5C0FFEDD5400900D580EBF4D5",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "7f2411f33b6e66a37eb8aa3a94b93c3bfbb949fe48316ad3fff9517c3d99cdda",
+        "OAM": "c3b46a5dc1f2c708a09e2b9c38054500b383ebee1b5b3ecef8eaade67200f1e1"
+      },
+      "opaquePixels": 4,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 20,
+      "capture": {
+        "name": "X2-charge-6F-14-40",
+        "cpu_frame": "341",
+        "ppu_frame": "342",
+        "sheet": "111",
+        "image": "20",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E49A",
+          "bytes": "4008FFD580ECF5D5",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "7f2411f33b6e66a37eb8aa3a94b93c3bfbb949fe48316ad3fff9517c3d99cdda",
+        "OAM": "d7d988bdf75869e0af5a62ea9a87d25681f7071022567ee71906dcb4252cbb8e"
+      },
+      "opaquePixels": 2,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 1,
+      "image": 21,
+      "capture": {
+        "name": "X2-charge-6F-15-40",
+        "cpu_frame": "342",
+        "ppu_frame": "343",
+        "sheet": "111",
+        "image": "21",
+        "attributes": "96",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 111,
+          "address": "10E4A3",
+          "bytes": "4007FFD580EDF5D5",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "32001164ba8080facd1ab69ee8d205049e8f166e8011a8ce9431104f31a27e7e",
+        "OAM": "22ecb08bda3a6878c8f55ab9dfc1c7c43282cfa40edee4f2fc930c68ce7cddc1"
+      },
+      "opaquePixels": 2,
+      "paletteBytes": "1542FF7FFE7FFD7FFC7FFB7FFA7FF97FF87FF77FF67FF57FF47FF37FF27FF17F"
+    },
+    {
+      "stage": 2,
+      "image": 0,
+      "capture": {
+        "name": "X2-charge-70-00-44",
+        "cpu_frame": "387",
+        "ppu_frame": "388",
+        "sheet": "112",
+        "image": "0",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4AC",
+          "bytes": "00FA11D200FAE3D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "47980cb74ce303627611b71e031d40c403b1f5499604ffd5dcf444f996b9bcb2",
+        "OAM": "54a3c6519ff4a1567b0cac0625eb00842af9f157827760cdf0bc1409b8e4a679"
+      },
+      "opaquePixels": 24,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 1,
+      "capture": {
+        "name": "X2-charge-70-01-44",
+        "cpu_frame": "388",
+        "ppu_frame": "389",
+        "sheet": "112",
+        "image": "1",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4B5",
+          "bytes": "00FA10D200FAE4D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "d08c7869c76ac68801c9227ea727f7f156fce16db66008b2548976f22116968a"
+      },
+      "opaquePixels": 24,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 2,
+      "capture": {
+        "name": "X2-charge-70-02-44",
+        "cpu_frame": "389",
+        "ppu_frame": "390",
+        "sheet": "112",
+        "image": "2",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4BE",
+          "bytes": "80FA0FD300FAE5D30010FAD200E4FAD2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "8ea616eb5033f49cdb393ed8f2445bba6808bd2b577cc924c496cfb4616e544e"
+      },
+      "opaquePixels": 42,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 3,
+      "capture": {
+        "name": "X2-charge-70-03-44",
+        "cpu_frame": "390",
+        "ppu_frame": "391",
+        "sheet": "112",
+        "image": "3",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4CF",
+          "bytes": "000FFAD200E5FAD280FA0ED300FAE6D3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "6f9113f598a01c5311d335b6d6c79e9e4add22b60c9e0abb06d05ce6f35e8a7a"
+      },
+      "opaquePixels": 42,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 4,
+      "capture": {
+        "name": "X2-charge-70-04-44",
+        "cpu_frame": "391",
+        "ppu_frame": "392",
+        "sheet": "112",
+        "image": "4",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4E0",
+          "bytes": "000EFAD300E6FAD300FA0DF900FAE7F9000A0AD200EAEAD2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "bc72dd5d24f0664222ae86584dfd98a2f77ee0d80296e922d3e38a27b44ae981"
+      },
+      "opaquePixels": 50,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 5,
+      "capture": {
+        "name": "X2-charge-70-05-44",
+        "cpu_frame": "392",
+        "ppu_frame": "393",
+        "sheet": "112",
+        "image": "5",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E4F9",
+          "bytes": "000DFAD300E7FAD300FA0CF900FAE8F9000909D200EBEBD2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "6c286ff6964c0b58f78c7df1fa37ecd7782410f8c294d90d64345e070f60e461"
+      },
+      "opaquePixels": 50,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 6,
+      "capture": {
+        "name": "X2-charge-70-06-44",
+        "cpu_frame": "393",
+        "ppu_frame": "394",
+        "sheet": "112",
+        "image": "6",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E512",
+          "bytes": "C00808D300ECECD3000CFAF900E8FAF9C0FA0BFA00FAE9FA000AEAD200EA0AD2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "9ebd580312126c124a454630a42578a48650886ee91bb17ce679081ebef92739"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 7,
+      "capture": {
+        "name": "X2-charge-70-07-44",
+        "cpu_frame": "394",
+        "ppu_frame": "395",
+        "sheet": "112",
+        "image": "7",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E533",
+          "bytes": "800707D300EDEDD3000BFAF900E9FAF9C0FA0AFA00FAEAFA0009EBD200EB09D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "8760d2fa2c1c803b997369e7f9c89215b77cd2e29fa3dd3a5d4912bbfe59b9d2"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 8,
+      "capture": {
+        "name": "X2-charge-70-08-44",
+        "cpu_frame": "395",
+        "ppu_frame": "396",
+        "sheet": "112",
+        "image": "8",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E554",
+          "bytes": "C008ECD300EC08D3000606F900EEEEF9400AFAFA00EAFAFA00020ED200F2E6D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "b3e4b9a2215ecb27722aabd1a4ecd1f136a95da90740bd20faeac0466b042bb8",
+        "OAM": "6338b89097c59f6f1c2efe06813d8b00018192fcd5222e02b59bc05103a678e3"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 9,
+      "capture": {
+        "name": "X2-charge-70-09-44",
+        "cpu_frame": "396",
+        "ppu_frame": "397",
+        "sheet": "112",
+        "image": "9",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E575",
+          "bytes": "C007EDD300ED07D3000505F900EFEFF9C009FAFA00EBFAFA00020DD200F2E7D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "54801cd0ba47293174187577a0443f854c57d3c10bd71c1acc56293ad2ca1778"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 10,
+      "capture": {
+        "name": "X2-charge-70-0A-44",
+        "cpu_frame": "397",
+        "ppu_frame": "398",
+        "sheet": "112",
+        "image": "10",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E596",
+          "bytes": "00010CD300F3E8D30006EEF900EE06F9C00404FA00F0F0FA000EF2D200E602D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "977a3bbeda3dcd07e506a62ea96ef155a4f488db08b8bc4f049e5497282e688c"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 11,
+      "capture": {
+        "name": "X2-charge-70-0B-44",
+        "cpu_frame": "398",
+        "ppu_frame": "399",
+        "sheet": "112",
+        "image": "11",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E5B7",
+          "bytes": "C0010BD300F3E9D30005EFF900EF05F9C00303FA00F1F1FA000DF2D200E702D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "1bb218bc64b3df567c2635912d3681bba51c80bb2894fa75d4a87c116c430e25"
+      },
+      "opaquePixels": 52,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 12,
+      "capture": {
+        "name": "X2-charge-70-0C-44",
+        "cpu_frame": "399",
+        "ppu_frame": "400",
+        "sheet": "112",
+        "image": "12",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E5D8",
+          "bytes": "00000AF900F4EAF90004F0FAC0F004FA00F20ED200E801D2000CF2D20002E6D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "f29afc4b96d0859b9cb382d4f885941243a3491ba568788dd6525b58d46ca82d"
+      },
+      "opaquePixels": 58,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 13,
+      "capture": {
+        "name": "X2-charge-70-0D-44",
+        "cpu_frame": "400",
+        "ppu_frame": "401",
+        "sheet": "112",
+        "image": "13",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E5F9",
+          "bytes": "000009F900F4EBF90003F1FAC0F103FA00F20DD200E900D2000BF3D20002E7D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "87e312b4de6cc24bf33d057ce998b8666d650b4702b8ecb386e8e7b896dbadba"
+      },
+      "opaquePixels": 58,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 14,
+      "capture": {
+        "name": "X2-charge-70-0E-44",
+        "cpu_frame": "401",
+        "ppu_frame": "402",
+        "sheet": "112",
+        "image": "14",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E61A",
+          "bytes": "00F30CD30001E8D3C0FF08FA00F5ECFA000AF3D300EA00D300E6F2D2000E02D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "fcd92e01c664166bed107694e641c201b57aa128656974900ea57805b1b02020"
+      },
+      "opaquePixels": 62,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 15,
+      "capture": {
+        "name": "X2-charge-70-0F-44",
+        "cpu_frame": "402",
+        "ppu_frame": "403",
+        "sheet": "112",
+        "image": "15",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E63B",
+          "bytes": "00F20BD30002E9D3C0FF07FA00F5EDFA0009F4D300EBFFD3000D02D200E7F2D2",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "0dd01fe23d836ce062ff50d946d096b1122e544f11a6168b71e6beb58dc9a9e0"
+      },
+      "opaquePixels": 62,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 16,
+      "capture": {
+        "name": "X2-charge-70-10-44",
+        "cpu_frame": "403",
+        "ppu_frame": "404",
+        "sheet": "112",
+        "image": "16",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E65C",
+          "bytes": "0000EAF900F40AF9000C01D300E8F3D30008F4D300ECFFD3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "1b192330d0fc0ff15b75af85d0680f74b8315ea610c0c4193ffc43ec44867830",
+        "OAM": "feb19ad8f3f15a82ad179e42ff140ce6c0cd6efbe7d1812e8e1c5e529b943557"
+      },
+      "opaquePixels": 44,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 17,
+      "capture": {
+        "name": "X2-charge-70-11-44",
+        "cpu_frame": "382",
+        "ppu_frame": "383",
+        "sheet": "112",
+        "image": "17",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E675",
+          "bytes": "0000EBF900F409F9000B01D300E9F3D300EDFED30007F5D3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "47980cb74ce303627611b71e031d40c403b1f5499604ffd5dcf444f996b9bcb2",
+        "OAM": "fd5570dfc7b0199ac5edc399f71ffeeaac064f0aac70d6c272e7c4fcc8bd426d"
+      },
+      "opaquePixels": 44,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 18,
+      "capture": {
+        "name": "X2-charge-70-12-44",
+        "cpu_frame": "383",
+        "ppu_frame": "384",
+        "sheet": "112",
+        "image": "18",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E68E",
+          "bytes": "00FFECFAC0F508FA000A00F900EAF4F9",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "47980cb74ce303627611b71e031d40c403b1f5499604ffd5dcf444f996b9bcb2",
+        "OAM": "ae5c9fb70d70468e910ac9375ce8ba2d35e3af08d0fded0aea9068bf1be2e2a3"
+      },
+      "opaquePixels": 10,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 19,
+      "capture": {
+        "name": "X2-charge-70-13-44",
+        "cpu_frame": "384",
+        "ppu_frame": "385",
+        "sheet": "112",
+        "image": "19",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E69F",
+          "bytes": "00FFEDFAC0F507FA000900F900EBF4F9",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "0b698010cb29e61fa129ce483e111b9ef8626887f06c21b98a654b7b77d187b9"
+      },
+      "opaquePixels": 10,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 20,
+      "capture": {
+        "name": "X2-charge-70-14-44",
+        "cpu_frame": "385",
+        "ppu_frame": "386",
+        "sheet": "112",
+        "image": "20",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E6B0",
+          "bytes": "C008FFFA00ECF5FA",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "a9a0d8c5974da9d280c546ba34c2882bc8b0556a394d9c035b4287af5b704054"
+      },
+      "opaquePixels": 2,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 2,
+      "image": 21,
+      "capture": {
+        "name": "X2-charge-70-15-44",
+        "cpu_frame": "386",
+        "ppu_frame": "387",
+        "sheet": "112",
+        "image": "21",
+        "attributes": "100",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 112,
+          "address": "10E6B9",
+          "bytes": "C007FFFA00EDF5FA",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "47980cb74ce303627611b71e031d40c403b1f5499604ffd5dcf444f996b9bcb2",
+        "OAM": "db8b684867e137ec4c347af20c2fdf01a9e28181988e661b214ade0919756a41"
+      },
+      "opaquePixels": 2,
+      "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    },
+    {
+      "stage": 3,
+      "image": 0,
+      "capture": {
+        "name": "X2-charge-71-00-46",
+        "cpu_frame": "453",
+        "ppu_frame": "454",
+        "sheet": "113",
+        "image": "0",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E6E3",
+          "bytes": "C0FA11C300FAE3C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "6179521cdd5e80704f56e7fd176684801a2d3fcc7a555f8da4cb50526da5a197"
+      },
+      "opaquePixels": 42,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 1,
+      "capture": {
+        "name": "X2-charge-71-01-46",
+        "cpu_frame": "454",
+        "ppu_frame": "455",
+        "sheet": "113",
+        "image": "1",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E6EC",
+          "bytes": "C0FA10C300FAE4C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "117916fe18329ad21c30f5d1bbdb710af131bbeb608fabc98285d1712d7c84a9"
+      },
+      "opaquePixels": 42,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 2,
+      "capture": {
+        "name": "X2-charge-71-02-46",
+        "cpu_frame": "455",
+        "ppu_frame": "456",
+        "sheet": "113",
+        "image": "2",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E6F5",
+          "bytes": "C0FA0FC500FAE5C5C010FAC300E4FAC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0ed7efee879399d1ceabd28b1e521c142a5dc19d19e814063842da7f18dad23e",
+        "OAM": "564ea39bd9586934f8986d9752ce734025b2109a2d30c1270825341af8d0a29e"
+      },
+      "opaquePixels": 66,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 3,
+      "capture": {
+        "name": "X2-charge-71-03-46",
+        "cpu_frame": "456",
+        "ppu_frame": "457",
+        "sheet": "113",
+        "image": "3",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E706",
+          "bytes": "C0FA0EC500FAE6C5C00FFAC300E5FAC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0ed7efee879399d1ceabd28b1e521c142a5dc19d19e814063842da7f18dad23e",
+        "OAM": "940e34d3db1df828996578f7e8be59c40cf2d5426b6b817d1ce837e7c3be7eba"
+      },
+      "opaquePixels": 66,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 4,
+      "capture": {
+        "name": "X2-charge-71-04-46",
+        "cpu_frame": "457",
+        "ppu_frame": "458",
+        "sheet": "113",
+        "image": "4",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E717",
+          "bytes": "000EFAC500E6FAC500FA0DE700FAE7E7C00A0AC300EAEAC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "02e44214aa0aafcfd3654857b0bb1eef27ddcac25bdfe1ae459e9726d1f2a284"
+      },
+      "opaquePixels": 84,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 5,
+      "capture": {
+        "name": "X2-charge-71-05-46",
+        "cpu_frame": "458",
+        "ppu_frame": "459",
+        "sheet": "113",
+        "image": "5",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E730",
+          "bytes": "000DFAC500E7FAC500FA0CE700FAE8E7C00909C300EBEBC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "e8d1178074b5f3973e20d4f08f788cf97b1b8f003b2cb24d738ef49cc25e8eb1",
+        "OAM": "185ba9d387d7b263ecf425d0a28bbbacde3f190f0245c2f6bc69357eb749ab6b"
+      },
+      "opaquePixels": 84,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 6,
+      "capture": {
+        "name": "X2-charge-71-06-46",
+        "cpu_frame": "459",
+        "ppu_frame": "460",
+        "sheet": "113",
+        "image": "6",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E749",
+          "bytes": "000808C500ECECC5000CFAE700E8FAE700FA0BE800FAE9E880EA0AC3400AEAC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0ed7efee879399d1ceabd28b1e521c142a5dc19d19e814063842da7f18dad23e",
+        "OAM": "25e6cc59000d5a4317e3a562955d9d54e8be901cd9ad3e032a56cb588a7c9d1e"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 7,
+      "capture": {
+        "name": "X2-charge-71-07-46",
+        "cpu_frame": "460",
+        "ppu_frame": "461",
+        "sheet": "113",
+        "image": "7",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E76A",
+          "bytes": "000707C500EDEDC5000BFAE700E9FAE700FAEAE800FA0AE880EB09C34009EBC3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "a7d0032efc44c3b82d3c1fc64120a934d88a6f3ea4aca610f11d416066d20288",
+        "OAM": "8645424a2463abe8d6ef61f789f55261fadf831bf4105dec08d00ed43c0bdeda"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 8,
+      "capture": {
+        "name": "X2-charge-71-08-46",
+        "cpu_frame": "461",
+        "ppu_frame": "462",
+        "sheet": "113",
+        "image": "8",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E78B",
+          "bytes": "0008ECC500EC08C5C00606E700EEEEE7000AFAE800EAFAE8C0020EC300F2E6C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "aa2ce7d8c82b981cf0887f8dd4bfa89251d647acb4774688cf510e9e102a8153"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 9,
+      "capture": {
+        "name": "X2-charge-71-09-46",
+        "cpu_frame": "462",
+        "ppu_frame": "463",
+        "sheet": "113",
+        "image": "9",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E7AC",
+          "bytes": "0007EDC500ED07C5C00505E700EFEFE70009FAE800EBFAE8C0020DC300F2E7C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0b7acd2d90a37415758755a012d015798b779c3de28cf81e1f8955fdff4a36f0",
+        "OAM": "81fdbcbdeb55fceeccaa3ce14f2d26dc0f755c1022d3a21027fa3cc09e9e2de9"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 10,
+      "capture": {
+        "name": "X2-charge-71-0A-46",
+        "cpu_frame": "463",
+        "ppu_frame": "464",
+        "sheet": "113",
+        "image": "10",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E7CD",
+          "bytes": "00010CC500F3E8C54006EEE780EE06E7000404E800F0F0E8000EF2C3C0E602C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "a7d0032efc44c3b82d3c1fc64120a934d88a6f3ea4aca610f11d416066d20288",
+        "OAM": "9c91314dd42ef6725e48586587b71bba2ebd4a9fe865f2d52b145bc1a6ff2a1c"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 11,
+      "capture": {
+        "name": "X2-charge-71-0B-46",
+        "cpu_frame": "442",
+        "ppu_frame": "443",
+        "sheet": "113",
+        "image": "11",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E7EE",
+          "bytes": "00010BC500F3E9C54005EFE780EF05E7000303E800F1F1E8000DF2C3C0E702C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "32001164ba8080facd1ab69ee8d205049e8f166e8011a8ce9431104f31a27e7e",
+        "OAM": "2a5cf54c205d9a63abc2263e92cc5753ecd7e2073db16d538e5e50c33c88ef9f"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 12,
+      "capture": {
+        "name": "X2-charge-71-0C-46",
+        "cpu_frame": "443",
+        "ppu_frame": "444",
+        "sheet": "113",
+        "image": "12",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E80F",
+          "bytes": "000CF2C500E801C5C0000AE700F4EAE70004F0E800F004E880F20EC34002E6C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "eab184f7c0b9cdf090fc41b4215ff2ad352969eb2c0266e1abaa46a3583ab572",
+        "OAM": "b07697df3276f9d9c93a0c6d10b271d9e0af6810fb93b040eee226af09051b42"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 13,
+      "capture": {
+        "name": "X2-charge-71-0D-46",
+        "cpu_frame": "444",
+        "ppu_frame": "445",
+        "sheet": "113",
+        "image": "13",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E830",
+          "bytes": "000BF3C500E900C5C00009E700F4EBE70003F1E800F103E880F20DC34002E7C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "268c011f478efc89f32b356e5465fedba7f75f279219b341683fea341d276163",
+        "OAM": "b53106c14f62ad6e84ee3fdee149fcd0b612018dce8d1d88725b2615d59df01d"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 14,
+      "capture": {
+        "name": "X2-charge-71-0E-46",
+        "cpu_frame": "445",
+        "ppu_frame": "446",
+        "sheet": "113",
+        "image": "14",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E851",
+          "bytes": "00F30CC50001E8C5000AF3E700EA00E700FF08E800F5ECE8C00E02C300E6F2C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "36d2f9f4757041aaf30901ef1674dd8db6c43b7b2f5bb0818a22dbc2bf26252b"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 15,
+      "capture": {
+        "name": "X2-charge-71-0F-46",
+        "cpu_frame": "446",
+        "ppu_frame": "447",
+        "sheet": "113",
+        "image": "15",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E872",
+          "bytes": "00F20BC50002E9C50009F4E700EBFFE700FF07E800F5EDE8C00D02C300E7F2C3",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "69c3df4774ad4ae96fada75d03178836a5c18eddfabdf802257b04cbee91968f"
+      },
+      "opaquePixels": 92,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 16,
+      "capture": {
+        "name": "X2-charge-71-10-46",
+        "cpu_frame": "447",
+        "ppu_frame": "448",
+        "sheet": "113",
+        "image": "16",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E893",
+          "bytes": "000C01C500E8F3C580F40AE74000EAE70008F4E800ECFFE8",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "268c011f478efc89f32b356e5465fedba7f75f279219b341683fea341d276163",
+        "OAM": "1313a337eb3e47833bab298f09d3b075986abbeef900d615d4c6fcd95c699d21"
+      },
+      "opaquePixels": 50,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 17,
+      "capture": {
+        "name": "X2-charge-71-11-46",
+        "cpu_frame": "448",
+        "ppu_frame": "449",
+        "sheet": "113",
+        "image": "17",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E8AC",
+          "bytes": "000B01C500E9F3C54000EBE780F409E70007F5E800EDFEE8",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "268c011f478efc89f32b356e5465fedba7f75f279219b341683fea341d276163",
+        "OAM": "6587ca4fd1049c6843babedaf9da1a207f082a965c9ac22299f4e1c0923cfb45"
+      },
+      "opaquePixels": 50,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 18,
+      "capture": {
+        "name": "X2-charge-71-12-46",
+        "cpu_frame": "449",
+        "ppu_frame": "450",
+        "sheet": "113",
+        "image": "18",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E8C5",
+          "bytes": "C00A00E700EAF4E740FFECE780F508E7",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "ac4bea7339f38b73e82512a94b7d0ceacb699dcb647a1092e16b87aee6b32a52"
+      },
+      "opaquePixels": 36,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 19,
+      "capture": {
+        "name": "X2-charge-71-13-46",
+        "cpu_frame": "450",
+        "ppu_frame": "451",
+        "sheet": "113",
+        "image": "19",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E8D6",
+          "bytes": "C00900E700EBF4E740FFEDE780F507E7",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "dd9515ea99f2a9650abe31813ce76a5fde14de248bcbbb9378076e76c6816a63",
+        "OAM": "de60b4161ee5c7144c60f28f48594aac8d150cef9a80b94afce03dd565b3b8ba"
+      },
+      "opaquePixels": 36,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 20,
+      "capture": {
+        "name": "X2-charge-71-14-46",
+        "cpu_frame": "451",
+        "ppu_frame": "452",
+        "sheet": "113",
+        "image": "20",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E8E7",
+          "bytes": "0008FFE800ECF5E8",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "268c011f478efc89f32b356e5465fedba7f75f279219b341683fea341d276163",
+        "OAM": "8190baadd1b18aa41a931cbba3421a8248bb9b0e5f87667a3aa061016262630f"
+      },
+      "opaquePixels": 8,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "stage": 3,
+      "image": 21,
+      "capture": {
+        "name": "X2-charge-71-15-46",
+        "cpu_frame": "452",
+        "ppu_frame": "453",
+        "sheet": "113",
+        "image": "21",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "32768",
+        "y": "241408",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 113,
+          "address": "10E8F0",
+          "bytes": "0007FFE800EDF5E8",
+          "oamBodyStarts": [
+            20
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "b91fb4dbe81d3dadebe55462ef6744dd9548e8d9a68d6058c8f9448165d67a0f",
+        "CGRAM": "0ed7efee879399d1ceabd28b1e521c142a5dc19d19e814063842da7f18dad23e",
+        "OAM": "09aafd13649f1728d0a69c3370ab951540952a115853da3d564ba12469f5f99c"
+      },
+      "opaquePixels": 8,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    }
+  ]
+}

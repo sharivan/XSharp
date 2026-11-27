@@ -753,8 +753,9 @@ stored shot uses the purple program0138. X3's lower upgraded tier also uses
 program0138, while its highest tier uses red program0144, whose colors are
 retained from `$8C:A5A0`. The source receipts include both palette tables.
 Consuming the second stock ends the indication. Cancelling or changing arms
-also clears the palette and charge-effect entity even though a stored second
-shot has charge phase0 and `charging == false`.
+also clears the palette. A stored second shot has charge phase0 and
+`charging == false`; the native charge-particle actor ends on release while
+the independent Player palette/sound indication continues.
 
 Focused controller tests cover both stock tiers, the sound cadence, empty/full
 slots and consumption/cancellation. Hosted Player tests cover palette selection,
@@ -963,7 +964,65 @@ existing authored atlas order. Native white entries1/13 correspond to authored
 13/1, so copying the red palette verbatim tinted the wrong white regions. The
 normal captured colors and original `$8C:A5A0` program are retained in the same
 receipt; the test derives that index correspondence from RGB identity.
-This fixes Player tinting, not the separate pending charge-particle recoloring.
+This fixes Player tinting. Native particle colors and their independent clock
+are covered by the following milestone.
+
+## Original X2/X3 charge particles (2026-11-27)
+
+The native common-weapon particle controller is `$2A:C16B..C1E1` in X2 and
+`$01:84C1..8577` in X3. Both use sheets6F/70/71 and the same22-image loop,
+with a one-update duration per image. Each source game's three palettes/pixel
+patterns are composed into its own RGBA asset, rather than tinting the previous
+six-color procedural effect. The highest upgraded tier keeps sheet71; it does
+not revert to the ordinary yellow presentation.
+
+X2 switches to sheet70 at counter50 and sheet71 at8C, using palette selectors
+04 and06 respectively. X3 copies and decrements the counter for an unchanged
+common-weapon selection before those comparisons: its sheet changes occur one
+update later, and both upgraded stages use palette selector04. The sheets are
+retained across an ordinary unarmored charge-counter wrap. X3's alternate
+weapon/saber-specific branches are outside this common-X-buster projection.
+
+Each of132 packaged images is validated against its own original ROM assembly
+as a consecutive OAM draw, with colors from that draw's captured CGRAM. The
+receipts retain controller/script bytes, source revisions, CPU/PPU associations,
+indexed pixel counts, palettes and buffer hashes:
+[X2](../parity/armor-poses/x2-charge-particles.json),
+[X3](../parity/armor-poses/x3-charge-particles.json).
+The fixed-source controller traces retain205 updates per game. These controlled
+experiments only equip arms (and clear X3 chip inventory) before ordinary Shot
+input; they never force particle sheets, palettes, animation, positions or stages.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X2-or-X3-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-native-state> --wait-frames 0 --probe-charge-particles --accurate-video --output <new-private-directory>
+python tools/parity/extract_charge_particle_sprites.py --rom <source-ROM> --game X2 --capture <private-directory> --check
+```
+
+Use `--game X3` with an X3 capture. All66 images per game must be observed and
+uniquely labelled; missing data, an unexpected original animation loop or an
+unsupported ROM revision is rejected before outputs are written. The native
+asset package is resource-only, and all frames are created during effect precache.
+Gameplay and render paths do not read a ROM or open an image asset.
+
+The existing serialized effect `level` retains the source visual stage, and
+its serialized entity `FrameCounter` supplies `(age+1)%22`. Rendering never
+advances that clock. The native effect can initialize during the update that
+requests it, copies the player's integer origin and stops its procedural
+animation. No new serialized fields or snapshot format are required. Extra
+render calls therefore cannot speed up particles, and changing stage preserves
+the current point pattern. Custom legacy charging keeps its existing effect.
+
+Release ends the particle actor even when the second arm shot remains stocked.
+The separate two-update Player palette blink and periodic sound07 continue.
+This corrects the earlier stored-shot implementation's lingering particles;
+no charging asset is loaded when Shot is first pressed.
+
+The scoped validation includes410 original effect updates, hosted actor checks
+through every captured stage transition, and three extra render callbacks per
+simulation update without clock movement. GPU readback compares all132 particle
+cells against the packaged RGBA pixels. Source extraction `--check` reproduces
+both PNGs and receipts. These checks cover the common-buster effect; they do not
+claim all weapon-specific charging behavior or whole-stage replay parity.
 
 ## Initial milestone validation
 

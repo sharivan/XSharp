@@ -14,6 +14,47 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    public void NativeParticleActorKeepsTheOriginalCycleAcrossStagesAndIgnoresExtraRenderCalls(OriginalGame game)
+    {
+        var player = PrepareEquippedX3Arms();
+        engine.EquipArmor(XSharp.Engine.Games.ArmorParts.Arms, new(game));
+        player.Origin = (128, 128);
+        engine.Camera.NoConstraints = true; engine.Camera.SetOrigin((128, 112), false);
+        var update = typeof(Player).GetMethod("UpdateNativeChargeEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var postRender = typeof(Sprite).GetMethod("OnPostRender", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var trace = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor",
+            game.ToString().ToLowerInvariant() + "-charge-particles.csv")).Skip(1).Select(line => line.Split(',')).ToArray();
+        ChargingEffect? effect = null;
+        for (int age = 0; age < trace.Length; age++)
+        {
+            byte phase = byte.Parse(trace[age][18], System.Globalization.CultureInfo.InvariantCulture);
+            byte counter = byte.Parse(trace[age][17], System.Globalization.CultureInfo.InvariantCulture);
+            player.RestoreNativeBusterCharge(new(counter, phase, phase == 4 ? (byte)4 : phase == 6 ? (byte)2 : (byte)1,
+                1, 0, phase >= 8 ? (byte)1 : (byte)0, phase >= 8 ? (byte)1 : (byte)0));
+            update.Invoke(player, null);
+            if (age == 0)
+            {
+                effect = player.ChargingEffect!;
+                effect.CreateResources(); effect.NotifySpawn(); effect.PostSpawn();
+                Assert.True(effect.InitializeInCurrentUpdate);
+            }
+            else { effect!.PreThink(); effect.DoFrame(); effect.PostThink(); }
+            Assert.Same(effect, player.ChargingEffect);
+            Assert.Equal(int.Parse(trace[age][8]) - 110, effect!.NativeParticleStage);
+            Assert.Equal(int.Parse(trace[age][9]) & 127, effect.NativeParticleImage);
+            Assert.Equal(player.Origin.RoundToFloor(), effect.Origin);
+            long before = effect.FrameCounter; byte image = effect.NativeParticleImage;
+            for (int draw = 0; draw < 3; draw++) postRender.Invoke(effect, null);
+            Assert.Equal(before, effect.FrameCounter); Assert.Equal(image, effect.NativeParticleImage);
+        }
+        player.RestoreNativeBusterCharge(new(201, 0, 1, 2, 4, 0, 2));
+        update.Invoke(player, null);
+        Assert.Null(player.ChargingEffect);
+        Assert.Equal(2, player.NativeBusterChargeState.SecondStored);
+    }
+
+    [Theory]
     [InlineData(OriginalGame.X2)]
     [InlineData(OriginalGame.X3)]
     public void StoredArmReadinessUsesTheEquippedFamilyAndClearsWhenEquipmentChanges(OriginalGame game)
@@ -44,7 +85,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(2, palettes.Count);
         Assert.Contains(engine.NormalPlayerPalette, palettes);
         Assert.Contains(game == OriginalGame.X3 ? "chargeLevel4Palette" : "chargeLevel2Palette", palettes);
-        Assert.NotNull(player.ChargingEffect);
+        Assert.Null(player.ChargingEffect); // The stock blink has no native particle actor.
         engine.EquipArmor(XSharp.Engine.Games.ArmorParts.Arms, null);
         Assert.Equal(engine.NormalPlayerPalette, player.PaletteName);
         Assert.Null(player.ChargingEffect);

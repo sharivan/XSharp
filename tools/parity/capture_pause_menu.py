@@ -37,6 +37,10 @@ def buster_arms_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("buster_arms_probe.py")))["buster_arms_probe"](game)
 
 
+def charge_particle_probe(game):
+    return runpy.run_path(str(Path(__file__).with_name("charge_particle_probe.py")))["charge_particle_probe"](game)
+
+
 def player_armor_pose_probe(game, reload_stage=False, checkpoint=None):
     return runpy.run_path(str(Path(__file__).with_name("player_armor_pose_probe.py")))["player_armor_pose_probe"](game, reload_stage, checkpoint)
 
@@ -898,6 +902,7 @@ def main():
     parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
     parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X1/X2/X3 arm-upgrade projectile dispatch traces")
+    parser.add_argument("--probe-charge-particles", action="store_true", help="Observe equipped X2/X3 charge particle sheets, attributes and native palette snapshots")
     parser.add_argument("--probe-player-armor-poses", action="store_true", help="Capture native upgraded firing and X3 upward-dash image/PPU pairs")
     parser.add_argument("--reload-armor-pose-stage", action="store_true", help="Rebuild native stage resources after each controlled armor inventory change")
     parser.add_argument("--armor-pose-checkpoint", type=int, help="Select an original checkpoint within the already initialized stage during armor pose reload")
@@ -996,6 +1001,7 @@ def main():
                           (buster_probe(game) if args.probe_buster else "") +
                           (buster_charge_probe(game) if args.probe_buster_charge else "") +
                           (buster_arms_probe(game) if args.probe_buster_arms else "") +
+                          (charge_particle_probe(game) if args.probe_charge_particles else "") +
                           (player_armor_pose_probe(game, args.reload_armor_pose_stage, args.armor_pose_checkpoint) if args.probe_player_armor_poses else "") +
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
@@ -1058,6 +1064,7 @@ def main():
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,
                     controlledPlayerArmorPoseReload=args.reload_armor_pose_stage,
                     controlledPlayerArmorPoseCheckpoint=args.armor_pose_checkpoint,
+                    controlledChargeParticleInventory=args.probe_charge_particles,
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),

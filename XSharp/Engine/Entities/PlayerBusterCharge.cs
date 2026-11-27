@@ -94,7 +94,12 @@ public partial class Player
         }
         PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
             NativeCharge.PlayerPaletteLevel switch { 4 => "chargeLevel4Palette", 2 => "chargeLevel2Palette", _ => "chargeLevel1Palette" };
+        if (state.Phase < 4)
+        {
+            ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
+            return;
+        }
         if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
-        if (ChargingEffect != null) ChargingEffect.Level = NativeCharge.EffectLevel;
+        ChargingEffect?.UpdateNativePresentation();
     }
 }
