@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "armorBits": 10,
+  "chipBits": 0,
+  "rows": 46,
+  "traceSha256": "9e9cf646565d20890b2b5587b6e3edc0d9afa16d4795f1246cd8d0b1e309d837",
+  "rawTraceSha256": "f6ec67e39591ddb2d70ff2a719aa82d8096bcccb2ec395cb6c9c4c15cf806629",
+  "scriptSha256": "ceb45214283fb7207d0083b73fca3ea778807410d8974e530d460b9b3fac88aa",
+  "initialStateSha256": "a49a788f0466e5fe32db2a76d9b9ca2599121ce40528ba40ddfbebf9e562827a",
+  "method": "Normally initialized intro state, ordinary walking to headroom; inventory writes only; Shot release and fresh Jump coincide at224 while air-dashing.",
+  "limitations": [
+    "Two short scoped windows; native OAM, wall contacts and complete level parity remain outside this fixture."
+  ]
+}

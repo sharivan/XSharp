@@ -25,6 +25,11 @@ SPANS = [
     (0x04ADCA, 0x04AF67, "Charge release state admission, upgraded stored-shot continuation and two-update palette clock."),
     (0x0493FC, 0x0494EA, "Ground charge states4A/4C: fresh Jump invokes 986B and requests air charge4E/50, including when entered from an air-dash release."),
     (0x04986B, 0x049885, "Charge-state jump stores animation subphase in +90, +2F=08, gravity40, upward velocity0553, then resets motion state."),
+    (0x04989B, 0x049C31, "Air charge states4E/50: delayed entry, retained animation subphase on landing, horizontal input, wall/dash admission, fire markers and second-shot buffering."),
+    (0x049C86, 0x049CDC, "Stored arm emissions: first id1D, second id01/id03, independent stored-slot clear, and shared native sound05 even for the semi-charge second shot."),
+    (0x04A62A, 0x04A63C, "Held Left/Right updates the facing used by air-firing horizontal motion."),
+    (0x04AFA6, 0x04AFBE, "Air-firing horizontal input reapplies the retained +5C speed after clearing VX."),
+    (0x04B905, 0x04B90F, "Jump/support-loss motion helper resets +5C to walking speed0178."),
     (0x02D636, 0x02D6B3, "Shared camera-relative object bounds."),
     (0x02D6F8, 0x02D73A, "Accelerate, then move; caller clamps the stored velocity afterward."),
     (0x02D7C2, 0x02D7F3, "Signed per-axis acceleration used by detached orbiters and fused rays."),
@@ -47,7 +52,7 @@ def extract(rom):
         return int.from_bytes(read(address, count), "little")
 
     animations = []
-    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2))]:
+    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2)), (0,range(42,80))]:
         table = number(0x3F8000 + sheet * 3, 3)
         for selector in selectors:
             address = (table & 0xFF0000) | ((table + number(table + selector * 2, 2)) & 65535)

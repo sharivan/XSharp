@@ -108,6 +108,10 @@ public sealed class X3BusterControl
         routine = 4; state = substate = 0; canDamage = false; impact = Origin; return true;
     }
 
+    /// <summary>$01:C47F moves a consumed flying full shot outside the native viewport.</summary>
+    public void DisplaceOutsideCamera(int cameraX)
+        => x=((cameraX+(right?-128:384))<<8)|(x&255);
+
     public void Step(Vector player, byte playerImage, int cameraX, int cameraY)
     {
         if (!alive) return;

@@ -113,10 +113,15 @@ are **not implemented by the initial-hit damage rules**.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- Arm upgrades, cross/combined shots and chip Hyper Charge.
-- X3 gun-pose subframes, upgraded-shot admission, projectile OAM/trails and optional
-  native weapon-slot reuse. Basic projectile simulation is implemented below.
-- Neon Jump: source-backed charge-shot state reset and same-frame jump handling.
+- X1/X2 arm-upgrade controllers and X3 chip Hyper Charge. Normal X3 stored shots
+  and their compound projectile adapters are implemented below.
+- X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
+  trails and exact native weapon-slot reuse. Basic and upgraded projectile
+  simulation are implemented below; the optional nine-part capacity gate does
+  not reproduce native slot ordering or retained slot fractions.
+- X2 Neon Jump. X3 same-frame charge-release Jump is implemented and compared
+  against the scoped original trace below; its remaining wall/underwater paths
+  still need dedicated comparison.
 - X2 Giga Crush energy/weapon and X3 timed barrier, recovery and chip effects.
 - Blue/pink capsule controller integration and campaign chip restrictions.
 - Original-game traces of each ability and mixed-loadout regression coverage.
@@ -338,10 +343,9 @@ initialized source-state fingerprints.
 
 For the upcoming Neon Jump work, `$04:ADEB` classifies horizontal air-dash states
 54/56 and upward states68/6A among the release branches that can enter `$04:A873`
-(state4A) from an upgraded stored charge. This is a reviewed state-transition
-lead, **not yet a verified explanation or implementation of Neon Jump**. The
-same-frame Jump path and both upgraded projectile controllers still need to be
-translated and captured with the matching arm/boots equipment present.
+(state4A) from an upgraded stored charge. This was the initial state-transition lead. The equipped X3 arm/boots capture
+and same-frame Jump implementation are documented in the runtime milestone
+below; the X2 counterpart still needs its own implementation and trace.
 
 This milestone passes 126 focused engine tests, 19 capture-tool tests, both
 source-receipt checks and Demo/Sandbox builds. The upgraded-arm capture rows are
@@ -350,10 +354,9 @@ research evidence; their presence does not imply implemented arm-upgrade parity.
 ## X3 upgraded-arm projectile controllers
 
 The next simulation layer is implemented in `X3ArmOrbControl` and
-`X3CrossShotControl`. These are reusable headless controllers; **Player input
-and native presentation do not activate these arm upgrades yet**. The charge
-continuation, firing poses and engine adapters remain required before treating
-the equipped arms as a finished ability.
+`X3CrossShotControl`. These reusable headless controllers were initially delivered without Player
+input. The runtime milestone below connects normal X3 arms to the charge
+continuation and firing poses; native OAM/trail rendering remains incomplete.
 
 Weapon1D dispatches at `$01:C0E8`. Variant0 is the core; variants3,2,1 are
 allocated in that order. The core starts at `0080/256` speed, initially adds
@@ -403,14 +406,78 @@ fresh Jump at `$04:942C/94A9`, call `$04:986B`, and request air-charge4E/50. Tha
 helper stores the animation subphase in +90, sets +2F to08, gravity to40 and
 upward speed to0553. An upgraded release from air-dash54/56 can enter the ground
 charge state through ADEB/A873, providing a reviewed route to this impulse.
-This is direct code evidence; controller-only Neon Jump captures and its Player
-integration remain pending. Both the ground-charge handlers and impulse helper
-are retained in the ROM receipt for that next step.
+The runtime milestone below now compares this route with matching equipment
+installed. Both ground-charge handlers and the impulse/speed-reset helpers are
+retained in the ROM receipt.
 
 This controller milestone passes 137 focused engine tests, 20 capture-tool tests
 and source-receipt verification. Demo and Sandbox builds pass. The 1,144 compared
 projectile states prove the scoped model behavior, not an equipped Player's
 complete upgraded firing sequence or its graphics.
+
+## X3 equipped-arm runtime and Neon Jump
+
+Equipping X3 arms now enables the native two stored-shot continuation in every
+base player family. Ordinary charging reaches the double-shot state at native
+counter140 and the full/cross state at200. `X3ArmFiringControl` reads the retained
+source sheet0 selectors and their flags; rendering never decides when to emit.
+The first stored shot creates `X3ArmOrbWeapon` and its three independently
+simulated orbiters. A fresh second press can be buffered by the first pose. The
+second stored shot creates a native id01 semi or id03 full shot. An eligible full
+shot overlapping the core enters the reviewed fusion clock and emits the center
+and four rays through `X3CrossShotWeapon`.
+
+The first and second emissions both request native sound05, including the
+semi-charge second shot. Their source profile remains X3 when the basic player
+and ordinary buster use X1/X2/custom. Assets for these adapters and their X3
+sound context are prepared during level precache so equipping arms via console
+cannot introduce first-shot loading. The existing weapon atlas supplies visible
+static core/orb/fusion/cross projections; native part OAM, trail history and full
+X3 player firing poses still require a presentation pass.
+
+`x3-buster-charge.csv` now compares all **605 equipped-arm charge/palette updates**
+in addition to the 957 basic updates. `x3-arm-orbs.csv` supplies **368 distinct
+Player firing updates** that compare both stored slots and each active firing
+image, including the buffered transition and five actual emissions. Native state
+requests retain the old image and defer the new state's entry until the next
+update. This matters for both the buffered second shot and landing/jump changes.
+
+The new `--probe-armor-neon` uses a normally initialized X3 intro state, walks to
+headroom with ordinary input, equips arms+boots (`0A`) and clears chips. The only
+WRAM writes prepare inventory; no positions, cameras, palettes or collision are
+forced. Releasing Shot and pressing fresh Jump at input224 while air-dashing
+requests state4E/00. The following update initializes the airborne firing pose.
+Pressing Jump one update later misses the ground-charge handler's admission.
+
+`x3-neon-jump.csv` retains both the release-only control and successful same-frame
+Jump windows, with fingerprints in `x3-neon-jump-capture.json`. Actual hosted
+Player tests compare **34 position/velocity updates** (12 control, 22 Neon Jump),
+as well as retained horizontal speed, stored slots, script address and countdown.
+Absolute source coordinates are translated by a constant for the small test
+world; every displacement and fractional component remains unchanged. The tests
+stop before the control route's native floor contact rather than substitute a
+made-up floor for that scene.
+
+The transition update does not move. `$04:986B` writes upward velocity0553 and
+`$04:B905` resets stored horizontal speed to0178; the old VX remains observable
+until the next air handler. The next moving update applies gravity40 first,
+producing upward velocity0513. Held Left/Right reapplies +5C through AFA6; releasing
+Jump cancels ascent. Native wall/dash interruptions and underwater variants remain
+outside this scoped integration comparison.
+
+An optional additive `xsharp-player-buster:v1` payload now includes both stored
+slots and firing script/pending-entry state. Old payloads supply default values.
+The complete extension is validated before changing the live Player. Changing
+arms cancels the old charge and its sound before selecting the new equipment;
+already emitted projectiles keep their source/profile. Charged ownership remains
+set until every compound component is gone. With original object limits enabled,
+the adapter caps the player's active/queued weapon parts at nine; this is a
+capacity guard, not exact native allocation/reuse parity.
+
+This runtime milestone passes 209 focused engine/profile/equipment tests, 21
+capture-tool tests and both ROM-receipt checks. Demo and Sandbox builds pass.
+Tests and the private emulator capture run with audio muted. No complete level,
+native armor/OAM, live enemy-impact or all-armor parity claim is made here.
 
 ## Initial milestone validation
 

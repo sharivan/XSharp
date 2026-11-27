@@ -15,7 +15,7 @@
       "rawCaptureSha256": "31d3b5632f8043c8bed7f6414f47a48700894d5ada1ae76d41140a141b1a1ebe",
       "scriptSha256": "40A39D0881AF2A2B5A0DC61B6632BE3E903FD740C1DF1F70F2F8209A1E338224",
       "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
-      "scope": "All basic-charge updates compared. Three separately equipped arm cases retained for upgraded-arm continuation research; not counted as implemented parity."
+      "scope": "All 957 basic and 605 separately equipped-arm charge/palette updates compared; this does not prove complete upgraded-arm, OAM or level parity."
     },
     {
       "trace": "x3-dash-buster.csv",

@@ -1,0 +1,43 @@
+using System.Linq;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    internal bool CanAllocateX3ArmPart(Player owner) => Entities.Count < Consts.MAX_ENTITIES &&
+        (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon =>
+            weapon.Shooter == owner && !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning)) < 9);
+    internal void RefreshChargedBusterOwnership(Player owner, Weapon ending)
+    {
+        if (owner == null) return;
+        owner.shootingCharged = Entities.OfType<BusterWeapon>().Any(weapon => weapon != ending && weapon.Shooter == owner &&
+            !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning) && weapon.BusterKind != XSharp.Engine.Content.PlayerWeaponKind.Lemon);
+    }
+    internal bool FireX3StoredArmShot(Player owner, bool second, byte level, byte image)
+    {
+        if (level == 0 || !CanAllocateX3ArmPart(owner)) return false;
+        bool right = (owner.WallSliding ? owner.Direction.Oposite() : owner.Direction) == Direction.RIGHT;
+        if (!X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, image, right, out Vector origin)) return false;
+        owner.shots++; owner.shootingCharged = true;
+        if (!second)
+        {
+            X3ArmOrbWeapon core = Entities.Create<X3ArmOrbWeapon>(new { PlayerOwner = owner, Origin = origin }); core.Spawn();
+        }
+        else
+        {
+            NativeX3Buster shot = Entities.Create<NativeX3Buster>(new
+            {
+                PlayerOwner = owner,
+                Origin = origin,
+                WeaponId = level == 1 ? (byte)1 : (byte)3,
+                IsStoredArmShot = true,
+                OverrideProfile = BusterProfile.X3
+            }); shot.Spawn();
+        }
+        return true;
+    }
+}

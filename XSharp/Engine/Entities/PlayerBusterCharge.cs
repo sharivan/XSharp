@@ -8,11 +8,13 @@ public partial class Player
     [XSharp.Serialization.NotSerializable]
     private X3BusterChargeControl nativeX3BusterChargeControl;
     private X3BusterChargeControl NativeX3Charge => nativeX3BusterChargeControl ??= new();
+    internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
+    internal bool UsesNativeX3Charge => Engine.PlayerBuster is MegaManX3BusterProfile || HasX3ArmUpgrade;
     internal X3BusterChargeControl.State NativeX3BusterChargeState => nativeX3BusterChargeControl?.Snapshot ?? default;
     internal void RestoreNativeX3BusterCharge(X3BusterChargeControl.State state)
     {
         NativeX3Charge.Restore(state);
-        if (Engine.PlayerBuster is MegaManX3BusterProfile)
+        if (UsesNativeX3Charge)
         {
             charging = NativeX3Charge.Charging;
             chargingFrameCounter = state.Counter;
@@ -24,11 +26,22 @@ public partial class Player
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeX3Charge.Step(PressingShot || PressedShot, PressedShot,
-            shootingCharged || TakingDamage || InputLocked, canFire);
+            shootingCharged || TakingDamage || InputLocked, canFire, HasX3ArmUpgrade, NativeX3ArmFiring.Active);
         charging = NativeX3Charge.Charging;
         chargingFrameCounter = NativeX3Charge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeX3ChargeSound();
         if (result.StopSound) Engine.StopNativeX3ChargeSound();
+        if (result.ArmRequest != 0)
+        {
+            if (OnLadderOnly) EmitNativeX3ArmShot(result.ArmRequest == 2, 84);
+            else
+            {
+                bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
+                NativeX3ArmFiring.Begin(result.ArmRequest == 2, air);
+                armorAirDashControl?.Cancel(); armorAirDashMotionPrepared = false;
+            }
+        }
+        if (NativeX3ArmFiring.Active) AdvanceNativeX3ArmFiring();
         if (result.Shot is { } shot)
         {
             Shooting = true; shotFrameCounter = 0;

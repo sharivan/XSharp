@@ -10,6 +10,32 @@ namespace XSharp.Tests;
 public sealed class X3BusterChargeTests
 {
     [Fact]
+    public void EquippedArmChargeAndFiringMarkerMatchTheRetainedOriginalStates()
+    {
+        string[] lines=File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor","x3-buster-charge.csv"));
+        var columns=lines[0].Split(',').Select((name,index)=>(name,index)).ToDictionary(x=>x.name,x=>x.index);
+        int N(string[] row,string name)=>int.Parse(row[columns[name]],CultureInfo.InvariantCulture);
+        int compared=0,emitted=0;
+        foreach(var group in lines.Skip(1).Select(line=>line.Split(',')).Where(row=>N(row,"armor")==2).GroupBy(row=>row[0]))
+        {
+            var model=new X3BusterChargeControl();var firing=new X3ArmFiringControl();bool lastHeld=false;
+            foreach(var row in group)
+            {
+                bool held=N(row,"held")!=0,pressed=held&&!lastHeld;
+                var result=model.Step(held,pressed,N(row,"before_7d")!=0||N(row,"before_6e")!=0,true,true,firing.Active);
+                if(result.ArmRequest!=0)firing.Begin(result.ArmRequest==2,false);
+                var action=firing.Step(pressed,false,true);
+                if(action.Emit!=0){Assert.Equal(1,action.Emit);model.ConsumeStored(false);emitted++;}
+                var expected=new X3BusterChargeControl.State((byte)N(row,"counter"),(byte)N(row,"phase"),
+                    (byte)N(row,"palette_level"),(byte)N(row,"palette_timer"),(byte)N(row,"palette"),
+                    (byte)N(row,"stored_first"),(byte)N(row,"stored_second"));
+                Assert.True(expected==model.Snapshot,$"{group.Key}/{N(row,"step")}: expected {expected}, actual {model.Snapshot}");
+                lastHeld=held;compared++;
+            }
+        }
+        Assert.Equal(605,compared);Assert.Equal(2,emitted);
+    }
+    [Fact]
     public void CaptureFingerprintsAndEquippedArmExperimentCasesStayExplicit()
     {
         string root = Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor");

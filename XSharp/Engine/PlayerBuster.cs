@@ -31,11 +31,13 @@ public abstract partial class BaseEngine
             playerBuster = value;
         }
     }
-    public bool PlayBusterShot(PlayerWeaponKind kind, string source)
+    public bool PlayBusterShot(PlayerWeaponKind kind, string source) => PlayBusterShot(PlayerBuster, kind, source);
+
+    internal bool PlayBusterShot(BusterProfile profile, PlayerWeaponKind kind, string source)
     {
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
-        bool played = PlayerBuster.SourceGame is {} game &&
-            PlayNativeSound(game, PlayerBuster.ShotCommand(kind), "Buster " + kind, source, channelIndex: 1);
+        bool played = profile.SourceGame is {} game &&
+            PlayNativeSound(game, profile.ShotCommand(kind), "Buster " + kind, source, channelIndex: 1);
         if (!played && WaveStreamUtil != null)
             PlaySound(1, kind switch
             {
