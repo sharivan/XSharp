@@ -1,0 +1,102 @@
+using System;
+using XSharp.Engine.Content;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>X2/X3 native charge dispatch, independent of devices and
+/// player motion. Equipped arms extend the ordinary charge into two stored shots.</summary>
+public abstract class SnesBusterChargeControl
+{
+    protected SnesBusterChargeControl(OriginalGame game) => Game = game;
+    public OriginalGame Game { get; }
+    public readonly record struct State(byte Counter, byte Phase, byte PaletteLevel, byte PaletteTimer, byte PaletteIndex,
+        byte FirstStored = 0, byte SecondStored = 0);
+    public readonly record struct Result(PlayerWeaponKind? Shot, bool StartSound, bool StopSound, byte ArmRequest = 0, bool StoredSound = false);
+    private State state;
+    public State Snapshot => state;
+    public bool Charging => state.Phase != 0;
+    public bool VisibleCharge => state.PaletteLevel != 0;
+    public int EffectLevel => state.Phase >= 6 || state.FirstStored != 0 || state.SecondStored != 0 ? 2 : 1;
+
+    public void Restore(State value)
+    {
+        if (value.Phase is not (0 or 2 or 4 or 6 or 8 or 10) || value.PaletteLevel is not (0 or 1 or 2 or 4) ||
+            value.PaletteTimer > 4 || value.PaletteIndex is not (0 or 2 or 4 or 6 or 12 or 14) ||
+            value.FirstStored > 2 || value.SecondStored > 2 ||
+            value.Phase == 8 && value.Counter is < 140 or >= 200 || value.Phase == 10 && value.Counter < 200 ||
+            value.Phase == 2 && value.Counter >= 20 || value.Phase == 4 && value.Counter is < 20 or >= 80)
+            throw new ArgumentException("Invalid X3 charge state.", nameof(value));
+        state = value;
+    }
+
+    public void Cancel() => state = default;
+
+    public byte ConsumeStored(bool second)
+    {
+        byte result = second ? state.SecondStored : state.FirstStored;
+        state = second ? state with { SecondStored = 0, PaletteLevel = 0, PaletteTimer = 0 } : state with { FirstStored = 0 };
+        return result;
+    }
+
+    /// <param name="frozen">Native charged-shot count (+7D), control lock (+6E), or death gate.
+    /// Palette runs first; charge dispatch then returns without changing its counter.</param>
+    /// <param name="canFire">Host admission/capacity gate for the actual shot.</param>
+    public Result Step(bool held, bool pressed, bool frozen, bool canFire, bool arms = false, bool firing = false, byte nativeCounter = 0)
+    {
+        if (!arms && (state.FirstStored != 0 || state.SecondStored != 0 || state.Phase > 6)) state = default;
+        byte counter = state.Counter, phase = state.Phase, level = state.PaletteLevel,
+            timer = state.PaletteTimer, palette = state.PaletteIndex;
+        byte first = state.FirstStored, second = state.SecondStored, armRequest = 0;
+        if (level != 0)
+        {
+            timer = unchecked((byte)(timer - 1));
+            if (timer == 0) { timer = 2; palette ^= 2; }
+        }
+        bool storedSound = Game == OriginalGame.X2 && level == 1 && first == 0 && second != 0 && (nativeCounter & 15) == 0;
+        if (arms && pressed && !firing && first == 0 && second != 0 && canFire) armRequest = 2;
+        PlayerWeaponKind? shot = pressed && canFire && !firing && armRequest == 0 ? PlayerWeaponKind.Lemon : null;
+        bool startSound = false, stopSound = false;
+        if (!frozen)
+        {
+            switch (phase)
+            {
+                case 0:
+                    if (held && second == 0) phase = 2;
+                    counter = 0;
+                    break;
+                case 2:
+                    if (!held) { phase = 0; break; }
+                    counter = unchecked((byte)(counter + 1));
+                    if (counter >= 20) { phase = 4; level = timer = 4; palette = 0; startSound = true; }
+                    break;
+                case 4:
+                case 6:
+                    if (!held)
+                    {
+                        stopSound = true; level = timer = 0;
+                        if (canFire) shot = phase == 4 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
+                        phase = 0;
+                        break;
+                    }
+                    counter = unchecked((byte)(counter + 1));
+                    if (phase == 4 && counter >= 80) { phase = 6; level = timer = 2; }
+                    else if (phase == 6 && arms && counter >= 140)
+                    { phase = 8; first = second = 1; level = timer = 1; palette = Game == OriginalGame.X2 ? (byte)4 : (byte)12; }
+                    break;
+                case 8:
+                case 10:
+                    if (phase == 10 && Game == OriginalGame.X3) counter = 201;
+                    if (!held)
+                    {
+                        stopSound = true; phase = 0;
+                        if (canFire) armRequest = 1;
+                        shot = null; break;
+                    }
+                    if (phase == 8 && ++counter >= 200) { phase = 10; first = second = 2; palette = 4; }
+                    break;
+            }
+        }
+        state = new(counter, phase, level, timer, palette, first, second);
+        return new(shot, startSound, stopSound, armRequest, storedSound);
+    }
+}

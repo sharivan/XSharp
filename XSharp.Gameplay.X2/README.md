@@ -176,3 +176,20 @@ pending release. See `docs/physics-camera-bound-transitions.md` for the executed
 source windows, native carry/phase semantics and hosted validation limits.
 
 Native camera requests preserve pending destinations for unchanged edges. The shared `CameraConstraintRequest` identifies explicit world-edge values before box normalization, and the optional policy composes successive partial requests without replacing untouched targets with effective interpolating values. Existing whole-box observers and immediate default behavior remain supported. See [partial-request regression](../docs/physics-camera-partial-requests.md).
+
+## Shared native protocols
+
+The device-independent `X2BusterControl`, its animation interpreter and reviewed
+player/buster script tables now live in `XSharpShared/Engine/Players/X2`. They
+retain their historical namespace. Type forwarders in the optional gameplay
+assembly preserve the former qualified names for saved objects, including the
+internal animation interpreter. The optional gameplay module still owns scene,
+slot-pool and graphics-work integration; referencing the shared protocols never
+registers gameplay controllers or loads a ROM/device.
+
+The engine's common SNES charge and arm-firing bases now have separate X2/X3
+policies. X3 keeps its existing runtime adapter; X2's firing clock matches the
+retained 22-update native Neon Jump script window. X2 projectile/Player wiring
+remains pending. This foundation was validated with 53 focused protocol tests
+(one existing optional fixture skipped), including legacy type-name forwarding,
+and seven hosted X3 charge/snapshot/Neon Jump regression cases.

@@ -1,3 +1,4 @@
+using System;
 // X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C.
 // Extracted animation/geometry metadata; no ROM is needed at runtime.
 namespace XSharp.Gameplay.X2;
