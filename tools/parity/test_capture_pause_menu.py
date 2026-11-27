@@ -8,6 +8,13 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_music_volume_probe_reads_the_independent_apu_without_mutating_audio_state(self):
+        source=capture.music_volume_probe('X1')
+        self.assertIn('memory.getmemorydomainlist()',source)
+        self.assertIn('for at=0xD9,0xDF',source)
+        self.assertIn('for relative=0,159',source)
+        self.assertIn('relative<2 and {Start=true}',source)
+        self.assertNotIn('memory.write',source)
     def test_lua_keeps_private_muted_inputs_and_never_writes_native_memory(self):
         source = capture.lua(Path("C:/capture"), 2, False, probe=capture.page_probe(), trace=capture.control_trace("X3"))
         self.assertIn("client.SetSoundOn(false)", source)

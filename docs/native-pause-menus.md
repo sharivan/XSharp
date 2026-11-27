@@ -389,6 +389,38 @@ checked. The measured normal-resume history gate is now integrated into XSharp f
 
 ## Native presentation queue
 
+### Stage music during pause
+
+The original music attenuation was missing from the first menu integration.
+The correction applies only to music channel 3 through `TransitionGain`;
+effects, menu cues, channel/user volume, source gain and master mute retain
+their independent policies. Playback continues without restarting the song.
+
+[The native APU receipt](parity/pause-menus/native-pause-music.json) records
+960 original frame samples across the three games. APU `$DA` targets `$80`
+while paused and `$FF` on return; `$DB/$DC` contain step `$0200`, and `$DD/$DE`
+hold the fractional/current music level. The driver initializes timer 0 with
+`$40` and runs this music envelope at 62.5 Hz. Reduction begins at the pause
+load-input handoff (10 for X1, 11 for X2/X3 in the baseline scenes), rather
+than following the screen brightness. Normal close queues restoration; the
+first sampled changes occur around its second frame. The roughly one-second
+restoration continues after gameplay resumes.
+
+`NativePauseMusicEnvelope` advances on accepted host/menu frames even while
+the stage simulation is frozen. It preserves an interrupted fade until the
+next queued command arrives. Its level, target, command delay and timer phase
+are saved in the optional `Music` field of envelope v8. Loading older saves or
+a new level cannot leave music permanently attenuated. The host uses its
+deterministic 60-Hz frame clock, not a full SPC emulator: independent sub-frame
+APU phase is not reproduced. The native frame-sample comparison allows four
+level units out of 255; endpoints and the driver rate are exact. This is not
+a claim of sample-for-sample DSP parity.
+
+Use `capture_pause_menu.py --probe-music-volume` for the muted original
+experiment and LevelSmoke `--penguin 0 --demo-native-music --content-root=...`
+for the muted host integration check, including music-only mixing and saving
+an in-progress fade.
+
 Native CPU state and the displayed tilemap have separate lifetimes. For example,
 at the fourth empty-reserve update the original has already set HP to 11, but
 captured VRAM still contains the bar for 10. Health/reserve commands are queued
@@ -675,7 +707,9 @@ these graphics and bounded original tables into the runtime asset.
 | Precache, save/load and frozen gameplay | Menu packages prepared while loading; saved clock/front/queued state; muted runtimes preserve paused simulation/frame/RNG/player position |
 | XSharpDemo default X1 support | Small built-in menu-only assembly; no manual asset-package argument; unchanged gameplay profiles; native cues, Escape denial, responsive GPU readback, saved layout and resume passed |
 
-The final focused suite passes **1,368 C# tests** and **15 capture-tool tests**.
+The current focused suite passes **1,373 C# tests** and **16 capture-tool tests**.
+The music correction also passes 24 focused audio mixer/output tests and a
+muted Penguin runtime check.
 Extraction rejects changed CSV inputs without overwriting a valid output.
 The [resource receipt](parity/pause-menus/native-resource-restore.json),
 [temporal images](parity/pause-menus/native-navigation-video.json) and

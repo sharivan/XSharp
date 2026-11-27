@@ -50,6 +50,7 @@
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-exit-timing.csv" LogicalName="Fixtures/x2-exit-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-exit-eligibility.csv" LogicalName="Fixtures/x3-exit-eligibility.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-exit-timing.csv" LogicalName="Fixtures/x3-exit-timing.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/*-music-volume.csv"><LogicalName>Fixtures/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-base-timing.csv" LogicalName="Fixtures/x1-base-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-full-timing.csv" LogicalName="Fixtures/x1-full-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-base-timing.csv" LogicalName="Fixtures/x2-base-menu-timing.csv" />

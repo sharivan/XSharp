@@ -54,7 +54,7 @@ internal static class Program
                 if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
                 if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
-                if (args.Contains("--demo-native-menu"))
+                if (args.Contains("--demo-native-menu") || args.Contains("--demo-native-music"))
                 {
                     var player = host.PlayerProfile; var physics = host.PlayerPhysics; var buster = host.PlayerBuster; var audio = host.CommonAudio;
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePauseMenu(host);
@@ -94,6 +94,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--demo-native-music")) return NativePauseMenuSmoke.RunMusic(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--demo-native-menu")) return NativePauseMenuSmoke.RunDemoDefault(engine,
                 keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
             if (nativeMenuSmoke && args.Contains("--native-zero-parts")) return NativePauseMenuSmoke.RunZeroParts(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);

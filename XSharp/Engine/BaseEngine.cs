@@ -2130,6 +2130,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         consolePressedButtons = Keys.NONE;
         lastDemoInput = keys;
         demoFramePending = Demo.Active;
+        AdvanceNativePauseMusic();
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
@@ -2358,7 +2359,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (SubTankTransferActive) return;
         if (paused && PauseMenu?.SourceGame != null && nativePauseClock != null)
         {
-            if (nativePauseClock.AcceptsMenuInput) nativePauseClock.Close();
+            if (nativePauseClock.AcceptsMenuInput) { nativePauseClock.Close(); nativePauseMusic.Resume(); }
             return;
         }
         paused = false;
@@ -3820,7 +3821,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         serializer.Resolve();
         SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
-        else nativePauseController.Open(0);
+        else { nativePauseController.Open(0); nativePauseMusic.Reset(); ApplyNativePauseMusicGain(); }
         if (consoleState != null) RestoreConsoleSnapshot(consoleState);
         if (outputState != null) EntityOutputs.Restore(outputState);
         else levelOutputSystem?.Bind();

@@ -17,6 +17,16 @@ public class NAudioSoundChannel : SoundChannel
     private bool muted;
     private bool consoleMuted;
     private float masterVolume = 1;
+    private float transitionGain = 1;
+    public override float TransitionGain
+    {
+        get { lock(playbackControl)return transitionGain; }
+        set
+        {
+            if(!float.IsFinite(value) || value<0 || value>1)throw new ArgumentOutOfRangeException(nameof(value));
+            lock(playbackControl){transitionGain=value;if(volumeProvider!=null)volumeProvider.Volume=EffectiveVolume(volume);}
+        }
+    }
     public override float MasterVolume
     {
         get { lock (playbackControl) return masterVolume; }
@@ -81,7 +91,7 @@ public class NAudioSoundChannel : SoundChannel
         }
     }
 
-    private float EffectiveVolume(float baseVolume) => muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume, 0, 1);
+    private float EffectiveVolume(float baseVolume) => muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1);
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
 

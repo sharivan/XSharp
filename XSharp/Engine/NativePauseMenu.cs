@@ -28,6 +28,15 @@ public abstract partial class BaseEngine
     private NativePauseMenuClock nativePauseClock;
     private OriginalGame nativePauseClockGame;
     private bool pendingNativeStageExit;
+    private readonly NativePauseMusicEnvelope nativePauseMusic = new();
+    private void AdvanceNativePauseMusic()
+    {
+        nativePauseMusic.Advance(); ApplyNativePauseMusicGain();
+    }
+    private void ApplyNativePauseMusicGain()
+    {
+        if(soundChannels!=null && soundChannels.Count>3) soundChannels[3].TransitionGain=nativePauseMusic.Gain;
+    }
     private NativePauseMenuVideo nativePauseVideo;
     private bool nativeX1ReserveCompletedThisFrame;
     private bool nativePauseStageBrightnessApplied;
@@ -113,6 +122,7 @@ public abstract partial class BaseEngine
     }
     private void ResetNativePauseTransition()
     {
+        nativePauseMusic.Reset(); ApplyNativePauseMusicGain();
         nativePauseClock?.Restore(new(NativePauseMenuPhase.Gameplay, 0)); pendingNativeStageExit = false; nativePauseVideo = null;
         if (Campaign?.NativeX1Reserves?.Bank.Selected is >= 0 && GetNativeX1ReserveBank() is { } bank)
         {
@@ -204,6 +214,7 @@ public abstract partial class BaseEngine
         EnsureNativePauseController(PauseMenu.SourceGame.Value);
         nativePauseController.Open(CurrentNativeWeaponSlot());
         EnsureNativePauseClock(PauseMenu.SourceGame.Value); nativePauseClock.Open(); pendingNativeStageExit = false;
+        nativePauseMusic.Reduce(nativePauseClock.Timing.OpeningLoadInputAt);
         pauseMenuPages?.Restore(new(0, 0, 0)); OpenNativeX1ReserveMenu();
         if (Player != null)
         {
@@ -343,10 +354,10 @@ public abstract partial class BaseEngine
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null,
-        NativePauseMenuTiming Timing = null, NativePauseLayoutMode Layout = NativePauseLayoutMode.Responsive);
+        NativePauseMenuTiming Timing = null, NativePauseLayoutMode Layout = NativePauseLayoutMode.Responsive, NativePauseMusicEnvelope.State? Music = null);
     private string CaptureNativePauseMenuSnapshot() => PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
         JsonSerializer.Serialize(new NativePauseSnapshot(8, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, PauseMenu.NativeLayout));
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, PauseMenu.NativeLayout,nativePauseMusic.Snapshot));
     private void RestoreNativePauseMenuSnapshot(string json)
     {
         using var document = JsonDocument.Parse(json);
@@ -385,6 +396,13 @@ public abstract partial class BaseEngine
         foreach (var binding in state.Bindings) nativeMenuWeaponBindings.Add(binding.Key, binding.Value);
         EnsureNativePauseController(state.Game);
         nativePauseController.RestoreCapture(cursor.Capture()); RestorePauseMenuPages(state.Pages); RestoreNativePauseVideo(state.Game,state.Video); lastNativePauseView = null;
+        if(state.Music is {} music) nativePauseMusic.Restore(music);
+        else
+        {
+            nativePauseMusic.Reset();
+            if(paused)nativePauseMusic.Restore(new(128,128,0,0));
+        }
+        ApplyNativePauseMusicGain();
     }
     private sealed record NativePauseVideoFrame(string View,bool ShowsEquipment,int Brightness);
     private sealed record NativePauseVideoSnapshot(NativePauseVideoFrame Front,NativePauseVideoFrame Queued);

@@ -289,6 +289,26 @@ def exit_restore_context_probe(game, contexts):
 '''.replace('@CONTEXTS@', ','.join(rows)).replace('@STAGE@', str(stage)).replace('@OBJECT@', str(obj)).replace('@BACKGROUND@', str(background)).replace('@CURSOR@', str(cursor)).replace('@EXIT_CURSOR@', str(exit_cursor)).replace('@PENDING@', str(pending)).replace('@BRIGHT@', str(bright)).replace('@MAPPED@', str(mapped)).replace('@SET_STATE@', '' if game == 'X1' else 'memory.write_u8(0x1EDA,4,"WRAM") memory.write_u8(0x1EDB,0,"WRAM")')
 
 
+def music_volume_probe(game):
+    return r'''
+ local domains=memory.getmemorydomainlist() local apu=nil
+ for _,name in ipairs(domains) do if name:lower():find("apu") and memory.getmemorydomainsize(name)==65536 then apu=name break end end
+ assert(apu,"Native APU RAM domain unavailable")
+ local f=assert(io.open(ROOT.."/music-volume.csv","w"))
+ f:write("transition,relative,d9,da,db,dc,dd,de,df\n")
+ assert(savestate.load(ROOT.."/before.State",true))
+ for _,transition in ipairs({"opening","closing"}) do
+  for relative=0,159 do
+   step("music-volume",relative<2 and {Start=true} or nil)
+   local row={transition,relative}
+   for at=0xD9,0xDF do row[#row+1]=memory.read_u8(at,apu) end
+   f:write(table.concat(row,",").."\n")
+  end
+ end
+ f:close() assert(savestate.load(ROOT.."/opened.State",true))
+'''
+
+
 def navigation_video_probe(game):
     """Record CPU input/cursors and consecutive, accurately rendered NMI images."""
     cursor, mapped = (0x1ED2, 0xBDE) if game == 'X1' else (0x1EE2, 0xA0E)
@@ -838,6 +858,7 @@ def main():
     parser.add_argument("--probe-opening-input", action="store_true", help="Trace mapped input sampling during native menu entry")
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--probe-scene-brightness", action="store_true", help="Trace all 16 saved X3 scene brightness values through native admission and return")
+    parser.add_argument("--probe-music-volume", action="store_true", help="Read native APU music-volume envelope during pause/resume")
     parser.add_argument("--probe-navigation-video", action="store_true", help="Capture consecutive CPU cursor and native NMI navigation images; requires accurate video")
     parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
     parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled stage/objectTile/backgroundTile transfer workloads; not scene captures")
@@ -927,6 +948,7 @@ def main():
                           (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
                           (exit_restore_context_probe(game, json.loads(args.probe_exit_restore_contexts.read_text(encoding="utf-8"))) if args.probe_exit_restore_contexts else "") +
                           (lighting_probe(game) if args.probe_scene_brightness else "") +
+                          (music_volume_probe(game) if args.probe_music_volume else "") +
                           (navigation_video_probe(game) if args.probe_navigation_video else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
