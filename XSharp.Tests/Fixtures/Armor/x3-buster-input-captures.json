@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "captureDate": "2026-11-27",
+  "method": "Private muted BizHawk; ordinary controller inputs in the normally initialized intro scene. Equipment/chip inventory is controlled per case; no coordinates, stage state, camera or palettes are written.",
+  "equipment": "Basic charge and dash shots have no arm upgrade. arms140/arms141/arms201 equip the native arm bit02; all enhancement chips remain disabled.",
+  "traces": [
+    {
+      "trace": "x3-buster-charge.csv",
+      "traceSha256": "31d3b5632f8043c8bed7f6414f47a48700894d5ada1ae76d41140a141b1a1ebe",
+      "rows": 1562,
+      "comparedRows": 957,
+      "rawCaptureSha256": "31d3b5632f8043c8bed7f6414f47a48700894d5ada1ae76d41140a141b1a1ebe",
+      "scriptSha256": "40A39D0881AF2A2B5A0DC61B6632BE3E903FD740C1DF1F70F2F8209A1E338224",
+      "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
+      "scope": "All basic-charge updates compared. Three separately equipped arm cases retained for upgraded-arm continuation research; not counted as implemented parity."
+    },
+    {
+      "trace": "x3-dash-buster.csv",
+      "traceSha256": "c5164ae67d7564a0a7b3c0c83ec1ab558b877c40fbcec1f6acb2bbb26f1fbf8c",
+      "rows": 30,
+      "comparedRows": 30,
+      "rawCaptureSha256": "fd96920b9007abd461ea268c49130b29ce8bb3ee972ad8417955965bf63bbbd5",
+      "scriptSha256": "E9EE9FC4CA94B9A676E48806E9B4D6F27F6C56BB18BBC33943B2FB1006B25263",
+      "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
+      "scope": "Dash-only rows selected from the original full buster capture. Initial pose lookup and projectile flight/animation compared; no host OAM pose parity claim."
+    }
+  ]
+}

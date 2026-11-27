@@ -32,10 +32,12 @@ public sealed class X3BusterControlTests
         Assert.False(model.CanDamage); Assert.False(model.Alive);
     }
 
-    [Fact]
-    public void FlightAndAnimationMatchOriginalX3BasicBusterCapture()
+    [Theory]
+    [InlineData("x3-basic-buster.csv",158)]
+    [InlineData("x3-dash-buster.csv",30)]
+    public void FlightAndAnimationMatchOriginalX3BasicBusterCapture(string file,int count)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x3-basic-buster.csv");
+        string path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", file);
         string[] lines = File.ReadAllLines(path);
         var columns = lines[0].Split(',').Select((name, index) => (name, index)).ToDictionary(x => x.name, x => x.index);
         int I(string[] row, string name) => int.Parse(row[columns[name]], CultureInfo.InvariantCulture);
@@ -77,7 +79,7 @@ public sealed class X3BusterControlTests
                 first = false; compared++;
             }
         }
-        Assert.Equal(158, compared);
+        Assert.Equal(count, compared);
     }
 
     [Theory]
@@ -104,6 +106,7 @@ public sealed class X3BusterControlTests
 
     [Theory]
     [InlineData((byte)0)] [InlineData((byte)1)] [InlineData((byte)3)]
+    [InlineData((byte)6)]
     public void ControllerSerializationResumesTheSameNativeUpdates(byte id)
     {
         var original = new X3BusterControl(); original.Initialize(id, false, (200.5,100.25));
@@ -128,6 +131,16 @@ public sealed class X3BusterControlTests
         Assert.Equal(before, model.Origin); Assert.False(model.Reflect());
         Assert.Equal(new Vector(-vx,-3), model.Velocity);
         model.Step((0,0),49,0,0); Assert.Equal(before + new Vector(-vx,-3),model.Origin);
+    }
+
+    [Fact]
+    public void DashLemonReflectionAppliesNativeQuarterPixelGravityBeforeMovement()
+    {
+        var model = new X3BusterControl(); model.Initialize(6,true,(200,100));
+        Assert.True(model.Reflect()); model.Step((0,0),49,0,0);
+        Assert.Equal(new Vector(200,100),model.Origin);
+        model.Step((0,0),49,0,0);
+        Assert.Equal(new Vector(194,97.25),model.Origin); Assert.Equal(new Vector(-6,-2.75),model.Velocity);
     }
 
     [Theory]

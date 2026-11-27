@@ -25,7 +25,7 @@ public sealed class X3BusterControl
     public bool CanDamage => alive && canDamage;
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), FixedSingle.FromRawValue(-vy << 8));
-    private byte Sheet => id == 0 ? (byte)8 : id == 1 ? (byte)14 : (byte)158;
+    private byte Sheet => id is 0 or 6 ? (byte)8 : id == 1 ? (byte)14 : (byte)158;
     private X3BusterAnimationScript Script => X3BusterAnimationData.Get(Sheet, animationSelector);
     private X3BusterAnimationEntry Image => Script.Entries[entry];
     public X3BusterState OriginalState => new(id, routine, state, substate, CanDamage,
@@ -36,13 +36,13 @@ public sealed class X3BusterControl
     /// <param name="position">Gun position including the native slot's retained fractional bytes.</param>
     public void Initialize(byte weaponId, bool facingRight, Vector position)
     {
-        if (weaponId is not (0 or 1 or 3)) throw new ArgumentOutOfRangeException(nameof(weaponId));
+        if (weaponId is not (0 or 1 or 3 or 6)) throw new ArgumentOutOfRangeException(nameof(weaponId));
         id = weaponId; right = facingRight; alive = true; routine = 2; state = substate = 0;
         x = position.X.RawValue >> 8; y = position.Y.RawValue >> 8;
         vx = (short)((right ? 1 : -1) * (id == 0 ? 1024 : 1536)); vy = 0;
         canDamage = id != 3; animationInitialized = false; entry = remaining = 0;
         hitboxAddress = 0xB7FB;
-        if (id != 3) SetAnimation(id == 0 ? (byte)4 : (byte)0);
+        if (id != 3) SetAnimation(id is 0 or 6 ? (byte)4 : (byte)0);
     }
 
     /// <summary>$01:8BA0 indexes X's image (not its animation selector). A zero entry rejects a shot.</summary>
@@ -111,11 +111,12 @@ public sealed class X3BusterControl
     public void Step(Vector player, byte playerImage, int cameraX, int cameraY)
     {
         if (!alive) return;
-        if (id == 0)
+        if (id is 0 or 6)
         {
             if (routine is 6 or 8) { alive = false; return; }
             if (routine == 4) { vx = unchecked((short)-vx); vy = 768; routine = 2; return; }
-            short displacement = unchecked((short)(vx + (canDamage ? (right ? 64 : -64) : 0)));
+            short displacement = unchecked((short)(vx + (id == 0 && canDamage ? (right ? 64 : -64) : 0)));
+            if (id == 6 && !canDamage) vy = unchecked((short)(vy - 64));
             x = Wrap(x + displacement); y = Wrap(y - vy);
             vx = (short)System.Math.Clamp((int)displacement, -1536, 1536);
             if (!InBounds(cameraX, cameraY)) { alive = false; return; }

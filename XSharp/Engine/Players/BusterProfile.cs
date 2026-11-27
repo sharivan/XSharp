@@ -93,6 +93,7 @@ public sealed record MegaManX3BusterProfile : BusterProfile
     public MegaManX3BusterProfile()
     {
         Name = "x3"; SourceGame = OriginalGame.X3; SpritePrefix = "X3/";
+        MinimumChargeFrames = 20; FullChargeFrames = 80;
         UseRegisteredFactories = false;
         LemonDamage = 1; SemiChargedDamage = 2; ChargedDamage = 4;
     }

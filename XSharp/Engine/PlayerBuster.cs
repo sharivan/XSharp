@@ -6,6 +6,18 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    internal void StartNativeX3ChargeSound()
+    {
+        if (!PlayNativeSound(OriginalGame.X3, 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
+            PlaySound(2,"X Charge",3.350,1.585);
+    }
+
+    internal void StopNativeX3ChargeSound()
+    {
+        StopNativeSound(2,OriginalGame.X3,2);
+        if (WaveStreamUtil != null) StopSound(2,"X Charge");
+    }
+
     private BusterProfile playerBuster = BusterProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_BUSTER"));
     /// <summary>Choose before loading a level; shots never load assets or change profile in flight.</summary>
     public BusterProfile PlayerBuster

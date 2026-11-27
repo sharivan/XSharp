@@ -6,8 +6,8 @@
   "sourceGame": "X3",
   "spritePrefix": "X3/",
   "maximumShots": 3,
-  "minimumChargeFrames": 4,
-  "fullChargeFrames": 60,
+  "minimumChargeFrames": 20,
+  "fullChargeFrames": 80,
   "motion": {
     "lemonInitialSubpixels": 1024,
     "lemonAccelerationSubpixels": 64,

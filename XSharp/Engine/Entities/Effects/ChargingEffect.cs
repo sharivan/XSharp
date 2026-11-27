@@ -101,11 +101,11 @@ public class ChargingEffect : SpriteEffect
 
         set
         {
-            if (level is < 1 or > 2)
+            if (value is < 1 or > 2)
                 return;
 
             level = value;
-            CurrentAnimationIndex = level - 1;
+            if (CurrentAnimation != null) CurrentAnimationIndex = level - 1;
         }
     }
 
@@ -125,12 +125,12 @@ public class ChargingEffect : SpriteEffect
         Parent = Charger;
         Direction = Charger.Direction;
 
-        level = 1;
+        Level = level is 1 or 2 ? level : 1;
     }
 
     protected override void OnThink()
     {
-        if (!soundPlayed)
+        if (!soundPlayed && !(Charger is Player && Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile))
         {
             Engine.PlaySound(2, "X Charge", 3.350, 1.585);
             soundPlayed = true;
@@ -141,7 +141,9 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnDeath()
     {
-        Engine.StopSound(2, "X Charge");
+        if (Charger is Player && Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            Engine.StopNativeX3ChargeSound();
+        else Engine.StopSound(2, "X Charge");
         base.OnDeath();
     }
 }

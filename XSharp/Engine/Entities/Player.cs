@@ -1203,6 +1203,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        nativeX3BusterChargeControl = null;
         armorAirDashControl?.Cancel(resetBudget: true);
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
@@ -3393,6 +3394,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         Velocity = Vector.NULL_VECTOR;
         Freezed = true;
+        nativeX3BusterChargeControl?.Cancel();
         charging = false;
 
         ChargingEffect effect = ChargingEffect;
@@ -3428,6 +3430,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void CancelBusterCharge()
     {
+        nativeX3BusterChargeControl?.Cancel();
+        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            Engine.StopNativeX3ChargeSound();
         if (!charging) return;
         charging = false;
         chargingFrameCounter = chargingFrameCounter2 = 0;
@@ -3486,7 +3491,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         mountedVehicle = Engine.Entities.GetReferenceTo(vehicle);
         vehicleVisible = Visible; vehicleWorldCollision = CheckCollisionWithWorld;
         vehicleSpriteCollision = CheckCollisionWithSolidSprites; vehicleTouching = CheckTouchingEntities;
-        StopMoving(); charging = false; ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
+        StopMoving(); CancelBusterCharge(); ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
         InputLocked = true; MakeInvincible(); Visible = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         return true;
@@ -3499,7 +3504,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         mountedVehicle = null;
         Visible = vehicleVisible; CheckCollisionWithWorld = vehicleWorldCollision;
         CheckCollisionWithSolidSprites = vehicleSpriteCollision; CheckTouchingEntities = vehicleTouching;
-        InputLocked = false; charging = false; jumping = false; WallJumping = false;
+        InputLocked = false; CancelBusterCharge(); jumping = false; WallJumping = false;
         if (!Dying && !teleporting)
         {
             SetState(PlayerState.JUMP, 0); Velocity = launchVelocity;
@@ -3614,6 +3619,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+
+        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile && Engine.SelectedSpecialWeapon == null)
+        {
+            UpdateNativeX3BusterInput();
+            return;
+        }
 
         if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon != null)
         {
@@ -3733,6 +3744,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
+        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile && Engine.SelectedSpecialWeapon == null)
+        {
+            UpdateNativeX3ChargeEffects();
+            return;
+        }
         if (charging)
         {
             if (!InputLocked)

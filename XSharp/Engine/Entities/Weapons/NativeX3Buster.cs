@@ -16,14 +16,14 @@ public sealed class NativeX3Buster : BusterWeapon
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public byte WeaponId { get; set; }
     public override BusterProfile Profile => profile ?? base.Profile;
-    public override bool IsDashBuster => false;
+    public override bool IsDashBuster => WeaponId == 6;
     protected override PlayerWeaponKind Kind => WeaponId switch
     {
-        0 => PlayerWeaponKind.Lemon, 1 => PlayerWeaponKind.SemiCharged, 3 => PlayerWeaponKind.Charged,
+        0 or 6 => PlayerWeaponKind.Lemon, 1 => PlayerWeaponKind.SemiCharged, 3 => PlayerWeaponKind.Charged,
         _ => throw new InvalidOperationException("Unsupported basic X3 buster weapon index.")
     };
     public X3BusterState OriginalState => control.OriginalState;
-    protected override FixedSingle GetBaseDamage() => Profile.GetDamage(Kind);
+    protected override FixedSingle GetBaseDamage() => Profile.GetDamage(Kind,IsDashBuster);
 
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
@@ -65,7 +65,7 @@ public sealed class NativeX3Buster : BusterWeapon
     private void Sync()
     {
         Origin = control.Origin; Velocity = control.Velocity;
-        Damage = control.CanDamage ? Profile.GetDamage(Kind) : 0;
+        Damage = control.CanDamage ? Profile.GetDamage(Kind,IsDashBuster) : 0;
         var state = control.OriginalState;
         string sequence = Kind switch
         {
@@ -93,5 +93,5 @@ public sealed class NativeX3Buster : BusterWeapon
         Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact); Damage = 0;
     }
-    protected override void OnDeath() { PlayerOwner.NotifyShotEnded(WeaponId != 0); base.OnDeath(); }
+    protected override void OnDeath() { PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3); base.OnDeath(); }
 }

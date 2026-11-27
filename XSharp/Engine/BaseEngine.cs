@@ -3805,13 +3805,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
-        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
             if (extension == "xsharp-console:v1") consoleState = payload;
             else if (extension == "xsharp-player-armor:v1") armorRuntimeState = payload;
+            else if (extension == "xsharp-player-buster:v1") busterRuntimeState = payload;
             else if (extension == "xsharp-outputs:v1") outputState = payload;
             else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8") pauseMenuState = payload;
             else if (extension == "xsharp-scene-brightness:v1" && int.TryParse(payload, System.Globalization.NumberStyles.None,
@@ -3821,6 +3822,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         serializer.Resolve();
         RestorePlayerArmorRuntime(armorRuntimeState);
+        RestorePlayerBusterRuntime(busterRuntimeState);
         SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
         else { nativePauseController.Open(0); nativePauseMusic.Reset(); ApplyNativePauseMusicGain(); }
@@ -4059,6 +4061,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-player-armor:v1", false);
             serializer.WriteString(armorRuntimeState, false);
+        }
+        if (CapturePlayerBusterRuntime() is { } busterRuntimeState)
+        {
+            serializer.WriteString("xsharp-player-buster:v1", false);
+            serializer.WriteString(busterRuntimeState, false);
         }
 
         writer.Flush();
@@ -4349,7 +4356,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
         if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
-            return ShootNativeX3Buster(shooter, origin, 0);
+            return ShootNativeX3Buster(shooter, origin, dashLemon ? (byte)6 : (byte)0);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
             if (custom != null) custom.Spawn();

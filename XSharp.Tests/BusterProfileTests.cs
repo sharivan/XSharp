@@ -143,9 +143,9 @@ public partial class CommonEnemyIntegrationTests
             _ => engine.ShootCharged(owner,(120,100)).Target
         });
         shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
-        Assert.Equal(kind,shot.BusterKind); Assert.False(shot.IsDashBuster);
+        Assert.Equal(kind,shot.BusterKind); Assert.Equal(kind == PlayerWeaponKind.Lemon,shot.IsDashBuster);
         Assert.Equal(OriginalGame.X3,shot.WeaponGame);
-        Assert.Equal(BusterProfile.X3.GetDamage(kind),shot.BaseDamage);
+        Assert.Equal(BusterProfile.X3.GetDamage(kind,kind == PlayerWeaponKind.Lemon),shot.BaseDamage);
         Assert.Equal(kind != PlayerWeaponKind.Charged,shot.Damage > 0);
         Assert.Equal(shot.OriginalState.CanDamage,shot.Damage > 0);
         // Equipment/profile selection for later shots cannot change an already spawned projectile.
