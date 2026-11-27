@@ -364,9 +364,9 @@ public abstract class Enemy : Sprite
 
         return attacker switch
         {
-            BusterLemon lemon => lemon.DashLemon ? 2 : 1,
-            BusterSemiCharged => 2,
-            BusterCharged => 4,
+            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Lemon } buster => buster.IsDashBuster ? 2 : 1,
+            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.SemiCharged } => 2,
+            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Charged } => 4,
             _ => damage
         };
     }

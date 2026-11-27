@@ -25,6 +25,10 @@ def armor_dash_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("armor_dash_probe.py")))["armor_dash_probe"](game)
 
 
+def buster_probe(game):
+    return runpy.run_path(str(Path(__file__).with_name("buster_probe.py")))["buster_probe"](game)
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
@@ -871,6 +875,7 @@ def main():
     parser.add_argument("--full-inventory", action="store_true", help="Controlled reviewed inventory flags; not a controller-only route")
     parser.add_argument("--probe-armor", action="store_true", help="Capture sixteen reviewed armor combinations")
     parser.add_argument("--probe-armor-dash", action="store_true", help="Controlled X2/X3 inventory and jump/dash input traces")
+    parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
@@ -957,6 +962,7 @@ def main():
                           (navigation_video_probe(game) if args.probe_navigation_video else "") +
                           (opening_input_probe(game) if args.probe_opening_input else "") + (armor_probe(game) if args.probe_armor else "") +
                           (armor_dash_probe(game) if args.probe_armor_dash else "") +
+                          (buster_probe(game) if args.probe_buster else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +

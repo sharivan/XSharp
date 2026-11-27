@@ -7,13 +7,15 @@ namespace XSharp.Engine.Entities.Weapons;
 /// so changing stage content never changes an in-flight shot's source art or audio.</summary>
 public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 {
-    public BusterProfile Profile => Engine.PlayerBuster;
+    public virtual BusterProfile Profile => Engine.PlayerBuster;
     protected abstract PlayerWeaponKind Kind { get; }
+    public PlayerWeaponKind BusterKind => Kind;
+    public virtual bool IsDashBuster => this is BusterLemon { DashLemon: true };
     public OriginalGame WeaponGame => Profile.SourceGame ?? Engine.CurrentGame;
     public bool UsesOriginalWeaponDamage => Profile.SourceGame.HasValue;
     public byte NativeWeaponIndex => Kind switch
     {
-        PlayerWeaponKind.Lemon => this is BusterLemon { DashLemon: true } ? (byte)6 : (byte)0,
+        PlayerWeaponKind.Lemon => IsDashBuster ? (byte)6 : (byte)0,
         PlayerWeaponKind.SemiCharged => 1, PlayerWeaponKind.Charged => 3,
         _ => throw new System.InvalidOperationException("Unsupported buster level.")
     };

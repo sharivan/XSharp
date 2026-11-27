@@ -1,0 +1,191 @@
+using System;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+public readonly record struct X3BusterState(byte Id, byte Routine, byte State, byte Substate,
+    bool CanDamage, byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame,
+    ushort AnimationScript, ushort HitboxAddress);
+
+/// <summary>X3 USA $01:88D2/8974/8FA2 basic X buster. Coordinates and velocities use
+/// native 16.8 / 8.8 units internally; no ROM, scene, rendering or audio is required.</summary>
+[Serializable]
+public sealed class X3BusterControl
+{
+    private byte id, routine, state, substate, animationSelector, remaining;
+    private int x, y, entry;
+    private short vx, vy;
+    private ushort hitboxAddress = 0xB7FB;
+    private bool right, alive, canDamage, animationInitialized;
+    private Vector impact;
+
+    public bool Alive => alive;
+    public bool CanDamage => alive && canDamage;
+    public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
+    public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), FixedSingle.FromRawValue(-vy << 8));
+    private byte Sheet => id == 0 ? (byte)8 : id == 1 ? (byte)14 : (byte)158;
+    private X3BusterAnimationScript Script => X3BusterAnimationData.Get(Sheet, animationSelector);
+    private X3BusterAnimationEntry Image => Script.Entries[entry];
+    public X3BusterState OriginalState => new(id, routine, state, substate, CanDamage,
+        remaining, animationInitialized ? Image.Flags : (byte)0,
+        animationInitialized ? Image.Frame : (byte)0,
+        animationInitialized ? (ushort)(Script.Address + entry * 3) : (ushort)0, hitboxAddress);
+
+    /// <param name="position">Gun position including the native slot's retained fractional bytes.</param>
+    public void Initialize(byte weaponId, bool facingRight, Vector position)
+    {
+        if (weaponId is not (0 or 1 or 3)) throw new ArgumentOutOfRangeException(nameof(weaponId));
+        id = weaponId; right = facingRight; alive = true; routine = 2; state = substate = 0;
+        x = position.X.RawValue >> 8; y = position.Y.RawValue >> 8;
+        vx = (short)((right ? 1 : -1) * (id == 0 ? 1024 : 1536)); vy = 0;
+        canDamage = id != 3; animationInitialized = false; entry = remaining = 0;
+        hitboxAddress = 0xB7FB;
+        if (id != 3) SetAnimation(id == 0 ? (byte)4 : (byte)0);
+    }
+
+    /// <summary>$01:8BA0 indexes X's image (not its animation selector). A zero entry rejects a shot.</summary>
+    public static bool TryGunOrigin(Vector player, byte playerImage, bool facingRight, out Vector origin)
+    {
+        int image = playerImage & 127;
+        int index = image < X3BusterAnimationData.GunImages.Length ? X3BusterAnimationData.GunImages[image] : 0;
+        if (index == 0) { origin = default; return false; }
+        int dy = (sbyte)X3BusterAnimationData.GunOffsets[index];
+        int dx = (sbyte)X3BusterAnimationData.GunOffsets[index + 1];
+        origin = new(player.X.Floor() + (facingRight ? -dx : dx), player.Y.Floor() + dy);
+        return true;
+    }
+
+    public Box Hitbox
+    {
+        get
+        {
+            int dx = 0, dy = 0, halfX = 4, halfY = 4;
+            if (hitboxAddress != 0xB7FB)
+            {
+                byte[] data = id == 1 ? X3BusterAnimationData.SemiHitboxes : X3BusterAnimationData.ChargedHitboxes;
+                int index = hitboxAddress - (id == 1 ? 0xB7FF : 0xB867);
+                dx = (sbyte)data[index]; dy = (sbyte)data[index + 1]; halfX = data[index + 2]; halfY = data[index + 3];
+            }
+            return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
+        }
+    }
+
+    /// <summary>$04:CC5C uses inclusive integer edges for native weapon contact.</summary>
+    public static bool Intersects(Box first, Box second)
+    {
+        first = first.RoundOriginToFloor(); second = second.RoundOriginToFloor();
+        return first.Left <= second.Right && first.Right >= second.Left && first.Top <= second.Bottom && first.Bottom >= second.Top;
+    }
+
+    /// <summary>$04:D781 positions the impact using half the inclusive overlap.</summary>
+    public static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin)
+    {
+        enemy = enemy.RoundOriginToFloor(); weapon = weapon.RoundOriginToFloor();
+        int Axis(int center, int half, int otherCenter, int otherHalf, int fallback)
+        {
+            int overlap = half + otherHalf - System.Math.Abs(center - otherCenter) + 1;
+            if (otherHalf < overlap) return fallback;
+            return center < otherCenter ? center + half - (overlap >> 1) : center - half + (overlap >> 1);
+        }
+        return new(Axis(enemy.Center.X.Floor(), enemy.Width.Floor() / 2, weapon.Center.X.Floor(), weapon.Width.Floor() / 2, weaponOrigin.X.Floor()),
+            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor() / 2, weapon.Center.Y.Floor(), weapon.Height.Floor() / 2, weaponOrigin.Y.Floor()));
+    }
+
+    public void Hit(bool lethal, Vector contact)
+    {
+        if (!CanDamage) return;
+        routine = lethal ? (byte)6 : (byte)8;
+        if (!lethal) state = substate = 0;
+        canDamage = false; impact = contact;
+    }
+
+    /// <summary>Charged reflection uses routine 4's expansion animation; normal shots reverse next update.</summary>
+    public bool Reflect()
+    {
+        if (!CanDamage) return false;
+        routine = 4; state = substate = 0; canDamage = false; impact = Origin; return true;
+    }
+
+    public void Step(Vector player, byte playerImage, int cameraX, int cameraY)
+    {
+        if (!alive) return;
+        if (id == 0)
+        {
+            if (routine is 6 or 8) { alive = false; return; }
+            if (routine == 4) { vx = unchecked((short)-vx); vy = 768; routine = 2; return; }
+            short displacement = unchecked((short)(vx + (canDamage ? (right ? 64 : -64) : 0)));
+            x = Wrap(x + displacement); y = Wrap(y - vy);
+            vx = (short)System.Math.Clamp((int)displacement, -1536, 1536);
+            if (!InBounds(cameraX, cameraY)) { alive = false; return; }
+            AdvanceAnimation(); return;
+        }
+        if (routine == 6) { routine = 2; canDamage = true; }
+        if (routine is 4 or 8)
+        {
+            if (state == 4) { alive = false; return; }
+            if (state == 0)
+            {
+                x = (impact.X.Floor() << 8) | (x & 255); y = (impact.Y.Floor() << 8) | (y & 255);
+                state = 2; SetAnimation(routine == 4 ? (byte)3 : (byte)2);
+            }
+            else
+            {
+                if ((Image.Flags & 128) != 0)
+                {
+                    if (routine == 4) { routine = 8; state = 4; return; }
+                    state = 4;
+                }
+                AdvanceAnimation();
+            }
+            UpdateChargedHitbox(); return;
+        }
+
+        if (state == 0)
+        {
+            if (substate == 0) { substate = 1; canDamage = true; SetAnimation(0); }
+            if ((Image.Flags & 128) != 0) { state = 2; substate = 0; }
+            AdvanceAnimation();
+            if (TryGunOrigin(player, playerImage, right, out Vector gun))
+            {
+                x = (gun.X.Floor() << 8) | (x & 255);
+                // Semi charges leave Y at its initial value; full charges follow both axes.
+                if (id == 3) y = (gun.Y.Floor() << 8) | (y & 255);
+            }
+            if (id == 1) hitboxAddress = (ushort)(0xB7FF + (Image.Flags & 127));
+        }
+        else
+        {
+            bool initialized = substate == 0;
+            if (initialized)
+            {
+                substate = 1; canDamage = true; vx = (short)((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
+                SetAnimation(1);
+                if (id == 1) hitboxAddress = 0xB80F;
+            }
+            // Full-charge initialization returns before motion; semi-charge initialization falls through.
+            if (!initialized || id == 1) { x = Wrap(x + vx); AdvanceAnimation(); }
+        }
+        UpdateChargedHitbox();
+        if (!InBounds(cameraX, cameraY)) { routine = 8; state = 4; canDamage = false; }
+    }
+
+    private void UpdateChargedHitbox()
+    {
+        if (id == 3 && animationInitialized) hitboxAddress = (ushort)(0xB867 + (Image.Flags & 15) * 4);
+    }
+    private void SetAnimation(byte selector)
+    {
+        animationSelector = selector; entry = 0; animationInitialized = true; remaining = Image.Duration;
+    }
+    private void AdvanceAnimation()
+    {
+        remaining = unchecked((byte)(remaining - 1));
+        if (remaining != 0) return;
+        entry = (Image.Flags & 128) != 0 ? Script.Loop : entry + 1; remaining = Image.Duration;
+    }
+    private bool InBounds(int cameraX, int cameraY) => unchecked((ushort)((x >> 8) - cameraX + 32)) < 320 &&
+        unchecked((ushort)((y >> 8) - cameraY + 32)) < 288;
+    private static int Wrap(int value) => (value << 8) >> 8;
+}

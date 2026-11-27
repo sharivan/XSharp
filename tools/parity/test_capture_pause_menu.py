@@ -8,6 +8,15 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_basic_x3_buster_probe_reads_the_weapon_pool_and_real_image_fields(self):
+        source = capture.buster_probe("X3")
+        self.assertIn("0x10D8+slot*64", source)
+        self.assertIn('memory.read_u8(b+23,"WRAM")', source)
+        self.assertIn('memory.read_u8(0x9EF,"WRAM")', source)
+        self.assertIn('event.on_bus_write', source)
+        self.assertNotIn("memory.write_u24", source)
+        self.assertNotIn("memory.write_u16", source)
+        with self.assertRaises(ValueError): capture.buster_probe("X2")
     def test_armor_dash_probe_is_controlled_and_rejects_a_nonplayable_setup(self):
         source=capture.armor_dash_probe('X2')
         self.assertIn('memory.write_u8(8144,case[2],"WRAM")',source)

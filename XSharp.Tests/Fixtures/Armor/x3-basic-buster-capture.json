@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "captureDate": "2026-11-27",
+  "trace": "x3-basic-buster.csv",
+  "traceSha256": "f2f6ecf03d9abe9bd7883096a089bca53c4cfffa60046488ca462ec1bf853ecb",
+  "scriptSha256": "72D0118BBB6930B9CF659E459A235FA293F6A99F86382E27AD8BCD57913EE6B8",
+  "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
+  "rows": 158,
+  "scope": "Controlled unarmored X3 basic buster: ordinary Shot input in an already initialized intro-stage scene; equipment/chip bytes cleared before each case. No player-coordinate, palette, camera or collision writes.",
+  "comparison": "Initial gun placement, position and controller state on all rows; velocity and animation except full-charge uninitialized slot fields; hitbox address after initialization. Image index masks the native image-byte high bit.",
+  "limitations": [
+    "Idle firing only; no whole-stage, moving-player gun-pose or OAM parity claim.",
+    "Visual trails, native slot reuse and native X3 charge-admission timing remain separate work.",
+    "Impact/reflection paths have source review and focused controller tests; this trace does not include enemy contacts."
+  ]
+}

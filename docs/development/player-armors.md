@@ -113,7 +113,9 @@ are **not implemented by the initial-hit damage rules**.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- Arm upgrades, X3 basic buster review, cross/combined shots and chip Hyper Charge.
+- Arm upgrades, cross/combined shots and chip Hyper Charge.
+- X3 gun-pose subframes, native charge admission, projectile OAM/trails and optional
+  native weapon-slot reuse. Basic projectile simulation is implemented below.
 - Neon Jump: source-backed charge-shot state reset and same-frame jump handling.
 - X2 Giga Crush energy/weapon and X3 timed barrier, recovery and chip effects.
 - Blue/pink capsule controller integration and campaign chip restrictions.
@@ -215,6 +217,70 @@ controller state. Real Player tests cover X3 upward/chip behavior under all four
 base player profiles and an in-flight raw-scalar snapshot. Ordinary motion
 between the isolated dash windows is not claimed as complete X3 physics parity.
 Armor graphics, effects and direction-double-tap admission remain pending.
+
+## X3 basic buster simulation
+
+`MegaManX3BusterProfile` now creates `NativeX3Buster` for normal, semi-charged
+and fully charged shots, independently of the current stage's source game.
+The core `X3BusterControl` implements the reviewed dispatchers at `$01:88D2`,
+`$01:8974` and `$01:8FA2`. The prior generic animation-driven projectile is
+still available to custom profiles; selecting a custom profile with X3 as its
+sound/art source does not implicitly replace its configured motion policy.
+
+The normal shot adds `0040/256` speed **before movement**, then clamps stored
+speed to `0600/256`. Its saturated displacement is therefore `0640/256` while
+the displayed stored speed remains `0600/256`. Semi-charge preparation follows
+the player's integer X, retaining the weapon slot's fraction and initial Y.
+Fully charged preparation follows both X and Y, using the gun-bearing image
+table at `$39:9000/9064`. Its shorter two-entry preparation script is different
+from X2's three-entry script. Full-charge flight initializes `0800/256` speed
+and returns without displacement; semi-charge flight initializes `0600/256`
+and moves in the same update. Offscreen bounds are X3's `+20/0140` horizontal
+and `+20/0120` vertical unsigned tests, not X2's smaller vertical margin.
+
+Projectile state and geometry use the extracted script durations/flags and
+collision tables. Reflection and lethal/nonlethal contact select their own
+native dispatch branches. Impact placement uses `$04:D781`'s half-inclusive-
+overlap calculation. The host adapter bypasses ordinary world physics so native
+displacement is not applied twice. Legacy enemies/bosses recognize the common
+buster-kind identity for their existing receiving-damage policies. The profile
+is retained by each spawned shot, and its entity/assets are explicitly declared
+during level precache.
+
+`tools/parity/extract_x3_buster.py` regenerates both the original-code receipt
+and `X3BusterAnimationData.g.cs`; `--check` verifies them against the pinned USA
+revision. It extracts data and records reviewed assembly spans, without claiming
+to transpile arbitrary code. Reproduce with:
+
+```text
+python tools/parity/extract_x3_buster.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+python tools/parity/capture_pause_menu.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --bizhawk "C:/Program Files/BizHawk/EmuHawk.exe" --output <empty-directory> --state <naturally-initialized-native-state> --wait-frames 0 --probe-buster
+```
+
+The muted capture clears only armor/chip inventory before ordinary Shot input.
+It uses the weapon pool at `$10D8` (eight 64-byte slots), actual image field
+`+17`, and the player's gun-bearing image at `$09EF`. The test fixture contains
+**158 original states** across five projectile lifetimes in three charging
+cases. Tests compare initial integer gun placement, position, dispatcher state,
+velocity, animation countdown/flags/image/script and initialized collision
+pointer. The full-shot initializer deliberately leaves velocity/animation from
+the previous slot; those unwritten initial fields are excluded. Native image
+comparison masks its high bit. The capture manifest retains the ROM revision,
+input-state, generated Lua and CSV hashes.
+
+This is **not complete X3 buster parity**. The adapter currently projects the
+existing weapon sheet and representative gun-bearing images for the host's
+movement states. Its walking/jump subframe pose clock, native OAM and full-shot
+visual trail (`$01:9105`, effect34) still need integration. The optional native
+pool's fractional-slot reuse and exact player charge/admission timing also
+remain pending. The fixture proves the isolated idle-shot controller; it does
+not prove an entire level, moving-player placement or contact against an
+original-game enemy. Focused source-backed tests cover reflection/contact and
+controller serialization; hosted tests cover factory/audio/identity and motion.
+The milestone passes 106 focused engine tests (including the existing X2
+buster and armor regressions), 18 capture-tool tests and both source-receipt
+checks. Demo and Sandbox builds pass. This does not replace the broader suite's
+baseline limitations recorded below.
 
 ## Initial milestone validation
 

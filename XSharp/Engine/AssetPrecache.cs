@@ -57,6 +57,8 @@ public abstract partial class BaseEngine
 
     private void CompleteLevelPrecache()
     {
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.NativeX3Buster>();
         PrecacheNativePauseMenu();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);

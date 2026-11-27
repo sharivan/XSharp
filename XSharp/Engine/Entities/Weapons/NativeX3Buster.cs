@@ -1,0 +1,97 @@
+using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Weapons;
+
+/// <summary>Engine adapter for the unarmored X3 buster. Native simulation owns flight,
+/// preparation and collision; the existing weapon sheet supplies presentation.</summary>
+public sealed class NativeX3Buster : BusterWeapon
+{
+    private X3BusterControl control = new();
+    private BusterProfile profile;
+    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
+    public byte WeaponId { get; set; }
+    public override BusterProfile Profile => profile ?? base.Profile;
+    public override bool IsDashBuster => false;
+    protected override PlayerWeaponKind Kind => WeaponId switch
+    {
+        0 => PlayerWeaponKind.Lemon, 1 => PlayerWeaponKind.SemiCharged, 3 => PlayerWeaponKind.Charged,
+        _ => throw new InvalidOperationException("Unsupported basic X3 buster weapon index.")
+    };
+    public X3BusterState OriginalState => control.OriginalState;
+    protected override FixedSingle GetBaseDamage() => Profile.GetDamage(Kind);
+
+    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); profile = Engine.PlayerBuster;
+        Direction = PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
+        DefaultDirection = Direction.RIGHT;
+        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
+        if (X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage,
+            Direction == Direction.RIGHT, out Vector gun)) Origin = gun;
+        control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin);
+        Sync(); PlayShotSound();
+    }
+    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (FrameCounter != 0)
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Sync();
+        if (!control.Alive) Kill();
+    }
+
+    // These are source gun-bearing images for each host state. The current host's
+    // legacy animation clock is not an X3 OAM clock; walking/jump subframe pose
+    // projection remains separate from the verified projectile controller.
+    private byte PlayerImage => PlayerOwner.State switch
+    {
+        PlayerState.WALK or PlayerState.PRE_WALK => 13,
+        PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP => 32,
+        PlayerState.FALL => 34,
+        PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.POST_DASH => 57,
+        PlayerState.WALL_SLIDE => 74,
+        PlayerState.LADDER => 84,
+        _ => 49
+    };
+
+    private void Sync()
+    {
+        Origin = control.Origin; Velocity = control.Velocity;
+        Damage = control.CanDamage ? Profile.GetDamage(Kind) : 0;
+        var state = control.OriginalState;
+        string sequence = Kind switch
+        {
+            PlayerWeaponKind.Lemon => "LemonShot",
+            PlayerWeaponKind.SemiCharged => state.Routine == 4 ? "SemiChargedShotExplode" : state.Routine == 8 && state.State != 4 ? "SemiChargedShotHit" : state.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot",
+            _ => state.Routine == 4 ? "ChargedShotExplode" : state.Routine == 8 && state.State != 4 ? "ChargedShotHit" : state.State == 0 ? "ChargedShotFiring" : "ChargedShot"
+        };
+        if (CurrentAnimation?.Name != Profile.Sequence(sequence)) SetCurrentAnimationByName(Profile.Sequence(sequence), 0);
+        // Render clock never gates native flight. Existing sheet frames are a
+        // presentation fallback until native X3 OAM composition is imported.
+        Animating = true;
+    }
+    public override bool CanHit(Enemy enemy) => Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    public override void Reflect()
+    {
+        if (control.Reflect()) { Damage = 0; PlayReflectionSound(); }
+    }
+    protected override Box GetHitbox() => Direction == Direction.LEFT ? control.Hitbox.Mirror(Vector.NULL_VECTOR) : control.Hitbox;
+    protected override void DoPhysics() { }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!control.CanDamage) return;
+        base.OnHit(enemy, damage);
+        // Native integer overlap contact, with projectile fractions retained by the model.
+        Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+        control.Hit(enemy.Health <= damage, contact); Damage = 0;
+    }
+    protected override void OnDeath() { PlayerOwner.NotifyShotEnded(WeaponId != 0); base.OnDeath(); }
+}
