@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "armorBits": 2,
+  "chipBits": 0,
+  "weaponSlots": 9,
+  "nativeCounterBefore": 38,
+  "rows": 1277,
+  "comparedOrbRows": 819,
+  "comparedCrossRows": 325,
+  "traceSha256": "3ebfcbf690a4d0f606c24af5202e1967a0787f723006dc5f09936a5a711e169a",
+  "scriptSha256": "73BBB6A2EDEEE94FA922324085CD648B4742486BBD01B1306201FFCE7135F2BB",
+  "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
+  "method": "Ordinary Shot holds/releases/second presses with matching arm upgrade equipped; no coordinates, camera, stage, collision or palettes are written.",
+  "limitations": [
+    "Headless projectile models; these arm upgrades are not yet wired into Player input or native OAM/trail rendering.",
+    "Only the captured core/orbiter/fusion/cross windows are compared; no complete level parity claim.",
+    "Impact/reflection/detach behavior has source review and focused tests, not original-enemy contact capture."
+  ]
+}

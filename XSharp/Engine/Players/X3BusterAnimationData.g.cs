@@ -17,10 +17,27 @@ internal static class X3BusterAnimationData
         (158, 1) => new(0xD3B0, [new(2, 0x00, 3), new(2, 0x00, 4), new(2, 0x80, 2)], 0),
         (158, 2) => new(0xD3BB, [new(2, 0x01, 5), new(2, 0x01, 6), new(2, 0x81, 5)], 2),
         (158, 3) => new(0xD3C6, [new(2, 0x00, 7), new(2, 0x00, 8), new(2, 0x00, 7), new(2, 0x00, 9), new(2, 0x00, 10), new(2, 0x80, 11)], 5),
+        (58, 0) => new(0xD530, [new(16, 0x00, 0), new(16, 0x80, 1)], 0),
+        (58, 1) => new(0xD538, [new(16, 0x80, 1)], 0),
+        (58, 2) => new(0xD53D, [new(2, 0x00, 2), new(2, 0x00, 3), new(2, 0x00, 4), new(2, 0x00, 5), new(2, 0x80, 6)], 0),
+        (58, 3) => new(0xD54E, [new(16, 0x80, 7)], 0),
+        (58, 4) => new(0xD553, [new(16, 0x80, 8)], 0),
+        (58, 5) => new(0xD558, [new(2, 0x00, 9), new(2, 0x00, 10), new(2, 0x80, 11)], 0),
+        (84, 0) => new(0xD567, [new(9, 0x00, 0), new(8, 0x00, 1), new(7, 0x01, 2), new(6, 0x00, 3), new(4, 0x00, 4), new(4, 0x80, 5)], 0),
+        (84, 1) => new(0xD57B, [new(2, 0x00, 6), new(2, 0x00, 7), new(2, 0x00, 8), new(2, 0x80, 9)], 0),
         _ => throw new System.ArgumentOutOfRangeException(nameof(selector))
     };
     internal static readonly byte[] GunImages = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 24, 26, 28, 30, 32, 34, 0, 0, 0, 0, 0, 36, 38, 40, 42, 44, 46, 48, 0, 0, 0, 0, 0, 0, 50, 52, 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 58, 0, 0, 0, 58, 58, 0, 0, 58, 58, 0, 0, 58, 58, 0];
     internal static readonly byte[] GunOffsets = [0, 0, 250, 230, 249, 230, 251, 230, 250, 230, 250, 230, 250, 230, 249, 230, 252, 230, 251, 230, 251, 230, 249, 227, 247, 233, 247, 234, 248, 233, 249, 233, 250, 231, 251, 232, 249, 233, 252, 236, 254, 238, 250, 236, 247, 233, 252, 242, 252, 242, 252, 226, 252, 226, 1, 223, 247, 242, 253, 232];
     internal static readonly byte[] SemiHitboxes = [0, 5, 9, 9, 0, 0, 13, 13, 255, 0, 16, 9, 241, 0, 16, 9, 241, 0, 16, 9, 0, 0, 11, 11];
     internal static readonly byte[] ChargedHitboxes = [5, 0, 20, 16, 253, 0, 13, 9];
+    internal static readonly byte[] ArmOrbHitboxes = [254, 0, 15, 18, 0, 0, 8, 8];
+    internal static readonly byte[] ArmOrbOffsets = [4, 250, 8, 0, 0, 7];
+    internal static readonly byte[] ArmOrbSeeds = [0, 0, 24, 48];
+    internal static readonly byte[] ArmOrbDetach = [16, 240];
+    internal static readonly byte[] ArmOrbPattern = [1, 2, 0, 0, 0, 255, 1, 2, 0, 0, 0, 254, 1, 2, 0, 0, 0, 250, 1, 2, 0, 0, 0, 253, 1, 2, 0, 0, 0, 253, 1, 2, 0, 0, 0, 250, 1, 2, 0, 0, 0, 254, 1, 2, 0, 0, 0, 255, 1, 6, 0, 0, 0, 1, 1, 6, 0, 0, 0, 2, 1, 6, 0, 0, 0, 6, 1, 6, 0, 0, 0, 3, 1, 6, 0, 0, 0, 3, 1, 6, 0, 0, 0, 6, 1, 6, 0, 0, 0, 2, 1, 6, 0, 0, 0, 1, 0];
+    internal static readonly byte[] ArmCrossHitboxes = [0, 0, 16, 16, 0, 0, 8, 9];
+    internal static readonly byte[] ArmCrossMotion = [0, 24, 0, 0, 0, 0, 6, 0, 0, 127, 0, 8, 128, 1, 6, 0, 0, 127, 0, 8, 128, 254, 6, 0, 0, 96, 0, 6, 192, 0, 4, 0, 0, 96, 0, 6, 64, 255, 4, 0];
+    internal static readonly byte[] ArmCrossStart = [84, 1, 45, 221, 58, 0, 240, 220];
+    internal static readonly byte[] ArmCrossImpact = [158, 3, 117, 220, 58, 5, 240, 220];
 }

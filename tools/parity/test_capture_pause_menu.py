@@ -8,6 +8,15 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_upgraded_arm_probe_equips_arms_and_includes_the_ninth_weapon_slot(self):
+        source=capture.buster_arms_probe("X3")
+        self.assertIn('memory.write_u8(0x1FD1,2,"WRAM")',source)
+        self.assertIn('memory.write_u8(0x1FD7,0,"WRAM")',source)
+        self.assertEqual(2,source.count('for slot=0,8 do'))
+        self.assertIn('"cross",201,224',source)
+        self.assertNotIn('memory.write_u16',source)
+        self.assertNotIn('memory.write_u24',source)
+        with self.assertRaises(ValueError):capture.buster_arms_probe("X2")
     def test_charge_probe_uses_equipped_arms_only_for_the_upgraded_cases(self):
         source = capture.buster_charge_probe("X3")
         self.assertIn('{"arms140",140,2}',source)
