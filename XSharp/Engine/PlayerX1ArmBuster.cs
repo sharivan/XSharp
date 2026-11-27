@@ -1,0 +1,24 @@
+using System.Linq;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Gameplay.X1;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    internal bool CanAllocateX1ArmPart(Player owner) => Entities.Count < Consts.MAX_ENTITIES &&
+        (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon => weapon.Shooter == owner &&
+            !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning)) < 8);
+
+    internal bool FireX1ArmShot(Player owner, byte pose)
+    {
+        if (!CanAllocateX1ArmPart(owner)) return false;
+        var direction = owner.NativeArmShotDirection;
+        var origin = X1ArmBusterControl.GunOrigin(owner.RequestedPhysicsOrigin, pose, direction == Direction.RIGHT);
+        X1ArmBusterWeapon root = Entities.Create<X1ArmBusterWeapon>(new
+        { PlayerOwner = owner, PoseIndex = pose, Origin = origin, InitialDirection = direction });
+        owner.shots++; owner.shootingCharged = true; root.Spawn();
+        return true;
+    }
+}

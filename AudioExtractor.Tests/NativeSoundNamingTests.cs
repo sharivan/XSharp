@@ -9,6 +9,8 @@ public sealed class NativeSoundNamingTests
 {
     [Theory]
     [InlineData("X1", 0x38, "Ride Armor Jump", "ride-armor-jump")]
+    [InlineData("X1", 3, "Buster Charge", "buster-charge")]
+    [InlineData("X1", 5, "Buster Arm Wave", "buster-arm-wave")]
     [InlineData("X2", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     [InlineData("X3", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     public void SemanticRenamePreservesAliasesHashesAndResumableClipIdentity(string game, int command, string displayName, string slug)

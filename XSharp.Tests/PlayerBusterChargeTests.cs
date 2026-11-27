@@ -108,7 +108,7 @@ public sealed partial class LadderGapPhysicsTests
             Consts.HITBOX, 1, true);
         names["X Charging Effects"] = sheets.Count; sheets.Add(effects);
         var actions = (Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
-        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged),typeof(X2StoredBuster),typeof(X2PurpleBuster)})
+        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon)})
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var player = CapturePlayer();
         Set("player",engine.Entities.GetReferenceTo<Player>(player));

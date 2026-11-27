@@ -1206,6 +1206,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         ResetBodyBarrier();
         nativeChargeControl = null;
+        nativeX1Charge = null;
         nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
         nativeArmFallRemainder = false;
         armorAirDashControl?.Cancel(resetBudget: true);
@@ -3443,14 +3444,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void CancelBusterCharge()
     {
+        nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
         nativeArmFallRemainder = false;
-        if (UsesNativeCharge)
-            Engine.StopNativeChargeSound(NativeChargeGame);
+        if (NativeChargeSoundGame is {} chargeGame)
+            Engine.StopNativeChargeSound(chargeGame);
         // A stored second shot has phase zero, so charging is already false.
         // Its blink and particle entity still need to be cleared on cancellation.
-        if (!charging && !UsesNativeCharge) return;
+        if (!charging && NativeChargeSoundGame == null) return;
         charging = false;
         chargingFrameCounter = chargingFrameCounter2 = 0;
         PaletteName = Engine.NormalPlayerPalette;
@@ -3637,6 +3639,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
 
+        if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
+        {
+            UpdateX1BusterInput();
+            return;
+        }
         if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateNativeBusterInput();
@@ -3761,6 +3768,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
+        if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
+        {
+            UpdateX1ChargeEffects();
+            return;
+        }
         if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateNativeChargeEffects();

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "method": "Only armor inventory written; ordinary Shot input; post-update small-actor memory, including visibility and full 32-byte slots. No sprite/position/palette writes.",
+  "files": {
+    "x1-arm-trails.csv": {
+      "sha256": "ea80d365e97cc8a3e197c57560d7ab12c222f3b4e10a625ded9db59289fc2617"
+    }
+  }
+}

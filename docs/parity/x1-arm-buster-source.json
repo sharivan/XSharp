@@ -163,7 +163,25 @@
     4,
     7
   ],
+  "trailHistoryOffsets": [
+    8,
+    16,
+    24,
+    28
+  ],
+  "trailSelectors": [
+    5,
+    5,
+    6,
+    7
+  ],
   "source": [
+    {
+      "address": "81A163",
+      "length": 82,
+      "bytes": "A601D016E6016418A90E8516A97F851CA60BBDCFBD22078F846BC210A900EBA50BA8A60CBD3A0038F9D3BDA8C220E210B71A10045C988382A200890040F002A202861229FF1F8505C8C8B71A85085CB48082",
+      "interpretation": "Small trail actor00: subid selects animation and history offset; bit4000 selects render class, not vertical flip."
+    },
     {
       "address": "83898E",
       "length": 688,

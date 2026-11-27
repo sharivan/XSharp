@@ -19,4 +19,5 @@ internal static class X1ArmBusterData
     internal static readonly byte[] FlightModes = [0, 8, 0, 3, 1, 5];
     internal static readonly short[] VerticalOffsets = [0, -12, 12];
     internal static readonly byte[] Delays = [1, 4, 7];
+    internal static readonly byte[] TrailHistoryOffsets = [8, 16, 24, 28];
 }

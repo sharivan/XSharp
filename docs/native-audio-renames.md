@@ -14,7 +14,9 @@ Another format, encoder or quality may change original cache filenames; game/con
 | --- | --- | --- |
 | X1 | `ac4c23bbb85a9a78828da3e4b516060a6d95fdb57b82d9122553620e39e3eb25.flac` | `x1-01-light-projectile-launch.flac` |
 | X1 | `60c1a08364a4aa8b90d9879fe57ecd724ed838555d18e4ecd831342ea2349170.flac` | `x1-02-buster-charged-shot.flac` |
+| X1 | `4107f00e1d9ae5f2b3ff0b4130d6cf516f110d457c357d30e664a3a865847911.flac` | `x1-03-buster-charge.flac` |
 | X1 | `a4c345dd95608bb0cb043a6b68daa9edb2dccbd61b247f0c13578f8ecb3ad71c.flac` | `x1-04-buster-semi-charged-shot.flac` |
+| X1 | `e5bedcecd9db196c918a72e0083209a8247fe1d12961dc71ed90d28ebe6c00c7.flac` | `x1-05-buster-arm-wave.flac` |
 | X1 | `0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac` | `x1-08-x-jump.flac` |
 | X1 | `e8bcb147dc440fa7a5bb38f6f2e2e3e29dcf3e05ff0d0b9958538b966484697b.flac` | `x1-09-damage-impact.flac` |
 | X1 | `a55e6a940384ea922c128fa294c5700f1734d8f2e7d05cd76bbcc0b819353ae4.flac` | `x1-0C-health-fill-tick.flac` |
@@ -136,4 +138,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 
-Current inventory: 123 renamed audio files and 123 renamed individual manifests.
+Current inventory: 125 renamed audio files and 125 renamed individual manifests.

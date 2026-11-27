@@ -149,14 +149,20 @@ public sealed class X1ArmBusterControl
 
     public bool TryHistory(byte offset, out Vector position)
         => TryHistory(offset, out position, out _);
-    public bool TryHistory(byte offset, out Vector position, out bool flip)
+    // $86:BDD3, indexed by the small actor's subid. Bit4000 in history is
+    // render-queue selection ($81:A19D), never a vertical sprite flip.
+    public static byte TrailHistoryOffset(int subid) => subid is >= 0 and < 4 ? X1ArmBusterData.TrailHistoryOffsets[subid] :
+        throw new ArgumentOutOfRangeException(nameof(subid));
+    public bool TryHistory(byte offset, out Vector position, out bool alternateRenderQueue)
     {
         int index = unchecked((byte)(trailIndex-offset))/4;
         position = new(FixedSingle.FromSubpixels(historyX[index]),FixedSingle.FromSubpixels(historyY[index]));
-        flip = historyFlip[index];
+        alternateRenderQueue = historyFlip[index];
         return historyWritten[index];
     }
-    private static int Wrap(int value) => value & 0xFFFFFF;
+    // Keep the SNES 24-bit wrap, sign extending when projecting it into the
+    // host's signed fixed-point world (not saturating negative coordinates).
+    private static int Wrap(int value) => (value << 8) >> 8;
     private void UpdateBounds(int cameraX,int cameraY) => inBounds =
         (ushort)((x >> 8)-cameraX+32) < 320 && (ushort)((y >> 8)-cameraY+16) < 256;
     private void SetAnimation(byte id) { selector = id; entry = 0; remaining = Script.Entries[0].Duration; animationInitialized = true; }

@@ -31,6 +31,10 @@
     <None Update="Fixtures/Armor/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/armor-poses/*-pose-map.json" Link="Fixtures/Armor/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/armor-poses/x3-arm-weapon-sprites.json" Link="Fixtures/Armor/x3-arm-weapon-sprites.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/armor-poses/x1-arm-weapon-sprites.json" Link="Fixtures/Armor/x1-arm-weapon-sprites.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/armor-poses/x3-buster-weapon-sprites.json" Link="Fixtures/Armor/x3-buster-weapon-sprites.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x3-buster-damage-source.json" Link="Fixtures/Armor/x3-buster-damage-source.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp/Assets/Sprites/X/X1ArmBuster.png" Link="Fixtures/Armor/x1-arm-native.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/armor-poses/*-charge-particles.json" Link="Fixtures/Armor/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/X/X3ArmBuster.png" Link="Fixtures/Armor/x3-arm-native.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X3/Profiles/buster.json" Link="Fixtures/Armor/x3-buster-profile.json" CopyToOutputDirectory="PreserveNewest" />

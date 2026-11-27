@@ -6,6 +6,7 @@ from pathlib import Path
 
 SHA1 = "449A00631208FBCC8D58209E66D0D488674B7FB1"
 SPANS = [
+    (0x81A163, 0x81A1B5, "Small trail actor00: subid selects animation and history offset; bit4000 selects render class, not vertical flip."),
     (0x83898E, 0x838C3E, "X1 projectile02: preparation marker creates variant04 then02, staggered flight, signed gravity oscillation, reflection, impact and independent history drain."),
     (0x828174, 0x82823E, "Signed gravity integration and 24-bit movement: up-positive VY; subtract/add unsigned gravity before displacement."),
     (0x80D3F3, 0x80D450, "Eight player-weapon slots1228..1428, update order and projectile dispatch through F6A5."),
@@ -41,7 +42,8 @@ def extract(rom):
         verticalSpeeds=[int.from_bytes(read(0x86BE81+i*2, 2), "little", signed=True) for i in range(3)],
         flightModes=list(read(0x86BE87, 6)),
         verticalOffsets=[int.from_bytes(read(0x86BE8D+i*2, 2), "little", signed=True) for i in range(3)],
-        delays=list(read(0x86BE99, 3)),
+        delays=list(read(0x86BE99, 3)), trailHistoryOffsets=list(read(0x86BDD3, 4)),
+        trailSelectors=list(read(0x86BDCF, 4)),
         source=[dict(address=f"{a:06X}", length=b-a, bytes=read(a,b-a).hex().upper(), interpretation=note) for a,b,note in SPANS])
 
 
@@ -56,7 +58,7 @@ def render(data):
         entries = ', '.join(f'new({t}, 0x{f:02X}, {i})' for t,f,i in a['entries'])
         lines.append(f"        {a['selector']} => new(0x{a['address']&65535:04X}, [{entries}], {a['loop']}),")
     lines += ['        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))', '    };']
-    for name, key, kind in [('GunOffsets','gunOffsets','byte'),('Hitbox','hitbox','byte'),('VerticalSpeeds','verticalSpeeds','short'),('FlightModes','flightModes','byte'),('VerticalOffsets','verticalOffsets','short'),('Delays','delays','byte')]:
+    for name, key, kind in [('GunOffsets','gunOffsets','byte'),('Hitbox','hitbox','byte'),('VerticalSpeeds','verticalSpeeds','short'),('FlightModes','flightModes','byte'),('VerticalOffsets','verticalOffsets','short'),('Delays','delays','byte'),('TrailHistoryOffsets','trailHistoryOffsets','byte')]:
         lines.append(f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,data[key]))}];")
     return '\n'.join(lines+['}', ''])
 

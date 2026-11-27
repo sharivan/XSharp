@@ -1,0 +1,69 @@
+using XSharp.Engine.Content;
+using XSharp.Gameplay.X1;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    [XSharp.Serialization.NotSerializable] private X1BusterChargeControl nativeX1Charge;
+    private X1BusterChargeControl X1Charge => nativeX1Charge ??= new();
+    internal bool UsesX1Charge => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
+    internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
+    internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
+    internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)
+    {
+        X1Charge.Restore(state);
+        if (UsesX1Charge) { charging = X1Charge.Charging; chargingFrameCounter = 180 - state.Countdown; }
+    }
+
+    private void UpdateX1BusterInput()
+    {
+        bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+            !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
+        var result = X1Charge.Step(PressingShot || PressedShot, true, canFire && Engine.CanAllocateX1ArmPart(this),
+            frozen: shootingCharged || TakingDamage || Dying,
+            cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible);
+        charging = X1Charge.Charging; chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
+        if (result.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
+        if (result.StopSound) Engine.StopNativeChargeSound(OriginalGame.X1);
+        if (result.WeaponRequest != 0 || PressedShot && canFire)
+        {
+            Shooting = true; shotFrameCounter = 0;
+            if (OnLadderOnly)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                if (PressingLeft) Direction = Direction.LEFT;
+                else if (PressingRight) Direction = Direction.RIGHT;
+                RefreshAnimation();
+            }
+            else if (Standing || PreWalking) RefreshStandingShotAnimation();
+            else RefreshAnimation();
+            switch (result.WeaponRequest)
+            {
+                case 4: Engine.FireX1ArmShot(this, 0); break;
+                case 8: shootingCharged = true; ShootCharged(); break;
+                case 2: shootingCharged = true; ShootSemiCharged(); break;
+                default: ShootLemon(); break;
+            }
+        }
+        if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
+        { Shooting = false; RefreshAnimation(); }
+    }
+
+    private void UpdateX1ChargeEffects()
+    {
+        var state = X1BusterChargeState;
+        if (state.PaletteLevel == 0)
+        {
+            PaletteName = Engine.NormalPlayerPalette;
+            ChargingEffect?.KillOnNextFrame(); chargingEffect = null; return;
+        }
+        PaletteName = (state.PaletteIndex & 2) != 0 ? Engine.NormalPlayerPalette :
+            (state.PaletteIndex & 4) != 0 ? "chargeLevel2Palette" : "chargeLevel1Palette";
+        if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
+        // X1 particle OAM has not been reviewed. Keep the legacy effect separate
+        // from the source charge/palette clock and never submit X2/X3 particles.
+        if (ChargingEffect != null) ChargingEffect.Level = state.PaletteLevel == 1 ? 2 : 1;
+    }
+}

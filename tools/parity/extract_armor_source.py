@@ -87,7 +87,7 @@ def extract(rom_dir):
             "limitations": ["X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
                             "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
                             "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. X2 equipped arms are integrated with source-backed projectile and scoped Player comparisons.",
-                            "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."],
+                            "Armor atlas layers, X1 arm-wave runtime and X3 charged/fused art are integrated. Full special-pose OAM, X1 gun/particle/contact presentation, Giga Crush, other chip effects and capsules remain separate work."],
             "games": games}
 
 

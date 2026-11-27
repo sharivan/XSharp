@@ -13,7 +13,7 @@ public partial class Player
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
     internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
     internal OriginalGame NativeChargeGame => HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3;
-    internal bool UsesNativeCharge => Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade;
+    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
     internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
     internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state)
     {

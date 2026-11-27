@@ -236,6 +236,7 @@ public class LevelWriter
         byte[] romBytes = File.ReadAllBytes(sourceRom);
         int header = romBytes.Length % 0x8000 == 512 ? 512 : 0;
         metadata = new { version = 1, id = $"{Game}/{level:D2}", game = Game, stageId = level,
+            checkpointTeleportTimers = true,
             spawn = loader.CharacterPos, camera = loader.CameraPos, objectTile = loader.ObjLoad,
             backgroundTile = loader.TileLoad, palette = loader.PalLoad,
             sourceSha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(romBytes.AsSpan(header))) };

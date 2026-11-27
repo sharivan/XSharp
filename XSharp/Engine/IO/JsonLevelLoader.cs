@@ -64,7 +64,7 @@ internal sealed class JsonLevelLoader
                 var background = checkpoint.TryGetProperty("background", out var value) ? Position(value) : Vector.NULL_VECTOR;
                 var force = checkpoint.TryGetProperty("forceBackground", out value) ? Position(value) : Vector.NULL_VECTOR;
                 uint scroll = checkpoint.TryGetProperty("scroll", out value) ? value.GetUInt32() : 0;
-                byte delay = checkpoint.TryGetProperty("teleportCollisionDelay", out value) ? value.GetByte() : (byte)0;
+                byte delay = ReadTeleportCollisionDelay(Game, package.Entries["level.json"], checkpoint);
                 checkpoints.Add(engine => engine.AddCheckpoint(point, bounds, spawn, camera, background, force, scroll, delay));
                 checkpointResources.Add(LevelResourceState.Read(checkpoint));
             }
@@ -93,6 +93,21 @@ internal sealed class JsonLevelLoader
     }
 
     internal Vector Spawn => ReadPosition("spawn", new Vector(SCREEN_WIDTH / 2, 0));
+
+    /// <summary>Older pinned X3 imports retained the complete native record but
+    /// wrote zero for the reviewed +64 timer. Read it without requiring a ROM or
+    /// reimporting graphics. New imports mark authored timer fields authoritative.</summary>
+    internal static byte ReadTeleportCollisionDelay(Content.OriginalGame game, JsonElement level, JsonElement checkpoint)
+    {
+        byte delay = checkpoint.TryGetProperty("teleportCollisionDelay", out var value) ? value.GetByte() : (byte)0;
+        if (delay != 0 || game != Content.OriginalGame.X3 ||
+            level.TryGetProperty("checkpointTeleportTimers", out value) && value.GetBoolean() ||
+            !level.TryGetProperty("sourceSha1", out value) || value.GetString() != "B226F7EC59283B05C1E276E2F433893F45027CAC" ||
+            !checkpoint.TryGetProperty("nativeRecord", out value)) return delay;
+        string record = value.GetString();
+        if (record?.Length != 64 || record.Any(c => !Uri.IsHexDigit(c))) return delay;
+        return Convert.FromHexString(record)[29];
+    }
     internal Vector Camera => ReadPosition("camera", Vector.NULL_VECTOR);
 
     private Vector ReadPosition(string name, Vector fallback)

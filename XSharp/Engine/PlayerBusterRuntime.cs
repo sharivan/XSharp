@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using XSharp.Gameplay.X1;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
 
@@ -10,11 +12,18 @@ public abstract partial class BaseEngine
 {
     private sealed record BusterRuntimeState(byte Counter, byte Phase, byte PaletteLevel, byte PaletteTimer, byte PaletteIndex,
         byte FirstStored = 0, byte SecondStored = 0, SnesArmFiringControl.State Firing = default,
-        OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false);
+        OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null);
     // Optional scalar extension: no new serializable Player fields are inserted
     // into legacy save states or movie starting snapshots.
     private string CapturePlayerBusterRuntime()
     {
+        if (Player?.UsesX1Charge == true)
+        {
+            var x1 = Player.X1BusterChargeState;
+            return x1 == default ? null : JsonSerializer.Serialize(new BusterRuntimeState(0, 0, 0, 0, 0,
+                SourceGame: OriginalGame.X1, X1Charge: x1));
+        }
         if (Player?.UsesNativeCharge != true) return null;
         var charge = Player.NativeBusterChargeState; var firing = Player.NativeArmFiringState;
         if (charge == default && firing == default && !Player.NativeArmFallRemainder) return null;
@@ -24,13 +33,24 @@ public abstract partial class BaseEngine
 
     private void RestorePlayerBusterRuntime(string json)
     {
-        if (json == null) { Player?.RestoreNativeBusterCharge(default); Player?.RestoreNativeArmFiring(default); Player?.RestoreNativeArmFallRemainder(false); return; }
-        if (Player?.UsesNativeCharge != true)
+        if (json == null) { Player?.RestoreX1BusterCharge(default); Player?.RestoreNativeBusterCharge(default); Player?.RestoreNativeArmFiring(default); Player?.RestoreNativeArmFallRemainder(false); return; }
+        if (Player?.UsesNativeCharge != true && Player?.UsesX1Charge != true)
             throw new InvalidDataException("Native buster runtime state requires a compatible equipped player/buster.");
         try
         {
             using var document = JsonDocument.Parse(json);
             var state = document.RootElement.Deserialize<BusterRuntimeState>() ?? throw new InvalidDataException("Missing buster runtime state.");
+            if (state.SourceGame == OriginalGame.X1 || state.X1Charge.HasValue || Player.UsesX1Charge)
+            {
+                if (state.SourceGame != OriginalGame.X1 || !Player.UsesX1Charge || state.X1Charge is not {} x1 ||
+                    state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
+                    state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
+                    state.Firing != default || state.ArmFallRemainder)
+                    throw new InvalidDataException("X1 buster state requires its own charge representation and equipped arm controller.");
+                new X1BusterChargeControl().Restore(x1); // Validate before mutating any live state.
+                Player.RestoreX1BusterCharge(x1);
+                return;
+            }
             var game = state.SourceGame;
             // Before X2 arms were connected, an X3 base buster with an X2 arm
             // loadout could save only the shared basic charge, without a family tag.

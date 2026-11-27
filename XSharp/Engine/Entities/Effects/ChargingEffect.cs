@@ -106,7 +106,8 @@ public class ChargingEffect : SpriteEffect
     private XSharp.Engine.Content.OriginalGame? chargeSoundGame;
     [XSharp.Serialization.NotSerializable]
     private bool chargeSoundCaptured;
-    private OriginalGame? NativeGame => chargeSoundCaptured ? chargeSoundGame : Charger?.UsesNativeCharge == true ? Charger.NativeChargeGame : null;
+    private OriginalGame? SoundGame => chargeSoundCaptured ? chargeSoundGame : Charger?.NativeChargeSoundGame;
+    private OriginalGame? NativeGame => SoundGame is OriginalGame.X2 or OriginalGame.X3 ? SoundGame : null;
     public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true;
     internal byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
     internal int NativeParticleStage => level;
@@ -175,7 +176,7 @@ public class ChargingEffect : SpriteEffect
         Parent = Charger;
         Direction = Charger.Direction;
 
-        chargeSoundGame = Charger.UsesNativeCharge ? Charger.NativeChargeGame : null;
+        chargeSoundGame = Charger.NativeChargeSoundGame;
         chargeSoundCaptured = true;
 
         if (NativeGame.HasValue) UpdateNativePresentation();
@@ -184,7 +185,7 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnThink()
     {
-        bool native = chargeSoundCaptured ? chargeSoundGame.HasValue : Charger?.UsesNativeCharge == true;
+        bool native = SoundGame.HasValue;
         if (!soundPlayed && !native)
         {
             Engine.PlaySound(2, "X Charge", 3.350, 1.585);
@@ -206,7 +207,7 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnDeath()
     {
-        var sourceGame = chargeSoundCaptured ? chargeSoundGame : Charger?.UsesNativeCharge == true ? Charger.NativeChargeGame : null;
+        var sourceGame = SoundGame;
         if (sourceGame is {} game)
             Engine.StopNativeChargeSound(game);
         else Engine.StopSound(2, "X Charge");

@@ -53,7 +53,7 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => 29;
     public X3ArmOrbState OriginalState => control.OriginalState;
-    protected override FixedSingle GetBaseDamage() => Profile.ChargedDamage;
+    protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
     {

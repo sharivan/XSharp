@@ -1,5 +1,19 @@
 [
   {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 3,
+    "Name": "Buster Charge",
+    "Evidence": "81986F;819871;8197EC;81988A"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 5,
+    "Name": "Buster Arm Wave",
+    "Evidence": "819FFA..81A029;86BB0E;request04 selects common-weapon table index1"
+  },
+  {
     "Game": "X2",
     "Context": "Common",
     "Command": 7,

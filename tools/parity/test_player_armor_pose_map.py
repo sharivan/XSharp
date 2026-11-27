@@ -56,6 +56,18 @@ class PlayerArmorPoseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "one frame"):
                 poses.native_pixels(rom, row | {"ppu_frame": "12"}, root)
 
+    def test_x1_uses_xy_tile_flags_instead_of_the_sequels_part_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            rom, row = self.fixture(root, True)
+            offset = 13 * 32768 + 0x200
+            rom[offset:offset + 5] = bytes([1, 248, 248, 0, 32])
+            pixels, _, _ = poses.native_pixels(rom, row, root, x1=True)
+            self.assertEqual(256, len(pixels))
+            self.assertEqual(2, pixels[-8, -8])
+            with self.assertRaisesRegex(ValueError, "absent from captured OAM"):
+                poses.native_pixels(rom, row, root)
+
     def test_matching_keeps_the_native_pivot_and_reports_inexact_art(self):
         native = {(-2, -1): 1, (-1, -1): 2, (-2, 0): 3}
         atlas = {(x + 10, y + 8): color for (x, y), color in native.items()}

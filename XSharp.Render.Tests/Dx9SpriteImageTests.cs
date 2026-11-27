@@ -23,33 +23,37 @@ public sealed class Dx9SpriteImageTests
     [InlineData("Sprites.X.X3ArmBuster.png", 9, 1)]
     [InlineData("Sprites.X.X2ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X3ChargeParticles.png", 22, 3)]
+    [InlineData("Sprites.X.X1ArmBuster.png", 6, 1)]
+    [InlineData("Sprites.X.X3ChargedBuster.png", 5, 1)]
+    [InlineData("Sprites.X.X3CrossBuster.png", 8, 1)]
     public void ExtractedArmAndChargeEffectsPreserveAllNativeRgbaPixelsThroughGpuCrops(string resource, int columns, int rows) => WithDevice((engine, device) =>
     {
         using var stream = engine.OpenAssetForPrecache(resource);
         using var bitmap = new System.Drawing.Bitmap(stream);
+        int size = bitmap.Width / columns, pivot = size / 2 - 1;
         using var sheet = engine.NewSheet();
         sheet.CurrentTexture = engine.CreateImageTextureFromAsset(resource);
         for (int row = 0; row < rows; row++)
         for (int image = 0; image < columns; image++)
         {
-            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * 64 + 31, row * 64 + 31, image * 64, row * 64, 64, 64),
+            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * size + pivot, row * size + pivot, image * size, row * size, size, size),
                 XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
             using var source = ((DX9Texture)frame.Texture).GetSurfaceLevel(0);
-            using var readback = Surface.CreateOffscreenPlain(device, 64, 64, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
+            using var readback = Surface.CreateOffscreenPlain(device, size, size, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
             Surface.FromSurface(readback, source, Filter.None, 0);
             var data = readback.LockRectangle(LockFlags.ReadOnly); int opaque = 0;
             try
             {
-                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
                 {
-                    var pixel = bitmap.GetPixel(image * 64 + x, row * 64 + y);
+                    var pixel = bitmap.GetPixel(image * size + x, row * size + y);
                     Assert.Equal(pixel.ToArgb(), Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4));
                     if (pixel.A != 0) opaque++;
                 }
             }
             finally { readback.UnlockRectangle(); }
             Assert.True(opaque > 0);
-            Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(-31, -31), frame.SourceBox.Mins);
+            Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(-pivot, -pivot), frame.SourceBox.Mins);
         }
         sheet.ReleaseCurrentTexture();
     });

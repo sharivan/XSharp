@@ -11,9 +11,40 @@ namespace XSharp.Tests;
 
 public sealed class X1ArmBusterTests
 {
+    [Fact]
+    public void VisibleSmallActorsReadTheCurrentWeaponRingHeadWithoutVerticalFlipping()
+    {
+        using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "x1-arm-trail-capture.json")));
+        var data = File.ReadAllBytes(Path.Combine(Root, "x1-arm-trails.csv"));
+        Assert.Equal(receipt.RootElement.GetProperty("files").GetProperty("x1-arm-trails.csv").GetProperty("sha256").GetString(),
+            Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant());
+        var trails = File.ReadLines(Path.Combine(Root, "x1-arm-trails.csv")).Skip(1).Select(line => line.Split(','))
+            .Where(row => N(row, 8) == 14 && (Convert.ToByte(row[12].Substring(28, 2), 16) & 1) != 0)
+            .ToLookup(row => (row[0], row[1], ((N(row, 5) - 0x1228) / 64).ToString(CultureInfo.InvariantCulture)));
+        int compared = 0;
+        foreach (var group in File.ReadLines(Path.Combine(Root, "x1-arm-shots.csv")).Skip(1).Select(line => line.Split(','))
+            .Where(row => N(row, 5) == 2).GroupBy(row => (row[0], row[4])))
+        {
+            var first = group.First(); var control = new X1ArmBusterControl();
+            control.Initialize((byte)N(first, 6), first[0] == "arm-right", Point(N(first, 10), N(first, 11)), Point(N(first, 12), -N(first, 13)));
+            foreach (var row in group)
+            {
+                if (row != first) control.Step(Point(N(row, 24), N(row, 25)), (byte)N(row, 26), N(row, 27), N(row, 28));
+                foreach (var trail in trails[(row[0], row[1], row[4])])
+                {
+                    byte offset = X1ArmBusterControl.TrailHistoryOffset(N(trail, 4));
+                    Assert.True(control.TryHistory(offset, out var origin, out var alternateQueue), $"{row[0]}/{row[1]}/slot{row[4]}/trail{trail[4]} offset{offset}");
+                    Assert.Equal(Point(N(trail, 6), N(trail, 7)), origin);
+                    Assert.Equal(N(trail, 11) != 0, alternateQueue); compared++;
+                }
+            }
+        }
+        Assert.Equal(534, compared);
+    }
+
     private static readonly string Root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor");
     private static int N(string[] row,int i) => int.Parse(row[i],CultureInfo.InvariantCulture);
-    private static Vector Point(int x,int y) => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    private static Vector Point(int x,int y) => new(FixedSingle.FromSubpixels((x << 8) >> 8),FixedSingle.FromSubpixels((y << 8) >> 8));
 
     [Fact]
     public void OriginalCaptureFingerprintsAndEveryChargeUpdateMatch()
