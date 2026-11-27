@@ -6,30 +6,46 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    [XSharp.Serialization.NotSerializable] private X3ArmFiringControl nativeX3ArmFiring;
+    [XSharp.Serialization.NotSerializable] private SnesArmFiringControl nativeArmFiring;
     [XSharp.Serialization.NotSerializable] private bool nativeArmMotionPrepared;
     [XSharp.Serialization.NotSerializable] private Vector nativeArmMotion;
-    private X3ArmFiringControl NativeX3ArmFiring => nativeX3ArmFiring ??= new();
-    internal X3ArmFiringControl.State NativeX3ArmFiringState => nativeX3ArmFiring?.Snapshot ?? default;
-    internal byte? NativeX3ArmGunImage => nativeX3ArmFiring?.Active == true ? nativeX3ArmFiring.Image : null;
-    internal void RestoreNativeX3ArmFiring(X3ArmFiringControl.State state)
-    { NativeX3ArmFiring.Restore(state); nativeArmMotionPrepared = false; }
-
-    private bool UpdateNativeX3ArmFiringControl()
+    [XSharp.Serialization.NotSerializable] private bool nativeArmFallRemainder;
+    private bool PreservingNativeArmFall => nativeArmFallRemainder && (Falling || GoingUp) && !jumping &&
+        !TakingDamage && !Dying && !NoClip && !spawning && !teleporting && !CrossingBossDoor && MountedVehicle == null;
+    internal bool NativeArmFallRemainder => nativeArmFallRemainder;
+    internal void RestoreNativeArmFallRemainder(bool value) => nativeArmFallRemainder = value;
+    private void PrepareNativeArmFallMotion()
     {
-        if (nativeX3ArmFiring?.Active != true) return false;
-        if (!HasX3ArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
-        { nativeX3ArmFiring.Cancel(); return false; }
+        if (!PreservingNativeArmFall) return;
+        // Native fall reads this update's input, including the release after the
+        // firing script has ended. The legacy profile may otherwise delay it.
+        var horizontal = InputLocked ? 0 : Keys.HasLeft() ? -baseHSpeed : Keys.HasRight() ? baseHSpeed : 0;
+        Velocity = (horizontal, Velocity.Y);
+    }
+    private SnesArmFiringControl NativeArmFiring => nativeArmFiring?.Game == NativeChargeGame ? nativeArmFiring :
+        nativeArmFiring = NativeChargeGame == Content.OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
+    internal SnesArmFiringControl.State NativeArmFiringState => nativeArmFiring?.Snapshot ?? default;
+    internal byte? NativeArmGunImage => nativeArmFiring?.Active == true ? nativeArmFiring.Image : null;
+    internal void RestoreNativeArmFiring(SnesArmFiringControl.State state)
+    { NativeArmFiring.Restore(state); nativeArmMotionPrepared = false; }
+
+    private bool UpdateNativeArmFiringControl()
+    {
+        if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed)) nativeArmFallRemainder = false;
+        if (nativeArmFiring?.Active != true) return false;
+        if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
+        { nativeArmFiring.Cancel(); return false; }
         if (Engine.Paused) return false;
-        UpdateNativeX3BusterInput(); UpdateNativeX3ChargeEffects();
+        UpdateNativeBusterInput(); UpdateNativeChargeEffects();
         if (PressedStart) Engine.PauseGame();
         return true;
     }
 
-    private void AdvanceNativeX3ArmFiring()
+    private void AdvanceNativeArmFiring()
     {
-        var action = NativeX3ArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed, Engine.CanAllocateX3ArmPart(this));
-        if (action.Emit != 0) EmitNativeX3ArmShot(action.Emit == 2, NativeX3ArmFiring.Image);
+        var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
+            HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this));
+        if (action.Emit != 0) EmitNativeArmShot(action.Emit == 2, NativeArmFiring.Image);
         if (action.JumpImpulse)
         {
             Velocity = (Velocity.X, FixedSingle.FromSubpixels(-0x553)); jumping = false; WallJumping = false;
@@ -42,7 +58,7 @@ public partial class Player
         if (action.DeferredMotion)
         {
             nativeArmMotion = Vector.NULL_VECTOR;
-            SetState(NativeX3ArmFiring.Air ? PlayerState.FALL : PlayerState.STAND, Direction, -1);
+            SetState(NativeArmFiring.Air ? PlayerState.FALL : PlayerState.STAND, Direction, -1);
             return;
         }
         if (action.Finished)
@@ -52,10 +68,11 @@ public partial class Player
             return;
         }
         Shooting = true;
-        if (!NativeX3ArmFiring.Air)
+        if (!NativeArmFiring.Air)
         { Velocity = nativeArmMotion = Vector.NULL_VECTOR; SetState(PlayerState.STAND, Direction, -1); }
         else
         {
+            nativeArmFallRemainder = true;
             if (!PressingJump && Velocity.Y < 0) Velocity = Velocity.XVector;
             // $04:AFA6 reads horizontal input and reapplies the retained +5C speed
             // after $04:98EE clears VX. The jump/support-loss helper $04:986B
@@ -67,17 +84,21 @@ public partial class Player
                 else if (PressingRight) { horizontal = baseHSpeed; Direction = Direction.RIGHT; }
             }
             var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, Underwater ? Physics.WaterGravity : Physics.Gravity,
-                Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp);
+                Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp,false);
             Velocity = (horizontal, step.Velocity); nativeArmMotion = Velocity;
             SetState(PlayerState.FALL, Direction, -1);
         }
     }
 
-    private void EmitNativeX3ArmShot(bool second, byte image)
+    private void EmitNativeArmShot(bool second, byte image)
     {
-        byte level = second ? NativeX3BusterChargeState.SecondStored : NativeX3BusterChargeState.FirstStored;
+        byte level = second ? NativeBusterChargeState.SecondStored : NativeBusterChargeState.FirstStored;
         if (level == 0) return;
-        if (Engine.FireX3StoredArmShot(this, second, level, image)) NativeX3Charge.ConsumeStored(second);
+        byte x2Pose = OnLadderOnly ? (byte)62 : (byte)(second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
+        bool emitted = HasX2ArmUpgrade
+            ? Engine.FireX2StoredArmShot(this,second,level,x2Pose)
+            : Engine.FireX3StoredArmShot(this,second,level,image);
+        if (emitted) NativeCharge.ConsumeStored(second);
     }
 
     // Called before changing equipment, while the old charge/audio policy is still selected.

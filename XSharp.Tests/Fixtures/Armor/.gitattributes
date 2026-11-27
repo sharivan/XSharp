@@ -6,3 +6,4 @@ x3-arm-orbs.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-a
 x3-neon-jump.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x2-neon-jump.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x3-body-barrier.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+x2-arm-buster.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

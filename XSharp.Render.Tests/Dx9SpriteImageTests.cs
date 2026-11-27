@@ -6,6 +6,7 @@ using SharpDX.Direct3D9;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
@@ -18,6 +19,39 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Fact]
+    public void X2ArmProjectileAtlasCropsRetainVisibleSourcePixels() => WithDevice((engine,device) =>
+    {
+        using var stream=engine.OpenAssetForPrecache("Sprites.X.Weapons.png");
+        using var bitmap=new System.Drawing.Bitmap(stream);
+        using var sheet=engine.NewSheet();sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.Weapons.png");
+        BusterSprites.AddArmProfiles(sheet);
+        foreach(string name in new[]{"X2/ArmCore","X2/ArmSatellite","X2/ArmImpact"})
+        {
+            var sequence=sheet.GetFrameSequence(name);
+            for(int i=0;i<sequence.Count;i++)
+            {
+                var frame=sequence[i];var texture=(DX9Texture)frame.Texture;var box=frame.SourceBox;
+                using var source=texture.GetSurfaceLevel(0);
+                using var readback=Surface.CreateOffscreenPlain(device,texture.Width,texture.Height,SharpDX.Direct3D9.Format.A8R8G8B8,Pool.SystemMemory);
+                Surface.FromSurface(readback,source,Filter.None,0);var data=readback.LockRectangle(LockFlags.ReadOnly);int opaque=0;
+                try
+                {
+                    for(int y=0;y<box.Height.Floor();y++)for(int x=0;x<box.Width.Floor();x++)
+                    {
+                        var expected=bitmap.GetPixel(box.Left.Floor()+x,box.Top.Floor()+y);
+                        int actual=Marshal.ReadInt32(data.DataPointer+y*data.Pitch+x*4);
+                        Assert.Equal(expected.A==0?0:expected.ToArgb(),(actual&unchecked((int)0xFF000000))==0?0:actual);
+                        if(expected.A!=0)opaque++;
+                    }
+                }
+                finally{readback.UnlockRectangle();}
+                Assert.True(opaque>0,$"Empty {name}/{i}");
+            }
+        }
+        sheet.ReleaseCurrentTexture();
+    });
+
     [Fact]
     public void NativeX3BarrierFramesRetainTheirColorAndTransparencyThroughRealGpuCrops() => WithDevice((engine,device) =>
     {

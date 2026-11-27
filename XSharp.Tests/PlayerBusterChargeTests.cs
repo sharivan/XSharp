@@ -13,7 +13,7 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private Probe PrepareNativeX3ChargeHost()
+    private Probe PrepareNativeChargeHost()
     {
         engine.PlayerBuster = BusterProfile.X3;
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -25,7 +25,7 @@ public sealed partial class LadderGapPhysicsTests
         var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
         names["X Charging Effects"] = sheets.Count; sheets.Add(effects);
         var actions = (Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
-        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged)})
+        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged),typeof(X2StoredBuster),typeof(X2PurpleBuster)})
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var player = CapturePlayer();
         Set("player",engine.Entities.GetReferenceTo<Player>(player));
@@ -41,17 +41,17 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(20,-1)] [InlineData(21,1)] [InlineData(80,1)] [InlineData(81,3)]
     public void ActualX3PlayerInputCreatesOnlyTheSourceSelectedBusterOnRelease(int heldFrames,int id)
     {
-        var player = PrepareNativeX3ChargeHost();
+        var player = PrepareNativeChargeHost();
         var cues = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += cues.Add;
         for (int frame = 0; frame < heldFrames; frame++)
         {
             TickOnlyWeaponInput(player,Keys.SHOT);
-            if (frame == 1) Assert.Equal(1,player.NativeX3BusterChargeState.Counter);
+            if (frame == 1) Assert.Equal(1,player.NativeBusterChargeState.Counter);
         }
         TickOnlyWeaponInput(player,Keys.NONE);
         var shots = engine.Entities.OfType<NativeX3Buster>().ToArray();
         Assert.Equal(id < 0 ? new byte[] {0} : new byte[] {0,(byte)id},shots.Select(shot=>shot.WeaponId));
-        Assert.Equal(0,player.NativeX3BusterChargeState.Phase);
+        Assert.Equal(0,player.NativeBusterChargeState.Phase);
         if (heldFrames >= 21)
         {
             var cue = Assert.Single(cues); Assert.Equal(OriginalGame.X3,cue.Game);
@@ -63,9 +63,9 @@ public sealed partial class LadderGapPhysicsTests
     [Fact]
     public void NativeChargeSnapshotRestoresScalarStateAndLegacyGenericChargeRemainsUntouched()
     {
-        var player = PrepareNativeX3ChargeHost();
+        var player = PrepareNativeChargeHost();
         for (int i = 0; i < 45; i++) TickOnlyWeaponInput(player,Keys.SHOT);
-        var expected = player.NativeX3BusterChargeState;
+        var expected = player.NativeBusterChargeState;
         const BindingFlags flags = BindingFlags.Instance|BindingFlags.NonPublic;
         var capture = typeof(BaseEngine).GetMethod("CapturePlayerBusterRuntime",flags)!;
         var restore = typeof(BaseEngine).GetMethod("RestorePlayerBusterRuntime",flags)!;
@@ -73,8 +73,8 @@ public sealed partial class LadderGapPhysicsTests
         using var document = JsonDocument.Parse(json);
         Assert.Equal(expected.Counter,document.RootElement.GetProperty("Counter").GetByte());
         TickOnlyWeaponInput(player,Keys.SHOT); restore.Invoke(engine,[json]);
-        Assert.Equal(expected,player.NativeX3BusterChargeState);
-        restore.Invoke(engine,[null]); Assert.Equal(default,player.NativeX3BusterChargeState);
+        Assert.Equal(expected,player.NativeBusterChargeState);
+        restore.Invoke(engine,[null]); Assert.Equal(default,player.NativeBusterChargeState);
         engine.PlayerBuster = BusterProfile.Custom;
         typeof(Player).GetField("charging",flags)!.SetValue(player,true);
         typeof(Player).GetField("chargingFrameCounter",flags)!.SetValue(player,37);
@@ -87,7 +87,7 @@ public sealed partial class LadderGapPhysicsTests
     [Fact]
     public void ChargingEffectAcceptsAnInitialFullLevelBeforeResourcesAndRejectsInvalidLevels()
     {
-        PrepareNativeX3ChargeHost();
+        PrepareNativeChargeHost();
         var effect = engine.Entities.Create<ChargingEffect>().Target;
         effect.Level = 2; Assert.Equal(2,effect.Level);
         effect.Level = 3; Assert.Equal(2,effect.Level);

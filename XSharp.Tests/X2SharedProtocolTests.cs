@@ -22,7 +22,7 @@ public sealed class X2SharedProtocolTests
     public void SharedFiringProtocolRetainsX2SpecificScriptsInTheOriginalNeonJumpWindow()
     {
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-neon-jump.csv"))
-            .Skip(1).Select(line => line.Split(',')).Where(row => row[0] == "neon-jump" && int.Parse(row[1]) >= 224);
+            .Skip(1).Select(line => line.Split(',')).Where(row => row[0] == "neon-jump" && int.Parse(row[1]) >= 224 && int.Parse(row[5]) == 0x4E);
         var firing = new X2ArmFiringControl(); firing.Begin(false, false);
         int count = 0, emitted = 0;
         foreach (var row in rows)

@@ -7,7 +7,7 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2BusterState(byte Id, byte Routine, byte State, byte Substate, byte PoseIndex,
     bool CanDamage, byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
 
-/// <summary>X2 USA $01:85B6/8658/884B/8AC7 buster update protocol, without devices or scene references.</summary>
+/// <summary>X2 USA $01:85B6/8658/8AC7 buster update protocol, without devices or scene references.</summary>
 [Serializable]
 public sealed class X2BusterControl
 {
@@ -91,11 +91,13 @@ public sealed class X2BusterControl
         canDamage = false;
         impact = contact;
     }
-    /// <summary>Normal-shot reflection enters native routine 4; the following update initializes its motion.</summary>
-    public bool Reflect()
+    /// <summary>Reflection enters native routine4. Lemons bounce; semi/full
+    /// charges use their stationary selector3 burst at the overlap contact.</summary>
+    public bool Reflect() => Reflect(Origin);
+    public bool Reflect(Vector contact)
     {
-        if(id is not (0 or 6)||!CanDamage)return false;
-        canDamage=false;routine=4;return true;
+        if(!CanDamage)return false;
+        canDamage=false;routine=4;state=substate=0;impact=contact;return true;
     }
     public void Step(Vector player, int cameraX, int cameraY)
     {
@@ -115,6 +117,18 @@ public sealed class X2BusterControl
             animation.Advance(); return;
         }
         if (routine == 6) { routine = 2; canDamage = true; }
+        if (routine == 4)
+        {
+            if(state == 0)
+            {
+                x=(impact.X.Floor()<<8)|(x&255);y=(impact.Y.Floor()<<8)|(y&255);
+                state=2;canDamage=false;
+                animation.Set(id == 1 ? (byte)14 : (byte)158,3);initializedAnimation=true;
+            }
+            else if(animation.Marker) { routine=8;state=4; }
+            else animation.Advance();
+            return;
+        }
         if (routine == 8)
         {
             if (state == 0)
@@ -142,6 +156,9 @@ public sealed class X2BusterControl
             animation.Advance();
             var origin = GunOrigin(player, pose, right);
             x = (origin.X.Floor() << 8) | (x & 255);
+            // $01:88ED skips the Y write for id01 only. Full id03 preparation
+            // follows the player's integer Y too, retaining the slot fraction.
+            if (id == 3) y = (origin.Y.Floor() << 8) | (y & 255);
         }
         else
         {

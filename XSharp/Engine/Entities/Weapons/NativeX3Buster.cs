@@ -60,7 +60,7 @@ public sealed class NativeX3Buster : BusterWeapon
     // These are source gun-bearing images for each host state. The current host's
     // legacy animation clock is not an X3 OAM clock; walking/jump subframe pose
     // projection remains separate from the verified projectile controller.
-    private byte PlayerImage => (byte)(PlayerOwner.NativeX3ArmGunImage is {} image ? image : PlayerOwner.State switch
+    private byte PlayerImage => (byte)(PlayerOwner.NativeChargeGame == OriginalGame.X3 && PlayerOwner.NativeArmGunImage is {} image ? image : PlayerOwner.State switch
     {
         PlayerState.WALK or PlayerState.PRE_WALK => 13,
         PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP => 32,

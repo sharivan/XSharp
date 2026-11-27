@@ -6,42 +6,48 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     [XSharp.Serialization.NotSerializable]
-    private X3BusterChargeControl nativeX3BusterChargeControl;
-    private X3BusterChargeControl NativeX3Charge => nativeX3BusterChargeControl ??= new();
+    private SnesBusterChargeControl nativeChargeControl;
+    private SnesBusterChargeControl NativeCharge => nativeChargeControl?.Game == NativeChargeGame ? nativeChargeControl :
+        nativeChargeControl = NativeChargeGame == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
+    internal bool HasX2ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
-    internal bool UsesNativeX3Charge => Engine.PlayerBuster is MegaManX3BusterProfile || HasX3ArmUpgrade;
-    internal X3BusterChargeControl.State NativeX3BusterChargeState => nativeX3BusterChargeControl?.Snapshot ?? default;
-    internal void RestoreNativeX3BusterCharge(X3BusterChargeControl.State state)
+    internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
+    internal OriginalGame NativeChargeGame => HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3;
+    internal bool UsesNativeCharge => Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade;
+    internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
+    internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state)
     {
-        NativeX3Charge.Restore(state);
-        if (UsesNativeX3Charge)
+        NativeCharge.Restore(state);
+        if (UsesNativeCharge)
         {
-            charging = NativeX3Charge.Charging;
+            charging = NativeCharge.Charging;
             chargingFrameCounter = state.Counter;
         }
     }
 
-    private void UpdateNativeX3BusterInput()
+    private void UpdateNativeBusterInput()
     {
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
-        var result = NativeX3Charge.Step(PressingShot || PressedShot, PressedShot,
-            shootingCharged || TakingDamage || InputLocked, canFire, HasX3ArmUpgrade, NativeX3ArmFiring.Active);
-        charging = NativeX3Charge.Charging;
-        chargingFrameCounter = NativeX3Charge.Snapshot.Counter;
-        if (result.StartSound) Engine.StartNativeX3ChargeSound();
-        if (result.StopSound) Engine.StopNativeX3ChargeSound();
+        var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
+            shootingCharged || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
+            unchecked((byte)Engine.FrameCounter));
+        charging = NativeCharge.Charging;
+        chargingFrameCounter = NativeCharge.Snapshot.Counter;
+        if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
+        if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
+        if (result.StoredSound) Engine.PlayNativeSound(OriginalGame.X2,7,"Stored arm charge","Player",channelIndex:2);
         if (result.ArmRequest != 0)
         {
-            if (OnLadderOnly) EmitNativeX3ArmShot(result.ArmRequest == 2, 84);
+            if (OnLadderOnly) EmitNativeArmShot(result.ArmRequest == 2, 84);
             else
             {
                 bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
-                NativeX3ArmFiring.Begin(result.ArmRequest == 2, air);
+                NativeArmFiring.Begin(result.ArmRequest == 2, air);
                 armorAirDashControl?.Cancel(); armorAirDashMotionPrepared = false;
             }
         }
-        if (NativeX3ArmFiring.Active) AdvanceNativeX3ArmFiring();
+        if (NativeArmFiring.Active) AdvanceNativeArmFiring();
         if (result.Shot is { } shot)
         {
             Shooting = true; shotFrameCounter = 0;
@@ -68,9 +74,9 @@ public partial class Player
         }
     }
 
-    private void UpdateNativeX3ChargeEffects()
+    private void UpdateNativeChargeEffects()
     {
-        var state = NativeX3BusterChargeState;
+        var state = NativeBusterChargeState;
         if (state.PaletteLevel == 0)
         {
             PaletteName = Engine.NormalPlayerPalette;
@@ -78,8 +84,8 @@ public partial class Player
             return;
         }
         PaletteName = state.PaletteIndex == 0 ? Engine.NormalPlayerPalette :
-            NativeX3Charge.EffectLevel == 2 ? "chargeLevel2Palette" : "chargeLevel1Palette";
+            NativeCharge.EffectLevel == 2 ? "chargeLevel2Palette" : "chargeLevel1Palette";
         if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
-        if (ChargingEffect != null) ChargingEffect.Level = NativeX3Charge.EffectLevel;
+        if (ChargingEffect != null) ChargingEffect.Level = NativeCharge.EffectLevel;
     }
 }

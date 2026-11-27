@@ -25,7 +25,7 @@ public abstract class SnesBusterChargeControl
             value.FirstStored > 2 || value.SecondStored > 2 ||
             value.Phase == 8 && value.Counter is < 140 or >= 200 || value.Phase == 10 && value.Counter < 200 ||
             value.Phase == 2 && value.Counter >= 20 || value.Phase == 4 && value.Counter is < 20 or >= 80)
-            throw new ArgumentException("Invalid X3 charge state.", nameof(value));
+            throw new ArgumentException("Invalid SNES charge state.", nameof(value));
         state = value;
     }
 
