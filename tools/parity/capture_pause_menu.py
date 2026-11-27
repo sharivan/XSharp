@@ -37,8 +37,8 @@ def buster_arms_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("buster_arms_probe.py")))["buster_arms_probe"](game)
 
 
-def player_armor_pose_probe(game):
-    return runpy.run_path(str(Path(__file__).with_name("player_armor_pose_probe.py")))["player_armor_pose_probe"](game)
+def player_armor_pose_probe(game, reload_stage=False, checkpoint=None):
+    return runpy.run_path(str(Path(__file__).with_name("player_armor_pose_probe.py")))["player_armor_pose_probe"](game, reload_stage, checkpoint)
 
 
 def armor_neon_probe(game):
@@ -899,6 +899,8 @@ def main():
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
     parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X1/X2/X3 arm-upgrade projectile dispatch traces")
     parser.add_argument("--probe-player-armor-poses", action="store_true", help="Capture native upgraded firing and X3 upward-dash image/PPU pairs")
+    parser.add_argument("--reload-armor-pose-stage", action="store_true", help="Rebuild native stage resources after each controlled armor inventory change")
+    parser.add_argument("--armor-pose-checkpoint", type=int, help="Select an original checkpoint within the already initialized stage during armor pose reload")
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
@@ -918,6 +920,10 @@ def main():
     args = parser.parse_args()
     if args.timeout_seconds is not None and not 60 <= args.timeout_seconds <= 7200:
         raise ValueError("Capture timeout must be between 60 and 7200 seconds")
+    if args.reload_armor_pose_stage and not args.probe_player_armor_poses:
+        raise ValueError("Armor pose stage reload requires --probe-player-armor-poses")
+    if args.armor_pose_checkpoint is not None and not args.reload_armor_pose_stage:
+        raise ValueError("Armor pose checkpoint selection requires --reload-armor-pose-stage")
     if args.probe_navigation_video and not args.accurate_video:
         raise ValueError("Consecutive navigation images require --accurate-video")
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
@@ -990,7 +996,7 @@ def main():
                           (buster_probe(game) if args.probe_buster else "") +
                           (buster_charge_probe(game) if args.probe_buster_charge else "") +
                           (buster_arms_probe(game) if args.probe_buster_arms else "") +
-                          (player_armor_pose_probe(game) if args.probe_player_armor_poses else "") +
+                          (player_armor_pose_probe(game, args.reload_armor_pose_stage, args.armor_pose_checkpoint) if args.probe_player_armor_poses else "") +
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
@@ -1050,6 +1056,8 @@ def main():
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,
+                    controlledPlayerArmorPoseReload=args.reload_armor_pose_stage,
+                    controlledPlayerArmorPoseCheckpoint=args.armor_pose_checkpoint,
                     scriptSha256=digest(script),
                     reference=dict(width=width, height=height, pngSha256=digest(output / "opened.png"),
                                    bgraSha256=digest(output / "opened.bgra")),

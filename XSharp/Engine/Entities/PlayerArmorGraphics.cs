@@ -1,11 +1,32 @@
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 
 namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    internal bool TryGetNativeArmorPose(out NativeArmorPose pose)
+    {
+        if (nativeArmFiring?.Active == true)
+        {
+            pose = new(nativeArmFiring.Game, false, nativeArmFiring.Image);
+            return true;
+        }
+        if (armorAirDashControl?.UsesUpwardPose == true)
+        {
+            pose = new(OriginalGame.X3, true, armorAirDashControl.UpwardImage);
+            return true;
+        }
+        pose = default;
+        return false;
+    }
+
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
+        // Presentation reads the accepted simulation pose. Render calls never
+        // advance the native controller or replace the player's hitbox/animation.
+        if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose)) return;
         if (!Engine.RenderPlayerArmor(animation,target)) base.RenderAnimation(target,animation);
     }
 }

@@ -2887,6 +2887,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         spriteSheets.Clear();
         spriteSheetsByName.Clear();
         playerArmorFrames.Clear();
+        nativePlayerBlueFrames.Clear();
+        nativePlayerArmorFrames.Clear();
 
         foreach (var palette in precachedPalettes)
             DisposeResource(palette);

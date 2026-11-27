@@ -185,9 +185,17 @@ public sealed partial class LadderGapPhysicsTests
             int traveled=System.Math.Min(i+1,21)*120+System.Math.Max(0,i+1-21)*1280;
             Assert.Equal(origin-new Vector(0,FixedSingle.FromSubpixels(traveled)),player.Origin);
             Assert.Equal((FixedSingle)1,player.Velocity.X);
+            var before = player.ArmorAirDashState;
+            Assert.True(player.TryGetNativeArmorPose(out var pose));
+            Assert.Equal(new NativeArmorPose(OriginalGame.X3, true, (byte)(22 + before.AnimationEntry)), pose);
+            Assert.True(NativeArmorPoseAtlas.Poses.ContainsKey(pose));
+            Assert.Equal(before, player.ArmorAirDashState);
         }
         Assert.True(player.RecoveringAirDash);
-        for(int i=0;i<8;i++)player.Tick(Keys.NONE);
+        Assert.True(player.TryGetNativeArmorPose(out _)); // Retain the terminal dash pose on dispatcher exit.
+        player.Tick(Keys.NONE);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        for(int i=1;i<8;i++)player.Tick(Keys.NONE);
         Assert.False(player.RecoveringAirDash);
         // The first air dash leaves +5C=0375. The chip admits exactly one more.
         player.Tick(Keys.DASH|Keys.UP);Assert.True(player.AirDashing);Assert.False(player.ArmorAirDashState.ExtraReady);

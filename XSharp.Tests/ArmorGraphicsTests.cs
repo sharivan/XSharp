@@ -8,6 +8,79 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(OriginalGame.X2, 30, 1)] [InlineData(OriginalGame.X3, 55, 46)]
+    public void NativePoseBindingsRetainTheirOriginalCaptureEvidenceAndAtlasDifferences(OriginalGame game, int captured, int exact)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+            "Fixtures", "Armor", game.ToString().ToLowerInvariant() + "-pose-map.json")));
+        var frames = document.RootElement.GetProperty("frames").EnumerateArray().ToArray();
+        Assert.Equal(captured, frames.Length);
+        Assert.Equal(exact, frames.Count(frame => frame.GetProperty("mismatchedPixels").GetInt32() == 0));
+        foreach (var frame in frames)
+        {
+            var capture = frame.GetProperty("capture");
+            var pose = new NativeArmorPose(game, int.Parse(capture.GetProperty("sheet").GetString()!) is 0x33 or 0x34,
+                byte.Parse(capture.GetProperty("image").GetString()!));
+            var box = NativeArmorPoseAtlas.Poses[pose];
+            var origin = frame.GetProperty("origin");
+            Assert.Equal(new Vector(origin[0].GetInt32(), origin[1].GetInt32()), box.Origin);
+            var source = frame.GetProperty("sourceBox");
+            Assert.True(box.Left <= source[0].GetInt32() && box.Top <= source[1].GetInt32());
+            Assert.True(box.Right >= source[0].GetInt32() + source[2].GetInt32());
+            Assert.True(box.Bottom >= source[1].GetInt32() + source[3].GetInt32());
+            Assert.Equal(int.Parse(capture.GetProperty("cpu_frame").GetString()!) + 1,
+                int.Parse(capture.GetProperty("ppu_frame").GetString()!));
+            Assert.NotEmpty(frame.GetProperty("assemblies").EnumerateArray());
+        }
+    }
+
+    [Fact]
+    public void NativeFiringPosesUseEachSourceFamilysPivotAndKeepAllFramesPrecached()
+    {
+        var sheet = new MemorySheet();
+        engine.BuildNativePlayerArmorGraphics(sheet);
+        int count = sheet.FrameCount;
+        Assert.Equal(41, NativeArmorPoseAtlas.Poses.Count);
+        foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
+        for (byte image = 82; image <= 98; image++)
+        {
+            var pose = new NativeArmorPose(game, false, image);
+            var equipment = new ArmorLoadout { Helmet = new(OriginalGame.X2), Arms = new(game),
+                Body = new(OriginalGame.X3), Legs = new(OriginalGame.X3, true) };
+            Assert.True(engine.TryGetNativePlayerArmorLayers(pose, equipment, out var layers));
+            foreach (var (part, frame) in new[] { (ArmorParts.Helmet, layers.Base), (ArmorParts.Arms, layers.Arms),
+                (ArmorParts.Legs, layers.Legs), (ArmorParts.Body, layers.Body) })
+            {
+                var sourceGame = equipment.Get(part)!.Game;
+                var source = NativeArmorPoseAtlas.Poses[pose with { Game = sourceGame }];
+                Assert.True(ArmorSpriteAtlas.TrySource(source, part, sourceGame, out var crop, source));
+                Assert.Equal(crop, frame.SourceBox);
+                Assert.Equal(XSharp.Engine.Consts.HITBOX, frame.Hitbox);
+            }
+        }
+        Assert.Equal(count, sheet.FrameCount); // Selection never creates an asset.
+        Assert.False(engine.TryGetNativePlayerArmorLayers(new(OriginalGame.X2, false, 81), ArmorLoadout.Empty, out _));
+    }
+
+    [Fact]
+    public void UpwardDashHasSevenDistinctNativeFramesAndRetainsUnsupportedHybridPresentation()
+    {
+        var sheet = new MemorySheet(); engine.BuildNativePlayerArmorGraphics(sheet);
+        var equipment = ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs, OriginalGame.X3);
+        var frames = new HashSet<XSharp.Engine.Graphics.SpriteSheet.Frame>();
+        for (byte image = 22; image <= 28; image++)
+        {
+            var pose = new NativeArmorPose(OriginalGame.X3, true, image);
+            Assert.True(engine.TryGetNativePlayerArmorLayers(pose, equipment, out var layers));
+            frames.Add(layers.Base);
+            Assert.Equal(NativeArmorPoseAtlas.Poses[pose].Mins, layers.Legs.SourceBox.Mins);
+            // There is no original X2 upward pose to translate by panel offset.
+            Assert.False(engine.TryGetNativePlayerArmorLayers(pose, equipment with { Body = new(OriginalGame.X2) }, out _));
+        }
+        Assert.Equal(7, frames.Count);
+    }
+
     [Fact]
     public void DashArmorHaloDoesNotCaptureThePreviousPoseOrTheNextPanel()
     {

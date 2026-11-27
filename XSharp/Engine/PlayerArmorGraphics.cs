@@ -11,7 +11,10 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     internal readonly record struct ArmorRenderLayers(SpriteSheet.Frame Base, SpriteSheet.Frame Arms, SpriteSheet.Frame Legs, SpriteSheet.Frame Body);
+    private static readonly ArmorParts[] PlayerArmorSlots = [ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body];
     private readonly Dictionary<SpriteSheet.Frame, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> playerArmorFrames = new();
+    private readonly Dictionary<NativeArmorPose, SpriteSheet.Frame> nativePlayerBlueFrames = new();
+    private readonly Dictionary<NativeArmorPose, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> nativePlayerArmorFrames = new();
 
     internal void PrecachePlayerArmorGraphics(SpriteSheet source, Palette palette)
     {
@@ -20,7 +23,58 @@ public abstract partial class BaseEngine
         armor.CurrentPalette = palette;
         armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
         BuildPlayerArmorGraphics(source, armor);
+        BuildNativePlayerArmorGraphics(armor);
         armor.ReleaseCurrentTexture();
+    }
+
+    internal void BuildNativePlayerArmorGraphics(SpriteSheet armor)
+    {
+        foreach (var (pose, box) in NativeArmorPoseAtlas.Poses)
+        {
+            var blue = armor.AddFrame(box, Consts.HITBOX);
+            blue.SourceBox = box;
+            nativePlayerBlueFrames[pose] = blue;
+            var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
+            foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
+            {
+                // Each family's same semantic image has its own packing and
+                // pivot. A coordinate translation between panels is insufficient.
+                if (!NativeArmorPoseAtlas.Poses.TryGetValue(pose with { Game = game }, out var source)) continue;
+                foreach (var part in PlayerArmorSlots)
+                    if (ArmorSpriteAtlas.TrySource(source, part, game, out var crop, source))
+                    {
+                        var frame = armor.AddFrame(crop, Consts.HITBOX);
+                        frame.SourceBox = crop;
+                        layers.Add((part, game), frame);
+                    }
+            }
+            nativePlayerArmorFrames[pose] = layers;
+        }
+    }
+
+    internal bool TryGetNativePlayerArmorLayers(NativeArmorPose pose, ArmorLoadout equipment, out ArmorRenderLayers result)
+    {
+        result = default;
+        if (!nativePlayerBlueFrames.TryGetValue(pose, out var blue) ||
+            !nativePlayerArmorFrames.TryGetValue(pose, out var frames)) return false;
+        foreach (var slot in PlayerArmorSlots)
+            if (equipment.Get(slot) is {} part && !frames.ContainsKey((slot, part.Game)))
+                // X1 has no corresponding double-arm/upward action. Retain the
+                // existing mixed-armor presentation until its adaptation is defined.
+                return false;
+        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is {} part ? frames[(slot, part.Game)] : null;
+        result = new(Layer(ArmorParts.Helmet) ?? blue, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
+        return true;
+    }
+
+    internal bool RenderNativePlayerArmor(Animation animation, IRenderTarget target, NativeArmorPose pose)
+    {
+        if (!TryGetNativePlayerArmorLayers(pose, PlayerArmorEquipment, out var layers)) return false;
+        animation.Render(target, layers.Base);
+        if (layers.Arms != null) animation.Render(target, layers.Arms);
+        if (layers.Legs != null) animation.Render(target, layers.Legs);
+        if (layers.Body != null) animation.Render(target, layers.Body);
+        return true;
     }
 
     internal void BuildPlayerArmorGraphics(SpriteSheet source, SpriteSheet armor)

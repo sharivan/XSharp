@@ -16,6 +16,35 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(OriginalGame.X2, false)] [InlineData(OriginalGame.X2, true)]
+    [InlineData(OriginalGame.X3, false)] [InlineData(OriginalGame.X3, true)]
+    public void NativeFiringPresentationReadsTheSimulationImageWithoutAdvancingIt(OriginalGame game, bool airborne)
+    {
+        var player = PrepareEquippedX3Arms(); engine.EquipArmor(ArmorParts.Arms, new(game));
+        SnesArmFiringControl control = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
+        foreach (bool second in new[] { false, true })
+        {
+            control.Begin(second, airborne);
+            for (int tick = 0; control.Active && tick < 60; tick++)
+            {
+                player.RestoreNativeArmFiring(control.Snapshot);
+                var before = player.NativeArmFiringState;
+                var hitbox = player.Hitbox;
+                var origin = player.Origin;
+                for (int draw = 0; draw < 3; draw++)
+                {
+                    Assert.True(player.TryGetNativeArmorPose(out var pose));
+                    Assert.Equal(new NativeArmorPose(game, false, control.Image), pose);
+                    Assert.True(NativeArmorPoseAtlas.Poses.ContainsKey(pose));
+                }
+                Assert.Equal(before, player.NativeArmFiringState);
+                Assert.Equal(hitbox, player.Hitbox); Assert.Equal(origin, player.Origin);
+                control.Step(false, false, !airborne);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData(OriginalGame.X3,false)] [InlineData(OriginalGame.X3,true)]
     [InlineData(OriginalGame.X2,false)] [InlineData(OriginalGame.X2,true)]
     public void EquippedAirDashChargeReleaseMatchesOriginalNeonJumpPositionAndVelocity(OriginalGame game,bool jump)

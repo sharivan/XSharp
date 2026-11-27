@@ -15,10 +15,27 @@ class PauseCaptureTests(unittest.TestCase):
             self.assertIn(f'memory.write_u8({address},equipment,"WRAM")', source)
             self.assertIn("local p=previous", source)
             self.assertIn("previous=cpuPose()", source)
-            self.assertIn('captureStep(case,{Y=i==17,B=case=="air"})', source)
+            self.assertIn('captureStep(case,{Y=i==secondPress,B=airborne})', source)
+            self.assertIn('{"ground-unbuffered",2,40}', source)
+            self.assertIn('{"air-full",15,17}', source)
             self.assertNotIn("@", source)
         with self.assertRaises(ValueError):
             capture.player_armor_pose_probe("X1")
+
+    def test_player_pose_checkpoint_reload_is_opt_in_and_uses_the_native_dispatch(self):
+        for game in ("X2", "X3"):
+            default = capture.player_armor_pose_probe(game)
+            self.assertNotIn('memory.write_u8(0xD2', default)
+            source = capture.player_armor_pose_probe(game, True, 1)
+            self.assertIn('memory.write_u8(0xD2,6,"WRAM")', source)
+            self.assertIn('memory.write_u8(0xD6,1,"WRAM")', source)
+            self.assertIn('Requested checkpoint is outside the original stage table', source)
+            self.assertIn('Native reload changed stages', source)
+            self.assertIn('memory.read_u8(0xA46,"WRAM")==0', source)
+            self.assertNotIn('@', source)
+            for invalid in (-1, 32):
+                with self.assertRaises(ValueError): capture.player_armor_pose_probe(game, True, invalid)
+            with self.assertRaises(ValueError): capture.player_armor_pose_probe(game, False, 1)
 
     def test_x1_arm_capture_uses_its_own_slots_and_only_writes_inventory(self):
         source = capture.buster_arms_probe("X1")

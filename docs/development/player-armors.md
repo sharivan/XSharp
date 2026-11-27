@@ -908,6 +908,22 @@ The wider equipment/buster/precache/ladder selection passed817 tests with one
 existing optional skip; the render-image selection passed13 cases. These are
 scoped validations, not whole-level or full native armor parity.
 
+## Native special-pose presentation (2026-11-27)
+
+Standing/airborne X2/X3 arm fire now reads the native firing controller's
+image82..98. X3 upward dash reads images22..28 from its existing seven-entry
+clock. These are precached presentation frames; renderer frequency cannot
+advance a gameplay clock or replace a collision box. X2 and X3 have different
+atlas packing and pivots even when they share an image ID. Mixed X2/X3 firing
+parts select the correct source-family binding independently.
+
+The [pose capture workflow and receipts](../parity/player-armor-poses.md)
+record the complete base and equipment OAM assemblies and explain the
+controlled native checkpoint reload. The retained atlas has outstanding
+pixel differences, and unsupported special-action hybrids retain the earlier
+mixed presentation. This change adds the native gestures and upward animation;
+it does not close the full armor/art parity work or the remaining X1 adapter.
+
 ## Initial milestone validation
 
 - Original-ROM receipt extraction and `--check` pass against the three pinned revisions.
