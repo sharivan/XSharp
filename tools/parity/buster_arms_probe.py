@@ -1,9 +1,9 @@
-"""X3 upgraded arm experiments with the matching native equipment installed."""
+"""X2/X3 upgraded arm experiments with matching native equipment installed."""
 
 
 def buster_arms_probe(game):
-    if game != "X3":
-        raise ValueError("Upgraded arm probe currently targets the pinned X3 revision")
+    if game not in ("X2", "X3"):
+        raise ValueError("Upgraded arm probe targets pinned X2/X3 revisions")
     return r'''
  local output=assert(io.open(ROOT.."/buster-arms.csv","w"))
  output:write("case,step,frame,lag,slot,id,variant,routine,state,substate,x,y,vx,vy,sheet,flags,remaining,image,script,hitbox,damage_flags,timer,player_x,player_y,player_image,player_state,counter,phase,stored_first,stored_second,camera_x,camera_y,bytes\n")
@@ -11,7 +11,7 @@ def buster_arms_probe(game):
  writes:write("case,step,frame,address,value,pc,dp\n")
  local active=true;local currentCase="";local currentStep=0
  -- $01:C42F scans $10D8 through $12D8, stopping before $1318: nine weapon slots.
- for slot=0,8 do
+ for slot=0,LAST_SLOT do
   for _,field in ipairs({1,10}) do
    for _,bank in ipairs({0,0x7E0000}) do
     local address=0x10D8+slot*64+field+bank
@@ -25,13 +25,13 @@ def buster_arms_probe(game):
   assert(savestate.load(ROOT.."/before.State",true))
   -- Arms are equipped before charging. No attacks/states are forced, and no
   -- stage/camera/player-position/palette memory is edited.
-  memory.write_u8(0x1FD1,2,"WRAM")
-  memory.write_u8(0x1FD7,0,"WRAM")
+  memory.write_u8(ARMOR,2,"WRAM")
+  if GAME=="X3" then memory.write_u8(0x1FD7,0,"WRAM") end
   currentCase=case[1]
   for tick=0,case[2]+150 do
    currentStep=tick
    step("arms-"..case[1],{Y=tick>=10 and tick<10+case[2] or case[3]~=0 and tick==case[3]})
-   for slot=0,8 do local b=0x10D8+slot*64
+   for slot=0,LAST_SLOT do local b=0x10D8+slot*64
     if memory.read_u8(b,"WRAM")~=0 then
      local bytes={};for offset=0,63 do bytes[#bytes+1]=string.format("%02X",memory.read_u8(b+offset,"WRAM")) end
      local row={case[1],tick,emu.framecount(),emu.islagged()and 1 or 0,slot,
@@ -50,4 +50,4 @@ def buster_arms_probe(game):
  end
  active=false;output:close();writes:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-'''
+'''.replace("GAME", '"' + game + '"').replace("LAST_SLOT", "7" if game == "X2" else "8").replace("ARMOR", "0x1FD0" if game == "X2" else "0x1FD1")

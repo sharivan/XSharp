@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 // Generated from X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C.
 // Sprite 00 animation table $2F:A222; aliases retain their original entry and shared loop.
 namespace XSharp.Gameplay.X2;

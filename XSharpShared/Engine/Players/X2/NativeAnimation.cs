@@ -1,3 +1,4 @@
+using System;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Gameplay.X2;
 

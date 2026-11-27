@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    internal readonly record struct ArmorRenderLayers(SpriteSheet.Frame Base, SpriteSheet.Frame Arms, SpriteSheet.Frame Legs, SpriteSheet.Frame Body);
+    private readonly Dictionary<SpriteSheet.Frame, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> playerArmorFrames = new();
+
+    internal void PrecachePlayerArmorGraphics(SpriteSheet source, Palette palette)
+    {
+        RequireAssetPrecache("player armor graphics");
+        var armor = CreateSpriteSheet("X Armor", true, true);
+        armor.CurrentPalette = palette;
+        armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        BuildPlayerArmorGraphics(source, armor);
+        armor.ReleaseCurrentTexture();
+    }
+
+    internal void BuildPlayerArmorGraphics(SpriteSheet source, SpriteSheet armor)
+    {
+        var explosion = source.GetFrameSequence("DyingExplosion");
+        var excluded = explosion == null ? new HashSet<SpriteSheet.Frame>() :
+            new(Enumerable.Range(0, explosion.Count).Select(i => explosion[i]));
+        for (int i = 0; i < source.FrameCount; i++)
+        {
+            var frame = source.GetFrame(i);
+            if (excluded.Contains(frame)) continue;
+            var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
+            foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
+                foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+                    if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box))
+                    {
+                        var image = armor.AddFrame(box, frame.Hitbox);
+                        image.SourceBox = box;
+                        layers.Add((part, game), image);
+                    }
+            if (layers.Count != 0) playerArmorFrames[frame] = layers;
+        }
+    }
+
+    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target)
+    {
+        var equipment = PlayerArmorEquipment;
+        if (equipment.Parts == ArmorParts.None) return false;
+        var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
+        if (animation.CurrentFrame < 0 || animation.CurrentFrame >= sequence.Count) return false;
+        var frame = sequence[animation.CurrentFrame];
+        if (!TryGetPlayerArmorLayers(frame, equipment, out var layers)) return false;
+        animation.Render(target, layers.Base);
+        if (layers.Arms != null) animation.Render(target, layers.Arms);
+        if (layers.Legs != null) animation.Render(target, layers.Legs);
+        if (layers.Body != null) animation.Render(target, layers.Body);
+        return true;
+    }
+
+    internal bool TryGetPlayerArmorLayers(SpriteSheet.Frame frame, ArmorLoadout equipment, out ArmorRenderLayers result)
+    {
+        result = default;
+        if (equipment.Parts == ArmorParts.None || !playerArmorFrames.TryGetValue(frame, out var layers)) return false;
+        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is {} part &&
+            layers.TryGetValue((slot, part.Game), out var image) ? image : null;
+        result = new(Layer(ArmorParts.Helmet) ?? frame, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
+        return true;
+    }
+}

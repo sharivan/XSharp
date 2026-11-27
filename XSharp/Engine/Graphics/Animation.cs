@@ -283,13 +283,17 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         }
     }
 
-    public void Render(IRenderTarget target)
+    public void Render(IRenderTarget target) => Render(target, null);
+
+    /// <summary>Draws a precached presentation layer with the same pose, pivot,
+    /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
+    internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame)
     {
         // Se não estiver visível ou não ouver frames então não precisa desenhar nada
         if (!BaseEngine.Engine.Editing && !Visible || Sequence.Count == 0 || RepeatX <= 0 || RepeatY <= 0)
             return;
 
-        var frame = Sequence[CurrentFrame];
+        var frame = presentationFrame ?? Sequence[CurrentFrame];
         MMXBox srcBox = frame.BoundingBox;
         ITexture texture = frame.Texture;
 
