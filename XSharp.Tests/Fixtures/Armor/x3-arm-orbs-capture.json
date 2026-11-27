@@ -15,7 +15,7 @@
   "initialStateSha256": "4d142524080e24bf465ef7d8825434354fb830faa379afbcfef6d8eec6785d6d",
   "method": "Ordinary Shot holds/releases/second presses with matching arm upgrade equipped; no coordinates, camera, stage, collision or palettes are written.",
   "limitations": [
-    "Headless projectile models; these arm upgrades are not yet wired into Player input or native OAM/trail rendering.",
+    "Scoped projectile/firing fixture; native OAM and trail rendering are not compared. Hosted Player motion is covered separately by x3-neon-jump.csv.",
     "Only the captured core/orbiter/fusion/cross windows are compared; no complete level parity claim.",
     "Impact/reflection/detach behavior has source review and focused tests, not original-enemy contact capture."
   ]

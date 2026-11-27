@@ -1204,6 +1204,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnSpawn()
     {
         nativeX3BusterChargeControl = null;
+        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
         armorAirDashControl?.Cancel(resetBudget: true);
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
@@ -1462,6 +1463,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        nativeArmMotionPrepared=false;
         armorAirDashMotionPrepared = false;
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
@@ -1511,6 +1513,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
+        if (UpdateNativeX3ArmFiringControl()) return;
         if (UpdateArmorAirDash()) return;
         if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
@@ -3286,6 +3289,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if(nativeArmMotionPrepared)return nativeArmMotion;
         if (armorAirDashMotionPrepared) return ArmorAirDash.Motion;
         bool finishDashMotion = completeDashMotion;
         completeDashMotion = false;
@@ -3395,6 +3399,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Velocity = Vector.NULL_VECTOR;
         Freezed = true;
         nativeX3BusterChargeControl?.Cancel();
+        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
         charging = false;
 
         ChargingEffect effect = ChargingEffect;
@@ -3431,7 +3436,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private void CancelBusterCharge()
     {
         nativeX3BusterChargeControl?.Cancel();
-        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        if (UsesNativeX3Charge)
             Engine.StopNativeX3ChargeSound();
         if (!charging) return;
         charging = false;
@@ -3620,7 +3626,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
 
-        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile && Engine.SelectedSpecialWeapon == null)
+        if (UsesNativeX3Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateNativeX3BusterInput();
             return;
@@ -3744,7 +3750,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
-        if (Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile && Engine.SelectedSpecialWeapon == null)
+        if (UsesNativeX3Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateNativeX3ChargeEffects();
             return;

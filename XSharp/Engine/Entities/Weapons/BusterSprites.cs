@@ -42,6 +42,17 @@ internal static class BusterSprites
 
     internal static void AddProfiles(SpriteSheet sheet)
     {
+        void ArmFrame(string name,int x,int y,int width,int height)
+        {
+            var sequence=sheet.AddFrameSquence("X3/"+name,0);
+            sequence.AddFrame(new Box(x+width/2,y+height/2,x,y,width,height),Box.EMPTY_BOX);
+        }
+        // Existing source atlas projection; native OAM/trail composition remains independent.
+        ArmFrame("ArmCore",219,658,40,40);
+        ArmFrame("ArmOrb",367,674,8,8);
+        ArmFrame("ArmFusion",430,662,34,32);
+        ArmFrame("CrossCore",703,667,28,28);
+        ArmFrame("CrossRay",608,658,14,14);
         foreach (string game in new[] { "X1", "X2", "X3" })
         foreach (string name in new[] { "LemonShot", "LemonShotExplode", "SemiChargedShotFiring", "SemiChargedShot", "SemiChargedShotHit", "SemiChargedShotExplode", "ChargedShotFiring", "ChargedShot", "ChargedShotHit", "ChargedShotExplode" })
         {

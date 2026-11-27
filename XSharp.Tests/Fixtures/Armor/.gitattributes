@@ -3,3 +3,4 @@ x3-basic-buster.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,
 x3-buster-charge.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x3-dash-buster.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 x3-arm-orbs.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+x3-neon-jump.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

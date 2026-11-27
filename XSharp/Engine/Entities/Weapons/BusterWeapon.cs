@@ -13,12 +13,12 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     public virtual bool IsDashBuster => this is BusterLemon { DashLemon: true };
     public OriginalGame WeaponGame => Profile.SourceGame ?? Engine.CurrentGame;
     public bool UsesOriginalWeaponDamage => Profile.SourceGame.HasValue;
-    public byte NativeWeaponIndex => Kind switch
+    public virtual byte NativeWeaponIndex => Kind switch
     {
         PlayerWeaponKind.Lemon => IsDashBuster ? (byte)6 : (byte)0,
         PlayerWeaponKind.SemiCharged => 1, PlayerWeaponKind.Charged => 3,
         _ => throw new System.InvalidOperationException("Unsupported buster level.")
     };
     protected string Sequence(string name) => Profile.Sequence(name);
-    protected void PlayShotSound() => Engine.PlayBusterShot(Kind, GetType().FullName);
+    protected void PlayShotSound() => Engine.PlayBusterShot(Profile, Kind, GetType().FullName);
 }

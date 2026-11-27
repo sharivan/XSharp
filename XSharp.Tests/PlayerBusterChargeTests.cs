@@ -17,8 +17,15 @@ public sealed partial class LadderGapPhysicsTests
     {
         engine.PlayerBuster = BusterProfile.X3;
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var effects = new Sheet();
+        foreach (string name in new[] { "ChargingLevel1", "ChargingLevel2" })
+            effects.AddFrameSquence(name).AddFrame(new XSharp.Math.Fixed.Geometry.Box(0, 0, 16, 16),
+                XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX, 2, true);
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
+        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+        names["X Charging Effects"] = sheets.Count; sheets.Add(effects);
         var actions = (Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
-        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect)})
+        foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged)})
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var player = CapturePlayer();
         Set("player",engine.Entities.GetReferenceTo<Player>(player));

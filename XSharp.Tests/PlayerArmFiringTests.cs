@@ -1,0 +1,192 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Fixed;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void EquippedX3AirDashChargeReleaseMatchesOriginalNeonJumpPositionAndVelocity(bool jump)
+    {
+        var player=PrepareEquippedX3Arms();player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.ClearFloorContact();player.Fall();player.Origin=(128,400);player.Velocity=(0,FixedSingle.FromSubpixels(192));
+        player.Direction=Direction.RIGHT;player.SetAirSpeed(PlayerPhysicsProfile.Legacy.WalkingSpeed);
+        player.RestoreNativeX3BusterCharge(new(201,10,1,1,4,2,2));
+        player.PushKeys(Keys.SHOT);player.Tick(Keys.SHOT|Keys.DASH|Keys.RIGHT);
+        Assert.True(player.AirDashing);
+        string name=jump?"neon-jump":"release-only";
+        var rows=File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor","x3-neon-jump.csv"))
+            .Skip(1).Select(line=>line.Split(',')).Where(row=>row[0]==name).ToArray();
+        int N(string[] row,int i)=>int.Parse(row[i],System.Globalization.CultureInfo.InvariantCulture);
+        Vector nativeOrigin=new(FixedSingle.FromSubpixels(N(rows[0],7)),FixedSingle.FromSubpixels(N(rows[0],8)));
+        Vector offset=nativeOrigin-new Vector(128,400);player.Origin=nativeOrigin-offset;
+        player.Velocity=(FixedSingle.FromSubpixels(N(rows[0],9)),FixedSingle.FromSubpixels(-N(rows[0],10)));
+        int compared=0;
+        foreach(var row in rows.Skip(1).Where(row=>jump||N(row,1)<=235))
+        {
+            var keys=Keys.DASH|Keys.RIGHT;if(jump)keys|=Keys.JUMP;
+            player.Tick(keys);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(N(row,7)),FixedSingle.FromSubpixels(N(row,8))),player.Origin+offset);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(N(row,9)),FixedSingle.FromSubpixels(-N(row,10))),player.Velocity);
+            Assert.Equal(FixedSingle.FromSubpixels(N(row,11)),player.AirSpeed);
+            Assert.Equal(N(row,19),player.NativeX3BusterChargeState.FirstStored);
+            Assert.Equal(N(row,20),player.NativeX3BusterChargeState.SecondStored);
+            var firing=player.NativeX3ArmFiringState;
+            Assert.Equal((ushort)N(row,15),firing.Script);
+            Assert.Equal((byte)N(row,16),firing.Remaining);
+            compared++;
+        }
+        Assert.Equal(jump?22:12,compared);
+    }
+
+    private Probe PrepareEquippedX3Arms(string profile = "x3")
+    {
+        PrepareX2Boots(profile);
+        var player = PrepareNativeX3ChargeHost();
+        engine.PlayerBuster = BusterProfile.FromName(profile);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        // A real floor is required: a firing pose losing support takes the native air branch.
+        for (int x = 0; x < 256; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 96), CollisionData.SOLID);
+        player.Origin += new Vector(0, 95 - player.CollisionBox.Bottom);
+        player.ConfirmFloorContact();
+        Assert.True(player.Landed);
+        return player;
+    }
+
+    [Theory]
+    [InlineData("x1", 141, 1)] [InlineData("x2", 201, 2)] [InlineData("x3", 201, 2)]
+    public void EquippedX3ArmsUseNativeChargeAndDelayedEmissionAcrossBaseProfiles(string profile, int held, byte level)
+    {
+        var player = PrepareEquippedX3Arms(profile);
+        for (int i = 0; i < held; i++) TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(level, player.NativeX3BusterChargeState.FirstStored);
+        Assert.Equal(level, player.NativeX3BusterChargeState.SecondStored);
+        TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.True(player.NativeX3ArmFiringState.Active);
+        Assert.Empty(engine.Entities.OfType<X3ArmOrbWeapon>());
+        for (int i = 0; i < 7; i++) TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Single(engine.Entities.OfType<X3ArmOrbWeapon>());
+        Assert.Equal(0, player.NativeX3BusterChargeState.FirstStored);
+        Assert.Equal(level, player.NativeX3BusterChargeState.SecondStored);
+        for (int i = 0; i < 25; i++) TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.False(player.NativeX3ArmFiringState.Active);
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.True(player.NativeX3ArmFiringState.Second);
+        for (int i = 0; i < 9; i++) TickOnlyWeaponInput(player, Keys.NONE);
+        var second = Assert.Single(engine.Entities.OfType<NativeX3Buster>(),
+            shot => shot.WeaponId == (level == 1 ? 1 : 3));
+        Assert.Equal(BusterProfile.X3, second.Profile);
+        Assert.Equal(0, player.NativeX3BusterChargeState.SecondStored);
+    }
+
+    [Fact]
+    public void RemovingArmsCancelsTheStoredChargePoseAndOptionalSnapshotRestoresItAtomically()
+    {
+        var player = PrepareEquippedX3Arms("x1");
+        for (int i = 0; i < 201; i++) TickOnlyWeaponInput(player, Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.NONE);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var capture = typeof(BaseEngine).GetMethod("CapturePlayerBusterRuntime", flags)!;
+        var restore = typeof(BaseEngine).GetMethod("RestorePlayerBusterRuntime", flags)!;
+        string json = (string)capture.Invoke(engine, null)!;
+        var charge = player.NativeX3BusterChargeState;
+        var firing = player.NativeX3ArmFiringState;
+        TickOnlyWeaponInput(player, Keys.NONE);
+        restore.Invoke(engine, [json]);
+        Assert.Equal(charge, player.NativeX3BusterChargeState);
+        Assert.Equal(firing, player.NativeX3ArmFiringState);
+        var invalid=System.Text.Json.Nodes.JsonNode.Parse(json)!;
+        invalid["Firing"]!["Script"]=0;
+        var error=Assert.Throws<TargetInvocationException>(()=>restore.Invoke(engine,[invalid.ToJsonString()]));
+        Assert.IsType<InvalidDataException>(error.InnerException);
+        Assert.Equal(charge, player.NativeX3BusterChargeState);
+        Assert.Equal(firing, player.NativeX3ArmFiringState);
+        engine.EquipArmor(ArmorParts.Arms, null);
+        Assert.Equal(default, player.NativeX3BusterChargeState);
+        Assert.Equal(default, player.NativeX3ArmFiringState);
+        Assert.Null(capture.Invoke(engine, null));
+    }
+}
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Fact]
+    public void OriginalWeaponCapacityRejectsAnArmEmissionWithoutConsumingShotOwnership()
+    {
+        var manager=new DemoGameManager("arm-test",new LevelDefinition("test",()=>new MemoryStream()));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,manager);
+        engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
+        PrepareBusterSheet();var owner=Target();engine.UseOriginalObjectSlots=true;
+        for(int i=0;i<9;i++)
+        {
+            NativeX3Buster shot=engine.Entities.Create<NativeX3Buster>(new{PlayerOwner=owner,WeaponId=(byte)0});
+            shot.Spawn();
+        }
+        Assert.False(engine.FireX3StoredArmShot(owner,false,2,84));
+        Assert.Empty(engine.Entities.OfType<X3ArmOrbWeapon>());
+        Assert.Equal(0,owner.shots);Assert.False(owner.shootingCharged);
+    }
+
+    private void StartArmWeapon(Weapon weapon)
+    {
+        weapon.CreateResources(); weapon.NotifySpawn(); weapon.PostSpawn();
+        weapon.CheckTouchingEntities = false;
+    }
+
+    [Fact]
+    public void EquippedArmFactorySpawnsIndependentOrbitersAndRetainsTheChargedOwnershipUntilAllAreGone()
+    {
+        var manager = new DemoGameManager("arm-test", new LevelDefinition("test", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        PrepareBusterSheet(); var owner = Target(); owner.Direction = Direction.RIGHT;
+        engine.Camera.NoConstraints = true; engine.Camera.SetOrigin((128, 112), false);
+        Assert.True(engine.FireX3StoredArmShot(owner, false, 2, 84));
+        var core = Assert.Single(engine.Entities.OfType<X3ArmOrbWeapon>());
+        StartArmWeapon(core);
+        var children = engine.Entities.OfType<X3ArmOrbWeapon>().Where(shot => shot != core).ToArray();
+        Assert.Equal(new byte[] { 3, 2, 1 }, children.Select(shot => shot.Variant));
+        Assert.Equal(1, owner.shots); Assert.True(owner.shootingCharged);
+        foreach (var child in children)
+        {
+            StartArmWeapon(child);
+            Assert.Same(core, child.Core); Assert.Equal(0, child.Damage);
+            Assert.Equal("X3/ArmOrb", child.CurrentAnimation.Name);
+        }
+        Assert.True(core.Damage > 0);
+        core.Kill(); Assert.Equal(0, owner.shots); Assert.True(owner.shootingCharged);
+        foreach (var child in children) child.Kill();
+        Assert.False(owner.shootingCharged);
+    }
+
+    [Theory]
+    [InlineData(false,1)] [InlineData(true,1)] [InlineData(false,2)] [InlineData(true,2)]
+    public void ArmSecondShotKeepsItsX3ProfileAndNativeGunPlacementInAMixedLoadout(bool right,byte level)
+    {
+        var manager = new DemoGameManager("arm-test", new LevelDefinition("test", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        PrepareBusterSheet(); engine.PlayerBuster = BusterProfile.X1;
+        var owner = Target(); owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var cues=new List<XSharp.Engine.Sound.NativeSoundRequest>();engine.NativeSoundRequested+=cues.Add;
+        Assert.True(X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, 89, right, out Vector origin));
+        Assert.True(engine.FireX3StoredArmShot(owner, true, level, 89));
+        var shot = Assert.Single(engine.Entities.OfType<NativeX3Buster>());
+        StartArmWeapon(shot);
+        Assert.Equal(origin, shot.Origin); Assert.Equal(BusterProfile.X3, shot.Profile);
+        Assert.Equal(OriginalGame.X3, shot.WeaponGame);
+        var cue=Assert.Single(cues);Assert.Equal(OriginalGame.X3,cue.Game);Assert.Equal(5,cue.Command);
+    }
+}

@@ -57,8 +57,11 @@ public abstract partial class BaseEngine
 
     private void CompleteLevelPrecache()
     {
-        if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
-            PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.NativeX3Buster>();
+        // Console equipment changes can grant these arms after loading. Prepare their
+        // entire dependency graph now, without spawning or loading during gameplay.
+        PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.NativeX3Buster>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X3CrossShotWeapon>();
         PrecacheNativePauseMenu();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);

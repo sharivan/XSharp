@@ -15,7 +15,11 @@ public sealed class NativeX3Buster : BusterWeapon
     private BusterProfile profile;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public byte WeaponId { get; set; }
+    // Spawn-only cue selection; keep existing serialized basic-shot field layout.
+    [field: XSharp.Serialization.NotSerializable]
+    public bool IsStoredArmShot { get; set; }
     public override BusterProfile Profile => profile ?? base.Profile;
+    public BusterProfile OverrideProfile { get=>profile;set=>profile=value; }
     public override bool IsDashBuster => WeaponId == 6;
     protected override PlayerWeaponKind Kind => WeaponId switch
     {
@@ -28,15 +32,20 @@ public sealed class NativeX3Buster : BusterWeapon
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); profile = Engine.PlayerBuster;
+        bool suppliedOrigin=profile!=null;
+        base.OnSpawn(); profile ??= Engine.PlayerBuster;
+        ReflectionSoundGame=OriginalGame.X3;
         Direction = PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
         DefaultDirection = Direction.RIGHT;
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
-        if (X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage,
+        if (!suppliedOrigin && X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage,
             Direction == Direction.RIGHT, out Vector gun)) Origin = gun;
         control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin);
-        Sync(); PlayShotSound();
+        Sync();
+        if(IsStoredArmShot)
+            Engine.PlayNativeSound(OriginalGame.X3,5,"Upgraded second arm shot",GetType().FullName,channelIndex:1);
+        else PlayShotSound();
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
     protected override void OnThink()
@@ -51,7 +60,7 @@ public sealed class NativeX3Buster : BusterWeapon
     // These are source gun-bearing images for each host state. The current host's
     // legacy animation clock is not an X3 OAM clock; walking/jump subframe pose
     // projection remains separate from the verified projectile controller.
-    private byte PlayerImage => PlayerOwner.State switch
+    private byte PlayerImage => (byte)(PlayerOwner.NativeX3ArmGunImage is {} image ? image : PlayerOwner.State switch
     {
         PlayerState.WALK or PlayerState.PRE_WALK => 13,
         PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP => 32,
@@ -60,7 +69,7 @@ public sealed class NativeX3Buster : BusterWeapon
         PlayerState.WALL_SLIDE => 74,
         PlayerState.LADDER => 84,
         _ => 49
-    };
+    });
 
     private void Sync()
     {
@@ -93,5 +102,14 @@ public sealed class NativeX3Buster : BusterWeapon
         Vector contact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
         control.Hit(enemy.Health <= damage, contact); Damage = 0;
     }
-    protected override void OnDeath() { PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3); base.OnDeath(); }
+    internal void ConsumeForArmFusion()
+    {
+        control.DisplaceOutsideCamera(Engine.Camera.Left.Floor());Sync();
+    }
+    protected override void OnDeath()
+    {
+        PlayerOwner.NotifyShotEnded(false);
+        if(WeaponId is 1 or 3)Engine.RefreshChargedBusterOwnership(PlayerOwner,this);
+        base.OnDeath();
+    }
 }

@@ -130,7 +130,7 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnThink()
     {
-        if (!soundPlayed && !(Charger is Player && Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile))
+        if (!soundPlayed && Charger?.UsesNativeX3Charge!=true)
         {
             Engine.PlaySound(2, "X Charge", 3.350, 1.585);
             soundPlayed = true;
@@ -141,7 +141,7 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnDeath()
     {
-        if (Charger is Player && Engine.PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+        if (Charger?.UsesNativeX3Charge==true)
             Engine.StopNativeX3ChargeSound();
         else Engine.StopSound(2, "X Charge");
         base.OnDeath();

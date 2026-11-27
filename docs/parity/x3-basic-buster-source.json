@@ -432,6 +432,1010 @@
         ]
       ],
       "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 42,
+      "address": 4181451,
+      "entries": [
+        [
+          2,
+          0,
+          87
+        ],
+        [
+          5,
+          1,
+          88
+        ],
+        [
+          1,
+          66,
+          89
+        ],
+        [
+          1,
+          3,
+          89
+        ],
+        [
+          16,
+          4,
+          90
+        ],
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 43,
+      "address": 4181454,
+      "entries": [
+        [
+          5,
+          1,
+          88
+        ],
+        [
+          1,
+          66,
+          89
+        ],
+        [
+          1,
+          3,
+          89
+        ],
+        [
+          16,
+          4,
+          90
+        ],
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 44,
+      "address": 4181457,
+      "entries": [
+        [
+          1,
+          66,
+          89
+        ],
+        [
+          1,
+          3,
+          89
+        ],
+        [
+          16,
+          4,
+          90
+        ],
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 45,
+      "address": 4181460,
+      "entries": [
+        [
+          1,
+          3,
+          89
+        ],
+        [
+          16,
+          4,
+          90
+        ],
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 46,
+      "address": 4181463,
+      "entries": [
+        [
+          16,
+          4,
+          90
+        ],
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 47,
+      "address": 4181466,
+      "entries": [
+        [
+          255,
+          133,
+          90
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 48,
+      "address": 4181471,
+      "entries": [
+        [
+          2,
+          0,
+          82
+        ],
+        [
+          5,
+          1,
+          83
+        ],
+        [
+          1,
+          66,
+          84
+        ],
+        [
+          1,
+          3,
+          84
+        ],
+        [
+          7,
+          4,
+          85
+        ],
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 49,
+      "address": 4181474,
+      "entries": [
+        [
+          5,
+          1,
+          83
+        ],
+        [
+          1,
+          66,
+          84
+        ],
+        [
+          1,
+          3,
+          84
+        ],
+        [
+          7,
+          4,
+          85
+        ],
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 50,
+      "address": 4181477,
+      "entries": [
+        [
+          1,
+          66,
+          84
+        ],
+        [
+          1,
+          3,
+          84
+        ],
+        [
+          7,
+          4,
+          85
+        ],
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 51,
+      "address": 4181480,
+      "entries": [
+        [
+          1,
+          3,
+          84
+        ],
+        [
+          7,
+          4,
+          85
+        ],
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 52,
+      "address": 4181483,
+      "entries": [
+        [
+          7,
+          4,
+          85
+        ],
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 53,
+      "address": 4181486,
+      "entries": [
+        [
+          7,
+          149,
+          85
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 54,
+      "address": 4181491,
+      "entries": [
+        [
+          2,
+          0,
+          86
+        ],
+        [
+          2,
+          1,
+          87
+        ],
+        [
+          5,
+          2,
+          88
+        ],
+        [
+          1,
+          67,
+          89
+        ],
+        [
+          1,
+          4,
+          89
+        ],
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 6
+    },
+    {
+      "sheet": 0,
+      "selector": 55,
+      "address": 4181494,
+      "entries": [
+        [
+          2,
+          1,
+          87
+        ],
+        [
+          5,
+          2,
+          88
+        ],
+        [
+          1,
+          67,
+          89
+        ],
+        [
+          1,
+          4,
+          89
+        ],
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 56,
+      "address": 4181497,
+      "entries": [
+        [
+          5,
+          2,
+          88
+        ],
+        [
+          1,
+          67,
+          89
+        ],
+        [
+          1,
+          4,
+          89
+        ],
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 57,
+      "address": 4181500,
+      "entries": [
+        [
+          1,
+          67,
+          89
+        ],
+        [
+          1,
+          4,
+          89
+        ],
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 58,
+      "address": 4181503,
+      "entries": [
+        [
+          1,
+          4,
+          89
+        ],
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 59,
+      "address": 4181506,
+      "entries": [
+        [
+          16,
+          5,
+          90
+        ],
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 60,
+      "address": 4181509,
+      "entries": [
+        [
+          255,
+          134,
+          90
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 61,
+      "address": 4181408,
+      "entries": [
+        [
+          2,
+          0,
+          95
+        ],
+        [
+          5,
+          1,
+          96
+        ],
+        [
+          1,
+          66,
+          97
+        ],
+        [
+          1,
+          3,
+          97
+        ],
+        [
+          12,
+          4,
+          98
+        ],
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 62,
+      "address": 4181411,
+      "entries": [
+        [
+          5,
+          1,
+          96
+        ],
+        [
+          1,
+          66,
+          97
+        ],
+        [
+          1,
+          3,
+          97
+        ],
+        [
+          12,
+          4,
+          98
+        ],
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 63,
+      "address": 4181414,
+      "entries": [
+        [
+          1,
+          66,
+          97
+        ],
+        [
+          1,
+          3,
+          97
+        ],
+        [
+          12,
+          4,
+          98
+        ],
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 64,
+      "address": 4181417,
+      "entries": [
+        [
+          1,
+          3,
+          97
+        ],
+        [
+          12,
+          4,
+          98
+        ],
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 65,
+      "address": 4181420,
+      "entries": [
+        [
+          12,
+          4,
+          98
+        ],
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 66,
+      "address": 4181423,
+      "entries": [
+        [
+          255,
+          133,
+          98
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 67,
+      "address": 4181388,
+      "entries": [
+        [
+          2,
+          0,
+          91
+        ],
+        [
+          5,
+          1,
+          92
+        ],
+        [
+          1,
+          66,
+          93
+        ],
+        [
+          1,
+          3,
+          93
+        ],
+        [
+          12,
+          4,
+          94
+        ],
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 68,
+      "address": 4181391,
+      "entries": [
+        [
+          5,
+          1,
+          92
+        ],
+        [
+          1,
+          66,
+          93
+        ],
+        [
+          1,
+          3,
+          93
+        ],
+        [
+          12,
+          4,
+          94
+        ],
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 69,
+      "address": 4181394,
+      "entries": [
+        [
+          1,
+          66,
+          93
+        ],
+        [
+          1,
+          3,
+          93
+        ],
+        [
+          12,
+          4,
+          94
+        ],
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 70,
+      "address": 4181397,
+      "entries": [
+        [
+          1,
+          3,
+          93
+        ],
+        [
+          12,
+          4,
+          94
+        ],
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 71,
+      "address": 4181400,
+      "entries": [
+        [
+          12,
+          4,
+          94
+        ],
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 72,
+      "address": 4181403,
+      "entries": [
+        [
+          255,
+          149,
+          94
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "sheet": 0,
+      "selector": 73,
+      "address": 4181428,
+      "entries": [
+        [
+          2,
+          0,
+          95
+        ],
+        [
+          3,
+          1,
+          96
+        ],
+        [
+          2,
+          2,
+          96
+        ],
+        [
+          1,
+          67,
+          97
+        ],
+        [
+          1,
+          4,
+          97
+        ],
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 6
+    },
+    {
+      "sheet": 0,
+      "selector": 74,
+      "address": 4181431,
+      "entries": [
+        [
+          3,
+          1,
+          96
+        ],
+        [
+          2,
+          2,
+          96
+        ],
+        [
+          1,
+          67,
+          97
+        ],
+        [
+          1,
+          4,
+          97
+        ],
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 5
+    },
+    {
+      "sheet": 0,
+      "selector": 75,
+      "address": 4181434,
+      "entries": [
+        [
+          2,
+          2,
+          96
+        ],
+        [
+          1,
+          67,
+          97
+        ],
+        [
+          1,
+          4,
+          97
+        ],
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "sheet": 0,
+      "selector": 76,
+      "address": 4181437,
+      "entries": [
+        [
+          1,
+          67,
+          97
+        ],
+        [
+          1,
+          4,
+          97
+        ],
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "sheet": 0,
+      "selector": 77,
+      "address": 4181440,
+      "entries": [
+        [
+          1,
+          4,
+          97
+        ],
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "sheet": 0,
+      "selector": 78,
+      "address": 4181443,
+      "entries": [
+        [
+          12,
+          5,
+          98
+        ],
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 1
+    },
+    {
+      "sheet": 0,
+      "selector": 79,
+      "address": 4181446,
+      "entries": [
+        [
+          255,
+          134,
+          98
+        ]
+      ],
+      "loop": 0
     }
   ],
   "gunImages": [
@@ -923,6 +1927,36 @@
       "length": 26,
       "bytes": "A50F29078590A908852FA940851EC220A95305851CE2204C05B9",
       "interpretation": "Charge-state jump stores animation subphase in +90, +2F=08, gravity40, upward velocity0553, then resets motion state."
+    },
+    {
+      "address": "04989B",
+      "length": 918,
+      "bytes": "A5AC8901D00AA53B8940F004A9020487A6037CB098B698D598EB99A9028503A901047E6464A940851E203CA6A94318659020F4B8A90214A56490A55E8904F00BA50F29078590642F4C73A88908F004641C641D641A641B641F20A6AFA51D300AA5378980D004641C641DA5378908F0122023B7D00D20319C20F79CA92A854E4C9DA8A53B8980F061A52C10102940A86481E68120319C20F79C4C7DA72288C904B0472252CA04902CC93EF00FC93FF01A500020319C20F79C4C7DA7A58AD0F3A9028526226FD0044CF79CA58AD0E420F79C4C5DA8A53CF00620F79C4CFEA6200FA3D00620F79C4CC1A8A5372903245EF00FA52DC936F00920319C20F79C4C8DA7240F501722C4D802D01120869CA90204A5A9869D3C008D441FE210A50F8910F00CA5878902F006202AA64C8FA8A50F100AA904048720F79C4C5BA720FBB8C220A55FC51C3002851CE220206CB84C40B5C684D004A902850360A6037CF999FF992A9A2E9BA9028503A901047E203CA66464A940851EA249A9022487F0041487A23D8A18659020F4B8A90814A5649060A55E8904F00BA50F29078590642F4C7AA88908F004641C641D641A641B641F20A6AFA51D300AA5378980D004641C641DA5378908F0122023B7D00D20519C20F79CA92A854E4C9DA8A53B8980F061A52C10102940A86481E68120519C20F79C4C7DA72288C904B0472252CA04902CC93EF00FC93FF01A500020519C20F79C4C7DA7A58AD0F3A9028526226FD0044CF79CA58AD0E420F79C4C5DA8A53CF00620F79C4CFEA6200FA3D00620F79C4CC1A8A5372903245EF00FA52DC936F00920519C20F79C4C8DA7240F501722C4D802D01120A69CA90804A5A9929D3C008D441FE210A50F100AA904048720F79C4C5BA720FBB8C220A55FC51C3002851CE220206CB84C40B560A6037C349B3A9B709B309CA90285036464A940851E208AA62045B6A5B6F00AA9478531A9DB85328008A9348531A9D38532A90E18659020F4B86490A9078D441F60A55E8904F016A50F290F8590642FA533F007C912F0034CEAA64C81A88908F00F641C641DA533F007C912F0034C5BA7641A641B641F20A6AFA51D300AA5378980D004641C641D2288C904B0322252CA049025C93EF008C93FF01380228020A58AD0FAA9028526226FD0044CF79CA58AD0EB20F79C4C5DA8A53CF0034CFEA6A533F007C912F0034C5BA7240F501322C4D802D00D20DC9CA9079D3C008D441FE210A50F1007A90404874C5BA720FBB8C220A55FC51C3002851CE220206CB84C40B560",
+      "interpretation": "Air charge states4E/50: delayed entry, retained animation subphase on landing, horizontal input, wall/dash admission, fire markers and second-shot buffering."
+    },
+    {
+      "address": "049C86",
+      "length": 86,
+      "bytes": "A900EBA5B60A18658EA8B9F4B39D0A001A8D1E1F648EA9089D18009E120080259E18006490A9049D1200A900EBA5B60A18658F29FFA8B9FCB39D0A001A8D1E1F648F2088ADA5B69D0B00A905222B8001FE0000E63560",
+      "interpretation": "Stored arm emissions: first id1D, second id01/id03, independent stored-slot clear, and shared native sound05 even for the semi-charge second shot."
+    },
+    {
+      "address": "04A62A",
+      "length": 18,
+      "bytes": "A5378902F0036469608901F004A940856960",
+      "interpretation": "Held Left/Right updates the facing used by air-firing horizontal motion."
+    },
+    {
+      "address": "04AFA6",
+      "length": 24,
+      "bytes": "08E230202AA6F00EC220A55C2468700449FFFF1A851A2860",
+      "interpretation": "Air-firing horizontal input reapplies the retained +5C speed after clearing VX."
+    },
+    {
+      "address": "04B905",
+      "length": 10,
+      "bytes": "C220A97801855CE22060",
+      "interpretation": "Jump/support-loss motion helper resets +5C to walking speed0178."
     },
     {
       "address": "02D636",

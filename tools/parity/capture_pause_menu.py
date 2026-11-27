@@ -37,6 +37,10 @@ def buster_arms_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("buster_arms_probe.py")))["buster_arms_probe"](game)
 
 
+def armor_neon_probe(game):
+    return runpy.run_path(str(Path(__file__).with_name("armor_neon_probe.py")))["armor_neon_probe"](game)
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
@@ -886,6 +890,7 @@ def main():
     parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
     parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X3 arm-upgrade projectile dispatch traces")
+    parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
@@ -975,6 +980,7 @@ def main():
                           (buster_probe(game) if args.probe_buster else "") +
                           (buster_charge_probe(game) if args.probe_buster_charge else "") +
                           (buster_arms_probe(game) if args.probe_buster_arms else "") +
+                          (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
