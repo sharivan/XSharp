@@ -20,12 +20,13 @@ public abstract partial class BaseEngine
     internal bool FireX3StoredArmShot(Player owner, bool second, byte level, byte image)
     {
         if (level == 0 || !CanAllocateX3ArmPart(owner)) return false;
-        bool right = (owner.WallSliding ? owner.Direction.Oposite() : owner.Direction) == Direction.RIGHT;
+        var direction = owner.NativeArmShotDirection;
+        bool right = direction == Direction.RIGHT;
         if (!X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, image, right, out Vector origin)) return false;
         owner.shots++; owner.shootingCharged = true;
         if (!second)
         {
-            X3ArmOrbWeapon core = Entities.Create<X3ArmOrbWeapon>(new { PlayerOwner = owner, Origin = origin }); core.Spawn();
+            X3ArmOrbWeapon core = Entities.Create<X3ArmOrbWeapon>(new { PlayerOwner = owner, Origin = origin, InitialDirection = direction }); core.Spawn();
         }
         else
         {
@@ -35,6 +36,7 @@ public abstract partial class BaseEngine
                 Origin = origin,
                 WeaponId = level == 1 ? (byte)1 : (byte)3,
                 IsStoredArmShot = true,
+                InitialDirection = direction,
                 OverrideProfile = BusterProfile.X3
             }); shot.Spawn();
         }

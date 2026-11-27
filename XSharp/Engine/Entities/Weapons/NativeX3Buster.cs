@@ -35,7 +35,7 @@ public sealed class NativeX3Buster : BusterWeapon
         bool suppliedOrigin=profile!=null;
         base.OnSpawn(); profile ??= Engine.PlayerBuster;
         ReflectionSoundGame=OriginalGame.X3;
-        Direction = PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
+        Direction = InitialDirection ?? (IsStoredArmShot ? PlayerOwner.NativeArmShotDirection : PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
         DefaultDirection = Direction.RIGHT;
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;

@@ -778,6 +778,39 @@ complete the native upgraded firing or upward-dash pose adapters.
 This image composes source-atlas pixels for crop inspection; it is not an
 in-game screenshot or a new native-game parity capture.
 
+### Stored arm shots while wall sliding
+
+The wall-slide path must not enter the standing/airborne full-body firing
+controller. X2 `$08:BD9A..BDC6` and X3 `$04:ADEB..AE1F` return a separate
+overflow classification for wall jump10 and wall slide12. The XSharp adapter
+now keeps wall support, selects `ShootWallSliding` and consumes each stored
+slot through the corresponding wall shot request. The native wall-slide images
+are44/45/46; images47/48 belong to wall jump. X2's wall-slide shooting helper
+receives base18, so `(base + phase) * 2` gives gun-byte indices48/50/52.
+
+The [X2 native capture receipt](../../XSharp.Tests/Fixtures/Armor/x2-wall-arm-capture.json)
+and its60-row trace retain a controller-only approach to the right wall from
+the initialized `Stag Final Climb.bk2` state, after equipping the arms inventory.
+First release retains state12 and the second slot; the fresh second press16
+updates later consumes that remaining slot. The initial image44 is observed
+for five updates, then image45 for six, before image46.
+
+The initial pose still faces the wall: the captured first id03 has gun index48,
+right-facing attributes66 and VX0600. After the animation turns X, the second
+id1D uses gun index52 and faces left. Thus an unconditional reversal of every
+wall shot also loses native behavior. The adapter chooses direction from the
+wall pose and captures it in a spawn-only request field; X turning before a
+queued projectile initializes does not reverse that projectile or its children.
+This field is excluded from the legacy entity serializer.
+
+Hosted regression coverage checks33 original gun/pose updates and the integer
+launch positions, both wall sides in X2/X3, each stored slot, and direction
+retention across late spawn. It does not claim complete stage/PPU parity or
+native recycled-slot fractions. X3's wall classification and scripts have
+static original-code coverage; a comparable live X3 wall trace remains pending.
+The separate standing/airborne super-shot and upward-dash artwork work is still
+open. See [the pose capture workflow](../parity/player-armor-poses.md).
+
 The optional `xsharp-player-buster:v1` payload now tags `SourceGame`; old payloads
 default to X3. A pre-integration untagged basic charge with X2 arms can migrate
 the common phase0..6 subset. Stored slots/firing scripts are never reinterpreted

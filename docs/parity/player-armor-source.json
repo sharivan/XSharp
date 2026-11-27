@@ -133,7 +133,21 @@
           "length": 44,
           "bytes": "A502F022C902F01EC904F01AC90AF016C910F015C912F011C914F00AC920F006C954F002C956C24060E24060",
           "sha256": "1C22D019B1B1DEA6E7D3D51EA07C5DD20E40D30ABC58995CFA3903F120E541E7",
-          "interpretation": "X2 release classification includes air dash54/56 among ground charge routes, admitting the same-frame fresh Jump before support loss."
+          "interpretation": "X2 release classification includes air dash54/56 among ground charge routes. Wall jump10 and wall slide12 return the distinct overflow flag; they must not enter the airborne full-body firing script."
+        },
+        {
+          "address": "089BD1",
+          "length": 23,
+          "bytes": "A91818656F205AC6A559D006A53B8940F005A91820E7B6",
+          "sha256": "384544E88FF1D8102E4DE6DB207F58E98F99C76793B768F27656211110117A49",
+          "interpretation": "X2 wall slide requests animation18+6F; shooting helper receives base18. Its phase0/1/2 gives gun-byte indices48/50/52, not standing or wall-jump indices."
+        },
+        {
+          "address": "08B775",
+          "length": 24,
+          "bytes": "A50F290F186D0000205AC6FAA50F290F186D00000A9D3C00",
+          "sha256": "4EEBFF5F9E7475229A61F3CC4A8D5E9F37BB7A2F518F7AF714AA3BF45E96BEFE",
+          "interpretation": "X2 generic shot writes (animation base plus low flag phase)*2 to weapon+3C, which indexes the gun-offset table."
         },
         {
           "address": "08C669",
@@ -209,6 +223,27 @@
           "bytes": "A55BF02BC65AD027A902855AA682C230BCB4B3F00FA21000224A80019CA100EEA200800320D6B6E230A58249028582A55BC901D01EA58ED01AA58F05B7F014ADFF09297FF00DADCC09290FD006A907222B800160",
           "sha256": "3A592EEFD782CC65FBE7D0B2789F9B7D14D78D4D1478797A8AAA0D1DF15D22A2",
           "interpretation": "X3 palette clock and stored-second sound07: empty first, nonempty second/saber, living X,09CC mod16==0. The sound is not X2-only."
+        },
+        {
+          "address": "04ADEB",
+          "length": 52,
+          "bytes": "A502F02AC902F026C904F022C90AF01EC910F01DC912F019C914F012C968F00EC96AF00AC920F006C954F002C956C24060E24060",
+          "sha256": "20FB1CB8D0D2EE9ED70653FD9CA49FEF8F7710B5854413C92FD77FA083054ECE",
+          "interpretation": "X3 charge release classification: ground routes clear overflow; wall jump10 and wall slide12 set overflow; unsupported states remain distinct."
+        },
+        {
+          "address": "04AE5F",
+          "length": 78,
+          "bytes": "20EBADD04E5047A5B6D007A68FBD32B38002A908855964A9648FA9058567A502C912F00BA90804ACA9222007A48009A90804ACA91F202FA3A92004ACA5334AAABD80B38567A905222B80014C88AD",
+          "sha256": "AE4BF02429C4AB1BDC25B7DF3B97788A70CAF1C1B322FDABBC47BF59F0B73ED4",
+          "interpretation": "X3 stored second wall shot retains wall state, consumes only8F and requests wall-slide selector1F or wall-jump selector22 instead of ground/air full-body charge states."
+        },
+        {
+          "address": "3FD033",
+          "length": 14,
+          "bytes": "06002C06412D06C22EFDFF020036",
+          "sha256": "D165434391BA2FE393320AD4E8D2806988B713A0AC398E9C523D50B57AB87A29",
+          "interpretation": "X3 wall-slide shooting selector1F: image44/45/46 with six-update phases00/41/C2. Wall-jump selector22 uses a different image family47/48."
         },
         {
           "address": "06B3B4",

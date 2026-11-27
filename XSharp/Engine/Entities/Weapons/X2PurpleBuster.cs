@@ -28,7 +28,7 @@ public sealed class X2PurpleBuster : BusterWeapon
     protected override void OnSpawn()
     {
         initializedFrame = Engine.FrameCounter;
-        base.OnSpawn(); Direction = PlayerOwner.Direction; DefaultDirection = Direction.RIGHT;
+        base.OnSpawn(); Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection; DefaultDirection = Direction.RIGHT;
         ReflectionSoundGame = OriginalGame.X2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         if (Variant == 0)

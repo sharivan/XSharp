@@ -27,7 +27,7 @@ public sealed class X2StoredBuster : BusterWeapon
     protected override void OnSpawn()
     {
         initializedFrame = Engine.FrameCounter;
-        base.OnSpawn(); Direction = PlayerOwner.Direction; DefaultDirection = Direction.RIGHT;
+        base.OnSpawn(); Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection; DefaultDirection = Direction.RIGHT;
         ReflectionSoundGame = OriginalGame.X2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         control.Initialize(WeaponId,PoseIndex,Direction == Direction.RIGHT,Origin); Sync();

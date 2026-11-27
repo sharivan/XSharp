@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "movie": "Stag Final Climb.bk2",
+  "movieSha256": "0DB655DFBE092B48526E0B69C321A0F26B3408A068B5D96D675D21DDA1DBE600",
+  "trace": "x2-wall-arm-fire.csv",
+  "traceSha256": "E32555334D2DC3331413F7E9AB8A91C357733D92FD911B7B928B9EF82118230D",
+  "rows": 60,
+  "hostedProjectionRows": 33,
+  "equipment": "Only the arms inventory byte is set before ordinary charge, movement, jump and shot input.",
+  "route": "Load the movie's initialized native stage, save its first gameplay frame, then reach the right wall by normal controller input.",
+  "observations": [
+    "The wall-slide state is12 hex (18 decimal), not10 hex; the latter is wall jump.",
+    "First release stays in wall slide, consumes only the first stored slot and selects images44/45/46.",
+    "The initial release shows image44 for five observed updates, image45 for six, then image46. Raw image174 retains the same low-seven-bit image46.",
+    "First id03 is allocated with gun-byte index48, right-facing attributes66 hex and VX0600 toward the wall during the initial pose.",
+    "The fresh second press16 updates later consumes the second stock in wall slide and allocates left-facing id1D with gun-byte index52.",
+    "The first projectile retains its right-facing attributes after X turns; launch direction is independent of later owner poses."
+  ],
+  "limitations": [
+    "The hosted regression compares the isolated wall gun/pose projection and integer launch coordinates, not complete stage simulation.",
+    "The native first and second allocations retain recycled X fractions of one quarter and one half pixel; native slot/fraction reuse is not asserted by this general-host test.",
+    "Inventory-only equipment setup is sufficient for these admission/control observations; it does not prove all armor tile caches or graphical layers were initialized by a native capsule."
+  ]
+}
