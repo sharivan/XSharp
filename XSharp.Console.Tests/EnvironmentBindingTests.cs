@@ -6,6 +6,39 @@ namespace XSharp.ConsoleTests;
 public sealed class EnvironmentBindingTests
 {
     [Fact]
+    public void TemporaryMuteDoesNotBecomeAnArchivedUserPreference()
+    {
+        var console = new DeveloperConsole();
+        var mute = console.Register(new ConVar("snd_mute", "0", type: ConVarType.Boolean, flags: ConFlags.Archive)
+            { EnvironmentVariable = "TEST_MUTE" });
+        console.ApplyEnvironment(_ => "1");
+        Assert.True(mute.Bool);
+        Assert.Contains("snd_mute \"0\"", console.ExportConfig());
+        // The environment can be reapplied without replacing the original preference.
+        console.ApplyEnvironment(_ => "1");
+        Assert.Contains("snd_mute \"0\"", console.ExportConfig());
+        // An explicit console/C# assignment is intentional even when already set.
+        mute.Set("1");
+        Assert.Contains("snd_mute \"1\"", console.ExportConfig());
+        mute.Set("0");
+        Assert.False(mute.Bool);
+        Assert.Contains("snd_mute \"0\"", console.ExportConfig());
+    }
+
+    [Fact]
+    public void EnvironmentOverridePreservesAnExistingArchivedValueAndRejectedChanges()
+    {
+        var console = new DeveloperConsole();
+        var volume = console.Register(new ConVar("volume", "1", type: ConVarType.Float, flags: ConFlags.Archive)
+            { EnvironmentVariable = "TEST_VOLUME" });
+        volume.Set("0.75");
+        console.ApplyEnvironment(_ => "0.1");
+        Assert.Equal("0.1", volume.String);
+        console.ApplyEnvironment(_ => "invalid");
+        Assert.Equal("0.1", volume.String);
+        Assert.Contains("volume \"0.75\"", console.ExportConfig());
+    }
+    [Fact]
     public void StartupOnlyImportsExplicitBindingsAndTreatsValuesAsData()
     {
         var c = new DeveloperConsole();
