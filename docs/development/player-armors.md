@@ -543,8 +543,45 @@ unlike X3's green-core-first compound emission. Both X2 upgraded emissions
 request sound06 through `$08:B098`; the retained second slot also has periodic
 sound07 at BE6D. These tables must be read from DB06, not the executing code's
 bank08. Exact byte ranges and interpretations are retained by
-`extract_armor_source.py`; translating these X2-specific controllers remains
-the next implementation step.
+`extract_armor_source.py`; the purple projectile controller is now translated
+as described below. Its Player/emission adapter remains the next integration step.
+
+### X2 purple projectile protocol
+
+`XSharpShared` now includes `X2ArmBusterControl`, the separate `$2A:C1E2`
+controller for weapon1D. The core creates variants2/1; unlike X3 it does not
+fuse with another shot. The core starts at0200, accelerates by0040 before each
+movement and caps stored speed at0800 afterward. A capped frame therefore
+travels0840. The two satellites use unmirrored signed offsets (+8,-21) and
+(-8,+21), opposite entries of the DB06 BA5C pattern, and add only the core's
+integer X displacement while retaining their own fractions. Both can damage
+enemies. A missing parent selects state02 and horizontal speed0800; subsequent
+updates call `$00:D9E3`, which moves X only. The previous VY remains observable
+but must not change Y. An offscreen satellite drains its trail for thirty
+following updates before releasing its slot. Lethal hits restore normal flight;
+nonlethal and reflection paths use distinct retirement/animation branches.
+
+The gun table at DB06 B5F6 contains146 bytes (73 pairs), ending at B688's charged
+hitboxes. The existing ordinary-buster snapshot covered128 bytes and does not
+cover the upgraded second-air pose84(hex132). `GunOrigin` uses the complete
+reviewed extent, unsigned horizontal/signed vertical offsets, mirrored dx and
+retained allocated-slot fractions. In the source's 16-bit `BIT $10` instructions,
+the overflow/facing bit comes from the high byte `$11`; interpreting that BIT
+as an 8-bit instruction would incorrectly make every freshly initialized shot
+face right because `$10` initially containsFF.
+
+`extract_x2_arm_buster.py` retains the reviewed code ranges and regenerates the
+sheet54(hex84) scripts, hitboxes, gun offsets, orbit offsets/seeds and signed
+pattern in a renderer-independent shared module. Run it with `--rom <X2-USA-ROM>`;
+`--check` verifies both generated source and the JSON receipt without rewriting.
+The [capture receipt](../../XSharp.Tests/Fixtures/Armor/x2-arm-buster-capture.json)
+pins an inventory-only native experiment using ordinary charge/second-press
+inputs. All292 purple weapon rows match positions, velocities, routines, states,
+render classes, pattern/trail clocks and native animation pointers/countdowns.
+Separate source-backed tests cover left-facing anchoring, retained fractions,
+horizontal-only detachment, reflection, lethal/nonlethal hits and serialization.
+These are protocol checks: the Player adapter, native OAM and small-object trail
+projection are not enabled by this shared-controller milestone.
 
 ## X3 body barrier and enhancement
 

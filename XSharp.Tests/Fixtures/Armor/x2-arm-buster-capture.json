@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "armorBits": 2,
+  "weaponSlots": 8,
+  "method": "Controlled inventory; ordinary Y button charge and second press. No player-position/camera/stage/palette/state writes.",
+  "traceSha256": "94efae07f38d76cc5dfb5c94408cf25868152066baba2e04d3dcdbd94b4097b8",
+  "luaSha256": "6a5f8d99b1c5d567830268b56aa0b0f1edd4e087d462b70f8ba35eb4da6ca55e",
+  "sourceStateSha256": "e2d01c2c7721383a7582773a7bee4b1b53df14b7e432665ee67d92b293e7614e",
+  "rows": 457,
+  "purpleRows": 292,
+  "limitations": [
+    "This capture has no enemy hits or left-facing emission; those branches additionally require source-backed tests.",
+    "Small-object trail/OAM projection is not proven by weapon-slot rows."
+  ]
+}
