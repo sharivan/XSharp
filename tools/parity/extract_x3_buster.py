@@ -10,6 +10,7 @@ from pathlib import Path
 
 SHA1 = "B226F7EC59283B05C1E276E2F433893F45027CAC"
 SPANS = [
+    (0x0187B8, 0x018851, "Effect34 charged/fused trail: one unused RNG advance, signed deceleration, subid-indexed Y offset, parent-crossing retirement and marker lifetime."),
     (0x0188D2, 0x018AE9, "Normal/semi buster dispatch, movement, reflection and impact."),
     (0x018AE9, 0x018B6B, "Dash lemon id06: immediate +/-0600 velocity, no horizontal acceleration, reflected shot gains 0040 downward gravity before motion."),
     (0x018B6B, 0x018C24, "X/Zero gun-position lookup; integer writes retain weapon-slot fractions."),
@@ -52,7 +53,7 @@ def extract(rom):
         return int.from_bytes(read(address, count), "little")
 
     animations = []
-    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(4)), (58,range(6)), (84,range(2)), (101,range(3)), (0,range(42,80))]:
+    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(5)), (58,range(6)), (84,range(2)), (101,range(3)), (0,range(42,80))]:
         table = number(0x3F8000 + sheet * 3, 3)
         for selector in selectors:
             address = (table & 0xFF0000) | ((table + number(table + selector * 2, 2)) & 65535)
@@ -73,6 +74,7 @@ def extract(rom):
     data = dict(schema=1, romSha1=SHA1, animations=animations,
                 gunImages=list(read(0x399000, 100)), gunOffsets=list(read(0x399064, 60)),
                 semiHitboxes=list(read(0x06B7FF, 24)), chargedHitboxes=list(read(0x06B867, 8)),
+                trailOffsets=list(read(0x06B7E7,16)), trailSpeeds=list(read(0x06B7F7,4)),
                 armOrbHitboxes=list(read(0x06BB1A,8)), armOrbOffsets=list(read(0x06BB22,6)),
                 armOrbSeeds=list(read(0x06BB28,4)), armOrbDetach=list(read(0x06BB30,2)),
                 armOrbPattern=list(read(0x06BB37,97)),
@@ -97,6 +99,7 @@ def render(data):
     text += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))", "    };"]
     for name, key in [("GunImages", "gunImages"), ("GunOffsets", "gunOffsets"),
                       ("SemiHitboxes", "semiHitboxes"), ("ChargedHitboxes", "chargedHitboxes"),
+                      ("TrailOffsets", "trailOffsets"), ("TrailSpeeds", "trailSpeeds"),
                       ("ArmOrbHitboxes","armOrbHitboxes"), ("ArmOrbOffsets","armOrbOffsets"),
                       ("ArmOrbSeeds","armOrbSeeds"), ("ArmOrbDetach","armOrbDetach"), ("ArmOrbPattern","armOrbPattern"),
                       ("ArmCrossHitboxes","armCrossHitboxes"), ("ArmCrossMotion","armCrossMotion"),

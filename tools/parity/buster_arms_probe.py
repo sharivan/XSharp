@@ -15,6 +15,20 @@ def buster_arms_probe(game):
  local poseOutput=assert(io.open(ROOT.."/arm-weapon-poses.csv","w"))
  poseOutput:write("name,cpu_frame,ppu_frame,sheet,image,attributes,tile_offset,x,y,camera_x,camera_y,id,variant\n")
  local previousRequests={}; local seenWeaponPoses={}
+ local trails=assert(io.open(ROOT.."/buster-trails.csv","w"))
+ trails:write("case,step,frame,slot,id,variant,parent,routine,sheet,image,attributes,tile,x,y,counter,bytes\n")
+ local trailCode=assert(io.open(ROOT.."/buster-trail-code.csv","w"))
+ trailCode:write("case,step,frame,pc,dp,value\n")
+ if GAME=="X3" then
+  for slot=0,39 do for _,bank in ipairs({0,0x7E0000}) do
+   local address=0x1818+slot*32+22
+   event.on_bus_write(function(at,value)
+    if active and memory.read_u8((at&0xFFFF)-12,"WRAM")==52 then
+     trailCode:write(table.concat({currentCase,currentStep,emu.framecount(),emu.getregister("PC"),emu.getregister("D"),value},",").."\n")
+    end
+   end,address+bank,"X3 buster trail "..(address+bank),"System Bus")
+  end end
+ end
  local function capturePreviousWeaponPoses()
   for _,p in ipairs(previousRequests) do
    if not seenWeaponPoses[p.name] then
@@ -82,10 +96,26 @@ def buster_arms_probe(game):
      end
     end
    end
+   if GAME=="X3" then for slot=0,39 do local b=0x1818+slot*32
+    if memory.read_u8(b,"WRAM")~=0 and memory.read_u8(b+10,"WRAM")==52 then
+     local bytes={};for i=0,31 do bytes[#bytes+1]=string.format("%02X",memory.read_u8(b+i,"WRAM")) end
+     local image=memory.read_u8(b+23,"WRAM")&127;local sheet=memory.read_u8(b+22,"WRAM")
+     local attributes=memory.read_u8(b+17,"WRAM");local variant=memory.read_u8(b+11,"WRAM")
+     local x=memory.read_u24_le(b+4,"WRAM");local y=memory.read_u24_le(b+7,"WRAM")
+     trails:write(table.concat({case[1],tick,emu.framecount(),slot,52,variant,memory.read_u16_le(b+12,"WRAM"),
+      memory.read_u8(b+1,"WRAM"),sheet,memory.read_u8(b+23,"WRAM"),attributes,memory.read_u8(b+24,"WRAM"),x,y,
+      memory.read_u8(0x9CB,"WRAM"),table.concat(bytes)},",").."\n")
+     if (memory.read_u8(b+14,"WRAM")&1)~=0 then
+      previousRequests[#previousRequests+1]={name=string.format("X3-weapon-34-%02X-%02X-v%02X-%02X",sheet,image,variant,attributes&0xC0),
+       frame=emu.framecount(),sheet=sheet,image=image,attributes=attributes,tile=memory.read_u8(b+24,"WRAM"),x=x,y=y,
+       cx=memory.read_u16_le(0x1E5D,"WRAM"),cy=memory.read_u16_le(0x1E60,"WRAM"),id=52,variant=variant}
+     end
+    end
+   end end
   end
-  output:flush();writes:flush()
+  output:flush();writes:flush();trails:flush();trailCode:flush()
  end
- active=false;output:close();writes:close();poseOutput:close()
+ active=false;output:close();writes:close();poseOutput:close();trails:close();trailCode:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 '''.replace("GAME", '"' + game + '"').replace("LAST_SLOT", "7" if game == "X2" else "8").replace("ARMOR", "0x1FD0" if game == "X2" else "0x1FD1")
 

@@ -59,7 +59,14 @@ public sealed class X3CrossShotWeapon : BusterWeapon
     protected override void OnThink()
     {
         base.OnThink();
-        if (FrameCounter != 0) control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), unchecked((byte)Engine.FrameCounter));
+        if (FrameCounter != 0)
+        {
+            control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), unchecked((byte)Engine.FrameCounter));
+            if (control.TrailRequested && control.OriginalState.Routine == 2)
+            {
+                Engine.EmitX3BusterTrail(this, unchecked((byte)(OriginalState.Timer - 1)), true, control.Origin);
+            }
+        }
         Sync(); if (!control.Alive) Kill();
     }
     private void Sync()

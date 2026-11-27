@@ -13,13 +13,13 @@ public sealed class X3BusterSpriteTests
         using var source = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
             "Fixtures", "Armor", "x3-buster-weapon-sprites.json")));
         var frames = source.RootElement.GetProperty("frames").EnumerateArray().ToArray();
-        Assert.Equal(13, frames.Length);
+        Assert.Equal(17, frames.Length);
         foreach (var frame in frames)
         {
             var row = frame.GetProperty("capture");
             byte N(string key) => byte.Parse(row.GetProperty(key).GetString()!);
             byte id = N("id"), image = N("image"), variant = N("variant");
-            int? actual = id == 3
+            int? actual = id == 52 ? image - 12 : id == 3
                 ? NativeX3Buster.NativePresentationImage(new(id, 2, 2, 0, true, 2, 0, image, 1, 0))
                 : X3CrossShotWeapon.NativePresentationImage(new(id, variant, 2, 2, 0, 0, N("sheet"), 2, 0, image, 1));
             Assert.Equal(frame.GetProperty("index").GetInt32(), actual);

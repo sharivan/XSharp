@@ -12,6 +12,8 @@ namespace XSharp.Engine.Entities.Weapons;
 /// preparation and collision. Charged flight uses native ROM/OAM-derived art.</summary>
 public sealed class NativeX3Buster : BusterWeapon
 {
+    [field: XSharp.Serialization.NotSerializable]
+    internal byte TrailSequence { get; set; }
     [Precache]
     internal new static void Precache()
     {
@@ -57,6 +59,7 @@ public sealed class NativeX3Buster : BusterWeapon
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
     protected override void OnSpawn()
     {
+        TrailSequence = 0;
         bool suppliedOrigin=profile!=null;
         base.OnSpawn(); profile ??= Engine.PlayerBuster;
         ReflectionSoundGame=OriginalGame.X3;
@@ -77,7 +80,14 @@ public sealed class NativeX3Buster : BusterWeapon
     {
         base.OnThink();
         if (FrameCounter != 0)
+        {
             control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
+                X3BusterTrailControl.ShouldEmit(unchecked((byte)Engine.FrameCounter)))
+            {
+                Engine.EmitX3BusterTrail(this, TrailSequence++, false, control.Origin);
+            }
+        }
         Sync();
         if (!control.Alive) Kill();
     }

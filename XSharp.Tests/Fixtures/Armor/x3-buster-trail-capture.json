@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "method": "Only equipment inventory written, normal Shot input. Effect34 and parent positions after the same update.",
+  "files": {
+    "x3-buster-trails.csv": "4c88cd6571abc7fd7a1a37c386a73109376444f547dccc12307cb781675777c1",
+    "x3-buster-trail-parents.csv": "64d91ca2dab642a77a4942a93996be6bee339bc4791d9aef5f75ef0fadf8cc15"
+  }
+}

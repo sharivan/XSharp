@@ -204,7 +204,7 @@ public partial class CommonEnemyIntegrationTests
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string,int>>("spriteSheetsByName")["X Weapons"] = sheets.Count; sheets.Add(sheet);
         var actions = Get<Dictionary<string,PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon) })
+        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon),typeof(XSharp.Engine.Entities.Effects.X3BusterTrailEffect) })
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         return sheet;
     }

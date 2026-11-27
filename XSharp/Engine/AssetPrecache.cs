@@ -58,6 +58,7 @@ public abstract partial class BaseEngine
     private void CompleteLevelPrecache()
     {
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X1ArmBusterWeapon>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3BusterTrailEffect>();
         // Console equipment changes can grant these arms after loading. Prepare their
         // entire dependency graph now, without spawning or loading during gameplay.
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.NativeX3Buster>();
