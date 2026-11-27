@@ -88,6 +88,14 @@ public sealed class SdlRenderDevice : IDisposable
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
     }
 
+    internal void DrawSnesBrightness(SdlTexture texture, SDL_Vertex[] vertices, int brightness)
+    {
+        if (texture.Device != this) throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
+        var handle = texture.GetSnesBrightnessHandle(brightness);
+        Check(SDL_SetTextureScaleMode(handle, SDL_ScaleMode.SDL_ScaleModeNearest));
+        Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
+    }
+
     public int[] ReadPixels(int width, int height)
     {
         var pixels = new int[checked(width * height)];

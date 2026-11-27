@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
+using XSharp.Graphics.Snes;
 using XSharp.Math.Geometry;
 using static SDL2.SDL;
 
@@ -14,6 +15,9 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
     private IntPtr pixels;
     private IntPtr handle;
     private IntPtr uploadHandle;
+    private IntPtr brightnessHandle;
+    private uint[] brightnessPixels;
+    private int[] uploadPixels;
     private readonly bool target;
     private bool locked;
     private long revision;
@@ -105,6 +109,60 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             SdlRenderDevice.Check(SDL_UpdateTexture(handle, IntPtr.Zero, pixels, Pitch));
     }
 
+    // Prepare during the engine's precache/device lifecycle, never on the first
+    // equipment frame. The conversion buffer and native upload survive all fades.
+    internal void PrepareUpload()
+    {
+        if (uploadHandle != IntPtr.Zero) return;
+        uploadPixels = new int[checked(Width * Height)];
+        uploadHandle = CreateStreamingHandle();
+    }
+
+    internal void PrepareSnesBrightness()
+    {
+        if (!target) throw new InvalidOperationException("SNES scene brightness requires a render target.");
+        if (brightnessHandle != IntPtr.Zero) return;
+        brightnessPixels = new uint[checked(Width * Height)];
+        brightnessHandle = CreateStreamingHandle();
+    }
+
+    private IntPtr CreateStreamingHandle()
+    {
+        var result = SDL_CreateTexture(Device.Renderer, SDL_PIXELFORMAT_ARGB8888,
+            (int)SDL_TextureAccess.SDL_TEXTUREACCESS_STREAMING, Width, Height);
+        SdlRenderDevice.Require(result);
+        try
+        {
+            SdlRenderDevice.Check(SDL_SetTextureBlendMode(result, SDL_BlendMode.SDL_BLENDMODE_BLEND));
+            return result;
+        }
+        catch { SDL_DestroyTexture(result); throw; }
+    }
+
+    internal IntPtr GetSnesBrightnessHandle(int brightness)
+    {
+        ObjectDisposedException.ThrowIf(pixels == IntPtr.Zero, this);
+        if ((uint)brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
+        if (brightnessHandle == IntPtr.Zero || locked)
+            throw new InvalidOperationException("Prepare scene brightness before rendering and unlock its texture.");
+        // SDL2 exposes no portable fragment-shader hook. Read the completed scene
+        // into the existing target buffer and use the same five-bit calculation
+        // as native equipment rendering, without changing the unfaded target.
+        var previous = SDL_GetRenderTarget(Device.Renderer);
+        try
+        {
+            SdlRenderDevice.Check(SDL_SetRenderTarget(Device.Renderer, handle));
+            var rect = new SDL_Rect { w = Width, h = Height };
+            SdlRenderDevice.Check(SDL_RenderReadPixels(Device.Renderer, ref rect, SDL_PIXELFORMAT_ARGB8888, pixels, Pitch));
+        }
+        finally { SdlRenderDevice.Check(SDL_SetRenderTarget(Device.Renderer, previous)); }
+        new ReadOnlySpan<uint>((void*)pixels, brightnessPixels.Length).CopyTo(brightnessPixels);
+        SnesMasterBrightness.Apply(brightnessPixels, brightness);
+        fixed (uint* converted = brightnessPixels)
+            SdlRenderDevice.Check(SDL_UpdateTexture(brightnessHandle, IntPtr.Zero, (IntPtr)converted, Pitch));
+        return brightnessHandle;
+    }
+
     internal IntPtr GetHandle(Palette palette, FadingControl fading)
     {
         ObjectDisposedException.ThrowIf(pixels == IntPtr.Zero, this);
@@ -127,14 +185,8 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         if (uploadedRevision == revision && uploadedPalette == sdlPalette && uploadedPaletteRevision == paletteRevision
             && uploadedFade == levels && uploadedFadeColor == fadeColor)
             return uploadHandle;
-        if (uploadHandle == IntPtr.Zero)
-        {
-            uploadHandle = SDL_CreateTexture(Device.Renderer, SDL_PIXELFORMAT_ARGB8888,
-                (int)SDL_TextureAccess.SDL_TEXTUREACCESS_STREAMING, Width, Height);
-            SdlRenderDevice.Require(uploadHandle);
-            SdlRenderDevice.Check(SDL_SetTextureBlendMode(uploadHandle, SDL_BlendMode.SDL_BLENDMODE_BLEND));
-        }
-        var colors = new int[checked(Width * Height)];
+        PrepareUpload();
+        var colors = uploadPixels;
         for (int i = 0; i < colors.Length; i++)
         {
             var color = Format == Format.L8
@@ -160,9 +212,13 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             SDL_DestroyTexture(handle);
         if (uploadHandle != IntPtr.Zero)
             SDL_DestroyTexture(uploadHandle);
+        if (brightnessHandle != IntPtr.Zero)
+            SDL_DestroyTexture(brightnessHandle);
         if (pixels != IntPtr.Zero)
             Marshal.FreeHGlobal(pixels);
-        handle = uploadHandle = pixels = IntPtr.Zero;
+        handle = uploadHandle = brightnessHandle = pixels = IntPtr.Zero;
+        uploadPixels = null;
+        brightnessPixels = null;
         Device.Release(this);
     }
 }

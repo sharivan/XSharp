@@ -1,8 +1,7 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal is paused at the user's request after the validated
-X3 resource/scene-intensity milestone. See Remaining integration for the next
-audit items. X1, X2 and X3 now have runtime
+The native pause-menu goal is active again. See Remaining integration for the
+next audit items. X1, X2 and X3 now have runtime
 equipment displays, source-adapted cursor navigation, weapon preview palettes,
 reserve handling and menu save-state restoration. Their graphics load from
 approximately 42/49/43-KiB data packages, without runtime ROMs. Normal-resume opening/closing clocks and mapped-input history are integrated
@@ -628,8 +627,8 @@ these graphics and bounded original tables into the runtime asset.
   against seven controlled contexts in X1/X2/X3. Normal-close coverage now includes
   all 140 X1, 122 X2 and 131 X3 resource pairs in the imported levels.
 - Extend the measured normal-resume and stage-exit schedules to other native
-  load/lag contexts. The DX9 stage fade now uses verified five-bit brightness;
-  other renderer backends retain their compatibility fallback.
+  load/lag contexts. All three current renderers now use verified five-bit
+  stage brightness; see the cross-backend validation below.
 - Host pages are bound to the X3 runtime; complete settings widgets and other
   layout projections remain host responsibilities.
 - Validate transitions and held/pulsed actions against original captures, then
@@ -752,8 +751,8 @@ optional `xsharp-scene-brightness:v1` save extension preserves the scene value;
 older states default to full intensity. The existing v8 menu snapshot stores
 the selected clock, including its optional brightness field.
 
-DX9 applies the existing five-bit SNES intensity shader to the scene, while
-other backends retain the documented alpha fallback. Run LevelSmoke with
+DX9 applies the existing five-bit SNES intensity shader to the scene. SDL's
+Direct3D11/OpenGL backends now apply the same calculation as described below. Run LevelSmoke with
 `--native-pause-x3 --native-scene-brightness` for muted runtime admission,
 resume, frozen simulation and paused save/load checks at zero, seven and
 fifteen. This stage's focused suite passes 1,171 C# tests and 13 capture-tool
@@ -763,3 +762,40 @@ against the independent five-bit calculation. Captures occur before Present,
 away from exact point-sampling texel boundaries. Resource transactions are
 controlled experiments, not evidence of
 correct scene traversal, stage palettes or full movie parity.
+
+## Direct3D11 and OpenGL presentation
+
+Both SDL renderers now project engine coordinates onto the actual current
+target, including a window smaller, wider or taller than `StageSize`. Previously
+the native equipment quad could be clipped instead of fitted to the client.
+Changing client size rebuilds the native viewport canvas through the existing
+device/precache lifecycle and preserves the menu and frozen simulation.
+
+SDL's portable path reads the completed stage target into existing storage,
+applies `SnesMasterBrightness` and updates a preallocated streaming texture.
+It preserves the unfaded stage and replaces the approximate black alpha layer.
+Scene buffers, upload textures and conversion arrays are prepared during
+precache/device creation. Ordinary texture conversion also reuses its scratch
+buffer rather than allocating an array on each changed menu frame.
+
+The conversion involves GPU readback while scene intensity is below full;
+it prioritizes exact color arithmetic over the previous alpha approximation.
+The full-brightness gameplay path still draws the target directly. SDL documents
+the [target-switch state restoration](https://wiki.libsdl.org/SDL2/SDL_SetRenderTarget),
+[per-target drawing scale](https://wiki.libsdl.org/SDL2/SDL_RenderSetScale) and
+[readback cost and pre-Present capture requirement](https://wiki.libsdl.org/SDL2/SDL_RenderReadPixels).
+
+[The cross-backend record](parity/pause-menus/native-sdl-renderers.json) contains
+six successful muted runtime checks: all three profiles on each native driver.
+Each checks all 32,768 five-bit colors plus authored RGB values at all sixteen
+intensities (917,504 pixels) and every projected menu texel across wide,
+portrait and native-ratio resizing (245,024 texels). Totals are 5,505,024
+intensity comparisons and 1,470,144 menu comparisons. Menu save/load, native
+scene-fade integration and frozen gameplay/frame/RNG also pass. These compare
+backend output against the independently verified portable compositor and
+brightness calculation; native image fixtures separately establish its source
+graphics. They are not claims of all stage gameplay/rendering parity.
+
+Run LevelSmoke with `--native-sdl=direct3d11` or `--native-sdl=opengl`, a
+`--native-pause-x1`, `--native-pause-x2` or `--native-pause-x3` selector, and
+the matching `--asset-package` and `--content-root` paths.

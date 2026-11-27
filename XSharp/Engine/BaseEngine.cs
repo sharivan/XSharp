@@ -2926,7 +2926,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public abstract void DrawTexture(Box destBox, ITexture texture, Palette palette = null, bool linear = false);
     /// <summary>Optional renderer postprocess for five-bit SNES master brightness.
-    /// Return false to retain the host's alpha fade. Invoked only for native pause transitions.</summary>
+    /// Return false to retain the host's alpha fade. Used by native pause transitions and scene lighting.</summary>
     protected virtual bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness) => false;
 
     private void RenderSingleFrame()
