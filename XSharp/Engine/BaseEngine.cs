@@ -4348,6 +4348,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            return ShootNativeX3Buster(shooter, origin, 0);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
             if (custom != null) custom.Spawn();
@@ -4367,6 +4369,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootSemiCharged(Player shooter, Vector origin)
     {
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            return ShootNativeX3Buster(shooter, origin, 1);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
@@ -4385,6 +4389,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
     {
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
+            return ShootNativeX3Buster(shooter, origin, 3);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
         {
             if (custom != null) custom.Spawn();
@@ -4399,6 +4405,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         charged.Spawn();
         return Entities.GetReferenceTo<Weapon>(charged);
+    }
+
+    private EntityReference<Weapon> ShootNativeX3Buster(Player shooter, Vector origin, byte id)
+    {
+        NativeX3Buster weapon = Entities.Create<NativeX3Buster>(new { PlayerOwner = shooter, Origin = origin, WeaponId = id });
+        weapon.Spawn();
+        return Entities.GetReferenceTo<Weapon>(weapon);
     }
 
     internal EntityReference<ChargingEffect> StartChargingEffect(Player player)

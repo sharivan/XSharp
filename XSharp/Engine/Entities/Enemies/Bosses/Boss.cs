@@ -225,15 +225,15 @@ public abstract class Boss : Enemy
 
         switch (attacker)
         {
-            case BusterLemon lemon:
-                damage = lemon.DashLemon ? 2 : 1;
+            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Lemon } buster:
+                damage = buster.IsDashBuster ? 2 : 1;
                 break;
 
-            case BusterSemiCharged:
+            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.SemiCharged }:
                 damage = 2;
                 break;
 
-            case BusterCharged:
+            case BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Charged }:
                 damage = 3;
                 break;
         }

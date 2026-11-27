@@ -109,7 +109,8 @@ public partial class CommonEnemyIntegrationTests
         shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
         string animation = kind == PlayerWeaponKind.Lemon ? "LemonShot" : kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShotFiring" : "ChargedShotFiring";
         Assert.Equal(profile.Sequence(animation), shot.CurrentAnimation.Name);
-        Assert.Equal(kind == PlayerWeaponKind.Lemon ? profile.LemonDamage : kind == PlayerWeaponKind.SemiCharged ? profile.SemiChargedDamage : profile.ChargedDamage, shot.Damage);
+        Assert.Equal(profileName == "x3" && kind == PlayerWeaponKind.Charged ? 0 : kind == PlayerWeaponKind.Lemon ? profile.LemonDamage : kind == PlayerWeaponKind.SemiCharged ? profile.SemiChargedDamage : profile.ChargedDamage, shot.Damage);
+        if (profileName == "x3") Assert.IsType<NativeX3Buster>(shot);
         Assert.Null(engine.Boss);
         if (profile.SourceGame is {} game)
         {
@@ -127,6 +128,53 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
         Assert.Throws<InvalidOperationException>(() => engine.PlayerBuster = BusterProfile.X3);
         Assert.Equal(BusterProfile.X1, engine.PlayerBuster);
+    }
+
+    [Theory]
+    [InlineData(PlayerWeaponKind.Lemon)] [InlineData(PlayerWeaponKind.SemiCharged)] [InlineData(PlayerWeaponKind.Charged)]
+    public void NativeX3ProjectilesExposeBusterIdentityAndDelayFullChargeDamage(PlayerWeaponKind kind)
+    {
+        engine.PlayerBuster = BusterProfile.X3;
+        PrepareBusterSheet(); Player owner = Target(); owner.Direction = Direction.LEFT;
+        NativeX3Buster shot = (NativeX3Buster)(kind switch
+        {
+            PlayerWeaponKind.Lemon => engine.ShootLemon(owner,(120,100),true).Target,
+            PlayerWeaponKind.SemiCharged => engine.ShootSemiCharged(owner,(120,100)).Target,
+            _ => engine.ShootCharged(owner,(120,100)).Target
+        });
+        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
+        Assert.Equal(kind,shot.BusterKind); Assert.False(shot.IsDashBuster);
+        Assert.Equal(OriginalGame.X3,shot.WeaponGame);
+        Assert.Equal(BusterProfile.X3.GetDamage(kind),shot.BaseDamage);
+        Assert.Equal(kind != PlayerWeaponKind.Charged,shot.Damage > 0);
+        Assert.Equal(shot.OriginalState.CanDamage,shot.Damage > 0);
+        // Equipment/profile selection for later shots cannot change an already spawned projectile.
+        engine.PlayerBuster = BusterProfile.X1;
+        Assert.Equal(BusterProfile.X3,shot.Profile);
+        Assert.Equal(OriginalGame.X3,shot.WeaponGame);
+    }
+
+    [Theory]
+    [InlineData((byte)0)] [InlineData((byte)1)] [InlineData((byte)3)]
+    public void HostedX3BusterUsesNativeMotionWithoutApplyingWorldPhysicsASecondTime(byte id)
+    {
+        engine.PlayerBuster = BusterProfile.X3; PrepareBusterSheet(); Player owner = Target();
+        owner.Direction = Direction.RIGHT; engine.Camera.Origin = (128,112);
+        NativeX3Buster shot = (NativeX3Buster)(id switch
+        {
+            0 => engine.ShootLemon(owner,(120,100),false).Target,
+            1 => engine.ShootSemiCharged(owner,(120,100)).Target,
+            _ => engine.ShootCharged(owner,(120,100)).Target
+        });
+        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn(); shot.CheckTouchingEntities = false;
+        var reference = new X3BusterControl(); reference.Initialize(id,true,shot.Origin);
+        for (int frame = 0; frame < 12; frame++)
+        {
+            if (frame != 0) reference.Step(owner.RequestedPhysicsOrigin,49,engine.Camera.Left.Floor(),engine.Camera.Top.Floor());
+            shot.PreThink(); shot.DoFrame(); shot.PostThink();
+            Assert.Equal(reference.Origin,shot.Origin); Assert.Equal(reference.Velocity,shot.Velocity);
+            Assert.Equal(reference.OriginalState,shot.OriginalState);
+        }
     }
 
     [Fact]
@@ -156,7 +204,7 @@ public partial class CommonEnemyIntegrationTests
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string,int>>("spriteSheetsByName")["X Weapons"] = sheets.Count; sheets.Add(sheet);
         var actions = Get<Dictionary<string,PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged) })
+        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster) })
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         return sheet;
     }

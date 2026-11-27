@@ -1,0 +1,2 @@
+# Keep the independently captured trace fingerprint identical on every checkout.
+x3-basic-buster.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
