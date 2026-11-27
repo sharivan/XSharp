@@ -42,6 +42,8 @@ public abstract class SoundChannel : IDisposable, ISerializable
     public virtual float PlaybackGain { get; protected set; } = 1;
     /// <summary>Host master mix policy; separate from per-channel volume and save cursors.</summary>
     public virtual float MasterVolume { get; set; } = 1;
+    /// <summary>Presentation-only transition gain, independent of user/channel volume and source gain.</summary>
+    public virtual float TransitionGain { get; set; } = 1;
     public virtual bool ConsoleMuted { get; set; }
 
     public float SavedVolume

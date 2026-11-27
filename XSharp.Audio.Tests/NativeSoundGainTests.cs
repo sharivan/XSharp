@@ -9,6 +9,22 @@ namespace XSharp.Audio.Tests;
 public sealed partial class OutputRestartTests
 {
     [Fact]
+    public void MusicTransitionGainPreservesUserMixMuteAndPlaybackAcrossSourceReplacement()
+    {
+        var first=new DeferredOutput {FinishStopsImmediately=true};var second=new DeferredOutput {FinishStopsImmediately=true};
+        var devices=new Queue<IWavePlayer>(new[]{first,second});
+        using var channel=new NAudioSoundChannel(()=>devices.Dequeue(),0.5f){MasterVolume=0.8f};
+        using var a=Sound("X1/a.wav");using var b=Sound("X1/b.wav");
+        channel.Play(a);channel.TransitionGain=128/255f;
+        Assert.Equal(0.5f,channel.Volume);Assert.Equal(0.4f*128/255f,channel.OutputVolume,6);Assert.True(channel.Playing);
+        channel.ConsoleMuted=true;channel.TransitionGain=0.75f;Assert.Equal(0,channel.OutputVolume);
+        channel.ConsoleMuted=false;channel.Play(b);Assert.Equal(0.3f,channel.OutputVolume,6);
+        Assert.Equal(0.75f,channel.TransitionGain);Assert.Equal(0.5f,channel.Volume);
+        channel.TransitionGain=1;Assert.Equal(0.4f,channel.OutputVolume,6);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>channel.TransitionGain=float.NaN);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>channel.TransitionGain=2);
+    }
+    [Fact]
     public void ConsoleMixingPreservesChannelVolumeAndCannotOverrideHostMute()
     {
         var first = new DeferredOutput { FinishStopsImmediately = true };

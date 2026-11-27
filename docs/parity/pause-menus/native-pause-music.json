@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "method": "Private muted BizHawk BSNESv115+; read original APU RAM $D9..$DF during 160 opening and 160 closing frames.",
+  "targetFull": 255,
+  "targetPaused": 128,
+  "step": 2,
+  "driverRateHz": 62.5,
+  "scope": "Driver-derived music target/rate and CPU queue admission. The host samples a deterministic 60-Hz envelope; independent sub-frame APU phase is not emulated. Frame sampled gain differences are bounded to 4 of 255; no bit-exact APU claim.",
+  "captures": [
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "scriptSha256": "FFBE9E19A247B1AF5F11CA6406EE18F86697FDF61166C48397D0A1C0940B22F2",
+      "csv": "x1-music-volume.csv",
+      "sha256Lf": "A6D7641D51F617D1CB942EE1ABB432414685EEC2E083369EEE6C25EE4844A1E7",
+      "frames": 320,
+      "driverSpans": [
+        {
+          "addressSpace": "APU RAM",
+          "address": "02C0",
+          "length": 2757,
+          "fileOffset": 295159,
+          "sha256": "43D0BD67A7796FFFCFF7EB30695EF1946E14E61A3DD9C001FABB5AE7D3BA59C5"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "scriptSha256": "F026EC243064A30125C955031D4FEBAEEF3B6F7C18E55F824FFE9E27C5D05E52",
+      "csv": "x2-music-volume.csv",
+      "sha256Lf": "FD458D1BAE75A94303BA132790CD62A64EFA1CBCF1188AFA5CEADA5FA97F35F0",
+      "frames": 320,
+      "driverSpans": [
+        {
+          "addressSpace": "APU RAM",
+          "address": "02C0",
+          "length": 2783,
+          "fileOffset": 295240,
+          "sha256": "45514E87EA20D9C21EFF715C453EDEADCF8C4E442D539B6A16CE8D37D69C2282"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "scriptSha256": "C7395A76C4F2EC75FEF7637B383A44A4FC8B9A64BCE2435E35A6FF20FC863135",
+      "csv": "x3-music-volume.csv",
+      "sha256Lf": "C69665401F3F10815FF4B886793D990026CA4EC0732261B8CC00D8BD9A71FCE3",
+      "frames": 320,
+      "driverSpans": [
+        {
+          "addressSpace": "APU RAM",
+          "address": "02C0",
+          "length": 2783,
+          "fileOffset": 295240,
+          "sha256": "45514E87EA20D9C21EFF715C453EDEADCF8C4E442D539B6A16CE8D37D69C2282"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "envelopeTests": 5,
+    "audioMixerTests": 24,
+    "captureToolTests": 16,
+    "mutedRuntime": "Music-only reduction, held target, continuing fade after gameplay resumes, in-progress pause save/load, unchanged SFX/user volumes, frozen simulation and host mute passed in the Penguin demo.",
+    "focusedMenuTests": 1373
+  }
+}

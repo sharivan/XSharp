@@ -12,6 +12,41 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunMusic(BaseEngine engine,Action<XSharp.Engine.Keys> input)
+    {
+        var music=engine.GetSoundChannelByIndex(3);engine.Player.Invincible=true;
+        music.Volume=0.73f;
+        float[] effects=Enumerable.Range(0,8).Select(i=>engine.GetSoundChannelByIndex(i).Volume).ToArray();
+        void Tick(XSharp.Engine.Keys keys){input(keys);BaseEngine.RunSingleFrame();}
+        long frame=engine.FrameCounter;var rng=engine.RNG.Value;
+        Require(music.Playing,"The demo stage music was not playing before pause.");
+        Tick(XSharp.Engine.Keys.START);
+        for(int i=0;i<100;i++)
+        {
+            Tick(XSharp.Engine.Keys.NONE);
+            Require(engine.Paused && engine.FrameCounter==frame && engine.RNG.Value==rng,"Music fade advanced the paused stage.");
+            if(i==25)
+            {
+                float gain=music.TransitionGain;
+                Require(gain>128/255f && gain<1,"The opening music fade was absent.");
+                using var saved=new MemoryStream();using(var writer=new BinaryWriter(saved,Encoding.UTF8,true))engine.Serialize(writer);
+                Tick(XSharp.Engine.Keys.NONE);saved.Position=0;using(var reader=new BinaryReader(saved,Encoding.UTF8,true))engine.Deserialize(reader);
+                music=engine.GetSoundChannelByIndex(3);
+                Require(music.TransitionGain==gain,"Save/load lost its in-progress music gain.");
+            }
+            for(int channel=0;channel<8;channel++)if(channel!=3)
+                Require(engine.GetSoundChannelByIndex(channel).TransitionGain==1 && engine.GetSoundChannelByIndex(channel).Volume==effects[channel],"Pause attenuated an effect channel.");
+        }
+        Require(music.Playing && music.Volume==0.73f && music.TransitionGain==128/255f,"Paused music did not keep playing at the native reduced gain.");
+        Tick(XSharp.Engine.Keys.START);
+        for(int i=0;engine.Paused && i<128;i++)Tick(XSharp.Engine.Keys.NONE);
+        Require(!engine.Paused && music.TransitionGain>128/255f && music.TransitionGain<1,"Music restoration stopped at the visual return.");
+        for(int i=0;i<90;i++)Tick(XSharp.Engine.Keys.NONE);
+        Require(music.Playing && music.Volume==0.73f && music.TransitionGain==1,"Music did not restore the configured volume.");
+        Require(music is NAudioSoundChannel {Muted:true,OutputVolume:0},"The music test became audible.");
+        Console.WriteLine("Native pause music: progressive attenuation, native held level, music-only mixing, paused save/load, frozen simulation, continuing post-resume fade, preserved user volume and mute passed.");
+        return 0;
+    }
     public static int RunDemoDefault(BaseEngine engine,Action<XSharp.Engine.Keys> input,Action<Action?> beforePresent)
     {
         Require(engine.PauseMenu.SourceGame==OriginalGame.X1 && engine.GameManager is DemoGameManager && engine.LevelAssetsPrecached,
