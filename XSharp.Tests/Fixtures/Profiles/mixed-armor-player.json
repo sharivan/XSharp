@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "player",
+  "base": "x1",
+  "name": "mixed-armor-test",
+  "physics": "x1",
+  "buster": "Profiles/Tests/X2/buster.json",
+  "commonAudio": "Profiles/Tests/X2/common-audio.json",
+  "spriteSheet": "X",
+  "normalPalette": "x1NormalPalette",
+  "initialArmor": { "helmet": "x1", "body": "x3:enhanced", "legs": "x2" }
+}

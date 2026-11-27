@@ -47,6 +47,7 @@ public abstract partial class BaseEngine
         // Native menu state restores separately, including a menu from another family.
         // Older saves did not encode this default and must retain the host's presentation.
         if (applyPauseMenu) PauseMenu = value.PauseMenu;
+        if (applyPauseMenu) PlayerArmor = value.Armor;
         playerProfile = value;
     }
 }

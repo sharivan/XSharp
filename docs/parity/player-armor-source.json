@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "method": "Static original-ROM code review; no live armor parity claim.",
+  "limitations": [
+    "X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
+    "Air dash input/state prerequisites are recorded; their full controller and Neon Jump need further review.",
+    "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."
+  ],
+  "games": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "ranges": [
+        {
+          "address": "819789",
+          "length": 63,
+          "bytes": "AD991F8908F0F8AD231FD0F3A53A8980F0EDA502C902F00CC908F008C910F004C912D00FA52C300622249A849005A90A855660206D97D0C7A940047E4CB996",
+          "sha256": "437FD7186709994E54C6F654000501B9F78C128FE0AAF2974F39591B87DA960F",
+          "interpretation": "Dash request checks armor bit 08 before accepting input; boots required."
+        },
+        {
+          "address": "849D3C",
+          "length": 15,
+          "bytes": "AD991F8904F0084E00009003EE0000",
+          "sha256": "74AAA5D8C6C8AC99378E24406CDE3704ABF7A3EBCAA92AEDD2D02491FDFE0A74",
+          "interpretation": "Body armor bit 04: LSR damage; increment if carry (odd damage rounds upward)."
+        }
+      ]
+    },
+    "X2": {
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ranges": [
+        {
+          "address": "08BB65",
+          "length": 39,
+          "bytes": "ADD01F8908F00AA502C906F007C908F003A90160C220A55CC97503E220F0F2220CD608B0ECA900",
+          "sha256": "440AAEAB0DBF8BC5F8AA2A9C13689266C349D7870D5CBCC3E936C52958CFD6F9",
+          "interpretation": "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."
+        },
+        {
+          "address": "08D979",
+          "length": 86,
+          "bytes": "A5268D00009C0100ADD01F8904F047C2207BC91813903AADCA1F29FF3FC9001CB02FEE0100A50A29FF000AA8ADCA1F29FF3F1879E6B0C9001C9010CE0100CE0100A9180022498500A9001C0900C08DCA1FE2202015DA",
+          "sha256": "96866CD16AD7F917DE612BB6B4E5C860F9C391E02DB60F4B5635EED33AAE618A",
+          "interpretation": "Body bit 04 gates Giga Crush energy accumulation and calls DA15 for mitigation."
+        },
+        {
+          "address": "08DA15",
+          "length": 19,
+          "bytes": "AD00003AC901B002A901C90590013A8D000060",
+          "sha256": "672B95F6DF2A127532C53FB1C952507FA6436859F329561DD23C8E816C30FBD8",
+          "interpretation": "DEC damage; minimum one; decrement once more when result >= 05."
+        }
+      ]
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "ranges": [
+        {
+          "address": "04CE3C",
+          "length": 83,
+          "bytes": "AD8E0AD04DADD11F8904F0464E0000ADFF1F29C0C9C0D00ACE0000A9801CFF1F8024ADFF1F2930C930D008CE0000CE00008013ADD71F8940D007A9800CFF1F8005A9200CFF1FAD0000F0021005A9018D000060",
+          "sha256": "B667151BC273CCE24288E1F49CD282719A205D2D6E651A3FCAD70669384F7019",
+          "interpretation": "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."
+        }
+      ]
+    }
+  }
+}

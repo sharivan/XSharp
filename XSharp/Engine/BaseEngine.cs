@@ -6351,6 +6351,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         foreach (var module in modules) instance.Content.RegisterModule(module);
         instance.ConfigurePlayerProfileEnvironment();
         configure?.Invoke(instance);
+        // Convar environment bindings are startup state, not first-frame gameplay commands.
+        // Import after profile/host configuration and before any entity or asset is loaded.
+        instance.Console.ApplyEnvironment();
         Engine = instance;
         instance.Initialize(initializers);
     }

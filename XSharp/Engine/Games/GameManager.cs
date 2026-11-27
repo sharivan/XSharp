@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
+using System.Text.Json.Serialization;
 
 namespace XSharp.Engine.Games;
 
@@ -19,19 +21,36 @@ public enum PersistentItemKind { HeartTank, SubTank }
 public enum X2ZeroParts { None = 0, Head = 1, Body = 2, Legs = 4, All = Head | Body | Legs }
 
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
-public class SessionContext
+public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
-    public ArmorParts Armor { get; set; }
+    private ArmorParts armor;
+    private bool restoringArmor;
+    /// <summary>Legacy equipment mask. Assigning it resets source-specific equipment to profile defaults.</summary>
+    public ArmorParts Armor
+    {
+        get => ArmorEquipment?.Parts ?? armor;
+        set { armor = value; if (!restoringArmor) ArmorEquipment = null; }
+    }
+    /// <summary>Optional mixed loadout. Absent in older session snapshots.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArmorLoadout ArmorEquipment { get; set; }
+    // JSON object property order is not significant. The explicit loadout must
+    // survive even if a consumer writes Armor after ArmorEquipment.
+    void IJsonOnDeserializing.OnDeserializing() => restoringArmor = true;
+    void IJsonOnDeserialized.OnDeserialized() => restoringArmor = false;
     /// <summary>Acquired X3 Ride Armor models, independent of the equipped player armor.</summary>
     public RideArmorModels RideArmors { get; set; }
     public Dictionary<string, int> WeaponEnergy { get; set; } = new(StringComparer.Ordinal);
     public string SelectedWeaponId { get; set; }
     public virtual void Validate()
     {
+        try { ArmorEquipment?.Validate(); }
+        catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
         if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
+            (armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (RideArmors & ~(RideArmorModels.Chimera | RideArmorModels.Kangaroo | RideArmorModels.Hawk | RideArmorModels.Frog)) != 0 ||
             WeaponEnergy == null || WeaponEnergy.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value < 0) ||
             SelectedWeaponId != null && !WeaponEnergy.ContainsKey(SelectedWeaponId))

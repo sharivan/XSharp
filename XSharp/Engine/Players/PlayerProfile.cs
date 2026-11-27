@@ -24,6 +24,8 @@ public abstract record PlayerProfile
     /// <summary>Menu supplied by this player bundle. Computed to preserve the
     /// serialized field layout of existing player-profile save envelopes.</summary>
     public virtual PauseMenuProfile PauseMenu => PauseMenuProfile.Custom;
+    /// <summary>Computed equipment policy preserves the binary layout of existing player profiles.</summary>
+    public virtual ArmorProfile Armor => SourceGame is { } game ? ArmorProfile.ForGame(game) : ArmorProfile.Default;
     /// <summary>The built-in legacy projection is not native X1/X2/X3 OAM/armor art.</summary>
     public bool UsesLegacyVisualProjection => SpriteSheetName == "X";
     public void Validate()
@@ -31,7 +33,7 @@ public abstract record PlayerProfile
         if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(SpriteSheetName) ||
             string.IsNullOrWhiteSpace(NormalPaletteName) || Buster == null || Audio == null ||
             SourceGame.HasValue && !Enum.IsDefined(SourceGame.Value)) throw new ArgumentException("Invalid player profile.");
-        Physics?.Validate(); Buster.Validate(); Audio.Validate();
+        Physics?.Validate(); Buster.Validate(); Audio.Validate(); Armor.Validate();
     }
     public static PlayerProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
     {
