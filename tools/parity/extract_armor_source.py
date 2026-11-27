@@ -13,6 +13,11 @@ SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
         (0x819789, 0x8197C8, "Dash request checks armor bit 08 before accepting input; boots required."),
         (0x849D3C, 0x849D4B, "Body armor bit 04: LSR damage; increment if carry (odd damage rounds upward)."),
+        (0x8197C8, 0x8198F2, "X1 charge dispatcher: countdown B4, visible charge at96, ordinary full tier tests the pre-decrement50 value, arm tier tests post-decrement01. Entry into phase04 falls through for a second decrement. Charged/dead gates precede palette; control lock follows palette. Sound03 starts,17 stops."),
+        (0x86BA71, 0x86BA7D, "DB06 charge request table indexed by +5B: 00/04/08/02/01. Request-to-actor table begins BA76; request04 maps to projectile02, request08 to03, request02 to01. These are X1 request IDs, not X2 projectile IDs."),
+        (0x8194A5, 0x8194CE, "X1 buster request-to-projectile conversion: request>>1 indexes DB06 BA76. Basic lemon can become projectile06 through the dash latch."),
+        (0x819FFA, 0x81A02D, "X1 shot sound routing: request02 uses sound04, request08 sound02; upgraded request04 indexes DB06 BB0F and uses sound05."),
+        (0x86BB0E, 0x86BB18, "DB06 default/upgraded weapon sound table: buster01/05, followed by special-weapon commands."),
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
         (0x08BB65, 0x08BB8C, "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."),
