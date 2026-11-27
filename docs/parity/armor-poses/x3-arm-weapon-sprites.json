@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "pngSha256": "6c0dff19db00a547bca03f9decc4ba8ec81474b01771c0d18ea935622000fd02",
+  "method": "Consecutive native OAM blocks validated against ROM assemblies; RGBA colors from each draw's own CGRAM palette.",
+  "flyingCoreVisible": false,
+  "normalPlayerPaletteBytes": "D035DE7B9D231E096F7B8A7A6359007E0079C440DF42972510119C73734E630C",
+  "normalPlayerPaletteCgramSha256": "7d9fadb07bff7bc7afe51be2a2a5867dc5a2709e53e04fdaf43716ba14a5aff4",
+  "maxChargePaletteAddress": "8CA5A0",
+  "maxChargePaletteBytes": "AF359C739D231E095F4F9E3E3C16BF163C163C11DF42972510115F4F9E3E1100",
+  "frames": [
+    {
+      "index": 0,
+      "capture": {
+        "name": "X3-weapon-1D-54-00-v00-40",
+        "cpu_frame": "3860",
+        "ppu_frame": "3861",
+        "sheet": "84",
+        "image": "0",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FDC31",
+          "bytes": "C000005080F800504000F85000F8F850",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "d691995264684c259780df899c9f9ca4d5d69334732c11ef60b6c1a845c45513",
+        "CGRAM": "3560c053de8a48a7cfc470a37d5f5bf952266f787d8f037603af52ef8387c45b",
+        "OAM": "8e13548ce47db92810ef2e914345f25c0ab73cdc2e6589366b9a49c1178282a0"
+      },
+      "opaquePixels": 208
+    },
+    {
+      "index": 1,
+      "capture": {
+        "name": "X3-weapon-1D-54-01-v00-40",
+        "cpu_frame": "3869",
+        "ppu_frame": "3870",
+        "sheet": "84",
+        "image": "1",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FEF24",
+          "bytes": "E0000060A0F000606000F06020F0F060",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "8763fba025cf4f7e20a974bc6d7a38480e10a31530cbb2c9b4973f57148fc221",
+        "CGRAM": "5ac0162d68ca01e6033c01b9f67783e8a40fb8e9bccdc0d749db749b034bf637",
+        "OAM": "2564da45e01f97b29eacbe6c513a320a32f20d87b98d4626e62c7a0cadf67adb"
+      },
+      "opaquePixels": 848
+    },
+    {
+      "index": 2,
+      "capture": {
+        "name": "X3-weapon-1D-54-02-v00-40",
+        "cpu_frame": "3877",
+        "ppu_frame": "3878",
+        "sheet": "84",
+        "image": "2",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FEF35",
+          "bytes": "C000005080F800504000F85000F8F850C00C0055C0100853C0080854C0081051C0000C5280F80C5280F0105180F0085480E8085380EC0055400CF8554010F0534008F0544008E8514000EC5200ECF85500F0F05400E8F05300F8EC5200F0E851",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "bf38e8239d63aa47d268b6a1ff61b7fb2d95a16740213a249f3c5fd85d696da8",
+        "CGRAM": "e2a080f9daec8a02469220ecb389e775c8fd060c271887344c084df17e126536",
+        "OAM": "d5ee5fdc9b8698726aab27194cd37e1bfc70f830c5620e2fc4a17af3c2ab903a"
+      },
+      "opaquePixels": 808
+    },
+    {
+      "index": 3,
+      "capture": {
+        "name": "X3-weapon-1D-54-03-v00-40",
+        "cpu_frame": "3884",
+        "ppu_frame": "3885",
+        "sheet": "84",
+        "image": "3",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FEF96",
+          "bytes": "C000005F80F8005F4000F85F00F8F85FC0081056C0001057C0100858C0080859C010005A80E8005A80F0085980E8085880F8105780F010564008E8564000E8574010F0584008F0594010F85A00E8F85A00F0F05900E8F05800F8E85700F0E856",
+          "oamBodyStarts": [
+            28
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "a86030d76e7fe60f9675a8f85abebcd7ee2d725be974e936bffb3f8de39513ba",
+        "CGRAM": "f0cb0e9cd53f32fb1aabc8ad63805f0a77307ca73e5642175db5e089b19727ad",
+        "OAM": "33f94404376c14982a3d01f040cd9b112cc11455e6a620ec4e0af5b8d1cf14c0"
+      },
+      "opaquePixels": 472
+    },
+    {
+      "index": 4,
+      "capture": {
+        "name": "X3-weapon-1D-54-04-v00-40",
+        "cpu_frame": "3890",
+        "ppu_frame": "3891",
+        "sheet": "84",
+        "image": "4",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FEFF7",
+          "bytes": "00FCFC62C008105BC000105CC010085DC010005E80F8105C80F0105B80E8085D80E8005E4010F85E4010F05D4008E85B4000E85C00E8F85E00E8F05D00F8E85C00F0E85B",
+          "oamBodyStarts": [
+            26
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "81f7a50bb46102ee76ed7290ece7fa2e755439f0b4def206d9ba1cbadb6a5b37",
+        "CGRAM": "674f58bc4f6e45a5f1a0284e35208dd6f05f47697e52bfbe8de053c28f8563b5",
+        "OAM": "21260c1994177069f2add140b2e658a11bbf45b04f86cb6a56f6f775409f4c0c"
+      },
+      "opaquePixels": 88
+    },
+    {
+      "index": 5,
+      "capture": {
+        "name": "X3-weapon-1D-54-05-v00-40",
+        "cpu_frame": "3894",
+        "ppu_frame": "3895",
+        "sheet": "84",
+        "image": "5",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "686168",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "0FF03C",
+          "bytes": "C008105BC000105CC010085DC010005E80F8105C80F0105B80E8085D80E8005E4010F85E4010F05D4008E85B4000E85C00E8F85E00E8F05D00F8E85C00F0E85B",
+          "oamBodyStarts": [
+            29
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "a069b958a880bf9869d8f3f536a683c45c501b46231ddcb77027346d4d3ed6cd",
+        "CGRAM": "5c3a62d8aa0e708b01007bcf1218ddf4194841622d0ad5818d5fbb810cdc3dc5",
+        "OAM": "5c159a764a56940f9677bbc28b001868f4f509bb43163c89d9f08ca8821bb673"
+      },
+      "opaquePixels": 64
+    },
+    {
+      "index": 6,
+      "capture": {
+        "name": "X3-weapon-1D-3A-07-v01-40",
+        "cpu_frame": "3779",
+        "ppu_frame": "3780",
+        "sheet": "58",
+        "image": "7",
+        "attributes": "96",
+        "tile_offset": "8",
+        "x": "687104",
+        "y": "304640",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "1"
+      },
+      "assemblies": [
+        {
+          "sheet": 58,
+          "address": "0DCE42",
+          "bytes": "20F8F834",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "c26648393fbcda03017887daf62109287dbb8697bced447c23d845fd6ea5c181",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "153d83020fd56860f0abacaac377c9b9fcf430d337aa25d2bc2dd2da30971cb3"
+      },
+      "opaquePixels": 80
+    },
+    {
+      "index": 7,
+      "capture": {
+        "name": "X3-weapon-1D-3A-07-v02-40",
+        "cpu_frame": "3779",
+        "ppu_frame": "3780",
+        "sheet": "58",
+        "image": "7",
+        "attributes": "100",
+        "tile_offset": "8",
+        "x": "688128",
+        "y": "306176",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "2"
+      },
+      "assemblies": [
+        {
+          "sheet": 58,
+          "address": "0DCE42",
+          "bytes": "20F8F834",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "c26648393fbcda03017887daf62109287dbb8697bced447c23d845fd6ea5c181",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "153d83020fd56860f0abacaac377c9b9fcf430d337aa25d2bc2dd2da30971cb3"
+      },
+      "opaquePixels": 80
+    },
+    {
+      "index": 8,
+      "capture": {
+        "name": "X3-weapon-1D-3A-07-v03-40",
+        "cpu_frame": "3779",
+        "ppu_frame": "3780",
+        "sheet": "58",
+        "image": "7",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "686080",
+        "y": "307968",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "29",
+        "variant": "3"
+      },
+      "assemblies": [
+        {
+          "sheet": 58,
+          "address": "0DCE42",
+          "bytes": "20F8F834",
+          "oamBodyStarts": [
+            25
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "c26648393fbcda03017887daf62109287dbb8697bced447c23d845fd6ea5c181",
+        "CGRAM": "b6870c57012ea2cb26305abe3b807ad7e9c0975232fb9d86a5ba1420fd36f56d",
+        "OAM": "153d83020fd56860f0abacaac377c9b9fcf430d337aa25d2bc2dd2da30971cb3"
+      },
+      "opaquePixels": 80
+    }
+  ]
+}

@@ -924,6 +924,47 @@ pixel differences, and unsupported special-action hybrids retain the earlier
 mixed presentation. This change adds the native gestures and upward animation;
 it does not close the full armor/art parity work or the remaining X1 adapter.
 
+## X3 flying carrier, native orbiters and fusion art (2026-11-27)
+
+The first upgraded shot's logical core is not a visible ring during flight.
+`$01:C100..C185` sets its render class0C and creates three orbiters;
+`$01:C18F..C1FA` moves/checks that carrier without calling the animation/draw
+helper. On fusion it selects sheet54, initializes animation0 and calls
+`$04:BCA2`. A retained slot image (for example0C from an earlier projectile)
+is not a source-art binding for the flying carrier.
+
+The adapter now suppresses that carrier's flight draw and suppresses orbiters
+while their native routine0A drains. Collision and retirement are unchanged.
+During fusion it draws the original six sheet54 images using the existing
+controller's current image. Its three flying orbiters use their individual
+native palette colors, rather than three identical green placeholders.
+
+`tools/parity/buster_arms_probe.py` additionally emits `arm-weapon-poses.csv`
+and bounded first-seen PPU snapshots, labelled by the preceding CPU request.
+`extract_x3_arm_weapon_sprites.py` requires the pinned X3 revision and validates
+each chosen image against a consecutive native OAM draw before composing RGBA.
+The [receipt](../parity/armor-poses/x3-arm-weapon-sprites.json) preserves assembly
+bytes, source frame associations, palette/PPU hashes and the packaged PNG hash.
+No retained stale image byte from the undrawn core is used in that asset.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X3-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-X3-state> --wait-frames 0 --probe-buster-arms --accurate-video --output <new-private-directory>
+python tools/parity/extract_x3_arm_weapon_sprites.py --rom <X3-USA-ROM> --capture <new-private-directory> --check
+```
+
+All nine RGBA frames load during entity precache from the resource-only asset
+package. Rendering reads them without asset I/O or advancing a controller.
+Reflection/contact artwork and the emitted cross-shot trail remain separate
+work; they retain the previous presentation. The ordinary charged projectile
+still has an outstanding native OAM/visual-clock pass.
+
+The max-charge Player palette also projects native palette indices into the
+existing authored atlas order. Native white entries1/13 correspond to authored
+13/1, so copying the red palette verbatim tinted the wrong white regions. The
+normal captured colors and original `$8C:A5A0` program are retained in the same
+receipt; the test derives that index correspondence from RGB identity.
+This fixes Player tinting, not the separate pending charge-particle recoloring.
+
 ## Initial milestone validation
 
 - Original-ROM receipt extraction and `--check` pass against the three pinned revisions.

@@ -1,5 +1,6 @@
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
@@ -11,6 +12,38 @@ namespace XSharp.Engine.Entities.Weapons;
 [NativeSoundGame(OriginalGame.X3)]
 public sealed class X3ArmOrbWeapon : BusterWeapon
 {
+    [Precache]
+    internal new static void Precache()
+    {
+        var sheet = Engine.CreateSpriteSheet("X3 Native Arm Buster", true, true);
+        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X3ArmBuster.png");
+        for (int image = 0; image < 9; image++)
+            sheet.AddFrame(new Box(image * 64 + 31, 31, image * 64, 0, 64, 64), Box.EMPTY_BOX);
+        sheet.ReleaseCurrentTexture();
+    }
+
+    // null retains the existing unreviewed contact-art projection; -1 means
+    // that the original dispatcher submits no draw. A live logical carrier
+    // must not be mistaken for a visible ring or a lingering drained orbiter.
+    internal static int? NativePresentationImage(X3ArmOrbState state)
+    {
+        if (state.Routine == 10 || state.Variant == 0 && state.State == 0 && state.Routine is 2 or 6) return -1;
+        if (state.Variant == 0 && state.Sheet == 84 && state.AnimationFrame < 6) return state.AnimationFrame;
+        if (state.Variant is >= 1 and <= 3 && state.Sheet == 58 && state.AnimationFrame == 7 && state.Routine is 2 or 6)
+            return 5 + state.Variant;
+        return null;
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (NativePresentationImage(OriginalState) is {} image)
+        {
+            if (image >= 0) animation.Render(target, Engine.GetSpriteSheetByName("X3 Native Arm Buster").GetFrame(image));
+            return;
+        }
+        base.RenderAnimation(target, animation);
+    }
+
     private X3ArmOrbControl control = new();
     private EntityReference<X3ArmOrbWeapon> coreReference;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }

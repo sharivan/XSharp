@@ -11,6 +11,48 @@ namespace XSharp.Tests;
 
 public sealed class X3ArmOrbTests
 {
+    [Fact]
+    public void NativePresentationHidesTheCarrierAndDrainedOrbitersAndReadsTheFusionClock()
+    {
+        var state = default(X3ArmOrbState) with { Routine = 2, Sheet = 58, RenderClass = 12 };
+        Assert.Equal(-1, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(state));
+        for (byte variant = 1; variant <= 3; variant++)
+        {
+            var orb = state with { Variant = variant, AnimationFrame = 7 };
+            Assert.Equal(5 + variant, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(orb));
+            Assert.Equal(-1, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(orb with { Routine = 10 }));
+            Assert.Null(XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(orb with { Routine = 4 }));
+        }
+        for (byte image = 0; image < 6; image++)
+            Assert.Equal(image, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(
+                state with { State = 1, Sheet = 84, AnimationFrame = image }));
+        Assert.Null(XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(state with { Routine = 4, State = 1 }));
+    }
+
+    [Fact]
+    public void MaxChargePaletteProjectsNativeColorsIntoTheAuthoredAtlasIndexOrder()
+    {
+        using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+            "Fixtures", "Armor", "x3-arm-weapon-sprites.json")));
+        Assert.False(receipt.RootElement.GetProperty("flyingCoreVisible").GetBoolean());
+        Assert.Equal(9, receipt.RootElement.GetProperty("frames").GetArrayLength());
+        Assert.Equal(receipt.RootElement.GetProperty("pngSha256").GetString(),
+            Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,
+                "Fixtures", "Armor", "x3-arm-native.png")))).ToLowerInvariant());
+        var normal = Convert.FromHexString(receipt.RootElement.GetProperty("normalPlayerPaletteBytes").GetString()!);
+        var max = Convert.FromHexString(receipt.RootElement.GetProperty("maxChargePaletteBytes").GetString()!);
+        XSharp.Graphics.Color Color(byte[] data, int index)
+        {
+            int value = data[index * 2] | data[index * 2 + 1] << 8;
+            return new((value & 31) * 8, (value >> 5 & 31) * 8, (value >> 10 & 31) * 8, 255);
+        }
+        for (int atlas = 1; atlas < 16; atlas++)
+        {
+            int native = Enumerable.Range(1, 15).Single(index => Color(normal, index) == XSharp.Engine.Entities.Player.PALETTE[atlas]);
+            Assert.Equal(Color(max, native), XSharp.Engine.Entities.Effects.ChargingEffect.CHARGE_LEVEL_4_PALETTE[atlas]);
+        }
+    }
+
     private static Vector Position(int x,int y)=>new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
 
     [Fact]
