@@ -8,6 +8,17 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_charge_probe_uses_equipped_arms_only_for_the_upgraded_cases(self):
+        source = capture.buster_charge_probe("X3")
+        self.assertIn('{"arms140",140,2}',source)
+        self.assertIn('{"arms141",141,2}',source)
+        self.assertIn('{"arms201",201,2}',source)
+        self.assertIn('memory.write_u8(0x1FD1,case[3],"WRAM")',source)
+        self.assertIn('memory.write_u8(0x1FD7,0,"WRAM")',source)
+        self.assertIn('before_7d',source)
+        self.assertNotIn('memory.write_u24',source)
+        self.assertNotIn('memory.write_u16',source)
+        with self.assertRaises(ValueError): capture.buster_charge_probe("X2")
     def test_basic_x3_buster_probe_reads_the_weapon_pool_and_real_image_fields(self):
         source = capture.buster_probe("X3")
         self.assertIn("0x10D8+slot*64", source)

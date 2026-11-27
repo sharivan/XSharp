@@ -11,9 +11,12 @@ from pathlib import Path
 SHA1 = "B226F7EC59283B05C1E276E2F433893F45027CAC"
 SPANS = [
     (0x0188D2, 0x018AE9, "Normal/semi buster dispatch, movement, reflection and impact."),
+    (0x018AE9, 0x018B6B, "Dash lemon id06: immediate +/-0600 velocity, no horizontal acceleration, reflected shot gains 0040 downward gravity before motion."),
     (0x018B6B, 0x018C24, "X/Zero gun-position lookup; integer writes retain weapon-slot fractions."),
     (0x018FA2, 0x019143, "Basic fully charged shot dispatch, anchoring, flight, impact and visual trail emission."),
     (0x04D781, 0x04D88B, "Integer impact positioning: half the inclusive overlap from the nearer enemy edge; retain projectile coordinate on the fallback branch."),
+    (0x04AB61, 0x04AD88, "Charge dispatcher: palette first; charged-shot (+7D)/death/control gates; held counter at +57; intermediate 14, full 50, arm double 8C and cross C8 transitions. Native arm branches require armor bit02."),
+    (0x04ADCA, 0x04AF67, "Charge release state admission, upgraded stored-shot continuation and two-update palette clock."),
     (0x02D636, 0x02D6B3, "Shared camera-relative object bounds."),
     (0x02D6F8, 0x02D73A, "Accelerate, then move; caller clamps the stored velocity afterward."),
 ]

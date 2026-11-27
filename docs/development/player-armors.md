@@ -114,7 +114,7 @@ are **not implemented by the initial-hit damage rules**.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
 - Arm upgrades, cross/combined shots and chip Hyper Charge.
-- X3 gun-pose subframes, native charge admission, projectile OAM/trails and optional
+- X3 gun-pose subframes, upgraded-shot admission, projectile OAM/trails and optional
   native weapon-slot reuse. Basic projectile simulation is implemented below.
 - Neon Jump: source-backed charge-shot state reset and same-frame jump handling.
 - X2 Giga Crush energy/weapon and X3 timed barrier, recovery and chip effects.
@@ -272,7 +272,7 @@ This is **not complete X3 buster parity**. The adapter currently projects the
 existing weapon sheet and representative gun-bearing images for the host's
 movement states. Its walking/jump subframe pose clock, native OAM and full-shot
 visual trail (`$01:9105`, effect34) still need integration. The optional native
-pool's fractional-slot reuse and exact player charge/admission timing also
+pool's fractional-slot reuse and complete movement-state admission also
 remain pending. The fixture proves the isolated idle-shot controller; it does
 not prove an entire level, moving-player placement or contact against an
 original-game enemy. Focused source-backed tests cover reflection/contact and
@@ -281,6 +281,71 @@ The milestone passes 106 focused engine tests (including the existing X2
 buster and armor regressions), 18 capture-tool tests and both source-receipt
 checks. Demo and Sandbox builds pass. This does not replace the broader suite's
 baseline limitations recorded below.
+
+## Native X3 charge input and dash lemon
+
+`X3BusterChargeControl` translates the basic input dispatcher at
+`$04:AB61..ACB7`, including the separate palette update at `$04:AF13`. The native
+counter is **+57**; **+58 is the phase**, not the counter. First held input enters
+phase02 with counter zero, then subsequent held updates increment the byte.
+Counter `14` enters phase04 (semi charge) and `50` enters phase06 (full basic
+charge). Thus a 20-update hold still releases without a semi charge, while 21
+updates release one; an 80-update hold releases semi, while 81 releases full.
+This avoids the old generic delay until the firing pose stopped. Built-in and
+data-only X3 profiles now declare counter thresholds 20/80. Custom, X1 and X2
+input behavior is retained.
+
+The palette clock advances before the charged-shot-count/control/death gates.
+Native +7D is the charged projectile count at `$0A55`: while nonzero, it freezes
+charge dispatch and retains the counter, but does not stop palette updates.
+The adapter uses the existing charged-shot ownership flag and admission gates;
+native-release rejection clears charge without leaving a future phantom shot.
+The basic full-charge phase survives byte-counter overflow, as the dispatcher
+does not return to the lower phases when the counter wraps. Charge audio now
+requests X3 Common02 at the native threshold and stops only its matching source
+on release/cancellation; the visual charging effect suppresses its old X1 audio
+path for this profile. Missing native audio falls back to the existing cached
+charge clip, and cancellation stops only the matching native/fallback source.
+Native palette timing is simulated independently of the
+existing visual palette/effect projection.
+
+The state uses an optional `xsharp-player-buster:v1` scalar extension. New saves
+retain the charge counter, phase and palette clock without inserting serialized
+fields into Player. Missing extensions clear the new controller for X3 and
+preserve the serialized generic charge fields for Custom/X1/X2. The charging
+effect also accepts level2 before resources/spawn and rejects invalid levels;
+its initial requested level is preserved on spawn.
+
+`x3-buster-charge.csv` retains 1,562 original updates: **957 basic-charge updates
+are compared**, and 605 separately equipped-arm updates are retained for the
+next upgraded-shot controller. Each basic update compares counter, phase and
+palette state, checks projectile creation/classification, and round-trips its
+scalar snapshot. Hosted Player input tests independently exercise the 20/21 and
+80/81 release boundaries. The upgraded cases explicitly equip arm bit02; normal
+cases clear it, and chips remain disabled. Original states are never forced into
+an upgraded attack while the arm part is missing.
+
+The reviewed dash-shot dispatcher `$01:8AE9` uses weapon06, which starts at
+`0600/256` speed without acceleration. Its reflection initializes upward speed
+`0300/256`, then subtracts gravity `0040/256` before each movement, unlike the
+ordinary lemon's constant reflected vertical speed. The engine now preserves
+the dash-shot identity for its configured damage/receiver policy and ownership
+count. `x3-dash-buster.csv` compares 30 additional original flight/animation
+updates, including initial placement through the native image lookup. Reflection
+has source-backed controller coverage; the dash trace does not contain a live
+enemy ricochet. Capture manifests retain raw/subset hashes, Lua hashes and the
+initialized source-state fingerprints.
+
+For the upcoming Neon Jump work, `$04:ADEB` classifies horizontal air-dash states
+54/56 and upward states68/6A among the release branches that can enter `$04:A873`
+(state4A) from an upgraded stored charge. This is a reviewed state-transition
+lead, **not yet a verified explanation or implementation of Neon Jump**. The
+same-frame Jump path and both upgraded projectile controllers still need to be
+translated and captured with the matching arm/boots equipment present.
+
+This milestone passes 126 focused engine tests, 19 capture-tool tests, both
+source-receipt checks and Demo/Sandbox builds. The upgraded-arm capture rows are
+research evidence; their presence does not imply implemented arm-upgrade parity.
 
 ## Initial milestone validation
 
