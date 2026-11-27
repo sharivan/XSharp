@@ -109,7 +109,8 @@ are **not implemented by the initial-hit damage rules**.
 
 ## Remaining armor milestone work
 
-- Native armor visuals and independently composed part overlays.
+- Native OAM/pose-clock parity and per-part pixel comparison for all special
+  poses. Independent trilogy atlas layers are now active, as described below.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
@@ -128,6 +129,48 @@ are **not implemented by the initial-hit damage rules**.
 
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
+
+## Equipped armor graphics
+
+The built-in `X` presentation now renders each equipped part. The existing
+`Assets/Sprites/X/X.png` atlas already contains independent X1/X2/X3 helmet,
+arm, boot and body regions; it is packaged as `Sprites.X.ArmorAtlas.png` in the
+resource-only common asset assembly. No ROM or extraction runs during gameplay.
+
+`ArmorSpriteAtlas` maps the current source pose to the selected part's family
+panel, including the atlas's special-pose sections. Precache builds every part
+and family crop before the level starts. Console changes select those cached
+frames immediately. Four-pixel transparent margins retain protruding armor pixels
+outside the original blue sprite's tight crop. Death-explosion particles are
+excluded from armor composition.
+
+Rendering follows the order explicitly documented by the atlas: base or helmet
+replacement, arms, boots, then body. Helmet frames replace the blue base rather
+than drawing a second full character. The animation's own pivot, direction mirror,
+scale, fading and palette are shared by all layers. Physics, collision boxes,
+input, animation timing and serialized Player fields are unchanged by this path.
+Custom sheets retain their own presentation when no matching armor frames exist.
+
+The DX9 cropper snapshots the small palette once per crop instead of locking the
+palette texture for every source pixel. This makes preparing the extra layers
+practical while preserving first-match palette indices, duplicate transparent
+entries and unknown-color transparency.
+
+Validation includes all 256 normal mixed/no-part combinations and the reported
+X3 body + X3 arms + enhanced X3 boots combination. The focused engine run passes
+217 cases. Twelve D3D9 image tests pass, including 72 armor crops (six representative
+poses, four parts and three families) compared pixel by pixel with the source
+atlas and the existing Scriver/Bospider image regressions. The Sandbox was also
+run muted with the reported equipment; the three parts were visibly present.
+
+![X3 body, arms and enhanced boots in the Sandbox](images/player-armor-x3-sandbox.png)
+
+The live capture uses stage X2/02 and the built-in X3 player with the custom pause
+menu, independently of native menu asset bundles. It demonstrates the equipped
+atlas layers in an actual D3D9 frame. It does not prove every special pose,
+underwater/vehicle layering, native upgraded-shot gestures, all backend drivers,
+or whole-game pixel parity. Native pose/OAM and chip/gold-palette refinements
+remain part of the active armor work.
 
 ## X2 airborne dash
 

@@ -60,6 +60,13 @@ public class DX9SpriteSheet : SpriteSheet
             {
                 texture = new DX9Texture(Engine.Device, width1, height1, 1, Usage.None, Format.L8, Pool.Managed);
 
+                // GetColor/LookupColor lock the palette texture. Snapshot its small
+                // table once per crop instead of locking it for every source pixel.
+                // Keep the first duplicate index, matching LookupColor semantics.
+                var paletteLookup = new Dictionary<Color, byte>();
+                for (int i = 0; i < CurrentPalette.Count; i++)
+                    paletteLookup.TryAdd(CurrentPalette.GetColor(i), unchecked((byte)i));
+
                 DataRectangle srcRect = CurrentTexture.LockRectangle();
                 DataRectangle dstRect = texture.LockRectangle(true);
 
@@ -74,8 +81,7 @@ public class DX9SpriteSheet : SpriteSheet
                             srcDS.Seek(y * srcRect.Pitch + x * sizeof(int), SeekOrigin.Begin);
                             int bgra = reader.ReadInt32();
                             var color = Color.FromBgra(bgra);
-                            int index = CurrentPalette.LookupColor(color);
-                            dstDS.Write((byte) (index != -1 ? index : 0));
+                            dstDS.Write(paletteLookup.TryGetValue(color, out byte index) ? index : (byte)0);
                         }
 
                         for (int x = width; x < width1; x++)

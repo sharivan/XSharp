@@ -2073,22 +2073,25 @@ public abstract class Sprite : Entity, IRenderable
             else if (Animations.Count > 0)
                 animation = Animations[0];
 
-            animation?.Render(target);
+            if (animation != null) RenderAnimation(target, animation);
         }
         else if (Alive && !MarkedToRemove && Visible && !InvisibleOnNextFrame)
         {
             if (MultiAnimation)
             {
                 foreach (var animation in Animations)
-                    animation.Render(target);
+                    RenderAnimation(target, animation);
             }
             else
             {
                 var animation = CurrentAnimation;
-                animation?.Render(target);
+                if (animation != null) RenderAnimation(target, animation);
             }
         }
     }
+
+    /// <summary>Presentation-only hook; replacing layers never advances simulation or animation.</summary>
+    protected virtual void RenderAnimation(IRenderTarget target, Animation animation) => animation.Render(target);
 
     internal void NotifyAnimationEnd(Animation animation)
     {

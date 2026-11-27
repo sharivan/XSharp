@@ -26,7 +26,8 @@ public abstract record PlayerProfile
     public virtual PauseMenuProfile PauseMenu => PauseMenuProfile.Custom;
     /// <summary>Computed equipment policy preserves the binary layout of existing player profiles.</summary>
     public virtual ArmorProfile Armor => SourceGame is { } game ? ArmorProfile.ForGame(game) : ArmorProfile.Default;
-    /// <summary>The built-in legacy projection is not native X1/X2/X3 OAM/armor art.</summary>
+    /// <summary>The built-in atlas projection supports composed armor layers;
+    /// native X1/X2/X3 OAM and pose clocks remain a separate presentation policy.</summary>
     public bool UsesLegacyVisualProjection => SpriteSheetName == "X";
     public void Validate()
     {
