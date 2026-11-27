@@ -4,7 +4,7 @@ using System.Text.Json;
 using XSharp.Graphics.Snes;
 using XSharp.Tools.Enemies;
 
-if (args.Length is < 3 or > 7) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory or -] [restore workload capture directory].");
+if (args.Length is < 3 or > 8) throw new ArgumentException("Use PauseMenuExtractor <base capture directory> <matching ROM> <output.xmenu> [armor capture directory] [weapon preview capture directory] [X2 Zero-part capture directory or -] [restore workload capture directory] [Escape workload capture directory].");
 string root = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[2]);
 if (!output.EndsWith(".xmenu", StringComparison.OrdinalIgnoreCase) ||
     output.Equals(Path.GetFullPath(args[1]), StringComparison.OrdinalIgnoreCase))
@@ -201,6 +201,9 @@ if (args.Length >= 7)
         workloadCapture.RootElement.GetProperty("game").GetString() != game)
         throw new InvalidDataException("Restore workload ROM/game mismatch.");
     string[] lines = File.ReadAllLines(Path.Combine(workloadRoot, "restore-contexts.csv"));
+    if (workloadCapture.RootElement.GetProperty("traces").GetProperty("restore-contexts.csv").GetString() !=
+        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(workloadRoot,"restore-contexts.csv")))))
+        throw new InvalidDataException("Restore workload checksum mismatch.");
     if (lines.Length is < 3 or > 8193 || lines[0] != "stage,objectTile,backgroundTile,repeat,restoredAt,fadeInFirst")
         throw new InvalidDataException("Invalid restore workload capture.");
     var groups = lines.Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
@@ -213,6 +216,29 @@ if (args.Length >= 7)
             throw new InvalidDataException("Restore workload repetitions disagree.");
         return new SnesMenuRestoreTiming(group.Key.Item1, group.Key.Item2, group.Key.Item3, rows[0][4]);
     }).OrderBy(row => row.Stage).ThenBy(row => row.ObjectTile).ThenBy(row => row.BackgroundTile).ToArray();
+}
+if (args.Length >= 8)
+{
+    string exitRoot=Path.GetFullPath(args[7]);
+    using var exitCapture=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(exitRoot,"manifest.json")));
+    string csv=Path.Combine(exitRoot,"exit-restore-contexts.csv");
+    if(exitCapture.RootElement.GetProperty("romSha1").GetString()!=rom.Sha1 || exitCapture.RootElement.GetProperty("game").GetString()!=game ||
+        exitCapture.RootElement.GetProperty("traces").GetProperty("exit-restore-contexts.csv").GetString()!=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(csv))))
+        throw new InvalidDataException("Escape workload ROM/game or checksum mismatch.");
+    string[] lines=File.ReadAllLines(csv);
+    if(lines.Length is < 3 or > 8193 || lines[0]!="stage,objectTile,backgroundTile,repeat,loadInputAt,readyAt")
+        throw new InvalidDataException("Invalid Escape workload capture.");
+    var rows=lines.Skip(1).Select(line=>line.Split(',').Select(int.Parse).ToArray()).ToArray();
+    if(rows.Any(row=>row.Length!=6 || row[3] is not (1 or 2)))throw new InvalidDataException("Invalid Escape workload row.");
+    foreach(var group in rows.GroupBy(row=>(row[0],row[1],row[2])))
+    {
+        var pair=group.ToArray();
+        if(pair.Length!=2 || pair.Select(row=>row[3]).Distinct().Count()!=2 || pair[0][4]!=pair[1][4] || pair[0][5]!=pair[1][5])
+            throw new InvalidDataException("Escape workload repetitions disagree.");
+        int index=Array.FindIndex(restoreTimings,timing=>(timing.Stage,timing.ObjectTile,timing.BackgroundTile)==group.Key);
+        if(index<0)throw new InvalidDataException("Escape workload has no matching normal restore context.");
+        restoreTimings[index]=restoreTimings[index] with {ExitLoadInputAt=pair[0][4],ExitReadyAt=pair[0][5]};
+    }
 }
 var manifest = new SnesMenuManifest
 {

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Description>Data-only Mega Man X pause-menu assets, without audio or gameplay dependencies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../XSharp.Assets.X1/Menus/equipment.xmenu" LogicalName="Menus/X1/equipment.xmenu" />
+    <EmbeddedResource Include="../XSharp.Assets.X1/Profiles/pause-menu.json" LogicalName="Profiles/X1/pause-menu.json" />
+  </ItemGroup>
+</Project>

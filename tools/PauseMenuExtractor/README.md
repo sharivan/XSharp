@@ -6,7 +6,7 @@ bounded original data tables for use without a runtime ROM. It references
 does not initialize graphics, audio or an engine host.
 
 ```powershell
-dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory] [X2-Zero-part-capture-directory] [restore-workload-capture-directory]
+dotnet run --project tools/PauseMenuExtractor -c Release -- <base-capture-directory> <matching-original-ROM> <output.xmenu> [armor-capture-directory] [weapon-preview-capture-directory] [X2-Zero-part-capture-directory] [restore-workload-capture-directory] [Escape-workload-capture-directory]
 ```
 
 The base directory comes from `tools/parity/capture_pause_menu.py`. ROM SHA-1
@@ -63,6 +63,17 @@ supplies full brightness when reusing an already-open intro menu. These controll
 not scene/palette references or proof of stage gameplay parity. See
 [`native-pause-menus.md`](../../docs/native-pause-menus.md#x2-resource-dependent-normal-close)
 for the independent native stage traces and remaining Escape timing work.
+
+The optional eighth directory contains `exit-restore-contexts.csv` from
+`--probe-exit-restore-contexts`, with a matching ROM/game and CSV hash in its
+capture manifest. Both repetitions must agree for the mapped-input handoff and
+cleanup frame, and each Escape entry must match a normal resource context.
+These exact values take priority over the older normal-close offset estimate;
+the wider audit found one-frame differences in three X1 contexts. Both normal
+and Escape CSV hashes are checked before replacing the output package. Older
+packages without the optional Escape fields retain their existing clock.
+Long private emulator sweeps may use `--timeout-seconds 1200`; a timed-out
+capture is not a completed evidence packet.
 
 Validation:
 

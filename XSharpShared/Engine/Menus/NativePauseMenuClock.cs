@@ -24,13 +24,17 @@ public sealed record NativePauseMenuTiming(int OpeningFadeInFirst, int ActiveAt,
             ExitLoadInputAt = ExitSceneWaitFirst };
     }
     /// <summary>The native normal/Escape close branches rejoin the same restore routine.
-    /// Resource work shifts the second input sample and the black-screen exit handoff equally.</summary>
-    public NativePauseMenuTiming WithResourceRestore(int restoredAt)
+    /// Measured Escape values take priority: native scheduling can differ by one NMI
+    /// from the normal-close estimate. Older/custom packages retain the offset fallback.</summary>
+    public NativePauseMenuTiming WithResourceRestore(int restoredAt, int exitLoadInputAt = 0, int exitReadyAt = 0)
     {
+        if ((exitLoadInputAt == 0) != (exitReadyAt == 0) || exitLoadInputAt != 0 &&
+            (exitLoadInputAt is < 62 or > 1024 || exitReadyAt <= exitLoadInputAt || exitReadyAt > 1024))
+            throw new ArgumentOutOfRangeException(nameof(exitLoadInputAt));
         var result = WithNormalRestore(restoredAt);
         int delta = result.ClosingFadeInFirst - ClosingFadeInFirst;
-        return result with { ExitLoadInputAt = ExitSceneWaitFirst + delta,
-            ExitReadyAt = ExitReadyAt == 0 ? 0 : ExitReadyAt + delta };
+        return result with { ExitLoadInputAt = exitLoadInputAt != 0 ? exitLoadInputAt : ExitSceneWaitFirst + delta,
+            ExitReadyAt = exitReadyAt != 0 ? exitReadyAt : ExitReadyAt == 0 ? 0 : ExitReadyAt + delta };
     }
     /// <summary>X3 $00:A32A saves the scene brightness; $00:A5A6 restores it.
     /// Opening fades the scene out, but equipment and Escape always use full brightness.</summary>

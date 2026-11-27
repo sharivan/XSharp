@@ -141,6 +141,15 @@ class PauseCaptureTests(unittest.TestCase):
             self.assertNotIn('memory.write', source)
             self.assertNotIn('@', source)
 
+    def test_x2_navigation_table_includes_the_tenth_weapon_and_its_own_dispatch(self):
+        source=capture.navigation_probe('X2')
+        self.assertIn('0x00C1C1,0x00C253,0x00C301', source)
+        self.assertIn('for slot=0,9 do', source)
+        self.assertIn('0x1FBB+slot*2', source)
+        self.assertIn('0x1FB6+slot', source)
+        self.assertNotIn('cursor~=10', source)
+        self.assertIn('cursor~=10',capture.navigation_probe('X3'))
+
 
 if __name__ == "__main__":
     unittest.main()

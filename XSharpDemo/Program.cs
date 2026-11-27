@@ -98,6 +98,9 @@ internal static class Program
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));
                 if (playerProfileAsset != null)
                     engine.ApplyPlayerProfileAsset(playerProfileAsset);
+#if !LEVEL_SANDBOX
+                XSharp.Demo.PenguinDemoConfiguration.ConfigurePauseMenu(engine, useDefaultMenu: playerProfileAsset == null);
+#endif
 #if LEVEL_SANDBOX
                 if (armorProfileArgument != null)
                     engine.PlayerArmor = engine.LoadArmorProfileAsset(armorProfileArgument[armorProfileOption.Length..]);

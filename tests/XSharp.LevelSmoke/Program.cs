@@ -54,6 +54,13 @@ internal static class Program
                 if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
                 if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
                 foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
+                if (args.Contains("--demo-native-menu"))
+                {
+                    var player = host.PlayerProfile; var physics = host.PlayerPhysics; var buster = host.PlayerBuster; var audio = host.CommonAudio;
+                    XSharp.Demo.PenguinDemoConfiguration.ConfigurePauseMenu(host);
+                    if (host.PlayerProfile != player || host.PlayerPhysics != physics || host.PlayerBuster != buster || host.CommonAudio != audio)
+                        throw new InvalidOperationException("The demo menu changed gameplay profiles.");
+                }
                 if (nativeMenuSmoke) NativePauseMenuSmoke.Configure(host, nativeMenuGame);
                 if (nativeMenuSmoke && args.Contains("--native-zero-parts")) NativePauseMenuSmoke.ConfigureZeroParts(host);
                 if (packagedEquipment)
@@ -87,6 +94,8 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--demo-native-menu")) return NativePauseMenuSmoke.RunDemoDefault(engine,
+                keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
             if (nativeMenuSmoke && args.Contains("--native-zero-parts")) return NativePauseMenuSmoke.RunZeroParts(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
             if (nativeMenuSmoke && args.Contains("--native-responsive")) return NativePauseMenuSmoke.RunResponsive(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,capturePath,
                 callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);

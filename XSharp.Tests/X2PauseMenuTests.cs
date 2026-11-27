@@ -38,7 +38,8 @@ public sealed class X2PauseMenuTests
     public void PackageRejectsAmbiguousOrInvalidRestoreWorkloads()
     {
         foreach (var timings in new SnesMenuRestoreTiming[][] { [new(4, 3, 0, 49), new(4, 3, 0, 50)],
-            [new(4, -1, 0, 49)], [new(4, 3, 0, 255)], [null!] })
+            [new(4, -1, 0, 49)], [new(4, 3, 0, 255)], [new(4,3,0,49,125,0)],
+            [new(4,3,0,49,0,188)], [new(4,3,0,49,125,124)], [new(0,0,0,49,125,188)], [null!] })
         {
             using var original = typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Menus/X2/equipment.xmenu")!;
             using var copy = new MemoryStream(); original.CopyTo(copy);
@@ -108,6 +109,29 @@ public sealed class X2PauseMenuTests
         menu.Update(0x0200, view, false); Assert.Equal(15, menu.Cursor);
         Assert.Equal(X2PauseMenuAction.ExitDenied, menu.Update(0x1000, view, false).Action);
         Assert.Equal(X2PauseMenuAction.ExitStage, menu.Update(0x1000, view, true).Action);
+    }
+    public static IEnumerable<object[]> NavigationCases()
+    {
+        using var reader=new StreamReader(typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-native-menu-navigation.csv")!);
+        _=reader.ReadLine();int count=0;
+        while(reader.ReadLine() is {} line)
+        {
+            string[] row=line.Split(',');if(row[4]!="2")throw new InvalidDataException("Native cursor case left its active menu.");
+            yield return [row[0],int.Parse(row[1]),ushort.Parse(row[5]),(int)double.Parse(row[3],System.Globalization.CultureInfo.InvariantCulture)];count++;
+        }
+        if(count!=288)throw new InvalidDataException("Incomplete X2 cursor table.");
+    }
+    [Theory, MemberData(nameof(NavigationCases))]
+    public void CursorMatchesOriginalControllerAcrossAllRowsAndInventoryLayouts(string layout,int from,ushort pressed,int expected)
+    {
+        var view=new X2PauseMenuView
+        {
+            WeaponEnergy=Enumerable.Range(0,10).Select(i=>layout!="sparse"||i is 0 or 2 or 6?28:-1).ToImmutableArray(),
+            TankEnergy=Enumerable.Range(0,4).Select(i=>layout=="no-tanks"?-1:layout=="sparse"?i%2==0?0:7:14).ToImmutableArray()
+        };
+        var menu=new X2PauseMenuController();menu.Restore(new(from,from<=10?from:0));
+        menu.Update(pressed,view,false);Assert.Equal(expected,menu.Cursor);
+        var restored=new X2PauseMenuController();restored.RestoreCapture(menu.Capture());Assert.Equal(menu.Snapshot,restored.Snapshot);
     }
     [Theory]
     [InlineData(11, 0x0400, 13)] [InlineData(13, 0x0800, 11)]

@@ -65,5 +65,5 @@
     ]
   },
   "zeroSelectionEnabled": false,
-  "boundary": "Equipment page only. Opening/closing/unpause clocks, native stage-exit eligibility/delay and live host extension pages remain incomplete. Other source revisions require separate validation."
+  "boundary": "Historical static/runtime evidence at this capture. Later menu clocks, Escape resource timings, responsive backend checks and consecutive NMI images are documented in native-pause-menus.md and the newer parity records. Other ROM revisions and full stage/movie parity remain separate work."
 }

@@ -531,8 +531,8 @@ def preview_probe(game):
 
 
 def navigation_probe(game):
-    if game == "X3":
-        return """
+    if game in ("X2", "X3"):
+        source = """
  local f=assert(io.open(ROOT.."/navigation.csv","w"))
  f:write("layout,from,button,to,phase,mapped,raw\\n")
  local observedMapped,observedRaw=0,0
@@ -565,6 +565,11 @@ def navigation_probe(game):
  f:close()
  assert(savestate.load(ROOT.."/opened.State",true))
 """
+        if game == 'X2':
+            source = source.replace('0x00C75E,0x00C83C,0x00C93F','0x00C1C1,0x00C253,0x00C301')
+            source = source.replace('X3 mapped menu input','X2 mapped menu input').replace('for slot=0,8 do','for slot=0,9 do')
+            source = source.replace('if cursor~=10 then','if true then').replace('0x1FBC','0x1FBB').replace('0x1FB7','0x1FB6')
+        return source
 
     if game != "X1":
         raise ValueError("Cursor table experiments are currently reviewed for X1 only")
@@ -822,6 +827,7 @@ def main():
     parser.add_argument("--movie", type=Path)
     parser.add_argument("--state", type=Path)
     parser.add_argument("--wait-frames", type=int, default=120)
+    parser.add_argument("--timeout-seconds", type=int, help="Bound a long private capture explicitly (60..7200 seconds)")
     parser.add_argument("--boot", action="store_true")
     parser.add_argument("--settle-frames", type=int, default=150)
     parser.add_argument("--skip-dialogue-frames", type=int, default=0)
@@ -844,7 +850,7 @@ def main():
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
     parser.add_argument("--probe-zero-parts", action="store_true", help="Capture X2 Zero-part display masks before/after all eight stage weapons")
     parser.add_argument("--probe-ride-armor", action="store_true", help="Capture reviewed X3 Ride Armor menu icons")
-    parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1 cursor transition tables")
+    parser.add_argument("--probe-navigation", action="store_true", help="Generate reviewed X1/X2/X3 cursor transition tables")
     parser.add_argument("--probe-exit-timing", action="store_true", help="Record native exit confirmation wait/fade and player return")
     parser.add_argument("--probe-exit-eligibility", action="store_true", help="Trace paused native stage-exit admission without traversing scenes")
     parser.add_argument("--probe-empty-reserve", action="store_true", help="Trace X1 empty-reserve underflow and compaction")
@@ -854,6 +860,8 @@ def main():
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     args = parser.parse_args()
+    if args.timeout_seconds is not None and not 60 <= args.timeout_seconds <= 7200:
+        raise ValueError("Capture timeout must be between 60 and 7200 seconds")
     if args.probe_navigation_video and not args.accurate_video:
         raise ValueError("Consecutive navigation images require --accurate-video")
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
@@ -956,7 +964,8 @@ def main():
             process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
-                process.wait(timeout=600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts or args.probe_exit_restore_contexts else 180)
+                timeout = args.timeout_seconds or (600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts or args.probe_exit_restore_contexts else 180)
+                process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 process.terminate()
                 process.wait()

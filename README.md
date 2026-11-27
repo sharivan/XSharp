@@ -12,6 +12,14 @@ to change the game, stage and checkpoint during play.
 The sandbox includes Visual Studio launch profiles for common test stages.
 See [level assets, importer commands, authored classes and game managers](docs/level-assets.md).
 
+The Penguin demo opens the native **Mega Man X pause menu** with **Enter/Start**
+by default. Its small `XSharp.Assets.X1.Menus` data assembly is included by the
+demo project; no ROM or manual `--asset-package` argument is required. The menu
+adapts to the client viewport while retaining the demo's existing gameplay
+profiles. Explicit player/menu profile configuration remains available. See
+[native pause menus](docs/native-pause-menus.md) for controls, source evidence
+and independent menu-profile selection.
+
 `GameManager` owns session policy. Campaigns have persistent progression/inventory;
 the Penguin demo and level sandbox use separate transient session contexts.
 ROM extraction stays in `ROMExporter` / MegaEDXCore. The optional

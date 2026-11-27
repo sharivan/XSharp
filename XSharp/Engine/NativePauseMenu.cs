@@ -104,7 +104,7 @@ public abstract partial class BaseEngine
             var resources = CurrentResourceState;
             var workload = nativePausePackage.Manifest.RestoreTimings.FirstOrDefault(entry => entry.Stage == level.Stage &&
                 entry.ObjectTile == resources.ObjectTile && entry.BackgroundTile == resources.BackgroundTile);
-            if (workload != null) timing = timing.WithResourceRestore(workload.RestoredAt);
+            if (workload != null) timing = timing.WithResourceRestore(workload.RestoredAt,workload.ExitLoadInputAt,workload.ExitReadyAt);
         }
         timing = timing.WithSceneBrightness(SceneBrightness);
         if (nativePauseClock != null && nativePauseClockGame == game && nativePauseClock.Timing == timing) return;
