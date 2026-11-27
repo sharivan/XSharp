@@ -18,6 +18,12 @@ public static class VerticalPhysics
 
     public static VerticalMotionStep Step(FixedSingle velocity, FixedSingle gravity, FixedSingle maximumFallSpeed,
         bool grounded = false, bool ceilingBlocked = false)
+        => Step(velocity, gravity, maximumFallSpeed, grounded, ceilingBlocked, true);
+
+    /// <summary>Allows a source-specific controller to retain the fractional apex
+    /// remainder. Ordinary callers keep the legacy first-downward-step normalization.</summary>
+    public static VerticalMotionStep Step(FixedSingle velocity, FixedSingle gravity, FixedSingle maximumFallSpeed,
+        bool grounded, bool ceilingBlocked, bool normalizeDownwardRemainder)
     {
         FixedSingle previous = velocity;
         bool updated = false;
@@ -33,7 +39,7 @@ public static class VerticalPhysics
             if (velocity > maximumFallSpeed) Assign(maximumFallSpeed);
         }
         if ((grounded && velocity > 0) || (ceilingBlocked && velocity < 0)) Assign(0);
-        if (velocity > gravity && velocity < 2 * gravity) Assign(gravity);
+        if (normalizeDownwardRemainder && velocity > gravity && velocity < 2 * gravity) Assign(gravity);
         return new(velocity, previous, updated);
     }
 }
