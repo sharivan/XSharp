@@ -40,7 +40,7 @@ internal static class BusterSprites
         [(581,269)]=(572,558,24,24), [(609,269)]=(600,558,24,24)
     };
 
-    internal static void AddProfiles(SpriteSheet sheet)
+    internal static void AddArmProfiles(SpriteSheet sheet)
     {
         void ArmFrame(string name,int x,int y,int width,int height)
         {
@@ -53,6 +53,18 @@ internal static class BusterSprites
         ArmFrame("ArmFusion",430,662,34,32);
         ArmFrame("CrossCore",703,667,28,28);
         ArmFrame("CrossRay",608,658,14,14);
+        var x2Core = sheet.AddFrameSquence("X2/ArmCore",0);
+        foreach (var box in new[] { new Box(200,500,186,486,28,28), new Box(232,500,218,484,28,32), new Box(266,500,252,486,28,28) })
+            x2Core.AddFrame(box,Box.EMPTY_BOX);
+        sheet.AddFrameSquence("X2/ArmSatellite",0).AddFrame(new Box(151,500,143,492,16,16),Box.EMPTY_BOX);
+        var x2Impact = sheet.AddFrameSquence("X2/ArmImpact",0);
+        foreach (var box in new[] { new Box(390,500,376,486,28,28),new Box(416,500,404,488,24,24),new Box(441,500,429,488,24,24),new Box(467,500,455,488,24,24),new Box(495,500,481,486,28,28) })
+            x2Impact.AddFrame(box,Box.EMPTY_BOX);
+    }
+
+    internal static void AddProfiles(SpriteSheet sheet)
+    {
+        AddArmProfiles(sheet);
         foreach (string game in new[] { "X1", "X2", "X3" })
         foreach (string name in new[] { "LemonShot", "LemonShotExplode", "SemiChargedShotFiring", "SemiChargedShot", "SemiChargedShotHit", "SemiChargedShotExplode", "ChargedShotFiring", "ChargedShot", "ChargedShotHit", "ChargedShotExplode" })
         {

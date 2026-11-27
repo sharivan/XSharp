@@ -106,6 +106,28 @@ public sealed class X2ArmBusterTests
         child.Step(0,0,core);Assert.False(child.Alive);
     }
 
+    [Theory]
+    [InlineData((byte)1,940.5)] [InlineData((byte)3,927.5)]
+    public void FirstShotPreparationFollowsYOnlyForTheFullCharge(byte id,double y)
+    {
+        var model=new X2BusterControl();model.Initialize(id,82,true,(152.25,940.5));
+        model.Step((140.75,930.25),0,784);
+        Assert.Equal((FixedSingle)164.25,model.Origin.X);Assert.Equal((FixedSingle)y,model.Origin.Y);
+    }
+
+    [Theory]
+    [InlineData((byte)1)] [InlineData((byte)3)]
+    public void FirstChargedShotReflectionUsesAnAnchoredBurstAndNeverContinuesFlight(byte id)
+    {
+        var model=new X2BusterControl();model.Initialize(id,82,true,(128.5,100.25));model.Step((128,100),0,0);
+        Assert.True(model.Reflect((140.75,90.875)));model.Step((128,100),0,0);
+        var origin=model.Origin;
+        Assert.Equal((FixedSingle)140.5,origin.X);Assert.Equal((FixedSingle)90.25,origin.Y);
+        Assert.False(model.CanDamage);Assert.Equal(4,model.OriginalState.Routine);
+        for(int i=0;i<30;i++){model.Step((128,100),0,0);Assert.Equal(origin,model.Origin);Assert.False(model.CanDamage);}
+        Assert.False(model.Alive);
+    }
+
     [Fact]
     public void DetachedSatelliteRetainsVerticalSpeedButMovesOnlyHorizontally()
     {

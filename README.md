@@ -217,6 +217,11 @@ Select a bundle with `XSHARP_PLAYER` or set individual policies in the initializ
 callback. Games can configure armor, register special weapons, and enable the
 equipment menu with `XSHARP_PAUSE_MENU=1`. [Optional asset assemblies](docs/profile-asset-assemblies.md)
 provide profile descriptors and media for level precache.
+[Mixed armor equipment](docs/development/player-armors.md) selects each part's
+source game and optional X3 chip through startup environment bindings or console
+convars. Source-backed X2/X3 stored arm shots, scoped Neon Jump behavior, X3 air
+dashes/body barriers and independent trilogy armor layers are integrated;
+remaining armor abilities and native presentation details are tracked there.
 The X1/X2/X3 asset bundles supply [native equipment displays](docs/native-pause-menus.md),
 selected independently of the stage with `XSHARP_PAUSE_MENU=x1|x2|x3`
 after mounting the matching package. Native normal-resume clocks and unpause input history are integrated;

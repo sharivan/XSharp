@@ -4,8 +4,8 @@
   "limitations": [
     "X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
     "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
-    "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. The X2 counterpart is captured but not yet integrated.",
-    "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1/X2 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."
+    "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. X2 equipped arms are integrated with source-backed projectile and scoped Player comparisons.",
+    "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."
   ],
   "games": {
     "X1": {
@@ -106,6 +106,20 @@
           "bytes": "C220A97801855CE22060",
           "sha256": "D501F047D5F70859ABB25B3A1128C3DEB09930C84FBF959B9D36D577F2B0BC21",
           "interpretation": "X2 charge jump/support-loss helper resets stored horizontal speed to0178, independently of observed VX on the transition update."
+        },
+        {
+          "address": "0898AB",
+          "length": 34,
+          "bytes": "A9028503A9042487D0052074BE800BA9041487A94F205AC68008A90418656F205AC6",
+          "sha256": "5119BF9482830A4CF20690EF42ACD127EA88C7ABBC1A5E2D088BF11CD4F0D97A",
+          "interpretation": "X2 fall entry: ordinary route reloads velocities through BE74; flag87 bit04 skips that reload, consumes the bit and selects animation4F. Native arm flight and its fall continuation must not use unconditional apex normalization."
+        },
+        {
+          "address": "08BE74",
+          "length": 39,
+          "bytes": "A5028D00000A186D0000AAC220BD5DAE2468700449FFFF1A851ABD5FAE851CE220BD61AE851E60",
+          "sha256": "6FD1116DC807D1D33C1288428D534E6B9083CC0A9283FF4EF6A128EC3788A681",
+          "interpretation": "X2 ordinary state velocity initialization: index state*3 into DB06 AE5D, load signed facing VX, VY and gravity; distinct from gravity-only continuation."
         },
         {
           "address": "06AFF4",

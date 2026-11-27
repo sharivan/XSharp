@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 
 namespace XSharp.Engine.Entities.Effects;
@@ -80,6 +80,10 @@ public class ChargingEffect : SpriteEffect
     private bool soundPlayed;
 
     private EntityReference<Player> charger;
+    [XSharp.Serialization.NotSerializable]
+    private XSharp.Engine.Content.OriginalGame? chargeSoundGame;
+    [XSharp.Serialization.NotSerializable]
+    private bool chargeSoundCaptured;
 
     public Player Charger
     {
@@ -125,12 +129,16 @@ public class ChargingEffect : SpriteEffect
         Parent = Charger;
         Direction = Charger.Direction;
 
+        chargeSoundGame = Charger.UsesNativeCharge ? Charger.NativeChargeGame : null;
+        chargeSoundCaptured = true;
+
         Level = level is 1 or 2 ? level : 1;
     }
 
     protected override void OnThink()
     {
-        if (!soundPlayed && Charger?.UsesNativeX3Charge!=true)
+        bool native = chargeSoundCaptured ? chargeSoundGame.HasValue : Charger?.UsesNativeCharge == true;
+        if (!soundPlayed && !native)
         {
             Engine.PlaySound(2, "X Charge", 3.350, 1.585);
             soundPlayed = true;
@@ -141,8 +149,9 @@ public class ChargingEffect : SpriteEffect
 
     protected override void OnDeath()
     {
-        if (Charger?.UsesNativeX3Charge==true)
-            Engine.StopNativeX3ChargeSound();
+        var sourceGame = chargeSoundCaptured ? chargeSoundGame : Charger?.UsesNativeCharge == true ? Charger.NativeChargeGame : null;
+        if (sourceGame is {} game)
+            Engine.StopNativeChargeSound(game);
         else Engine.StopSound(2, "X Charge");
         base.OnDeath();
     }

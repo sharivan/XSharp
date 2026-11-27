@@ -5,13 +5,13 @@
   "core": "BSNESv115+",
   "armorBits": 10,
   "chipBits": 0,
-  "rows": 46,
-  "traceSha256": "9e9cf646565d20890b2b5587b6e3edc0d9afa16d4795f1246cd8d0b1e309d837",
+  "rows": 70,
+  "traceSha256": "2e8f9e5ad50d42046a3cc84c063e9aa92cb0441217f4c25db75db5a1ea7d89cc",
   "rawTraceSha256": "f6ec67e39591ddb2d70ff2a719aa82d8096bcccb2ec395cb6c9c4c15cf806629",
   "scriptSha256": "ceb45214283fb7207d0083b73fca3ea778807410d8974e530d460b9b3fac88aa",
   "initialStateSha256": "a49a788f0466e5fe32db2a76d9b9ca2599121ce40528ba40ddfbebf9e562827a",
   "method": "Normally initialized intro state, ordinary walking to headroom; inventory writes only; Shot release and fresh Jump coincide at224 while air-dashing.",
   "limitations": [
-    "Two short scoped windows; native OAM, wall contacts and complete level parity remain outside this fixture."
+    "Scoped release-only and extended free-flight windows; native OAM, wall contacts, landing collision and complete level parity remain outside this fixture."
   ]
 }

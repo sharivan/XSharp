@@ -1205,8 +1205,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnSpawn()
     {
         ResetBodyBarrier();
-        nativeX3BusterChargeControl = null;
-        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        nativeChargeControl = null;
+        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        nativeArmFallRemainder = false;
         armorAirDashControl?.Cancel(resetBudget: true);
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
@@ -1516,7 +1517,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
-        if (UpdateNativeX3ArmFiringControl()) return;
+        if (UpdateNativeArmFiringControl()) return;
         if (UpdateArmorAirDash()) return;
         if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
@@ -3341,12 +3342,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return Vector.NULL_VECTOR;
         // Walking control initializes and advances the native jump in one update,
         // so its previous floor contact must not suppress this update's gravity.
+        PrepareNativeArmFallMotion();
         var motion = base.IntegratePhysicsVelocity(immediateWalkingJump && jumping && jumpingFrames == 1 ? false : landed, blockedUp);
         return skipWalking ? motion.YVector : motion;
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
     {
+        nativeArmFallRemainder = false;
         armorAirDashControl?.Cancel();
         armorAirDashMotionPrepared = false;
         if (direction != Direction.NONE)
@@ -3402,8 +3405,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         Velocity = Vector.NULL_VECTOR;
         Freezed = true;
-        nativeX3BusterChargeControl?.Cancel();
-        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        nativeChargeControl?.Cancel();
+        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        nativeArmFallRemainder = false;
         charging = false;
 
         ChargingEffect effect = ChargingEffect;
@@ -3439,10 +3443,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void CancelBusterCharge()
     {
-        nativeX3BusterChargeControl?.Cancel();
-        nativeX3ArmFiring?.Cancel();nativeArmMotionPrepared=false;
-        if (UsesNativeX3Charge)
-            Engine.StopNativeX3ChargeSound();
+        nativeChargeControl?.Cancel();
+        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
+        nativeArmFallRemainder = false;
+        if (UsesNativeCharge)
+            Engine.StopNativeChargeSound(NativeChargeGame);
         if (!charging) return;
         charging = false;
         chargingFrameCounter = chargingFrameCounter2 = 0;
@@ -3630,9 +3635,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
 
-        if (UsesNativeX3Charge && Engine.SelectedSpecialWeapon == null)
+        if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
         {
-            UpdateNativeX3BusterInput();
+            UpdateNativeBusterInput();
             return;
         }
 
@@ -3754,9 +3759,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
-        if (UsesNativeX3Charge && Engine.SelectedSpecialWeapon == null)
+        if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
         {
-            UpdateNativeX3ChargeEffects();
+            UpdateNativeChargeEffects();
             return;
         }
         if (charging)

@@ -114,14 +114,14 @@ are **not implemented by the initial-hit damage rules**.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- X1/X2 arm-upgrade controllers and X3 chip Hyper Charge. Normal X3 stored shots
+- X1 arm-upgrade controller and X3 chip Hyper Charge. Normal X2/X3 stored shots
   and their compound projectile adapters are implemented below.
-- X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
+- X2/X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
   trails and exact native weapon-slot reuse. Basic and upgraded projectile
-  simulation are implemented below; the optional nine-part capacity gate does
+  simulation are implemented below; the optional eight/nine-part family capacity gates do
   not reproduce native slot ordering or retained slot fractions.
-- X2 Neon Jump. X3 same-frame charge-release Jump is implemented and compared
-  against the scoped original trace below; its remaining wall/underwater paths
+- X2/X3 same-frame charge-release Jump is implemented and compared
+  against scoped original traces below; the remaining wall/underwater paths
   still need dedicated comparison.
 - X2 Giga Crush energy/weapon and remaining X3 chip abilities. The body barrier
   and its enhancement are implemented below.
@@ -495,7 +495,7 @@ Pressing Jump one update later misses the ground-charge handler's admission.
 
 `x3-neon-jump.csv` retains both the release-only control and successful same-frame
 Jump windows, with fingerprints in `x3-neon-jump-capture.json`. Actual hosted
-Player tests compare **34 position/velocity updates** (12 control, 22 Neon Jump),
+Player tests compare **58 position/velocity updates** (12 control, 46 Neon Jump),
 as well as retained horizontal speed, stored slots, script address and countdown.
 Absolute source coordinates are translated by a constant for the small test
 world; every displacement and fractional component remains unchanged. The tests
@@ -508,6 +508,20 @@ until the next air handler. The next moving update applies gravity40 first,
 producing upward velocity0513. Held Left/Right reapplies +5C through AFA6; releasing
 Jump cancels ascent. Native wall/dash interruptions and underwater variants remain
 outside this scoped integration comparison.
+
+The extended capture ends at input269, before the source floor clips movement.
+After the firing pose completes at246, both originals retain upward VY0013.
+Gravity produces downward002D and006D on the next two updates. The legacy
+integrator normalized006D to0040 and lost45/256 pixel. A controller-specific
+policy now preserves that remainder through the arm pose's airborne fall
+continuation; ordinary jumps and other sprites keep their existing policy.
+The continuation also reads the current horizontal input, including release255,
+and is suppressed by a new jump and cleared on landing, hurt, equipment changes or respawn.
+This flag is part of the optional snapshot extension and introduces no field
+into the legacy binary Player layout. Tests include save/restore with no stored
+shot left and ordinary-jump/damage isolation. A translated test window stays
+above the small host world's abyss boundary; it does not emulate the source
+landing geometry.
 
 An optional additive `xsharp-player-buster:v1` payload now includes both stored
 slots and firing script/pending-entry state. Old payloads supply default values.
@@ -527,8 +541,8 @@ native armor/OAM, live enemy-impact or all-armor parity claim is made here.
 
 The same inventory-only `--probe-armor-neon` now supports X2. The retained
 `x2-neon-jump.csv` and its fingerprint manifest capture both release-only and
-same-frame Jump with native arms+boots0A. This is original-game research for the
-pending X2 adapter; it does not activate X2 arm upgrades in the host.
+same-frame Jump with native arms+boots0A. The later X2 runtime milestone below connects this original-game research to
+the equipped-arm adapter.
 
 X2's charge dispatcher is `$08:BBD1..BE74`. Its phase10 retains counter200;
 X3 instead writes201. Ground states4A/4C use selectors29/2F (buffered23), and the
@@ -543,8 +557,8 @@ unlike X3's green-core-first compound emission. Both X2 upgraded emissions
 request sound06 through `$08:B098`; the retained second slot also has periodic
 sound07 at BE6D. These tables must be read from DB06, not the executing code's
 bank08. Exact byte ranges and interpretations are retained by
-`extract_armor_source.py`; the purple projectile controller is now translated
-as described below. Its Player/emission adapter remains the next integration step.
+`extract_armor_source.py`; the purple projectile controller and its Player/emission
+adapter are now integrated as described below.
 
 ### X2 purple projectile protocol
 
@@ -563,7 +577,7 @@ nonlethal and reflection paths use distinct retirement/animation branches.
 
 The gun table at DB06 B5F6 contains146 bytes (73 pairs), ending at B688's charged
 hitboxes. The existing ordinary-buster snapshot covered128 bytes and does not
-cover the upgraded second-air pose84(hex132). `GunOrigin` uses the complete
+cover the upgraded second-air pose `$84` (132 decimal). `GunOrigin` uses the complete
 reviewed extent, unsigned horizontal/signed vertical offsets, mirrored dx and
 retained allocated-slot fractions. In the source's 16-bit `BIT $10` instructions,
 the overflow/facing bit comes from the high byte `$11`; interpreting that BIT
@@ -571,7 +585,7 @@ as an 8-bit instruction would incorrectly make every freshly initialized shot
 face right because `$10` initially containsFF.
 
 `extract_x2_arm_buster.py` retains the reviewed code ranges and regenerates the
-sheet54(hex84) scripts, hitboxes, gun offsets, orbit offsets/seeds and signed
+sprite `$54` (84 decimal) scripts, hitboxes, gun offsets, orbit offsets/seeds and signed
 pattern in a renderer-independent shared module. Run it with `--rom <X2-USA-ROM>`;
 `--check` verifies both generated source and the JSON receipt without rewriting.
 The [capture receipt](../../XSharp.Tests/Fixtures/Armor/x2-arm-buster-capture.json)
@@ -580,8 +594,72 @@ inputs. All292 purple weapon rows match positions, velocities, routines, states,
 render classes, pattern/trail clocks and native animation pointers/countdowns.
 Separate source-backed tests cover left-facing anchoring, retained fractions,
 horizontal-only detachment, reflection, lethal/nonlethal hits and serialization.
-These are protocol checks: the Player adapter, native OAM and small-object trail
-projection are not enabled by this shared-controller milestone.
+The Player/actor integration below additionally exercises these native rows.
+Native OAM and small-object trail projection remain separate presentation work.
+
+### X2 equipped-arm runtime integration
+
+The Player adapter now selects separate `X2BusterChargeControl` /
+`X2ArmFiringControl` or X3 derivatives of the common SNES protocols. Equipping
+X2 arms in any base player/buster profile enables the native two-slot charge:
+141 held updates store two level1 shots, and201 store level2. The first upgraded
+emission is a source-X2 id01/id03 `X2StoredBuster`; the second always creates
+id1D `X2PurpleBuster`, followed by variants2/1. These upgraded projectiles retain
+their own source profile, gun pose, damage index and sound after equipment/base
+profile changes. Ordinary shots below the stored threshold retain the independently
+selected base buster policy.
+
+The bounded spawn graph is queued before initialization, allowing all three
+purple pieces to initialize in one update even through the host's late-spawn
+phase. Each actor records its actual initialization frame. The next logical
+update advances its protocol even when the entity's ordinary age counter is
+still zero; this avoids duplicating the first picture after late initialization.
+The optional original-capacity mode admits eight owned weapon parts, while the
+general engine limit is always enforced. Native slot allocation/reuse, retained
+slot fractions and small-trail allocation are not reproduced by this count guard.
+
+The shared first-shot controller was also completed for source reflection and
+vertical preparation anchoring. `$01:88ED` follows integer X for both kinds, but
+skips the Y write only for id01; full id03 preparation follows integer Y as well.
+All coordinate fractions are retained. Reflection uses the stationary selector3
+burst at `$01:8714/8BB9`, followed by routine08/state04 removal. The unrelated
+id02 bounce dispatcher at `$01:884B` must not be used for full id03 shots.
+
+Source sound02 starts/stops the charge, both upgraded emissions request06 and
+the retained X2 second shot periodically requests07. Charge effects remember
+their source when spawned, so removing/swapping arms does not make the old
+effect stop a different family's charge sound. The periodic request uses the
+host simulation counter; absolute alignment to a native lag/global-counter
+stream remains a separate high-precision-host concern.
+
+The optional `xsharp-player-buster:v1` payload now tags `SourceGame`; old payloads
+default to X3. A pre-integration untagged basic charge with X2 arms can migrate
+the common phase0..6 subset. Stored slots/firing scripts are never reinterpreted
+across families. The entire charge/firing wrapper is validated before either
+live controller changes. Swapping/removing arms cancels the old protocol before
+changing the equipped family. No serializable fields were added to Player or
+ChargingEffect; the new projectile types serialize their independent protocol.
+
+Production actor tests compare all292 purple rows and57 first-shot rows against
+the native capture. The first-shot comparison supplies the quarter-pixel fraction
+that the captured native slot retained from its earlier lemon; it does not claim
+the general host's allocator recreates that initial fraction. Unwritten full-shot
+initial animation bytes are excluded. The actual Player input/physics adapter
+also matches 58 X2 charge-release/Neon updates (12 release-only and 46 same-frame
+Jump), alongside 58 X3 updates. Mixed X1/X2/X3/custom base profiles,
+both facing directions, compound ownership, source sound06, live equipment swaps,
+snapshot family rejection and legacy basic-state migration have focused coverage.
+
+The existing trilogy weapon atlas supplies pink core, blue satellite and impact
+frames. All nine X2 arm crops pass real D3D9 crop/readback pixel comparison with
+that atlas. Source render-class ordering, small-object trails, complete native
+gun/OAM gestures and wall/dash/underwater interruptions still require integration;
+these validations do not assert complete upgraded-arm visual/combat parity.
+
+This integration passes 854 selected equipment/buster/precache/player-physics
+tests with one existing optional skip,14 D3D9 sprite-image cases and22 capture-tool
+tests. All three source-receipt verifiers pass. Emulator experiments and host
+smoke launches use muted audio.
 
 ## X3 body barrier and enhancement
 

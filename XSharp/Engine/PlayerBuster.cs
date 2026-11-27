@@ -6,15 +6,15 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    internal void StartNativeX3ChargeSound()
+    internal void StartNativeChargeSound(OriginalGame game)
     {
-        if (!PlayNativeSound(OriginalGame.X3, 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
+        if (!PlayNativeSound(game, 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
             PlaySound(2,"X Charge",3.350,1.585);
     }
 
-    internal void StopNativeX3ChargeSound()
+    internal void StopNativeChargeSound(OriginalGame game)
     {
-        StopNativeSound(2,OriginalGame.X3,2);
+        StopNativeSound(2,game,2);
         if (WaveStreamUtil != null) StopSound(2,"X Charge");
     }
 

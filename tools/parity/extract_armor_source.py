@@ -26,6 +26,8 @@ SOURCES = {
         (0x08ADAC, 0x08B0AD, "X2 air charge states4E/50 and emission helpers: first weapon from DB06 AFF4, second from AFF7, stored slots cleared independently, shared sound06."),
         (0x08BD9A, 0x08BDC6, "X2 release classification includes air dash54/56 among ground charge routes, admitting the same-frame fresh Jump before support loss."),
         (0x08C669, 0x08C673, "X2 charge jump/support-loss helper resets stored horizontal speed to0178, independently of observed VX on the transition update."),
+        (0x0898AB, 0x0898CD, "X2 fall entry: ordinary route reloads velocities through BE74; flag87 bit04 skips that reload, consumes the bit and selects animation4F. Native arm flight and its fall continuation must not use unconditional apex normalization."),
+        (0x08BE74, 0x08BE9B, "X2 ordinary state velocity initialization: index state*3 into DB06 AE5D, load signed facing VX, VY and gravity; distinct from gravity-only continuation."),
         (0x06AFF4, 0x06AFFA, "X2 DB06 stored-shot tables: first 00/01/03; second 00/1D/1D. The X3 green-core-first ordering must not be reused for X2."),
         (0x08D979, 0x08D9CF, "Body bit 04 gates Giga Crush energy accumulation and calls DA15 for mitigation."),
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
@@ -69,8 +71,8 @@ def extract(rom_dir):
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
             "limitations": ["X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
                             "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
-                            "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. The X2 counterpart is captured but not yet integrated.",
-                            "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1/X2 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."],
+                            "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. X2 equipped arms are integrated with source-backed projectile and scoped Player comparisons.",
+                            "Armor atlas layers and X3 barrier art are integrated; exact special-pose OAM, X1 upgraded buster runtime, Giga Crush, other chip effects and capsules remain separate work."],
             "games": games}
 
 

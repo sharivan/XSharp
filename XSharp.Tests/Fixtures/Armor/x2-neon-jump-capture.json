@@ -5,14 +5,13 @@
   "core": "BSNESv115+",
   "armorBits": 10,
   "chipBits": 0,
-  "rows": 46,
-  "traceSha256": "b6b8dff104c0abe9319953991edd6d867beaee5e9e5f95e7f9a83ca9e5944bfc",
+  "rows": 70,
+  "traceSha256": "ce55c7fff5e7d73a7ce8b0cb3381ea111473eea28830f8b001ee242682fbd2b2",
   "rawTraceSha256": "cb66394a9cd4d94019f04d063277e15c0b6765fdb3dd7eaf9f9e7b2815d32fcd",
   "scriptSha256": "54be8372641ce7784dce86b67b97cb33c4182ef9660f9ce87f443c944e0cf637",
   "initialStateSha256": "3cdcd55cbc5ef18db3883cb5378442ffb0b81b9bb2305a325249865612680854",
   "method": "Normally initialized stage; inventory writes only; Shot release and fresh Jump coincide at224 while air-dashing.",
   "limitations": [
-    "Research fixture for the pending X2 arm controller; not implemented hosted X2 Neon Jump parity.",
-    "No OAM, enemy-impact, full firing sequence or complete level parity claim."
+    "Scoped release-only and extended free-flight windows; native OAM, wall contacts, landing collision and complete level parity remain outside this fixture."
   ]
 }

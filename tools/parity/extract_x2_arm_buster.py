@@ -10,7 +10,10 @@ SPANS = [
     (0x2AC30B, 0x2AC489, "Two child variants: signed offsets, pattern motion, integer parent displacement, horizontal-only detached flight and 30-update trail drain."),
     (0x2AC489, 0x2AC504, "Private trail ring recording/initialization and three small-object trail allocations per child."),
     (0x01892B, 0x018963, "Gun anchoring from DB06 B5F6: unsigned dx, signed dy, integer coordinate writes retain slot fractions."),
-    (0x06B5F6, 0x06B688, "73 two-byte gun offsets, ending at the charged-shot hitbox table. Upgraded second-air pose84(hex132) exceeds the older 128-byte snapshot."),
+    (0x0188ED, 0x01892B, "Preparation anchoring updates integer X; id01 retains Y, while full id03 also follows player integer Y. Allocated slot fractions remain untouched."),
+    (0x018714, 0x01874D, "Semi-charge routine4: integer overlap anchoring, selector3 stationary burst, then routine8/state4 retirement."),
+    (0x018BB9, 0x018BF6, "Full-charge routine4 uses the same anchored selector3 burst protocol, separate from id02's bounce dispatcher."),
+    (0x06B5F6, 0x06B688, "73 two-byte gun offsets, ending at the charged-shot hitbox table. Upgraded second-air pose $84 (132 decimal) exceeds the older 128-byte snapshot."),
     (0x00D919, 0x00D956, "Signed directional root acceleration before motion."),
     (0x00D9AF, 0x00DA01, "Signed 16.8 XY motion and the separate D9E3 horizontal-only detached-child helper."),
 ]

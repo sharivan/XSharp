@@ -380,10 +380,28 @@
       "interpretation": "Gun anchoring from DB06 B5F6: unsigned dx, signed dy, integer coordinate writes retain slot fractions."
     },
     {
+      "address": "0188ED",
+      "length": 62,
+      "bytes": "A63CBDF6B58D00009C01009C0300BDF7B58D02001003CE0300C220AD00002410700449FFFF1A186DDD098505A60AE001F009ADE009186D02008508E22060",
+      "interpretation": "Preparation anchoring updates integer X; id01 retains Y, while full id03 also follows player integer Y. Allocated slot fractions remain untouched."
+    },
+    {
+      "address": "018714",
+      "length": 57,
+      "bytes": "A602FC1E872259D8006022873B87C231A5338505A5358508E230A9028502E630A9032290C60860A50F1009A9088501A9048502602273C60860",
+      "interpretation": "Semi-charge routine4: integer overlap anchoring, selector3 stationary burst, then routine8/state4 retirement."
+    },
+    {
+      "address": "018BB9",
+      "length": 61,
+      "bytes": "A602FCC78B22B8C9082259D80060CB8BE48BC230A5338505A5358508E230A9028502E630A9032290C60860A50F1009A9088501A9048502602273C60860",
+      "interpretation": "Full-charge routine4 uses the same anchored selector3 burst protocol, separate from id02's bounce dispatcher."
+    },
+    {
       "address": "06B5F6",
       "length": 146,
       "bytes": "10FD19FA19F819F819F819F919FA19FB19FC1BFB1BFA1BFB1BFC1BFC1BFB1BFA1BFC1BFC1BFC1DFD1DFD1DFD24011EFD12F70FFB13FE0FFB12F70EFD0EFD10FA10FA10FA10FA18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD18FD",
-      "interpretation": "73 two-byte gun offsets, ending at the charged-shot hitbox table. Upgraded second-air pose84(hex132) exceeds the older 128-byte snapshot."
+      "interpretation": "73 two-byte gun offsets, ending at the charged-shot hitbox table. Upgraded second-air pose $84 (132 decimal) exceeds the older 128-byte snapshot."
     },
     {
       "address": "00D919",

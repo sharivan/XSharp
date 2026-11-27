@@ -70,4 +70,18 @@ public sealed class PlayerVerticalIntegrationTests
         Assert.Equal(FixedSingle.FromSubpixels(previous), player.LastVelocity.Y);
         Assert.Equal((FixedSingle)2, player.LastVelocity.X);
     }
+
+    [Theory]
+    [InlineData(PlayerState.FALL, false, 109)]
+    [InlineData(PlayerState.GOING_UP, false, 109)]
+    [InlineData(PlayerState.JUMP, true, 64)]
+    [InlineData(PlayerState.TAKING_DAMAGE, false, 64)]
+    public void ArmFallRemainderDoesNotChangeOrdinaryJumpOrDamagePhysics(PlayerState state, bool jumping, int expected)
+    {
+        var player = new Probe(); player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        Set(player, "state", state); Set(player, "jumping", jumping); Set(player, "jumpingFrames", 3);
+        player.RestoreNativeArmFallRemainder(true);
+        player.Velocity = (0, FixedSingle.FromSubpixels(45));
+        Assert.Equal(FixedSingle.FromSubpixels(expected), player.Integrate().Y);
+    }
 }
