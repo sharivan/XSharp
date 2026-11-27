@@ -114,8 +114,9 @@ are **not implemented by the initial-hit damage rules**.
 - Helmet abilities and terrain-breaking interactions.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- X1 arm-upgrade controller and X3 chip Hyper Charge. Normal X2/X3 stored shots
-  and their compound projectile adapters are implemented below.
+- X1 equipped-arm Player/projectile presentation adapter and X3 chip Hyper Charge.
+  The X1 charge/wave simulation is implemented below; normal X2/X3 stored shots
+  and their compound projectile adapters are connected to the host.
 - X2/X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
   trails and exact native weapon-slot reuse. Basic and upgraded projectile
   simulation are implemented below; the optional eight/nine-part family capacity gates do
@@ -161,10 +162,72 @@ while the explicit semi/full branches at `$81:9FFA` select04/02.
 
 Twelve focused tests cover those boundaries, the phase-entry double decrement,
 gate ordering, rejected emission, cancellation and binary save/resume. The pinned
-receipt includes the code and both request/actor/sound tables. This milestone
-does **not** enable X1 arms in Player: its native projectile02 controller, pose
-projection, damage contacts, allocator and original-runtime trace still need
-integration. Until then the existing X1 host firing path remains in use.
+receipt includes the code and both request/actor/sound tables. The original-game
+capture below now verifies every charge update too. The existing X1 host firing
+path remains in use until its native projectile/pose adapter is connected.
+
+### X1 arm-wave projectile protocol
+
+`XSharp.Gameplay.X1.X1ArmBusterControl` translates projectile02 at
+`$83:898E..8C3D`, independently of rendering/audio and the executable host.
+The preparation animation's terminal marker allocates variant04 followed by02.
+Each component has its own flight delay, vertical offset and oscillation phase:
+
+| Variant | Initial delay | Vertical offset | Initial native VY | Phase / timer |
+| --- | ---: | ---: | ---: | --- |
+| 00, core | 1 | 0 | +054A | 0 / 8 |
+| 04, child | 7 | +12 pixels | -018A | 1 / 5 |
+| 02, child | 4 | -12 pixels | +018A | 0 / 3 |
+
+Here native VY is positive upward; the host-facing Vector converts its sign.
+Horizontal speed is +/-0600. The selected phase subtracts/adds gravity00C0 before
+displacement. At an eight-update phase boundary, VY is assigned -/+054A before
+that update's gravity; flattening the components into a single straight shot
+loses both this phase change and the staggered launch.
+
+The source stores64 history samples per component in bank7F, at B800/B900/BA00.
+Each sample stores integer X with the vertical-render bit and integer Y; +3A
+advances by four modulo256. Four small-object trails sample each component's
+history. Only the core directly renders its ordinary sprite: child +17 therefore
+retains the pending-render bit80, which must not be confused with animation +0F's
+terminal marker. Reflection uses a stationary selector08 impact; retirement
+advances history for16 following updates. Native small-object rendering and
+contact experiments remain separate host/presentation work.
+
+The muted BizHawk BSNESv115+ capture uses the normally loaded X1 stage reference.
+Its only WRAM write selects armor inventory; facing comes from Left input and
+all shots from held/released Shot. No position, camera, palette or stage state
+is forced. `x1-arm-charge.csv` retains938 Player updates in semi/full/upgraded
+right/upgraded left cases, and the controller matches all938 charge states.
+`x1-arm-shots.csv` retains467 weapon updates; all286 projectile02 updates match
+positions, velocities, phase/delay/history clocks, animation and retirement.
+Other weapon IDs in the capture are retained as context, not claimed as reviewed
+by this wave controller. Unwritten initialization bytes are excluded from the
+comparison, and the captured recycled-slot fractions/velocities are explicit
+inputs; this is not proof that the host allocator reproduces native slot reuse.
+Fingerprints and scope are in `x1-arm-capture.json`.
+
+Four source WRAM snapshots also supply58 recorded history samples in
+`x1-arm-history.csv`. The model matches their integer coordinates and vertical
+render bits; preserving a projectile's fractional coordinates in those samples
+would be incorrect. History buffers and oscillation state survive a binary
+save/resume check. Reflection and nonlethal-hit retirement have additional static
+branch checks (27/18 updates, respectively); these are not captured contact tests.
+
+Regenerate/verify the static metadata with:
+
+```text
+python tools/parity/extract_x1_arm_buster.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+The capture route is `capture_pause_menu.py --probe-buster-arms` with the pinned
+X1 ROM and a normally reached gameplay `--state`. Its output is private; only the
+compact CSV traces, provenance and generated metadata are versioned.
+
+The resulting milestone passes871 selected equipment/buster/precache/Player
+physics checks with one existing optional skip,23 capture-tool checks and all
+four armor/buster source-metadata verifiers. This does not activate the X1 arm
+ability in Player or prove complete native rendering/contact/level parity.
 
 ## Equipped armor graphics
 
