@@ -9,6 +9,50 @@ namespace XSharp.Tests;
 
 public sealed class X3BusterChargeTests
 {
+    [Theory]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void StoredSecondShotBlinksAndRequestsItsSourceSoundEverySixteenUpdates(OriginalGame game)
+    {
+        SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
+        control.Restore(new(200, 0, 1, 2, 4, 0, 2));
+        int sounds = 0;
+        var highlights = new HashSet<bool>();
+        for (int frame = 0; frame < 48; frame++)
+        {
+            var result = control.Step(false, false, false, true, true, false, (byte)frame);
+            Assert.Equal((frame & 15) == 0, result.StoredSound);
+            if (result.StoredSound) sounds++;
+            highlights.Add(control.HighlightPalette);
+            Assert.Equal(game == OriginalGame.X3 ? 4 : 2, control.PlayerPaletteLevel);
+        }
+        Assert.Equal(3, sounds);
+        Assert.Equal(2, highlights.Count);
+        control.Restore(new(200, 0, 1, 2, 4, 1, 2));
+        Assert.False(control.Step(false, false, false, true, true, false, 0).StoredSound);
+        control.Restore(new(200, 0, 1, 2, 4, 0, 0));
+        Assert.False(control.Step(false, false, false, true, true, false, 0).StoredSound);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2, 1)] [InlineData(OriginalGame.X2, 2)]
+    [InlineData(OriginalGame.X3, 1)] [InlineData(OriginalGame.X3, 2)]
+    public void ConsumingSecondStockOrCancellingEndsItsBlinkAndPeriodicSound(OriginalGame game, byte tier)
+    {
+        SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
+        control.Restore(new(200, 0, 1, 2, tier == 1 && game == OriginalGame.X3 ? (byte)12 : (byte)4, 0, tier));
+        Assert.True(control.HighlightPalette);
+        Assert.True(control.Step(false, false, false, true, true, false, 0).StoredSound);
+        Assert.Equal(tier, control.ConsumeStored(true));
+        Assert.False(control.HighlightPalette);
+        Assert.False(control.VisibleCharge);
+        Assert.False(control.Step(false, false, false, true, true, false, 16).StoredSound);
+        control.Restore(new(200, 0, 1, 2, 4, 0, tier));
+        control.Cancel();
+        Assert.False(control.VisibleCharge);
+        Assert.False(control.Step(false, false, false, true, true, false, 32).StoredSound);
+    }
+
     [Fact]
     public void EquippedArmChargeAndFiringMarkerMatchTheRetainedOriginalStates()
     {

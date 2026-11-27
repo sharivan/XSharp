@@ -3448,7 +3448,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         nativeArmFallRemainder = false;
         if (UsesNativeCharge)
             Engine.StopNativeChargeSound(NativeChargeGame);
-        if (!charging) return;
+        // A stored second shot has phase zero, so charging is already false.
+        // Its blink and particle entity still need to be cleared on cancellation.
+        if (!charging && !UsesNativeCharge) return;
         charging = false;
         chargingFrameCounter = chargingFrameCounter2 = 0;
         PaletteName = Engine.NormalPlayerPalette;

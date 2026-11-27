@@ -143,6 +143,20 @@
           "interpretation": "X2 charge jump/support-loss helper resets stored horizontal speed to0178, independently of observed VX on the transition update."
         },
         {
+          "address": "08BE18",
+          "length": 92,
+          "bytes": "A55BF03CC65AD038A902855AA682C230BC88AFF00FA21000220080019CA100EEA2008014A53329FF0018690001A8221180019CA100EEA200E230A58249028582A55BC901D015A58ED011A58FF00DADCC09290FD006A9072249850060",
+          "sha256": "A3112D935982500FF7EC160FD0156A75CCC5F2D2C725CAEB26E71C7444FD7402",
+          "interpretation": "X2 palette clock: XOR02 pairs a charge program with normal; stored second slot with empty first slot requests sound07 every16 updates of09CC."
+        },
+        {
+          "address": "06AF88",
+          "length": 8,
+          "bytes": "3601000038010000",
+          "sha256": "ACC70493473FA7C1631BB12A3769411300284C677B09A87CCB24198C13941D35",
+          "interpretation": "X2 player palette program pairs: 0136/0000 and0138/0000. Index0 is highlighted; index2 is normal, not the reverse."
+        },
+        {
           "address": "0898AB",
           "length": 34,
           "bytes": "A9028503A9042487D0052074BE800BA9041487A94F205AC68008A90418656F205AC6",
@@ -188,6 +202,27 @@
           "bytes": "AD8E0AD04DADD11F8904F0464E0000ADFF1F29C0C9C0D00ACE0000A9801CFF1F8024ADFF1F2930C930D008CE0000CE00008013ADD71F8940D007A9800CFF1F8005A9200CFF1FAD0000F0021005A9018D000060",
           "sha256": "B667151BC273CCE24288E1F49CD282719A205D2D6E651A3FCAD70669384F7019",
           "interpretation": "Body bit 04: halve damage, then barrier flags at 1FFF subtract one/two; minimum one. Body chip tested at 1FD7 bit 40."
+        },
+        {
+          "address": "04AF13",
+          "length": 84,
+          "bytes": "A55BF02BC65AD027A902855AA682C230BCB4B3F00FA21000224A80019CA100EEA200800320D6B6E230A58249028582A55BC901D01EA58ED01AA58F05B7F014ADFF09297FF00DADCC09290FD006A907222B800160",
+          "sha256": "3A592EEFD782CC65FBE7D0B2789F9B7D14D78D4D1478797A8AAA0D1DF15D22A2",
+          "interpretation": "X3 palette clock and stored-second sound07: empty first, nonempty second/saber, living X,09CC mod16==0. The sound is not X2-only."
+        },
+        {
+          "address": "06B3B4",
+          "length": 16,
+          "bytes": "36010000440100003A01000038010000",
+          "sha256": "C489112FC4B70AABCD343BF4F0BF00C20797EAB06A0615A3A7EE06172C034CE2",
+          "interpretation": "X3 palette program pairs: 0136/0000,0144/0000,013A/0000,0138/0000. Max arm charge uses red program0144; the zero companion restores normal colors."
+        },
+        {
+          "address": "8CA5A0",
+          "length": 32,
+          "bytes": "AF359C739D231E095F4F9E3E3C16BF163C163C11DF42972510115F4F9E3E1100",
+          "sha256": "EA3C67FDC4E2CC337788F525D37FA68B843A5DDE1B0E345A0593917C7A822F57",
+          "interpretation": "Sixteen BGR555 colors for X3 program0144: max-charge player red palette. Color0 remains transparent for sprite composition."
         },
         {
           "address": "048680",

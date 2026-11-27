@@ -2,6 +2,20 @@
   {
     "Game": "X2",
     "Context": "Common",
+    "Command": 7,
+    "Name": "Buster Stored Shot Ready",
+    "Evidence": "08BE6D;08BE6F"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 7,
+    "Name": "Buster Stored Shot Ready",
+    "Evidence": "04AF60;04AF62"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
     "Command": 62,
     "Name": "Disk Boy Shield Break",
     "Evidence": "058EE9;058EEB"

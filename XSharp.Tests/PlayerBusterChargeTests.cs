@@ -13,6 +13,46 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void StoredArmReadinessUsesTheEquippedFamilyAndClearsWhenEquipmentChanges(OriginalGame game)
+    {
+        var player = PrepareEquippedX3Arms();
+        engine.EquipArmor(XSharp.Engine.Games.ArmorParts.Arms, new(game));
+        // Keep the base buster different: equipment owns the stored-shot cue.
+        engine.PlayerBuster = game == OriginalGame.X2 ? BusterProfile.X3 : BusterProfile.X2;
+        player.RestoreNativeBusterCharge(new(200, 0, 1, 2, 4, 0, 2));
+        var cues = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        var updateEffects = typeof(Player).GetMethod("UpdateNativeChargeEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var palettes = new HashSet<string>();
+        for (int frame = 250; frame < 298; frame++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)frame);
+            TickOnlyWeaponInput(player, Keys.NONE);
+            updateEffects.Invoke(player, null);
+            palettes.Add(player.PaletteName);
+        }
+        Assert.Equal(new long[] { 256, 272, 288 }, cues.Select(cue => cue.Frame));
+        Assert.All(cues, cue =>
+        {
+            Assert.Equal(game, cue.Game);
+            Assert.Equal(7, cue.Command);
+            Assert.Equal(2, cue.ChannelIndex);
+        });
+        Assert.Equal(2, palettes.Count);
+        Assert.Contains(engine.NormalPlayerPalette, palettes);
+        Assert.Contains(game == OriginalGame.X3 ? "chargeLevel4Palette" : "chargeLevel2Palette", palettes);
+        Assert.NotNull(player.ChargingEffect);
+        engine.EquipArmor(XSharp.Engine.Games.ArmorParts.Arms, null);
+        Assert.Equal(engine.NormalPlayerPalette, player.PaletteName);
+        Assert.Null(player.ChargingEffect);
+        cues.Clear();
+        TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Empty(cues);
+    }
+
     private Probe PrepareNativeChargeHost()
     {
         engine.PlayerBuster = BusterProfile.X3;
