@@ -14,6 +14,7 @@ internal static class HornetSpawnSmoke
         int updates = 0;
         do { BaseEngine.RunSingleFrame(); updates++; }
         while (!(engine.Player.Alive && !engine.Player.PlayerSpawning && engine.Player.Landed) && updates < 420);
+        for (int i = 0; i < 24 && !engine.Player.Standing; i++) BaseEngine.RunSingleFrame();
         if (!engine.Player.Alive || engine.Player.PlayerSpawning || !engine.Player.Landed ||
             engine.Player.Origin.X != 384 || engine.Player.CollisionBox.Bottom != 1199)
             throw new InvalidOperationException($"Hornet spawn failed: origin={engine.Player.Origin}, foot={engine.Player.CollisionBox.Bottom}, spawning={engine.Player.PlayerSpawning}, landed={engine.Player.Landed}.");

@@ -17,6 +17,7 @@ internal static class X3BusterAnimationData
         (158, 1) => new(0xD3B0, [new(2, 0x00, 3), new(2, 0x00, 4), new(2, 0x80, 2)], 0),
         (158, 2) => new(0xD3BB, [new(2, 0x01, 5), new(2, 0x01, 6), new(2, 0x81, 5)], 2),
         (158, 3) => new(0xD3C6, [new(2, 0x00, 7), new(2, 0x00, 8), new(2, 0x00, 7), new(2, 0x00, 9), new(2, 0x00, 10), new(2, 0x80, 11)], 5),
+        (158, 4) => new(0xD3DA, [new(10, 0x00, 12), new(10, 0x00, 13), new(10, 0x00, 14), new(10, 0x80, 15)], 0),
         (58, 0) => new(0xD530, [new(16, 0x00, 0), new(16, 0x80, 1)], 0),
         (58, 1) => new(0xD538, [new(16, 0x80, 1)], 0),
         (58, 2) => new(0xD53D, [new(2, 0x00, 2), new(2, 0x00, 3), new(2, 0x00, 4), new(2, 0x00, 5), new(2, 0x80, 6)], 0),
@@ -72,6 +73,8 @@ internal static class X3BusterAnimationData
     internal static readonly byte[] GunOffsets = [0, 0, 250, 230, 249, 230, 251, 230, 250, 230, 250, 230, 250, 230, 249, 230, 252, 230, 251, 230, 251, 230, 249, 227, 247, 233, 247, 234, 248, 233, 249, 233, 250, 231, 251, 232, 249, 233, 252, 236, 254, 238, 250, 236, 247, 233, 252, 242, 252, 242, 252, 226, 252, 226, 1, 223, 247, 242, 253, 232];
     internal static readonly byte[] SemiHitboxes = [0, 5, 9, 9, 0, 0, 13, 13, 255, 0, 16, 9, 241, 0, 16, 9, 241, 0, 16, 9, 0, 0, 11, 11];
     internal static readonly byte[] ChargedHitboxes = [5, 0, 20, 16, 253, 0, 13, 9];
+    internal static readonly byte[] TrailOffsets = [242, 6, 0, 250, 14, 242, 6, 0, 250, 14, 0, 242, 6, 250, 14, 0];
+    internal static readonly byte[] TrailSpeeds = [0, 250, 0, 0];
     internal static readonly byte[] ArmOrbHitboxes = [254, 0, 15, 18, 0, 0, 8, 8];
     internal static readonly byte[] ArmOrbOffsets = [4, 250, 8, 0, 0, 7];
     internal static readonly byte[] ArmOrbSeeds = [0, 0, 24, 48];

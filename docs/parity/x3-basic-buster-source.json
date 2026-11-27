@@ -255,6 +255,34 @@
       "loop": 5
     },
     {
+      "sheet": 158,
+      "selector": 4,
+      "address": 4183002,
+      "entries": [
+        [
+          10,
+          0,
+          12
+        ],
+        [
+          10,
+          0,
+          13
+        ],
+        [
+          10,
+          0,
+          14
+        ],
+        [
+          10,
+          128,
+          15
+        ]
+      ],
+      "loop": 0
+    },
+    {
       "sheet": 58,
       "selector": 0,
       "address": 4183344,
@@ -1727,6 +1755,30 @@
     13,
     9
   ],
+  "trailOffsets": [
+    242,
+    6,
+    0,
+    250,
+    14,
+    242,
+    6,
+    0,
+    250,
+    14,
+    0,
+    242,
+    6,
+    250,
+    14,
+    0
+  ],
+  "trailSpeeds": [
+    0,
+    250,
+    0,
+    0
+  ],
   "armOrbHitboxes": [
     254,
     0,
@@ -1927,6 +1979,12 @@
     220
   ],
   "source": [
+    {
+      "address": "0187B8",
+      "length": 153,
+      "bytes": "A601D065A9888500E601EE820AA9028512A99E8516A9042267B904A9D822A48C01851F641E2235BE048D00009C0100C230A51029FF00AABDF7B722A48C01851A641CA9100022A48C011865058505A50B290F00AABDE7B729FF00898000F0030900FF1865088508E230A50F1009E220CE820A5C28D902C230A60CBD050024107006C50510E88004C50530E2E23022C2D702224AB9045C36D602",
+      "interpretation": "Effect34 charged/fused trail: one unused RNG advance, signed deceleration, subid-indexed Y offset, parent-crossing retirement and marker lifetime."
+    },
     {
       "address": "0188D2",
       "length": 535,

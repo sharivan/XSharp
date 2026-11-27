@@ -4,7 +4,8 @@
   "method": "Every selected ROM assembly must match a consecutive native OAM draw; RGBA colors from each draw's captured CGRAM/VRAM.",
   "pngSha256": {
     "X3ChargedBuster.png": "d9f6ae6ec7184eb6dd9f9cd3ff1ca3d2a500d716af1ee00ed3a53b4d29ae80d0",
-    "X3CrossBuster.png": "47e9e6172bd470cf73d386ec509f1c4c497277d6dcb9ff72c697f5b5b60fd6f2"
+    "X3CrossBuster.png": "47e9e6172bd470cf73d386ec509f1c4c497277d6dcb9ff72c697f5b5b60fd6f2",
+    "X3BusterTrail.png": "eb5ce74e36c943d064e550b8cea94277f175c7f3607f53099c4656446fa79350"
   },
   "frames": [
     {
@@ -474,6 +475,150 @@
         "OAM": "5c159a764a56940f9677bbc28b001868f4f509bb43163c89d9f08ca8821bb673"
       },
       "opaquePixels": 126
+    },
+    {
+      "atlas": "X3BusterTrail.png",
+      "index": 0,
+      "family": "trail",
+      "capture": {
+        "name": "X3-weapon-34-9E-0C-v00-40",
+        "cpu_frame": "3858",
+        "ppu_frame": "3859",
+        "sheet": "158",
+        "image": "12",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "683480",
+        "y": "302672",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "52",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 158,
+          "address": "0FDA85",
+          "bytes": "00FDFD36",
+          "oamBodyStarts": [
+            22
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "ae6e19eae21436df88dab7ca37fbc526d04c328ec5247e0a95014510da74272c",
+        "CGRAM": "3560c053de8a48a7cfc470a37d5f5bf952266f787d8f037603af52ef8387c45b",
+        "OAM": "fd219fa4cb512d86199b87d42034cb0630b9058f422a3e9e10230ee81756cb47"
+      },
+      "opaquePixels": 20
+    },
+    {
+      "atlas": "X3BusterTrail.png",
+      "index": 1,
+      "family": "trail",
+      "capture": {
+        "name": "X3-weapon-34-9E-0D-v00-40",
+        "cpu_frame": "3891",
+        "ppu_frame": "3892",
+        "sheet": "158",
+        "image": "13",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "679912",
+        "y": "302736",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "52",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 158,
+          "address": "0FDA8A",
+          "bytes": "00FDFD37",
+          "oamBodyStarts": [
+            51
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "dc81b9fcad70d8a64a21d501e5716e80c85a3615e49bbaff6d5a72a8831ec29d",
+        "CGRAM": "674f58bc4f6e45a5f1a0284e35208dd6f05f47697e52bfbe8de053c28f8563b5",
+        "OAM": "03e1671c45abd44c5ea48d358db502d0e7a9b1c101bcc1b7076f0d3e5c77a2ea"
+      },
+      "opaquePixels": 14
+    },
+    {
+      "atlas": "X3BusterTrail.png",
+      "index": 2,
+      "family": "trail",
+      "capture": {
+        "name": "X3-weapon-34-9E-0E-v00-40",
+        "cpu_frame": "3901",
+        "ppu_frame": "3902",
+        "sheet": "158",
+        "image": "14",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "673712",
+        "y": "302736",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "52",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 158,
+          "address": "0FDA8F",
+          "bytes": "00FDFD46",
+          "oamBodyStarts": [
+            36
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f26f008d0f5ebcad562fd616fed6f0809d7cf66f8479cfe99f02dfb21f0df65c",
+        "CGRAM": "5c3a62d8aa0e708b01007bcf1218ddf4194841622d0ad5818d5fbb810cdc3dc5",
+        "OAM": "22ec0cfb6acea8a9c59c151f43a811cefb0562830ce78bf399a11708eb076299"
+      },
+      "opaquePixels": 8
+    },
+    {
+      "atlas": "X3BusterTrail.png",
+      "index": 3,
+      "family": "trail",
+      "capture": {
+        "name": "X3-weapon-34-9E-0F-v00-40",
+        "cpu_frame": "3911",
+        "ppu_frame": "3912",
+        "sheet": "158",
+        "image": "15",
+        "attributes": "102",
+        "tile_offset": "0",
+        "x": "663512",
+        "y": "302736",
+        "camera_x": "2560",
+        "camera_y": "1024",
+        "id": "52",
+        "variant": "0"
+      },
+      "assemblies": [
+        {
+          "sheet": 158,
+          "address": "0FDA94",
+          "bytes": "00FDFD47",
+          "oamBodyStarts": [
+            37
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "418bc0a46150708c0a18dbed959410099da735904d619ce0a39f2aa1108b305d",
+        "CGRAM": "db665e72aa039763737bb244984217a2fe21a652ba7e9b85a02fb3a0f1d3af4d",
+        "OAM": "fc943b53934739a855e27a651ab3c006e2253a317f426e20536aa7bf22c2fc7d"
+      },
+      "opaquePixels": 4
     }
   ]
 }

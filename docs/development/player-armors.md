@@ -1133,9 +1133,59 @@ The receipt retains the row pointers, full38-byte common row and damage code.
 
 Focused tests cover actual weapon hits against an X3 content enemy, all13
 source-image bindings, distinct outward-component palettes and GPU readback.
-Charged/fused contact art and the combined center's separate trail are still
-open presentation work; this milestone does not claim complete projectile or
-whole-stage pixel parity.
+Charged/fused contact art remains open presentation work. The following
+milestone adds the ordinary and combined trails; this does not claim complete
+projectile or whole-stage pixel parity.
+
+## X3 charged-shot trail and rear preparation hitbox (2026-11-27)
+
+Both the ordinary charged projectile and the combined center create effect34
+from the40 small slots at1818..1D18. `$01:8FFC..900C` emits on09CB modulo4==0;
+`$01:9105..9142` checks the16-active-trail cap, allocates, copies parent integer
+coordinates/attributes and supplies the parent's local emission ordinal. The
+combined emitter supplies mode02 instead of00. Failed allocation still advances
+the parent's ordinal.
+
+The effect controller `$01:87B8..8850` uses sheet9E selector04: ten-update
+images0C/0D/0E followed by terminal0F. That terminal marker is drawn once and
+retires on the following controller update. X offsets by16 pixels behind its
+parent; the sixteen signed Y offsets at `$06:B7E7` cycle by ordinal&0F. Normal
+particles begin at +/-0600, combined particles at zero, then decelerate by28 hex
+per update in the opposite direction **before** displacement. Y does not move.
+The particle retires early if it overtakes its parent, including the source's
+left/right equality asymmetry.
+
+Initialization calls `$04:BE35` once. Its result is stored to an unused scratch
+byte, but the RNG seed advance is observable and is preserved by the host. The
+generator is shared with gameplay; no independent cosmetic RNG is introduced.
+Rendering neither advances the particle nor loads any asset. Four more
+OAM/PPU-validated RGBA cells bring this charged/fused/trail extraction to17.
+
+The emission counter for `NativeX3Buster` is an optional
+`xsharp-buster-trails:v1` save extension keyed by entity index, preserving the
+previous projectile's binary field layout. Old states default to ordinal00;
+invalid actor references are rejected before changing live counters. The combined
+center already serializes its native timer, which supplies the same ordinal.
+Particle control state, parent references and animation state serialize with
+the new effect actor. Host emission uses the accepted simulation/global counter;
+complete original pool recycling and frozen-scene scheduling remain separate
+parity work. Default host allocations start with cleared coordinate fractions.
+
+The retained `x3-buster-trails.csv` and parent trace compare590 original effect
+updates, including position, speed, image, countdown, flags and script address.
+The standalone controller can accept explicitly retained slot fractions for
+these source comparisons. Host tests additionally cover periodic allocation,
+counter save/resume and rejection of incompatible save references. A real-engine
+smoke checks active particles across full save/load and continued RNG/state.
+
+The ordinary level2 shot's preparation uses hitboxB867 =05/00/14/10: offset5,
+half-width20 and half-height16. With standing gun image49, the gun lies14 pixels
+forward and4 pixels upward; native mirroring puts the full hitbox11 pixels
+behind X. A receiver's own hitbox can overlap it from farther behind. The host
+keeps the original inclusive integer edge rule. Production tests in both
+directions verify an actual rear hit for8 damage at that edge and rejection
+one pixel farther away. The hitbox already matched these source values; no
+extra collider or artificial backward projectile is added.
 
 ## Initial milestone validation
 

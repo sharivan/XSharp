@@ -8,6 +8,7 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X1ArmBuster.png"><LogicalName>Sprites.X.X1ArmBuster.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3ChargedBuster.png"><LogicalName>Sprites.X.X3ChargedBuster.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3CrossBuster.png"><LogicalName>Sprites.X.X3CrossBuster.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3BusterTrail.png"><LogicalName>Sprites.X.X3BusterTrail.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2ChargeParticles.png"><LogicalName>Sprites.X.X2ChargeParticles.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3ChargeParticles.png"><LogicalName>Sprites.X.X3ChargeParticles.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/Weapons.png"><LogicalName>Sprites.X.Weapons.png</LogicalName></EmbeddedResource>
