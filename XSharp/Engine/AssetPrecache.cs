@@ -70,6 +70,7 @@ public abstract partial class BaseEngine
         PrecacheNativeSoundContext(CurrentGame);
         if (PlayerProfile.SourceGame is { } playerGame) PrecacheNativeSoundContext(playerGame);
         if (PlayerBuster.SourceGame is {} busterGame) PrecacheNativeSoundContext(busterGame);
+        if (PlayerArmorEquipment.Legs is { } boots) PrecacheNativeSoundContext(boots.Game);
         foreach (var cue in CommonAudio.DeclaredCues()) PrecacheNativeSoundContext(cue.Game, cue.Context);
         foreach (var type in preparedEntityAssets)
         {

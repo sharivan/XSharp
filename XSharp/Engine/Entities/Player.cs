@@ -41,7 +41,7 @@ public enum PlayerState
 }
 
 // TODO : This class needs a huge refactor
-public class Player : Sprite, IFSMEntity<PlayerState>
+public partial class Player : Sprite, IFSMEntity<PlayerState>
 {
     #region StaticFields
     public static readonly Color[] PALETTE =
@@ -877,7 +877,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetHitbox()
     {
-        return Dashing ? DASHING_HITBOX : HITBOX;
+        return Dashing || ArmorAirDashUsesDashPose ? DASHING_HITBOX : HITBOX;
     }
 
     protected override FixedSingle GetTerminalDownwardSpeed()
@@ -938,6 +938,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
+        if (state == PlayerState.FALL && ArmorAirDashUsesDashPose) state = PlayerState.DASH;
         return animations[(int) state, shooting && !(spawning || teleporting || TopLadderClimbing || TopLadderDescending || PreLadderClimbing || PreWalking || TakingDamage || Dying || VictoryPosing) ? 1 : state == PlayerState.STAND && Tired ? 2 : 0];
     }
 
@@ -1202,6 +1203,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        armorAirDashControl?.Cancel();
+        armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
         mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.
         CapturePhysics(Engine.PlayerPhysics);
@@ -1458,14 +1461,16 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        armorAirDashMotionPrepared = false;
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
-        if (UpdateCapturedControl()) return;
+        if (UpdateCapturedControl()) { armorAirDashControl?.Cancel(); return; }
         if (MountedVehicle is {} vehicle)
         {
+            armorAirDashControl?.Cancel();
             if (!vehicle.Alive || vehicle.MarkedToRemove) DismountVehicle(Vector.NULL_VECTOR);
             else
             {
@@ -1505,6 +1510,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
+        if (UpdateArmorAirDash()) return;
         if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
         {
@@ -2558,6 +2564,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     private Vector GetShotOrigin()
     {
+        if (ArmorAirDashUsesDashPose) return new Vector(24, 1);
         return state switch
         {
             PlayerState.STAND or PlayerState.LAND => new Vector(7, 9),
@@ -3102,6 +3109,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public override FixedSingle GetGravity()
     {
+        if (armorAirDashControl?.Active == true) return 0;
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
     }
 
@@ -3198,7 +3206,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
         ResolveWorldCeilingPenetration();
         if (Physics.UseOriginalWallSlideTiming && WallSliding)
             ResolveWallSlideFloorSnap();
-        if (!Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
+        if (armorAirDashMotionPrepared || !Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
             return;
 
@@ -3277,6 +3285,7 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (armorAirDashMotionPrepared) return ArmorAirDash.Motion;
         bool finishDashMotion = completeDashMotion;
         completeDashMotion = false;
         if (skipGroundSupportLossMotion)
@@ -3329,6 +3338,8 @@ public class Player : Sprite, IFSMEntity<PlayerState>
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
     {
+        armorAirDashControl?.Cancel();
+        armorAirDashMotionPrepared = false;
         if (direction != Direction.NONE)
             Direction = direction;
 

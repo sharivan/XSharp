@@ -8,6 +8,15 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_armor_dash_probe_is_controlled_and_rejects_a_nonplayable_setup(self):
+        source=capture.armor_dash_probe('X2')
+        self.assertIn('memory.write_u8(8144,case[2],"WRAM")',source)
+        self.assertIn('assert(observedAirDash',source)
+        self.assertIn('armor-dash.csv',source)
+        self.assertNotIn('memory.write_u24',source)
+        self.assertNotIn('memory.write_u16',source)
+        self.assertNotIn('GAME',source)
+        with self.assertRaises(ValueError):capture.armor_dash_probe('X1')
     def test_music_volume_probe_reads_the_independent_apu_without_mutating_audio_state(self):
         source=capture.music_volume_probe('X1')
         self.assertIn('memory.getmemorydomainlist()',source)

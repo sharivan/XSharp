@@ -16,6 +16,10 @@ SOURCES = {
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
         (0x08BB65, 0x08BB8C, "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."),
+        (0x089634, 0x08968A, "Player state table: 14 -> 9C70 (ground dash), 54 -> 9D04 (air dash)."),
+        (0x089D04, 0x089D85, "Horizontal air dash: +1D=FF retains VY low byte, +5C=0375, +1A=+/-0375. Horizontal-only motion, timer 10 decrements after movement and exits on signed underflow."),
+        (0x089DD2, 0x089E21, "Air-dash recovery: clear both velocities on entry; decrement eight-update timer; vertical-only gravity motion on first seven updates; horizontal input or expiry requests falling without movement."),
+        (0x08C2ED, 0x08C310, "Button-started dash continues with Dash held and without the opposite horizontal direction; double-tap continuation follows a distinct input branch."),
         (0x08D979, 0x08D9CF, "Body bit 04 gates Giga Crush energy accumulation and calls DA15 for mitigation."),
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
     ]),
@@ -44,7 +48,7 @@ def extract(rom_dir):
         games[game] = {"romSha1": sha1, "ranges": ranges}
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
             "limitations": ["X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
-                            "Air dash input/state prerequisites are recorded; their full controller and Neon Jump need further review.",
+                            "X2 horizontal air dash has source-trace and hosted motion coverage; X3 air dash, double-tap continuation and Neon Jump need further review.",
                             "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."],
             "games": games}
 

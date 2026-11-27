@@ -3,7 +3,7 @@
   "method": "Static original-ROM code review; no live armor parity claim.",
   "limitations": [
     "X3 receipt includes barrier branches; only initial-hit mitigation is implemented in the first milestone.",
-    "Air dash input/state prerequisites are recorded; their full controller and Neon Jump need further review.",
+    "X2 horizontal air dash has source-trace and hosted motion coverage; X3 air dash, double-tap continuation and Neon Jump need further review.",
     "Visual armor overlays, upgraded busters, Giga Crush, chip effects and capsules remain separate work."
   ],
   "games": {
@@ -35,6 +35,34 @@
           "bytes": "ADD01F8908F00AA502C906F007C908F003A90160C220A55CC97503E220F0F2220CD608B0ECA900",
           "sha256": "440AAEAB0DBF8BC5F8AA2A9C13689266C349D7870D5CBCC3E936C52958CFD6F9",
           "interpretation": "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."
+        },
+        {
+          "address": "089634",
+          "length": 86,
+          "bytes": "9A964A97B1972798A298799932A6CD998C9AA69B709C26A734A7ADB035A73EA7859DDCA545B282B2C1B2F6B2A4B3B2B3B4B3B4B5B5B512B613B634B6B3B3B5B3B6B33AB422B53EA7A0A7BAA734A8ACADFCAEACB0049D",
+          "sha256": "DE39831B27D96558BFBB9E61926BBEE180719363DFAC9315A73B6117CBD46619",
+          "interpretation": "Player state table: 14 -> 9C70 (ground dash), 54 -> 9D04 (air dash)."
+        },
+        {
+          "address": "089D04",
+          "length": 129,
+          "bytes": "A603D03DE603A9FF851D6475A90A22498500207CB9A91318656F205AC6A9108555A9108552C220A97503855C24687003A98BFC851AA945B08520A909968531E220A55E2404F002642FA559D006A53B8940F005A91320E7B6A90124697002A902245ED00520EDC2D0034C79BA2010C6C65230F6240F5005A9022032C2A95C4C30B9",
+          "sha256": "E29714A3E9E7A87AF66950F121CCD2542ED8AEACC22B16BB77172621B306FD36",
+          "interpretation": "Horizontal air dash: +1D=FF retains VY low byte, +5C=0375, +1A=+/-0375. Horizontal-only motion, timer 10 decrements after movement and exits on signed underflow."
+        },
+        {
+          "address": "089DD2",
+          "length": 79,
+          "bytes": "A603D021E603C220A953A18520641A641CE220641FA940851EA908854EA91718656F205AC6A559D006A53B8940F005A917209AB7C64ED009644FA90404874C25BAA5378903D0F1201AC6A9504C57B9",
+          "sha256": "8023A4D088DBEEEF85B60E33AA0C38A7CEB64E4AFAC4C5225CB23665E016EC13",
+          "interpretation": "Air-dash recovery: clear both velocities on entry; decrement eight-update timer; vertical-only gravity motion on first seven updates; horizontal input or expiry requests falling without movement."
+        },
+        {
+          "address": "08C2ED",
+          "length": 35,
+          "bytes": "247E700BA90124697002A902243760A90224697002A9012437D005A980243660A90060",
+          "sha256": "ABB16A4C3C1B6EF0C022F5616CCCE24CF27DE929E3CA4A88297C3D2B1D8E35DF",
+          "interpretation": "Button-started dash continues with Dash held and without the opposite horizontal direction; double-tap continuation follows a distinct input branch."
         },
         {
           "address": "08D979",
