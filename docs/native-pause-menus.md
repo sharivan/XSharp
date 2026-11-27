@@ -1,15 +1,24 @@
 # Native pause menus: implementation and original-code evidence
 
-The native pause-menu goal is active again. See Remaining integration for the
-next audit items. X1, X2 and X3 now have runtime
+The X1, X2 and X3 native equipment menus are implemented and integrated.
+The delivery audit below links the source and runtime checks. They have runtime
 equipment displays, source-adapted cursor navigation, weapon preview palettes,
 reserve handling and menu save-state restoration. Their graphics load from
 approximately 42/49/43-KiB data packages, without runtime ROMs. Normal-resume opening/closing clocks and mapped-input history are integrated
 for the measured source paths; native Escape gates/transitions are implemented,
-with wider load/lag path validation remaining. The existing
+including all imported resource contexts for the pinned revisions. The existing
 custom equipment menu remains available.
 
 ## Profile and extension policy
+
+`XSharpDemo` mounts `XSharp.Assets.X1.Menus` and selects the X1 menu by default
+in `PenguinDemoConfiguration.ConfigurePauseMenu`. Press Enter/Start after spawn.
+The data-only menu assembly contains the committed `.xmenu` and profile
+descriptor, without embedding the full X1 audio collection into every demo/test
+dependency. An explicitly mounted full X1 package is reused. Existing explicit
+menu/player-profile choices take priority, and physics, buster, player sprites
+and common-audio profiles retain the demo's configuration. The LevelSandbox
+continues to use its independently selected profiles.
 
 Native menus adapt to the **window's client viewport**, independently of camera
 resolution or `StageSize`. Their 256x224 buffers are source-asset coordinates,
@@ -650,20 +659,30 @@ are explicitly controlled-memory experiments, not controller-only gameplay.
 See [PauseMenuExtractor](../tools/PauseMenuExtractor/README.md) for packaging
 these graphics and bounded original tables into the runtime asset.
 
-## Remaining integration
+## Delivery audit
 
-- X2 normal close now uses the captured resource workload described below.
-  The shared restore schedule also shifts Escape input/cleanup timing, verified
-  against seven controlled contexts in X1/X2/X3. Normal-close coverage now includes
-  all 140 X1, 122 X2 and 131 X3 resource pairs in the imported levels.
-- Extend the measured normal-resume and stage-exit schedules to other native
-  load/lag contexts. All three current renderers now use verified five-bit
-  stage brightness; see the cross-backend validation below.
-- Host pages are bound to the X3 runtime; complete settings widgets and other
-  layout projections remain host responsibilities.
-- Validate transitions and held/pulsed actions against original captures, then
-  extend the existing muted runtime checks beyond the measured scenes. Keep
-  Zero selection disabled.
+| Requirement | Current evidence |
+| --- | --- |
+| Separate X1/X2/X3 menus and custom profile | Common `PauseMenuProfile` with three descendants, independent menu selection and data-only assets; profile tests and host runtime checks |
+| Native graphics, inventory, armor and story indicators | 72 X1, 66 X2 and 96 X3 original display fixtures, plus 32 X2 recovered-part fixtures and the reserve/NMI image fixtures |
+| Native cursor/action rules | Source-adapted controllers; 252 X1, 288 X2 and 270 X3 captured cursor transitions, including sparse/absent reserves and mapped input priorities |
+| Reserve transfers, original quirks and cues | Original activation/transfer/underflow traces, image checks, typed reserve banks and muted runtime checks |
+| Opening/closing, fade and unpause input buffering | Revision-pinned NMI clocks, pulse/held input sweeps, independent Sponge/Stag/Gator traces, 393 normal resource pairs measured twice, and all 16 X3 scene intensities |
+| Native Escape eligibility, confirmation and return | Weapon/variant gates, 242 eligible resource pairs measured twice, all 93,640 per-frame input/brightness/cleanup rows matched; exact overrides cover the three X1 one-frame exceptions |
+| Native temporal presentation | 51 consecutive original images matched (2,924,544 pixels); independent X2 HDMA cursor, preserved during close and typed save/load |
+| Resizable windows without stretched source panels | Responsive layout and optional original composition; exact GPU texel checks in DX9, Direct3D11 and OpenGL, including live resize and device recreation |
+| X3 Zero policy and menu extensions | Zero remains disabled as requested; the original 39-update slide hosts optional stable-ID extension pages, with source/portable/runtime checks |
+| Precache, save/load and frozen gameplay | Menu packages prepared while loading; saved clock/front/queued state; muted runtimes preserve paused simulation/frame/RNG/player position |
+| XSharpDemo default X1 support | Small built-in menu-only assembly; no manual asset-package argument; unchanged gameplay profiles; native cues, Escape denial, responsive GPU readback, saved layout and resume passed |
+
+The final focused suite passes **1,368 C# tests** and **15 capture-tool tests**.
+Extraction rejects changed CSV inputs without overwriting a valid output.
+The [resource receipt](parity/pause-menus/native-resource-restore.json),
+[temporal images](parity/pause-menus/native-navigation-video.json) and
+[backend receipt](parity/pause-menus/native-sdl-renderers.json) retain hashes,
+counts and validation scope. Host-specific settings widgets are extension
+content. Other ROM revisions, playable Zero, full campaign content and whole
+stage/movie physics parity are separate from this menu delivery.
 
 ## X2 resource-dependent normal close
 
@@ -747,13 +766,31 @@ its object loader `$00:B0A7` reads `$86:ACEE`. X3 uses `$1F18/$1F19`, stage
 must not be inferred from the code bank or assumed identical to X2.
 
 The native normal/Escape branches rejoin the same resource restore routine.
-Across two X1, three X2 and two X3 contexts, with each repeated twice, Escape's
+In the initial two X1, three X2 and two X3 contexts, each repeated twice, Escape's
 second mapped-input sample is normal fade-in plus 82. Cleanup then takes 62
 frames in X1 or 63 in X2/X3. The committed per-frame traces compare brightness,
 forced blank, current/previous/pressed input and the terminal pending flag.
 Thus source-resource work shifts both normal return and the Escape handoff;
 it does not change the 60-frame confirmation or slow fade. The runtime captures
 the complete selected timing in its v8 save envelope, preserving older saves.
+
+The completed wider Escape sweep supersedes that estimate for imported
+contexts: 86 X1, 74 X2 and 82 X3 resource pairs, each repeated twice. It compares
+93,640 native frame rows, including forced blank, input history and cleanup.
+Three X1 pairs take one extra NMI: stage 2/object 3, stage 2/object 10 and
+stage 3/object 7, all with background 0. Their measured second input samples
+are 127, 132 and 125 respectively. The `.xmenu` now stores `ExitLoadInputAt`
+and `ExitReadyAt` alongside normal restoration, so the runtime uses each
+measured transaction rather than extending the focused offset assumption.
+Old/custom packages without these optional fields retain their prior fallback;
+old in-progress saves retain the clock already stored in their envelope.
+
+The first complete X3 attempt hit its 600-second process deadline and is
+excluded. Its replacement completed with an explicit 1,200-second deadline.
+X2's older normal-close CSV predates trace hashes in capture manifests; its
+existing tracked LF hash and original ROM/script hashes were verified before
+adding a private receipt for repackaging. This is provenance preservation, not
+a newly claimed emulator measurement. All graphics payloads remain unchanged.
 
 ## Saved scene intensity in X3
 

@@ -12,6 +12,26 @@ using XSharp.Graphics.Snes;
 
 internal static class NativePauseMenuSmoke
 {
+    public static int RunDemoDefault(BaseEngine engine,Action<XSharp.Engine.Keys> input,Action<Action?> beforePresent)
+    {
+        Require(engine.PauseMenu.SourceGame==OriginalGame.X1 && engine.GameManager is DemoGameManager && engine.LevelAssetsPrecached,
+            "The Penguin demo did not prepare its default X1 menu.");
+        RunResponsive(engine,input,null,beforePresent);
+        void Tick(XSharp.Engine.Keys keys){input(keys);BaseEngine.RunSingleFrame();}
+        long frame=engine.FrameCounter;var rng=engine.RNG.Value;var position=engine.Player.Origin;
+        var requests=new List<NativeSoundRequest>();engine.NativeSoundRequested+=requests.Add;
+        Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.RIGHT);Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.START);
+        Require(engine.NativePausePhase==NativePauseMenuPhase.Active && engine.RNG.Value==rng && requests.Any(r=>r.Game==OriginalGame.X1 && r.Command==0x74),
+            "The transient demo escaped or missed its native denial cue.");
+        Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.LEFT);Tick(XSharp.Engine.Keys.NONE);Tick(XSharp.Engine.Keys.START);
+        for(int tick=0;engine.Paused && tick<128;tick++)Tick(XSharp.Engine.Keys.NONE);
+        Require(!engine.Paused && engine.FrameCounter==frame+1 && engine.Player.Origin==position,
+            "The demo failed its native menu return or advanced paused gameplay.");
+        Require(requests.Any(r=>r.Game==OriginalGame.X1 && r.Command==0x2C),"The demo did not request its native navigation cue.");
+        engine.NativeSoundRequested-=requests.Add;
+        Console.WriteLine("Penguin demo: default X1 menu, small built-in asset package, unchanged gameplay profiles, transient-session Escape denial, native cues, responsive GPU readback, saved layout and native resume passed (muted).");
+        return 0;
+    }
     public static int RunSceneBrightness(BaseEngine engine,Action<XSharp.Engine.Keys> input,Action<Action?> beforePresent)
     {
         var dx=(DX9Engine)engine;var hidden=BindingFlags.Instance|BindingFlags.NonPublic;

@@ -22,44 +22,91 @@
   "escape": {
     "X1": {
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
-      "scriptSha256": "ABFB6CFA19660F186DE71CCCAD1AD923F8783B32CC0AD01282A5AF2DC658DBC3",
+      "scriptSha256": "5F5CA6AF3C97B8E47B6802D7AF91D8A5124629301359366BD2854DB2BE93DBA4",
       "csv": "x1-exit-restore-frames.csv",
-      "sha256Lf": "31ECF53B8962E00B5D39C1875F4B31AA326E0AD1E0596FF8C844DA0BB5A228D6"
+      "sha256Lf": "DA0958D607AF990BD93C33CC96714F1D6D475C7D460495483290511EA6D94333",
+      "contexts": 86,
+      "repetitions": 172,
+      "contextsSha256Lf": "8F9F876938CDE552939876D56337DEC75EFF01F7F29871135C58207054DD1787",
+      "frameRows": 31944,
+      "contextsCsv": "x1-exit-restore-contexts.csv"
     },
     "X2": {
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
-      "scriptSha256": "A65D180F2A2BEA5632E2FE1B17E8545F67C8D7B9772A9869A769CD7B8DEC8A08",
+      "scriptSha256": "846050ED163DB35B0CC2E9E6E21FB29E8B34713BA57ADA463A13D6631350FF27",
       "csv": "x2-exit-restore-frames.csv",
-      "sha256Lf": "29679A9176F0E4798319C78CB65CEF65E6F70811AB348433348615E624CC47EC"
+      "sha256Lf": "C75758849C06FFAD2498AA53A3B9EC4F6E80D3EAFDBABA28EA0FE9741E4F0A2F",
+      "contexts": 74,
+      "repetitions": 148,
+      "contextsSha256Lf": "A2C8464ECFB52EA62C6BB3C86F204C6A24EFBD05B1A736A3F3774E1B31DD97D6",
+      "frameRows": 28146,
+      "contextsCsv": "x2-exit-restore-contexts.csv"
     },
     "X3": {
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
-      "scriptSha256": "FAFEA4A67027820766AAFC0605D262A64AF0F80F5AA76C99939DE2EDA2AD4F81",
+      "scriptSha256": "54BC9EC8A51DA1C6DE37E2F23AF0DE86A76EB9CEB0D4FE04E0CB003899A7E46F",
       "csv": "x3-exit-restore-frames.csv",
-      "sha256Lf": "9C918A40ABA9EDFD0BD44632E883E8596F036F3CD5E7509944291A2DE6C9938A"
+      "sha256Lf": "CEAC9B656665F667DC196DF0F395F23F4FC8CE7F9CBA6634C119E7D52757229B",
+      "contexts": 82,
+      "repetitions": 164,
+      "contextsSha256Lf": "B5B10DA10B72B4A74FA4DA27CE2C4C478DAEADC7C7EB3628C8708332C6451060",
+      "frameRows": 33550,
+      "contextsCsv": "x3-exit-restore-contexts.csv"
     }
   },
   "limitations": [
-    "Controlled resource transactions measure restoration costs, not scene traversal or palette correctness. Escape has seven measured contexts; broader native lag paths and non-DX9 brightness backends remain separate validation work."
+    "Revision-pinned controlled menu resource transactions, not scene traversal or full stage/movie parity. The interrupted first X3 full sweep is excluded; its completed replacement uses a 1200-second process deadline. Older/custom packages without measured Escape fields retain the prior offset fallback."
   ],
   "assets": {
     "X1": {
-      "bytes": 43444,
-      "sha256": "18DD6E793DAFFC8AEAD5D9555ED842C3BBC3C82F17DE1780534C6A7CF8686227"
+      "bytes": 43706,
+      "sha256": "2E1CD297BC022D6C8D62AEA3A357126979AA18C5DDF951E21CDCA18E3077868A"
     },
     "X2": {
-      "bytes": 51016,
-      "sha256": "A05BBCDB7FF0BE1833EC570CD6B78F7EDD15EF92BD059DED97BF0D7897EDCD5C"
+      "bytes": 51272,
+      "sha256": "F838D4B099F861FFF33F62437B18284489539CD932FCBEBE3DB36DA4333EB00B"
     },
     "X3": {
-      "bytes": 44153,
-      "sha256": "C9C9C95307BF1A788AF405D2C556C72AA84D6D0EB72E0A6D6FCF0B005BB59AE4"
+      "bytes": 44408,
+      "sha256": "BAFCACC53E9B5726755CA5344046EC117B670C661C30124338C5ACD621D37295"
     }
   },
   "validation": {
-    "headlessResourceAndMenuTests": 1171,
-    "captureToolTests": 13,
+    "headlessResourceAndMenuTests": 1368,
+    "captureToolTests": 15,
     "mutedRuntime": "Imported X2 Gator Escape: cleanup frame 178, save/load and single game-manager handoff passed.",
-    "mutedSceneLighting": "X3-profile scene brightness 0/7/15, admission/resume, paused save/load, frozen simulation and 644 exact scene GPU samples passed on DX9."
-  }
+    "mutedSceneLighting": "X3-profile scene brightness 0/7/15, admission/resume, paused save/load, frozen simulation and 644 exact scene GPU samples passed on DX9.",
+    "extractorCorruptCsv": "Rejected changed normal CSV; existing output remained byte-identical.",
+    "graphicsPayloads": "All X1/X2/X3 graphics entries verified byte-identical to the previous committed packages; only timing metadata extended.",
+    "mutedPenguinDemo": "Default X1 menu-only asset package, unchanged gameplay profiles, transient Escape denial and native cues, 245024 responsive GPU texels, saved layout and native resume passed."
+  },
+  "measuredEscapeContexts": 242,
+  "measuredEscapeTransactions": 484,
+  "measuredEscapeFrameRows": 93640,
+  "normalOffsetExceptions": [
+    {
+      "game": "X1",
+      "stage": 2,
+      "objectTile": 3,
+      "backgroundTile": 0,
+      "estimated": 126,
+      "measured": 127
+    },
+    {
+      "game": "X1",
+      "stage": 2,
+      "objectTile": 10,
+      "backgroundTile": 0,
+      "estimated": 131,
+      "measured": 132
+    },
+    {
+      "game": "X1",
+      "stage": 3,
+      "objectTile": 7,
+      "backgroundTile": 0,
+      "estimated": 124,
+      "measured": 125
+    }
+  ]
 }

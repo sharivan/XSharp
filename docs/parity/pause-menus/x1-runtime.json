@@ -70,5 +70,5 @@
       "frozen simulation RNG and position"
     ]
   },
-  "boundary": "Native display/cursor/activation checks and muted DX9 runtime. X3, opening/closing/unpause clocks, stage-exit restrictions/delay and empty-reserve activation remain incomplete. Other ROM revisions/nonstandard padding/high bytes need separate evidence."
+  "boundary": "Historical static/runtime evidence at this capture. Later menu clocks, Escape resource timings, responsive backend checks and consecutive NMI images are documented in native-pause-menus.md and the newer parity records. Other ROM revisions and full stage/movie parity remain separate work."
 }

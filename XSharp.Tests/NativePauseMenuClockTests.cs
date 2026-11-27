@@ -39,6 +39,18 @@ public sealed class NativePauseMenuClockTests
         Assert.Equal(3072,count);
     }
     [Fact]
+    public void ExactEscapeWorkloadOverridesTheNormalRestoreEstimateWithoutChangingNormalReturn()
+    {
+        var estimate=NativePauseMenuTiming.X1.WithResourceRestore(43);
+        var exact=NativePauseMenuTiming.X1.WithResourceRestore(43,127,189);
+        Assert.Equal(126,estimate.ExitSceneWaitFirst);Assert.Equal(127,exact.ExitSceneWaitFirst);
+        Assert.Equal(189,exact.ExitReadyAt);Assert.Equal(estimate.GameplayAt,exact.GameplayAt);
+        Assert.Equal(127,exact.WithSceneBrightness(7).ExitSceneWaitFirst);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>NativePauseMenuTiming.X1.WithResourceRestore(43,127,0));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>NativePauseMenuTiming.X1.WithResourceRestore(43,0,189));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>NativePauseMenuTiming.X1.WithResourceRestore(43,127,126));
+    }
+    [Fact]
     public void SceneLightingValidatesItsRangeAndTimingComposition()
     {
         var engine=new Mock<BaseEngine>().Object;Assert.Equal(15,engine.SceneBrightness);
@@ -88,7 +100,8 @@ public sealed class NativePauseMenuClockTests
             if (relative==0)
             {
                 var work=workloads.Single(value=>value.Stage==row[0] && value.ObjectTile==row[1] && value.BackgroundTile==row[2]);
-                clock=new(Timing(game).WithResourceRestore(work.RestoredAt));
+                Assert.True(work.ExitLoadInputAt>0,"An eligible imported context lacks measured Escape timing.");
+                clock=new(Timing(game).WithResourceRestore(work.RestoredAt,work.ExitLoadInputAt,work.ExitReadyAt));
                 clock.Restore(new(NativePauseMenuPhase.Active,1)); clock.Close(exitStage:true);
                 held=4096; previous=0; pressed=4096; cases++;
             }
@@ -97,7 +110,8 @@ public sealed class NativePauseMenuClockTests
             Assert.Equal(row[5]==128?0:row[5],clock.Brightness); Assert.Equal(row[6]!=0,clock.Phase!=NativePauseMenuPhase.ExitReady);
             Assert.Equal(row[7],held); Assert.Equal(row[8],previous); Assert.Equal(row[9],pressed);
         }
-        Assert.Equal(game=="X2"?6:4,cases);
+        int expected = game switch { "X1" => 172, "X2" => 148, _ => 164 };
+        Assert.Equal(expected,cases);
     }
     [Theory]
     [InlineData("X1", 5328), InlineData("X2", 7568), InlineData("X3", 9408)]

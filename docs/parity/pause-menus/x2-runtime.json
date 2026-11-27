@@ -54,6 +54,6 @@
       "device recreation while paused"
     ]
   },
-  "boundary": "Display-state pixel checks and one running DX9 state. Native opening/closing clocks, unpause history, stage-exit restrictions/delays, X1/X3 runtime menus and host extension presentation remain incomplete.",
+  "boundary": "Historical static/runtime evidence at this capture. Later menu clocks, Escape resource timings, responsive backend checks and consecutive NMI images are documented in native-pause-menus.md and the newer parity records. Other ROM revisions and full stage/movie parity remain separate work.",
   "recoveredZeroPartsEvidence": "docs/parity/pause-menus/x2-zero-parts.json"
 }

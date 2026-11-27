@@ -4,7 +4,7 @@
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "core": "BSNESv115+",
   "scriptSha256": "2DD087CFF93193222A9232292D37B5A4FB0DB67494699F42700CE6EF9F40D10F",
-  "status": "Native normal-close workloads; Escape remains separately calibrated",
+  "status": "Native normal-close workloads. Wider measured Escape timing is recorded separately in native-resource-restore.json.",
   "method": "Private copy of the native Sponge menu. For each imported resource selector pair, change only stage/object/background selectors after opening. Close via Start twice from the same state. Restore immediately at the first stage fade-in, before gameplay. These are controlled transfer workloads, not stage scene references.",
   "contexts": 122,
   "repetitions": 244,

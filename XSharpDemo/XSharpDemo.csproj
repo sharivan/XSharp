@@ -27,6 +27,7 @@
     <ProjectReference Include="..\XSharp.Enemies.X1\XSharp.Enemies.X1.csproj" />
     <ProjectReference Include="..\XSharp.Objects.X1\XSharp.Objects.X1.csproj" />
     <ProjectReference Include="..\XSharp.Bosses.X1\XSharp.Bosses.X1.csproj" />
+    <ProjectReference Include="..\XSharp.Assets.X1.Menus\XSharp.Assets.X1.Menus.csproj" />
   </ItemGroup>
 
   <ItemGroup><EmbeddedResource Include="Assets/Levels/Penguin.xlevel" LogicalName="XSharp.Demo.Assets.Levels.Penguin.xlevel" /></ItemGroup>

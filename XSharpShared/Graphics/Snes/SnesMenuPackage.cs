@@ -35,7 +35,8 @@ public sealed record SnesMenuManifest
     public SnesMenuRestoreTiming[] RestoreTimings { get; init; } = [];
 }
 
-public sealed record SnesMenuRestoreTiming(int Stage, int ObjectTile, int BackgroundTile, int RestoredAt);
+public sealed record SnesMenuRestoreTiming(int Stage, int ObjectTile, int BackgroundTile, int RestoredAt,
+    int ExitLoadInputAt = 0, int ExitReadyAt = 0);
 
 /// <summary>Pre-extracted menu graphics. Loading requires no ROM or engine devices.
 /// A host loads this package during precache, then paints into its own CPU pixel buffer.</summary>
@@ -85,6 +86,9 @@ public sealed class SnesMenuPackage
         foreach (var timing in manifest.RestoreTimings)
             if (timing == null || timing.Stage is < 0 or > 255 || timing.ObjectTile is < 0 or > 255 ||
                 timing.BackgroundTile is < 0 or > 255 || timing.RestoredAt is < 10 or > 254 ||
+                (timing.ExitLoadInputAt == 0) != (timing.ExitReadyAt == 0) ||
+                timing.ExitLoadInputAt != 0 && (timing.Stage is < 1 or > 8 || timing.ExitLoadInputAt is < 62 or > 1024 ||
+                    timing.ExitReadyAt <= timing.ExitLoadInputAt || timing.ExitReadyAt > 1024) ||
                 !contexts.Add((timing.Stage, timing.ObjectTile, timing.BackgroundTile)))
                 throw new InvalidDataException("Invalid or duplicate menu restore workload.");
         var scene = manifest.Scene;
