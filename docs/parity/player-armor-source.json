@@ -24,6 +24,41 @@
           "bytes": "AD991F8904F0084E00009003EE0000",
           "sha256": "74AAA5D8C6C8AC99378E24406CDE3704ABF7A3EBCAA92AEDD2D02491FDFE0A74",
           "interpretation": "Body armor bit 04: LSR damage; increment if carry (odd damage rounds upward)."
+        },
+        {
+          "address": "8197C8",
+          "length": 298,
+          "bytes": "A57DD02CA527F028AD991F8902D004A533D009A57CD005AD231FF0152487500AA9401487A91722CD88806458645B645A60A55BF034A50EF030C65AD02CA902855AA682C230BCD2BAF009A2100022008082800EA53329FF0018690001A822118082E230A58249028582A56ED0C3A6587C3A9840984F988098A5378940F008A9028558A9B4855760A5378940D00A645820859E645B645A60C657A557C996D0E7A9048558A9400487A90322CD8880A903855B855A648220349EA5378940D028A9401487A91722CD888020D598F00FA57DF004A904855BA65BBD71BA8559645820859E645B645A60A557F022C657A000A202C950F012AD991F8902F011A004A201A557C901F00160865B865A848260A502C90EF016C916F012C918F00EC922F00AC92EF006C936F002C94260",
+          "sha256": "2BFA5064DE8D23A8523770867F523B6DAD54981AF99E31D6538439A25319482E",
+          "interpretation": "X1 charge dispatcher: countdown B4, visible charge at96, ordinary full tier tests the pre-decrement50 value, arm tier tests post-decrement01. Entry into phase04 falls through for a second decrement. Charged/dead gates precede palette; control lock follows palette. Sound03 starts,17 stops."
+        },
+        {
+          "address": "86BA71",
+          "length": 12,
+          "bytes": "000408020100010202030102",
+          "sha256": "646CF16A5A52C34B0F27B12F8C8378ABD81165374B237D8519FCB44053F26C0A",
+          "interpretation": "DB06 charge request table indexed by +5B: 00/04/08/02/01. Request-to-actor table begins BA76; request04 maps to projectile02, request08 to03, request02 to01. These are X1 request IDs, not X2 projectile IDs."
+        },
+        {
+          "address": "8194A5",
+          "length": 41,
+          "bytes": "A559F00BC901F007A57DF003A900609BA5594AAABD76BA990A00D00DA555F009A563D005A906990A00",
+          "sha256": "070FDBCB7C3B07437592A5E24BB99B2B3A7FDA90A364A1E4403BFB7C28EA066B",
+          "interpretation": "X1 buster request-to-projectile conversion: request>>1 indexes DB06 BA76. Basic lemon can become projectile06 through the dash latch."
+        },
+        {
+          "address": "819FFA",
+          "length": 51,
+          "bytes": "DAE210A533D012A559C902F008C908D008A9028016A9048012A900A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "sha256": "C1C235ED8A1F8E3E7B7B6B2B1299B57F1D21F83F70D33078E41BEE37006295AD",
+          "interpretation": "X1 shot sound routing: request02 uses sound04, request08 sound02; upgraded request04 indexes DB06 BB0F and uses sound05."
+        },
+        {
+          "address": "86BB0E",
+          "length": 10,
+          "bytes": "01056002662A652AFF61",
+          "sha256": "82DC652571BC5FBE251E1F71C401A04CA8D42BAC860FB9A7BD5D961DB606E595",
+          "interpretation": "DB06 default/upgraded weapon sound table: buster01/05, followed by special-weapon commands."
         }
       ]
     },

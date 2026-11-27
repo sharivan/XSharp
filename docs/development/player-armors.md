@@ -131,6 +131,41 @@ are **not implemented by the initial-hit damage rules**.
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
 
+## X1 charge dispatcher research
+
+`XSharp.Gameplay.X1.X1BusterChargeControl` translates the isolated charge dispatcher
+at `$81:97C8..98D4`. It is a reusable, serializable controller in XSharpShared,
+without a renderer, sound device, ROM reader or executable-host dependency.
+The source representation stays separate from the X2/X3 protocol: X1 uses a
+descending counter at `+57`, phases00/02/04 and palette levels03/02/01.
+
+Holding Shot initializes B4. Reaching96 enters the visible charge, requests
+sound03 and immediately falls through to another decrement (149 remains on
+that update). Ordinary full charge tests the **old** countdown50 before its
+decrement; the arm-upgrade tier tests the **new** value01. From an initialized
+idle charge dispatcher, these boundaries are held updates31,101 and179,
+respectively. The eight boundary cases are static-source checks, not yet an
+original-emulator capture of the entire Player update.
+
+The charged-shot/dead gates return before palette advancement. The input-lock
+gate returns after it. Palette updates require the visible flag and use a
+two-update XOR02 cycle after the initial tier-specific timer. Releasing before
+the visible tier does not emit a charged shot. Releasing a visible tier requests
+sound17 and clears the charge even when the host rejects its projectile request.
+
+DB06:`BA71` maps the palette level to **request**04/08/02 for arm-full,
+ordinary-full and semi, respectively. `$81:94A5` then converts request>>1 through
+DB06:`BA76` into projectile02/03/01. A request ID must never be mistaken for a
+projectile ID. The default/upgraded sound table at DB06:`BB0E` selects01/05,
+while the explicit semi/full branches at `$81:9FFA` select04/02.
+
+Twelve focused tests cover those boundaries, the phase-entry double decrement,
+gate ordering, rejected emission, cancellation and binary save/resume. The pinned
+receipt includes the code and both request/actor/sound tables. This milestone
+does **not** enable X1 arms in Player: its native projectile02 controller, pose
+projection, damage contacts, allocator and original-runtime trace still need
+integration. Until then the existing X1 host firing path remains in use.
+
 ## Equipped armor graphics
 
 The built-in `X` presentation now renders each equipped part. The existing
