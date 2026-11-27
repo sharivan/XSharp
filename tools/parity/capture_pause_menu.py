@@ -893,7 +893,7 @@ def main():
     parser.add_argument("--probe-armor-dash", action="store_true", help="Controlled X2/X3 inventory and jump/dash input traces")
     parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
-    parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X3 arm-upgrade projectile dispatch traces")
+    parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X1/X2/X3 arm-upgrade projectile dispatch traces")
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")

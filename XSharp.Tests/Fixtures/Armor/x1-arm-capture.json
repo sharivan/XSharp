@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "method": "BizHawk capture with inventory-only armor selection, normal facing input and held/released Shot; no position, camera, palette or stage writes.",
+  "files": {
+    "x1-arm-charge.csv": {
+      "sha256": "eae23d9b42c602b09db706f7f9def32b7781a985410459191e34336b814a31fe",
+      "rows": 938
+    },
+    "x1-arm-shots.csv": {
+      "sha256": "b6c4e7ff99bdd85bbf95f99ff6c83542abb24f87ab58447dcee40c9a09215f72",
+      "rows": 467
+    },
+    "x1-arm-history.csv": {
+      "sha256": "0eda06ff8b04b89705402f300565456bbd1a402f769a5ecceb7e6ab610cc30b9",
+      "rows": 58
+    }
+  },
+  "sourceHashes": {
+    "before.State": "9d6a4ccfd807051b20d0809ab0af0ffac431a098ca0e4ba8e3c9e3f7dbad36a8",
+    "capture.lua": "fd3083e2ef3ed4163fd0c8ec14dc5444c88575daf331f9ede19183c0ad60584e",
+    "config.json": "0025885c3f84a452e594a4e5f90e8b11299fa91c30b5458f2ac9d30989540cc5",
+    "x1-arm-right-218-WRAM.bin": "2ba16894164d0e8b4ed2fec39e4e7d1f9172a489c66106a06374e41dfb876621",
+    "x1-arm-right-228-WRAM.bin": "1b34fea8d072bae198a7f6768ebd6837c3a151a695cb31484e5114ff4fd0f58e",
+    "x1-arm-left-218-WRAM.bin": "75edb32745099a5fd6de3b72f44a814da43680f3d97acaf91e7831359b8e8d3c",
+    "x1-arm-left-228-WRAM.bin": "89fa066d43c26ef5a9237530f27f2ddbc3556a2335b4190fc568ac322f4380fb"
+  },
+  "limitations": [
+    "Stationary safe-stage traces. Original slot fractions are inputs to the isolated protocol comparison, not proof of host allocator parity.",
+    "Unwritten initialization bytes are retained from old slots. Contact/reflection branches need separate experiments.",
+    "Source sprite/trail rendering and general Player pose admission remain separate from this motion capture."
+  ],
+  "core": "BSNESv115+"
+}

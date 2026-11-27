@@ -8,6 +8,15 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_x1_arm_capture_uses_its_own_slots_and_only_writes_inventory(self):
+        source = capture.buster_arms_probe("X1")
+        self.assertIn('local p=0xBA8', source)
+        self.assertIn('local b=0x1228+slot*64', source)
+        self.assertEqual(1, source.count('memory.write_'))
+        self.assertIn('memory.write_u8(0x1F99,case[3],"WRAM")', source)
+        self.assertIn('Left=case[4] and tick<=2', source)
+        self.assertNotIn('@', source)
+
     def test_body_barrier_probe_is_explicitly_a_controlled_hurt_protocol(self):
         source = capture.armor_body_probe("X3")
         self.assertIn('memory.write_u8(0x1FD1,4,"WRAM")', source)
@@ -39,7 +48,7 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertNotIn('memory.write_u24',source)
         self.assertIn('memory.write_u8(0x1FD0,2,"WRAM")',capture.buster_arms_probe("X2"))
         self.assertEqual(2,capture.buster_arms_probe("X2").count('for slot=0,7 do'))
-        with self.assertRaises(ValueError):capture.buster_arms_probe("X1")
+        with self.assertRaises(ValueError):capture.buster_arms_probe("X4")
     def test_charge_probe_uses_equipped_arms_only_for_the_upgraded_cases(self):
         source = capture.buster_charge_probe("X3")
         self.assertIn('{"arms140",140,2}',source)
