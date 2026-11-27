@@ -890,7 +890,7 @@ def main():
     parser.add_argument("--probe-buster", action="store_true", help="Controlled X3 unarmored normal/semi/charged projectile traces")
     parser.add_argument("--probe-buster-charge", action="store_true", help="Controlled X3 charge/admission boundaries and arm-state traces")
     parser.add_argument("--probe-buster-arms", action="store_true", help="Equipped X3 arm-upgrade projectile dispatch traces")
-    parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X3 arms/boots Neon Jump input trace")
+    parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")

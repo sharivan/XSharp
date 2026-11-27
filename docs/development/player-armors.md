@@ -479,6 +479,29 @@ capture-tool tests and both ROM-receipt checks. Demo and Sandbox builds pass.
 Tests and the private emulator capture run with audio muted. No complete level,
 native armor/OAM, live enemy-impact or all-armor parity claim is made here.
 
+## X2 arm-controller research continuation
+
+The same inventory-only `--probe-armor-neon` now supports X2. The retained
+`x2-neon-jump.csv` and its fingerprint manifest capture both release-only and
+same-frame Jump with native arms+boots0A. This is original-game research for the
+pending X2 adapter; it does not activate X2 arm upgrades in the host.
+
+X2's charge dispatcher is `$08:BBD1..BE74`. Its phase10 retains counter200;
+X3 instead writes201. Ground states4A/4C use selectors29/2F (buffered23), and the
+first airborne firing selector is3C. `$08:AD75` requests upward speed0553 and
+`$08:C669` resets air speed0178. The transition update retains VX and performs no
+movement; the next moving update has upward velocity0513. The capture confirms
+the same-frame Neon Jump route through the air-dash release classification.
+
+The DB06 tables at AFF4/AFF7 contain first-shot IDs00/01/03 and second-shot
+IDs00/1D/1D. Thus the upgraded first shot is semi/full, and the second is1D,
+unlike X3's green-core-first compound emission. Both X2 upgraded emissions
+request sound06 through `$08:B098`; the retained second slot also has periodic
+sound07 at BE6D. These tables must be read from DB06, not the executing code's
+bank08. Exact byte ranges and interpretations are retained by
+`extract_armor_source.py`; translating these X2-specific controllers remains
+the next implementation step.
+
 ## Initial milestone validation
 
 - Original-ROM receipt extraction and `--check` pass against the three pinned revisions.

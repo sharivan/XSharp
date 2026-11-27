@@ -10,13 +10,14 @@ spec.loader.exec_module(capture)
 class PauseCaptureTests(unittest.TestCase):
     def test_neon_probe_equips_arms_and_boots_and_uses_a_fresh_jump_on_release(self):
         source = capture.armor_neon_probe("X3")
-        self.assertIn('memory.write_u8(0x1FD1,0x0A,"WRAM")',source)
+        self.assertIn('memory.write_u8(0x1fd1,0x0A,"WRAM")',source)
         self.assertIn('memory.write_u8(0x1FD7,0,"WRAM")',source)
         self.assertIn('tick>=224 and tick<255',source)
         self.assertIn('tick>=10 and tick<224',source)
         self.assertNotIn('memory.write_u16',source)
         self.assertNotIn('memory.write_u24',source)
-        with self.assertRaises(ValueError): capture.armor_neon_probe("X2")
+        self.assertIn('memory.write_u8(0x1fd0,0x0A,"WRAM")',capture.armor_neon_probe("X2"))
+        with self.assertRaises(ValueError): capture.armor_neon_probe("X1")
 
     def test_upgraded_arm_probe_equips_arms_and_includes_the_ninth_weapon_slot(self):
         source=capture.buster_arms_probe("X3")
