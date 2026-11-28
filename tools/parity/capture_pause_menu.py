@@ -918,6 +918,7 @@ def main():
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-armor-head", action="store_true", help="Controlled X3 helmet-chip health and reserve recovery")
     parser.add_argument("--probe-armor-terrain", action="store_true", help="Controlled X1 head/boot breakable-map interaction")
+    parser.add_argument("--probe-giga-crush", action="store_true", help="Controlled X2 body-weapon admission through the original menu")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
     parser.add_argument("--probe-preview", action="store_true", help="Capture reviewed weapon-preview palettes; requires full inventory")
     parser.add_argument("--x2-zero-parts", type=int, help="Controlled X2 recovered-part mask before menu initialization (0..7)")
@@ -1020,6 +1021,7 @@ def main():
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (armor_head_probe(game) if args.probe_armor_head else "") +
                           (armor_terrain_probe(game) if args.probe_armor_terrain else "") +
+                          (runpy.run_path(str(Path(__file__).with_name("giga_crush_probe.py")))["giga_crush_probe"](game) if args.probe_giga_crush else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
@@ -1075,6 +1077,7 @@ def main():
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
+                    controlledGigaCrush=args.probe_giga_crush,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,
                     controlledPlayerArmorPoseReload=args.reload_armor_pose_stage,

@@ -135,8 +135,9 @@ are **not implemented by the initial-hit damage rules**.
 - X2/X3 same-frame charge-release Jump is implemented and compared
   against scoped original traces below; the remaining wall/underwater paths
   still need dedicated comparison.
-- X2 Giga Crush energy/weapon and remaining X3 chip abilities. The body barrier
-  and its enhancement are implemented below.
+- X2 Giga Crush engine/weapon/presentation integration and remaining X3 chip
+  abilities. Its independent source controllers and CPU protocols are described
+  below; the body barrier and its enhancement are implemented below.
 - Blue/pink capsule controller integration and campaign chip restrictions.
 - Original-game traces of each ability and mixed-loadout regression coverage.
 
@@ -267,6 +268,72 @@ state/RNG and a boot break, with no ROM or late sprite-sheet creation. The demo'
 authored Penguin package has no breakable3C cells, so it is not the fixture for
 this controlled terrain smoke. Repeating the ROM-art export produced identical
 PNG and manifest bytes.
+
+## X2 Giga Crush source controllers (2026-11-28)
+
+`X2GigaCrushControl`, `X2GigaCrushBlastControl` and `X2GigaCrushEnergy` are
+independent source models in XSharpShared. They are not yet bound to Player,
+the equipment menu, renderers or incoming projectile contacts. Their presence
+must not be interpreted as a playable Giga Crush implementation.
+
+The Player state58 dispatcher at `$08:9E21` holds the current pose while moving
+X by facing-dependent40h horizontally and upward80h for30 updates. The next
+phase freezes native dispatchers, saves presentation state, requests sound56
+and allocates weapon0F. The later radius/window phases use distinct byte clocks
+and the original79/7A Player animation programs. Sound57 starts the expanding
+horizontal window. Restoring dispatchers precedes the60-update hold and final
+color countdown; the last phase returns to ordinary falling. Ambient pairs
+reserve small slots before consuming RNG. The model reports these requests;
+it does not consume hidden cosmetic RNG or create substitute engine effects.
+
+Weapon0F (`$01:9C7A..9CCE`) initializes only when its dispatcher resumes. Its
+integer center is camera+(128,112), while recycled slot fractions are retained.
+The collision half extents are127 pixels on each axis (254x254), not the full
+camera rectangle. Initialization starts a120-update timer without damage; later
+updates alternate damage flag01/00. Expiry requests routine0A/flag0A and cleanup
+occurs on the following update. Death also requests retirement. Common receiver
+row1 gives damage48 for column0F; other native resistance rows retain their own
+values. This does not establish universal damage48 against every boss/object.
+
+The converter at `$08:D979` accepts only incoming contacts whose native direct
+page is at least1318, i.e. the projectile pool. Ordinary enemy bodies in the
+D18 pool do not charge it. Body bit04 is required for conversion; the amount
+comes from projectile ID byte0A indexing `$06:B0E6`, before damage mitigation.
+It saturates at1C00 and requests sound18 only on the update reaching full charge.
+Half-point and other fractional increments must survive between contacts.
+The source instruction accepts any byte index, so the extraction receipt keeps
+its complete reachable512-byte ROM window; adjacent words are not thereby
+classified as meaningful projectile entries.
+
+The generic firing allocator runs before ammo admission. An occupied weapon pool
+must neither spend energy nor start the attack. Giga requires energy at least
+1C00. Its raw3800 cost empties the resource both normally and after the generic
+helmet/body05 halving rule. The firing branch does not retest body ownership:
+a controlled native menu can still fire an already owned/full resource after
+removing body04. The source capture includes this case and the below-full
+rejection, with equipment/energy writes explicitly identified as experimental
+setup rather than a controller-only acquisition route.
+
+`tools/parity/giga_crush_probe.py` is available through
+`capture_pause_menu.py --probe-giga-crush`. It restores a naturally initialized
+stage2 state, chooses the weapon through the native pause close transaction,
+and presses Shoot on the ground/in the air. It never forces the attack state,
+Player coordinates, camera or palettes. Instruction hooks record completed
+controller states separately from NMI frames: the native circle calculations
+can span multiple frames of lag, exposing intermediate values at frame end.
+The pure model advances once per native controller call, not once per NMI.
+
+Five tests verify capture hashes,684 completed Player updates across the ground,
+no-body and airborne experiments, source blast initialization/lifetime/damage
+flags, fractional energy boundaries/allocation failure and binary save/resume.
+The static converter cases do not substitute for live incoming-projectile
+comparisons. Full Player integration, mixed-part presentation, HDMA-equivalent
+composition, ambient actors/RNG allocation and optional native lag scheduling
+remain pending. Rebuild/check source bytes using:
+
+```powershell
+python tools/parity/extract_x2_giga_crush.py --rom <X2-USA-ROM> --check
+```
 
 ## X3 enhanced helmet recovery (2026-11-27)
 
