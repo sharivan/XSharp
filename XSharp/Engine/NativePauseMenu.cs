@@ -148,6 +148,7 @@ public abstract partial class BaseEngine
         if (nativePauseClock.Phase == NativePauseMenuPhase.Gameplay)
         {
             paused = false;
+            if(source==OriginalGame.X3)Player.ResumeHyperChargeMenu();
             return false; // The normal preparation path samples input and advances gameplay exactly once.
         }
         if (nativePauseClock.Phase == NativePauseMenuPhase.ExitReady)

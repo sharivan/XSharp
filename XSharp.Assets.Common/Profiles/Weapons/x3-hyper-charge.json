@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "hyper_charge",
+  "name": "Hyper Charge",
+  "energyCapacity": 7168,
+  "shotCost": 1024,
+  "energyUnitsPerPoint": 256,
+  "initialEnergy": 0,
+  "acceptEnergyDrops": false,
+  "usesFiringPose": false
+}

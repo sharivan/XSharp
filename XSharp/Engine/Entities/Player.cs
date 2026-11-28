@@ -3373,24 +3373,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
-    {
-        nativeArmFallRemainder = false;
-        armorAirDashControl?.Cancel();
-        armorAirDashMotionPrepared = false;
-        if (direction != Direction.NONE)
-            Direction = direction;
-
-        Engine.PlaySound(2, "X Hurt");
-
-        WallJumping = false;
-        jumping = false;
-
-        if (knockback)
-        {
-            Velocity = (Direction == Direction.RIGHT ? Physics.RecoilSpeedX : -Physics.RecoilSpeedX, Physics.RecoilSpeedY);
-            SetState(PlayerState.TAKING_DAMAGE, 0);
-        }
-    }
+        => DoHurtAnimationCore(direction,knockback,null);
 
     public void DoHurtAnimation(bool knockback = true)
     {
@@ -3404,13 +3387,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
+        byte? hyperCue=null;
         if (damage > 0)
         {
             Engine.AbsorbGigaCrushProjectile(attacker);
+            hyperCue=Engine.AbsorbHyperChargeDamage(damage.Floor());
             damage = ApplyArmorDamage(damage);
             if (damage == 0) return false;
         }
-        DoHurtAnimation(direction, attacker?.KnockPlayerOnHurt ?? true);
+        DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true,hyperCue);
 
         if (Health > 0 && Health - damage <= 0)
             Velocity = Vector.NULL_VECTOR;
@@ -3469,6 +3454,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void CancelBusterCharge()
     {
+        CancelHyperCharge();
         nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
         nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
@@ -3664,6 +3650,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
 
+        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeInput();return;}
         if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateX1BusterInput();
@@ -3793,6 +3780,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
+        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeEffects();return;}
         if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateX1ChargeEffects();

@@ -54,6 +54,7 @@ public abstract partial class BaseEngine
         if (id != null && (!specialWeapons.ContainsKey(id) || !session.WeaponEnergy.ContainsKey(id)))
             return false;
 
+        if(session.SelectedWeaponId!=id&&(NativeHyperChargeSelected||nativeHyperChargeRegistered&&id==HyperChargeWeaponId))Player?.ResetHyperCharge();
         session.SelectedWeaponId = id;
         return true;
     }

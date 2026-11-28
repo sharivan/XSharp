@@ -125,9 +125,9 @@ are **not implemented by the initial-hit damage rules**.
   X3 enhanced-helmet passive recovery is implemented below.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
-- X1 full gun-pose projection, native charge particles and contact artwork;
-  X3 chip Hyper Charge. X1 charge/wave and normal X2/X3 stored-shot controllers
-  now have host adapters, as described below.
+- X1 full gun-pose projection, native charge particles and contact artwork.
+  X3 chip Hyper Charge is integrated below. X1 charge/wave and normal X2/X3
+  stored-shot controllers now have host adapters, as described below.
 - X2/X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
   trails and exact native weapon-slot reuse. Basic and upgraded projectile
   simulation are implemented below; the optional eight/nine-part family capacity gates do
@@ -135,8 +135,8 @@ are **not implemented by the initial-hit damage rules**.
 - X2/X3 same-frame charge-release Jump is implemented and compared
   against scoped original traces below; the remaining wall/underwater paths
   still need dedicated comparison.
-- X2 Giga Crush HDMA/color composition and mixed-family
-  special poses; remaining X3 chip abilities. Giga's Player/weapon/resource
+- X2 Giga Crush mixed-family special poses and native lag/palette auditing.
+  Giga's HDMA/color composition, Player/weapon/resource
   integration, ambient actors/RNG and native X2 pose layers are implemented below, alongside the
   X3 body barrier and its enhancement.
 - Blue/pink capsule controller integration and campaign chip restrictions.
@@ -629,6 +629,86 @@ including a changed pixel and repeated calls for different layer classes.
 Five background-process tests also passed. The additional native boundary
 capture used the private desktop launcher and preserved the user's emulator
 configuration. See `tools/bizhawk/README.md` for background-launch details.
+
+## X3 arm-chip Hyper Charge (2026-11-28)
+
+Equipping `x3:enhanced` arms unlocks `hyper_charge` with an empty, fractional
+resource (1C00 raw units,28 displayed points). The native X3 pause menu already
+maps its H.Charge row to that ID. To test without collecting damage first:
+
+```text
+sv_cheats 1
+player_armor_arms x3:enhanced
+weapon_select hyper_charge
+weapon_energy hyper_charge 28
+```
+
+Use `XSHARP_ARMOR_ARMS=x3:enhanced` or a profile's initial armor slot for startup
+equipment. The existing weapon-energy command takes displayed points; C#
+`TrySetWeaponEnergy` takes raw units. No new environment/convar mechanism is
+introduced: the same equipment startup/runtime paths apply to this chip.
+
+`X3HyperChargeControl` is independent of graphics, audio, entities and a host.
+It ports `$04:AA46..AB60`'s separate +BE mode latch. Initial activation requires
+a full bar. Once active, a partial bar continues supplying stored full arm shots;
+ready mode tests held Shot, while a stored second shot still uses the existing
+pressed/buffered request. Switching away clears the activation and both stocks;
+switching back with a partial bar cannot reactivate it. The dispatcher's initial
+energy check tests whole points (high byte), so a subpoint remainder alone also
+disables the mode.
+
+Costs are applied after successful projectile allocation at the native animation
+emission marker, not on the input press. `$04:A55A`/`$06:B364` supply0400 raw units
+per emission. Native head+body mask05 halves that to0200; in mixed engine loadouts
+this discount requires both the X3 helmet and X3 body. A final admitted shot
+saturates the positive remainder at zero. Both first and second shots use the
+existing X3 firing poses, flying core/orbiters, charged projectile and fusion
+controllers rather than generic special-weapon projectiles.
+
+Accepted damage reaches the converter BEFORE body mitigation, following
+`$04:CD6A..CDDE`: signed-positive damage*0040, saturating at1C00. Chip absence,
+already-full resource and the active-mode latch reject conversion. Partial gain
+replaces the normal hurt cue with native0E; reaching full uses18. Ordinary
+energy drops cannot refill this resource. The existing pre-damage invincibility,
+no-clip and hurt-state checks run before absorption.
+
+Hyper uses the native Player palette clock and charge cue02. It does not spawn
+ordinary buster charge particles: `$01:84CD..851D` explicitly retires that actor
+for selected weapon12. The X3 menu's `$00:9FA4` restore path queues mode06,
+preserves stocks and partial energy and reinitializes palette/sound when leaving
+native ladder22. The adapter applies that path after the X3 menu's closing clock
+releases gameplay. Mode/stocks/animation clocks are part of the optional buster
+save extension, validated before changing live state. Removing/changing the arm
+chip cancels its pending requests without changing already emitted projectiles.
+
+The native CPU-entry fixture contains1,687 snapshots (seven241-update cases).
+Its comparison covers activation/ready/pair phases and each observed resource
+debit, including discounted shots, held input, partial-bar rejection and forced
+resource exhaustion. Setup changes only equipment, resource and weapon choice;
+the depletion case patches the resource before update26. It does not write
+coordinates, camera or controller states. The attempted shoulder-switch case did
+not actually change weapons, and therefore does not prove native switching.
+The enclosing capture was interrupted by a goal pause after all probe rows had
+been written; its receipt documents that limit rather than claiming a completed
+video run. Switching and menu mode06 are backed by their original code plus
+host/controller tests. No whole-stage video, arbitrary wall/underwater behavior
+or complete native weapon-pool/lag equivalence is claimed by this fixture.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X3-USA-ROM> --bizhawk <EmuHawk.exe> --state <playable-native-state> --wait-frames 0 --probe-hyper-charge --output <new-private-directory>
+python tools/parity/extract_armor_source.py --rom-dir <ROM-directory> --check
+dotnet test XSharp.Tests --filter "FullyQualifiedName~Hyper"
+```
+
+Validation:967 focused armor/buster/Hyper/Giga/barrier/scheduling/native-menu
+tests passed, one optional test skipped; all27 capture-tool tests passed. A
+muted imported-Penguin engine run with the original weapon-slot budget verified
+raw-damage conversion, both discounted delayed debits, buffered second firing,
+native X3 menu restore, save/load followed by matching controller/projectile/RNG
+continuation, selection/equipment gates and unchanged sound/sheet cache counts.
+It had no runtime ROM dependency. The same core integration also passed with a
+custom menu. These are source-controller and engine integration checks, not a
+claim of full original-game audio/video/lag equivalence.
 
 ## X3 enhanced helmet recovery (2026-11-27)
 

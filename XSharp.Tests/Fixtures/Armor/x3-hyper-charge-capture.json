@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "traceSha256": "8e66f19b55c5c348d103ea43dead049c8755e1758ab11918209c97975345a2e9",
+  "scriptSha256": "07f57aef9c2b5ff08c94c365c23ec9645f852e3e9e7293550efb0dfca975da5f",
+  "scope": "1687 CPU-entry snapshots (7 cases,241 updates each). Setup writes only equipped inventory, resource and selected weapon; drain additionally patches resource before update26. Source stage was already playable. No coordinate, actor-state or camera writes. Logic-only; armor palette/video fidelity is not covered. The switch shoulder inputs did not change weapons, so that case does not validate switching. Probe CSV completed; enclosing capture was interrupted during a goal pause before its final report."
+}

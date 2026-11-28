@@ -922,6 +922,7 @@ def main():
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-armor-head", action="store_true", help="Controlled X3 helmet-chip health and reserve recovery")
+    parser.add_argument("--probe-hyper-charge", action="store_true", help="Controlled X3 Hyper Charge inventory/energy and normal Shot inputs; logic-only")
     parser.add_argument("--probe-armor-terrain", action="store_true", help="Controlled X1 head/boot breakable-map interaction")
     parser.add_argument("--giga-window-boundaries", action="store_true", help="Controlled Player-relative Y writes to isolate Giga window boundary arithmetic")
     parser.add_argument("--giga-raster", action="store_true", help="Capture completed X2 Giga window/PPU buffers at the native Player dispatcher")
@@ -1034,6 +1035,7 @@ def main():
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (armor_head_probe(game) if args.probe_armor_head else "") +
+                          (runpy.run_path(str(Path(__file__).with_name("hyper_charge_probe.py")))["hyper_charge_probe"](game) if args.probe_hyper_charge else "") +
                           (armor_terrain_probe(game) if args.probe_armor_terrain else "") +
                           (runpy.run_path(str(Path(__file__).with_name("giga_crush_probe.py")))["giga_crush_probe"](game,args.giga_pose_armor,args.giga_raster,args.giga_window_boundaries) if args.probe_giga_crush else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
@@ -1093,6 +1095,7 @@ def main():
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
                     controlledGigaCrush=args.probe_giga_crush,controlledGigaRaster=args.giga_raster,controlledGigaWindowBoundaries=args.giga_window_boundaries,
                     controlledGigaPoseArmor=args.giga_pose_armor,
+                    controlledHyperCharge=args.probe_hyper_charge,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,
                     controlledPlayerArmorPoseReload=args.reload_armor_pose_stage,

@@ -274,6 +274,62 @@
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "ranges": [
         {
+          "address": "04AA46",
+          "length": 283,
+          "bytes": "ADCC1F293FD00264BEA6BE7C54AA5CAABFAA3DAB4AABA502C92CF05CA533C912D056ADCC1F297FC95CF01DA92004ACA98014ACA90414ACF03F648E648F64B7645B645A64824CD6B6A90285BEA90204ACA90404ACD00320A2B6A98004AC6457A904855B855A2CB21F1004A9088002A9048582A902222B800160A56ED079A5A33075A502C90EF06FC94AF06BC94EF067C94CF063C950F05FC95CF05BC95EF057A67DF006A92004AC804DA5378940F047A90104ACA902858E858F2CB21F100485B7800264B720EBADD01F5016A90804ACA9068559A90885A9648EA905222B8001801164902073A8800A201FAED00964902088A8A90485BE60A58E058F05B7D004A90285BE60A502C922D00160A58EF004A9028002A90485BE4C92AA60",
+          "sha256": "4EA1C5598F16DAE366A9F5F1EC485A086E20173222A59DEE48353F3708700514",
+          "interpretation": "Hyper Charge dispatcher +BE: whole-point high byte zero cancels mode; initial activation requires full resource. Ready mode tests HELD Shot, not a fresh edge. First/second stock emptiness returns active mode to ready without requiring another full bar."
+        },
+        {
+          "address": "04A55A",
+          "length": 127,
+          "bytes": "5A08C220E21029FF008D0600AE0B0AF065BD52B38D0200ADD11F290500C90500D0034E0200BDB91F29FF3FF04D38ED02001003A900000900C09DB91F9C0400AD060029FF00C90400D02CBD68B38D0200ADD11F890100F0034E0200BDB91F29FF3F38ED02001003A900000900C09DB91FA90B008D0400287A1860287AE20360",
+          "sha256": "32612EF7A99D92FE6692D26FF9CE539766F6BDA9FFC43BD268ADB9C791A85332",
+          "interpretation": "Weapon emission cost: selected12 uses0400 from DB06 B364; normal head+body mask05 halves it. Any positive14-bit remainder admits allocation, with subtraction saturating at zero. Dispatcher separately rejects subpoint-only energy before input."
+        },
+        {
+          "address": "06B364",
+          "length": 2,
+          "bytes": "0004",
+          "sha256": "4F35212D12F9AD2036492C95F1FE79BAF4EC7BD9BEF3DFFA7579F2293FF546A4",
+          "interpretation": "Hyper Charge per-emission cost0400 (little endian)."
+        },
+        {
+          "address": "04CD6A",
+          "length": 116,
+          "bytes": "E220C210A526F0F330F1EE080AEE620AA5268D00009C0100AD8E0AD057ADD71F8920F050AD840A8980D049C220ADCB1F29FF3FC9001CB03CEE0100A900C01CCB1FA52629FF000A0A0A0A0A0A186DCB1FC9001C9019CE0100CE0100A91800222B8001E220A9020C840AC220A9001C0900C08DCB1F",
+          "sha256": "6C701D53E1498BB628ED3A572F8C5CCE11C007D4302F6B0A22E1CC6267F84EE9",
+          "interpretation": "Accepted signed-positive damage reaches arm-chip resource BEFORE body mitigation. Chip20, X-only and inactive-mode gates; add damage*0040 to lower14-bit resource, clamp1C00. Partial refill cue0E; reaching full requests18 instead of ordinary hurt cue."
+        },
+        {
+          "address": "04B0A5",
+          "length": 32,
+          "bytes": "A533C912D01964BEA98614AC648E648F64B76458645B645A64572076AD800060",
+          "sha256": "CA889DB8F811BE052727F2ECD360C5F07BA479E58461AC57EFF9788BF1AE8D15",
+          "interpretation": "Leaving selected weapon12 clears Hyper mode, active/full flags, both stored shots and common charge palette/sound state. Returning with a partial bar does not restart activation."
+        },
+        {
+          "address": "04B0C5",
+          "length": 63,
+          "bytes": "A533F00CC912F02E64B7A90C8582802EA557C9C99028A9C98557ADB21F300DADD11F8902F018A90485828012A9088582A90285B780086458645B645A648260",
+          "sha256": "A7B25C1FE73E3CF50E4FE64A81FDFE4F91D67183551E2FDE7E2970570C6E2972",
+          "interpretation": "Entering a selected Hyper weapon clears the common charge dispatcher, palette program/timer and palette level. Menu restore separately preserves the stock bytes and queues mode06."
+        },
+        {
+          "address": "009FA4",
+          "length": 39,
+          "bytes": "AD0B0AC912D020AF05BE7FF01AAF02BE7F8D660AAF03BE7F8D670AAF04BE7F8D8F0AA9068D960A",
+          "sha256": "86A8FEF801A0AFD09204FCDA57E454B24D5D6D8E7BCF9FD4F3B923A4474DF596",
+          "interpretation": "Native X3 menu restore: if the selected weapon is12 and saved mode was active, restore all three stock bytes and queue Hyper phase06. AA/AB phase06 waits in native ladder state22, then reinitializes palette/sound while preserving stocks and partial energy."
+        },
+        {
+          "address": "0184CD",
+          "length": 80,
+          "bytes": "AD0B0A8533A96F851664116410A9002267B904AD2F0A851EADFF09297FF028AD0B0AC912F021C51FF0100500F00CA51EC98C9008A98C851E8002C61EAD300AC90CF004C904B009A9011C7D0A5C28D902",
+          "sha256": "CD31B6CC681FC8C93CEFE3FC9FFB90746465FFA7BD3C3B590EB6B2AB2D7848E0",
+          "interpretation": "The common buster charge-particle actor explicitly retires when selected weapon is12; Hyper Charge uses Player palette and native charge sound without that particle actor."
+        },
+        {
           "address": "04823C",
           "length": 8,
           "bytes": "20E0A9A602FC4B82",

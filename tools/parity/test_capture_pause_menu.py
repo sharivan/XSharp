@@ -8,6 +8,17 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_hyper_setup_never_forces_player_motion_or_controller_state(self):
+        import runpy,re
+        probe=runpy.run_path(str(Path(__file__).with_name("hyper_charge_probe.py")))["hyper_charge_probe"]
+        with self.assertRaises(ValueError):probe("X2")
+        source=probe("X3")
+        addresses=re.findall(r'memory\.write_u(?:8|16_le)\((0x[0-9A-Fa-f]+)',source)
+        self.assertEqual({"0x1FD1","0x1FD7","0x1FCB","0xA0B"},set(addresses))
+        self.assertIn('tick==26',source)
+        self.assertIn('0x04AA46',source)
+        self.assertNotIn("@",source)
+
     def test_charge_particle_probe_only_sets_inventory_and_labels_the_previous_draw(self):
         for game, writes in (("X2", 1), ("X3", 2)):
             source = capture.charge_particle_probe(game)

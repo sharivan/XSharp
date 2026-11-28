@@ -27,6 +27,7 @@ public partial class Player
 
     private void UpdateNativeBusterInput()
     {
+        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeInput();return;}
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
@@ -85,6 +86,7 @@ public partial class Player
 
     private void UpdateNativeChargeEffects()
     {
+        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeEffects();return;}
         var state = NativeBusterChargeState;
         if (state.PaletteLevel == 0)
         {
