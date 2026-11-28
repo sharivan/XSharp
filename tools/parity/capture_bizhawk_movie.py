@@ -9,9 +9,15 @@ import csv
 import hashlib
 import json
 import shutil
+import runpy
 import subprocess
 import zipfile
 from pathlib import Path
+
+
+_BACKGROUND = runpy.run_path(str(Path(__file__).resolve().parents[1] / "bizhawk" / "background_process.py"))
+BackgroundProcess = _BACKGROUND["BackgroundProcess"]
+run_background = _BACKGROUND["run_background"]
 
 ROM_SHA1 = "637079014421563283CDED6AEAA0604597B2E33C"
 
@@ -255,7 +261,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
         startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = 0
     with (output / "process.log").open("w", encoding="utf-8") as log:
-        subprocess.run(command, cwd=bizhawk.parent, stdout=log, stderr=log, startupinfo=startup,
+        run_background(command, cwd=bizhawk.parent, stdout=log, stderr=log, startupinfo=startup,
                        timeout=timeout, check=True)
     if sha256(movie) != source_hash or sha256(config_path) != config_hash:
         raise RuntimeError("Source movie or user configuration changed during capture.")

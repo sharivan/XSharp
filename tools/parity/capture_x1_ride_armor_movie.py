@@ -5,10 +5,16 @@ import argparse
 import hashlib
 import json
 import shutil
+import runpy
 import subprocess
 import zipfile
 from pathlib import Path
 
+
+
+_BACKGROUND = runpy.run_path(str(Path(__file__).resolve().parents[1] / "bizhawk" / "background_process.py"))
+BackgroundProcess = _BACKGROUND["BackgroundProcess"]
+run_background = _BACKGROUND["run_background"]
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
@@ -69,7 +75,7 @@ def main():
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
     with (output / "process.log").open("w") as log:
-        subprocess.run(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, timeout=args.timeout, check=True)
+        run_background(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, timeout=args.timeout, check=True)
     if original_config_hash != digest(user_config) or original_movie_hash != digest(movie):
         raise RuntimeError("The source movie or user configuration changed.")
     if (output / "error.txt").exists():

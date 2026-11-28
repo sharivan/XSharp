@@ -13,6 +13,11 @@ import shutil
 import subprocess
 import zipfile
 
+
+_BACKGROUND = runpy.run_path(str(Path(__file__).resolve().parents[1] / "bizhawk" / "background_process.py"))
+BackgroundProcess = _BACKGROUND["BackgroundProcess"]
+run_background = _BACKGROUND["run_background"]
+
 REVISIONS = {
     "449A00631208FBCC8D58209E66D0D488674B7FB1": "X1",
     "C65216760BA99178100A10D98457CF11496C2097": "X1",
@@ -1057,7 +1062,7 @@ def main():
     environment = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")
     try:
         with (output / "process.log").open("w") as log:
-            process = subprocess.Popen(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
+            process = BackgroundProcess(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, env=environment)
             print("BizHawk PID", process.pid, flush=True)
             try:
                 timeout = args.timeout_seconds or (600 if args.probe_buffering or args.probe_meters or args.probe_opening_input or args.probe_reserve_transfer or args.probe_restore_contexts or args.probe_exit_restore_contexts else 180)
