@@ -54,6 +54,17 @@ Unlike the Kuwanger art recipe, this actor uses fully available packet tiles
 without transparent-padding assumptions. Solid support and boarding use engine
 collision adapters, whose ordering is not yet certified against the original.
 
+The arrow-facing correction translates native global OBJ flip40 as Left relative
+to the extracted right-facing horizontal frame; flag0 is Right. Previously the
+mapping was inverted. `$29:B9EB..BA17` copies the native flags from
+`$06:DBED` directly into the actor's X/Y flip bits. Five production-actor tests
+cover all initial routes, native idle frame selection and unchanged displacement;
+all five fail before the correction and pass afterward. This is scoped facing
+validation, not whole-object parity. Thruster/helper integration remains open:
+`$29:B824..B87C` allocates three small actors10, and `$29:BA18..BA43` updates
+their requests from `$06:DBCD`. The latter enables the opposite side's flame
+for horizontal travel; it must be ported with its native activation/animation.
+
 The demo compiles with both object modules. A separate metadata smoke loaded both
 object types and extracted resources without initializing an engine, renderer or
 audio device. It also checked that their assemblies do not reference enemy/boss
