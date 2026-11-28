@@ -107,6 +107,11 @@ open at the world-controller level. Native acquisition eligibility/resource side
 effects now have an API and16 regenerated trilogy stage bindings; see
 `docs/parity/armor-capsules.md`. `AddCapsule` still needs its native entry/dialogue/
 beam/reward/exit controller and exporter wiring; API tests do not close that work.
+Acquisition ownership now uses GameManager's existing collection state separately
+from equipped parts. It survives unequipping, mixed-family replacements and
+session/full-state restoration, and preserves X3's single native collected chip.
+Console/startup equipment remains free authoring and does not implicitly collect
+capsules. This fixes progression policy but does not implement the world sequence.
 The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.

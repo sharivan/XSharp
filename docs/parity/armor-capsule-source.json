@@ -314,6 +314,20 @@
           "interpretation": "Initialization overwrites event XY with integer stage position words fromDB06:CCBE."
         },
         {
+          "address": "13C145",
+          "length": 284,
+          "bytes": "A603D008E603A9002267B904AD8E0AD05EA9B68520A9CC85212231CB04F050A9F1226D8500EE4F1FA9048502640322CAD104C220AD6E1E8F00F07FAD701E8F02F07FAD781E8F04F07FAD7E1E8F06F07FADAE1F29FF000A0AAABD9FCDF00F8D6E1E8D701EBDA1CD8D781E8D7E1EE220224AB90460A6037CBEC1C4C1EEC1FEC1C220ADAE1F29FF000A0AAABD9FCDF013AD5D1ECD7A1ED008AD601ECD7C1EF003E22060E220A902850360A9048503A95C22008001A9012267B904A50F100DA9068502640322BFD4044C91C5224AB90460A603D01FAFFFCF7FF011A9088502A9108503A9022267B9044C61C2E603A9022267B904AFFFCF7FD01FAD8E0AD01AA9BA8520A9CC85212231CB04F00CA908850264038D080AEE4F1F224AB90460",
+          "sha256": "428AA72018D95E6B6274D31D3539D9DFF01483730F1E4523923DA620476514E3",
+          "interpretation": "World-controller lead: state02 checks0A8E and helper04CB31 withDB06:CCB6 before commandF1,1F4F increment and camera-bound save/apply. State04 waits for camera stability, calls message5C, selects animation1 and advances to state06 on animation flag80. State06 selects animation2; refusal routes to state08/substate10, otherwise helper04CB31 withCCBA gates state08/substate00 and player0A08=08. These are source branches for the pending host controller, not a running world-capsule implementation."
+        },
+        {
+          "address": "13C591",
+          "length": 44,
+          "bytes": "22A7D802D023FE0000A95C9D0A00A5119D1100AFFFCF7F9D0B00C221A508690A009D0800A5059D0500E23060",
+          "sha256": "1F20BF3581860C81653E1EEEF634FF7416C257921FAAAB5312FB9265EB56E51B",
+          "interpretation": "The source helper allocates actor5C, not reward actor4E. Successful allocation copies flags11, the refusal byte into0B, integer parent X and Y+10. Allocation failure skips creation. Its exact presentation/controller still requires separate extraction."
+        },
+        {
           "address": "05C7C0",
           "length": 119,
           "bytes": "A50B0AAA7CC7C7D9C7E0C7F3C708C82EC824C82EC82EC824C8A9188DEE09803BEEE80A9CF20A9CF30A9CE90AA95D8DF80A8028EE080B9C120BA9018D130B9C090BA95D8D180B8013EE280B9C320BA9028D330B9C290BA95D8D380BA60BBDFDBB0CD11F60A9FF0CCC1FA9020C840AA60BBDFDBB0CD71F60",

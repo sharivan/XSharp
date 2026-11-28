@@ -14,8 +14,21 @@ public abstract partial class BaseEngine
         if (enhanced && game != OriginalGame.X3) throw new ArgumentException("Only X3 capsules grant enhancement chips.");
         var equipment = PlayerArmorEquipment;
         var part = equipment.Get(slot);
-        return game == OriginalGame.X3 ? X3ArmorCapsulePolicy.Inspect(equipment, slot, enhanced) :
-            part?.Game == game ? ArmorCapsuleAdmission.AlreadyAcquired : ArmorCapsuleAdmission.Available;
+        if (GameManager?.OwnsArmorUpgrade(game, slot, enhanced) == true) return ArmorCapsuleAdmission.AlreadyAcquired;
+        if (game != OriginalGame.X3)
+            return part?.Game == game ? ArmorCapsuleAdmission.AlreadyAcquired : ArmorCapsuleAdmission.Available;
+        // Native1FD1/1FD7 are acquired-part/chip flags. Mixed fangame equipment
+        // may unequip or replace those parts, so inventory remains authoritative
+        // for capsule eligibility without changing the freely authored loadout.
+        if (GameManager != null)
+            foreach (var candidate in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            {
+                if (GameManager.OwnsArmorUpgrade(game, candidate, true))
+                    equipment = equipment.With(candidate, new(game, true));
+                else if (equipment.Get(candidate)?.Game != game && GameManager.OwnsArmorUpgrade(game, candidate))
+                    equipment = equipment.With(candidate, new(game));
+            }
+        return X3ArmorCapsulePolicy.Inspect(equipment, slot, enhanced);
     }
 
     public ArmorCapsuleAdmission InspectX3ArmorCapsule(ArmorParts slot, bool enhanced = false) =>
@@ -28,6 +41,7 @@ public abstract partial class BaseEngine
         // Validate the slot before returning for a missing host session.
         var admission = InspectArmorCapsule(game, slot, enhanced);
         if (GameManager == null || admission != ArmorCapsuleAdmission.Available) return false;
+        if (!GameManager.RecordArmorUpgrade(game, slot, enhanced)) return false;
         EquipArmor(slot, new(game, enhanced));
         // $05:C824..C836 writesFF to the HIGH byte of the1FCB resource for
         // the arm chip. The ordinary HUD clamps that request to its full bar.

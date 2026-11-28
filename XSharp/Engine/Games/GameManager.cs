@@ -199,6 +199,30 @@ public abstract class GameManager
     public virtual void CompleteStage(string levelId) { }
     public virtual bool TryCollect(PersistentItemKind kind, string itemId) => Context.CollectedItems.Add(itemId);
     public bool WasCollected(string itemId) => Context.CollectedItems.Contains(itemId);
+    /// <summary>Native reward ownership survives equipment changes and level reloads.
+    /// Authoring EquipArmor calls do not implicitly collect a capsule.</summary>
+    public bool OwnsArmorUpgrade(OriginalGame game, ArmorParts slot, bool enhanced = false) =>
+        Context.CollectedItems.Contains(ArmorUpgradeKey(game, slot, enhanced));
+
+    /// <summary>Record a reward already admitted by the engine's capsule policy.
+    /// Reuses the existing session collection state and version-one save format.</summary>
+    internal bool RecordArmorUpgrade(OriginalGame game, ArmorParts slot, bool enhanced)
+    {
+        if (!Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, enhanced))) return false;
+        // A native chip implies ownership of its underlying normal part, even
+        // when that part was supplied by a startup/test configuration.
+        if (enhanced) Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, false));
+        return true;
+    }
+
+    private static string ArmorUpgradeKey(OriginalGame game, ArmorParts slot, bool enhanced)
+    {
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (slot is not (ArmorParts.Helmet or ArmorParts.Body or ArmorParts.Arms or ArmorParts.Legs))
+            throw new ArgumentOutOfRangeException(nameof(slot), "Select one armor slot.");
+        if (enhanced && game != OriginalGame.X3) throw new ArgumentException("Only X3 parts have enhancement chips.", nameof(enhanced));
+        return $"@armor-upgrade/{game}/{slot}/{(enhanced ? "enhanced" : "normal")}";
+    }
     public string CaptureState()
     {
         if (Context is CampaignContext campaign && campaign.NativeX1Reserves is { } native)
