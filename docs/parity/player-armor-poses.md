@@ -88,8 +88,9 @@ X3 has46 exact matches among55 captured equipment/pose combinations. The
 remaining nine retain visible atlas differences (2..84 indexed pixels). X2
 has one exact match among30 combinations; the other29 differ by1..141 pixels.
 The runtime bindings use the reviewed corresponding pose and pivot, but do
-not claim to repair every pixel of the pre-existing authored atlas. The source
-art differences remain separate work. No capture of these special poses proves
+not claim to repair every pixel of the pre-existing authored atlas. These
+historical diagnostics remain unchanged; the validated native overrides below
+now replace the available layers at runtime. No capture of these special poses proves
 wall behavior, capsule transitions or whole-stage replay parity.
 
 `NativeArmorPoseAtlas` maps semantic native images into each source family's
@@ -105,3 +106,45 @@ retain the prior mixed presentation while their semantic adaptation is pending.
 The retained X2 wall trace and source receipt are linked in
 [`player-armors.md`](../development/player-armors.md). X3 live wall capture and
 capsule-initialized visual references remain separate open work.
+
+## Native special-pose layer replacements
+
+`extract_native_armor_pose_layers.py` reuses the retained PPU data and validates
+each base/helmet/arm/leg/body assembly independently against consecutive OAM.
+It extracts73 X2 layers and120 X3 layers, with a shared integer-origin pivot32
+on64px canvases. Native OAM composition agrees with the runtime layer order
+(base, arms, legs, body) for all136 retained composite rows, including duplicate
+references from the second X3 capture. The X3 native white indices1/13 map to
+Player.PALETTE13/1, preserving their color identity through indexed charge fades.
+This does not establish full native palette-clock parity for every mixed profile.
+
+The new resource-only assets are precached with Player. Selection and rendering
+only read the already built frames; source-family overlays remain independently
+selectable. The existing authored frames remain fallback for X2 helmet, body
+and legs on images95..98 (12 missing native layers), and for unsupported X1
+hybrid actions. X3 has all120 layers for the17 firing and7 upward-dash images.
+Ordinary poses and the full three-armor audit remain separate work.
+
+Receipts: [X2](armor-poses/x2-native-layers.json),
+[X3](armor-poses/x3-native-layers.json). They retain every ROM assembly, source
+row, PPU hash, bounds, pivot, atlas hash and explicit fallback list. Regenerate
+using the private capture root rather than starting another emulator:
+
+```powershell
+$captureRoot = "$env:TEMP/xsharp-armor-research"
+python tools/parity/extract_native_armor_pose_layers.py --rom-dir XSharp/Assets/ROMs `
+  --x2-capture "$captureRoot/X2-player-armor-poses-full-corpus-20261127" `
+  --x3-capture "$captureRoot/X3-player-armor-poses-full-corpus-20261127" `
+  --x3-capture "$captureRoot/X3-player-armor-poses-complete-air-20261127" --check
+```
+
+Omit `--check` to regenerate assets, receipts and C# frame metadata. Conflicting
+duplicate layers, wrong facing, canvas overflow or any absent OAM assembly fail
+the extraction. Older unvalidated wall captures are not accepted as substitutes.
+
+Validation: regeneration `--check` passed,619 focused engine tests passed
+(one existing skip), and34 actual D3D9 image tests passed. The two added GPU
+cases read back every pixel in all193 extracted indexed layers and their32px
+origin. The muted real-engine Sponge smoke also completed a full Item Tracer
+use/save-restore cycle with no late assets or runtime ROM reads, exercising the
+new player precache resources. These checks do not establish full-stage parity.

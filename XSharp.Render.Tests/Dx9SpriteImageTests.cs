@@ -170,6 +170,41 @@ public sealed class Dx9SpriteImageTests
         sheet.ReleaseCurrentTexture();
     });
 
+    [Theory]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void ExtractedNativeArmorLayersPreserveEveryIndexedPixelAndTheirSharedOrigin(OriginalGame game) => WithDevice((engine, device) =>
+    {
+        string resource = $"Sprites.X.{game}NativeArmorPoses.png";
+        using var stream = engine.OpenAssetForPrecache(resource);
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        var colors = XSharp.Engine.Entities.Player.PALETTE;
+        using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+        using var palette = engine.NewPalette(paletteTexture, colors.Length);
+        for (int i = 0; i < colors.Length; i++) palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet(); sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset(resource);
+        foreach (var entry in ExtractedArmorPoseLayers.Frames.Where(entry => entry.Game == game))
+        {
+            var frame = sheet.AddFrame(entry.Source, XSharp.Engine.Consts.HITBOX);
+            Assert.Equal(-32, frame.BoundingBox.Left.Floor());
+            Assert.Equal(-32, frame.BoundingBox.Top.Floor());
+            var data = frame.Texture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+                {
+                    var pixel = bitmap.GetPixel(entry.Source.Left.Floor() + x, entry.Source.Top.Floor() + y);
+                    int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                    byte expected = (byte)(index < 0 ? 0 : index);
+                    Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                }
+            }
+            finally { frame.Texture.UnlockRectangle(); }
+        }
+        sheet.ReleaseCurrentTexture();
+    });
+
     [Fact]
     public void X2ArmProjectileAtlasCropsRetainVisibleSourcePixels() => WithDevice((engine,device) =>
     {

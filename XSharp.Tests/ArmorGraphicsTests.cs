@@ -82,6 +82,39 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void ExtractedNativeLayersReplaceOnlyValidatedPosesAndRetainMixedOrigins()
+    {
+        var sheet = new MemorySheet();
+        engine.BuildNativePlayerArmorGraphics(sheet);
+        engine.BuildExtractedPlayerArmorGraphics(sheet, OriginalGame.X2);
+        engine.BuildExtractedPlayerArmorGraphics(sheet, OriginalGame.X3);
+        int count = sheet.FrameCount;
+        foreach (var entry in ExtractedArmorPoseLayers.Frames)
+        foreach (var pose in NativeArmorPoseAtlas.Poses.Keys.Where(pose => pose.Upward == entry.Upward && pose.Image == entry.Image))
+        {
+            if (entry.Part == ArmorParts.None && pose.Game != entry.Game) continue;
+            var equipment = entry.Part == ArmorParts.None ? ArmorLoadout.Empty :
+                ArmorLoadout.Empty.With(entry.Part, new(entry.Game));
+            Assert.True(engine.TryGetNativePlayerArmorLayers(pose, equipment, out var layers));
+            var frame = entry.Part switch
+            {
+                ArmorParts.Arms => layers.Arms, ArmorParts.Body => layers.Body,
+                ArmorParts.Legs => layers.Legs, _ => layers.Base
+            };
+            Assert.Equal(entry.Source, frame.SourceBox);
+            Assert.Equal(new Vector(-32, -32), frame.SourceBox.Mins);
+            Assert.Equal(XSharp.Engine.Consts.HITBOX, frame.Hitbox);
+        }
+        Assert.Equal(count, sheet.FrameCount);
+        var fallback = new NativeArmorPose(OriginalGame.X2, false, 98);
+        Assert.True(engine.TryGetNativePlayerArmorLayers(fallback,
+            ArmorLoadout.Empty.With(ArmorParts.Helmet, new(OriginalGame.X2)), out var retained));
+        Assert.True(ArmorSpriteAtlas.TrySource(NativeArmorPoseAtlas.Poses[fallback], ArmorParts.Helmet,
+            OriginalGame.X2, out var expected, NativeArmorPoseAtlas.Poses[fallback]));
+        Assert.Equal(expected, retained.Base.SourceBox);
+    }
+
+    [Fact]
     public void UpwardDashHasSevenDistinctNativeFramesAndRetainsUnsupportedHybridPresentation()
     {
         var sheet = new MemorySheet(); engine.BuildNativePlayerArmorGraphics(sheet);
