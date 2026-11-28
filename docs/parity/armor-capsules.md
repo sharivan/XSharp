@@ -127,7 +127,8 @@ The source receipt also retains `$13:C145..C260` and `$13:C591..C5BC`:
   Success sends commandF1, increments1F4F, saves camera-bound words at7FF000..6
   and applies nonzero stage-specific bounds fromDB06:CD9F.
 - State04 first waits for camera X/Y to match their previous values when its
-  stage-bound table is nonzero. It requests message5C through018000, selects
+  stage-bound table is nonzero. It queues audio5C through018000 at13:C1F4 (not a
+  dialogue-message request), selects
   capsule animation1, then advances to state06 when animation flag80 is observed.
 - State06 selects animation2. A nonzero refusal byte7FCFFF routes to state08,
   substate10, without the normal player-entry gate. Otherwise it waits for0A8E
@@ -137,9 +138,25 @@ The source receipt also retains `$13:C145..C260` and `$13:C591..C5BC`:
   controller/art must be reviewed rather than treating the extracted reward
   overlay as the hologram. A failed allocation skips this child.
 
-These are static source findings. The generic meaning of0A8E, all later state08
-substates, native dialogue presentation and the host world controller remain to
-be completed; no original-frame or hosted cutscene claim follows from this list.
+The particle/palette helpers of state08 now have a device-free C# port,
+`X3ArmorCapsulePulseControl`, for13:C46F..C587. It preserves old-period reload
+ordering, the eight initial particle bursts, subsequent three-burst growth,
+one-burst recession, four allocation attempts and RNG only on successful
+allocation. Native palette-resource IDs are emitted rather than guessed RGB tints.
+Snapshot restoration preserves both partially elapsed clocks and rejects invalid
+counters before replacing state. These helpers are not yet wired to a world
+capsule; they neither admit a player nor award equipment by themselves.
+Seventeen device-free cases passed, including allocation capacity0..4, exact
+early growth/palette update boundaries, normal/chip palette IDs, both clamps,
+mid-cycle snapshot continuation and rejection of malformed counters. The broader
+capsule/armor/helmet/command-dash group passed187 cases. No native frame-trace
+or rendered beam equivalence is claimed by those source-derived tests.
+
+The generic meaning of0A8E, the enclosing state08 sequence, native dialogue
+presentation and the host world controller remain to be completed. Actor5C's
+entry05:C837 uses sprite89, separately from capsule88/reward4E. The earlier note
+calling018000 a dialogue service was incorrect: that entry is the native audio
+queue. No original-frame or hosted cutscene claim follows from these static leads.
 
 ## Validation
 
