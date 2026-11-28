@@ -29,6 +29,7 @@ public abstract partial class BaseEngine
     }
     private bool UsesX2Body => PlayerArmorEquipment.Body?.Game==OriginalGame.X2 &&
         (GameManager?.Context.ArmorEquipment!=null||PlayerArmor.SourceGame==OriginalGame.X2||PlayerProfile.SourceGame==OriginalGame.X2);
+    internal bool CanUseNativeGigaCrush=>nativeGigaCrushRegistered&&UsesX2Body;
     internal void SynchronizeArmorWeapons()
     {
         SynchronizeHyperCharge();
