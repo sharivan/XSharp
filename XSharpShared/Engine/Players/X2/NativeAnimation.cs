@@ -11,7 +11,12 @@ internal sealed class NativeAnimation
     public byte Id { get; private set; }
     public byte Remaining { get; private set; }
     private int entry;
-    private NativeAnimationScript Script => Sheet==0 ? X2PlayerAnimationData.Get(Id) : BusterAnimationData.Get(Sheet, Id);
+    private NativeAnimationScript Script => Sheet switch
+    {
+        0 => X2PlayerAnimationData.Get(Id),
+        0x83 => X2GigaCrushData.AmbientAnimation(Id),
+        _ => BusterAnimationData.Get(Sheet, Id)
+    };
     public byte Flags => Script.Entries[entry].Flags;
     public byte Frame => Script.Entries[entry].Frame;
     public bool Marker => (Flags & 128) != 0;

@@ -7,6 +7,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
@@ -24,6 +25,7 @@ public sealed partial class LadderGapPhysicsTests
     {
         var manager=new DemoGameManager("giga",new LevelDefinition("stage",()=>new MemoryStream()));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,manager);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine,new RNG());
         engine.PrepareNativeArmorWeapons();engine.EquipArmor(ArmorParts.Body,new(OriginalGame.X2));
         Set("freezingSpriteExceptions",new EntitySet<Sprite>());
         var stream=new Mock<ISoundStream>();var channel=new Mock<SoundChannel>(1f);
@@ -36,8 +38,12 @@ public sealed partial class LadderGapPhysicsTests
         var sheets=(List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",flags)!.GetValue(engine)!;
         var names=(Dictionary<string,int>)typeof(BaseEngine).GetField("spriteSheetsByName",flags)!.GetValue(engine)!;
         names["X Weapons"]=sheets.Count;sheets.Add(sheet);
+        var ambient=new Sheet();var sequence=ambient.AddFrameSquence("Ambient");
+        for(int i=0;i<9;i++)sequence.AddFrame(new Box(-128,-128,256,256),Box.EMPTY_BOX);
+        names["X2 Giga Ambient"]=sheets.Count;sheets.Add(ambient);
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
         actions[typeof(X2GigaCrushWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X2GigaCrushWeapon)){Called=true};
+        actions[typeof(X2GigaAmbientEffect).AssemblyQualifiedName!]=new PrecacheAction(typeof(X2GigaAmbientEffect)){Called=true};
         var player=CapturePlayer();Set("player",engine.Entities.GetReferenceTo<Player>(player));
         engine.Camera.SetOrigin((256,256),false);player.Origin=(128,128);
         return player;
@@ -142,6 +148,21 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.SHOT);Assert.False(player.GigaCrushing);Assert.Equal(7168,engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
         occupied[0].Alive=false;player.Tick(Keys.NONE);player.Tick(Keys.SHOT);
         Assert.True(player.GigaCrushing);Assert.Equal(0,engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
+    }
+
+    [Fact]
+    public void GigaSmallPoolReservesBeforeTypeRngAndReleasesItsOriginalSlotOnRetirement()
+    {
+        var player=PrepareGigaPlayer();engine.UseOriginalObjectSlots=true;int draws=0;engine.RNG.Advanced+=(_,_)=>draws++;
+        engine.EmitGigaAmbient(player,true);
+        var initial=engine.Entities.OfType<X2GigaAmbientEffect>().ToArray();
+        Assert.Equal(new byte[]{3,2,1,0},initial.Select(effect=>effect.Subtype));Assert.Equal(0,draws);
+        for(int i=0;i<5;i++)engine.EmitGigaAmbient(player,false);
+        var all=engine.Entities.OfType<X2GigaAmbientEffect>().ToArray();Assert.Equal(12,all.Length);Assert.Equal(8,draws);
+        Assert.Equal(Enumerable.Range(0,12).Select(i=>(ushort)(0xB48+i*32)),all.Select(effect=>effect.NativeSlot.Address));
+        initial[0].CreateResources();initial[0].NotifySpawn();initial[0].PostSpawn();initial[0].Kill();
+        engine.EmitGigaAmbient(player,false);Assert.Equal(9,draws);
+        Assert.Equal(0xB48,engine.Entities.OfType<X2GigaAmbientEffect>().Last().NativeSlot.Address);
     }
 
     public sealed class GigaContactProbe : Sprite,INativeProjectileContact

@@ -2,6 +2,7 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Gameplay.X2;
 
 namespace XSharp.Engine;
@@ -15,7 +16,12 @@ public abstract partial class BaseEngine
         if(!specialWeapons.ContainsKey(GigaCrushWeaponId))
         {
             RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x2-giga-crush.json"),
-                player=>player.TryBeginGigaCrush(),engine=>engine.PrecacheEntityAssets<X2GigaCrushWeapon>());
+                player=>player.TryBeginGigaCrush(),engine=>
+                {
+                    engine.PrecacheEntityAssets<X2GigaCrushWeapon>();
+                    engine.PrecacheEntityAssets<X2GigaAmbientEffect>();
+                    engine.PrecacheEntityAssets<SnesObjectPoolController>();
+                });
             nativeGigaCrushRegistered=true;
         }
         SynchronizeArmorWeapons();
@@ -43,4 +49,33 @@ public abstract partial class BaseEngine
         energy.Absorb(projectile.NativeProjectileId,true);session.WeaponEnergy[GigaCrushWeaponId]=energy.Energy;
         if(energy.FullSoundRequested)PlayNativeSound(OriginalGame.X2,0x18,"Giga Crush fully charged","Player");
     }
+
+    internal void EmitGigaAmbient(Player player, bool initial)
+    {
+        if (Entities.Count >= Consts.MAX_ENTITIES) return;
+        var pool = SnesObjectPoolController.GetOrCreate(this, 0xB48, 32, 12).Pool;
+        for (int i = initial ? 3 : 1; i >= 0; i--)
+        {
+            if (!pool.HasFree || Entities.Count >= Consts.MAX_ENTITIES) return;
+            X2GigaAmbientEffect effect = Entities.Create<X2GigaAmbientEffect>();
+            if (!pool.TryAllocate(effect.Index, out var slot)) throw new System.InvalidOperationException("Giga small allocation changed during emission.");
+            effect.NativeSlot = slot;
+            // Original A1E2 draws the type only after successful allocation.
+            // The small dispatcher later initializes each star's XY in slot order.
+            effect.Subtype = initial ? (byte)i : X2GigaAmbientControl.RandomSubtype(RNG.NextValue());
+            effect.Layer = player.Layer; effect.Spawn();
+            if (FreezingSprites) freezingSpriteExceptions.Add(effect);
+        }
+    }
+
+    internal void FreezeGigaWorld(Player player, X2GigaCrushWeapon blast)
+    {
+        var exceptions = Entities.OfType<X2GigaAmbientEffect>().Where(effect => effect.Alive || effect.Spawning).Cast<Sprite>()
+            .Append(player);
+        if (blast != null) exceptions = exceptions.Append(blast);
+        FreezeSprites(exceptions.ToArray());
+    }
+
+    internal void ReleaseGigaAmbient(X2GigaAmbientEffect effect) =>
+        Entities.OfType<SnesObjectPoolController>().FirstOrDefault(pool => pool.StartAddress == 0xB48)?.Pool.Release(effect.Index, effect.Origin);
 }

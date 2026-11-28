@@ -4,6 +4,120 @@
   "scope": "Static code and CPU-update protocol; runtime host/presentation integration is separate.",
   "chargeLookupAddress": "06B0E6",
   "chargeLookupWindow": "000400040004000800040004000400100004000400040004000400040004000480000004001000068000000680008000800000048000800000060006000400040004000E00048000000480008000001C80000008800080008000800080008000800000040004000400040640C07FC00000010640C07FC00000010840C07FC000C0000940C07FA000A0000740C07FA000A0000640C07F000100010640C07FC000C0000440C07F800080000640C07FC00000010640C07FC000C000006040C0FF010000006240C2FF010000006440C4FF010000006040C0FF010000006240C2FF010000006440C4FF010000006040C0FF020000006340C3FF020000006040C0DF010000E06120C2DF010000C06300C4DF010000006040C05F040000006040C0FF010000006240C2FF010000006440C4FF010000006040C0BF000000C06000C1BF0000008061C0C1BF000000406280C2BF000000006340C3BF000000C06300C4BF000000006040C07F0000008060C0C07F000000006140C17F0000008061C0C17F000000006040C0FF010000006240C2FF010000006440C4FF010000006040C07F0100008061C0C17F010000006340C37F01000018003000180030001800300020004000300060003000600000FA0F210000FA0F210A0A00100600000411170A00011120C0000001A0FFE0FF0002C0018001C002C0020002A0FEE0FD0003C0048003",
+  "ambientAnimations": [
+    {
+      "selector": 0,
+      "address": 3135230,
+      "entries": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          2
+        ],
+        [
+          3,
+          128,
+          3
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 1,
+      "address": 3135244,
+      "entries": [
+        [
+          3,
+          0,
+          4
+        ],
+        [
+          3,
+          0,
+          5
+        ],
+        [
+          3,
+          128,
+          5
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "selector": 2,
+      "address": 3135255,
+      "entries": [
+        [
+          16,
+          128,
+          6
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 3,
+      "address": 3135260,
+      "entries": [
+        [
+          16,
+          128,
+          7
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 4,
+      "address": 3135265,
+      "entries": [
+        [
+          16,
+          128,
+          8
+        ]
+      ],
+      "loop": 0
+    }
+  ],
+  "ambientSubtypes": [
+    128,
+    129,
+    130,
+    130
+  ],
+  "flareAttributes": [
+    0,
+    64,
+    128,
+    192
+  ],
+  "flareOffsets": [
+    192,
+    192,
+    64,
+    192,
+    192,
+    64,
+    64,
+    64
+  ],
+  "starSpeeds": [
+    512,
+    1024,
+    1536
+  ],
   "commonDamage": 48,
   "source": [
     {
@@ -40,6 +154,41 @@
       "address": "00DB02",
       "bytes": "C230A2D810BD0000F0F38A18694000AAE0181390F0E220A901",
       "interpretation": "Reserve a free weapon slot before the ammo admission helper; allocation failure must not spend energy."
+    },
+    {
+      "address": "01832A",
+      "bytes": "A50B10034CAC83A6017C36833C836283A883A9800400A902850164126418A60BBD86B509368511201784A9348510A9838516A9005C90C608A602FC7583201784ADCC094A90045C34D8006B7B8388839B83C610D004A90285022273C60860A50F100AA9048502A9012290C6082273C60860A50F1004A90485012273C608605C5CDB00A6017CB183B7830784A883A902850164126418A9368511C220A50B29FF000AAABD92B5851C641AA92000851E2242CB0829FF00186D5D1E85052242CB0829FF00186D601E8508E220A9838516A50B297F1869022290C6085C59D800A50ED004A90485012257D9005C59D800C220A50B29FF000AAABD8AB529FF00898000F0030900FF186DDD098505BD8BB529FF00898000F0030900FF186DE0098508E22060",
+      "interpretation": "Small actor00: four mirrored Player-following flares, marker-driven retirement, and subtype80..82 accelerating random stars."
+    },
+    {
+      "address": "00D107",
+      "bytes": "C220A9480B5BE230A500F003204DD1C2217B692000C9C80C90EBE23060C220A9480B5BE230A500F00F1005204DD18008A50E10042259D800C2217B692000C9C80C90DFE23060",
+      "interpretation": "Twelve small slots B48..CA8; header bit80 keeps Giga flares/stars updating during the dispatcher freeze."
+    },
+    {
+      "address": "00D834",
+      "bytes": "C22038A505ED5D1E18696000C9C001B00F38A508ED601E18695000C98001902AE220640E6BC22038A505ED5D1E18692000C94001B00F38A508ED601E18691000C900019005E220640E6BE220A981850E",
+      "interpretation": "Wide/narrow small-effect culling and previous-frame draw admission."
+    },
+    {
+      "address": "00D957",
+      "bytes": "08C22018A51E29FF00651C851C38A51F29FF00E51A49FFFF1A851A803C",
+      "interpretation": "Vertical acceleration before signed24-bit XY motion for Giga stars."
+    },
+    {
+      "address": "08CB42",
+      "bytes": "08C220ADD6090A186DD609EBE2208DD709186DD6098DD609286B",
+      "interpretation": "Shared original RNG seed09D6; one call selects each star subtype, two more initialize its screen-relative position."
+    },
+    {
+      "address": "06B041",
+      "bytes": "80818282",
+      "interpretation": "Random low2-bit star subtype lookup80/81/82/82."
+    },
+    {
+      "address": "06B586",
+      "bytes": "004080C0C0C040C0C0404040000200040006",
+      "interpretation": "Four flare flip attributes, four signed XY offsets and three initial star upward speeds."
     },
     {
       "address": "00F27D",

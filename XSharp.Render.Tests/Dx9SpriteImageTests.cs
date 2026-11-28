@@ -30,6 +30,7 @@ public sealed class Dx9SpriteImageTests
     [InlineData("Sprites.X.X3HelmetRecovery.png", 21, 1)]
     [InlineData("Sprites.X.X1TerrainDebris.png", 17, 1)]
     [InlineData("Sprites.X.X2GigaCrush.png", 5, 5)]
+    [InlineData("Sprites.X.X2GigaAmbient.png", 9, 1)]
     public void ExtractedArmAndChargeEffectsPreserveAllNativeRgbaPixelsThroughGpuCrops(string resource, int columns, int rows) => WithDevice((engine, device) =>
     {
         using var stream = engine.OpenAssetForPrecache(resource);
