@@ -694,14 +694,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressedJump => !InputLocked && (!WasPressingJump && PressingJump || ForcedPressedKeys.HasFlag(Keys.JUMP));
 
-    public bool PressingDash => !InputLocked && Keys.HasFlag(Keys.DASH) &&
+    public bool PressingDash => !InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)) &&
         (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
 
-    public bool WasPressingDash => !InputLocked && LastKeys.HasFlag(Keys.DASH) &&
+    public bool WasPressingDash => !InputLocked && (LastKeys.HasFlag(Keys.DASH) || commandDashWasHeld) &&
         (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
 
     public bool PressedDash => !InputLocked && (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts)) &&
-        (!WasPressingDash && PressingDash || ForcedPressedKeys.HasFlag(Keys.DASH));
+        (!LastKeys.HasFlag(Keys.DASH) && Keys.HasFlag(Keys.DASH) || commandDashStarted || ForcedPressedKeys.HasFlag(Keys.DASH));
 
     private Keys ForcedPressedKeys => Engine?.GetForcedPlayerPresses(this) ?? Keys.NONE;
 
@@ -1257,6 +1257,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ResetKeys()
     {
+        RestoreCommandDash(default);
         for (int i = 0; i < keyBuffer.Length; i++)
             keyBuffer[i] = 0;
     }
@@ -1486,6 +1487,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
+        AdvanceCommandDash();
         if (UpdateCapturedControl()) { armorAirDashControl?.Cancel(); return; }
         if (MountedVehicle is {} vehicle)
         {
@@ -1735,7 +1737,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
-                    if (!originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
+                    if (!commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -2099,7 +2101,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // the floor can return to idle with that byte intact.
                                 if (Physics.UseOriginalWalkingResumeTiming)
                                     walkingResumeFrames = wallJumpDir == Direction.RIGHT ? 0x40 : 0;
-                                baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
 
                                 jumping = true;
                                 jumpingFrames = 0;
@@ -2115,7 +2117,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (!WasPressingDash)
+                                if (PressedDash && !commandDashStarted && !Dashing)
                                 {
                                     dashReleased = false;
                                     if (Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))
@@ -2263,7 +2265,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 else if (wallJumpFrameCounter == 6)
                                 {
                                     // X2 $10/02 prepares the impulse, then returns without displacement.
-                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
                                     Velocity = (WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
                                 }
                             }
@@ -2271,7 +2273,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 if (!Physics.UseOriginalWallJumpTiming)
                                 {
-                                    baseHSpeed = PressingDash ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
                                     Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
                                 }
                             }

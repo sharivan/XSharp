@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "core": "BSNESv115+",
+  "method": "Muted BizHawk on a private desktop; native initialized states and controller input, inventory-only setup; command-path execution hooks record admission.",
+  "scope": "Parser/window/command admission and direction-based air continuation. Not full-stage physics parity.",
+  "games": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "csv": "x1-command-dash.csv",
+      "sha256": "C65961882A05E9E565524E55F519392B64BE432FF3BF1DDC5B60B5224E97DD59",
+      "initialStateSha256": "9D6A4CCFD807051B20D0809AB0AF0FFAC431A098CA0E4BA8E3C9E3F7DBAD36A8",
+      "scriptSha256": "9E81F1B2488655AFB22936331A7CAFC2E5BE56D1183DEE119211A4606B7D486C"
+    },
+    "X2": {
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "csv": "x2-command-dash.csv",
+      "sha256": "95F95D71A23A3829E16E7F2D6B0163E78C21D2DD14D242BC0A7AD519FE53BDC8",
+      "initialStateSha256": "2C6BA3F86EB4EB37FE675661A2E7DBB7D381FCAF9CFF157414F56F5D7EA41A0F",
+      "scriptSha256": "CBDA345384B295E4443972BF6D37209112461F34A3CC5212E173FA33F1C1B24C"
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "csv": "x3-command-dash.csv",
+      "sha256": "63293D69CAE4D5B650615284BED2C05BC8EC52CB4764C7A869D1382769EBD18F",
+      "initialStateSha256": "AC4FBE04F3DAF859139C79D185787D3D5954A86BF8BA54F37D7F0D636C1545DC",
+      "scriptSha256": "9D9EFEBF6073AD9B9D63AFEE4F3538063FDCE8495648D368455EFAE055F1B337"
+    }
+  }
+}
