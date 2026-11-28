@@ -3,7 +3,7 @@ import runpy
 from pathlib import Path
 
 
-def giga_crush_probe(game, pose_armor=None, raster=False):
+def giga_crush_probe(game, pose_armor=None, raster=False, boundaries=False):
     if game != "X2":
         raise ValueError("Giga Crush probe requires X2 USA")
     if pose_armor is not None and not 0 <= pose_armor <= 15:
@@ -138,7 +138,7 @@ def giga_crush_probe(game, pose_armor=None, raster=False):
   output:flush();code:flush();updates:flush();actors:flush()
  end
  active=false;output:close();code:close();updates:close();poses:close();actors:close();ambientPoses:close();@RASTER_CLEANUP@ assert(savestate.load(ROOT.."/opened.State",true))
-'''.replace("@CASES@", '{{"full",'+str(pose_armor)+',0x5C00,false}}' if pose_armor is not None else '{{"full",4,0x5C00,false},{"underfull",4,0x5BFF,false},{"no-body",0,0x5C00,false},{"airborne",4,0x5C00,true}}').replace("@MENU_STATE@", "giga-art-menu.State" if pose_armor is not None else "opened.State").replace("@PREPARE_ART@", r'''
+'''.replace("@CASES@", '{{"edge_-32",4,0x5C00,false},{"edge_0",4,0x5C00,false},{"edge_224",4,0x5C00,false},{"edge_320",4,0x5C00,false}}' if boundaries else '{{"full",'+str(pose_armor)+',0x5C00,false}}' if pose_armor is not None else '{{"full",4,0x5C00,false},{"underfull",4,0x5BFF,false},{"no-body",0,0x5C00,false},{"airborne",4,0x5C00,true}}').replace("@MENU_STATE@", "giga-art-menu.State" if pose_armor is not None else "opened.State").replace("@PREPARE_ART@", r'''
  assert(savestate.load(ROOT.."/before.State",true))
  memory.write_u8(0x1FD0,@MASK@,"WRAM")
  memory.write_u8(0xD2,6,"WRAM");memory.write_u8(0xD6,1,"WRAM")
@@ -152,4 +152,4 @@ def giga_crush_probe(game, pose_armor=None, raster=False):
  for i=1,90 do step("giga-art-settle") end
  dump("giga-ready")
  savestate.save(ROOT.."/giga-art-menu.State",true)
-'''.replace("@MASK@",str(pose_armor)) if pose_armor is not None else "").replace("@RASTER_PROBE@", runpy.run_path(str(Path(__file__).with_name("giga_raster_probe.py")))["giga_raster_probe"]() if raster else "").replace("@RASTER_CLEANUP@", "raster:close();" if raster else "")
+'''.replace("@MASK@",str(pose_armor)) if pose_armor is not None else "").replace("@RASTER_PROBE@", runpy.run_path(str(Path(__file__).with_name("giga_raster_probe.py")))["giga_raster_probe"](boundaries) if raster else "").replace("@RASTER_CLEANUP@", "raster:close();" if raster else "")

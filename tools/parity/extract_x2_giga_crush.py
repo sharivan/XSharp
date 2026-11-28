@@ -38,6 +38,12 @@ def extract(rom):
     # ROM window. This does not identify every following word as a semantic
     # projectile entry; unused IDs can index adjacent native data.
     window=read(0x06B0E6,512)
+    def overflow(end):
+        values=[]
+        for count in range(1,257):
+            value=read(end-count,1)[0];values.append(value)
+            if value==0:return values
+        raise ValueError('Window overflow has no reviewed terminating zero')
     table=int.from_bytes(read(0x2FA000+0x83*3,3),'little');animations=[]
     for selector in range(5):
         address=(table&0xFF0000)|((table+int.from_bytes(read(table+selector*2,2),'little'))&65535)
@@ -53,6 +59,7 @@ def extract(rom):
         flareAttributes=list(read(0x06B586,4)),flareOffsets=list(read(0x06B58A,8)),
         starSpeeds=[int.from_bytes(read(0x06B592+i*2,2),'little') for i in range(3)],
         windowConfigs=list(read(0x06AFFA,21)),windowTables=list(read(0x06B00F,50)),
+        windowOverflowOuter=overflow(0x80BA00),windowOverflowInner=overflow(0x80CC40),
         commonDamage=read(0x06F40A+15,1)[0],
         source=[dict(address=f"{a:06X}",bytes=read(a,b-a).hex().upper(),interpretation=note) for a,b,note in SPANS])
 
@@ -69,6 +76,8 @@ def main():
     code+='        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n'
     for name,key,kind in [('AmbientSubtypes','ambientSubtypes','byte'),('FlareAttributes','flareAttributes','byte'),('FlareOffsets','flareOffsets','byte'),('StarSpeeds','starSpeeds','short'),('WindowConfigs','windowConfigs','byte'),('WindowTables','windowTables','byte')]:
         code+=f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,d[key]))}];\n"
+    for name,key in [('WindowOverflowOuter','windowOverflowOuter'),('WindowOverflowInner','windowOverflowInner')]:
+        code+=f"    internal static readonly byte[] {name} = [{', '.join(map(str,d[key]))}];\n"
     code+='}\n'
     for path,text in [(Path('docs/parity/x2-giga-crush-source.json'),json.dumps(d,indent=2)+'\n'),(Path('XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs'),code)]:
         if a.check:

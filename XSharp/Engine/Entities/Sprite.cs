@@ -21,6 +21,9 @@ public delegate void AnimationEndEvent(Sprite source, Animation animation);
 
 public abstract class Sprite : Entity, IRenderable
 {
+    /// <summary>Reviewed original OAM palette0..7 for optional SNES color math.
+    /// Custom/unclassified sprites have no native palette assignment.</summary>
+    public virtual byte? OriginalObjectPalette => null;
     public event TakeDamageEvent TakeDamageEvent;
     public event HurtEvent HurtEvent;
     public event HealthChangedEvent HealthChangedEvent;

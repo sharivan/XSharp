@@ -11,22 +11,27 @@ namespace XSharp.Tests;
 
 public sealed class X2GigaWindowTests
 {
-    [Fact]
-    public void CompletedNativeWindowAndColorStatesMatchEveryOwnedBufferByte()
+    [Theory]
+    [InlineData("x2-giga-raster", 229)]
+    [InlineData("x2-giga-window-boundaries", 824)]
+    public void CompletedNativeWindowAndColorStatesMatchEveryOwnedBufferByte(string fixture, int expectedRows)
     {
         string root=Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor");
-        byte[] bytes=File.ReadAllBytes(Path.Combine(root,"x2-giga-raster.csv"));
-        using var receipt=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"x2-giga-raster-capture.json")));
+        byte[] bytes=File.ReadAllBytes(Path.Combine(root,fixture+".csv"));
+        using var receipt=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,fixture+"-capture.json")));
         Assert.Equal(receipt.RootElement.GetProperty("traceSha256").GetString(),Convert.ToHexStringLower(SHA256.HashData(bytes)));
         var rows=System.Text.Encoding.UTF8.GetString(bytes).Split('\n').Skip(1).Where(line=>line.Length>0).Select(line=>line.Split(',')).ToArray();
         int N(string[] row,int column)=>int.Parse(row[column],CultureInfo.InvariantCulture);
         byte[] Hex(string[] row,int column)=>Convert.FromHexString(row[column]);
         int[] starts=[0xB800,0xC640,0xC840,0xCA40,0xBA00,0xCC40];
-        var bank=new byte[65536];for(int i=0;i<6;i++)Hex(rows[0],18+i).CopyTo(bank,starts[i]);
-        var model=new X2GigaWindowControl();model.Initialize(Hex(rows[0],13),(byte)N(rows[0],14),(byte)N(rows[0],15),bank,Hex(rows[0],16),Hex(rows[0],17));
         int compared=0;
-        foreach(var row in rows)
+        foreach(var group in rows.GroupBy(row=>row[0].Contains(':')?row[0].Split(':')[0]:"normal"))
         {
+          var initial=group.First();
+          var bank=new byte[65536];for(int i=0;i<6;i++)Hex(initial,18+i).CopyTo(bank,starts[i]);
+          var model=new X2GigaWindowControl();model.Initialize(Hex(initial,13),(byte)N(initial,14),(byte)N(initial,15),bank,Hex(initial,16),Hex(initial,17));
+          foreach(var row in group)
+          {
             void Same(ReadOnlySpan<byte> actual,ReadOnlySpan<byte> expected,string area)
             {
                 int mismatch=-1;for(int i=0;i<actual.Length;i++)if(actual[i]!=expected[i]){mismatch=i;break;}
@@ -44,7 +49,8 @@ public sealed class X2GigaWindowTests
                 using var state=new MemoryStream();using var serializer=new BinarySerializer(state);
                 serializer.WriteObject(model);state.Position=0;model=(X2GigaWindowControl)serializer.ReadObject();
             }
+          }
         }
-        Assert.Equal(229,compared);
+        Assert.Equal(expectedRows,compared);
     }
 }

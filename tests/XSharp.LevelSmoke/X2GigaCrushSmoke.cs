@@ -14,12 +14,14 @@ internal static class X2GigaCrushSmoke
 {
     internal static int Run(BaseEngine engine,Action<Keys> input,string? capture)
     {
+        var elapsed=System.Diagnostics.Stopwatch.StartNew();
         void Mute(){for(int i=0;i<8;i++)if(engine.GetSoundChannelByIndex(i) is NAudioSoundChannel audio)audio.Muted=true;}
         Mute();engine.Player.Invincible=true;
         foreach(var part in new[]{ArmorParts.Helmet,ArmorParts.Arms,ArmorParts.Legs,ArmorParts.Body})engine.EquipArmor(part,new(OriginalGame.X2));
         if(!engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId)||!engine.TrySetWeaponEnergy(BaseEngine.GigaCrushWeaponId,7168))
             throw new InvalidOperationException("Equipped X2 body did not unlock the native resource.");
         X2GigaCrushControl.State Clock()=>(X2GigaCrushControl.State)typeof(Player).GetProperty("GigaCrushState",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine.Player)!;
+        string Window()=>JsonSerializer.Serialize(((X2GigaWindowControl?)typeof(Player).GetProperty("GigaWindow",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine.Player))?.Snapshot);
         int Cached(string name)=>((System.Collections.ICollection)typeof(BaseEngine).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!).Count;
         int sheets=Cached("spriteSheets"),sounds=Cached("precachedSounds");
         var cues=new List<NativeSoundRequest>();engine.NativeSoundRequested+=cues.Add;
@@ -35,13 +37,13 @@ internal static class X2GigaCrushSmoke
             .Select(effect=>$"{effect.Index}:{effect.Subtype}:{effect.Origin}:{effect.Velocity}:{effect.OriginalControl.Routine}:{effect.OriginalControl.Remaining}:{effect.Visible}").ToArray();
         var particles=Particles();if(particles.Length==0)throw new InvalidOperationException("Native Giga stars were not emitted.");
         using var state=new MemoryStream();using(var writer=new BinaryWriter(state,System.Text.Encoding.UTF8,true))engine.Serialize(writer);
-        var saved=Clock();ushort seed=engine.RNG.Value;
-        for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();var continued=Clock();ushort nextSeed=engine.RNG.Value;var continuedParticles=Particles();
+        var saved=Clock();string savedWindow=Window();ushort seed=engine.RNG.Value;
+        for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();var continued=Clock();string nextWindow=Window();ushort nextSeed=engine.RNG.Value;var continuedParticles=Particles();
         state.Position=0;using(var reader=new BinaryReader(state,System.Text.Encoding.UTF8,true))engine.Deserialize(reader);Mute();
-        if(Clock()!=saved||engine.RNG.Value!=seed||!engine.FreezingSprites||!particles.SequenceEqual(Particles()))
+        if(Clock()!=saved||Window()!=savedWindow||engine.RNG.Value!=seed||!engine.FreezingSprites||!particles.SequenceEqual(Particles()))
             throw new InvalidOperationException("Giga state/freeze failed to round trip.");
         for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();
-        if(Clock()!=continued||engine.RNG.Value!=nextSeed||!continuedParticles.SequenceEqual(Particles()))throw new InvalidOperationException("Restored Giga continuation diverged.");
+        if(Clock()!=continued||Window()!=nextWindow||engine.RNG.Value!=nextSeed||!continuedParticles.SequenceEqual(Particles()))throw new InvalidOperationException("Restored Giga continuation diverged.");
         if(capture!=null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(capture)!);
@@ -58,6 +60,6 @@ internal static class X2GigaCrushSmoke
         if(sheets!=Cached("spriteSheets")||sounds!=Cached("precachedSounds"))throw new InvalidOperationException("Giga loaded assets after precache.");
         if(!new byte[]{0x56,0x57}.All(command=>cues.Any(cue=>cue.Command==command)))throw new InvalidOperationException("Missing native Giga sound cues.");
         Console.WriteLine(JsonSerializer.Serialize(new{nativeGigaCrush=true,fullCost=true,delayedBlast=true,stateAndFreezeRoundTrip=true,
-            continuedClockAndSeed=true,noLateAssets=true,noRom=engine.ROMPath==null,muted=true}));return 0;
+            continuedClockAndSeed=true,windowStateRoundTrip=true,noLateAssets=true,noRom=engine.ROMPath==null,muted=true,smokeSeconds=elapsed.Elapsed.TotalSeconds}));return 0;
     }
 }

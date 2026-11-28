@@ -16,6 +16,7 @@ public sealed class X2GigaWindowControl
     private byte tmw, objectLogic, savedTmw, savedObjectLogic;
     private bool side, active;
     private ushort centerX, lineY;
+    public int MappedOverflowReads { get; private set; }
     public bool Active => active;
     /// <summary>Shadows00C1..00CD. C4 is owned by the NMI HDMA scheduler and
     /// is not advanced by this controller.</summary>
@@ -26,6 +27,69 @@ public sealed class X2GigaWindowControl
     public byte ObjectWindowLogic => objectLogic;
     public ReadOnlySpan<byte> Memory(int address, int count) => bank.AsSpan(address, count);
 
+    /// <summary>Decode the two native HDMA streams into visible WH0/1 and
+    /// WH2/3 rows. Disabled streams have empty bounds; their selectors are off.</summary>
+    public void CopyWindowRows(Span<byte> first, Span<byte> second)
+    {
+        if (first.Length < 448 || second.Length < 448) throw new ArgumentException("Window output is too small.");
+        Decode(0, first); Decode(1, second);
+    }
+    private void Decode(int stream, Span<byte> output)
+    {
+        for (int i = 0; i < 448; i += 2) { output[i] = 255; output[i + 1] = 0; }
+        if (channels[stream * 7] == 0) return;
+        bool indirect = (channels[stream * 7 + 1] & 64) != 0;
+        int at = stream * 10, end = at + 10, row = 0;
+        while (at < end && row < 224)
+        {
+            byte count = table[at++]; if (count == 0) break;
+            int rows = (count & 127) == 0 ? 128 : count & 127;
+            bool repeat = (count & 128) != 0;
+            int source = indirect ? table[at] | table[at + 1] << 8 : at;
+            for (int i = 0; i < rows && row < 224; i++, row++)
+            {
+                int offset = (repeat ? i : 0) * 2;
+                output[row * 2] = indirect ? bank[(source + offset) & 65535] : table[source + offset];
+                output[row * 2 + 1] = indirect ? bank[(source + offset + 1) & 65535] : table[source + offset + 1];
+            }
+            at += indirect || !repeat ? 2 : rows * 2;
+        }
+    }
+
+    public sealed record State(byte[] Bank, byte[] Registers, byte[] SavedRegisters, byte[] Tables, byte[] Channels,
+        byte MainWindow, byte ObjectLogic, byte SavedMainWindow, byte SavedObjectLogic,
+        bool Side, bool Active, ushort CenterX, ushort LineY, int OverflowReads);
+    public State Snapshot => new((byte[])bank.Clone(), (byte[])registers.Clone(), (byte[])savedRegisters.Clone(),
+        (byte[])table.Clone(), (byte[])channels.Clone(), tmw, objectLogic, savedTmw, savedObjectLogic, side, active, centerX, lineY, MappedOverflowReads);
+    public void Restore(State value)
+    {
+        if (value == null || value.Bank?.Length != 65536 || value.Registers?.Length != 13 || value.SavedRegisters?.Length != 13 ||
+            value.Tables?.Length != 20 || value.Channels?.Length != 14 || value.OverflowReads < 0)
+            throw new ArgumentException("Invalid Giga window state.");
+        // Validate every enabled packet before mutating this instance. A corrupt
+        // optional save extension must not escape later as a render-time index.
+        for (int stream=0;stream<2;stream++)
+        {
+            if(value.Channels[stream*7]==0)continue;
+            byte mode=value.Channels[stream*7+1];
+            if((mode&7)!=1)throw new ArgumentException("Unsupported window HDMA transfer mode.");
+            bool indirect=(mode&64)!=0;
+            int at=stream*10,end=at+10,row=0;
+            while(at<end&&row<224)
+            {
+                byte count=value.Tables[at++];if(count==0)break;
+                int rows=(count&127)==0?128:count&127;
+                int payload=indirect||(count&128)==0?2:rows*2;
+                if(at+payload>end)throw new ArgumentException("Truncated window HDMA packet.");
+                at+=payload;row+=rows;
+            }
+        }
+        value.Bank.CopyTo(bank, 0); value.Registers.CopyTo(registers, 0); value.SavedRegisters.CopyTo(savedRegisters, 0);
+        value.Tables.CopyTo(table, 0); value.Channels.CopyTo(channels, 0);
+        tmw = value.MainWindow; objectLogic = value.ObjectLogic; savedTmw = value.SavedMainWindow; savedObjectLogic = value.SavedObjectLogic;
+        side = value.Side; active = value.Active; centerX = value.CenterX; lineY = value.LineY; MappedOverflowReads = value.OverflowReads;
+    }
+
     /// <summary>One-time source/context setup or restore. It imports data,
     /// never a CPU or ROM; normal hosts can start with cleared working buffers.</summary>
     public void Initialize(ReadOnlySpan<byte> shadow, byte mainWindowMask, byte windowLogic,
@@ -34,7 +98,7 @@ public sealed class X2GigaWindowControl
         if (shadow.Length != 13 || nativeBank.Length != 65536 || indirectTables.Length != 20 || dmaChannels.Length != 14)
             throw new ArgumentException("Incomplete Giga presentation context.");
         shadow.CopyTo(registers); nativeBank.CopyTo(bank); indirectTables.CopyTo(table); dmaChannels.CopyTo(channels);
-        tmw = mainWindowMask; objectLogic = windowLogic; active = side = false; centerX = lineY = 0;
+        tmw = mainWindowMask; objectLogic = windowLogic; active = side = false; centerX = lineY = 0; MappedOverflowReads = 0;
     }
 
     public void Step(byte phase, Vector player, int cameraX, int cameraY, byte radius, byte inner, byte timer, bool extendedWindows)
@@ -138,17 +202,33 @@ public sealed class X2GigaWindowControl
         while (true)
         {
             int read = scratch + index;
-            if (read > 65535) throw new InvalidOperationException("Native window lookup crossed WRAM; this case requires a reviewed mapped-data context.");
-            byte extent = bank[read]; if (extent == 0) break;
+            byte extent;
+            if (read > 65535)
+            {
+                // Absolute indexed reads carry DB7F into mirrored LoROM80.
+                // An underflowed X starts atFFFF and encounters the extracted
+                // terminating zero before leaving these bounded source windows.
+                var data = scratch == 0xBA00 ? X2GigaCrushData.WindowOverflowOuter : X2GigaCrushData.WindowOverflowInner;
+                int offset = 65535 - index;
+                if ((uint)offset >= data.Length) throw new InvalidOperationException("Window overflow exceeded its reviewed source extent.");
+                extent = data[offset]; MappedOverflowReads++;
+            }
+            else extent = bank[read];
+            if (extent == 0) break;
             WriteWindow(target, top, Left((byte)centerX, extent), Right((byte)centerX, extent));
             WriteWindow(target, bottom, Left((byte)centerX, extent), Right((byte)centerX, extent));
             if (top != 0) top -= 2; if (bottom != 512) bottom += 2;
             index = unchecked((ushort)(index - 1));
         }
-        do
+        while (true)
         {
             WriteWindow(target, top, 255, 0); WriteWindow(target, bottom, 255, 0);
+            // A588 returns the bottom INC flags until bottom was already0200;
+            // only that branch loads top for the caller's BNE. Even top0 must
+            // finish the bottom tail and write the aliased row256 once.
+            bool bottomWasFull = bottom == 512;
             if (top != 0) top -= 2; if (bottom != 512) bottom += 2;
-        } while (top != 0);
+            if (bottomWasFull && top == 0) break;
+        }
     }
 }

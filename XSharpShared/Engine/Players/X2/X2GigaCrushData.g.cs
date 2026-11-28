@@ -19,4 +19,6 @@ internal static class X2GigaCrushData
     internal static readonly short[] StarSpeeds = [512, 1024, 1536];
     internal static readonly byte[] WindowConfigs = [1, 65, 38, 2, 9, 0, 127, 1, 65, 40, 12, 9, 0, 127, 1, 1, 38, 2, 9, 0, 0];
     internal static readonly byte[] WindowTables = [240, 0, 184, 240, 224, 184, 1, 192, 185, 0, 240, 64, 198, 240, 32, 199, 1, 0, 200, 0, 240, 64, 200, 240, 32, 201, 1, 0, 202, 0, 240, 64, 202, 240, 32, 203, 1, 0, 204, 0, 112, 255, 0, 112, 255, 0, 1, 0, 255, 0];
+    internal static readonly byte[] WindowOverflowOuter = [60, 188, 34, 187, 43, 187, 26, 186, 249, 186, 228, 186, 190, 186, 167, 186, 1, 210, 90, 76, 43, 0];
+    internal static readonly byte[] WindowOverflowInner = [0];
 }

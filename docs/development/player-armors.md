@@ -552,6 +552,84 @@ The focused armor/buster/scheduling suite now passes652 tests with one optional
 skip. Remaining Giga presentation work includes SNES layer/window/color
 composition in the render backends, presentation timing/lag and boundary cases.
 
+## X2 Giga layer composition and boundary correction (2026-11-28)
+
+The window state now advances alongside the real Player controller, using its
+pre-update phase and coordinates. Rendering only consumes that state. The
+optional armor save extension includes the complete working bank, saved scene
+context, HDMA packets and alternation state. It validates packet extents before
+restoring a live controller. Older saves without a window extension retain their
+previous presentation until the next attack rather than inventing missing history.
+
+Controlled CPU-entry probes at relative Y=-32,0,224,320 exposed a source detail
+in `$08:A588`: when the lower row is not yet0200, RTS retains the lower INC's
+flags. Only the saturated-lower branch loads the upper row before returning.
+Consequently the caller's BNE must finish the lower tail even when the upper row
+was already zero, including the aliased row256 write. A symmetric fill or an
+early stop at upper0 changes visible/stale buffer bytes. The additional fixture
+matches824 observed states: three complete229-update sequences and137 updates
+of the fourth probe. The fourth is partial and none of these geometry patches
+constitutes a normal gameplay route or frame-end video comparison. Combined
+with the original229-state fixture,1,053 states compare2,695,680 window/scratch
+bytes plus owned registers, descriptors and tables.
+
+The extractor also preserves bounded source bytes at80:B9FF/CC3F for absolute
+indexed reads carrying out of DB7F. That fallback is statically mapped; these
+fixtures do not exercise it, so they do not establish its runtime parity.
+
+`SnesWindowColorFrame` owns the device-independent inclusive window tests,
+inversion, OR/AND/XOR/XNOR and five-bit fixed-color arithmetic. Its transparent
+subscreen contract follows the primary
+[bsnes screen implementation](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/ppu/screen.cpp)
+and [window implementation](https://github.com/bsnes-emu/bsnes/blob/master/bsnes/sfc/ppu/window.cpp):
+OBJ palettes0..3 bypass math, while selecting a transparent subscreen suppresses
+half math. Opaque subscreen blending is outside this adapter's contract.
+
+The engine composes backdrop, BG2, BG1 priority passes and eligible object
+batches separately, preserving sprite order and drawing the HUD afterward.
+`Sprite.OriginalObjectPalette` allows reviewed native palettes4..7 to opt into
+object math; unknown/custom assignments keep ordinary rendering. Auditing every
+enemy's OAM allocation remains separate work. This is not a claim of full-scene
+pixel parity for arbitrary imported levels or mixed armor poses.
+
+DX9 uses a prepared system-memory readback surface; SDL Direct3D11/OpenGL read
+into their existing target buffers and restore the prior target. Pass targets,
+upload texture and managed pixel storage are prepared during device/level
+precache, reused during attacks and disposed/recreated with device resources.
+The upload bypasses a second application of the engine's ordinary fade.
+
+Window coordinates use Camera.Size in world pixels, not the larger StageSize
+render target. Device scaling preserves native bounds at integer and fractional
+scales. Wider world viewports center the256x224 reference and extend clipped
+screen-edge bounds; this is an engine adaptation, not original SNES behavior.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X2-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-stage2-state> --wait-frames 0 --probe-giga-crush --giga-pose-armor 15 --giga-raster --giga-window-boundaries --accurate-video --output <new-private-directory>
+dotnet test XSharp.Tests --filter "FullyQualifiedName~X2GigaWindowTests|FullyQualifiedName~SnesWindowColorTests"
+dotnet test XSharp.Render.Tests --filter "FullyQualifiedName~ColorPassReadback|FullyQualifiedName~SnesColorReadback"
+```
+
+Native lag/presentation scheduling, broader palette allocation and mixed-part
+Giga poses remain open. Backend readback cost must be measured on target hardware;
+the arithmetic and native buffer comparisons alone do not establish60fps.
+
+Validation:605 focused armor/buster/window/scheduling tests passed, one optional
+test skipped; all50 render tests passed on the real DX9/Direct3D11/OpenGL devices.
+The render suite's old Player-image test now resolves its source through the
+asset API, matching production loading instead of an obsolete manifest name.
+Muted imported-Penguin runs completed real Giga Shoot, full resource spend,
+freeze/release, save/load with complete window/particle state, twelve subsequent
+updates with the same Player/particle/RNG state, and weapon retirement on all
+three backends. DX9 also used the optional original object-slot budget. Asset
+sheet/sound counts stayed unchanged during the attack; none of these engine
+runs acquired a ROM dependency. These are integration checks, not native video
+or lag-equivalence claims. Scaled row reuse is checked against uncached output,
+including a changed pixel and repeated calls for different layer classes.
+
+Five background-process tests also passed. The additional native boundary
+capture used the private desktop launcher and preserved the user's emulator
+configuration. See `tools/bizhawk/README.md` for background-launch details.
+
 ## X3 enhanced helmet recovery (2026-11-27)
 
 `X3HelmetRecoveryControl` translates USA `$04:A9E0..AA45`. Equip it with

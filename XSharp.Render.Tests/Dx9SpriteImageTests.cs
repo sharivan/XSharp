@@ -19,6 +19,34 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Fact]
+    public void ColorPassReadbackWorksWithinTheActiveSceneWithoutNewTargetsPerFrame()=>WithDevice((engine,device)=>
+    {
+        using var texture=new DX9Texture(device,256,224,1,Usage.RenderTarget,XSharp.Graphics.Format.A8R8G8B8,Pool.Default);
+        using var original=device.GetRenderTarget(0);
+        using var surface=texture.GetSurfaceLevel(0);
+        engine.PrepareColorReadback(256,224);var pixels=new int[256*224];
+        try
+        {
+            for(int frame=0;frame<3;frame++)
+            {
+                device.SetRenderTarget(0,surface);device.BeginScene();
+                try
+                {
+                    int color=unchecked((int)0xFF082110)+frame;
+                    device.Clear(ClearFlags.Target,new SharpDX.ColorBGRA(color),1,0);
+                    engine.ReadColor(texture,pixels);Assert.All(pixels,p=>Assert.Equal(color,p));
+                    byte[] bounds=new byte[448];for(int y=0;y<224;y++){bounds[2*y]=10;bounds[2*y+1]=20;}
+                    var math=new XSharp.Graphics.Snes.SnesWindowColorFrame();
+                    math.Configure(0x13,0x13,0,0,0x20,0,0,0x12,0x7F,8,16,31,bounds,bounds);
+                    math.Apply(pixels,256,224,XSharp.Graphics.Snes.SnesColorLayer.Bg1);
+                    Assert.Equal(unchecked((int)0xFF4AA5FF),pixels[10]);Assert.Equal(color,pixels[9]);
+                }
+                finally{device.EndScene();}
+            }
+        }
+        finally{device.SetRenderTarget(0,original);engine.ReleaseColorReadback();}
+    });
     [Theory]
     [InlineData("Sprites.X.X3ArmBuster.png", 9, 1)]
     [InlineData("Sprites.X.X2ChargeParticles.png", 22, 3)]
@@ -220,6 +248,13 @@ public sealed class Dx9SpriteImageTests
         internal SpriteSheet NewSheet() => CreateSpriteSheet(true, true);
         internal Palette NewPalette(ITexture texture, int count) => CreatePalette(texture, 0, "regression", count);
         internal void Detach() => BaseEngine.Engine = previous;
+        internal void PrepareColorReadback(int width,int height)=>PrepareSnesColorReadback(width,height);
+        internal void ReadColor(ITexture texture,int[] pixels)=>ReadSnesColorPixels(texture,pixels);
+        internal void ReleaseColorReadback()
+        {
+            var field=typeof(DX9Engine).GetField("snesReadback",BindingFlags.Instance|BindingFlags.NonPublic)!;
+            ((IDisposable?)field.GetValue(this))?.Dispose();field.SetValue(this,null);
+        }
     }
 
     private static void WithDevice(Action<ImageEngine, Device> action)
