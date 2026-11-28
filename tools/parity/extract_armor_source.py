@@ -32,6 +32,7 @@ SOURCES = {
         (0x86BB0E, 0x86BB18, "DB06 default/upgraded weapon sound table: buster01/05, followed by special-weapon commands."),
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
+        (0x08B33B,0x08B362,"Ladder movement selects signed0178 from held Up/Down, then mask0A (arms+boots) doubles stored VY with ASL. No chip flag is involved; the following collision/shooting gates still own whether that speed moves the player."),
         (0x08BAE7, 0x08BB65, "Command dash: control-lock gate, fresh horizontal mask03, first edge stores direction and timer0C. Waiting tests a matching fresh edge before decrement; success keeps the timer. Ground or boot-gated air request clears button-origin7E/40. Walking/falling wall admission instead loads ten-update buffer56."),
         (0x08BB65, 0x08BB8C, "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."),
         (0x089634, 0x08968A, "Player state table: 14 -> 9C70 (ground dash), 54 -> 9D04 (air dash)."),
@@ -55,6 +56,7 @@ SOURCES = {
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
+        (0x049F96,0x049FBB,"Same ladder combination as X2: signed0178, armor mask0A must contain both arms and boots, then ASL VY. Enhancement flags do not multiply the result again."),
         (0x04A8C8, 0x04A95B, "Command dash parser: fresh direction mask0B; Up08 is retained only when it is the sole fresh direction, otherwise mask03. Same 0C timer and match-before-decrement protocol as X1/X2. Ground requests require a horizontal stored direction. Air request selects68 for stored Up,54 otherwise; clears button-origin7E/40."),
         (0x04B55A, 0x04B586, "Up-command dash continuation requires held Up08, without the horizontal opposite-direction test. Horizontal command continuation requires held forward direction; button-origin continuation requires held Dash and rejects held opposite horizontal input."),
         (0x04AA46, 0x04AB61, "Hyper Charge dispatcher +BE: whole-point high byte zero cancels mode; initial activation requires full resource. Ready mode tests HELD Shot, not a fresh edge. First/second stock emptiness returns active mode to ready without requiring another full bar."),
