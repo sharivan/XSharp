@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "movieSha256": "4F70FD6A1EE5AD70F9F10E3BCEA50F66DAC3B57BCC44B00AA95CC2EC54C18B1F",
+  "stage": "X2/01",
+  "frames": 259,
+  "firstDifference": 62,
+  "baselineMode": "strict original engine snapshot replay",
+  "correctedMode": "explicit same-layout research snapshot import; input replay; no serialized fields changed",
+  "baselineEngine": "e4d9e4cb-32a8-4037-88f4-8880c6d4a05a",
+  "correctedEngine": "788f299c-54a5-4591-99d3-831ae3ef9f76",
+  "liveOriginalComparison": false
+}

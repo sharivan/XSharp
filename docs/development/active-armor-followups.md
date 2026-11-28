@@ -122,3 +122,10 @@ its relevant discount; generic authored weapons must retain their own cost polic
 The reviewed DB06 resource table is nonzero at indices0..7, then zero through13;
 the additional stage0 rejection leaves indices1..7. Verify this association before
 assuming a scanner animation is eligible on all eight Maverick stages.
+
+The latest user LevelSandbox demo (Morph Moth,259 inputs, all X2 parts) exposed
+early wall-kick preparation resets. The X2 timing path now rejects fresh Jump
+through age5 and preserves re-kicks after impulse preparation at age6. This is
+implemented on `feature/physics`, with497 focused motion/collision tests and
+strict recorded-build / explicitly imported corrected-build replay evidence.
+See `docs/physics-wall-jump-preparation.md`; no live BizHawk session was needed.

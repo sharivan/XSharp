@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "method": "Static original-ROM controller review; no emulator state writes or live-original parity claim.",
+  "ranges": [
+    {
+      "address": "089A8C",
+      "length": 64,
+      "bytes": "A6037C919A999ACC9A179B969BA9028503A904854EA90822498500A54F8569A5368980F004A91085566479647AA511293F056985112075C3A91B18656F205AC6",
+      "sha256": "06E852E56C6A9787BC55A35F4425701F41902040D44E130ED07C9FC2F1E0C3D3",
+      "interpretation": "State10 dispatches by substate. Initialization selects substate02, timer4, retained wall direction, dust/sound and animation; it never tests fresh Jump."
+    },
+    {
+      "address": "089ACC",
+      "length": 24,
+      "bytes": "C64E3014A559D006A53B8940F005A91B209AB7A9644C57B9",
+      "sha256": "4CF3B644DEA4DEF74BBB275A96636191B007CAAEE400F68B1A4D511E6505820E",
+      "interpretation": "Substate02 decrements timer4 through0 and returns through the no-motion path. Its only input test is Shot40, not Jump80. Thus fresh Jump cannot restart preparation."
+    },
+    {
+      "address": "089AE4",
+      "length": 51,
+      "bytes": "A9048503A908854E209F9B2074BEC220A97801A656F00BA66CD007A2108655A97503855C2468700449FFFF1A851AE2204C9F9B",
+      "sha256": "EA8722F1D165BCD03ADFA3F510F02A9DCB1B31CBE9EC137A9EC6D760A1DAD52C",
+      "interpretation": "Timer underflow selects substate04, timer8, initializes impulse viaBE74 and horizontal speed0178/0375, and returns without displacement. This is preparation update6 in the engine clock."
+    },
+    {
+      "address": "089B17",
+      "length": 127,
+      "bytes": "A559D006A53B8940F005A91B20E7B6A55E8908F0034C25BAA53B8980F03BA52C100A2940A86481E6814C47BA22B5D508B0272273D6089021C93EF009C93FF01250004C47BAA58AD0F9A902852622E4DB0860A58AD0EC4C8EBAC64ED01AA5378980F011A9068502A9028503A90318656F205AC6604C25BA201AC6A9644C30B9",
+      "sha256": "4775AE4CFB637C94CCDB531BA7E1F3BC32F16F804112E5200B31F1E609F2A56F",
+      "interpretation": "Substate04 checks ceiling08 first, then fresh Jump80 at9B2F. Eligible headroom/wall probes can request BA47 before the first moving update; preserve this legitimate re-kick window instead of banning every active wall-kick request."
+    },
+    {
+      "address": "08BA47",
+      "length": 16,
+      "bytes": "E2306455646C984940854FA9104C64C6",
+      "sha256": "BF1E3C7A5586C8F9E273903B7164605388BEA8DB050108EC7DC886B2B06D01B0",
+      "interpretation": "Accepted request stores wall direction in4F, clears counters55/6C and selects state10 throughC664."
+    }
+  ]
+}
