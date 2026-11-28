@@ -133,6 +133,7 @@ internal static class Program
                 Console.WriteLine("Authored Snow Training: native startup, exactly one console output, self-disable and empty pending queue passed after 420 muted frames.");
                 return 0;
             }
+            if (args.Contains("--armor-capsule-acquisition")) return ArmorCapsuleAcquisitionSmoke.Run(engine);
             if (args.Contains("--spawn-landing"))
             {
                 if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)

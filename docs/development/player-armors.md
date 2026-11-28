@@ -207,7 +207,10 @@ uses the reviewed original code, without requiring a new live emulator capture.
   Giga's HDMA/color composition, Player/weapon/resource
   integration, ambient actors/RNG and native X2 pose layers are implemented below, alongside the
   X3 body barrier and its enhancement.
-- Blue/pink capsule controller integration and campaign chip restrictions.
+- Blue/pink capsule world-controller integration. Native single-chip admission
+  and source-specific resource awards have an API; see
+  [capsule source/validation](../parity/armor-capsules.md). Native world entry,
+  dialogue, beam/reward timing and exporter/factory wiring remain unfinished.
 - Original-game traces of each ability and mixed-loadout regression coverage.
 
 The first equipment/configuration milestone does not constitute complete native

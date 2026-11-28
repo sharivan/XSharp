@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "method": "Reviewed static ROM code/tables. This receipt is not a claim that native world capsules or dialogue are already implemented.",
+  "games": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "capsules": [
+        {
+          "stage": 2,
+          "part": "body",
+          "enhanced": false,
+          "nativeUpgradeIndex": 2,
+          "nativeMask": "04",
+          "origin": [
+            1752,
+            496
+          ]
+        },
+        {
+          "stage": 4,
+          "part": "arms",
+          "enhanced": false,
+          "nativeUpgradeIndex": 1,
+          "nativeMask": "02",
+          "origin": [
+            2363,
+            659
+          ]
+        },
+        {
+          "stage": 5,
+          "part": "helmet",
+          "enhanced": false,
+          "nativeUpgradeIndex": 0,
+          "nativeMask": "01",
+          "origin": [
+            4040,
+            721
+          ]
+        },
+        {
+          "stage": 8,
+          "part": "legs",
+          "enhanced": false,
+          "nativeUpgradeIndex": 3,
+          "nativeMask": "08",
+          "origin": [
+            2528,
+            624
+          ]
+        }
+      ],
+      "deferredSpecialCapsules": [
+        {
+          "stage": 3,
+          "reward": "Hadouken"
+        }
+      ],
+      "ranges": [
+        {
+          "address": "87CA86",
+          "length": 66,
+          "bytes": "AE7A1FE003D02CAD7E1F30321A8D7E1FC905902AA9058D7E1FAD991F2D9C1FC9FFD01B2C7C1F5016ADCF0B297FC920D00D800FBC62D3B9D5D32D991FF0045C988382",
+          "sha256": "7EBDC44D1B8175E724AB330032478F48B2BDBECE7BD14973714256EA4480140B",
+          "interpretation": "Normal admission checks the stage-selected ownership mask at1F99. Stage3 has a separate Hadouken admission path; it must not be classified as an arms capsule merely because the shared directory returns index1."
+        },
+        {
+          "address": "87CAE4",
+          "length": 21,
+          "bytes": "C220AD7A1F29FF000A0AAABD3ED38505BD40D38508",
+          "sha256": "FD3C2C27A6692178F2AF746342FB37A9A6D4AE5E1C7B2D4941E439A0E217BB90",
+          "interpretation": "Initialization overwrites event XY with integer stage position words fromDB06:D33E."
+        },
+        {
+          "address": "87D0AD",
+          "length": 11,
+          "bytes": "A60BBDD5D30C991F4CBDD0",
+          "sha256": "70F42C65388945C37462652A3F6D951ACAC0E45F8345E1797E2DD2FEAEA72867",
+          "interpretation": "At the native animation's reward flag, OR the selected mask into1F99. Host equipment changes must be committed at this callback, not immediately on trigger entry."
+        },
+        {
+          "address": "86D362",
+          "length": 9,
+          "bytes": "FFFF02010100FFFF03",
+          "sha256": "58D6039DD33CED1E6B7D3A0C5497E37364753580D9FC32973CF6B136E8917B89",
+          "interpretation": "Per-stage capsule reward indices; extent ends at the next table, not at the game's full level count."
+        },
+        {
+          "address": "86D33E",
+          "length": 36,
+          "bytes": "0000000000000000D806F001EC1243093B099302C80FD1020000000000000000E0097002",
+          "sha256": "4ED701F9CC5D47160FEC3C06636CD64465BD1F591093445403FC2971AA81E11C",
+          "interpretation": "Integer X/Y word pairs selected by stage. Event-record coordinates are replaced during native capsule initialization."
+        },
+        {
+          "address": "86D3D5",
+          "length": 4,
+          "bytes": "01020408",
+          "sha256": "4E225601A48925147F919ACEAC44E7ADAE64F8E5FBAB35D1AE0B189A6047459D",
+          "interpretation": "Native masks: helmet01, arms02, body04, boots08. Engine ArmorParts has different arms/body bit values; translate semantically. X3 chips use the corresponding high-nibble mask."
+        }
+      ]
+    },
+    "X2": {
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "capsules": [
+        {
+          "stage": 1,
+          "part": "body",
+          "enhanced": false,
+          "nativeUpgradeIndex": 2,
+          "nativeMask": "04",
+          "origin": [
+            1600,
+            1154
+          ]
+        },
+        {
+          "stage": 6,
+          "part": "helmet",
+          "enhanced": false,
+          "nativeUpgradeIndex": 0,
+          "nativeMask": "01",
+          "origin": [
+            3744,
+            1426
+          ]
+        },
+        {
+          "stage": 7,
+          "part": "legs",
+          "enhanced": false,
+          "nativeUpgradeIndex": 3,
+          "nativeMask": "08",
+          "origin": [
+            7112,
+            4802
+          ]
+        },
+        {
+          "stage": 8,
+          "part": "arms",
+          "enhanced": false,
+          "nativeUpgradeIndex": 1,
+          "nativeMask": "02",
+          "origin": [
+            1480,
+            658
+          ]
+        }
+      ],
+      "deferredSpecialCapsules": [
+        {
+          "stage": 11,
+          "reward": "Shoryuken"
+        }
+      ],
+      "ranges": [
+        {
+          "address": "29930B",
+          "length": 49,
+          "bytes": "ADAD1FC90BD018ADB11F3021ADD01F2DD31FC9FFD017ADFF09297FC920F012AEAD1FBC21D7B9DFD72DD01FF0045C5CDB00",
+          "sha256": "10D439D298C3CE586F42A519F66B0ED62521B81DAB930AB02CAEAFCA1289F5FF",
+          "interpretation": "Normal admission checks the stage-selected mask at1FD0. Stage0B has separate Shoryuken admission and must not become an arms capsule."
+        },
+        {
+          "address": "29935A",
+          "length": 21,
+          "bytes": "C220ADAD1F29FF000A0AAABDF1D68505BDF3D68508",
+          "sha256": "22408BF07583EE1B54954B790C57325F483137100020F1BA9C0B3DFDC7450C38",
+          "interpretation": "Initialization overwrites event XY with integer stage position words fromDB06:D6F1."
+        },
+        {
+          "address": "01CDE0",
+          "length": 116,
+          "bytes": "A60BBDDFD70CD01F4CF0CD605C5CDB00A50B0AAA7CF7CDFFCD0ACE29CE42CEA9188DEE09A9FF8DCD1F60ADAD1FC90BD006A9800CB11F60EEE80A9CF20A9CF30A9CE90AA95D8DF80A60EE080B9C120BA9018D130B9C090BA95D8D180BA9FF0CCB1F60EE280B9C320BA9028D330B9C290BA95D8D38",
+          "sha256": "3E129E2E88728CEAB17A93776123D5CD23E84B38A64DAF91197838FF69A8C137",
+          "interpretation": "Reward flag ORs the selected mask into1FD0. Helmet writesFF to1FCD (Item Tracer); body writesFF to1FCB (Giga Crush). Each is the HIGH byte of its native resource, followed by HUD clamping. Neither selects the granted weapon."
+        },
+        {
+          "address": "86D721",
+          "length": 12,
+          "bytes": "FF02FFFFFFFF000301FFFF01",
+          "sha256": "36343500B6EBFDAD2492FCCF20D9A0E11631FFD978F9480A6BCD21D1695F9058",
+          "interpretation": "Per-stage capsule reward indices; extent ends at the next table, not at the game's full level count."
+        },
+        {
+          "address": "86D6F1",
+          "length": 48,
+          "bytes": "000000004006820400000000000000000000000000000000A00E9205C81BC212C805920200000000000000008006520B",
+          "sha256": "775DFBD3C8F47F21CA5FC45D7E39E535F279FDDB8A7CE4889FA7ABF1C3979BAB",
+          "interpretation": "Integer X/Y word pairs selected by stage. Event-record coordinates are replaced during native capsule initialization."
+        },
+        {
+          "address": "86D7DF",
+          "length": 4,
+          "bytes": "01020408",
+          "sha256": "4E225601A48925147F919ACEAC44E7ADAE64F8E5FBAB35D1AE0B189A6047459D",
+          "interpretation": "Native masks: helmet01, arms02, body04, boots08. Engine ArmorParts has different arms/body bit values; translate semantically. X3 chips use the corresponding high-nibble mask."
+        }
+      ]
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "capsules": [
+        {
+          "stage": 1,
+          "part": "helmet",
+          "enhanced": true,
+          "nativeUpgradeIndex": 4,
+          "nativeMask": "10",
+          "origin": [
+            2496,
+            626
+          ]
+        },
+        {
+          "stage": 2,
+          "part": "legs",
+          "enhanced": false,
+          "nativeUpgradeIndex": 3,
+          "nativeMask": "08",
+          "origin": [
+            5552,
+            642
+          ]
+        },
+        {
+          "stage": 3,
+          "part": "arms",
+          "enhanced": true,
+          "nativeUpgradeIndex": 5,
+          "nativeMask": "20",
+          "origin": [
+            6872,
+            1154
+          ]
+        },
+        {
+          "stage": 4,
+          "part": "legs",
+          "enhanced": true,
+          "nativeUpgradeIndex": 7,
+          "nativeMask": "80",
+          "origin": [
+            4568,
+            610
+          ]
+        },
+        {
+          "stage": 5,
+          "part": "body",
+          "enhanced": false,
+          "nativeUpgradeIndex": 2,
+          "nativeMask": "04",
+          "origin": [
+            1240,
+            642
+          ]
+        },
+        {
+          "stage": 6,
+          "part": "body",
+          "enhanced": true,
+          "nativeUpgradeIndex": 6,
+          "nativeMask": "40",
+          "origin": [
+            1344,
+            1922
+          ]
+        },
+        {
+          "stage": 7,
+          "part": "helmet",
+          "enhanced": false,
+          "nativeUpgradeIndex": 0,
+          "nativeMask": "01",
+          "origin": [
+            3560,
+            642
+          ]
+        },
+        {
+          "stage": 8,
+          "part": "arms",
+          "enhanced": false,
+          "nativeUpgradeIndex": 1,
+          "nativeMask": "02",
+          "origin": [
+            3016,
+            386
+          ]
+        }
+      ],
+      "deferredSpecialCapsules": [
+        {
+          "stage": 10,
+          "reward": "Hyper Chip"
+        }
+      ],
+      "ranges": [
+        {
+          "address": "13C00B",
+          "length": 102,
+          "bytes": "A9008FFFCF7FADAE1FC90AD019ADD11F2DD41FC9FFD04BADD71FC90FD044ADFF09CDD21FD03CAEAE1FBCFACCB9FDBB89F0D0072DD11FF02E80282DD71FD023B9FDBB4A4A4A4A2DD11FF00FADD71F29F0F014A9028FFFCF7F800CA9018FFFCF7F80045C28D902",
+          "sha256": "597388FDE05FC2FAAFB281E636329F2938F29D7BEF85FB4F41B11A8B70ACF989",
+          "interpretation": "Normal reward ownership uses1FD1; pink-chip ownership uses1FD7. Missing base part leaves refusal1; another chip leaves refusal2. Both remain visible. A previously acquired reward removes the capsule. Stage0A has additional Hyper Chip prerequisites and is not an ordinary part/chip capsule."
+        },
+        {
+          "address": "13C093",
+          "length": 21,
+          "bytes": "C220ADAE1F29FF000A0AAABDBECC8505BDC0CC8508",
+          "sha256": "1F3720E0E65806DB5EA565342761C9D8092347A14FC67C8CB2A780738C18F1CB",
+          "interpretation": "Initialization overwrites event XY with integer stage position words fromDB06:CCBE."
+        },
+        {
+          "address": "05C7C0",
+          "length": 119,
+          "bytes": "A50B0AAA7CC7C7D9C7E0C7F3C708C82EC824C82EC82EC824C8A9188DEE09803BEEE80A9CF20A9CF30A9CE90AA95D8DF80A8028EE080B9C120BA9018D130B9C090BA95D8D180B8013EE280B9C320BA9028D330B9C290BA95D8D380BA60BBDFDBB0CD11F60A9FF0CCC1FA9020C840AA60BBDFDBB0CD71F60",
+          "sha256": "1434824B20E0EEB04327639E9C6E7EF7FDB1B5A3698FAB0DC1B5B36F12F104C4",
+          "interpretation": "Reward dispatcher enables the matching player overlay and ORs part bits into1FD1 or chip bits into1FD7. Arms chip and Hyper Chip also writeFF to1FCC, the HIGH byte of Hyper Charge's1FCB resource. Native ownership/fill bits are represented by the host's owned resource plus clamped energy, not copied into its energy value."
+        },
+        {
+          "address": "86CCFA",
+          "length": 15,
+          "bytes": "FF0403050702060001FF08FFFFFFFF",
+          "sha256": "A9B6DFC8E10A1B6DEC0E54567C877CFFE1CD78E412A82C160BAFDB822D36184B",
+          "interpretation": "Per-stage capsule reward indices; extent ends at the next table, not at the game's full level count."
+        },
+        {
+          "address": "86CCBE",
+          "length": 60,
+          "bytes": "00000000C0097202B0158202D81A8204D8116202D804820240058207E80D8202C80B820100000000300E920600000000000000000000000000000000",
+          "sha256": "279E8F10859AAE0077F88E56E0630D47EA174554F676692A6F2B44ADAAEE7E20",
+          "interpretation": "Integer X/Y word pairs selected by stage. Event-record coordinates are replaced during native capsule initialization."
+        },
+        {
+          "address": "86BBFD",
+          "length": 9,
+          "bytes": "0102040810204080F0",
+          "sha256": "6E6C3CDF467087C9A65CF74B7717509606E8C518C47C1CFB13DD6A89F18F8DAE",
+          "interpretation": "Native masks: helmet01, arms02, body04, boots08. Engine ArmorParts has different arms/body bit values; translate semantically. X3 chips use the corresponding high-nibble mask."
+        }
+      ]
+    }
+  }
+}
