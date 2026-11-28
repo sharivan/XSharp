@@ -99,6 +99,7 @@ internal static class Program
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
             if (controllerSmokeProvider != null) return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
+            if (args.Contains("--persistent-collectibles")) return PersistentCollectiblesSmoke.Run(engine);
             if (args.Contains("--x2-giga-crush")) return X2GigaCrushSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys,capturePath);
             if (args.Contains("--x3-hyper-charge")) return X3HyperChargeSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--x3-buster-trails")) return X3BusterTrailSmoke.Run(engine, capturePath);

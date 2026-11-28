@@ -103,6 +103,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     }
     private ContentEnemy Spawn(Type type)
     {
+        if (type == typeof(XSharp.Enemies.X1.DodgeBlaster))
+        {
+            // Native initialization rejects a placement without an attachment
+            // wall. General lifecycle/combat cases need that valid terrain.
+            Floor();
+            for (int y = 0; y < 192; y += 16)
+                engine.World.ForegroundLayout.AddMap((128, y), CollisionData.SOLID);
+        }
         var enemy = (ContentEnemy)engine.Entities.Create(type, new { Origin = new Vector(100,100) }).Target;
         enemy.Spawn(); enemy.CreateResources(); enemy.NotifySpawn(); enemy.PostSpawn();
         return enemy;

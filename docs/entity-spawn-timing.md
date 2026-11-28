@@ -44,3 +44,40 @@ The phase is callable without devices through the simulation scheduler; the
 existing native host currently invokes it from its camera post-think boundary.
 The host's broader render/simulation coupling and pixel acceptance are separate
 work; this option does not claim to resolve those architectural limits.
+
+## Cancelling an initialization
+
+`Kill` accepts an entity while `Spawning`, even before `Alive` becomes true.
+Repeated cancellation fires death callbacks once. The normal initializer skips
+`OnSpawn` when cancelled beforehand, never calls `PostSpawn` after cancellation,
+and excludes the entity from live controller/observer dispatch. A cancelled
+sprite's render entry is hidden immediately. The defensive `PostSpawn` entry
+point also rejects a pending removal.
+
+Cleanup remains deferred through the existing removal queue. Releasing a factory
+index inside the pending-spawn iteration could let another allocation reuse an
+index that the enumerator has already visited. Normal cleanup removes the
+registered render entry and partition membership and preserves the established
+retained-placement versus discarded-instance policy. Inserting an entity at a
+requested render priority retains that actual index instead of overwriting it
+with the layer's last index, so removal reindexes neighboring sprites correctly.
+
+Permanent hearts/sub-tanks consult GameManager ownership before proximity
+activation. Explicit/scripted `Spawn` requests still check ownership in `OnSpawn`
+and safely cancel. Their stable identity uses the authored placement rather than
+a moved instance's last position. Unowned items retain normal activation.
+
+Six regression cases failed before this fix: cancellation before/during
+notification, render-order cleanup, later initialization of a retained placement,
+and both permanent collectible types. An additional Dodge Blaster case verifies
+its source-backed initialization rejection after all eight wall probes fail.
+General Dodge Blaster lifecycle/combat fixtures now supply the required wall;
+the production controller's rejection is preserved rather than bypassed.
+
+A muted DX9 host smoke (`--persistent-collectibles`, packaged X2/02) also passed:
+both permanent item types reject forced activation, remain absent after a full
+level reload, and retain ownership after a complete engine snapshot round trip.
+Rejected activation does not grow the sprite/audio cache or load a runtime ROM.
+The focused cancellation/event/GameManager group passes33 cases. A prior broad
+enemy run retained the same31 independently reproduced baseline failures; it is
+not represented as an entirely green suite.

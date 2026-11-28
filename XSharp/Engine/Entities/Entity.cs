@@ -986,7 +986,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
     [Input]
     public virtual void Kill()
     {
-        if (!Alive || MarkedToRemove)
+        if ((!Alive && !Spawning) || MarkedToRemove)
             return;
 
         MarkedToRemove = true;
@@ -1057,7 +1057,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PostSpawn()
     {
-        OnPostSpawn();
+        if (!MarkedToRemove) OnPostSpawn();
     }
 
     protected virtual void OnPostSpawn()

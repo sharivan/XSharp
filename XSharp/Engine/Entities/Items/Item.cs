@@ -1,11 +1,17 @@
 ﻿using static XSharp.Engine.Consts;
 
+using XSharp.Math.Fixed.Geometry;
+
 namespace XSharp.Engine.Entities.Items;
 
 public abstract class Item : Sprite
 {
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
+    private string SessionItemId(Vector origin) => $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
+
+    public override bool CanSpawnFromProximity() =>
+        !(PersistentKind != null && Engine.GameManager?.WasCollected(SessionItemId(ProximitySpawnOrigin)) == true) && base.CanSpawnFromProximity();
 
     public int DurationFrames
     {
@@ -38,7 +44,7 @@ public abstract class Item : Sprite
         KillOnOffscreen = true;
         if (PersistentKind != null && Engine.GameManager != null)
         {
-            sessionItemId = $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{Origin.X.RawValue}/{Origin.Y.RawValue}";
+            sessionItemId = SessionItemId(ProximitySpawnOrigin);
             if (Engine.GameManager.WasCollected(sessionItemId)) Kill();
         }
     }

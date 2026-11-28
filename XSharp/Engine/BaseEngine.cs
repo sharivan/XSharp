@@ -1915,7 +1915,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void CompleteEntitySpawn(Entity added)
     {
         aliveEntities.Add(added);
-        added.NotifySpawn();
+        if (!added.MarkedToRemove) added.NotifySpawn();
 
         if (added is Sprite sprite)
         {
@@ -1942,8 +1942,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     hud.priority = layer.Count;
                     layer.Add(hud);
                 }
-
-                hud.priority = layer.Count - 1;
             }
             else
             {
@@ -1968,11 +1966,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     sprite.priority = layer.Count;
                     layer.Add(sprite);
                 }
-
-                sprite.priority = layer.Count - 1;
             }
         }
 
+        if (added.MarkedToRemove)
+        {
+            // Keep normal deferred removal: freeing the factory slot here could
+            // reuse an index still held by the pending-spawn enumerator. The
+            // registered render entry remains hidden until that cleanup runs.
+            aliveEntities.Remove(added);
+            if (added is Sprite cancelled) cancelled.Visible = false;
+            return;
+        }
         added.PostSpawn();
     }
 
