@@ -318,7 +318,35 @@
           "length": 284,
           "bytes": "A603D008E603A9002267B904AD8E0AD05EA9B68520A9CC85212231CB04F050A9F1226D8500EE4F1FA9048502640322CAD104C220AD6E1E8F00F07FAD701E8F02F07FAD781E8F04F07FAD7E1E8F06F07FADAE1F29FF000A0AAABD9FCDF00F8D6E1E8D701EBDA1CD8D781E8D7E1EE220224AB90460A6037CBEC1C4C1EEC1FEC1C220ADAE1F29FF000A0AAABD9FCDF013AD5D1ECD7A1ED008AD601ECD7C1EF003E22060E220A902850360A9048503A95C22008001A9012267B904A50F100DA9068502640322BFD4044C91C5224AB90460A603D01FAFFFCF7FF011A9088502A9108503A9022267B9044C61C2E603A9022267B904AFFFCF7FD01FAD8E0AD01AA9BA8520A9CC85212231CB04F00CA908850264038D080AEE4F1F224AB90460",
           "sha256": "428AA72018D95E6B6274D31D3539D9DFF01483730F1E4523923DA620476514E3",
-          "interpretation": "World-controller lead: state02 checks0A8E and helper04CB31 withDB06:CCB6 before commandF1,1F4F increment and camera-bound save/apply. State04 waits for camera stability, calls message5C, selects animation1 and advances to state06 on animation flag80. State06 selects animation2; refusal routes to state08/substate10, otherwise helper04CB31 withCCBA gates state08/substate00 and player0A08=08. These are source branches for the pending host controller, not a running world-capsule implementation."
+          "interpretation": "World-controller lead: state02 checks0A8E and helper04CB31 withDB06:CCB6 before audio commandF1,1F4F increment and camera-bound save/apply. State04 waits for camera stability, queues audio5C at13C1F4 through018000 (not a dialogue-message call), selects animation1 and advances to state06 on animation flag80. State06 selects animation2; refusal routes to state08/substate10, otherwise helper04CB31 withCCBA gates state08/substate00 and player0A08=08. These are source branches for the pending host controller, not a running world-capsule implementation."
+        },
+        {
+          "address": "13C313",
+          "length": 29,
+          "bytes": "A9FF8534A90885398538A903853B643AA9088537A9088536A901853560",
+          "sha256": "87F947E52F6861E1AA0491E36182D05E5FC1C7AF644A8B8841D4E5EA2487E9D9",
+          "interpretation": "After20 warmup updates, substate04 initializes255 updates, particle growth stage1 with counters8/8, palette period8 with counters8/3 and phase0."
+        },
+        {
+          "address": "13C330",
+          "length": 114,
+          "bytes": "A900206FC4C634D009A9068503A980853460A534C914D005A90020F3C4A2004C20C5A901206FC4C230AFFCCF7FAAE220BD0000F007BD0100C902F02FA9088503A91E8534C230ADAE1F29FF00AABDFACC29FF00C904003005A0D6008003A06201225B800122D0B604E23060E230A2014C20C5",
+          "sha256": "A55B966C08F62EA33820CE94E3770947EF704677E450692890E6B9F48B7EBE08",
+          "interpretation": "Charging advances particle growth and palette acceleration. At remaining14hex create overlay4E phase0; on expiry enter substate06, which recedes particles/palettes until the child is absent or no longer in native state02. Its128 timer assignment is not decremented by this wait branch."
+        },
+        {
+          "address": "13C46F",
+          "length": 281,
+          "bytes": "8D0000C636D062A90938E5358536C637D00DAD0000D00520D9C4800320E6C4C210A003002259D802D03DFE0000A9399D0A00A5119D1100A5189D1800A5359D0B00C221A50869E8FF9D08002235BE04291F008D0000A5051869F0FF186D00009D0500E2208810BDE21060A535C907F002E635A903853760A535C901F002C635A9018537608D000022A7D802D021FE0000A94E9D0A00AD00009D0300ADAE1F29FFA8B9FACC9D0B00C2208A8FFCCF7FE23060C638D051A5398538C63BD00FA903853B8AF005207FC580032076C5A53A1A2903853A8D00009C0100AEAE1FBDFACCC23129FF00C904003005A9D6008003A962018D0200AD000029FF000A186D0200A8225B8001E23060A539C901F002C63960A539C908F002E63960",
+          "sha256": "5111E87B648D887B498F4D52124E01F346C9D794EC0817861450065BFAE3C026",
+          "interpretation": "Ported pulse helpers: reload particle period9-minus-growth before changing growth; initial eight bursts then grow every three bursts to7, recede every burst to1. Four allocation attempts per burst; stop on first allocation failure, consuming RNG only after successful allocation. X offset is -16+(RNG&31), Y offset-24. Palette reload also precedes period change; period changes every three palette updates, clamped1..8; four phases select162hex orD6hex plus2*phase."
+        },
+        {
+          "address": "05C837",
+          "length": 129,
+          "bytes": "A6017C3CC842C896C807CA225CE102A0E4225B8001A90E1411A901041122818E0422D0B604EE540AA9898510A9808518A9048512A903853564366438ADAE1FC90AF004C906D006A51149408511A511294049408D410AA002A9F6226D85006BA602FCB8C8A536D0042236D602C635D00CA53649018536AABDE9CE85356B5C36D602",
+          "sha256": "5F5050EBD4AA03FFFC615CDE6F25D8665C6DF32D4E26318BD603A1537D229737",
+          "interpretation": "Actor5C initialization uses sprite89, independent from capsule88/reward overlay4E, and owns its hologram/dialogue controller states. Do not replace it with the reward overlay or treat audio queue018000 as text output."
         },
         {
           "address": "13C591",

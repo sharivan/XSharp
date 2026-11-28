@@ -122,6 +122,21 @@ from equipped parts. It survives unequipping, mixed-family replacements and
 session/full-state restoration, and preserves X3's single native collected chip.
 Console/startup equipment remains free authoring and does not implicitly collect
 capsules. This fixes progression policy but does not implement the world sequence.
+The X3 beam's particle/palette helpers now have a source-derived device-free port
+(`X3ArmorCapsulePulseControl`,13:C46F..C587). Seventeen focused cases and187
+capsule/armor/helmet/command-dash regressions pass. This remains a component,
+not an implementation of `AddCapsule`. The next world-controller work must wire
+the outer entry/accepted/refused sequences and the separate hologram actor.
+Reinspection corrected the old message5C claim:13:C1F4 queues audio through
+018000. Actor5C enters05:C837 and uses sprite89, separately from capsule88.
+Its11-frame art was recomposed from assembly89/graphics89, tile bias40hex,
+paletteE4 and visually inspected under
+`%TEMP%/xsharp-armor-research/ArmorCapsule-npc5C-20261128/art`.
+PNG SHA256=`D5C4D4AD9EFA265F5EC95094EF6A49632A0F5F768AE4D7F27B2FE7DED590F35A`.
+The packet's initial D4/unloaded-tile diagnostics are historical; the explicit
+recipe resolves selected geometry. Its neutral required animation lists and
+guessed hitbox are research export placeholders, not a native controller/hitbox
+reference. Keep this research private until the actual actor integration.
 The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.
