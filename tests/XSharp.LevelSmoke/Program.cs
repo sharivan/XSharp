@@ -95,6 +95,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
             if (args.Contains("--x2-giga-crush")) return X2GigaCrushSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys,capturePath);
             if (args.Contains("--x3-hyper-charge")) return X3HyperChargeSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--x3-buster-trails")) return X3BusterTrailSmoke.Run(engine, capturePath);

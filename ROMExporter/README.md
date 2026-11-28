@@ -43,3 +43,11 @@ Use ProjectStorage, ProjectCompiler, LevelExport and MapDocument from other
 tooling without starting a graphics/audio backend. See
 [editor workflow](../docs/level-editor.md) and the
 [Chill Penguin example projects](../Examples/ChillPenguin/README.md).
+
+For repeatable full-trilogy updates, run
+`python tools/levels/regenerate_levels.py` from the repository root. The
+[regeneration pipeline](../tools/levels/README.md) builds this importer, applies
+versioned per-stage hooks (including Penguin's authored Lua/music), validates all
+selected products before publication and updates the Sandbox/demo assets. Edit
+`tools/levels/native-levels.json` and its hook modules when a level needs special
+treatment. `--check` verifies without replacing generated packages.

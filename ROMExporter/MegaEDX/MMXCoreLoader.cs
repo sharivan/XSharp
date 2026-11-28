@@ -469,6 +469,20 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
+                        // Native packed bytes belong to the importer, not the authored entity API.
+                        if (Type == 0 && info.eventId == 0x29)
+                        {
+                            props.KillOnOffscreen = (info.eventSubId & 0x80) == 0;
+                            props.SpawnOnlyOnDirection = (info.eventSubId & 0x80) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL";
+                            writer.AddEntity("enemy_gunvolt", props);
+                            break;
+                        }
+                        if (Type == 1 && info.eventId == 0x5B && (info.eventSubId & 15) == 0)
+                        {
+                            props.FacesRight = (info.eventSubId & 0x40) != 0;
+                            writer.AddEntity("enemy_aclanda", props);
+                            break;
+                        }
                         props.id = info.eventId; props.subid = info.eventSubId;
                         writer.AddEntity("original_object", props);
                         break;

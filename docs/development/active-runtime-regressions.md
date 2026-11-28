@@ -33,6 +33,12 @@ rewards must also be session-owned through GameManager.
 - Existing `Item.OnSpawn/OnStartTouch` attempts permanent-ID bookkeeping. Its ID
   currently includes the spawn-time Origin, so investigate moving pickups and
   spawn-parameter restoration before assuming persistence is correct.
+- Confirmed additional lifecycle issue: `Item.OnSpawn` calls `Kill` for an
+  already-collected ID, but `Entity.Kill` rejects an entity while `Spawning` and
+  not yet `Alive`. `CompleteEntitySpawn` then runs `PostSpawn` unconditionally.
+  Correct cancellation, render registration and cleanup together; merely
+  changing the Kill guard can still resurrect the entity in PostSpawn. This
+  correction has not been included in the proximity-activation milestone.
 - Verify death, checkpoint reload, camera re-entry, F8 level changes, full save
   restoration and menu use. Keep acquired item identities stable. GameManager,
   not item sprites, must own lifetime progression. Native profile fill/use rules
@@ -51,11 +57,26 @@ normal input; avoid repeated error/message spam.
 
 ## General enemy/object respawn
 
+The user clarified that this means proximity activation specifically: entry
+timing, approach side, proximity versus encounter-triggered activation, and
+whether combat destruction rearms a placement. Aclanda and Gun Volt are the
+named reference cases. Packed subtypes must be decoded at the import boundary
+into meaningful entity properties, not added as runtime `subid` fields.
+
+The first source-backed milestone is documented in
+[entity proximity activation](../levels/entity-proximity-activation.md): Aclanda
+retirement versus destruction, Gun Volt's approach gate and existing offscreen/
+direction options, entering-column activation and original placement restoration. The
+shared trilogy source receipt and tests do not certify every actor's lifecycle.
+The [regeneration pipeline](../../tools/levels/README.md) supports all41 levels
+and ordered per-stage scripts/hooks, validates semantic placements against raw
+native records and incorporates Penguin's Lua/music from editable source.
+
 The user reports unexpected spawn positions and apparently late respawns.
 Investigate original event activation margins, camera columns/direction, object
 pool capacity, killed versus offscreen retirement, retained native event flags,
 and restoration of authored spawn parameters. Audit both enemy and object paths.
 Prefer existing ROM/source/capture receipts and inspect current checkout first;
 use BizHawk only for an unresolved timing/activation boundary. Do not certify
-frame parity from a generic camera-distance heuristic. No fix/measurement for
-this new report has been completed yet.
+frame parity from a generic camera-distance heuristic. Other imported actors'
+retirement policies, approach gates and semantic option migrations remain open.

@@ -17,6 +17,29 @@ public enum GunVoltState
 
 public class GunVolt : Enemy, IFSMEntity<GunVoltState>
 {
+    // $82:DA58 compares the event against PLAYER X, not the camera center.
+    public override bool CanSpawnFromProximity()
+    {
+        var side = Engine.Player == null || ProximitySpawnOrigin.X.Floor() >= Engine.Player.Origin.X.Floor()
+            ? Direction.RIGHT : Direction.LEFT;
+        return (SpawnOnlyOnDirection & side) != 0;
+    }
+    protected override bool AutomaticallyRetireOffscreen => false;
+
+    public override void Place(bool respawnable = false, Direction spawnOnlyOnDirection = Direction.BOTH)
+    {
+        SpawnOnCameraColumn = true;
+        base.Place(respawnable, spawnOnlyOnDirection);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (KillOnOffscreen &&
+            (unchecked((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
+             unchecked((ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352))
+            RetireForProximity();
+    }
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

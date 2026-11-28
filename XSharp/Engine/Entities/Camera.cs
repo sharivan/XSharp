@@ -402,8 +402,7 @@ public class Camera : Entity
     {
         base.OnStartTouch(entity);
 
-        var entityDirection = GetDirection(entity);
-        if (entity.Alive || entity.Spawning || !entity.SpawnOnNear || (entity.SpawnOnlyOnDirection & entityDirection) != entityDirection)
+        if (entity.Alive || entity.Spawning || !entity.SpawnOnNear || entity.SpawnOnCameraColumn || !entity.CanSpawnFromProximity())
             return;
 
         if ((!entity.Dead || Engine.FrameCounter - entity.DeathFrame >= entity.MinimumIntervalToRespawn) && entity.IsInSpawnArea(VectorKind.ORIGIN))

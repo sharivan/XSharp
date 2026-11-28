@@ -11,7 +11,7 @@ internal static class EditorNativeKeyValues
         void Choice(string name, int mask, string description, params string[] choices) => values.Add(new() { Name = name, Mask = mask, Nonzero = choices.Length == 2 && mask != 1, Description = description,
             Choices = choices.Select((label, i) => (label, i)).ToDictionary(p => p.label, p => p.i) });
         // Source-reviewed masks: see docs/editor-native-keyvalues.md. No inferred generic subtype field.
-        if (actor.Name is "DodgeBlaster" or "Scriver" or "Aclanda" or "BariteLaser" or "GasPipe" or "Morgun" or "PararoidR5" or "PararoidV1" or "Crusher")
+        if (actor.Name is "DodgeBlaster" or "Scriver" or "BariteLaser" or "GasPipe" or "Morgun" or "PararoidR5" or "PararoidV1" or "Crusher")
             Choice("facing", 0x40, "Initial horizontal facing.", "Left", "Right");
         if (actor.Name == "Scriver") Choice("behavior", 0x0F, "X2 native initialization selects jumping for zero and proximity drilling for nonzero.", "Jumping", "Proximity drilling");
         if (actor.Name == "ArmorSoldier") Flag("starts_armored", 0x80, "Start inside the enemy Ride Armor instead of as an exposed pilot.");

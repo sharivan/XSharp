@@ -1,0 +1,104 @@
+{
+  "scope": "Static source receipts, not whole-scene replay equivalence. Actor-specific policies remain individually reviewed.",
+  "games": {
+    "X1": {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "ranges": [
+        {
+          "address": "00DC61",
+          "length": 144,
+          "sha256": "B87481C0E91C2B9200DB4B6331DE8A6CCCBDC75B346401A0B689A049646CAD44",
+          "bytes": "AD6A1ECD4D1E301629E0FF8500AD4D1E29E0FFC500F030AD4D1E8500801829E0FF8500AD4D1E29E0FFC500F01AAD4D1E186900018500AD501E38E920008502A92001850420F1DCAD501ECD6C1EF03D1010AD501E38E920008502A920008504800EAD501E1869F0008502A920008504AD4D1E38E920008500A90A00850620F1DCA500186920008500C606D0F1282BAB60",
+          "interpretation": "Camera streaming: horizontal 32-pixel entering column; vertical 10 columns and 32-pixel strip."
+        },
+        {
+          "address": "82806E",
+          "length": 33,
+          "sha256": "4099B09C321899525401E67C17386A26B287D5F9FD949C505934A40335409F81",
+          "bytes": "C22038A505ED4D1E18694000C98001B00D38A508ED501E18694000C96001E2206B",
+          "interpretation": "Actor retirement rectangle: unsigned x-camera+64 <384 and y-camera+64 <352."
+        },
+        {
+          "address": "828387",
+          "length": 28,
+          "sha256": "5C5A5E1CEC2B9D59B842E3FC95D6B37F7EA80EABA0AB5018494929C67D089750",
+          "bytes": "E220C210A60CF0098BA97E48AB9E0000ABC22064006402640EE2206B",
+          "interpretation": "8387 clears pointed event byte then falls into8398;8398 alone removes actor without rearming event."
+        },
+        {
+          "address": "82D9E8",
+          "length": 61,
+          "sha256": "CB859FC0DDC63F26629FDCEC5948C540239EC134F6FC24A807D3091F977D6274",
+          "bytes": "A5330411A601FC25DA22039B8422439B84F018A527297FD00E22ABA484A901227FA3845C988382A90E1411A50B3006226E8082B0045CB480825C878382",
+          "interpretation": "Gun Volt: death jumps8398; subtype bit80 skips camera retirement, otherwise outside bounds jumps8387."
+        },
+        {
+          "address": "82DA2D",
+          "length": 64,
+          "sha256": "01D73B3180F634D79DE726F99AE758D7B729F92365C7BD909D5E849168E35B25",
+          "bytes": "227D82826437A511290E8533A9048512A9038526A9108527A90022078F84A93C8534C220A9F2CD8520E220A50B300BC220A505CDAD0B9003E22060685C878382",
+          "interpretation": "Gun Volt init: subtype bit80 bypasses rejection. Otherwise event X below player X jumps8387; equal X is admitted. Translate this into the existing SpawnOnlyOnDirection and KillOnOffscreen settings, not a packed flag or a new compound property."
+        }
+      ]
+    },
+    "X2": {
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ranges": [
+        {
+          "address": "00DC50",
+          "length": 357,
+          "sha256": "788BC30C708D249F0EF82F7136EAE59D13CD49DB0423C876F4379CE1FC2F735C",
+          "bytes": "8B0B08C230A900005BAD7A1ECD5D1E301629E0FF8500AD5D1E29E0FFC500F030AD5D1E8500801829E0FF8500AD5D1E29E0FFC500F01AAD5D1E186900018500AD601E38E920008502A92001850420E9DCAD601ECD7C1EF03D1010AD601E38E920008502A920008504800EAD601E1869F0008502A920008504AD5D1E38E920008500A90A00850620E9DCA500186920008500C606D0F1282BAB608BE220A97E48ABC220A50029E0FF8900E0F0034CB3DD4A4A4A4A186900F88510B2108514E610E610B2108510A00100A514C510D0034CB3DDB11438E502C504900AA51418690500851480E6B21429FF00D05DC8C8B11485188BE220A92948ABC220B218290F000AAA2270DA00D03EE2208BA97E48ABA9019214ABA00100B118C89D0800B118C89D0900B118C89D0A00B118C89D0B00B118C89D0500B118291F9D0600FE0000C220A5149D0C00C220ABA514186905008514C510F00FA00100B11438E502C504B0034C34DDAB60",
+          "interpretation": "Camera bands and event allocator: nonzero event byte skips allocation; success writes01 and stores event-record pointer at actor+0C."
+        },
+        {
+          "address": "00DB36",
+          "length": 49,
+          "sha256": "E28D74F39B5877D4C2F3C93EC0BB486901E1995C942FFC95429FB3C473490C46",
+          "bytes": "E220C210A60CF01E8BA97E48ABA9879D0000AB8011E220C210A60CF0098BA97E48AB9E0000ABC22064006402640EE2206B",
+          "interpretation": "DB36 marks event87;DB4B clears pointed event byte;DB5C only clears actor routine/state/animation flags."
+        },
+        {
+          "address": "29AE7B",
+          "length": 9,
+          "sha256": "2C17D20DE2A4FE45C2898CC87F1B127526C1B53B1DCFEAC21C036F13209E8F05",
+          "bytes": "A50B290FAAFC84AE6B",
+          "interpretation": "Aclanda low nibble selects body0 or linked head2; this is an internal part distinction, not an authored packed subtype."
+        },
+        {
+          "address": "29AE93",
+          "length": 28,
+          "sha256": "1D66F30B3E7BDA3241790D21FF603D647D23E6593DD9D28FEBA22761B237A6DC",
+          "bytes": "2222DA00A50B29F005118511290E8534A9308527A9048526A9038528",
+          "interpretation": "Aclanda init copies high flag bits; facing bit40 is translated to FacesRight."
+        },
+        {
+          "address": "29AF19",
+          "length": 16,
+          "sha256": "24D7D4154D9FCEAB54B8296F07A5169E7969FB21B2189B1A661174084073356E",
+          "bytes": "2213D800B0052259D80060224BDB0060",
+          "interpretation": "Aclanda camera retirement uses DB4B, rearming the event."
+        },
+        {
+          "address": "29B110",
+          "length": 65,
+          "sha256": "BF238A7795E4532A8C3A807B983F5787236B39415D12E2F787A03F7A3328F911",
+          "bytes": "22F0E008A018205BB3A018205BB3A019205BB3A019205BB3A01A205BB3A01A205BB3A01B205BB3A01B205BB3A01C205BB3A01C205BB3A90422F5DF08225CDB0060",
+          "interpretation": "Aclanda body destruction emits debris/drop then calls DB5C, retaining the event byte and preventing reactivation."
+        }
+      ]
+    },
+    "X3": {
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "ranges": [
+        {
+          "address": "00DE3A",
+          "length": 153,
+          "sha256": "D5B3807C670E845A1760AE9A46B8F4C9ECCFEC5233C3AAC4516BAE192EC93A63",
+          "bytes": "8B0B08C230A900005BAD7A1ECD5D1E301629E0FF8500AD5D1E29E0FFC500F030AD5D1E8500801829E0FF8500AD5D1E29E0FFC500F01AAD5D1E186900018500AD601E38E920008502A92001850420D3DEAD601ECD7C1EF03D1010AD601E38E920008502A920008504800EAD601E1869F0008502A920008504AD5D1E38E920008500A90A00850620D3DEA500186920008500C606D0F1282BAB60",
+          "interpretation": "Camera streaming shares X1/X2 entering-column and vertical-strip arithmetic; camera WRAM words match X2."
+        }
+      ]
+    }
+  }
+}

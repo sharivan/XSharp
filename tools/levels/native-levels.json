@@ -1,0 +1,13 @@
+{
+  "games": {
+    "X1": { "rom": "ShittyDash.mmx", "sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1", "stages": 13 },
+    "X2": { "rom": "BestGame.mmx", "sha1": "637079014421563283CDED6AEAA0604597B2E33C", "stages": 13 },
+    "X3": { "rom": "ZeroIsJegue.mmx", "sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC", "stages": 15 }
+  },
+  "hooks": {
+    "X1/08": ["penguin.py"]
+  },
+  "aliases": {
+    "X1/08": ["XSharpDemo/Assets/Levels/Penguin.xlevel"]
+  }
+}

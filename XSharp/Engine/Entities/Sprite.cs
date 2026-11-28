@@ -1088,7 +1088,7 @@ public abstract class Sprite : Entity, IRenderable
         CreateResources();
         base.Place(respawnable, spawnOnlyOnDirection);
 
-        if (IsInSpawnArea(VectorKind.ORIGIN))
+        if (!SpawnOnCameraColumn && IsInSpawnArea(VectorKind.ORIGIN) && CanSpawnFromProximity())
             Spawn();
     }
 

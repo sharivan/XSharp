@@ -1,0 +1,92 @@
+{
+  "baselineCommit": "de4ba4fe750c973080fc7bb9302870e83e64d768",
+  "scope": "Source-backed camera proximity and retirement policies for Gun Volt and Aclanda; not complete trilogy or movie frame parity.",
+  "focusedTests": {
+    "passed": 50
+  },
+  "expandedTests": {
+    "total": 1348,
+    "passed": 1316,
+    "failed": 31,
+    "skipped": 1,
+    "newFailuresAgainstBaseline": []
+  },
+  "baselineCommonEnemyTests": {
+    "total": 1112,
+    "passed": 1081,
+    "failed": 31,
+    "failureCases": [
+      "XSharp.Tests.CommonEnemyIntegrationTests.DamageUsesTheEngineHealthAndReflectionProtocol(type: typeof(XSharp.Enemies.X1.Amenhopper))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DamageUsesTheEngineHealthAndReflectionProtocol(type: typeof(XSharp.Enemies.X1.ArmorSoldier))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DamageUsesTheEngineHealthAndReflectionProtocol(type: typeof(XSharp.Enemies.X1.BattonM501))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DamageUsesTheEngineHealthAndReflectionProtocol(type: typeof(XSharp.Enemies.X1.Planty))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DamageUsesTheEngineHealthAndReflectionProtocol(type: typeof(XSharp.Enemies.X3.WindTurbine))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(type: typeof(XSharp.Enemies.X1.Amenhopper))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(type: typeof(XSharp.Enemies.X1.ArmorSoldier))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(type: typeof(XSharp.Enemies.X1.ArmorSoldierPilot))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(type: typeof(XSharp.Enemies.X1.Crusher))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.ArmorSoldier))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.ArmorSoldierPilot))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.DodgeBlaster))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X1.RayField))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X2.Refleczer))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X2.TubamailS))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(type: typeof(XSharp.Enemies.X3.NotorBanger))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorUsesRealResourcesAndRunsItsLifecycle(type: typeof(XSharp.Enemies.X1.Amenhopper))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorUsesRealResourcesAndRunsItsLifecycle(type: typeof(XSharp.Enemies.X1.Planty))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.EveryActorUsesRealResourcesAndRunsItsLifecycle(type: typeof(XSharp.Enemies.X2.GasPipe))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X1.CragMan))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X1.DodgeBlaster))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X1.Planty))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X1.RayTrap))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X2.BariteLaser))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X2.Morgun))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X2.Refleczer))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X2.TubamailS))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(type: typeof(XSharp.Enemies.X3.NotorBanger))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedHoppersUseTerrainWhileUnreviewedHoppersStayIdle(type: typeof(XSharp.Enemies.X1.BallDeVoux))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedHoppersUseTerrainWhileUnreviewedHoppersStayIdle(type: typeof(XSharp.Enemies.X3.NotorBanger))",
+      "XSharp.Tests.CommonEnemyIntegrationTests.ReviewedLandingCuesWaitForRealTerrainContactAndDoNotRepeatWhileGrounded(type: typeof(XSharp.Enemies.X1.Compressor), command: 61)"
+    ]
+  },
+  "levelEditingTestsPassed": 34,
+  "regenerationTestsPassed": 10,
+  "regeneratedStages": 41,
+  "additionalAliases": 1,
+  "reviewedPlacements": {
+    "GunVolt": 14,
+    "Aclanda": 8
+  },
+  "existingGraphicsStateReferencesAudited": 1287,
+  "existingPackageDifferences": "Semantic actor properties plus previously implemented teleport timers, Item Tracer targets, armor break targets and current authored Penguin Lua. Other geometry/resources/checkpoint data unchanged.",
+  "deterministicChecks": [
+    "X1/00",
+    "X1/08",
+    "X2/02",
+    "X3/01"
+  ],
+  "runtimeSmoke": [
+    {
+      "level": "X1/00",
+      "nativeEventActivation": true,
+      "actor": "GunVolt",
+      "distanceReentry": true,
+      "combatRemoval": true,
+      "restoredRemoval": true,
+      "noLateAssets": true,
+      "noRom": true,
+      "muted": true
+    },
+    {
+      "level": "X2/02",
+      "nativeEventActivation": true,
+      "actor": "Aclanda",
+      "distanceReentry": true,
+      "combatRemoval": true,
+      "restoredRemoval": true,
+      "noLateAssets": true,
+      "noRom": true,
+      "muted": true
+    }
+  ]
+}
