@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "weapon": 29,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "pngSha256": "2F83B6B118DEA22C07AC1C60B27FE3131EC17A00B32E1D7F6E7F4035856A2B9F",
+  "method": "Existing precharged Gun Volt experiment; six consecutive ROM-matched sprite54 OAM images colored from captured CGRAM.",
+  "frames": [
+    {
+      "image": 1,
+      "capture": {
+        "name": "X1-muzzle-01-40",
+        "cpu_frame": "2260",
+        "ppu_frame": "2261",
+        "sheet": "84",
+        "image": "1",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE775",
+          "bytes": "E60E22C0E6E72240E0FE20E0E0EF2060",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "6c22d38c8b9bf69880c9f3d893216df735fd36f2dc32d5c76f414eb966bf4b24",
+        "CGRAM": "1351ec6e6dd64b2ff1cd8190f05cfa1d7033672da800ee3da65a96c148344944",
+        "OAM": "575b3c4bf74611de8be9cc515ce0ddfd7c180a4fdf60d9ebdd199a48bfd7a500"
+      },
+      "opaquePixels": 366,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "image": 2,
+      "capture": {
+        "name": "X1-muzzle-02-40",
+        "cpu_frame": "2261",
+        "ppu_frame": "2262",
+        "sheet": "84",
+        "image": "2",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE786",
+          "bytes": "EB0F20E0EBE02060EBFF22E0EBF02260E30724C0E3F02440E3FF34C0E3F83440",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "1f3dd9356be6d255c4594eeb03a9d7d2d2c0c18c75004981f2374b1f34ac88d2",
+        "CGRAM": "6df4ad3f4c6ac554a096acc99be85f67a9e816ebab35f90e6bba36e8aa08839a",
+        "OAM": "ff8c363d3ef2c414b3c13f1248374bd455afc2d9004275c04af820acb2e16cfa"
+      },
+      "opaquePixels": 774,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "image": 3,
+      "capture": {
+        "name": "X1-muzzle-03-40",
+        "cpu_frame": "2263",
+        "ppu_frame": "2264",
+        "sheet": "84",
+        "image": "3",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE7A7",
+          "bytes": "F8FF27C0F8F82740F80726C0F8F02640F00523C0F0F22340F00F33C0F0E83340F80F32C0F8E83240000F31C000E83140080F30C008E83040F11722C0F1E02240F91721C0F9E02140011720C001E0204000FF24E000F02460",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "bb4b029b447f4dfd958ef7ee313cfa35882bc69bd8caa2d6bce57c42b09ccf83",
+        "CGRAM": "6df4ad3f4c6ac554a096acc99be85f67a9e816ebab35f90e6bba36e8aa08839a",
+        "OAM": "0286c77f209d647cf15a9a895ed1788fc3ec682cedd8d84a2cd1e93c9b5a7b14"
+      },
+      "opaquePixels": 1300,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "image": 4,
+      "capture": {
+        "name": "X1-muzzle-04-40",
+        "cpu_frame": "2266",
+        "ppu_frame": "2267",
+        "sheet": "84",
+        "image": "4",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE800",
+          "bytes": "09FF34C009F8344011FF27C011F82740000F23C000E82340080732C008F03240080F22C008E82240011725C001E02540111733C011E03340091724C009E0244019FF26C019F82640100720E010E82060",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "d306626646a7219bedfb07516d7bee5920181340eb135e9a9ad578495febcdf9",
+        "CGRAM": "22120a781ba5b6a44a527e42480a3b2c917455bedc935197e1bcbc23433fe610",
+        "OAM": "286190f900d86fbc7e639234abc520823eb2e86b16292fe8f91a26089480c039"
+      },
+      "opaquePixels": 1055,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "image": 5,
+      "capture": {
+        "name": "X1-muzzle-05-40",
+        "cpu_frame": "2269",
+        "ppu_frame": "2270",
+        "sheet": "84",
+        "image": "5",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE851",
+          "bytes": "0F0722E00FE82260070731C007F03140070F30C007E83040071721C007E021400F1720C00FE0204010FF25C010F8254018FF24C018F82440",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "9366aa6ea4c6881ae19638e8cf72e86e7064044017356484fade77401a015d1a",
+        "CGRAM": "1351ec6e6dd64b2ff1cd8190f05cfa1d7033672da800ee3da65a96c148344944",
+        "OAM": "d1491b1202c86f7aecd5064c640b6330ef527c6b2c3506e645187dc167ce54b9"
+      },
+      "opaquePixels": 720,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    },
+    {
+      "image": 6,
+      "capture": {
+        "name": "X1-muzzle-06-40",
+        "cpu_frame": "2270",
+        "ppu_frame": "2271",
+        "sheet": "84",
+        "image": "6",
+        "attributes": "102",
+        "tile_offset": "8",
+        "x": "49408",
+        "y": "233216",
+        "camera_x": "65",
+        "camera_y": "768"
+      },
+      "assemblies": [
+        {
+          "sheet": 84,
+          "address": "8FE88A",
+          "bytes": "130F20C014E82040170721C017F0214018FF22C018F82240",
+          "oamBodyStarts": [
+            17
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "c30e823c1e0b039c06276fc54f27dfa3c3355141d720b707b4f1f1df0c91615d",
+        "CGRAM": "1351ec6e6dd64b2ff1cd8190f05cfa1d7033672da800ee3da65a96c148344944",
+        "OAM": "becddec162c463c199e7c0c5ab1207bb31b3de4d5e2d307e5950f275bbb46411"
+      },
+      "opaquePixels": 205,
+      "paletteBytes": "D035FF7FED5B80372037A02ED87FA67F1F7B207FF9389F6E5F55807E807DA514"
+    }
+  ]
+}

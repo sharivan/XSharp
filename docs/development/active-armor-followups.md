@@ -16,11 +16,12 @@ X1 work. The capture host checks state/core compatibility before launch.
 - Command dash is implemented and merged: feature commit `0fc4d930`, master
   merge `17306fdf`. All three games use the native12-update double-tap parser;
   X3 boots include double Up. See `docs/parity/command-dash/README.md`.
-- Common atlas packing now has a generated ownership audit:75 poses x3 families
-  x4 parts =900 crops. `tools/parity/audit_common_armor_crops.py` preserves full
+- Common atlas packing now has a generated ownership audit:79 poses x3 families
+  x4 parts =948 crops. Four arithmetic registrations missed by the first900-cell
+  inventory are now included. `tools/parity/audit_common_armor_crops.py` preserves full
   owned connected components, excludes unregistered neighboring blue poses and
   refuses interleaved foreign pixels/ambiguous ties. Real GPU validation passed
-  all900 crops. This is a packing correction, not proof that all authored armor
+  all948 crops. This is a packing correction, not proof that all authored armor
   poses/positions/colors match each ROM. Special poses and all three native armor
   comparisons remain part of the user's requested review.
 - X1's charge particles previously used legacy presentation. New native66-frame
@@ -59,6 +60,12 @@ X1 work. The capture host checks state/core compatibility before launch.
   weapon1D hit once on each of updates0..5, then wave hits at6/7/8 killed it.
   Air-low hit all three wave components; air-high hit two in this capture.
   These are controlled experiments, not a full-stage parity claim.
+- Weapon1D is now implemented as `X1ArmMuzzleWeapon`, with a host-independent
+  controller, six extracted RGBA images and level-time precache. Its model
+  matches55 native updates across the five cases and six point-blank contacts.
+  Actual Gun Volt damage tests cover both facings. Standing/airborne gun origins
+  now select the native gun pair instead of always using pair00; shared animation
+  clocks are retained. See `docs/parity/x1-gunvolt/README.md` for the scope.
 
 ## Requested after the current stage
 

@@ -37,6 +37,15 @@ public sealed class X1ArmBusterControl
     private byte Frame => animationInitialized ? Script.Entries[entry].Frame : (byte)0;
     public Box Hitbox => new(Vector.NULL_VECTOR, (-9, -9), (9, 9));
 
+    /// <summary>$81:9415 and $81:9492 convert the shoot-animation base and low
+    /// flag nibble to the byte-pair index stored in weapon+3C.</summary>
+    public static byte GunPose(byte animationBase,byte flags)
+    {
+        int index=(animationBase+(flags&15))*2;
+        if(index+1>=X1ArmBusterData.GunOffsets.Length)throw new ArgumentOutOfRangeException(nameof(animationBase));
+        return(byte)index;
+    }
+
     public static Vector GunOrigin(Vector player, byte pose, bool facingRight, Vector retainedSlot = default)
     {
         if ((pose & 1) != 0 || pose+1 >= X1ArmBusterData.GunOffsets.Length) throw new ArgumentOutOfRangeException(nameof(pose));
@@ -57,6 +66,16 @@ public sealed class X1ArmBusterControl
         vx = (short)(retainedVelocity.X.RawValue >> 8); vy = (short)(-retainedVelocity.Y.RawValue >> 8);
         Array.Clear(historyX); Array.Clear(historyY); Array.Clear(historyWritten); Array.Clear(historyFlip);
         SpawnChildren = StartTrail = ImpactEffect = false;
+    }
+
+    /// <summary>Native root initialization reads Player XY after the player's
+    /// movement pass. General hosts may finish that pass after late spawning;
+    /// correct only the newborn root, without restarting its clock or children.</summary>
+    public void CompleteInitialPlayerMotion(Vector player,byte pose)
+    {
+        if(!alive||variant!=0||state!=0||substate!=0)return;
+        var position=GunOrigin(player,pose,right,Origin);
+        x=Wrap(position.X.RawValue>>8);y=Wrap(position.Y.RawValue>>8);
     }
 
     public void Reflect(Vector contact)

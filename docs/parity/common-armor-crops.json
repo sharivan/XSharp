@@ -2,7 +2,7 @@
   "schema": 1,
   "atlasSha256": "D1480F44C6297761EBE8334B3D7652EE7FE47A19392B833076255DB20CEAFC8C",
   "method": "8-connected palette-visible components; registered pose overlap ownership, unregistered blue pose exclusion, no interleaved foreign pixels. Source pivot is unchanged.",
-  "scope": "75 used common poses, three families and four parts (900 crops). Special poses and original-game art/palette parity require separate review.",
+  "scope": "79 used common poses, including arithmetic registrations, three families and four parts (948 crops). Special poses and original-game art/palette parity require separate review.",
   "excludedBluePoses": [
     [
       330,
@@ -11,40 +11,16 @@
       34
     ],
     [
-      341,
-      150,
-      31,
-      42
-    ],
-    [
       459,
       150,
       9,
       13
     ],
     [
-      201,
-      196,
-      32,
-      43
-    ],
-    [
-      240,
-      196,
-      32,
-      42
-    ],
-    [
       371,
       197,
       25,
       42
-    ],
-    [
-      158,
-      200,
-      31,
-      39
     ],
     [
       403,
@@ -737,6 +713,23 @@
       "family": 0,
       "layer": 1,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "opaquePixels": 564
+    },
+    {
+      "family": 0,
+      "layer": 1,
+      "source": [
         159,
         108,
         38,
@@ -890,6 +883,23 @@
       "family": 0,
       "layer": 1,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "opaquePixels": 556
+    },
+    {
+      "family": 0,
+      "layer": 1,
+      "source": [
         204,
         108,
         34,
@@ -987,6 +997,23 @@
         41
       ],
       "opaquePixels": 438
+    },
+    {
+      "family": 0,
+      "layer": 1,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "opaquePixels": 529
     },
     {
       "family": 0,
@@ -1276,6 +1303,23 @@
         45
       ],
       "opaquePixels": 622
+    },
+    {
+      "family": 0,
+      "layer": 1,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "opaquePixels": 562
     },
     {
       "family": 0,
@@ -2012,6 +2056,23 @@
       "family": 0,
       "layer": 2,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        158,
+        203,
+        32,
+        12
+      ],
+      "opaquePixels": 135
+    },
+    {
+      "family": 0,
+      "layer": 2,
+      "source": [
         159,
         108,
         38,
@@ -2165,6 +2226,23 @@
       "family": 0,
       "layer": 2,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        200,
+        196,
+        30,
+        23
+      ],
+      "opaquePixels": 133
+    },
+    {
+      "family": 0,
+      "layer": 2,
+      "source": [
         204,
         108,
         34,
@@ -2262,6 +2340,23 @@
         15
       ],
       "opaquePixels": 122
+    },
+    {
+      "family": 0,
+      "layer": 2,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        239,
+        196,
+        31,
+        24
+      ],
+      "opaquePixels": 149
     },
     {
       "family": 0,
@@ -2551,6 +2646,23 @@
         31
       ],
       "opaquePixels": 96
+    },
+    {
+      "family": 0,
+      "layer": 2,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        341,
+        156,
+        32,
+        10
+      ],
+      "opaquePixels": 115
     },
     {
       "family": 0,
@@ -3287,6 +3399,23 @@
       "family": 0,
       "layer": 3,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        169,
+        216,
+        14,
+        23
+      ],
+      "opaquePixels": 193
+    },
+    {
+      "family": 0,
+      "layer": 3,
+      "source": [
         159,
         108,
         38,
@@ -3440,6 +3569,23 @@
       "family": 0,
       "layer": 3,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        219,
+        221,
+        13,
+        17
+      ],
+      "opaquePixels": 176
+    },
+    {
+      "family": 0,
+      "layer": 3,
+      "source": [
         204,
         108,
         34,
@@ -3537,6 +3683,23 @@
         19
       ],
       "opaquePixels": 150
+    },
+    {
+      "family": 0,
+      "layer": 3,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        257,
+        223,
+        14,
+        14
+      ],
+      "opaquePixels": 123
     },
     {
       "family": 0,
@@ -3826,6 +3989,23 @@
         16
       ],
       "opaquePixels": 221
+    },
+    {
+      "family": 0,
+      "layer": 3,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        347,
+        170,
+        15,
+        22
+      ],
+      "opaquePixels": 181
     },
     {
       "family": 0,
@@ -4562,6 +4742,23 @@
       "family": 0,
       "layer": 4,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        164,
+        208,
+        11,
+        13
+      ],
+      "opaquePixels": 86
+    },
+    {
+      "family": 0,
+      "layer": 4,
+      "source": [
         159,
         108,
         38,
@@ -4715,6 +4912,23 @@
       "family": 0,
       "layer": 4,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        218,
+        207,
+        8,
+        15
+      ],
+      "opaquePixels": 82
+    },
+    {
+      "family": 0,
+      "layer": 4,
+      "source": [
         204,
         108,
         34,
@@ -4812,6 +5026,23 @@
         12
       ],
       "opaquePixels": 107
+    },
+    {
+      "family": 0,
+      "layer": 4,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        256,
+        207,
+        12,
+        12
+      ],
+      "opaquePixels": 101
     },
     {
       "family": 0,
@@ -5101,6 +5332,23 @@
         15
       ],
       "opaquePixels": 119
+    },
+    {
+      "family": 0,
+      "layer": 4,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        346,
+        158,
+        12,
+        16
+      ],
+      "opaquePixels": 100
     },
     {
       "family": 0,
@@ -5837,6 +6085,23 @@
       "family": 1,
       "layer": 1,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        158,
+        199,
+        31,
+        40
+      ],
+      "opaquePixels": 569
+    },
+    {
+      "family": 1,
+      "layer": 1,
+      "source": [
         159,
         108,
         38,
@@ -5990,6 +6255,23 @@
       "family": 1,
       "layer": 1,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "opaquePixels": 563
+    },
+    {
+      "family": 1,
+      "layer": 1,
+      "source": [
         204,
         108,
         34,
@@ -6087,6 +6369,23 @@
         41
       ],
       "opaquePixels": 444
+    },
+    {
+      "family": 1,
+      "layer": 1,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "opaquePixels": 529
     },
     {
       "family": 1,
@@ -6376,6 +6675,23 @@
         45
       ],
       "opaquePixels": 635
+    },
+    {
+      "family": 1,
+      "layer": 1,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        341,
+        149,
+        31,
+        43
+      ],
+      "opaquePixels": 562
     },
     {
       "family": 1,
@@ -7112,6 +7428,23 @@
       "family": 1,
       "layer": 2,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        158,
+        202,
+        33,
+        14
+      ],
+      "opaquePixels": 158
+    },
+    {
+      "family": 1,
+      "layer": 2,
+      "source": [
         159,
         108,
         38,
@@ -7265,6 +7598,23 @@
       "family": 1,
       "layer": 2,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        199,
+        196,
+        31,
+        24
+      ],
+      "opaquePixels": 151
+    },
+    {
+      "family": 1,
+      "layer": 2,
+      "source": [
         204,
         108,
         34,
@@ -7362,6 +7712,23 @@
         16
       ],
       "opaquePixels": 121
+    },
+    {
+      "family": 1,
+      "layer": 2,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        238,
+        196,
+        32,
+        25
+      ],
+      "opaquePixels": 144
     },
     {
       "family": 1,
@@ -7651,6 +8018,23 @@
         31
       ],
       "opaquePixels": 89
+    },
+    {
+      "family": 1,
+      "layer": 2,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        341,
+        156,
+        33,
+        11
+      ],
+      "opaquePixels": 136
     },
     {
       "family": 1,
@@ -8387,6 +8771,23 @@
       "family": 1,
       "layer": 3,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        168,
+        214,
+        16,
+        24
+      ],
+      "opaquePixels": 148
+    },
+    {
+      "family": 1,
+      "layer": 3,
+      "source": [
         159,
         108,
         38,
@@ -8540,6 +8941,23 @@
       "family": 1,
       "layer": 3,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        217,
+        220,
+        16,
+        19
+      ],
+      "opaquePixels": 156
+    },
+    {
+      "family": 1,
+      "layer": 3,
+      "source": [
         204,
         108,
         34,
@@ -8637,6 +9055,23 @@
         21
       ],
       "opaquePixels": 141
+    },
+    {
+      "family": 1,
+      "layer": 3,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        256,
+        221,
+        15,
+        16
+      ],
+      "opaquePixels": 126
     },
     {
       "family": 1,
@@ -8926,6 +9361,23 @@
         13
       ],
       "opaquePixels": 185
+    },
+    {
+      "family": 1,
+      "layer": 3,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        347,
+        170,
+        15,
+        21
+      ],
+      "opaquePixels": 147
     },
     {
       "family": 1,
@@ -9662,6 +10114,23 @@
       "family": 1,
       "layer": 4,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        163,
+        205,
+        12,
+        16
+      ],
+      "opaquePixels": 102
+    },
+    {
+      "family": 1,
+      "layer": 4,
+      "source": [
         159,
         108,
         38,
@@ -9815,6 +10284,23 @@
       "family": 1,
       "layer": 4,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        217,
+        204,
+        8,
+        16
+      ],
+      "opaquePixels": 71
+    },
+    {
+      "family": 1,
+      "layer": 4,
+      "source": [
         204,
         108,
         34,
@@ -9912,6 +10398,23 @@
         15
       ],
       "opaquePixels": 88
+    },
+    {
+      "family": 1,
+      "layer": 4,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        253,
+        204,
+        15,
+        16
+      ],
+      "opaquePixels": 129
     },
     {
       "family": 1,
@@ -10201,6 +10704,23 @@
         20
       ],
       "opaquePixels": 144
+    },
+    {
+      "family": 1,
+      "layer": 4,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        345,
+        155,
+        13,
+        18
+      ],
+      "opaquePixels": 118
     },
     {
       "family": 1,
@@ -10937,6 +11457,23 @@
       "family": 2,
       "layer": 1,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        157,
+        200,
+        31,
+        39
+      ],
+      "opaquePixels": 575
+    },
+    {
+      "family": 2,
+      "layer": 1,
+      "source": [
         159,
         108,
         38,
@@ -11090,6 +11627,23 @@
       "family": 2,
       "layer": 1,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        200,
+        196,
+        32,
+        43
+      ],
+      "opaquePixels": 564
+    },
+    {
+      "family": 2,
+      "layer": 1,
+      "source": [
         204,
         108,
         34,
@@ -11187,6 +11741,23 @@
         41
       ],
       "opaquePixels": 441
+    },
+    {
+      "family": 2,
+      "layer": 1,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        239,
+        196,
+        32,
+        42
+      ],
+      "opaquePixels": 533
     },
     {
       "family": 2,
@@ -11476,6 +12047,23 @@
         45
       ],
       "opaquePixels": 642
+    },
+    {
+      "family": 2,
+      "layer": 1,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        340,
+        150,
+        31,
+        42
+      ],
+      "opaquePixels": 565
     },
     {
       "family": 2,
@@ -12212,6 +12800,23 @@
       "family": 2,
       "layer": 2,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        157,
+        202,
+        36,
+        15
+      ],
+      "opaquePixels": 184
+    },
+    {
+      "family": 2,
+      "layer": 2,
+      "source": [
         159,
         108,
         38,
@@ -12365,6 +12970,23 @@
       "family": 2,
       "layer": 2,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        195,
+        196,
+        34,
+        25
+      ],
+      "opaquePixels": 187
+    },
+    {
+      "family": 2,
+      "layer": 2,
+      "source": [
         204,
         108,
         34,
@@ -12462,6 +13084,23 @@
         17
       ],
       "opaquePixels": 167
+    },
+    {
+      "family": 2,
+      "layer": 2,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        234,
+        196,
+        35,
+        26
+      ],
+      "opaquePixels": 182
     },
     {
       "family": 2,
@@ -12751,6 +13390,23 @@
         31
       ],
       "opaquePixels": 102
+    },
+    {
+      "family": 2,
+      "layer": 2,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        340,
+        156,
+        36,
+        12
+      ],
+      "opaquePixels": 160
     },
     {
       "family": 2,
@@ -13487,6 +14143,23 @@
       "family": 2,
       "layer": 3,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        167,
+        214,
+        15,
+        24
+      ],
+      "opaquePixels": 165
+    },
+    {
+      "family": 2,
+      "layer": 3,
+      "source": [
         159,
         108,
         38,
@@ -13640,6 +14313,23 @@
       "family": 2,
       "layer": 3,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        216,
+        220,
+        16,
+        19
+      ],
+      "opaquePixels": 186
+    },
+    {
+      "family": 2,
+      "layer": 3,
+      "source": [
         204,
         108,
         34,
@@ -13737,6 +14427,23 @@
         21
       ],
       "opaquePixels": 157
+    },
+    {
+      "family": 2,
+      "layer": 3,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        255,
+        221,
+        15,
+        16
+      ],
+      "opaquePixels": 144
     },
     {
       "family": 2,
@@ -14026,6 +14733,23 @@
         13
       ],
       "opaquePixels": 208
+    },
+    {
+      "family": 2,
+      "layer": 3,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        346,
+        170,
+        15,
+        21
+      ],
+      "opaquePixels": 172
     },
     {
       "family": 2,
@@ -14762,6 +15486,23 @@
       "family": 2,
       "layer": 4,
       "source": [
+        158,
+        200,
+        31,
+        39
+      ],
+      "crop": [
+        162,
+        207,
+        12,
+        15
+      ],
+      "opaquePixels": 112
+    },
+    {
+      "family": 2,
+      "layer": 4,
+      "source": [
         159,
         108,
         38,
@@ -14915,6 +15656,23 @@
       "family": 2,
       "layer": 4,
       "source": [
+        201,
+        196,
+        32,
+        43
+      ],
+      "crop": [
+        217,
+        205,
+        8,
+        15
+      ],
+      "opaquePixels": 91
+    },
+    {
+      "family": 2,
+      "layer": 4,
+      "source": [
         204,
         108,
         34,
@@ -15012,6 +15770,23 @@
         15
       ],
       "opaquePixels": 115
+    },
+    {
+      "family": 2,
+      "layer": 4,
+      "source": [
+        240,
+        196,
+        32,
+        42
+      ],
+      "crop": [
+        254,
+        205,
+        13,
+        15
+      ],
+      "opaquePixels": 120
     },
     {
       "family": 2,
@@ -15301,6 +16076,23 @@
         16
       ],
       "opaquePixels": 118
+    },
+    {
+      "family": 2,
+      "layer": 4,
+      "source": [
+        341,
+        150,
+        31,
+        42
+      ],
+      "crop": [
+        344,
+        156,
+        13,
+        16
+      ],
+      "opaquePixels": 114
     },
     {
       "family": 2,

@@ -20,7 +20,7 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
-    public void AllNineHundredCommonArmorCropsPreserveOwnedPixelsThroughTheGpu() => WithDevice((engine,device)=>
+    public void AllCommonArmorCropsPreserveOwnedPixelsThroughTheGpu() => WithDevice((engine,device)=>
     {
         using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","common-armor-crops.json")));
         using var stream=engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
@@ -49,7 +49,7 @@ public sealed class Dx9SpriteImageTests
             finally{frame.Texture.UnlockRectangle();}
             Assert.True(opaque==row.GetProperty("opaquePixels").GetInt32(),$"Ownership changed for {family}/{part}/{source}: {opaque}");compared++;
         }
-        Assert.Equal(900,compared);sheet.ReleaseCurrentTexture();
+        Assert.Equal(948,compared);sheet.ReleaseCurrentTexture();
     });
     [Fact]
     public void ColorPassReadbackWorksWithinTheActiveSceneWithoutNewTargetsPerFrame()=>WithDevice((engine,device)=>
@@ -85,6 +85,7 @@ public sealed class Dx9SpriteImageTests
     [InlineData("Sprites.X.X1ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X3ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X1ArmBuster.png", 6, 1)]
+    [InlineData("Sprites.X.X1ArmMuzzle.png", 6, 1)]
     [InlineData("Sprites.X.X3ChargedBuster.png", 5, 1)]
     [InlineData("Sprites.X.X3CrossBuster.png", 8, 1)]
     [InlineData("Sprites.X.X3BusterTrail.png", 4, 1)]

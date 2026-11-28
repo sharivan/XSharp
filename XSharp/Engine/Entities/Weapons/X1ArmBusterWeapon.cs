@@ -18,6 +18,7 @@ public sealed class X1ArmBusterWeapon : BusterWeapon
     [Precache]
     internal new static void Precache()
     {
+        Engine.CallPrecacheAction<X1ArmMuzzleWeapon>();
         var sheet = Engine.CreateSpriteSheet("X1 Native Arm Buster", true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X1ArmBuster.png");
         for (int image = 0; image < 6; image++)
@@ -57,6 +58,15 @@ public sealed class X1ArmBusterWeapon : BusterWeapon
         Sync();
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnPostThink()
+    {
+        base.OnPostThink();
+        if(Engine.FrameCounter==initializedFrame)
+        {
+            control.CompleteInitialPlayerMotion(PlayerOwner.Origin,PoseIndex);
+            Sync();
+        }
+    }
     protected override void OnThink()
     {
         base.OnThink();

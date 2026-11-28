@@ -19,6 +19,12 @@ public abstract partial class BaseEngine
         X1ArmBusterWeapon root = Entities.Create<X1ArmBusterWeapon>(new
         { PlayerOwner = owner, PoseIndex = pose, Origin = origin, InitialDirection = direction });
         owner.shots++; owner.shootingCharged = true; root.Spawn();
+        // $81:9D3D allocates weapon1D separately after projectile02. Failure
+        // to reserve the additional slot must not roll back the wave shot.
+        if(CanAllocateX1ArmPart(owner))
+        {
+            X1ArmMuzzleWeapon muzzle=Entities.Create<X1ArmMuzzleWeapon>(new{PlayerOwner=owner});muzzle.Spawn();
+        }
         return true;
     }
 }

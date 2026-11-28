@@ -20,4 +20,6 @@ internal static class X1ArmBusterData
     internal static readonly short[] VerticalOffsets = [0, -12, 12];
     internal static readonly byte[] Delays = [1, 4, 7];
     internal static readonly byte[] TrailHistoryOffsets = [8, 16, 24, 28];
+    internal static readonly Entry[] MuzzleEntries = [new(1,0x00,0), new(1,0x04,1), new(2,0x08,2), new(3,0x0C,3), new(3,0x10,4), new(1,0x14,5), new(1,0x18,6), new(1,0x98,6)];
+    internal static readonly byte[] MuzzleHitboxes = [237, 253, 9, 17, 233, 254, 15, 27, 241, 255, 18, 36, 0, 255, 24, 40, 17, 255, 24, 40, 19, 255, 21, 42, 27, 255, 21, 32];
 }

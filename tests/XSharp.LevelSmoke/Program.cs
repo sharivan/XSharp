@@ -118,6 +118,7 @@ internal static class Program
             if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--command-dash")) return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--x1-arm-muzzle")) return X1ArmMuzzleSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
             if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
             if (args.Contains("--entity-io")) return EntityOutputSmoke.Run(engine);
