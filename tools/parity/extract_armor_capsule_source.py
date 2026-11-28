@@ -26,6 +26,8 @@ PROFILES = {
            [1, 2, 3, 4, 5, 6, 7, 8], {10: "Hyper Chip"}, [
                (0x13C00B, 0x13C071, "Normal reward ownership uses1FD1; pink-chip ownership uses1FD7. Missing base part leaves refusal1; another chip leaves refusal2. Both remain visible. A previously acquired reward removes the capsule. Stage0A has additional Hyper Chip prerequisites and is not an ordinary part/chip capsule."),
                (0x13C093, 0x13C0A8, "Initialization overwrites event XY with integer stage position words fromDB06:CCBE."),
+               (0x13C145, 0x13C261, "World-controller lead: state02 checks0A8E and helper04CB31 withDB06:CCB6 before commandF1,1F4F increment and camera-bound save/apply. State04 waits for camera stability, calls message5C, selects animation1 and advances to state06 on animation flag80. State06 selects animation2; refusal routes to state08/substate10, otherwise helper04CB31 withCCBA gates state08/substate00 and player0A08=08. These are source branches for the pending host controller, not a running world-capsule implementation."),
+               (0x13C591, 0x13C5BD, "The source helper allocates actor5C, not reward actor4E. Successful allocation copies flags11, the refusal byte into0B, integer parent X and Y+10. Allocation failure skips creation. Its exact presentation/controller still requires separate extraction."),
                (0x05C7C0, 0x05C837, "Reward dispatcher enables the matching player overlay and ORs part bits into1FD1 or chip bits into1FD7. Arms chip and Hyper Chip also writeFF to1FCC, the HIGH byte of Hyper Charge's1FCB resource. Native ownership/fill bits are represented by the host's owned resource plus clamped energy, not copied into its energy value."),
            ]),
 }

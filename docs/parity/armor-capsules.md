@@ -21,13 +21,29 @@ part in an explicitly mixed loadout. An already equipped matching part is not
 awarded twice. X3 pink capsules require the corresponding normal X3 part and
 reject another installed X3 chip. Both refusal states leave the capsule present:
 native refusal1 means missing base part,2 means another chip. An already acquired
-reward instead removes the capsule. Ownership currently resolves through the
-session's loadout; this is not a new unequipped-parts campaign inventory.
+reward instead removes the capsule. Acquired rewards are recorded by GameManager
+in the existing session `CollectedItems`, using a stable identity for the source
+game, slot and normal/chip reward. This inventory is independent of equipped
+parts: unequipping or replacing a part does not make its capsule available again,
+refill its resource or permit collecting a second native X3 chip. Demo, Sandbox
+and campaign contexts all retain these identities through their version-one saves.
+
+Current equipment still supplies eligibility for authored startup loadouts and
+legacy saves without separate acquisition identities. Plain `EquipArmor` does not
+record progression. Collecting a chip with an authored normal part also records
+that underlying part. X3 capsule eligibility combines acquired ownership with the
+equipped X3 parts without changing the equipment during the query. A collected
+normal X3 part can receive its chip even when a foreign part currently occupies
+that slot. The accepted reward then equips the enhanced X3 part.
 
 Authoring APIs `EquipArmor` and `TryEnhanceArmor` remain unrestricted by the
 single-chip capsule rule, allowing the user's requested mixed/chipped startup
 configurations and console testing. Capsule rules apply to acquisitions through
 the new API, not to every way a fangame can equip its player.
+
+`GameManager.OwnsArmorUpgrade(game, slot, enhanced)` queries this collected
+ownership. It does not invent past unequipped acquisitions that were absent from
+older saves. Those saves remain compatible and retain their equipped-part fallback.
 
 The native reward side effects are distinct from plain authoring equipment:
 
@@ -103,6 +119,28 @@ neutral required sequence placeholders for graphics export only; they are not
 controller animations or hitbox evidence. Actual native animation directory
 tables are X1 `$AF:B6DB`, X2 `$2F:D75B`, X3 `$3F:DC30`, with5 selectors each.
 
+### X3 source leads for the pending world sequence
+
+The source receipt also retains `$13:C145..C260` and `$13:C591..C5BC`:
+
+- State02 waits for0A8E to clear and calls04CB31 with collider pointerCCB6.
+  Success sends commandF1, increments1F4F, saves camera-bound words at7FF000..6
+  and applies nonzero stage-specific bounds fromDB06:CD9F.
+- State04 first waits for camera X/Y to match their previous values when its
+  stage-bound table is nonzero. It requests message5C through018000, selects
+  capsule animation1, then advances to state06 when animation flag80 is observed.
+- State06 selects animation2. A nonzero refusal byte7FCFFF routes to state08,
+  substate10, without the normal player-entry gate. Otherwise it waits for0A8E
+  and04CB31 with pointerCCBA, then writes state08/substate00 and player0A08=08.
+- The helper atC591 allocates native actor5C, copies flags11 and the refusal byte,
+  and places it at parent integer X,Y+10. It does not create actor4E. Its own
+  controller/art must be reviewed rather than treating the extracted reward
+  overlay as the hologram. A failed allocation skips this child.
+
+These are static source findings. The generic meaning of0A8E, all later state08
+substates, native dialogue presentation and the host world controller remain to
+be completed; no original-frame or hosted cutscene claim follows from this list.
+
 ## Validation
 
 The focused equipment/acquisition run passed99 tests; the broader armor/buster/
@@ -118,3 +156,12 @@ an imported Sponge package, muted output and no runtime ROM. It acquired all12
 ordinary parts, checked X2/X3 resource fills, rejected a second X3 chip and
 restored equipment/resources from a full save. Sprite-sheet and sound-buffer
 counts remained unchanged after the level precache.
+
+The acquisition-persistence milestone adds48 focused ownership cases across
+demo, Sandbox and campaign, including mixed replacements, removed chips,
+startup-provided normal parts and rejection without duplicate resource refill.
+The combined acquisition/equipment/GameManager run passed165 tests; the broader
+armor/buster/profile/console run passed730 with one existing skip. The extended
+muted D3D9 smoke restores a second full snapshot with every part unequipped,
+checks all12 collected ordinary rewards, retains the X3 chip restriction and
+rejects duplicate refill without changing the empty loadout or loading assets.
