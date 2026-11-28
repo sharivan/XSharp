@@ -1,0 +1,107 @@
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+import zipfile
+import regenerate_levels as tool
+
+
+class RegenerationTests(unittest.TestCase):
+    def entries(self):
+        return {"level.json": json.dumps({"game": "X1", "stageId": 8, "id": "X1/08"}).encode(),
+                "entities/entities.json": b'[{"ClassName":"enemy_gunvolt","Properties":{"KillOnOffscreen":true,"SpawnOnlyOnDirection":"RIGHT, BOTH_VERTICAL"}}]'}
+
+    def test_wrong_identity_is_rejected(self):
+        with self.assertRaises(ValueError):
+            tool.validate_identity(self.entries(), "X2", 8)
+
+    def test_semantic_placements_are_accepted(self):
+        tool.validate_identity(self.entries(), "X1", 8)
+
+    def test_packed_native_fields_are_rejected_for_reviewed_actors(self):
+        for key in ("id", "subid", "Subtype"):
+            entries = self.entries()
+            entries["entities/entities.json"] = json.dumps([{"ClassName": "enemy_aclanda", "Properties": {key: 64}}]).encode()
+            with self.assertRaises(ValueError):
+                tool.validate_identity(entries, "X1", 8)
+
+    def test_semantic_placement_must_match_native_origin_and_flag(self):
+        entries = self.entries()
+        entries["events/native.json"] = b'[{"type":3,"id":41,"subtype":128,"x":100,"y":200}]'
+        entries["entities/entities.json"] = b'[{"ClassName":"enemy_gunvolt","Properties":{"KillOnOffscreen":false,"SpawnOnlyOnDirection":"BOTH","origin":{"x":"100","y":"200"}}}]'
+        tool.validate_identity(entries, "X1", 8)
+        entries["entities/entities.json"] = entries["entities/entities.json"].replace(b'false', b'true')
+        with self.assertRaises(ValueError):
+            tool.validate_identity(entries, "X1", 8)
+
+    def test_approach_gate_must_match_the_native_flag(self):
+        entries = self.entries()
+        entries["events/native.json"] = b'[{"type":3,"id":41,"subtype":0,"x":100,"y":200}]'
+        entries["entities/entities.json"] = b'[{"ClassName":"enemy_gunvolt","Properties":{"KillOnOffscreen":true,"SpawnOnlyOnDirection":"BOTH","origin":{"x":"100","y":"200"}}}]'
+        with self.assertRaisesRegex(ValueError, "approach gate"):
+            tool.validate_identity(entries, "X1", 8)
+
+    def test_penguin_hook_loads_authored_source_without_existing_package_and_is_idempotent(self):
+        entries = self.entries()
+        config = json.loads(tool.CONFIG.read_text())
+        tool.apply_hooks(entries, "X1/08", config)
+        expected = dict(entries)
+        tool.apply_hooks(entries, "X1/08", config)
+        self.assertEqual(expected, entries)
+        self.assertEqual((tool.ROOT / "Examples/ChillPenguin/ChillPenguin.assets/scripts/Penguin.lua").read_bytes(), entries["scripts/Penguin.lua"])
+        scripts = [e for e in json.loads(entries["entities/entities.json"]) if e["ClassName"] == "logic_script"]
+        self.assertEqual(1, len(scripts))
+        self.assertEqual("$penguin.level", scripts[0]["Properties"]["targetname"])
+        self.assertEqual("Chill Penguin", json.loads(entries["level.json"])["music"]["name"])
+
+    def test_unconfigured_level_has_no_script_injection(self):
+        entries = self.entries()
+        expected = dict(entries)
+        tool.apply_hooks(entries, "X2/02", json.loads(tool.CONFIG.read_text()))
+        self.assertEqual(expected, entries)
+
+    def test_hook_path_must_stay_in_versioned_directory(self):
+        with self.assertRaises(ValueError):
+            tool.apply_hooks(self.entries(), "X1/08", {"hooks": {"X1/08": ["../../outside.py"]}})
+
+    def test_package_and_nested_snapshot_dates_and_order_are_reproducible(self):
+        def nested(year):
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.writestr(zipfile.ZipInfo("tiles.json", (year, 1, 1, 0, 0, 0)), b"[]")
+            return buffer.getvalue()
+        a, b = io.BytesIO(), io.BytesIO()
+        tool.write_package(a, {"b": b"2", "snapshot.xlevel": nested(2025), "a": b"1"})
+        tool.write_package(b, {"a": b"1", "snapshot.xlevel": nested(2026), "b": b"2"})
+        self.assertEqual(a.getvalue(), b.getvalue())
+
+    def test_failed_later_extraction_does_not_replace_earlier_destination(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "rom").write_bytes(b"test")
+            config = root / "config.json"
+            config.write_text(json.dumps({"games": {"X1": {"rom": "rom", "sha1": tool.hashlib.sha1(b"test").hexdigest().upper(), "stages": 2}}}))
+            output = root / "output"
+            target = output / "X1/00.xlevel"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"existing")
+            def run(command):
+                if "--rom" not in command:
+                    return
+                stage = int(command[command.index("--stage") + 1])
+                if stage == 1:
+                    raise RuntimeError("Synthetic extraction failure")
+                entries = {"level.json": b'{"game":"X1","stageId":0,"id":"X1/00"}', "entities/entities.json": b'[]'}
+                tool.write_package(command[command.index("--output") + 1], entries)
+            with mock.patch.object(tool, "CONFIG", config), mock.patch.object(tool, "ROOT", root), mock.patch.object(tool, "run", side_effect=run), \
+                 mock.patch("sys.argv", ["regenerate", "--rom-root", str(root), "--output", str(output), "--no-build"]):
+                with self.assertRaisesRegex(RuntimeError, "Synthetic"):
+                    tool.main()
+            self.assertEqual(b"existing", target.read_bytes())
+            self.assertFalse((output / "X1/01.xlevel").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

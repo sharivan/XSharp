@@ -45,6 +45,8 @@ internal static class LevelEntityLoader
         ["enemy_flammingle"] = (engine, subid, origin) => Resolve(engine.AddFlammingle(subid, origin)),
         ["enemy_gulpfer"] = (engine, subid, origin) => Resolve(engine.AddGulpfer(subid, origin)),
         ["enemy_gunvolt"] = (engine, subid, origin) => Resolve(engine.AddGunVolt(subid, origin)),
+        ["enemy_aclanda"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X2, 0x5B, engine, subid, origin, out var actor)
+            ? actor : throw new InvalidDataException("Aclanda requires the X2 enemy content module."),
         ["enemy_hoganmer"] = (engine, subid, origin) => Resolve(engine.AddHoganmer(subid, origin)),
         ["enemy_hotarion"] = (engine, subid, origin) => Resolve(engine.AddHotarion(subid, origin)),
         ["enemy_kamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),

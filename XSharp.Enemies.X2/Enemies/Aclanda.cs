@@ -40,9 +40,9 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     private EntityReference<Aclanda> bodyOwner;
     private SnesObjectSlot nativeSlot;
     private bool checkingWeapons, pendingDeath;
-    public byte Subtype { get; set; }
+    public bool FacesRight { get; set; }
     public byte OriginalDropKind { get; private set; }
-    public bool IsHead => (Subtype & 15) == 2;
+    public bool IsHead { get; private set; }
     public ushort NativeSlotAddress => nativeSlot.Address;
     public override int ControllerPriority => nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0xD18) / 64;
     public ushort PlacementX { get; private set; }
@@ -58,9 +58,10 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             body.Animation.Remaining, body.Animation.Flags, body.Animation.Frame, body.Animation.ScriptAddress);
 
     public override bool IsInSpawnArea(VectorKind kind) => false;
-    public override void Place(bool respawnable = true, Direction spawnOnlyOnDirection = Direction.BOTH)
+    public override void Place(bool respawnable = false, Direction spawnOnlyOnDirection = Direction.BOTH)
     {
         PlacementX = (ushort)Origin.X.Floor(); PlacementY = (ushort)Origin.Y.Floor();
+        // Native destruction uses DB5C without clearing the event; offscreen uses DB4B.
         base.Place(respawnable, spawnOnlyOnDirection); SpawnOnNear = false;
     }
 
@@ -81,7 +82,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         if (IsHead)
             Direction = BodyOwner?.Direction ?? DefaultDirection;
         else
-            Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
+            Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
         Health = IsHead ? 24 : 48; ContactDamage = IsHead ? 2 : 4;
         CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         pendingDeath = false; checkingWeapons = false; OriginalDropKind = 0;
@@ -94,8 +95,9 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             {
                 Aclanda child = Engine.Entities.Create<Aclanda>(new
                 {
-                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()), Subtype = (byte)2, BodyOwner = this
+                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()), BodyOwner = this
                 });
+                child.IsHead = true;
                 if (dispatcher.AllocateEnemySlot(child)) child.Spawn();
             }
         }
@@ -151,7 +153,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
                 Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, request.Subtype,
                     Origin + new Vector(request.OffsetX, request.OffsetY), Vector.NULL_VECTOR);
             if (X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
-                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { Kill(); return; }
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { RetireForProximity(); return; }
         }
         SyncVisual();
         checkingWeapons = true;

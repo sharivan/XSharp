@@ -247,6 +247,31 @@ public abstract class Entity : IIndexedNamedFactoryItem
         set;
     } = false;
 
+    private bool spawnOnCameraColumn;
+    /// <summary>Scan newly entering SNES camera columns instead of camera touch events.</summary>
+    public bool SpawnOnCameraColumn
+    {
+        get => spawnOnCameraColumn;
+        set
+        {
+            spawnOnCameraColumn = value;
+            if (value && SpawnOnNear && Engine?.Entities != null) CameraEventSpawner.Ensure(Engine);
+        }
+    }
+    internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector)value : Origin;
+    public virtual bool CanSpawnFromProximity()
+    {
+        var direction = Engine.Camera.GetDirection(this);
+        return (SpawnOnlyOnDirection & direction) == direction;
+    }
+
+    /// <summary>Retire the live instance while leaving its placement eligible for re-entry.</summary>
+    protected void RetireForProximity()
+    {
+        KilledOnOffscreen = true;
+        Kill();
+    }
+
     public Direction SpawnOnlyOnDirection
     {
         get;
@@ -258,6 +283,9 @@ public abstract class Entity : IIndexedNamedFactoryItem
         get;
         set;
     } = false;
+
+    /// <summary>Controllers with a native post-AI retirement phase can handle KillOnOffscreen themselves.</summary>
+    protected virtual bool AutomaticallyRetireOffscreen => true;
 
     public bool KilledOnOffscreen
     {
@@ -851,7 +879,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         if (!Alive || MarkedToRemove)
             return;
 
-        if (KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen && outOfLiveArea)
+        if (AutomaticallyRetireOffscreen && KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen && outOfLiveArea)
         {
             KilledOnOffscreen = true;
             Kill();
@@ -1131,6 +1159,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         initParams["Origin"] = Origin;
 
         UpdatePartition(true);
+        if (SpawnOnCameraColumn) CameraEventSpawner.Ensure(Engine);
     }
 
     public virtual void Unplace()

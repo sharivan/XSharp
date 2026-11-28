@@ -1,0 +1,155 @@
+"""Regenerate native levels through LevelImporter and versioned per-stage hooks.
+
+All selected packages are extracted and validated in staging before publication.
+No ROM, audio/video device, or preexisting generated package is needed by a hook.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = Path(__file__).with_name("native-levels.json")
+
+
+def run(command):
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError("Command failed: " + " ".join(map(str, command)) + "\n" + result.stdout + result.stderr)
+
+
+def write_package(path, entries):
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for name, data in sorted(entries.items()):
+            if name.endswith(".xlevel"):
+                with zipfile.ZipFile(io.BytesIO(data)) as nested:
+                    nested_entries = {entry: nested.read(entry) for entry in nested.namelist()}
+                buffer = io.BytesIO()
+                write_package(buffer, nested_entries)
+                data = buffer.getvalue()
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, data)
+
+
+def apply_hooks(entries, identity, config, repo=ROOT):
+    for name in config.get("hooks", {}).get(identity, []):
+        path = (CONFIG.parent / "hooks" / name).resolve()
+        if not path.is_relative_to((CONFIG.parent / "hooks").resolve()):
+            raise ValueError("Hook escapes the versioned hook directory")
+        spec = importlib.util.spec_from_file_location("xsharp_level_hook", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.apply(entries, repo)
+
+
+def validate_identity(entries, game, stage):
+    metadata = json.loads(entries["level.json"])
+    if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
+        raise ValueError("Extracted package identity mismatch")
+    # Reviewed actors expose semantic properties; raw records remain in events/native.json.
+    entities = json.loads(entries["entities/entities.json"])
+    for entity in entities:
+        if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda"):
+            if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
+                raise ValueError("Reviewed placement leaked packed native fields")
+    reviewed = {"X1": (41, "enemy_gunvolt", "KillOnOffscreen", 128), "X2": (91, "enemy_aclanda", "FacesRight", 64)}
+    if game in reviewed and "events/native.json" in entries:
+        native_id, classname, property_name, mask = reviewed[game]
+        expected = Counter((e["x"], e["y"], bool(e["subtype"] & mask))
+                           for e in json.loads(entries["events/native.json"])
+                           if e["type"] == 3 and e["id"] == native_id and (game != "X2" or e["subtype"] & 15 == 0))
+        actual = Counter((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])),
+                          not e["Properties"][property_name] if game == "X1" else e["Properties"][property_name])
+                         for e in entities if e["ClassName"] == classname)
+        if expected != actual:
+            raise ValueError("Semantic placements disagree with original event records: " + classname)
+        if game == "X1":
+            for entity in entities:
+                if entity["ClassName"] != classname:
+                    continue
+                properties = entity["Properties"]
+                if properties["SpawnOnlyOnDirection"] != ("RIGHT, BOTH_VERTICAL" if properties["KillOnOffscreen"] else "BOTH"):
+                    raise ValueError("Gun Volt approach gate disagrees with its native flag")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rom-root", type=Path, default=ROOT / "XSharp/Assets/ROMs")
+    parser.add_argument("--output", type=Path, default=ROOT / "XSharp.LevelSandbox/Assets/Levels")
+    parser.add_argument("--game", choices=["X1", "X2", "X3"], action="append")
+    parser.add_argument("--stage", type=int, action="append", help="Optional stage filter, applied to each selected game")
+    parser.add_argument("--no-build", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Extract and validate; report stale output without replacing it")
+    args = parser.parse_args()
+    config = json.loads(CONFIG.read_text())
+    games = args.game or list(config["games"])
+    selection = []
+    for game in dict.fromkeys(games):
+        profile = config["games"][game]
+        rom = args.rom_root / profile["rom"]
+        data = rom.read_bytes()
+        if len(data) % 32768 == 512:
+            data = data[512:]
+        if hashlib.sha1(data).hexdigest().upper() != profile["sha1"]:
+            raise ValueError("Unsupported ROM revision for " + game)
+        stages = sorted(set(args.stage or range(profile["stages"])))
+        if any(stage < 0 or stage >= profile["stages"] for stage in stages):
+            raise ValueError("Invalid stage for " + game)
+        selection.extend((game, stage, rom) for stage in stages)
+    if not args.no_build:
+        run(["dotnet", "build", "ROMExporter/ROMExporter.csproj", "--verbosity", "quiet"])
+    importer = ROOT / "ROMExporter/bin/Debug/net9.0/ROMExporter.dll"
+    if not importer.is_file():
+        # The assembly is named XSharp.LevelImporter by the project.
+        importer = ROOT / "ROMExporter/bin/Debug/net9.0/XSharp.LevelImporter.dll"
+    stale = []
+    with tempfile.TemporaryDirectory(prefix="xsharp-level-regeneration-") as temporary:
+        work = Path(temporary)
+        generated = []
+        for game, stage, rom in selection:
+            identity = f"{game}/{stage:02}"
+            package = work / f"{game}-{stage:02}.xlevel"
+            run(["dotnet", str(importer), "--rom", str(rom), "--stage", str(stage), "--output", str(package)])
+            with zipfile.ZipFile(package) as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+            apply_hooks(entries, identity, config)
+            validate_identity(entries, game, stage)
+            write_package(package, entries)
+            # Validate the final hook output through the engine package reader too.
+            run(["dotnet", str(importer), "--package", str(package), "--format", "runtime", "--output", str(work / "validated.xlevel")])
+            targets = [args.output.resolve() / game / f"{stage:02}.xlevel"]
+            if args.output.resolve() == (ROOT / "XSharp.LevelSandbox/Assets/Levels").resolve():
+                targets += [ROOT / path for path in config.get("aliases", {}).get(identity, [])]
+            generated.extend((package, target) for target in targets)
+            print(f"Validated {identity}", flush=True)
+        # No destination changes until every selected extraction/hook/validation succeeded.
+        for package, target in generated:
+            data = package.read_bytes()
+            if target.is_file() and target.read_bytes() == data:
+                continue
+            stale.append(str(target.relative_to(ROOT) if target.is_relative_to(ROOT) else target))
+            if not args.check:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                temporary_target = target.with_name(target.name + ".regenerating")
+                try:
+                    temporary_target.write_bytes(data)
+                    os.replace(temporary_target, target)
+                finally:
+                    temporary_target.unlink(missing_ok=True)
+    print(f"{len(selection)} levels validated; {len(stale)} {'stale' if args.check else 'updated'} destinations")
+    if args.check and stale:
+        print("\n".join(stale))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

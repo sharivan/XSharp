@@ -337,11 +337,12 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         foreach (var placement in Engine.Entities.OfType<IX2PlacedEnemy>().Where(placement => placement.UsesNativeStreaming))
         {
             var actor = placement.Actor;
-            if (!actor.Respawnable) continue;
-            if (actor.Alive || actor.Spawning || Engine.FrameCounter - actor.DeathFrame < actor.MinimumIntervalToRespawn && actor.Dead)
+            if (actor.Dead && !actor.Respawnable && !actor.KilledOnOffscreen) continue;
+            if (actor.Alive || actor.Spawning)
                 continue;
             if (bands.Any(band => band.Contains(placement.PlacementX, placement.PlacementY)) && AllocateEnemySlot(placement))
             {
+                actor.Origin = new Vector(placement.PlacementX, placement.PlacementY);
                 actor.Visible = true;
                 actor.Spawn();
             }

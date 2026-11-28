@@ -25,7 +25,7 @@ public static class X2EnemyFactories
     public static EntityReference<Aclanda> AddAclanda(this BaseEngine engine, ushort subtype, Vector origin)
     {
         EnsureDispatcher(engine);
-        Aclanda entity = engine.Entities.Create<Aclanda>(new { Origin = origin, Subtype = (byte)subtype });
+        Aclanda entity = engine.Entities.Create<Aclanda>(new { Origin = origin, FacesRight = (subtype & 0x40) != 0 });
         entity.Place(); return engine.Entities.GetReferenceTo(entity);
     }
 }

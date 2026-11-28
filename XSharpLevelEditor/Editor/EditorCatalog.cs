@@ -118,6 +118,13 @@ internal static class EditorCatalog
         string prefix = actor.Namespace?.Contains("Boss") == true ? "boss_" : actor.Namespace?.Contains("Objects") == true
             ? actor.Name is "RideArmor" or "MineCart" ? "vehicle_" : "func_" : "enemy_";
         string name = prefix + System.Text.RegularExpressions.Regex.Replace(actor.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
+        if (actor.Name is "Aclanda" or "GunVolt")
+        {
+            name = actor.Name == "GunVolt" ? "enemy_gunvolt" : "enemy_aclanda";
+            var properties = actor.Name == "GunVolt" ? new JsonObject { ["KillOnOffscreen"] = (subtype & 128) == 0,
+                ["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL" } : new JsonObject { ["FacesRight"] = (subtype & 64) != 0 };
+            return new(name, name, game, EntitySchema.Describe(name, actor), new()) { Definition = new() { Name = name, RuntimeClass = name, Defaults = properties } };
+        }
         return new(name, name, game, EntitySchema.Describe(name, actor), new()) { Definition = new() { Name = name, RuntimeClass = "original_object",
             Defaults = new() { ["game"] = game, ["id"] = id, ["subid"] = subtype }, KeyValues = EditorNativeKeyValues.For(actor) } };
     }
@@ -126,6 +133,8 @@ internal static class EditorCatalog
         if (entity.ClassName != "original_object") return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
         string game = entity.Properties["game"]?.ToString() ?? project.Metadata["game"]?.ToString() ?? "X1";
         string? id = entity.Properties["id"]?.ToString(); int subtype = (int)LevelSettingsEditor.Number(entity.Properties["subid"]);
+        if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "41") return catalog.FirstOrDefault(c => c.ClassName == "enemy_gunvolt");
+        if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "91" && (subtype & 15) == 0) return catalog.FirstOrDefault(c => c.ClassName == "enemy_aclanda");
         string? variant = (game.ToUpperInvariant(), id, subtype) switch
         {
             ("X1", "16", > 0) => "enemy_ground_sine_faller", ("X1", "45", > 0) => "enemy_batton_bone",
@@ -143,6 +152,19 @@ internal static class EditorCatalog
         {
             var item = Resolve(entity, project, catalog); if (item?.Definition == null) continue;
             entity.ClassName = item.ClassName;
+            if (item.ClassName is "enemy_gunvolt" or "enemy_aclanda")
+            {
+                int subtype = (int)LevelSettingsEditor.Number(entity.Properties["subid"]);
+                if (item.ClassName == "enemy_gunvolt")
+                {
+                    entity.Properties["KillOnOffscreen"] = (subtype & 128) == 0;
+                    entity.Properties["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL";
+                }
+                else entity.Properties["FacesRight"] = (subtype & 64) != 0;
+                foreach (string key in new[] { "game", "id", "subid" }) entity.Properties.Remove(key);
+                if (project.EntityClasses.All(c => c.Name != item.ClassName)) project.EntityClasses.Add(LevelProject.Clone(item.Definition));
+                continue;
+            }
             foreach (string key in new[] { "game", "id", "subid" })
                 if (entity.Properties.TryGetPropertyValue(key, out var value)) { entity.RuntimeProperties[key] = value?.DeepClone(); entity.Properties.Remove(key); }
             if (project.EntityClasses.All(c => c.Name != item.ClassName)) project.EntityClasses.Add(LevelProject.Clone(item.Definition));

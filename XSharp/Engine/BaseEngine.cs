@@ -4871,10 +4871,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         GunVolt entity = Entities.Create<GunVolt>(new
         {
-            Origin = origin
+            Origin = origin,
+            KillOnOffscreen = (subid & 0x80) == 0
         });
 
-        entity.Place(false, Direction.RIGHT | Direction.BOTH_VERTICAL);
+        entity.Place(false, (subid & 0x80) != 0 ? Direction.BOTH : Direction.RIGHT | Direction.BOTH_VERTICAL);
         return Entities.GetReferenceTo(entity);
     }
 
