@@ -3343,6 +3343,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             DrawText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, 0, 2 * (fontDimension.Top - fontDimension.Bottom), Color.White, out _);
         }
 
+        RenderPauseEquipmentMenu();
+
+        // Host notifications remain visible over full-screen native pause menus.
         if (infoMessage != null)
         {
             long deltaTime = DateTimeOffset.Now.ToUnixTimeMilliseconds() - infoMessageStartTime;
@@ -3367,7 +3370,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        RenderPauseEquipmentMenu();
         try
         {
             EndScene();
