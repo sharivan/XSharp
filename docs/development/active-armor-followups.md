@@ -4,6 +4,13 @@ The full armor goal remains active. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
 
+Research policy: consult previous notes/captures and static ROM code/tables first.
+Live-original experiments need a concrete remaining question. New X1 analysis
+uses Snes9x; X2/X3 keep BSNES. Use muted unthrottled execution and reuse prepared
+states, retaining required simulation/PPU updates. Older BSNES X1 traces remain
+historical offline evidence; create compatible Snes9x states for future live
+X1 work. The capture host checks state/core compatibility before launch.
+
 ## Current stage: armor presentation and X1 upgraded buster
 
 - Command dash is implemented and merged: feature commit `0fc4d930`, master

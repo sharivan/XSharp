@@ -26,6 +26,21 @@ REVISIONS = {
 }
 
 
+def preferred_core(game):
+    if game == "X1": return "Snes9x"
+    if game in ("X2", "X3"): return "BSNESv115+"
+    raise ValueError("Unsupported original game")
+
+
+def validate_state_core(path, expected):
+    with zipfile.ZipFile(path) as archive:
+        settings=json.loads(archive.read("SyncSettings.json"))
+    kind=settings.get("o",{}).get("$type","").lower()
+    actual="Snes9x" if "snes9x" in kind else "BSNESv115+" if "bsnes" in kind else None
+    if actual!=expected:
+        raise ValueError(f"State core {actual or 'unknown'} differs from {expected}; recreate a prepared state in the selected core. Existing captures remain valid for offline analysis.")
+
+
 def armor_dash_probe(game):
     return runpy.run_path(str(Path(__file__).with_name("armor_dash_probe.py")))["armor_dash_probe"](game)
 
@@ -966,6 +981,8 @@ def main():
     game = REVISIONS.get(sha1)
     if game is None or not 0 <= args.wait_frames <= 10000 or not 0 <= args.settle_frames <= 10000 or not 0 <= args.skip_dialogue_frames <= 3600:
         raise ValueError("Unsupported ROM revision or preparation length")
+    core=preferred_core(game)
+    if args.state:validate_state_core(args.state,core)
     if (args.probe_restore_contexts or args.probe_exit_restore_contexts) and sha1 == "C65216760BA99178100A10D98457CF11496C2097":
         raise ValueError("Restore workload addresses target X1 USA revision 0, not revision 1")
     if args.probe_exit_restore_contexts and not args.full_inventory:
@@ -997,7 +1014,7 @@ def main():
     for key, value in config.items():
         if key.startswith("Recent") and isinstance(value, dict):
             value["AutoLoad"] = False
-    config["PreferredCores"]["SNES"] = "BSNESv115+"
+    config["PreferredCores"]["SNES"] = core
     private_config = output / "config.json"
     private_config.write_text(json.dumps(config), encoding="utf-8")
     script = output / "capture.lua"
@@ -1054,7 +1071,7 @@ def main():
         movie = args.movie.resolve()
         with zipfile.ZipFile(movie) as archive:
             header = dict(line.split(" ", 1) for line in archive.read("Header.txt").decode("utf-8-sig").splitlines() if " " in line)
-        if header.get("SHA1", "").upper() != sha1 or header.get("Core") != "BSNESv115+":
+        if header.get("SHA1", "").upper() != sha1 or header.get("Core") != core:
             raise ValueError("Movie ROM/core differs from this capture")
         protected[movie] = digest(movie)
         private_movie = output / "source.bk2"
@@ -1092,7 +1109,7 @@ def main():
         raise RuntimeError("Expected a native 256x224 reference; disable display scaling/filters in the private config")
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
-    manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
+    manifest = dict(schema=1, game=game, romSha1=sha1, core=core, controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
                     controlledGigaCrush=args.probe_giga_crush,controlledGigaRaster=args.giga_raster,controlledGigaWindowBoundaries=args.giga_window_boundaries,
                     controlledGigaPoseArmor=args.giga_pose_armor,
                     controlledHyperCharge=args.probe_hyper_charge,
