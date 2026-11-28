@@ -1,0 +1,61 @@
+# Active runtime regression work
+
+These user requests steer the active armor goal; they are not cancelled by its
+original objective. Work serially, preserve local user launch settings, commit
+validated milestones separately and merge locally without pushing.
+
+## X2 Lift Platform arrow and helpers
+
+- Arrow inversion fixed on `fix/platform-arrow-facing`: native flag0 selects
+  unmirrored Right,40 mirrors Left. Five production-actor cases cover all native
+  initial route variants; all failed before and pass after the change.
+- The user's follow-up identifies the Gator stage and requests the active flame
+  on the side opposite motion. This is still open. Original main entry is
+  `$29:B7F6`; helper allocation `$29:B824..B87C` creates three small-pool actors10,
+  initially subtypes27/28/29. `$29:BA18..BA43` writes requests from06:DBCD.
+- Native helper pairs per route kind: Up=`00/01,03/00,03/00`,
+  Right=`01/01,03/01,03/00`, Down=`02/01,03/00,03/00`,
+  Left=`01/01,03/00,03/01`; final pair00/00 in each8-byte row is unused here.
+  Parent position sync is29:B9D3..B9EA. Do not guess child selector clocks or draw
+  the full platform frame as its flame. Existing art has the helper images.
+
+## Persistent collectibles and usable sub-tanks
+
+The user reports missing tank/charge display in pause, no full-HP pickup storage,
+and hearts/sub-tanks reappearing after respawns/death. Capsule and other permanent
+rewards must also be session-owned through GameManager.
+
+- Confirmed source limitation: `SubTanks.cs` and native menu reserve projection
+  use `CampaignContext`; Demo/LevelTest managers own only `SessionContext`.
+  Consequently their tank acquisition is recorded only in CollectedItems, with
+  no actual tank bank, fill or menu slot. Correct shared player inventory rather
+  than pretending a one-stage sandbox is a full campaign.
+- Existing `Item.OnSpawn/OnStartTouch` attempts permanent-ID bookkeeping. Its ID
+  currently includes the spawn-time Origin, so investigate moving pickups and
+  spawn-parameter restoration before assuming persistence is correct.
+- Verify death, checkpoint reload, camera re-entry, F8 level changes, full save
+  restoration and menu use. Keep acquired item identities stable. GameManager,
+  not item sprites, must own lifetime progression. Native profile fill/use rules
+  and reserve slots already have scoped tests; preserve them when widening the
+  context support. This investigation is not yet complete.
+
+## Controller connection and disconnection
+
+The user requests detection after startup and visible notifications both in the
+console and game. Current source creates a joystick only at device reset, and
+`BaseEngine.ReadFrameInput` permanently drops it after a poll exception. Automatic
+rediscovery and notifications are still open. DX9 uses DirectInput; DX11/OpenGL
+inherit the SDL host, so cover both backends without leaking device handling into
+physics or resource loading. Verify connection, disconnection, reconnection and
+normal input; avoid repeated error/message spam.
+
+## General enemy/object respawn
+
+The user reports unexpected spawn positions and apparently late respawns.
+Investigate original event activation margins, camera columns/direction, object
+pool capacity, killed versus offscreen retirement, retained native event flags,
+and restoration of authored spawn parameters. Audit both enemy and object paths.
+Prefer existing ROM/source/capture receipts and inspect current checkout first;
+use BizHawk only for an unresolved timing/activation boundary. Do not certify
+frame parity from a generic camera-distance heuristic. No fix/measurement for
+this new report has been completed yet.

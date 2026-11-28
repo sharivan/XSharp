@@ -76,7 +76,9 @@ public sealed class LiftPlatform : OriginalObjectSprite
     private void SelectFrame(bool rider)
     {
         var step = Route.Steps[kind - 1];
-        Direction = (step.Flags & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+        // The extracted horizontal frame points right without a global flip.
+        // Native $29:BA07..BA0E copies flag40 directly into OBJ X mirroring.
+        Direction = (step.Flags & 64) != 0 ? Direction.LEFT : Direction.RIGHT;
         UpsideDown = (step.Flags & 128) != 0;
         SetCurrentAnimationByName("Original", rider ? step.RiderFrame : step.IdleFrame); Animating = false;
     }
