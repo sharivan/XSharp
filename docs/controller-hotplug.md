@@ -1,12 +1,14 @@
 # Controller connection lifecycle
 
 DX9 and both SDL-based hosts (DX11/OpenGL) use the shared DirectInput controller
-provider. It enumerates **attached** game controllers every500 milliseconds of
+provider. It enumerates **attached** game controllers every 500 milliseconds of
 host wall time. A pad can be connected after startup or reconnected after a
 disconnect without restarting the application or resetting graphics.
 
 Every inventory connection/disconnection edge calls `ShowInfoMessage`, which
 both displays a temporary in-game notice and records it in the developer console.
+Host notices are drawn after the equipment menu, so a full-screen native menu
+cannot cover a connection/disconnection message.
 Discovery precedes the simulation's pause, console capture, frame advance and
 movie EOF gates. It does not consume demo frames or modify simulation RNG.
 The currently opened device remains selected when inventory order changes. If
@@ -32,16 +34,20 @@ and disconnection inferred from read failure.
 
 ## Validation
 
--24 device-free regression cases cover edge notifications, reconnection,
-  failover, stable selection,500ms throttling, failed discovery/open/read,
+- 24 device-free regression cases cover edge notifications, reconnection,
+  failover, stable selection, 500ms throttling, failed discovery/open/read,
   disposal, legacy compatibility, all eight POV directions and sparse buttons.
--46 focused controller/console/command-dash regression cases passed together.
--DX9 smoke with `--controller-hotplug` uses synthetic device inventory and the
+- 46 focused controller/console/command-dash regression cases passed together.
+- DX9 smoke with `--controller-hotplug` uses synthetic device inventory and the
   production OnFrame/render/console paths on Sponge's packaged level. Connection,
   removal and reconnect passed with the console pausing simulation, during game
   pause and across graphics reset. Both notification destinations and handle
   disposal are checked. Audio is muted; no runtime ROM is used.
--DX9 smoke host, DX11 and OpenGL builds passed. Actual physical USB/Bluetooth
+- Add `--demo-native-menu` with the Penguin demo to verify the notice against
+  actual GPU pixels over the full-screen X1 pause menu. The fixture compares the
+  top screen region with the menu raster and rejects a covered notification.
+- 375 controller/native-menu/page regressions passed after the overlay change.
+- DX9 smoke host, DX11 and OpenGL builds passed. Actual physical USB/Bluetooth
   hotplug and vendor driver behavior have not been exercised by this fixture.
 
 Example (from the repository, with regenerated native assets available):
