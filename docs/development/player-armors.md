@@ -135,9 +135,9 @@ are **not implemented by the initial-hit damage rules**.
 - X2/X3 same-frame charge-release Jump is implemented and compared
   against scoped original traces below; the remaining wall/underwater paths
   still need dedicated comparison.
-- X2 Giga Crush HDMA/color composition, ambient actors/RNG and mixed-family
+- X2 Giga Crush HDMA/color composition and mixed-family
   special poses; remaining X3 chip abilities. Giga's Player/weapon/resource
-  integration and native X2 pose layers are implemented below, alongside the
+  integration, ambient actors/RNG and native X2 pose layers are implemented below, alongside the
   X3 body barrier and its enhancement.
 - Blue/pink capsule controller integration and campaign chip restrictions.
 - Original-game traces of each ability and mixed-loadout regression coverage.
@@ -329,8 +329,8 @@ Five tests verify capture hashes,684 completed Player updates across the ground,
 no-body and airborne experiments, source blast initialization/lifetime/damage
 flags, fractional energy boundaries/allocation failure and binary save/resume.
 The static converter cases do not substitute for live incoming-projectile
-comparisons. Mixed-family special poses, HDMA-equivalent composition, ambient
-actors/RNG allocation and optional native lag scheduling remain pending.
+comparisons. Mixed-family special poses, HDMA-equivalent composition and optional
+native lag scheduling remain pending; ambient emission is implemented below.
 Rebuild/check source bytes using:
 
 ```powershell
@@ -424,13 +424,83 @@ one optional test skipped; ten D3D9 sprite readback cases passed, including all2
 new cells. A muted real-engine run against imported X2 stage02 verified actual
 Shoot, full cost, deferred blast initialization, save/load during freeze,
 continued controller/RNG equality, retirement and unchanged precached sound and
-sheet counts. That RNG check compares XSharp continuation with its own save,
-not original-game RNG parity: the original startup/following ambient actors are
-still pending, so no hidden substitute RNG calls have been added. Screen-space
+sheet counts. That first RNG check compared XSharp continuation with its own
+save. The later ambient milestone below adds original small actors and their
+allocation-dependent RNG calls. Screen-space
 HDMA windows/circles/color math, mixed X1/X3 part poses, all-projectile conversion,
 native slot recycling/competition and lag parity also remain open. The current
 host shows the native X2 Player poses and performs gameplay damage; it does not
 yet render the complete original Giga screen effect.
+
+## X2 Giga small actors and allocation-dependent RNG (2026-11-28)
+
+`X2GigaAmbientControl` translates small actor00 at `$01:832A..844A`. The Giga
+entry allocates four Player-following flares in subtype order3/2/1/0, without RNG.
+They anchor to integer Player coordinates plus the four signed64px corner
+offsets at `$06:B58A`, retaining each slot's coordinate fractions. The attributes
+at `$06:B586` mirror/flip one canonical assembly across the four corners. A52
+update countdown, native animation markers and a separate cleanup request drive
+their lifetime; draw requests use bit0 of09CC while animation continues every
+controller update. Header bit80 keeps these actors updating during Giga's world
+freeze.
+
+The later pair emission reserves a slot before calling the shared RNG. The
+low two bits select80/81/82/82 through `$06:B041`, including the intentional
+double probability of82. When that actor initializes in the small dispatcher,
+two further RNG calls choose camera-relative integer X/Y; existing coordinate
+fractions remain intact. The three initial upward velocities are0200/0400/0600.
+Each subsequent update accelerates by0020 **before** movement. These stars hold
+their native single-image script; they do not run a substitute particle loop.
+The narrow culling result from the previous update requests retirement before
+one final movement/draw attempt, followed by cleanup on the next update.
+
+The host uses shared `SnesObjectPoolController` range0B48..0CA8, stride32,
+capacity12. `UseOriginalObjectSlots` enables its bounded native/recycled-slot
+policy; the normal general-engine mode keeps its existing unbounded content
+allocation policy. A failed allocation consumes no type or position randomness.
+Existing and newly emitted Giga actors are explicit freeze exceptions. The
+effect's simulation/lifetime, pool ownership and RNG survive full engine saves.
+Render calls never allocate particles, advance RNG or change simulation clocks.
+
+The capture fixture retains604 entries at the original actor dispatcher,
+including four flare and fourteen star initializations. Tests compare586
+subsequent states: lifecycle, position, velocity, attributes, image, script,
+countdown and animation flags. Star initialization is reconstructed from the
+captured original09D6 seed and its next two shared-generator calls. Additional
+tests cover flare draw parity, zero RNG for flares, two positional draws per
+star, standalone save/resume and first-free slot reuse without draws on a full
+pool. The CSV fixture uses canonical LF line endings; its receipt keeps both
+the original capture hash and the normalized fixture hash. These scoped tests
+do not establish whole-scene RNG parity; ordering
+against other small-actor families and optional SNES lag remains separate work.
+
+The nine source images now come from ROM sheet83 assemblies checked against
+consecutive OAM and colored from captured palette3. The flare graphics span
+more than128px; their padded256px cells prevent the old clipping assumption.
+The [asset receipt](../parity/armor-poses/x2-giga-ambient.json) retains the source
+assemblies and PPU hashes. Early star samples produced during the heavy Giga
+window calculation failed consecutive-OAM validation; the art probe now waits
+for restored dispatchers before accepting those star images. It never repairs
+a failed sample by guessing or rewriting its source coordinates.
+
+```text
+python tools/parity/extract_x2_giga_crush.py --rom <X2-USA-ROM> --check
+python tools/parity/extract_x2_giga_ambient.py --rom <X2-USA-ROM> --capture <private-giga-art-directory> --check
+```
+
+This completes native flare/star emission for the current Giga adapter.
+Screen-space windows, circles, fixed-color math, native scene lag and special
+poses for mixed X1/X3 parts remain open presentation/compatibility work.
+
+Final validation for this milestone:651 focused armor/buster/scheduling tests
+passed, one optional test skipped; all11 D3D9 image-readback cases passed,
+including the nine new effect images. Muted real-engine runs passed in both
+normal allocation and `--original-object-slots` modes. Each saved with active
+stars during the freeze, restored their state/pool, and compared the following
+twelve updates' particles, Player clocks and shared RNG. Both runs completed
+the attack/weapon lifetime with unchanged precached sound and sprite-sheet
+counts and no runtime ROM dependency. The source and image extractors also
+passed their reproducibility checks.
 
 ## X3 enhanced helmet recovery (2026-11-27)
 

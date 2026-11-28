@@ -6,6 +6,9 @@
 # Preserve the extracted PCM payloads byte for byte on every checkout.
 /XSharp/Assets/Sounds/Native/**/*.wav binary
 
+# Fingerprinted native actor protocol: use one canonical newline on any host.
+/XSharp.Tests/Fixtures/Armor/x2-giga-small-updates.csv text eol=lf
+
 # Keep the pinned hash of the selected instruction excerpt stable on checkout.
 # Native CSV byte preservation is configured in docs/parity/.gitattributes.
 /docs/parity/gap-second-wall-slide-instructions.txt text eol=lf

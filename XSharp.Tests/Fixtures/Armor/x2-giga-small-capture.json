@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "method": "CPU entry at 01:832A; rows retain pre-update native small actor bytes, current Player/camera/counter and RNG09D6. Inventory15 uses a native stage reload; Giga selected through the original menu.",
+  "sourceStateSha256": "2c6ba3f86eb4eb37fe675661a2e7dbb7d381fcaf9cff157414f56f5d7ea41a0f",
+  "scriptSha256": "669D79473603B3C7E6255437D6FF2E1D966BD78F3006F825766BF6124DB68EC7",
+  "traceSha256": "77c22840f0dd318ee71f7b8432e744a786997ca4ce0cd556d5cbfb253a79c4df",
+  "rows": 604,
+  "originalTraceSha256": "c00fc857e830179ff34e0038fd17659fea100ff26ca9e436ed70187510c7de5d",
+  "traceEncoding": "UTF-8 CSV with CRLF normalized to LF; all recorded fields unchanged."
+}

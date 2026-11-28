@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "atlasSha256": "5e1981440c51c01616355c6933b8805f34d9f067e9227e475f7c4984899f163b",
+  "method": "Each ROM sheet83 assembly is validated against consecutive native OAM before VRAM/CGRAM composition.",
+  "frames": [
+    {
+      "image": 0,
+      "capture": {
+        "name": "giga-ambient-0",
+        "cpu_frame": "862",
+        "ppu_frame": "863",
+        "sheet": "131",
+        "image": "0",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "16384",
+        "y": "224768",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "119263",
+          "bytes": "00360F4100371731003607310035FF3100C8184300C0184200C010320018D04000D0183300C7C83000C0C03000D7D83000D0D0300018C8450018C0350010C0340026164400260E47001E0E46000F3737000737360020D8350018D8340017383600FF353600D8204200D818322016FE2E200F1F2C20FF172A",
+          "oamBodyStarts": [
+            86
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f331c9430e1aff737038f705c438d96df2fe84f6e51344c80a021eff849e12d3",
+        "CGRAM": "b2223caf451eb4616f1dbab5b37de1c6e4cd742f5c49cf6e8e874e8d7807c3cd",
+        "OAM": "50d2a57a4a17633b227733c9f75d88e29d226e5025a2062c085dbb4870d6c89f"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 224
+    },
+    {
+      "image": 1,
+      "capture": {
+        "name": "giga-ambient-1",
+        "cpu_frame": "864",
+        "ppu_frame": "865",
+        "sheet": "131",
+        "image": "1",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "16384",
+        "y": "224512",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "1192DC",
+          "bytes": "00392F410039273100381F3100E0E13000E8E83000F8F83000F0F03000F8294300F0294200F0213200E820330020E8400028F8450028F0350020F03400312D46002D3A3700253A36002F3B3C002F332C201E2A2A0020E045001E393600E0204320291D2E",
+          "oamBodyStarts": [
+            77
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f331c9430e1aff737038f705c438d96df2fe84f6e51344c80a021eff849e12d3",
+        "CGRAM": "b2223caf451eb4616f1dbab5b37de1c6e4cd742f5c49cf6e8e874e8d7807c3cd",
+        "OAM": "854e73c30279168e5a9ed3ec9c3644ae388870fdff69e1b559a5c2e96bf4864e"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 187
+    },
+    {
+      "image": 2,
+      "capture": {
+        "name": "giga-ambient-2",
+        "cpu_frame": "868",
+        "ppu_frame": "869",
+        "sheet": "131",
+        "image": "2",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "16640",
+        "y": "224000",
+        "camera_x": "1",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "119341",
+          "bytes": "0030C8410032D8310031D0310030C03100181830001010300008083000000030001030430008304200082832001830330000283300301840002800400030104500300835002808340000D84400C8303700C030360000D04700F8D04620F0C02E00D8323600D0313620D0F82C20C0F02A",
+          "oamBodyStarts": [
+            84
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f331c9430e1aff737038f705c438d96df2fe84f6e51344c80a021eff849e12d3",
+        "CGRAM": "0194e9a17a9e4f80a3795fecaada66f50b4be0eb8617dcfbac67017550077a6f",
+        "OAM": "6c638b04fd2683f0b757baa7bd5fb90ddc8f4bb6aef53b1e7e1114fcc3b41e5a"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 224
+    },
+    {
+      "image": 3,
+      "capture": {
+        "name": "giga-ambient-3",
+        "cpu_frame": "870",
+        "ppu_frame": "871",
+        "sheet": "131",
+        "image": "3",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "16896",
+        "y": "223744",
+        "camera_x": "2",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "1193B2",
+          "bytes": "0032E0410034F9410034F1310033E831002828300020203000283843002038420020303200303833003830400030203400382845003820350013F84400F8343700F034360013F047000BF0462003E02E20F00C2C20E0042A00E0323700E8333600303030",
+          "oamBodyStarts": [
+            79
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f331c9430e1aff737038f705c438d96df2fe84f6e51344c80a021eff849e12d3",
+        "CGRAM": "0194e9a17a9e4f80a3795fecaada66f50b4be0eb8617dcfbac67017550077a6f",
+        "OAM": "2eb01fd46ab795b66f048ce6f55dbafabe4602b8fbe16ddbb0f2f006b7ca5487"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 200
+    },
+    {
+      "image": 4,
+      "capture": {
+        "name": "giga-ambient-4",
+        "cpu_frame": "922",
+        "ppu_frame": "923",
+        "sheet": "131",
+        "image": "4",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "18176",
+        "y": "221184",
+        "camera_x": "7",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "119417",
+          "bytes": "0018183000101030000808300000003000103043000830420008283200183033000028330030184000280040003010450030083500280834",
+          "oamBodyStarts": [
+            58
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f4dea2fa140b0ee541826425abdf5beec255b82afeac5a166714e1aadcad6e3b",
+        "CGRAM": "1d306d34759adb38731bbec74a6836cbdde9e94264d5797838d878ddaf55466c",
+        "OAM": "b7b63ed84fe4de7ac7448e73fe0dc321c279b18222c2ef440472e4ad403800f1"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 96
+    },
+    {
+      "image": 5,
+      "capture": {
+        "name": "giga-ambient-5",
+        "cpu_frame": "924",
+        "ppu_frame": "925",
+        "sheet": "131",
+        "image": "5",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "18176",
+        "y": "221184",
+        "camera_x": "7",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "119450",
+          "bytes": "0028283000202030002838430020384200203032003038330038304000302034003828450038203500303030",
+          "oamBodyStarts": [
+            49
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "f4dea2fa140b0ee541826425abdf5beec255b82afeac5a166714e1aadcad6e3b",
+        "CGRAM": "1d306d34759adb38731bbec74a6836cbdde9e94264d5797838d878ddaf55466c",
+        "OAM": "be3f4791be3b0a2b6254ff1ea2ee139c6c387e6f4ebbd236f506af2ddd18462f"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 72
+    },
+    {
+      "image": 6,
+      "capture": {
+        "name": "giga-ambient-6",
+        "cpu_frame": "1004",
+        "ppu_frame": "1005",
+        "sheet": "131",
+        "image": "6",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "36352",
+        "y": "232352",
+        "camera_x": "7",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "11947D",
+          "bytes": "00F9103100F9083100F9003100F9F83100F9F03100F9E831",
+          "oamBodyStarts": [
+            36
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "ae3709e7dc3909955516417920043b25106dca0f94698dab9ba416abe3947592",
+        "CGRAM": "0194e9a17a9e4f80a3795fecaada66f50b4be0eb8617dcfbac67017550077a6f",
+        "OAM": "51a1af74aa06e0276747304d5506e7f5aa1ee37e6b9b535c8571d3d0f43aab8f"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 48
+    },
+    {
+      "image": 7,
+      "capture": {
+        "name": "giga-ambient-7",
+        "cpu_frame": "1004",
+        "ppu_frame": "1005",
+        "sheet": "131",
+        "image": "7",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "44544",
+        "y": "206016",
+        "camera_x": "7",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "119496",
+          "bytes": "00F9183100F9103100F9083100F9003100F9F83100F9F03100F9E83100F9E031",
+          "oamBodyStarts": [
+            42
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "ae3709e7dc3909955516417920043b25106dca0f94698dab9ba416abe3947592",
+        "CGRAM": "0194e9a17a9e4f80a3795fecaada66f50b4be0eb8617dcfbac67017550077a6f",
+        "OAM": "51a1af74aa06e0276747304d5506e7f5aa1ee37e6b9b535c8571d3d0f43aab8f"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 64
+    },
+    {
+      "image": 8,
+      "capture": {
+        "name": "giga-ambient-8",
+        "cpu_frame": "1004",
+        "ppu_frame": "1005",
+        "sheet": "131",
+        "image": "8",
+        "attributes": "54",
+        "tile_offset": "0",
+        "x": "41472",
+        "y": "224576",
+        "camera_x": "7",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 131,
+          "address": "1194B7",
+          "bytes": "00F9203100F9183100F9103100F9083100F9003100F9F83100F9F03100F9E83100F9E03100F9D831",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "ae3709e7dc3909955516417920043b25106dca0f94698dab9ba416abe3947592",
+        "CGRAM": "0194e9a17a9e4f80a3795fecaada66f50b4be0eb8617dcfbac67017550077a6f",
+        "OAM": "51a1af74aa06e0276747304d5506e7f5aa1ee37e6b9b535c8571d3d0f43aab8f"
+      },
+      "palette": "F139DE7B7D43BD26FD0DF17E0B724565DE2519152F197F135F5518633146A610",
+      "opaquePixels": 80
+    }
+  ]
+}

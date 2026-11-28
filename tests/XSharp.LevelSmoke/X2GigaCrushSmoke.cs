@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Sound;
 using XSharp.Gameplay.X2;
@@ -28,14 +29,19 @@ internal static class X2GigaCrushSmoke
             throw new InvalidOperationException("Real Shoot did not enter and charge the Giga attack.");
         var blast=engine.Entities.OfType<X2GigaCrushWeapon>().Single();
         if(blast.OriginalControl.Initialized)throw new InvalidOperationException("Frozen blast initialized early.");
+        while(Clock().Phase!=12&&updates++<180)BaseEngine.RunSingleFrame();
+        for(int i=0;i<2;i++)BaseEngine.RunSingleFrame();
+        string[] Particles()=>engine.Entities.OfType<X2GigaAmbientEffect>().Where(effect=>effect.Alive&&!effect.MarkedToRemove)
+            .Select(effect=>$"{effect.Index}:{effect.Subtype}:{effect.Origin}:{effect.Velocity}:{effect.OriginalControl.Routine}:{effect.OriginalControl.Remaining}:{effect.Visible}").ToArray();
+        var particles=Particles();if(particles.Length==0)throw new InvalidOperationException("Native Giga stars were not emitted.");
         using var state=new MemoryStream();using(var writer=new BinaryWriter(state,System.Text.Encoding.UTF8,true))engine.Serialize(writer);
         var saved=Clock();ushort seed=engine.RNG.Value;
-        for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();var continued=Clock();ushort nextSeed=engine.RNG.Value;
+        for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();var continued=Clock();ushort nextSeed=engine.RNG.Value;var continuedParticles=Particles();
         state.Position=0;using(var reader=new BinaryReader(state,System.Text.Encoding.UTF8,true))engine.Deserialize(reader);Mute();
-        if(Clock()!=saved||engine.RNG.Value!=seed||!engine.FreezingSprites)
+        if(Clock()!=saved||engine.RNG.Value!=seed||!engine.FreezingSprites||!particles.SequenceEqual(Particles()))
             throw new InvalidOperationException("Giga state/freeze failed to round trip.");
         for(int i=0;i<12;i++)BaseEngine.RunSingleFrame();
-        if(Clock()!=continued||engine.RNG.Value!=nextSeed)throw new InvalidOperationException("Restored Giga continuation diverged.");
+        if(Clock()!=continued||engine.RNG.Value!=nextSeed||!continuedParticles.SequenceEqual(Particles()))throw new InvalidOperationException("Restored Giga continuation diverged.");
         if(capture!=null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(capture)!);

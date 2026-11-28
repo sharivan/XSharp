@@ -41,14 +41,16 @@ public partial class Player
         {
             jumping=WallJumping=false;armorAirDashControl?.Cancel();nativeArmFiring?.Cancel();
             SetState(PlayerState.FALL,Direction,0);Shooting=false;
+            Engine.EmitGigaAmbient(this,initial:true);
         }
         Velocity=GigaCrush.Velocity;
         if(GigaCrush.SoundRequested is {} sound)Engine.PlayNativeSound(OriginalGame.X2,sound,"Giga Crush","Player");
         if(GigaCrush.BlastRequested)
         {
             var blast=Engine.SpawnGigaBlast(this);
-            Engine.FreezeSprites(blast==null?[this]:[this,blast]);gigaOwnsFreeze=true;
+            Engine.FreezeGigaWorld(this,blast);gigaOwnsFreeze=true;
         }
+        if(GigaCrush.AmbientPairRequested)Engine.EmitGigaAmbient(this,initial:false);
         if(gigaOwnsFreeze&&!GigaCrush.WorldFrozen){Engine.UnfreezeSprites();gigaOwnsFreeze=false;}
         if(!GigaCrush.Active)
         {SetState(PlayerState.FALL,Direction,0);initializeFallAfterTransition=true;}
