@@ -115,7 +115,7 @@ public abstract partial class BaseEngine
         {
             var weapons = UnlockedSpecialWeapons.Prepend(null).ToArray();
             rows = weapons.Select(weapon => weapon == null ? profile.BusterLabel :
-                $"{weapon.Name}  {GetWeaponEnergy(weapon.Id)}/{weapon.EnergyCapacity}").ToArray();
+                $"{weapon.Name}  {(double)GetWeaponEnergy(weapon.Id)/weapon.EnergyUnitsPerPoint:0.##}/{(double)weapon.EnergyCapacity/weapon.EnergyUnitsPerPoint:0.##}").ToArray();
             selected = System.Array.FindIndex(weapons, item => item?.Id == SelectedSpecialWeapon?.Id);
             footer = hasTanks ? $"{profile.ResumeLabel}   Left/Right for Sub-Tanks" : profile.ResumeLabel;
         }

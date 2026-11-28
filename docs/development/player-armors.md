@@ -135,9 +135,10 @@ are **not implemented by the initial-hit damage rules**.
 - X2/X3 same-frame charge-release Jump is implemented and compared
   against scoped original traces below; the remaining wall/underwater paths
   still need dedicated comparison.
-- X2 Giga Crush engine/weapon/presentation integration and remaining X3 chip
-  abilities. Its independent source controllers and CPU protocols are described
-  below; the body barrier and its enhancement are implemented below.
+- X2 Giga Crush HDMA/color composition, ambient actors/RNG and mixed-family
+  special poses; remaining X3 chip abilities. Giga's Player/weapon/resource
+  integration and native X2 pose layers are implemented below, alongside the
+  X3 body barrier and its enhancement.
 - Blue/pink capsule controller integration and campaign chip restrictions.
 - Original-game traces of each ability and mixed-loadout regression coverage.
 
@@ -272,9 +273,10 @@ PNG and manifest bytes.
 ## X2 Giga Crush source controllers (2026-11-28)
 
 `X2GigaCrushControl`, `X2GigaCrushBlastControl` and `X2GigaCrushEnergy` are
-independent source models in XSharpShared. They are not yet bound to Player,
-the equipment menu, renderers or incoming projectile contacts. Their presence
-must not be interpreted as a playable Giga Crush implementation.
+independent source models in XSharpShared. The first source milestone verified
+them without a game host. The following integration milestone binds their
+motion/resource/weapon protocol to Player; complete native screen composition
+and ambient effects remain separate work.
 
 The Player state58 dispatcher at `$08:9E21` holds the current pose while moving
 X by facing-dependent40h horizontally and upward80h for30 updates. The next
@@ -327,13 +329,108 @@ Five tests verify capture hashes,684 completed Player updates across the ground,
 no-body and airborne experiments, source blast initialization/lifetime/damage
 flags, fractional energy boundaries/allocation failure and binary save/resume.
 The static converter cases do not substitute for live incoming-projectile
-comparisons. Full Player integration, mixed-part presentation, HDMA-equivalent
-composition, ambient actors/RNG allocation and optional native lag scheduling
-remain pending. Rebuild/check source bytes using:
+comparisons. Mixed-family special poses, HDMA-equivalent composition, ambient
+actors/RNG allocation and optional native lag scheduling remain pending.
+Rebuild/check source bytes using:
 
 ```powershell
 python tools/parity/extract_x2_giga_crush.py --rom <X2-USA-ROM> --check
 ```
+
+## X2 Giga Crush host integration and exact pose extraction (2026-11-28)
+
+An explicitly equipped X2 body unlocks `giga_crush` in the session. Native X2
+legacy armor/profile loadouts also unlock it; a custom profile's legacy bitmask
+does not silently become native X2 equipment. The resource-only Common package
+contains its weapon definition: capacity1C00, 256 raw units per displayed point,
+initial energy zero, full-capacity shot cost and no ordinary firing pose.
+Custom hosts can register the same ID before loading to retain their controller.
+Part swaps preserve ownership and fractional energy, matching the source firing
+branch's lack of a second body-ownership test.
+
+The stage inventory initializer `$00:F27D` gives body04 resource ownership with
+empty energy. This is the evidence for startup configuration, not a claim about
+the unreviewed capsule-award sequence or native stage/death resource reset policy.
+Ordinary ammo drops cannot refill this resource. The source pickup/autofill
+exclusion and0100 refill-unit spans are retained in the extraction receipt.
+
+`INativeProjectileContact` identifies the **projectile-pool** ID separately from
+its owner's event ID and from outgoing player-weapon IDs. Accepted incoming
+contacts call the converter before body damage mitigation. The reviewed Cannon
+Driver heavy/light01/02, Hanged Reploid03, Sea Canthller12/13, Disk Boy20 and
+Aclanda29 adapters provide that identity. Other enemy bodies, incompatible game
+families and contacts rejected during hurt recovery do not charge Giga. The full
+charge crossing requests original sound18. A future projectile adapter must
+identify its original pool entry before participating in this conversion.
+
+The actual Shoot path accepts only a full resource and an available weapon slot,
+then queues Player state58 for the following update. It rebases the entry to the
+input frame's completed position instead of rewinding that frame's movement.
+The native ascent bypasses world collision and ordinary gravity. Player owns
+the subsequent world freeze/invulnerability and releases it before the final
+hold/fall sequence. `X2GigaCrushWeapon` starts its independent120-update clock
+only after that freeze ends. Its original index0F lets reviewed receivers choose
+their own resistance rows; default damage48 is not forced on every receiver.
+Its symmetric254x254 hitbox uses the inclusive native collision rule, with zero
+damage during initialization and alternate updates.
+
+The optional armor save extension captures the Player controller and freeze
+ownership without shifting legacy Player binary fields. The separate weapon
+serializes its own clock. Invalid extension phases are checked before changing
+live clocks. The engine scheduler also observes a Player-owned freeze/unfreeze
+immediately for later controllers in the same update; it cannot keep running
+weapons under a stale pre-update freeze flag.
+
+Five poses99..103 now use extracted indexed tiles, not approximate crops from
+the authored trilogy atlas. For each image the extractor validates the ROM
+assembly against a consecutive OAM draw before reading VRAM. The25 cells contain
+blue X, the X2 helmet base and separate X2 arm/boot/body layers, sharing a32px
+pivot. Their index encoding uses the ordinary Player palette rather than colors
+temporarily flashed by the original attack. The extraction receipt retains ROM
+addresses, source bytes, CPU/PPU request alignment and buffer/atlas hashes:
+[exact layers](../parity/armor-poses/x2-giga-crush-extracted.json). The earlier
+[authored-atlas diagnostic](../parity/armor-poses/x2-giga-crush-poses.json) retains
+nonzero differences and is **not** an approved runtime binding.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X2-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-stage2-state> --wait-frames 0 --probe-giga-crush --accurate-video --output <new-private-base-directory>
+python tools/parity/capture_pause_menu.py --rom <X2-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-stage2-state> --wait-frames 0 --probe-giga-crush --giga-pose-armor 15 --accurate-video --output <new-private-equipped-directory>
+python tools/parity/extract_x2_giga_poses.py --rom <X2-USA-ROM> --base-capture <private-base-directory> --equipped-capture <private-equipped-directory> --check
+```
+
+The equipped art probe lets the original checkpoint reload build its graphics
+resources after the controlled inventory setup. It does not teleport X or write
+palettes/VRAM. Both art captures choose the weapon through native menu closing.
+Runtime loads the resulting asset during Player precache and never opens a ROM.
+Rendering neither advances an animation nor creates another frame/texture.
+
+For a Sandbox test, open the console with backtick and enter:
+
+```text
+sv_cheats 1
+player_armor_body x2
+weapon_select giga_crush
+weapon_energy giga_crush 28
+```
+
+Close the console and press Shoot. `weapon_energy` takes displayed points,
+including fractional values such as0.5; C# `TrySetWeaponEnergy` takes raw units.
+The X2 native pause menu already binds its Giga slot to this weapon ID; custom
+equipment menus show the definition's scaled energy. Ordinary weapons preserve
+their existing one-unit-per-point default.
+
+Validation for this integration:648 focused armor/buster/scheduling tests passed,
+one optional test skipped; ten D3D9 sprite readback cases passed, including all25
+new cells. A muted real-engine run against imported X2 stage02 verified actual
+Shoot, full cost, deferred blast initialization, save/load during freeze,
+continued controller/RNG equality, retirement and unchanged precached sound and
+sheet counts. That RNG check compares XSharp continuation with its own save,
+not original-game RNG parity: the original startup/following ambient actors are
+still pending, so no hidden substitute RNG calls have been added. Screen-space
+HDMA windows/circles/color math, mixed X1/X3 part poses, all-projectile conversion,
+native slot recycling/competition and lag parity also remain open. The current
+host shows the native X2 Player poses and performs gameplay damage; it does not
+yet render the complete original Giga screen effect.
 
 ## X3 enhanced helmet recovery (2026-11-27)
 

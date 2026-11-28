@@ -270,6 +270,20 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         Assert.False(shot.Alive);
     }
 
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void PlayerFreezeTransitionsAffectTheFollowingWeaponOnTheSameUpdate(bool freezing)
+    {
+        engine.UpdatePlayerWeaponsAfterPlayer=true;
+        Shot shot=engine.Entities.Create<Shot>();shot.SetShooter(player);shot.Alive=true;alive.Add(shot);
+        shot.Update=()=>order.Add("shot");
+        if(!freezing)engine.FreezeSprites(player);
+        player.Update=()=>{order.Add("player");if(freezing)engine.FreezeSprites(player);else engine.UnfreezeSprites();};
+        engine.AdvanceEntityControllers(spritesFrozen:!freezing);
+        Assert.Equal(freezing?0:1,shot.Updates);
+        Assert.Equal(freezing,engine.FreezingSprites);
+    }
+
     [Fact]
     public void PlayerObserversBracketControlAndCompletedMotionBeforeShotsAndActors()
     {

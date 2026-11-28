@@ -82,6 +82,25 @@ public abstract partial class BaseEngine
         Cmd("host_framestep", "Advance one simulation frame while frame stepping.", _ => { frameAdvance = true; consoleStep = true; }, mutation: false);
         Cmd("host_frameadvance", "Toggle frame advance mode.", _ => frameAdvance = !frameAdvance, mutation: false);
         Cmd("restart", "Reload the current level/checkpoint.", _ => LoadLevel());
+        Cmd("weapon_select", "weapon_select <id|buster>: select an owned weapon.", a =>
+        {
+            a.Require(2,2,"weapon_select <id|buster>");
+            if(!TrySelectWeapon(a[1]=="buster"?null:a[1]))throw new ConsoleCommandException("Unknown or unowned weapon.");
+        });
+        Cmd("weapon_energy", "weapon_energy <id> [points]: query or set an owned weapon's energy.", a =>
+        {
+            a.Require(2,3,"weapon_energy <id> [points]");
+            if(!specialWeapons.TryGetValue(a[1],out var weapon)||GameManager?.Context.WeaponEnergy.ContainsKey(a[1])!=true)
+                throw new ConsoleCommandException("Unknown or unowned weapon.");
+            int units=weapon.Definition.EnergyUnitsPerPoint;
+            if(a.Count==3)
+            {
+                double raw=DeveloperConsole.Number(a[2])*units;
+                if(raw<0||raw>weapon.Definition.EnergyCapacity)throw new ConsoleCommandException("Weapon energy is outside its capacity.");
+                TrySetWeaponEnergy(a[1],checked((int)System.Math.Round(raw)));
+            }
+            c.Print($"{a[1]}: {(double)GetWeaponEnergy(a[1])/units:0.##}/{(double)weapon.Definition.EnergyCapacity/units:0.##}");
+        },true);
         Cmd("checkpoint", "checkpoint [id]: query or reload a checkpoint.", a =>
         {
             a.Require(1, 2, "checkpoint [id]");

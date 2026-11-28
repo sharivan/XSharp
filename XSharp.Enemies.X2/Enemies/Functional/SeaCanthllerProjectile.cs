@@ -9,8 +9,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>A Sea Canthller projectile with its own native sprite and projectile-pool slot.</summary>
-internal sealed class SeaCanthllerProjectile : Enemy
+internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => Volley ? (byte)0x13 : (byte)0x12;
     private enum Phase { Flying, Burst, Expanded, Remove }
     private readonly SeaCanthllerProjectileMotion motion = new();
     private SnesObjectSlot slot;

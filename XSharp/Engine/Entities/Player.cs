@@ -1205,6 +1205,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        CancelGigaCrush();
         Engine.ResetHeadImpactShake();
         ResetArmorTerrain();
         ResetHelmetRecovery();
@@ -1262,6 +1263,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnDeath()
     {
+        CancelGigaCrush();
         ResetArmorTerrain();
         ResetHelmetRecovery();
         ResetBodyBarrier();
@@ -1475,6 +1477,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         armorHeadMotionStopped = false;
+        gigaMotionPrepared=false;
         AdvanceHelmetRecovery();
         nativeArmMotionPrepared=false;
         armorAirDashMotionPrepared = false;
@@ -1496,6 +1499,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
             }
         }
+        if (UpdateGigaCrush()) return;
         if (UpdateArmorHeadBonk()) return;
         if (!Engine.Paused && initializeFallAfterTransition)
         {
@@ -3208,6 +3212,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        if(gigaMotionPrepared){PlaceWithoutCollision(GigaCrush.Origin);return;}
         if (IsCaptured) return;
         if (MountedVehicle != null) return;
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
@@ -3395,12 +3400,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (TakingDamage || Dying || Invincible || NoClip)
+        if (TakingDamage || Dying || Invincible || NoClip || GigaCrushInvulnerable)
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
         if (damage > 0)
         {
+            Engine.AbsorbGigaCrushProjectile(attacker);
             damage = ApplyArmorDamage(damage);
             if (damage == 0) return false;
         }
@@ -3669,13 +3675,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
 
-        if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon != null)
+        if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon is {} selectedWeapon)
         {
             CancelBusterCharge();
             if (PressedShot && !spawning && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending &&
                 Engine.TryFireSelectedWeapon(this))
             {
-                Shooting = true;
+                Shooting = selectedWeapon.UsesFiringPose;
                 shotFrameCounter = 0;
                 if (Standing || PreWalking) RefreshStandingShotAnimation();
                 else RefreshAnimation();

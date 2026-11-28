@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "giga_crush",
+  "name": "Giga Crush",
+  "energyCapacity": 7168,
+  "shotCost": 7168,
+  "energyUnitsPerPoint": 256,
+  "initialEnergy": 0,
+  "acceptEnergyDrops": false,
+  "usesFiringPose": false
+}

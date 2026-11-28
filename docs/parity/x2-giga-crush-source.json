@@ -42,6 +42,26 @@
       "interpretation": "Reserve a free weapon slot before the ammo admission helper; allocation failure must not spend energy."
     },
     {
+      "address": "00F27D",
+      "bytes": "A52C2904F005A9408DCB1FA52C2901F005A9408DCD1FA5",
+      "interpretation": "Stage inventory initialization: body04 owns resource1FCB with flag40 and empty fractional energy."
+    },
+    {
+      "address": "01D2B0",
+      "bytes": "ADFF09297FF01AA208A50B297FF002A2028627AC0B0AF006C012B00280082097D3A904850160B9B91F293FC91CF0EFA9",
+      "interpretation": "Ammo pickup rejects selected index zero or >=12h, which includes Giga; it tries the ordinary autofill path instead."
+    },
+    {
+      "address": "01D31A",
+      "bytes": "A9048526AC0B0AC221B9B81F29FF3F690001C9001C9014A52729FF003AF00585272097D3A2048603A9001C0900C099B81FE220A91522498500C627D0",
+      "interpretation": "Ordinary ammo refill adds0100 raw units per four-update tick, retaining fractions."
+    },
+    {
+      "address": "01D397",
+      "bytes": "08C2209C0200A52729FF00EB8D0000A202BDB81F890040F03029FF3FC9001CB0286D0000C9001C9028E9001C8D0000F003EE0200A9001C0900C09DB81FA9160022498500AD0200F006E8E8E012D0C228609C020080E1",
+      "interpretation": "Autofill visits owned weapon indices02..10h and excludes Giga index12h."
+    },
+    {
       "address": "06B7CE",
       "bytes": "00007F7F",
       "interpretation": "Giga weapon0F collision box: zero offset, half width/height127."

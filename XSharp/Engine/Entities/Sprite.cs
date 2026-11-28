@@ -1971,6 +1971,10 @@ public abstract class Sprite : Entity, IRenderable
     /// <summary>Last integrated movement target before collision pushout, available to simulation adapters.</summary>
     public Vector RequestedPhysicsOrigin { get; private set; }
 
+    /// <summary>Commits controller-owned motion that deliberately bypasses world
+    /// collision, keeping the requested-origin diagnostics synchronized.</summary>
+    protected void PlaceWithoutCollision(Vector origin) => Origin=RequestedPhysicsOrigin=origin;
+
     protected virtual void DoPhysics()
     {
         RequestedPhysicsOrigin = Origin;

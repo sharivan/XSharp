@@ -15,6 +15,7 @@ public abstract partial class BaseEngine
     private readonly Dictionary<SpriteSheet.Frame, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> playerArmorFrames = new();
     private readonly Dictionary<NativeArmorPose, SpriteSheet.Frame> nativePlayerBlueFrames = new();
     private readonly Dictionary<NativeArmorPose, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> nativePlayerArmorFrames = new();
+    private readonly Dictionary<(byte Image, ArmorParts Part), SpriteSheet.Frame> gigaPlayerFrames = new();
 
     internal void PrecachePlayerArmorGraphics(SpriteSheet source, Palette palette)
     {
@@ -25,6 +26,45 @@ public abstract partial class BaseEngine
         BuildPlayerArmorGraphics(source, armor);
         BuildNativePlayerArmorGraphics(armor);
         armor.ReleaseCurrentTexture();
+        armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.X2GigaCrush.png");
+        BuildGigaCrushPlayerGraphics(armor);
+        armor.ReleaseCurrentTexture();
+    }
+
+    internal void BuildGigaCrushPlayerGraphics(SpriteSheet armor)
+    {
+        for (byte image = 99; image <= 103; image++)
+            for (int row = 0; row < 5; row++)
+            {
+                var box = new XSharp.Math.Fixed.Geometry.Box((image - 99) * 64 + 32, row * 64 + 32,
+                    (image - 99) * 64, row * 64, 64, 64);
+                var frame = armor.AddFrame(box, Consts.HITBOX);
+                frame.SourceBox = box;
+                ArmorParts part = row == 0 ? ArmorParts.None : PlayerArmorSlots[row - 1];
+                gigaPlayerFrames[(image, part)] = frame;
+            }
+    }
+
+    internal bool TryGetGigaCrushPlayerLayers(byte image, ArmorLoadout equipment, out ArmorRenderLayers layers)
+    {
+        layers = default;
+        if (!gigaPlayerFrames.TryGetValue((image, ArmorParts.None), out var blue)) return false;
+        // These are native X2-only actions. Other games have no Giga assemblies;
+        // do not splice unrelated ordinary/double-shot atlas cells into the pose.
+        var helmet = equipment.Helmet?.Game == OriginalGame.X2 ? gigaPlayerFrames[(image, ArmorParts.Helmet)] : blue;
+        SpriteSheet.Frame Layer(ArmorParts part) => equipment.Get(part)?.Game == OriginalGame.X2 ? gigaPlayerFrames[(image, part)] : null;
+        layers = new(helmet, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
+        return true;
+    }
+
+    internal bool RenderGigaCrushPlayer(Animation animation, IRenderTarget target, byte image)
+    {
+        if (!TryGetGigaCrushPlayerLayers(image, PlayerArmorEquipment, out var layers)) return false;
+        animation.Render(target, layers.Base);
+        if (layers.Arms != null) animation.Render(target, layers.Arms);
+        if (layers.Legs != null) animation.Render(target, layers.Legs);
+        if (layers.Body != null) animation.Render(target, layers.Body);
+        return true;
     }
 
     internal void BuildNativePlayerArmorGraphics(SpriteSheet armor)
