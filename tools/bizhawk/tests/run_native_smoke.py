@@ -4,9 +4,15 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import runpy
 import subprocess
 import zipfile
 
+
+
+_BACKGROUND = runpy.run_path(str(Path(__file__).resolve().parents[1] / "background_process.py"))
+BackgroundProcess = _BACKGROUND["BackgroundProcess"]
+run_background = _BACKGROUND["run_background"]
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
@@ -75,7 +81,7 @@ def main():
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
     with (output / "process.log").open("w") as log:
-        process = subprocess.Popen(arguments, cwd=args.emulator.resolve().parent, stdout=log, stderr=log, startupinfo=startup)
+        process = BackgroundProcess(arguments, cwd=args.emulator.resolve().parent, stdout=log, stderr=log, startupinfo=startup)
         try:
             process.wait(timeout=150)
         except subprocess.TimeoutExpired:

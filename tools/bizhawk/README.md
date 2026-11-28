@@ -1,5 +1,29 @@
 # Controles de depuracao de Mega Man X2 no BizHawk
 
+## Execucao automatizada em segundo plano
+
+As ferramentas de captura usam `background_process.py` para executar o BizHawk
+em um desktop privado do Windows, sem alternar o desktop de entrada do usuario.
+Isso impede que a inicializacao ou a ativacao posterior de um formulario do
+emulador tome o foco. Apenas solicitar `SW_HIDE` na inicializacao nao garantia
+esse comportamento. O som e os caminhos privados continuam definidos pelas
+configuracoes de cada captura; a configuracao pessoal do BizHawk nao e alterada.
+
+O helper preserva os pipes, os codigos de saida e os timeouts de `subprocess`.
+Ele libera o desktop apos o processo terminar, inclusive quando a criacao falha
+ou um timeout encerra a instancia. A selecao do desktop e passada ao
+`CreateProcessW`: o wrapper `STARTUPINFO` do Python nao encaminha `lpDesktop`.
+Somente a chamada de criacao desse processo e adaptada; nao ha substituicao
+global de APIs nem alteracao de configuracoes de foco do Windows.
+
+Use esse helper em novas ferramentas automatizadas. Aberturas manuais do
+BizHawk continuam seguindo o comportamento normal. Os testes locais do launcher
+podem ser executados com:
+
+```text
+python tools/bizhawk/tests/test_background_process.py
+```
+
 ## Percursos usados nas investigacoes
 
 Antes de investigar uma entidade, carregue o Stage Select, selecione a fase pelo

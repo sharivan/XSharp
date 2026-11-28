@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "originalSha256": "0bfb49f5def76230366792dd3b24ab62cf314da55ea1e211b4a57117c6c4c562",
+  "traceSha256": "52e126196d8fcf7bfc6cf6c199faf9c4f3f84f39c0d4dadc48e6f97e2d8de539",
+  "scriptSha256": "02edf5c2ada7b1451f6a32624cc6b91414b58062e12416dc9e9df3cbde7f26d2",
+  "scope": "Read-only CPU entry snapshots at08:9E21; original Player protocol after native stage reload and menu selection. CSV newlines normalized to LF. Buffers are native7F WRAM, not inferred circles."
+}

@@ -8,9 +8,15 @@ import csv
 import hashlib
 import json
 import shutil
+import runpy
 import subprocess
 import zipfile
 from pathlib import Path
+
+
+_BACKGROUND = runpy.run_path(str(Path(__file__).resolve().parents[1] / "bizhawk" / "background_process.py"))
+BackgroundProcess = _BACKGROUND["BackgroundProcess"]
+run_background = _BACKGROUND["run_background"]
 
 PROFILES = {
     "449A00631208FBCC8D58209E66D0D488674B7FB1": ("X1", 0x8088A2, 0x8088CD, 0x1F7A, 0xBAC, 0xBAF, 0xBAA),
@@ -125,7 +131,7 @@ def capture(movie, rom, emulator, output, frames=0, timeout=180):
     startup = subprocess.STARTUPINFO(); startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW; startup.wShowWindow = 0
     try:
         with (output / "process.log").open("w") as log:
-            subprocess.run(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, timeout=timeout, check=True)
+            run_background(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, timeout=timeout, check=True)
     finally:
         if any(digest(path) != before for path, before in protected.items()):
             raise RuntimeError("A protected source movie, ROM or emulator configuration changed.")

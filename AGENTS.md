@@ -6,6 +6,9 @@
 - A consistent feature branch may be merged locally into `master`. Do not push
   unless the user explicitly requests it.
 - Preserve unrelated user edits, including local launch settings.
+- Launch automated BizHawk instances through `tools/bizhawk/background_process.py`.
+  Keep them on a private non-input desktop so startup/forms cannot interrupt the
+  user's foreground work. Preserve the user's emulator configuration and movies.
 - Keep extracted actors that still use generic controllers in idle. Enable their
   actions only when their own original-game logic is reviewed; graphics, HP or
   audio review alone is insufficient. See `docs/enemies/generic-idle-policy.md`.

@@ -19,6 +19,8 @@ SPANS=[(0x089E21,0x08A1B6,"Player state58 phases, ascent, presentation clocks, f
  (0x08CB42,0x08CB5C,"Shared original RNG seed09D6; one call selects each star subtype, two more initialize its screen-relative position."),
  (0x06B041,0x06B045,"Random low2-bit star subtype lookup80/81/82/82."),
  (0x06B586,0x06B598,"Four flare flip attributes, four signed XY offsets and three initial star upward speeds."),
+ (0x06AFFA,0x06B041,"Three HDMA window configurations and five indirect/direct window tables."),
+ (0x0880FF,0x08812D,"PPU shadow mapping: C5/C6 -> W12SEL/W34SEL; C8 -> WOBJSEL; C9/CA -> CGWSEL/CGADSUB; CB/CC/CD -> fixed RGB."),
  (0x00F27D,0x00F294,"Stage inventory initialization: body04 owns resource1FCB with flag40 and empty fractional energy."),
  (0x01D2B0,0x01D2E0,"Ammo pickup rejects selected index zero or >=12h, which includes Giga; it tries the ordinary autofill path instead."),
  (0x01D31A,0x01D356,"Ordinary ammo refill adds0100 raw units per four-update tick, retaining fractions."),
@@ -50,6 +52,7 @@ def extract(rom):
         ambientAnimations=animations,ambientSubtypes=list(read(0x06B041,4)),
         flareAttributes=list(read(0x06B586,4)),flareOffsets=list(read(0x06B58A,8)),
         starSpeeds=[int.from_bytes(read(0x06B592+i*2,2),'little') for i in range(3)],
+        windowConfigs=list(read(0x06AFFA,21)),windowTables=list(read(0x06B00F,50)),
         commonDamage=read(0x06F40A+15,1)[0],
         source=[dict(address=f"{a:06X}",bytes=read(a,b-a).hex().upper(),interpretation=note) for a,b,note in SPANS])
 
@@ -64,7 +67,7 @@ def main():
         entries=', '.join(f'new({t}, {f}, {i})' for t,f,i in anim['entries'])
         code+=f"        {anim['selector']} => new(0x{anim['address']&65535:04X}, [{entries}], {anim['loop']}),\n"
     code+='        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n'
-    for name,key,kind in [('AmbientSubtypes','ambientSubtypes','byte'),('FlareAttributes','flareAttributes','byte'),('FlareOffsets','flareOffsets','byte'),('StarSpeeds','starSpeeds','short')]:
+    for name,key,kind in [('AmbientSubtypes','ambientSubtypes','byte'),('FlareAttributes','flareAttributes','byte'),('FlareOffsets','flareOffsets','byte'),('StarSpeeds','starSpeeds','short'),('WindowConfigs','windowConfigs','byte'),('WindowTables','windowTables','byte')]:
         code+=f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,d[key]))}];\n"
     code+='}\n'
     for path,text in [(Path('docs/parity/x2-giga-crush-source.json'),json.dumps(d,indent=2)+'\n'),(Path('XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs'),code)]:
