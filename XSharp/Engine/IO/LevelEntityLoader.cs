@@ -12,6 +12,7 @@ internal static class LevelEntityLoader
 {
     private static readonly Dictionary<string, Func<BaseEngine, ushort, Vector, Entity>> Factories = new(StringComparer.Ordinal)
     {
+        ["info_item_tracer_target"] = (engine, subid, origin) => engine.AddItemTracerTarget(origin),
         ["big_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddBigAmmoRecover(origin)),
         ["big_health_recover"] = (engine, subid, origin) => Resolve(engine.AddBigHealthRecover(origin)),
         ["boss_armored_armadillo"] = (engine, subid, origin) => Resolve(engine.AddArmoredArmadillo(subid, origin)),
@@ -92,6 +93,7 @@ internal static class LevelEntityLoader
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
         var result = new List<Action<BaseEngine>>();
+        PrepareItemTracerTargets(package,result);
         var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
         var fileLanguages = new Dictionary<string, string>(StringComparer.Ordinal);
         if (package.Entries.TryGetValue("scripts/scripts.json", out var definitions))
@@ -287,6 +289,25 @@ internal static class LevelEntityLoader
         entity.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
         if (target != null) entity.TargetName = target;
         if (identity.HasValue) BaseEngine.Engine.EntityOutputs.RegisterEntity(identity.Value, entity);
+    }
+    private static void PrepareItemTracerTargets(LevelPackage package,List<Action<BaseEngine>> result)
+    {
+        // Older imported levels retain these native records but did not emit
+        // authored hint entities. Preserve them without reopening a ROM or
+        // regenerating graphics; explicit authored hints take precedence.
+        if(package.Game!=Content.OriginalGame.X2||!package.NativeControllersEnabled||!package.Entries.TryGetValue("events/native.json",out var native))return;
+        var authored=new HashSet<Vector>();
+        if(package.Entries.TryGetValue("entities/entities.json",out var entities))
+            foreach(var entity in entities.EnumerateArray())
+                if(entity.GetProperty("ClassName").GetString()=="info_item_tracer_target")
+                    foreach(var property in entity.GetProperty("Properties").EnumerateObject())
+                        if(property.Name.Equals("origin",StringComparison.OrdinalIgnoreCase))authored.Add(JsonLevelLoader.Position(property.Value));
+        foreach(var record in native.EnumerateArray())
+            if(record.GetProperty("type").GetInt32()==1&&record.GetProperty("id").GetInt32()==0x3B)
+            {
+                Vector position=new(record.GetProperty("x").GetInt32(),record.GetProperty("y").GetInt32());
+                if(authored.Add(position))result.Add(engine=>engine.AddItemTracerTarget(position));
+            }
     }
     private static string EditorTarget(JsonElement definition, JsonElement properties)
     {

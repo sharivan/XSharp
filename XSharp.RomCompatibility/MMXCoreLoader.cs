@@ -480,6 +480,10 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
 
                         break;
 
+                    case 0x01:
+                        if(Type==1&&info.eventId==0x3B)Engine.AddItemTracerTarget((info.xpos,info.ypos));
+                        break;
+
                     case 0x03:
                         Engine.AddObjectEvent(info.eventId, info.eventSubId, (info.xpos, info.ypos));
                         break;

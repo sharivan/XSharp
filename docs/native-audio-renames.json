@@ -906,6 +906,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-59-item-tracer-target-lock.flac",
+      "originalManifest": "X2/Sfx/Clips/591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-59-item-tracer-target-lock.flac.clip.json",
+      "sha256": "DA31F3211E8525E29E2FF6FABBA6D0A8CF6DD893F12C90B33818DCA0F8701018",
+      "pcmSha256": "0185CBF08916EBE3660699167CE5E6612E4B98F1E85EA321F1B7272ACEB07EFF",
+      "deduplicationKey": "591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac",
       "renamedFile": "X2/Sfx/Clips/x2-5A-stage-exit-unavailable.flac",
       "originalManifest": "X2/Sfx/Clips/afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac.clip.json",

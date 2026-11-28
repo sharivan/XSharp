@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "item_tracer",
+  "name": "Item Tracer",
+  "energyCapacity": 1,
+  "shotCost": 0,
+  "initialEnergy": 1,
+  "acceptEnergyDrops": false
+}

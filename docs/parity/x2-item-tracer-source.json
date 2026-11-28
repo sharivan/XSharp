@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "weapon": 2,
+  "targetActor": 59,
+  "sheet": 147,
+  "animations": [
+    {
+      "selector": 0,
+      "address": 3135651,
+      "entries": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          1
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          128,
+          2
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 1,
+      "address": 3135665,
+      "entries": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          3
+        ],
+        [
+          2,
+          0,
+          4
+        ],
+        [
+          3,
+          0,
+          4
+        ],
+        [
+          3,
+          0,
+          5
+        ],
+        [
+          3,
+          0,
+          6
+        ],
+        [
+          3,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          8
+        ],
+        [
+          3,
+          0,
+          9
+        ],
+        [
+          3,
+          128,
+          4
+        ]
+      ],
+      "loop": 3
+    }
+  ],
+  "source": [
+    {
+      "address": "00F90D",
+      "length": 111,
+      "bytes": "59F95EF963F968F96DF972F977F97CF981F986F98BF990F995F99AF99FF9A4F9A9F9AEF9B3F9B8F9BDF9C2F9C7F9CCF986F9D1F9D6F986F986F9DBF986F9B3F9B3F9B3F9B3F99FF9E0F9E5F922B68501602258860160226389016022C78A016022348C01602291870160224B880160",
+      "interpretation": "Weapon directory: id02 -> F963 ->018963. F977/01884B is id06, not id02."
+    },
+    {
+      "address": "018963",
+      "length": 306,
+      "bytes": "A6017C68896E89AC89708AA90285018530850EADE9092970093685116410C221ADE00969F0FF8508ADDD098505A9000224107003A900FE851AE220A93C853BA9938516A9005C90C608A50ED005A90485016BA602FCC7892273C608241070045C59D8006BCF89008A488A618A22E3D900A53BF004C63B8024A93B850A22B4DE0898F015A9028502C230AE0000BD05008537BD08008539E230A902850A6020778AA902A0152283267EC220AD807FC90C00E220B00FA9048502A978853BA9012290C6086020778AA902A00D2283267EC220AD897F851AAD8C7F49FFFF1A851CE22022AFD90060C63BD008A9068502A93C853BA53B290FD006A959221E850060C63BD004A9048501A5104940851060CE0D0A5C67DB00C220A53738E5058D807FA53938E5088D837FA900048D867FE2209C887F60",
+      "interpretation": "Item Tracer: initialize at integer Player X,Y-16, speed0200, timer3C; first active actor3B after the search delay; CX4 length/normalize pursuit; 78-update lock with sound59 on timer multiples16; 3C-update alternating hide, then cleanup."
+    },
+    {
+      "address": "08DEB4",
+      "length": 53,
+      "bytes": "C230A00000A21818BD0000F01AE220BD0A00C50AC220D00F8A9900007B8D2C00EC2C00F002C8C88A18692000AAC9181D90D6E2306B",
+      "interpretation": "Enumerate matching active small-world actors in slot order; the scanner reads the first result and copies its integer position once."
+    },
+    {
+      "address": "08B837",
+      "length": 249,
+      "bytes": "A559F01BC901F017A533F013C904F00FC90EF00BA535D004A57DF003A90060A533C902D006A5AAC903B0F19BA5594AAABD22AF990A00D00DA555F009A563D005A906990A00A900991200A533D0034C26B9C220A633BD28AF8D0200ADD01F290500C90500D0034E0200BDB81F89003FF01029FF3FE01200D00AC9001CB005A90000807338ED02001003A900000900C09DB81F9C0400A55929FF00C90400D02CBD3EAF8D0200ADD01F890100F0034E0200BDB81F29FF3F38ED02001003A900000900C09DB81FA90B008D0400E220A5334A186D0400AABD61AF301CC920D00E0487EE1D1FEE1D1FE635A900800A990A009E1200B90A00BBE22060",
+      "interpretation": "Generic weapon admission/cost. Item Tracer uses native selector14, table AF61 entry02 and zero cost, with positive resource required."
+    },
+    {
+      "address": "01CDFF",
+      "length": 11,
+      "bytes": "A9188DEE09A9FF8DCD1F60",
+      "interpretation": "Head capsule writes FF to1FCD; password decoding only supplies ownership40 and HUD/bar initialization is a separate pass."
+    },
+    {
+      "address": "00D5E3",
+      "length": 87,
+      "bytes": "AD0B0AD006A9068D231F60A8B9B91F098099B91FA20000A9189D1C60A9E09D1D60A9809D1E60A9369D1F60E8E8E8E8E02400D0E3A9508D1D60A9288D1E60AD0B0AA8B9B91F30034CD0D6293FC91C9007A95C99B91FA91C",
+      "interpretation": "Selected weapon HUD initialization sets bit80, clamps a filled bar to5C and preserves ownership;4000 alone has no shot energy."
+    },
+    {
+      "address": "00F288",
+      "length": 11,
+      "bytes": "A52C2901F005A9408DCD1F",
+      "interpretation": "Password-decoded helmet ownership initializes high resource byte40, before the ordinary resource fill path."
+    }
+  ]
+}

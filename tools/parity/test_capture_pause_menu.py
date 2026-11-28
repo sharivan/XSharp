@@ -8,6 +8,17 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_item_tracer_probe_sets_inventory_and_menu_without_forcing_target_or_motion(self):
+        import runpy,re
+        probe=runpy.run_path(str(Path(__file__).with_name("item_tracer_probe.py")))["item_tracer_probe"]
+        with self.assertRaises(ValueError):probe("X1")
+        source=probe("X2")
+        addresses=re.findall(r'memory\.write_u(?:8|16_le)\((0x[0-9A-Fa-f]+)',source)
+        self.assertEqual({"0x1FD0","0x1FCC","0x1EE2","0x1EDA","0x1EDB"},set(addresses))
+        self.assertIn('0xFF00',source)
+        self.assertIn('slot+14,"WRAM")&1',source) # Initial script selection has no draw yet.
+        self.assertIn('Y=tick==100 or tick==300',source)
+
     def test_original_game_selects_the_requested_core(self):
         self.assertEqual("Snes9x",capture.preferred_core("X1"))
         self.assertEqual("BSNESv115+",capture.preferred_core("X2"))

@@ -395,7 +395,7 @@
       "address": "018BB9",
       "length": 61,
       "bytes": "A602FCC78B22B8C9082259D80060CB8BE48BC230A5338505A5358508E230A9028502E630A9032290C60860A50F1009A9088501A9048502602273C60860",
-      "interpretation": "Full-charge routine4 uses the same anchored selector3 burst protocol, separate from id02's bounce dispatcher."
+      "interpretation": "Full-charge routine4 uses the same anchored selector3 burst protocol, separate from id06's bounce dispatcher. Directory00:F90D maps id02 to the Item Tracer at01:8963."
     },
     {
       "address": "06B5F6",

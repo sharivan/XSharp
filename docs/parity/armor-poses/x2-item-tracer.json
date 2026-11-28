@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "weapon": 2,
+  "sheet": 147,
+  "pngSha256": "BC23384BE47DA63C78BB315C56B52C0BC710A3C690FF5AC1BBE40E808EC1861A",
+  "frames": [
+    {
+      "image": 0,
+      "capture": {
+        "name": "X2-item-tracer-0",
+        "cpu_frame": "496",
+        "ppu_frame": "497",
+        "sheet": "147",
+        "image": "0",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "33280",
+        "y": "237312",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C617",
+          "bytes": "8004042AC0F4042A0004F42A40F4F42A8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "274c43a0037d780ccc5d591d871d6a10509dd07638f3235303404b28bed9618e",
+        "OAM": "a28b0bc9d8ade4e59d41733cdbbc9a340aeae00200024275df1d0e6a4fb4cc6d"
+      },
+      "opaquePixels": 181,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 1,
+      "capture": {
+        "name": "X2-item-tracer-1",
+        "cpu_frame": "503",
+        "ppu_frame": "504",
+        "sheet": "147",
+        "image": "1",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "36864",
+        "y": "237312",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C638",
+          "bytes": "8004042DC0F4042D40F4F42D0004F42D8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "1d02964950381ef9c2050e731083eecd1f4b3685550b2eeccbfe3053baffd429",
+        "OAM": "57fb2ab09137aa137b98b4da1d9dfe601850b316ab866a116dca44de2ad9e973"
+      },
+      "opaquePixels": 181,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 2,
+      "capture": {
+        "name": "X2-item-tracer-2",
+        "cpu_frame": "519",
+        "ppu_frame": "520",
+        "sheet": "147",
+        "image": "2",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "45056",
+        "y": "237312",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C659",
+          "bytes": "80040430C0F404300004F43040F4F4308000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "f22ce483d0b2de3f6b08f6515cadec1ab90650309d0c980e5c3ab2dfeaa3dfce",
+        "OAM": "b817a240193a672c0dd89fe3436191221c0b2ba56f68cd6cc62962cbf4232381"
+      },
+      "opaquePixels": 181,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 3,
+      "capture": {
+        "name": "X2-item-tracer-3",
+        "cpu_frame": "617",
+        "ppu_frame": "618",
+        "sheet": "147",
+        "image": "3",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C67A",
+          "bytes": "8006062AC0F2062A0006F22A40F2F22A8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "f22ce483d0b2de3f6b08f6515cadec1ab90650309d0c980e5c3ab2dfeaa3dfce",
+        "OAM": "cb90a7e8ef2c8689debe3e90df16d391848c24bc0ba6d1b30f39bdfb91ec8685"
+      },
+      "opaquePixels": 181,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 4,
+      "capture": {
+        "name": "X2-item-tracer-4",
+        "cpu_frame": "619",
+        "ppu_frame": "620",
+        "sheet": "147",
+        "image": "4",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C69B",
+          "bytes": "8008082AC0F0082A0008F02A40F0F02A8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "274c43a0037d780ccc5d591d871d6a10509dd07638f3235303404b28bed9618e",
+        "OAM": "e7902e79811b3435c7b30d8b2e6b4c0adea9edb79cdb68fd7d326c542eb0d7b0"
+      },
+      "opaquePixels": 181,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 5,
+      "capture": {
+        "name": "X2-item-tracer-5",
+        "cpu_frame": "624",
+        "ppu_frame": "625",
+        "sheet": "147",
+        "image": "5",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C6BC",
+          "bytes": "8008082AC0F0082A0008F02A40F0F02A0012FB3340E6FB3380FD103200FDE7328000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "274c43a0037d780ccc5d591d871d6a10509dd07638f3235303404b28bed9618e",
+        "OAM": "d2b0a6f30e211754f4ba1b76f01b0404e3ea09b1ecde68abd18ce292d5eaf1fb"
+      },
+      "opaquePixels": 245,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 6,
+      "capture": {
+        "name": "X2-item-tracer-6",
+        "cpu_frame": "627",
+        "ppu_frame": "628",
+        "sheet": "147",
+        "image": "6",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C6ED",
+          "bytes": "8008082DC0F0082D0008F02D40F0F02D40E7FB310012FB3140ECFB2F000DFB2F80FD102E80FD0B2C00FDE72E00FDEC2C8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "1d02964950381ef9c2050e731083eecd1f4b3685550b2eeccbfe3053baffd429",
+        "OAM": "c9c1d592e4836457810f480e73b6a0062a69354177833de5ba055c94a1ba3a43"
+      },
+      "opaquePixels": 309,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 7,
+      "capture": {
+        "name": "X2-item-tracer-7",
+        "cpu_frame": "630",
+        "ppu_frame": "631",
+        "sheet": "147",
+        "image": "7",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C72E",
+          "bytes": "8008082AC0F0082A40F0F02A0008FB2F40F2FB2F000DFB3140EDFB3180FD0C2E80FD072C0008F02A00FDEC2E00FDF12C8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "1d02964950381ef9c2050e731083eecd1f4b3685550b2eeccbfe3053baffd429",
+        "OAM": "2342db1425c56444058e34292993db671ca64e50c54f560d6bf5f4e2a0a5e523"
+      },
+      "opaquePixels": 309,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 8,
+      "capture": {
+        "name": "X2-item-tracer-8",
+        "cpu_frame": "633",
+        "ppu_frame": "634",
+        "sheet": "147",
+        "image": "8",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C76F",
+          "bytes": "8008082AC0F0082A40F0F02A0008F02A40F2FB330008FB3380FD073200FDF1328000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "1d02964950381ef9c2050e731083eecd1f4b3685550b2eeccbfe3053baffd429",
+        "OAM": "c615e2bfe671aa3364ac97aab88e2ff76e9968b25ca81e2b26f3d517594d2504"
+      },
+      "opaquePixels": 245,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    },
+    {
+      "image": 9,
+      "capture": {
+        "name": "X2-item-tracer-9",
+        "cpu_frame": "636",
+        "ppu_frame": "637",
+        "sheet": "147",
+        "image": "9",
+        "attributes": "118",
+        "tile_offset": "0",
+        "x": "10663",
+        "y": "208207",
+        "camera_x": "0",
+        "camera_y": "784"
+      },
+      "assemblies": [
+        {
+          "sheet": 147,
+          "address": "11C7A0",
+          "bytes": "8008082DC0F0082D40F0F02D0008F02D0008FB3140F2FB3180FD072E00FDF12E8000FF2BC0F9FF2B40F9F82B0000F82B",
+          "oamBodyStarts": [
+            16
+          ]
+        }
+      ],
+      "ppuSha256": {
+        "VRAM": "10fa4b80ee3dc2fea3b8a9ed8a957509b78171e84f1736a3d41dfeeff1a02af0",
+        "CGRAM": "1111c4ec5755cdb077ab0654b934c4adcd77832f97cc903804675c71c1844021",
+        "OAM": "c9d00916aee363291b206102400e1f76b10d4993d1b4b76ddef4add11b4c38cb"
+      },
+      "opaquePixels": 245,
+      "paletteBytes": "8C45FF7FE75F244F623EC02DDF715A55D63852209B11F7085F5518633146630C"
+    }
+  ]
+}

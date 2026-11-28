@@ -928,5 +928,12 @@
     "Command": 90,
     "Name": "Stage Exit Unavailable",
     "Evidence": "00CF14;00CF16"
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 89,
+    "Name": "Item Tracer Target Lock",
+    "Evidence": "018A54..018A60: weapon02 locked phase requests59 when its countdown is divisible by16"
   }
 ]

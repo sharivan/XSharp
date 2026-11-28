@@ -86,6 +86,7 @@ public sealed class Dx9SpriteImageTests
     [InlineData("Sprites.X.X3ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X1ArmBuster.png", 6, 1)]
     [InlineData("Sprites.X.X1ArmMuzzle.png", 6, 1)]
+    [InlineData("Sprites.X.X2ItemTracer.png", 10, 1)]
     [InlineData("Sprites.X.X3ChargedBuster.png", 5, 1)]
     [InlineData("Sprites.X.X3CrossBuster.png", 8, 1)]
     [InlineData("Sprites.X.X3BusterTrail.png", 4, 1)]

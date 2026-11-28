@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "traceSha256": "80CF4AB6B7AF356B32DBC9BF24D91BA846EC7F8AA1B5424298F6491BF5A79928",
+  "scope": "Existing native Sponge stage2, helmet ownership and filled resource controlled, menu selects native14 and normal Shot inputs at100/300. The first scan lasts through401; the second press is blocked while it is active. Original actor3B at32,808 supplies the target; no target/physics/position/palette/RNG writes.",
+  "target": {
+    "slot": "1818",
+    "actor": 59,
+    "x": 32,
+    "y": 808
+  },
+  "oldCaptureScriptSha256": "7B5C3A958699C77BA6DA971524CB12FA91C4E35687F9B2C5648F0B8FE6FADEE2"
+}
