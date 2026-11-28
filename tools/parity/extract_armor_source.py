@@ -11,6 +11,8 @@ from pathlib import Path
 
 SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
+        (0x819712, 0x819789, "Command dash: boots08/control-lock gates; fresh Left/Right mask03 arms +53/+54 with timer0C at+51. Matching fresh edge is tested before DEC. Rejected/opposite edges do not reload the timer. Accepted wall/ground requests return before decrement; ground request clears button-origin latch7E/40. Ground state admission00/02/04/0A and facing obstruction query."),
+        (0x819D1A, 0x819D3D, "Dash continuation: command origin requires held forward direction from69/40; button origin requires held Dash and rejects the opposite direction. Native Left/Right bits02/01."),
         (0x8184BC, 0x81851D, "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and camera shake0F without clearing VY; impact and two following countdown updates hold the existing animation and do not move."),
         (0x8198F2, 0x81992A, "Boot wall-jump helper: armor08, signed side probe+29 and Y+08; increment placed map, refresh, request sound23, allocate debris."),
         (0x819E97, 0x819F08, "Helmet01 probes X+08 thenX-08 atY-13hex. Each collision3C replaces that placed map by its successor, refreshes it and requests sound23. Return flag04 indicates at least one break."),
@@ -29,6 +31,7 @@ SOURCES = {
         (0x86BB0E, 0x86BB18, "DB06 default/upgraded weapon sound table: buster01/05, followed by special-weapon commands."),
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
+        (0x08BAE7, 0x08BB65, "Command dash: control-lock gate, fresh horizontal mask03, first edge stores direction and timer0C. Waiting tests a matching fresh edge before decrement; success keeps the timer. Ground or boot-gated air request clears button-origin7E/40. Walking/falling wall admission instead loads ten-update buffer56."),
         (0x08BB65, 0x08BB8C, "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."),
         (0x089634, 0x08968A, "Player state table: 14 -> 9C70 (ground dash), 54 -> 9D04 (air dash)."),
         (0x089D04, 0x089D85, "Horizontal air dash: +1D=FF retains VY low byte, +5C=0375, +1A=+/-0375. Horizontal-only motion, timer 10 decrements after movement and exits on signed underflow."),
@@ -51,6 +54,8 @@ SOURCES = {
         (0x08DA15, 0x08DA28, "DEC damage; minimum one; decrement once more when result >= 05."),
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
+        (0x04A8C8, 0x04A95B, "Command dash parser: fresh direction mask0B; Up08 is retained only when it is the sole fresh direction, otherwise mask03. Same 0C timer and match-before-decrement protocol as X1/X2. Ground requests require a horizontal stored direction. Air request selects68 for stored Up,54 otherwise; clears button-origin7E/40."),
+        (0x04B55A, 0x04B586, "Up-command dash continuation requires held Up08, without the horizontal opposite-direction test. Horizontal command continuation requires held forward direction; button-origin continuation requires held Dash and rejects held opposite horizontal input."),
         (0x04AA46, 0x04AB61, "Hyper Charge dispatcher +BE: whole-point high byte zero cancels mode; initial activation requires full resource. Ready mode tests HELD Shot, not a fresh edge. First/second stock emptiness returns active mode to ready without requiring another full bar."),
         (0x04A55A, 0x04A5D9, "Weapon emission cost: selected12 uses0400 from DB06 B364; normal head+body mask05 halves it. Any positive14-bit remainder admits allocation, with subtraction saturating at zero. Dispatcher separately rejects subpoint-only energy before input."),
         (0x06B364, 0x06B366, "Hyper Charge per-emission cost0400 (little endian)."),
@@ -106,7 +111,7 @@ def extract(rom_dir):
         games[game] = {"romSha1": sha1, "ranges": ranges}
     return {"schema": 1, "method": "Static original-ROM code review; no live armor parity claim.",
             "limitations": ["X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
-                            "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
+                            "X1/X2/X3 command parsing and X2/X3 command-air continuation have scoped native traces; full-stage physics equivalence and complete native OAM remain separate work.",
                             "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. X2 equipped arms are integrated with source-backed projectile and scoped Player comparisons.",
                             "Armor atlas layers, X1 arm-wave runtime and X3 charged/fused art are integrated. Full special-pose OAM, X1 gun/particle/contact presentation, Giga Crush, other chip effects and capsules remain separate work."],
             "games": games}

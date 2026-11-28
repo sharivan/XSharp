@@ -1,5 +1,10 @@
 # Player armor implementation
 
+Direction command dash (double Left/Right, plus double Up with X3 boots) now uses
+the original twelve-update parser and separate command-origin continuation. See
+[the command dash investigation](../parity/command-dash/README.md) for exact timing,
+source locations, equipment gates, captures and verification limits.
+
 Equipment is session data; it does not require a renderer, an audio device, a
 campaign or a ROM at runtime. `ArmorLoadout` has four independently sourced slots
 (`Helmet`, `Body`, `Arms`, `Legs`). `ArmorPartEquipment` identifies X1, X2 or X3
@@ -123,8 +128,6 @@ are **not implemented by the initial-hit damage rules**.
   native terrain debris/RNG are implemented below; global small-slot competition
   and recycled native slot fractions remain high-precision-host work.
   X3 enhanced-helmet passive recovery is implemented below.
-- Native direction-double-tap admission/continuation. X2/X3 button-started air
-  dash and X3 enhanced-boots reuse are implemented below.
 - X1 full gun-pose projection, native charge particles and contact artwork.
   X3 chip Hyper Charge is integrated below. X1 charge/wave and normal X2/X3
   stored-shot controllers now have host adapters, as described below.
@@ -935,8 +938,8 @@ update moves exactly `0375/256` pixels horizontally. It initializes its timer to
 `10`, moves before decrementing, and requests state `56` on signed underflow:
 17 movement updates with the button held. Releasing Dash, pressing the opposite
 horizontal direction, or consuming side contact requests recovery without a
-movement update. The native double-tap branch is recorded but is not enabled by
-this button-started adapter.
+movement update. Command-origin continuation is now integrated separately through
+`PlayerCommandDash`; its direction holds do not fabricate a Dash button.
 
 Writing `FF` to player byte `+1D` preserves the previous low byte at `+1C`.
 Therefore the horizontal dash retains a nonzero stored Y velocity while its Y
@@ -1013,7 +1016,8 @@ budget and upward animation flags. Every compared update also round-trips the
 controller state. Real Player tests cover X3 upward/chip behavior under all four
 base player profiles and an in-flight raw-scalar snapshot. Ordinary motion
 between the isolated dash windows is not claimed as complete X3 physics parity.
-Armor graphics, effects and direction-double-tap admission remain pending.
+The command parser/continuation is now integrated with scoped original traces;
+full special-pose graphics and effects remain under per-frame review.
 
 ## X3 basic buster simulation
 

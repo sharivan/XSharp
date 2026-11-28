@@ -1,0 +1,82 @@
+using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    [XSharp.Serialization.NotSerializable] private CommandDashControl commandDashControl;
+    [XSharp.Serialization.NotSerializable] private bool commandDashActive;
+    [XSharp.Serialization.NotSerializable] private bool commandDashUpward;
+    [XSharp.Serialization.NotSerializable] private bool commandDashStarted;
+    [XSharp.Serialization.NotSerializable] private bool commandDashWasHeld;
+    [XSharp.Serialization.NotSerializable] private byte commandWallDashRemaining;
+    internal readonly record struct CommandDashState(CommandDashControl.State Parser, bool Active,
+        bool Upward, bool Started, bool WasHeld, byte WallRemaining);
+    internal CommandDashState CommandDashSnapshot => new(commandDashControl?.Snapshot ?? default,
+        commandDashActive, commandDashUpward, commandDashStarted, commandDashWasHeld, commandWallDashRemaining);
+
+    private bool HoldingCommandDash => HoldsCommandDash(Keys);
+    private bool HoldsCommandDash(Keys keys) => commandDashActive && (commandDashUpward
+        ? keys.HasFlag(Keys.UP) : keys.HasFlag(Direction == Direction.RIGHT ? Keys.RIGHT : Keys.LEFT));
+
+    internal void RestoreCommandDash(CommandDashState value)
+    {
+        var control = new CommandDashControl(); control.Restore(value.Parser);
+        if (value.WallRemaining > 10 || value.Upward && !value.Active || value.Started && !value.Active)
+            throw new ArgumentException("Invalid player command dash state.");
+        commandDashControl = control; commandDashActive = value.Active; commandDashUpward = value.Upward;
+        commandDashStarted = value.Started; commandDashWasHeld = value.WasHeld; commandWallDashRemaining = value.WallRemaining;
+    }
+
+    private void AdvanceCommandDash()
+    {
+        if (Engine.Paused) return;
+        commandDashWasHeld = HoldsCommandDash(LastKeys);
+        commandDashStarted = false;
+        if (NoClip) { commandDashActive = false; commandDashUpward = false; return; }
+        if (!Dashing && !AirDashing) { commandDashActive = false; commandDashUpward = false; }
+        bool enabled = !InputLocked && !NoClip && Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts);
+        if (enabled && commandWallDashRemaining != 0) commandWallDashRemaining--;
+        bool allowUp = Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3;
+        (commandDashControl ??= new()).Advance(Keys & ~LastKeys, enabled, allowUp, TryStartCommandDash);
+    }
+
+    private bool TryStartCommandDash(Keys request)
+    {
+        if (!Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts) || spawning || teleporting || TakingDamage || Dying ||
+            OnLadder || WallJumping || WallSliding || CrossingBossDoor || ScriptedWalking ||
+            ForcedState != PlayerState.NONE || MountedVehicle != null || IsCaptured || GigaCrushing || nativeArmFiring?.Active == true)
+            return false;
+        // +56 is a separate ten-update wall-kick speed buffer, not a ground dash.
+        if ((Walking || Falling) && CanWallJump)
+        {
+            commandWallDashRemaining = 10;
+            return true;
+        }
+        Direction facing = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction;
+        bool blocked = Direction == Direction.RIGHT ? BlockedRight : BlockedLeft;
+        bool upward = request == Keys.UP;
+        if (Landed && (Standing || Walking || Landing))
+        {
+            if (upward || blocked) return false;
+            Direction = facing;
+            baseHSpeed = Physics.DashSpeed; dashFrameCounter = 0; dashReleased = false;
+            Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed, Velocity.Y);
+            SetState(PlayerState.PRE_DASH, 0);
+            PlaySound("X Dash");
+        }
+        else
+        {
+            if (Landed || !(Jumping || GoingUp || Falling) ||
+                upward && Engine.PlayerArmorEquipment.Legs?.Game != OriginalGame.X3 ||
+                !ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, facing == Direction.RIGHT, Velocity, upward, blocked))
+                return false;
+            Direction = facing; jumping = false; WallJumping = false; baseHSpeed = ArmorAirDashControl.Speed;
+        }
+        commandDashActive = true; commandDashUpward = upward; commandDashStarted = true;
+        return true;
+    }
+}

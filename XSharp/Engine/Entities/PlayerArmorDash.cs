@@ -33,19 +33,21 @@ public partial class Player
             armorAirDashControl?.Cancel();
             return false;
         }
-        bool started = false;
+        bool started = commandDashStarted && armorAirDashControl?.Active == true;
         if (armorAirDashControl?.Active != true)
         {
             if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling)) return false;
             started = ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, Direction == Direction.RIGHT, Velocity,
                 Keys.HasFlag(Keys.UP), Direction == Direction.LEFT ? BlockedLeft : BlockedRight);
             if (!started) return false;
+            commandDashActive = false;
+            commandDashUpward = false;
             jumping = false; WallJumping = false;
             baseHSpeed = ArmorAirDashControl.Speed;
         }
         bool right = ArmorAirDash.Snapshot.Right;
-        ArmorAirDash.Advance(!InputLocked && Keys.HasFlag(Keys.DASH),
-            !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
+        ArmorAirDash.Advance(!InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)),
+            !commandDashActive && !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
             Underwater ? Physics.WaterGravity : Physics.Gravity,
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);

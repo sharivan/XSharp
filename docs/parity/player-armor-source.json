@@ -3,7 +3,7 @@
   "method": "Static original-ROM code review; no live armor parity claim.",
   "limitations": [
     "X3 barrier damage/recovery/lifetime protocol is implemented; capture methodology and scoped coverage are documented in player-armors.md.",
-    "X2/X3 button-started air dashes and X3 chip reuse have source-trace/hosted coverage. Direction-double-tap admission/continuation and native OAM remain separate work.",
+    "X1/X2/X3 command parsing and X2/X3 command-air continuation have scoped native traces; full-stage physics equivalence and complete native OAM remain separate work.",
     "X3 equipped arms/Neon Jump have scoped runtime/source comparisons documented in player-armors.md. X2 equipped arms are integrated with source-backed projectile and scoped Player comparisons.",
     "Armor atlas layers, X1 arm-wave runtime and X3 charged/fused art are integrated. Full special-pose OAM, X1 gun/particle/contact presentation, Giga Crush, other chip effects and capsules remain separate work."
   ],
@@ -11,6 +11,20 @@
     "X1": {
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "ranges": [
+        {
+          "address": "819712",
+          "length": 119,
+          "bytes": "AD991F8908F0B1AD231FD0ACA6547C239727973897A53B2903F00A8553A9028554A90C855160A553243BF028A502C902F004C908D00FA52C300622249A849005A90A855660206D97D00A207695A940147E4CB996C651D002645460A502F00FC902F00BC904F007C90AF003A9016022AF9984B0F7A90060",
+          "sha256": "CECDFDD49940FAAD745AB10C35CA09FAAE13DCDF4C0881020B99991703252CA7",
+          "interpretation": "Command dash: boots08/control-lock gates; fresh Left/Right mask03 arms +53/+54 with timer0C at+51. Matching fresh edge is tested before DEC. Rejected/opposite edges do not reload the timer. Accepted wall/ground requests return before decrement; ground request clears button-origin latch7E/40. Ground state admission00/02/04/0A and facing obstruction query."
+        },
+        {
+          "address": "819D1A",
+          "length": 35,
+          "bytes": "247E700BA90124697002A902243760A90224697002A9012437D005A980243660A90060",
+          "sha256": "ABB16A4C3C1B6EF0C022F5616CCCE24CF27DE929E3CA4A88297C3D2B1D8E35DF",
+          "interpretation": "Dash continuation: command origin requires held forward direction from69/40; button origin requires held Dash and rejects the opposite direction. Native Left/Right bits02/01."
+        },
         {
           "address": "8184BC",
           "length": 97,
@@ -128,6 +142,13 @@
     "X2": {
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "ranges": [
+        {
+          "address": "08BAE7",
+          "length": 126,
+          "bytes": "AD361FD0A1A6547CF1BAF5BA06BBA53B2903F00A8553A9028554A90C855160A553243BF036A502C902F004C908D00EA52C30062273D6089004A90A85562049BBD00A206AB9A940147E4C64BA2065BBD00A206AB9A940147E4C6BBAC651D002645460A502F00FC902F00BC904F007C90AF003A90160220CD608B0F7A90060",
+          "sha256": "C6A4034DD0AB1689716F2F27EB970A41422D4D9C0FAC8B566E21AB7E18D35372",
+          "interpretation": "Command dash: control-lock gate, fresh horizontal mask03, first edge stores direction and timer0C. Waiting tests a matching fresh edge before decrement; success keeps the timer. Ground or boot-gated air request clears button-origin7E/40. Walking/falling wall admission instead loads ten-update buffer56."
+        },
         {
           "address": "08BB65",
           "length": 39,
@@ -273,6 +294,20 @@
     "X3": {
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "ranges": [
+        {
+          "address": "04A8C8",
+          "length": 147,
+          "bytes": "AD361FD08FA6547CD2A8D6A8EDA8A53B290BF010C908F00229038553A9028554A90C855160A553243BF045A502C902F004C908D00EA52C30062252CA049004A90A8556203FA9D010A5532903F022202AA6A940147E4C9AA7205BA9D013202AA6A940147EA5538908D0034CA1A74CBCA7C651D002645460A502F00FC902F00BC904F007C90AF003A9016022E3C904B0F7A90060",
+          "sha256": "FDF163FE776772454A8D8C1443DAFFC267730802E723BFE5953E6CCD9DED08DA",
+          "interpretation": "Command dash parser: fresh direction mask0B; Up08 is retained only when it is the sole fresh direction, otherwise mask03. Same 0C timer and match-before-decrement protocol as X1/X2. Ground requests require a horizontal stored direction. Air request selects68 for stored Up,54 otherwise; clears button-origin7E/40."
+        },
+        {
+          "address": "04B55A",
+          "length": 44,
+          "bytes": "247E7014A908243760247E700BA90124697002A902243760A90224697002A9012437D005A980243660A90060",
+          "sha256": "80D19F34873BC04FE309EED1D91D3A68E8E1E012DE1A30C6DBAD762DAF74CB71",
+          "interpretation": "Up-command dash continuation requires held Up08, without the horizontal opposite-direction test. Horizontal command continuation requires held forward direction; button-origin continuation requires held Dash and rejects held opposite horizontal input."
+        },
         {
           "address": "04AA46",
           "length": 283,
