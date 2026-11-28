@@ -30,15 +30,14 @@ rewards must also be session-owned through GameManager.
   Consequently their tank acquisition is recorded only in CollectedItems, with
   no actual tank bank, fill or menu slot. Correct shared player inventory rather
   than pretending a one-stage sandbox is a full campaign.
-- Existing `Item.OnSpawn/OnStartTouch` attempts permanent-ID bookkeeping. Its ID
-  currently includes the spawn-time Origin, so investigate moving pickups and
-  spawn-parameter restoration before assuming persistence is correct.
-- Confirmed additional lifecycle issue: `Item.OnSpawn` calls `Kill` for an
-  already-collected ID, but `Entity.Kill` rejects an entity while `Spawning` and
-  not yet `Alive`. `CompleteEntitySpawn` then runs `PostSpawn` unconditionally.
-  Correct cancellation, render registration and cleanup together; merely
-  changing the Kill guard can still resurrect the entity in PostSpawn. This
-  correction has not been included in the proximity-activation milestone.
+- Permanent-ID bookkeeping now uses the authored placement, rejects already
+  collected hearts/tanks before proximity activation and safely cancels explicit
+  forced spawns. `Entity.Kill` accepts `Spawning`; initialization avoids
+  resurrection through `PostSpawn`, hides the render entry and excludes cancelled
+  controllers while retaining deferred cleanup. See
+  [spawn initialization](../entity-spawn-timing.md). Six cases failed before and
+  pass after; a native Dodge Blaster without an attachment wall also now cancels
+  correctly. Session reserve-bank/menu support below remains a separate issue.
 - Verify death, checkpoint reload, camera re-entry, F8 level changes, full save
   restoration and menu use. Keep acquired item identities stable. GameManager,
   not item sprites, must own lifetime progression. Native profile fill/use rules
