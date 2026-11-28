@@ -103,7 +103,11 @@ reference. Directory00:F90D maps id02 to01:8963; the bounce controller is id06.
 The4000 ownership-only experiment correctly emitted nothing. Native head-capsule
 acquisition writes FF to1FCD, and the HUD clamps a filled resource to5C.
 The ordinary X3 stage scanner and capsule acquisition/controller policies remain
-open. The combined arms/boots ladder-speed rule is now implemented for X2/X3:
+open at the world-controller level. Native acquisition eligibility/resource side
+effects now have an API and16 regenerated trilogy stage bindings; see
+`docs/parity/armor-capsules.md`. `AddCapsule` still needs its native entry/dialogue/
+beam/reward/exit controller and exporter wiring; API tests do not close that work.
+The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.
 
