@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv155+",
+  "route": "Restore naturally initialized stage2; choose Giga Crush through native pause close, with controlled inventory/energy.",
+  "scope": "Admission and CPU controller update entries. NMI rows can expose in-progress updates during native lag; this is not a whole-stage or visual parity claim.",
+  "files": {
+    "x2-giga-crush.csv": "409ab2b55d5a8cd04fc465f557a35ffb6129d4e2b42a510ea392599cbeace56b",
+    "x2-giga-crush-code.csv": "372332b49dcd51cdde1a5d8d8a1090645ebd373ff7876b8bf6ad62334e1e8c35",
+    "x2-giga-crush-updates.csv": "a80e7b8524f2ded3aea66d7ca75c0758435388187f150a01f86b2e21c65db338"
+  }
+}
