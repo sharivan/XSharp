@@ -4,6 +4,16 @@ The full armor goal remains active. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
 
+Recent runtime follow-ups are merged locally: controller hotplug, cancelled
+permanent-item spawning, session-wide heart/reserve inventory, Gator platform
+thrusters and X1 jump audio. See `active-runtime-regressions.md`. The X1 audio
+correction establishes06 for ground/wall jump and08 for dash, independently of
+boots. The whole native sound receipt can now regenerate again: catalog Evidence
+contains actual queue-call PCs, DataEvidence holds checked tables, and EvidenceNotes
+preserves controller context without presenting prose as an executable call.
+The full pass verifies130 identities and177 unique call sites. These are source
+identity checks, not a new audio/gameplay parity certification.
+
 Research policy: consult previous notes/captures and static ROM code/tables first.
 Live-original experiments need a concrete remaining question. New X1 analysis
 uses Snes9x; X2/X3 keep BSNES. Use muted unthrottled execution and reuse prepared

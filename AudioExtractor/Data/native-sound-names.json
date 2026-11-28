@@ -4,42 +4,54 @@
     "Context": "Common",
     "Command": 3,
     "Name": "Buster Charge",
-    "Evidence": "81986F;819871;8197EC;81988A"
+    "Evidence": "819871",
+    "EvidenceNotes": "8197EE queues17 to stop charge; lifecycle context, not the charge-start sound;81988C queues17 to stop charge; lifecycle context, not the charge-start sound"
   },
   {
     "Game": "X1",
     "Context": "Common",
     "Command": 5,
     "Name": "Buster Arm Wave",
-    "Evidence": "819FFA..81A029;86BB0E;request04 selects common-weapon table index1"
+    "Evidence": "81A025",
+    "EvidenceNotes": "819FFA..81A029;86BB0E;request04 selects common-weapon table index1",
+    "DataEvidence": [
+      {
+        "Address": "86BB0E",
+        "Length": 8,
+        "Sha256": "6BAE61CC60512043A34F80C7D9C3BCF2E8BE935AB75C7B7F91F57C771C8D467F",
+        "CommandOffset": 1,
+        "Purpose": "Request04 selects common-weapon table index1, which queues sound05 through81:A025"
+      }
+    ]
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 7,
     "Name": "Buster Stored Shot Ready",
-    "Evidence": "08BE6D;08BE6F"
+    "Evidence": "08BE6F"
   },
   {
     "Game": "X3",
     "Context": "Common",
     "Command": 7,
     "Name": "Buster Stored Shot Ready",
-    "Evidence": "04AF60;04AF62"
+    "Evidence": "04AF62"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 62,
     "Name": "Disk Boy Shield Break",
-    "Evidence": "058EE9;058EEB"
+    "Evidence": "058EEB"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 65,
     "Name": "Hanged Reploid Projectile Impact",
-    "Evidence": "02D7FA;02D7FC;hanged-reploid-head-cues.csv"
+    "Evidence": "02D7FC",
+    "EvidenceNotes": "hanged-reploid-head-cues.csv"
   },
   {
     "Game": "X1",
@@ -864,77 +876,79 @@
     "Context": "Common",
     "Command": 38,
     "Name": "Crusher Terrain Break",
-    "Evidence": "828AA7;828AA9;Crusher solid terrain destruction helper"
+    "Evidence": "828AA9",
+    "EvidenceNotes": "Crusher solid terrain destruction helper"
   },
   {
     "Game": "X1",
     "Context": "Common",
     "Command": 44,
     "Name": "Menu Cursor Move",
-    "Evidence": "80C6D3;80C6D5"
+    "Evidence": "80C6D5"
   },
   {
     "Game": "X1",
     "Context": "Common",
     "Command": 45,
     "Name": "Stage Exit Confirmation",
-    "Evidence": "80C723;80C725"
+    "Evidence": "80C725"
   },
   {
     "Game": "X1",
     "Context": "Common",
     "Command": 116,
     "Name": "Stage Exit Unavailable",
-    "Evidence": "80C965;80C967"
+    "Evidence": "80C967"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 28,
     "Name": "Menu Cursor Move",
-    "Evidence": "00C231;00C233"
+    "Evidence": "00C233"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 29,
     "Name": "Stage Exit Confirmation",
-    "Evidence": "00C19E;00C1A0"
+    "Evidence": "00C1A0"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 90,
     "Name": "Stage Exit Unavailable",
-    "Evidence": "00C642;00C644"
+    "Evidence": "00C644"
   },
   {
     "Game": "X3",
     "Context": "Common",
     "Command": 28,
     "Name": "Menu Cursor Move",
-    "Evidence": "00C7DF;00C7E1;00C898;00C89A"
+    "Evidence": "00C7E1;00C89A"
   },
   {
     "Game": "X3",
     "Context": "Common",
     "Command": 29,
     "Name": "Stage Exit Confirmation",
-    "Evidence": "00C6FA;00C6FC"
+    "Evidence": "00C6FC"
   },
   {
     "Game": "X3",
     "Context": "Common",
     "Command": 90,
     "Name": "Stage Exit Unavailable",
-    "Evidence": "00CF14;00CF16"
+    "Evidence": "00CF16"
   },
   {
     "Game": "X2",
     "Context": "Common",
     "Command": 89,
     "Name": "Item Tracer Target Lock",
-    "Evidence": "018A54..018A60: weapon02 locked phase requests59 when its countdown is divisible by16"
+    "Evidence": "018A5C",
+    "EvidenceNotes": "018A54..018A60: weapon02 locked phase requests59 when its countdown is divisible by16"
   },
   {
     "Game": "X1",

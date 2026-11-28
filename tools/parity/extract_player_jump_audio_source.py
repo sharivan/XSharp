@@ -1,14 +1,13 @@
 """Pin X1 movement sound identity through player state dispatch, not call proximity.
 
-Refresh only these two entries in the shared source receipt. Unrelated reviewed
-entries retain their existing evidence; this is not a full catalog audit.
+The common exporter validates and regenerates the entire shared source receipt.
+State dispatch is the additional evidence needed to interpret these two sounds.
 """
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM = ROOT / "XSharp/Assets/ROMs/ShittyDash.mmx"
@@ -48,15 +47,5 @@ catalog = json.loads((ROOT / "AudioExtractor/Data/native-sound-names.json").read
 selected = [d for d in catalog if d["Game"] == "X1" and d["Context"] == "Common" and d["Command"] in (6, 8)]
 if len(selected) != 2:
     raise ValueError("Missing reviewed movement sound definitions")
-with tempfile.TemporaryDirectory(prefix="xsharp-jump-evidence-") as temporary:
-    folder = Path(temporary); catalog_path = folder / "catalog.json"; result = folder / "source.json"
-    catalog_path.write_text(json.dumps(selected), encoding="utf-8")
-    subprocess.run([sys.executable, str(ROOT / "tools/Export-NativeSoundEvidence.py"),
-                    "--catalog", str(catalog_path), "--output", str(result)], check=True)
-    current = ROOT / "docs/native-content-sound-source.json"
-    shared = json.loads(current.read_text(encoding="utf-8-sig"))
-    refreshed = json.loads(result.read_text())["mappings"]
-    keys = {(d["game"], d["context"], d["command"]) for d in refreshed}
-    shared["mappings"] = [d for d in shared["mappings"] if (d["game"], d["context"], d["command"]) not in keys] + refreshed
-    current.write_text(json.dumps(shared, indent=2) + "\n", encoding="utf-8")
+subprocess.run([sys.executable, str(ROOT / "tools/Export-NativeSoundEvidence.py")], check=True)
 print("Verified X1 state06/10 jump06 and state14 dash08; refreshed movement evidence.")

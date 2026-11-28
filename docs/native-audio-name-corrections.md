@@ -28,6 +28,21 @@ player bundle intentionally selects X3 armor rather than the old default policy.
 The sandbox build passed. AudioExtractor decoded/hash-verified all168 installed
 X1 files and3641 manifest references after renaming; no PCM was regenerated.
 
+## Regenerating source evidence
+
+`python tools/Export-NativeSoundEvidence.py` validates the full current trilogy
+catalog against the supported ROM revisions. `Evidence` contains actual queue-call
+PCs, not addresses of preceding `LDA` instructions. `DataEvidence` checks bounded
+source tables, their hashes and the exact command byte. `EvidenceNotes` retains
+controller ranges, stop-command context and capture filenames as explanatory
+prose; it is never accepted as a call-site proof. The X1 wave's request04/table
+index1 association now has a checked86:BB0E table entry instead of a bare address.
+
+The refreshed source receipt includes130 identities,177 unique queue sites and
+190 command/call references. Four tests verify successful regeneration and reject
+changed table bytes, an inconsistent sound ID and an immediate instruction
+mistaken for a call. Source identity does not certify audible timing or AI parity.
+
 ## Mechanical breakup
 
 ROM review of Armor Soldier death ($83:CAAB..CAF4) showed that $83:CC52 is a

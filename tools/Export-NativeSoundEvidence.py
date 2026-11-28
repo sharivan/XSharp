@@ -41,6 +41,9 @@ for definition in json.loads(args.catalog.read_text(encoding="utf-8-sig")):
                           bytes=span.hex().upper(), sha256=hashlib.sha256(span).hexdigest().upper()))
     record = dict(game=game, romSha1=PROFILES[game][1], context=definition["Context"],
                   command=definition["Command"], name=definition["Name"], calls=calls)
+    if definition.get("EvidenceNotes"):
+        # Context prose is retained for reviewers, never accepted as a queue call.
+        record["evidenceNotes"] = definition["EvidenceNotes"]
     if definition.get("DataEvidence"):
         tables = []
         for reference in definition["DataEvidence"]:
