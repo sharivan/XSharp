@@ -124,7 +124,7 @@ public abstract partial class BaseEngine
     {
         nativePauseMusic.Reset(); ApplyNativePauseMusicGain();
         nativePauseClock?.Restore(new(NativePauseMenuPhase.Gameplay, 0)); pendingNativeStageExit = false; nativePauseVideo = null;
-        if (Campaign?.NativeX1Reserves?.Bank.Selected is >= 0 && GetNativeX1ReserveBank() is { } bank)
+        if (PlayerInventory?.NativeX1Reserves?.Bank.Selected is >= 0 && GetNativeX1ReserveBank() is { } bank)
         {
             bank.Restore(bank.Snapshot with { Selected = -1, Countdown = 0, Gain = 0 });
             SaveNativeX1ReserveBank();
@@ -234,7 +234,7 @@ public abstract partial class BaseEngine
     }
     private NativePauseMenuView NewNativePauseView(OriginalGame game) => game switch
     {
-        OriginalGame.X1 => new X1PauseMenuView(), OriginalGame.X2 => new X2PauseMenuView { ZeroPartsMask = (int)(Campaign?.ZeroParts ?? X2ZeroParts.None) },
+        OriginalGame.X1 => new X1PauseMenuView(), OriginalGame.X2 => new X2PauseMenuView { ZeroPartsMask = (int)((GameManager?.Context as CampaignContext)?.ZeroParts ?? X2ZeroParts.None) },
         OriginalGame.X3 => new X3PauseMenuView { RideArmorMask = (int)(GameManager?.Context.RideArmors ?? RideArmorModels.None) },
         _ => throw new NotSupportedException("Unknown native menu view.")
     };
@@ -250,7 +250,7 @@ public abstract partial class BaseEngine
             if (unlocked.TryGetValue(NativeMenuWeapon(slot), out var weapon))
                 weapons[slot - 1] = GetWeaponEnergy(weapon.Id) * 28 / weapon.EnergyCapacity;
         int[] reserves = Enumerable.Repeat(-1, 4).ToArray();
-        if (Campaign is { } campaign)
+        if (PlayerInventory is { } campaign)
         {
             string[] ids = campaign.OrderedSubTanks().Take(4).ToArray();
             for (int index = 0; index < ids.Length; index++) reserves[index] = campaign.GetSubTankEnergy(ids[index]);
@@ -286,7 +286,7 @@ public abstract partial class BaseEngine
                 ContinueGame(); break;
             case NativePauseMenuAction.UseTank:
                 if (PauseMenu.SourceGame == OriginalGame.X1) { BeginNativeX1Reserve(result.Slot); break; }
-                var id = Campaign?.OrderedSubTanks().ElementAtOrDefault(result.Slot);
+                var id = PlayerInventory?.OrderedSubTanks().ElementAtOrDefault(result.Slot);
                 if (id != null) TryUseSubTank(id); break;
             case NativePauseMenuAction.ExitStage:
                 pendingNativeStageExit = true; nativePauseClock.Close(exitStage: true); break;

@@ -11,7 +11,7 @@ internal static class SubTankSmoke
 
     public static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
-        var game = (CampaignGameManager)engine.GameManager;
+        var game = engine.GameManager;
         var source = engine.CurrentGame;
         bool x1 = source == OriginalGame.X1;
         byte fill = x1 ? (byte)0x0D : (byte)0x16;
@@ -26,7 +26,7 @@ internal static class SubTankSmoke
         };
         Require(engine.HasNativeSoundAssets(source), "The installed Common bank is required for this audio smoke.");
         foreach (string id in Tanks)
-            Require(game.TryCollect(PersistentItemKind.SubTank, id), "Failed to grant a campaign tank.");
+            Require(game.TryCollect(PersistentItemKind.SubTank, id), "Failed to grant a session tank.");
 
         engine.Player.Invincible = true;
         engine.Player.Health = engine.HealthCapacity;

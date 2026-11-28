@@ -2498,7 +2498,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             customLevel = new JsonLevelLoader(customLevelPackage.ForResources(resourceState));
         }
         customCheckpoint = checkpoint;
-        if (Campaign is { } campaign) campaign.ActiveSubTank = null;
+        if (PlayerInventory is { } inventory) inventory.ActiveSubTank = null;
         showSubTanks = false;
         selectedSubTank = 0;
         paused = false;

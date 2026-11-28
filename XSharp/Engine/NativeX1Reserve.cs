@@ -13,7 +13,7 @@ public abstract partial class BaseEngine
     private X1ReserveBank nativeX1ReserveBank;
     private X1ReserveBank GetNativeX1ReserveBank()
     {
-        if (Campaign is not { } campaign) return null;
+        if (PlayerInventory is not { } campaign) return null;
         if (campaign.NativeX1Reserves == null)
         {
             var ids = campaign.OrderedSubTanks().Take(4).ToList(); var initial = new X1ReserveBank();
@@ -40,7 +40,7 @@ public abstract partial class BaseEngine
     }
     private void SaveNativeX1ReserveBank()
     {
-        var campaign = Campaign;
+        var campaign = PlayerInventory;
         for (int slot=0;slot<4;slot++)
         {
             string id = nativeX1ReserveContext.SlotIds[slot]; int raw = nativeX1ReserveBank.Raw(slot);
@@ -66,7 +66,7 @@ public abstract partial class BaseEngine
     }
     private bool AdvanceNativeX1ReserveTransfer()
     {
-        if (PauseMenu?.SourceGame != OriginalGame.X1 || Campaign?.NativeX1Reserves?.Bank.Selected is not >= 0 ||
+        if (PauseMenu?.SourceGame != OriginalGame.X1 || PlayerInventory?.NativeX1Reserves?.Bank.Selected is not >= 0 ||
             GetNativeX1ReserveBank() is not { Active:true } bank) return false;
         var result = bank.Advance(Player.Health.Floor(),HealthCapacity.Floor());
         if (result.Tick)
