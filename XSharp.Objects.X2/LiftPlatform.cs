@@ -1,6 +1,7 @@
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -18,13 +19,31 @@ public sealed class LiftPlatform : OriginalObjectSprite
     private byte mode, timer, routeIndex, kind;
     private bool hadRider, initializedContact;
     private short vx, vy;
-    [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
+    private EntityReference<LiftPlatformThruster>[] thrusters = new EntityReference<LiftPlatformThruster>[3];
+    private bool helperCapacityWarning;
+    [Precache] internal static void Precache()
+    {
+        OriginalObjectDefinition.Precache(Data);
+        BaseEngine.Engine.CallPrecacheAction<LiftPlatformThruster>();
+    }
     protected override void OnSpawn()
     {
         base.OnSpawn();
         if (Subtype >= Route.Routes.Length) throw new ArgumentOutOfRangeException(nameof(Subtype), "Native Lift Platform variants are 0..4.");
         mode = timer = routeIndex = 0; kind = 1; vx = vy = 0; hadRider = initializedContact = false;
         CollisionData = CollisionData.SOLID; CheckCollisionWithWorld = true;
+        // The original allocates all three stage effects before admitting the platform.
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 3)
+        {
+            if (!helperCapacityWarning) Engine.LogWarning("Lift Platform could not allocate its three thrusters.", GetType().FullName);
+            helperCapacityWarning = true; RetireForProximity(); return;
+        }
+        helperCapacityWarning = false;
+        for (int index = 0; index < thrusters.Length; index++)
+        {
+            LiftPlatformThruster helper = Engine.Entities.Create<LiftPlatformThruster>(new { Owner = this, Side = index, Origin });
+            thrusters[index] = Engine.Entities.GetReferenceTo(helper); helper.Spawn();
+        }
         SelectFrame(false);
     }
     protected override void OnThink()
@@ -36,6 +55,8 @@ public sealed class LiftPlatform : OriginalObjectSprite
             case 0:
                 kind = (byte)Route.Routes[Subtype][routeIndex];
                 var step = Route.Steps[kind - 1]; vx = step.VelocityX; vy = step.VelocityY;
+                for (int index = 0; index < thrusters.Length; index++)
+                    thrusters[index]?.Target?.Request(step.Thrusters[index].Selector, step.Thrusters[index].Visible);
                 mode = 2; break;
             case 2:
                 Move();
@@ -67,6 +88,11 @@ public sealed class LiftPlatform : OriginalObjectSprite
     }
     protected override void DoPhysics() { } // Movement is ordered by the original state routine above.
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+    protected override void OnDeath()
+    {
+        foreach (var helper in thrusters) helper?.Target?.Kill();
+        base.OnDeath();
+    }
     private bool HasRider()
     {
         if (Engine.Player is not { Alive: true } player || player.Dying || player.Velocity.Y < 0) return false;
@@ -88,7 +114,8 @@ public sealed class LiftPlatform : OriginalObjectSprite
             ?? throw new InvalidDataException("Missing original platform route.");
         var data = JsonSerializer.Deserialize<RouteData>(stream) ?? throw new InvalidDataException("Missing platform control metadata.");
         if (data.RomSha1 != Data.Art.RomSha1 || data.Steps.Length != 4 || data.Routes.Length != 5 ||
-            data.Routes.Any(r => r.Length == 0 || r.Any(v => v is < 1 or > 4)))
+            data.Routes.Any(r => r.Length == 0 || r.Any(v => v is < 1 or > 4)) ||
+            data.Steps.Any(step => step.Thrusters.Length != 3 || step.Thrusters.Any(t => t.Selector is < 0 or > 3)))
             throw new InvalidDataException("Invalid original platform route.");
         return data;
     }
@@ -107,5 +134,7 @@ public sealed class LiftPlatform : OriginalObjectSprite
         public int Flags { get; set; }
         public int IdleFrame { get; set; }
         public int RiderFrame { get; set; }
+        public ThrusterRequest[] Thrusters { get; set; } = [];
     }
+    private sealed record ThrusterRequest(int Selector, bool Visible);
 }

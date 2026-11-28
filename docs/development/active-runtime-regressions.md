@@ -10,14 +10,17 @@ validated milestones separately and merge locally without pushing.
   unmirrored Right,40 mirrors Left. Five production-actor cases cover all native
   initial route variants; all failed before and pass after the change.
 - The user's follow-up identifies the Gator stage and requests the active flame
-  on the side opposite motion. This is still open. Original main entry is
+  on the side opposite motion. Implemented from parent requests and stage-effect10;
+  ten route/arrow/helper tests and the muted DX9 Gator snapshot/cleanup smoke pass.
+  See [platform presentation](../objects/x2-lift-platform.md). Original main entry is
   `$29:B7F6`; helper allocation `$29:B824..B87C` creates three small-pool actors10,
   initially subtypes27/28/29. `$29:BA18..BA43` writes requests from06:DBCD.
 - Native helper pairs per route kind: Up=`00/01,03/00,03/00`,
   Right=`01/01,03/01,03/00`, Down=`02/01,03/00,03/00`,
   Left=`01/01,03/00,03/01`; final pair00/00 in each8-byte row is unused here.
-  Parent position sync is29:B9D3..B9EA. Do not guess child selector clocks or draw
-  the full platform frame as its flame. Existing art has the helper images.
+  Parent position sync is29:B9D3..B9EA. Child clocks now use sheet7E scripts and
+  existing helper art; the body frame is never drawn as a flame. Whole-scene
+  scheduler/pool parity remains separate from this presentation correction.
 
 ## Persistent collectibles and usable sub-tanks
 

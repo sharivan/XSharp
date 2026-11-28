@@ -105,14 +105,15 @@
       "Names": [
         "Lift Platform"
       ],
-      "Status": "functional ROM-derived routes integrated; cosmetic helpers and behavioral validation pending",
+      "Status": "functional ROM-derived routes, native arrow and three animated thruster helpers integrated; scoped tests and hosted save/load validated",
       "NativeRuntimeParity": "not verified",
       "Actor": "XSharp.Objects.X2.LiftPlatform, XSharp.Objects.X2",
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "ControlEntry": "29B7F6",
       "SourceLength": 573,
       "SourceSha256": "86BE93D82C941B068826BA14B2D1EA8664A00A7F4E3F9735C4F2E1E57FEBB65D",
-      "ControlMetadata": "XSharp.Objects.X2/Assets/Objects/LiftPlatform.control.json"
+      "ControlMetadata": "XSharp.Objects.X2/Assets/Objects/LiftPlatform.control.json",
+      "PresentationSource": "docs/objects/x2-lift-platform-source.json"
     },
     {
       "Game": "X3",

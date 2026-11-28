@@ -30,6 +30,7 @@ internal static class Program
             {
                 PrepareMixedAudio = args.Contains("--mixed-content-audio"),
                 PrepareSubTanks = args.Contains("--sub-tank"),
+                PrepareLiftThrusters = args.Contains("--lift-thrusters"),
                 PrepareJellyAudio = args.Contains("--jelly-seeker-native-audio"),
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
@@ -97,6 +98,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--lift-thrusters")) return LiftPlatformThrusterSmoke.Run(engine);
             if (controllerSmokeProvider != null) return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
             if (args.Contains("--persistent-collectibles")) return PersistentCollectiblesSmoke.Run(engine);
@@ -943,6 +945,7 @@ internal static class Program
     {
         public bool PrepareMixedAudio { get; init; }
         public bool PrepareSubTanks { get; init; }
+        public bool PrepareLiftThrusters { get; init; }
         public bool PrepareJellyAudio { get; init; }
         public bool PrepareTrapperAudio { get; init; }
         public bool PrepareAmenhopper { get; init; }
@@ -954,6 +957,7 @@ internal static class Program
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if (PrepareLiftThrusters) engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
             if(PrepareScripts) ScriptingSmoke.Prepare(engine);
             if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
             if(PrepareFlamer)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
