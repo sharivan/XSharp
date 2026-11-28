@@ -625,7 +625,7 @@
     "Game": "X1",
     "Context": "Common",
     "Command": 8,
-    "Name": "X Jump",
+    "Name": "X Dash",
     "Evidence": "818918;8190B3"
   },
   {
@@ -935,5 +935,12 @@
     "Command": 89,
     "Name": "Item Tracer Target Lock",
     "Evidence": "018A54..018A60: weapon02 locked phase requests59 when its countdown is divisible by16"
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 6,
+    "Name": "X Jump",
+    "Evidence": "818495;818725"
   }
 ]

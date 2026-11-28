@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "regenerate": "python tools/parity/extract_player_jump_audio_source.py",
+  "dispatch": "81829C: LDX $02; JMP ($82A1,X)",
+  "conclusion": "Ground/wall jump use06; dash uses08. Armor boots do not select the jump sound.",
+  "states": [
+    {
+      "state": "06",
+      "controller": "818481",
+      "initialization": "81848C",
+      "queueCall": "818495",
+      "command": 6,
+      "meaning": "ground jump",
+      "bytes": "A9028503207899A90622CD8880",
+      "sha256": "47809EF28F29336E707247CFF99B0F562510707312682EF015351C827DD1FC7F"
+    },
+    {
+      "state": "10",
+      "controller": "81870E",
+      "initialization": "81871B",
+      "queueCall": "818725",
+      "command": 6,
+      "meaning": "wall jump",
+      "bytes": "A9028503A904854EA90622CD8880",
+      "sha256": "DF9407C707B8FABCBCA3334F7EFC6FCE73B64050CB2A60301E452028E46CF9B3"
+    },
+    {
+      "state": "14",
+      "controller": "818904",
+      "initialization": "81890D",
+      "queueCall": "818918",
+      "command": 8,
+      "meaning": "ground dash",
+      "bytes": "A90285036475202A99A90822CD8880",
+      "sha256": "B616F0215CCCD4EC4A7970FE0008D7BC918254F63ABC09AC9044ABAB303E6587"
+    }
+  ]
+}

@@ -491,14 +491,17 @@ validated cached voice selection, transfer timing and save/load on each
 of the three imported intro stages. Original-game evidence for these
 reserve paths is based on ROM control flow.
 
-Ground jump and wall kick use Common 08 in each game. The USA revision queue
-calls are X1 `$81:8918`/`$81:90B3`, X2 `$08:983B`/`$08:9AA3` and X3
+Ground jump and wall kick use Common **06 in X1** and **08 in X2/X3**. X1's
+state06 controller at `$81:8481` queues06 at `$81:8495`; state10 wall jump queues06
+at `$81:8725`. The earlier interpretation of `$81:8918`/`$81:90B3` as jump was
+incorrect: state14 is dash. Its command08 and historical Rev1 observation remain
+valid evidence for the dash sound. See [state-dispatch receipt](objects/player-jump-audio-source.json).
+The X2/X3 USA revision queue calls are X2 `$08:983B`/`$08:9AA3` and X3
 `$04:8470`/`$04:8852`. The Stag trace confirms 45 ground and 39 wall calls
-at the X2 sites. The earlier X1 Rev 1 trace confirms `$81:8922`, the other
-revision's ground call. X3 has static call-site evidence. The XSharp hook uses
+at the X2 sites. X3 has static call-site evidence. The XSharp hook uses
 the existing ground-launch and wall-kick gates, with the player bundle's
 bank and a legacy fallback. The audio change does not alter movement timing.
-Five routing fixtures cover the movement channel, missing assets and playback
+Eight routing fixtures cover the movement channel, X1 boots, missing assets and playback
 after deleting provider files. Real Direct3D9 tests in the imported Penguin
 level played one cue from each of the three game bundles and the legacy cue
 from the custom profile. All 555 installed files decoded and hash-verified
