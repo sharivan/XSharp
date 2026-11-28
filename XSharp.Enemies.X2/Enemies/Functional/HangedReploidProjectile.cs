@@ -11,8 +11,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Projectile 03, $02:D74F: fixed downward diagonal, then a damaging impact animation.</summary>
-internal sealed class HangedReploidProjectile : Enemy
+internal sealed class HangedReploidProjectile : Enemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x03;
     private SnesObjectSlot slot;
     internal HangedReploidProjectileMotion Motion { get; private set; } = null!;
     public override OriginalGame SoundGame => OriginalGame.X2;

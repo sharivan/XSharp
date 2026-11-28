@@ -12,6 +12,10 @@ SPANS=[(0x089E21,0x08A1B6,"Player state58 phases, ascent, presentation clocks, f
  (0x08B888,0x08B92E,"Indexed ammo/cost and Giga full1C00 admission; generic cost halving with helmet/body05 still empties Giga's oversized3800 cost."),
  (0x00D0A0,0x00D107,"Nine-slot weapon dispatcher and its freeze counters; delayed initialization is distinct from allocation."),
  (0x00DB02,0x00DB1B,"Reserve a free weapon slot before the ammo admission helper; allocation failure must not spend energy."),
+ (0x00F27D,0x00F294,"Stage inventory initialization: body04 owns resource1FCB with flag40 and empty fractional energy."),
+ (0x01D2B0,0x01D2E0,"Ammo pickup rejects selected index zero or >=12h, which includes Giga; it tries the ordinary autofill path instead."),
+ (0x01D31A,0x01D356,"Ordinary ammo refill adds0100 raw units per four-update tick, retaining fractions."),
+ (0x01D397,0x01D3ED,"Autofill visits owned weapon indices02..10h and excludes Giga index12h."),
  (0x06B7CE,0x06B7D2,"Giga weapon0F collision box: zero offset, half width/height127."),
  (0x06F40A,0x06F430,"Common damage row: Giga weapon column0F; other receivers choose their own native row.")]
 

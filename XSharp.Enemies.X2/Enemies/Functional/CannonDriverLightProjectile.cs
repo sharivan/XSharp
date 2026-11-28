@@ -9,8 +9,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Native projectile02: quarter-heading pursuit, no weapon receiver, deferred impact/removal.</summary>
-internal sealed class CannonDriverLightProjectile : Enemy
+internal sealed class CannonDriverLightProjectile : Enemy,INativeProjectileContact
 {
+    public OriginalGame ProjectileGame=>OriginalGame.X2;
+    public byte NativeProjectileId=>2;
     internal CannonDriverLightMotion Motion { get; private set; }=null!;
     private ICannonDriverProjectileOwner? owner;
     private SnesObjectSlot slot;

@@ -8,6 +8,24 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void GigaNativePosesKeepAllFiveLayersOnTheSamePivotWithoutRenderTimeFrameCreation()
+    {
+        var sheet=new MemorySheet();engine.BuildGigaCrushPlayerGraphics(sheet);
+        Assert.Equal(25,sheet.FrameCount);
+        for(byte image=99;image<=103;image++)
+        {
+            var part=new ArmorPartEquipment(OriginalGame.X2);
+            Assert.True(engine.TryGetGigaCrushPlayerLayers(image,new(){Helmet=part,Arms=part,Legs=part,Body=part},out var layers));
+            var frames=new[]{layers.Base,layers.Arms,layers.Legs,layers.Body};
+            Assert.Equal(new[]{64,128,192,256},frames.Select(frame=>frame.SourceBox.Top.Floor()));
+            Assert.All(frames,frame=>{Assert.Equal(new Vector(-32,-32),frame.SourceBox.Mins);Assert.Equal(new Vector(32,32),frame.SourceBox.Maxs);});
+            Assert.True(engine.TryGetGigaCrushPlayerLayers(image,new(),out var blue));Assert.Equal(0,blue.Base.SourceBox.Top.Floor());
+            Assert.Null(blue.Arms);Assert.Null(blue.Legs);Assert.Null(blue.Body);
+        }
+        Assert.False(engine.TryGetGigaCrushPlayerLayers(98,new(),out _));Assert.Equal(25,sheet.FrameCount);
+    }
+
     [Theory]
     [InlineData(OriginalGame.X2, 30, 1)] [InlineData(OriginalGame.X3, 55, 46)]
     public void NativePoseBindingsRetainTheirOriginalCaptureEvidenceAndAtlasDifferences(OriginalGame game, int captured, int exact)

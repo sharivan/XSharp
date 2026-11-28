@@ -70,7 +70,7 @@ public partial class Player
         // $81:8514 returns without calling the native Player animation clock.
         // Keep blinking/palette handling alive while holding the existing pose.
         bool animating=Animating;
-        if(armorHeadMotionStopped)Animating=false;
+        if(armorHeadMotionStopped||GigaCrushInvulnerable)Animating=false;
         try{base.OnPostRender();}finally{Animating=animating;}
     }
 }

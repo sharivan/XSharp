@@ -2043,7 +2043,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
         earlyPostThinkEntities.Clear();
-        bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        bool initialFreeze=FreezingSprites;
+        // A player-owned sequence may freeze or restore dispatchers during this
+        // update. Apply that transition before later weapon/actor controllers.
+        bool CanUpdate(Entity entity) => !(FreezingSprites!=initialFreeze?FreezingSprites:spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))

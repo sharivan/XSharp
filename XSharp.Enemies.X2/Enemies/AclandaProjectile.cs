@@ -1,4 +1,5 @@
 using XSharp.Engine.Parity;
+using XSharp.Engine.Content;
 using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -9,8 +10,10 @@ public readonly record struct AclandaProjectileOriginalState(byte Subtype, byte 
     byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
 
 /// <summary>Original Aclanda projectile dispatch 29, including delay, expansion and free flight.</summary>
-public sealed class AclandaProjectile : Enemy
+public sealed class AclandaProjectile : Enemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x29;
     private AclandaProjectileControl control = new();
     private SnesObjectSlot nativeSlot;
     private EntityReference<Aclanda> owner;

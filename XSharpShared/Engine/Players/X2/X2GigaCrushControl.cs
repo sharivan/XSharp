@@ -35,6 +35,8 @@ public sealed class X2GigaCrushEnergy
 [Serializable]
 public sealed class X2GigaCrushControl
 {
+    public readonly record struct State(bool Active,bool Right,byte Phase,byte Radius,byte Inner,byte Timer,
+        int X,int Y,short Vx,short Vy,bool WorldFrozen,ushort Script,byte Remaining);
     private NativeAnimation animation=new();
     private int x,y;
     private short vx,vy;
@@ -56,6 +58,24 @@ public sealed class X2GigaCrushControl
     public bool BlastRequested { get; private set; }
     /// <summary>Each requested pair allocates before drawing its native RNG value.</summary>
     public bool AmbientPairRequested { get; private set; }
+    public State Snapshot => active?new(true,right,phase,radius,inner,timer,x,y,vx,vy,worldFrozen,Script,Remaining):default;
+
+    public void Cancel(){active=worldFrozen=false;ClearRequests();}
+    public void Restore(State value)
+    {
+        if(!value.Active)
+        {if(value!=default)throw new ArgumentException("Inactive Giga Crush state must be empty.");Cancel();return;}
+        bool frozen=value.Phase is 2 or 4 or 6 or 8 or 10 or 12 or 14 or 16;
+        if(value.Phase is not (0 or 2 or 4 or 6 or 8 or 10 or 12 or 14 or 16 or 18 or 20 or 22 or 24 or 26)||
+            value.WorldFrozen!=frozen || value.Timer>31 || value.Inner>126 || value.Remaining==0 ||
+            value.X!=Wrap(value.X)||value.Y!=Wrap(value.Y)||
+            (value.Phase==0?(value.Vx!=0||value.Vy!=0):(value.Vx!=(value.Right?64:-64)||value.Vy!=128)))
+            throw new ArgumentException("Invalid Giga Crush state.");
+        var restored=new NativeAnimation();
+        restored.Restore(0,(byte)(value.Phase is >=12 and <=22?0x7A:0x79),value.Script,value.Remaining);
+        animation=restored;active=true;right=value.Right;phase=value.Phase;radius=value.Radius;inner=value.Inner;
+        timer=value.Timer;x=value.X;y=value.Y;vx=value.Vx;vy=value.Vy;worldFrozen=value.WorldFrozen;ClearRequests();
+    }
 
     public void Begin(Vector origin,bool facingRight)
     {

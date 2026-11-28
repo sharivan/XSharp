@@ -37,6 +37,7 @@ public abstract partial class BaseEngine
         if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetHelmetRecovery();
         if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetArmorTerrain();
         session.ArmorEquipment = equipment;
+        SynchronizeArmorWeapons();
         Player?.RefreshEquipmentPalette();
     }
 
@@ -69,7 +70,7 @@ public abstract partial class BaseEngine
         if (session.ArmorEquipment != null)
             EquipArmor(part, new(PlayerArmor.SourceGame ?? PlayerProfile.SourceGame ?? OriginalGame.X2));
         else session.Armor |= part;
-        if (part == ArmorParts.Body) Player?.RefreshEquipmentPalette();
+        if (part == ArmorParts.Body) {SynchronizeArmorWeapons();Player?.RefreshEquipmentPalette();}
         return true;
     }
 }

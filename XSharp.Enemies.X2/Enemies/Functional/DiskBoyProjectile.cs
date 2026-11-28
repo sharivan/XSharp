@@ -9,8 +9,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Native projectile 20 with its own art, lifetime, slot and owner cleanup.</summary>
-internal sealed class DiskBoyProjectile : Enemy
+internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X2;
+    public byte NativeProjectileId => 0x20;
     internal EntityReference<DiskBoyControl> Owner { get; private set; } = null!;
     internal DiskBoyProjectileMotion Motion { get; private set; } = null!;
     private SnesObjectSlot slot;

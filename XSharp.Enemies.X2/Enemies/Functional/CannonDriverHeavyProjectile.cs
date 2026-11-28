@@ -12,8 +12,10 @@ using XSharp.Serialization;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Native projectile01: separate terrain, weapon, contact, draw and cleanup phases.</summary>
-internal sealed class CannonDriverHeavyProjectile : Enemy
+internal sealed class CannonDriverHeavyProjectile : Enemy,INativeProjectileContact
 {
+    public OriginalGame ProjectileGame=>OriginalGame.X2;
+    public byte NativeProjectileId=>1;
     internal CannonDriverHeavyMotion Motion { get; private set; }=null!;
     private ICannonDriverProjectileOwner? owner;
     private SnesObjectSlot slot;

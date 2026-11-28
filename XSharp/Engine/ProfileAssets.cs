@@ -251,7 +251,13 @@ public abstract partial class BaseEngine
         var root = document.RootElement;
         var definition = new SpecialWeaponDefinition(root.GetProperty("id").GetString(),
             root.GetProperty("name").GetString(), root.GetProperty("energyCapacity").GetInt32(),
-            root.GetProperty("shotCost").GetInt32());
+            root.GetProperty("shotCost").GetInt32())
+        {
+            EnergyUnitsPerPoint=root.TryGetProperty("energyUnitsPerPoint",out var units)?units.GetInt32():1,
+            InitialEnergy=root.TryGetProperty("initialEnergy",out var initial)?initial.GetInt32():null,
+            AcceptEnergyDrops=!root.TryGetProperty("acceptEnergyDrops",out var drops)||drops.GetBoolean(),
+            UsesFiringPose=!root.TryGetProperty("usesFiringPose",out var pose)||pose.GetBoolean()
+        };
         definition.Validate();
         return definition;
     }
