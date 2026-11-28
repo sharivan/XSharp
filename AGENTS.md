@@ -9,6 +9,16 @@
 - Launch automated BizHawk instances through `tools/bizhawk/background_process.py`.
   Keep them on a private non-input desktop so startup/forms cannot interrupt the
   user's foreground work. Preserve the user's emulator configuration and movies.
+- Reuse existing reverse-engineering notes, source receipts, ROM code/tables and
+  captures before starting another live-original investigation. Use BizHawk only
+  for a concrete unresolved behavior/PPU association or a necessary regression
+  reference. Prefer muted unthrottled execution and reusable prepared states
+  (for example, charged buster ready beside the target); retain all simulation
+  updates/consecutive PPU frames needed by the measurement.
+- For new X1 live-original analyses use Snes9x; retain BSNES for X2/X3. Record
+  the actual core in evidence manifests. States are core-specific: retain older
+  BSNES X1 captures as offline evidence and recreate prepared states in Snes9x
+  when a new live X1 measurement is necessary.
 - Keep extracted actors that still use generic controllers in idle. Enable their
   actions only when their own original-game logic is reviewed; graphics, HP or
   audio review alone is insufficient. See `docs/enemies/generic-idle-policy.md`.

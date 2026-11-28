@@ -8,6 +8,24 @@ spec.loader.exec_module(capture)
 
 
 class PauseCaptureTests(unittest.TestCase):
+    def test_original_game_selects_the_requested_core(self):
+        self.assertEqual("Snes9x",capture.preferred_core("X1"))
+        self.assertEqual("BSNESv115+",capture.preferred_core("X2"))
+        self.assertEqual("BSNESv115+",capture.preferred_core("X3"))
+
+    def test_incompatible_states_are_rejected_before_emulator_launch(self):
+        import tempfile,zipfile,json
+        with tempfile.TemporaryDirectory() as folder:
+            state=Path(folder)/"prepared.State"
+            with zipfile.ZipFile(state,"w") as archive:
+                archive.writestr("SyncSettings.json",json.dumps({"o":{"$type":"Nintendo.BSNES.BsnesCore+SnesSyncSettings"}}))
+            capture.validate_state_core(state,"BSNESv115+")
+            with self.assertRaisesRegex(ValueError,"recreate a prepared state"):
+                capture.validate_state_core(state,"Snes9x")
+            with zipfile.ZipFile(state,"w") as archive:
+                archive.writestr("SyncSettings.json",json.dumps({"o":{"$type":"Nintendo.SNES9X.Snes9x+SyncSettings"}}))
+            capture.validate_state_core(state,"Snes9x")
+            with self.assertRaises(ValueError):capture.validate_state_core(state,"BSNESv115+")
     def test_hyper_setup_never_forces_player_motion_or_controller_state(self):
         import runpy,re
         probe=runpy.run_path(str(Path(__file__).with_name("hyper_charge_probe.py")))["hyper_charge_probe"]
@@ -20,7 +38,7 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertNotIn("@",source)
 
     def test_charge_particle_probe_only_sets_inventory_and_labels_the_previous_draw(self):
-        for game, writes in (("X2", 1), ("X3", 2)):
+        for game, writes in (("X1", 1), ("X2", 1), ("X3", 2)):
             source = capture.charge_particle_probe(game)
             self.assertEqual(writes, source.count("memory.write_"))
             self.assertIn('for _,p in ipairs(previous)', source)
@@ -28,7 +46,8 @@ class PauseCaptureTests(unittest.TestCase):
             self.assertIn('memory.read_u8(at+1,"WRAM")==1', source)
             self.assertIn('tick<=225', source)
             self.assertNotIn('@', source)
-        with self.assertRaises(ValueError): capture.charge_particle_probe("X1")
+        self.assertIn("0xC98",capture.charge_particle_probe("X1"))
+        self.assertIn("0x1F99",capture.charge_particle_probe("X1"))
 
     def test_player_armor_images_are_input_driven_and_only_change_inventory(self):
         for game, address, writes in [("X2", "0x1FD0", 1), ("X3", "0x1FD1", 2)]:
