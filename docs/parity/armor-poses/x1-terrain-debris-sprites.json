@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "method": "Native assembly plus decompressed source graphics; palette selected from unambiguous stage resource bindings. No scene VRAM substitutions.",
+  "pngSha256": "cea6685c9927ab77d0d08d6d4032124d0f5e19456ef73ccf2476c7153195c4e8",
+  "frames": [
+    {
+      "index": 0,
+      "stage": 1,
+      "gfx": 70,
+      "sheet": 67,
+      "image": 9,
+      "assemblyAddress": "8F8A7F",
+      "assemblyBytes": "04F8001F0000F81FC0F8F8200000001F40",
+      "graphicsSource": "A39F4F",
+      "graphicsSize": 1664,
+      "graphicsSha256": "610f72d82bbe0f8642d3b9d9050a953b1d22a846eeab247f158aa54d81132a9e",
+      "paletteIndex": 226,
+      "paletteAddress": "85BE80",
+      "paletteBytes": "104A96538E3EA8217E4618250F1D9E3B391AF61C0D4ADE7B3A6733466E2DA514",
+      "resourceRecords": [
+        {
+          "Level": 3,
+          "LoadSet": 0,
+          "address": "86B4B2"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 1,
+          "address": "86B4CB"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 3,
+          "address": "86B4FD"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 4,
+          "address": "86B516"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 5,
+          "address": "86B52F"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 6,
+          "address": "86B548"
+        },
+        {
+          "Level": 3,
+          "LoadSet": 7,
+          "address": "86B579"
+        }
+      ],
+      "opaquePixels": 208
+    },
+    {
+      "index": 1,
+      "stage": 2,
+      "gfx": 118,
+      "sheet": 127,
+      "image": 0,
+      "assemblyAddress": "8FD8FE",
+      "assemblyBytes": "01FCFC0000",
+      "graphicsSource": "A6FB4A",
+      "graphicsSize": 128,
+      "graphicsSha256": "8d1ca5bfcaeb0eda0d7c8186c092ef82cf3eb99b7a0bd2b2e6179b7b91521692",
+      "paletteIndex": 238,
+      "paletteAddress": "85C040",
+      "paletteBytes": "CD72D967B24ACC3169210615C31074059D227F476E3954525C73EF18DE248610",
+      "resourceRecords": [
+        {
+          "Level": 2,
+          "LoadSet": 2,
+          "address": "86B3EF"
+        },
+        {
+          "Level": 2,
+          "LoadSet": 10,
+          "address": "86B49F"
+        }
+      ],
+      "opaquePixels": 46
+    },
+    {
+      "index": 2,
+      "stage": 2,
+      "gfx": 118,
+      "sheet": 127,
+      "image": 1,
+      "assemblyAddress": "90F5FA",
+      "assemblyBytes": "01FCFC0100",
+      "graphicsSource": "A6FB4A",
+      "graphicsSize": 128,
+      "graphicsSha256": "8d1ca5bfcaeb0eda0d7c8186c092ef82cf3eb99b7a0bd2b2e6179b7b91521692",
+      "paletteIndex": 238,
+      "paletteAddress": "85C040",
+      "paletteBytes": "CD72D967B24ACC3169210615C31074059D227F476E3954525C73EF18DE248610",
+      "resourceRecords": [
+        {
+          "Level": 2,
+          "LoadSet": 2,
+          "address": "86B3EF"
+        },
+        {
+          "Level": 2,
+          "LoadSet": 10,
+          "address": "86B49F"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 3,
+      "stage": 2,
+      "gfx": 118,
+      "sheet": 127,
+      "image": 2,
+      "assemblyAddress": "90F5FF",
+      "assemblyBytes": "01FCFC0200",
+      "graphicsSource": "A6FB4A",
+      "graphicsSize": 128,
+      "graphicsSha256": "8d1ca5bfcaeb0eda0d7c8186c092ef82cf3eb99b7a0bd2b2e6179b7b91521692",
+      "paletteIndex": 238,
+      "paletteAddress": "85C040",
+      "paletteBytes": "CD72D967B24ACC3169210615C31074059D227F476E3954525C73EF18DE248610",
+      "resourceRecords": [
+        {
+          "Level": 2,
+          "LoadSet": 2,
+          "address": "86B3EF"
+        },
+        {
+          "Level": 2,
+          "LoadSet": 10,
+          "address": "86B49F"
+        }
+      ],
+      "opaquePixels": 14
+    },
+    {
+      "index": 4,
+      "stage": 2,
+      "gfx": 118,
+      "sheet": 127,
+      "image": 3,
+      "assemblyAddress": "8DE5AB",
+      "assemblyBytes": "01FCFC0300",
+      "graphicsSource": "A6FB4A",
+      "graphicsSize": 128,
+      "graphicsSha256": "8d1ca5bfcaeb0eda0d7c8186c092ef82cf3eb99b7a0bd2b2e6179b7b91521692",
+      "paletteIndex": 238,
+      "paletteAddress": "85C040",
+      "paletteBytes": "CD72D967B24ACC3169210615C31074059D227F476E3954525C73EF18DE248610",
+      "resourceRecords": [
+        {
+          "Level": 2,
+          "LoadSet": 2,
+          "address": "86B3EF"
+        },
+        {
+          "Level": 2,
+          "LoadSet": 10,
+          "address": "86B49F"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 5,
+      "stage": 3,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 0,
+      "assemblyAddress": "8FD8FE",
+      "assemblyBytes": "01FCFC0000",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 478,
+      "paletteAddress": "85CBC0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F702D37365F4BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 3,
+          "LoadSet": 2,
+          "address": "86B4F6"
+        }
+      ],
+      "opaquePixels": 46
+    },
+    {
+      "index": 6,
+      "stage": 3,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 1,
+      "assemblyAddress": "90F5FA",
+      "assemblyBytes": "01FCFC0100",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 478,
+      "paletteAddress": "85CBC0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F702D37365F4BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 3,
+          "LoadSet": 2,
+          "address": "86B4F6"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 7,
+      "stage": 3,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 2,
+      "assemblyAddress": "90F5FF",
+      "assemblyBytes": "01FCFC0200",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 478,
+      "paletteAddress": "85CBC0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F702D37365F4BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 3,
+          "LoadSet": 2,
+          "address": "86B4F6"
+        }
+      ],
+      "opaquePixels": 14
+    },
+    {
+      "index": 8,
+      "stage": 3,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 3,
+      "assemblyAddress": "8DE5AB",
+      "assemblyBytes": "01FCFC0300",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 478,
+      "paletteAddress": "85CBC0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F702D37365F4BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 3,
+          "LoadSet": 2,
+          "address": "86B4F6"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 9,
+      "stage": 4,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 0,
+      "assemblyAddress": "8FD8FE",
+      "assemblyBytes": "01FCFC0000",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 240,
+      "paletteAddress": "85C060",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6E3954525C73EF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 4,
+          "LoadSet": 1,
+          "address": "86B5D6"
+        },
+        {
+          "Level": 4,
+          "LoadSet": 5,
+          "address": "86B634"
+        }
+      ],
+      "opaquePixels": 46
+    },
+    {
+      "index": 10,
+      "stage": 4,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 1,
+      "assemblyAddress": "90F5FA",
+      "assemblyBytes": "01FCFC0100",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 240,
+      "paletteAddress": "85C060",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6E3954525C73EF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 4,
+          "LoadSet": 1,
+          "address": "86B5D6"
+        },
+        {
+          "Level": 4,
+          "LoadSet": 5,
+          "address": "86B634"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 11,
+      "stage": 4,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 2,
+      "assemblyAddress": "90F5FF",
+      "assemblyBytes": "01FCFC0200",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 240,
+      "paletteAddress": "85C060",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6E3954525C73EF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 4,
+          "LoadSet": 1,
+          "address": "86B5D6"
+        },
+        {
+          "Level": 4,
+          "LoadSet": 5,
+          "address": "86B634"
+        }
+      ],
+      "opaquePixels": 14
+    },
+    {
+      "index": 12,
+      "stage": 4,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 3,
+      "assemblyAddress": "8DE5AB",
+      "assemblyBytes": "01FCFC0300",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 240,
+      "paletteAddress": "85C060",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6E3954525C73EF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 4,
+          "LoadSet": 1,
+          "address": "86B5D6"
+        },
+        {
+          "Level": 4,
+          "LoadSet": 5,
+          "address": "86B634"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 13,
+      "stage": 5,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 0,
+      "assemblyAddress": "8FD8FE",
+      "assemblyBytes": "01FCFC0000",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 382,
+      "paletteAddress": "85CBA0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6855285A307BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 5,
+          "LoadSet": 8,
+          "address": "86B928"
+        }
+      ],
+      "opaquePixels": 46
+    },
+    {
+      "index": 14,
+      "stage": 5,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 1,
+      "assemblyAddress": "90F5FA",
+      "assemblyBytes": "01FCFC0100",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 382,
+      "paletteAddress": "85CBA0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6855285A307BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 5,
+          "LoadSet": 8,
+          "address": "86B928"
+        }
+      ],
+      "opaquePixels": 25
+    },
+    {
+      "index": 15,
+      "stage": 5,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 2,
+      "assemblyAddress": "90F5FF",
+      "assemblyBytes": "01FCFC0200",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 382,
+      "paletteAddress": "85CBA0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6855285A307BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 5,
+          "LoadSet": 8,
+          "address": "86B928"
+        }
+      ],
+      "opaquePixels": 14
+    },
+    {
+      "index": 16,
+      "stage": 5,
+      "gfx": 119,
+      "sheet": 127,
+      "image": 3,
+      "assemblyAddress": "8DE5AB",
+      "assemblyBytes": "01FCFC0300",
+      "graphicsSource": "A6FBC6",
+      "graphicsSize": 128,
+      "graphicsSha256": "6aa3d84ad4394709f890216a91cc4e319632a8336cc08afb8fab8998845e7ba3",
+      "paletteIndex": 382,
+      "paletteAddress": "85CBA0",
+      "paletteBytes": "D131A819EE469A5B77119D227F4768416C66747F6855285A307BEF18FF2D8610",
+      "resourceRecords": [
+        {
+          "Level": 5,
+          "LoadSet": 8,
+          "address": "86B928"
+        }
+      ],
+      "opaquePixels": 25
+    }
+  ]
+}

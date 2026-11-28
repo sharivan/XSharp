@@ -6,6 +6,8 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Games;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
@@ -72,6 +74,7 @@ public sealed partial class LadderGapPhysicsTests
     }
     private Probe ArmorTerrainPlayer(ArmorParts slot, OriginalGame game)
     {
+        PrepareTerrainDebris();
         var manager = new DemoGameManager("terrain",new LevelDefinition("stage",()=>new MemoryStream()));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,manager);
         engine.EquipArmor(slot,new(game)); engine.PlayerPhysics=PlayerPhysicsProfile.MegaManX;
@@ -80,6 +83,59 @@ public sealed partial class LadderGapPhysicsTests
         typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(player,true);
         typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithSolidSprites))!.SetValue(player,false);
         return player;
+    }
+
+    private void PrepareTerrainDebris()
+    {
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var sheets=(List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",flags)!.GetValue(engine)!;
+        var names=(Dictionary<string,int>)typeof(BaseEngine).GetField("spriteSheetsByName",flags)!.GetValue(engine)!;
+        var sheet=new Sheet(); var sequence=sheet.AddFrameSquence("Debris");
+        for(int i=0;i<17;i++)sequence.AddFrame(new Box(-15,-15,32,32),Box.EMPTY_BOX);
+        names["X1 Terrain Debris"]=sheets.Count;sheets.Add(sheet);
+        var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
+        actions[typeof(X1TerrainDebrisEffect).AssemblyQualifiedName!]=new PrecacheAction(typeof(X1TerrainDebrisEffect)){Called=true};
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine,new RNG());
+    }
+
+    [Fact]
+    public void DebrisReservesSlotsBeforeDrawingRngAndStopsAtTheNativePoolLimit()
+    {
+        var player=ArmorTerrainPlayer(ArmorParts.Helmet,OriginalGame.X1);
+        int advances=0;engine.RNG.Advanced+=(_,_)=>advances++;
+        for(int i=0;i<7;i++)engine.SpawnX1TerrainDebris(player,false,true);
+        var debris=engine.Entities.OfType<X1TerrainDebrisEffect>().ToArray();
+        Assert.Equal(31,debris.Length);Assert.Equal(93,advances);
+        Assert.Equal(Enumerable.Range(0,31),debris.Select(effect=>effect.NativeSlot));
+        engine.SpawnX1TerrainDebris(player,false,false);Assert.Equal(93,advances);
+        debris[2].CreateResources();debris[2].NotifySpawn();debris[2].PostSpawn();debris[2].Kill();
+        engine.SpawnX1TerrainDebris(player,true,false);
+        Assert.Equal(96,advances);
+        Assert.Equal(2,engine.Entities.OfType<X1TerrainDebrisEffect>().Last().NativeSlot);
+    }
+
+    [Fact]
+    public void HeadShakeAffectsOnlyWorldPresentationAndRoundTripsInTheOptionalArmorExtension()
+    {
+        var player=ArmorTerrainPlayer(ArmorParts.Helmet,OriginalGame.X1);var origin=player.Origin;
+        var camera=engine.Camera.LeftTop;engine.BeginHeadImpactShake();
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var clock=(X1HeadImpactShakeControl)typeof(BaseEngine).GetField("headImpactShake",flags)!.GetValue(engine)!;
+        Assert.Equal(14,clock.Snapshot.Remaining);Assert.Equal(Vector.NULL_VECTOR,engine.HeadImpactShakeOffset);
+        clock.Advance();Assert.Equal(new Vector(0,3),engine.HeadImpactShakeOffset);
+        var baseline=engine.WorldVectorToScreen(camera,false);
+        Set("renderingShakenWorld",true);
+        try { Assert.Equal(baseline.Y-3,engine.WorldVectorToScreen(camera,false).Y); }
+        finally { Set("renderingShakenWorld",false); }
+        Assert.Equal(baseline,engine.WorldVectorToScreen(camera,false)); // HUD/editor transforms are not shaken.
+        var capture=typeof(BaseEngine).GetMethod("CapturePlayerArmorRuntime",flags)!;
+        var restore=typeof(BaseEngine).GetMethod("RestorePlayerArmorRuntime",flags)!;
+        string json=(string)capture.Invoke(engine,null)!;engine.ResetHeadImpactShake();
+        restore.Invoke(engine,[json]);Assert.Equal(new Vector(0,3),engine.HeadImpactShakeOffset);
+        var invalid=JsonNode.Parse(json)!;invalid["HeadShake"]!["Remaining"]=16;
+        Assert.Throws<TargetInvocationException>(()=>restore.Invoke(engine,[invalid.ToJsonString()]));
+        Assert.Equal(13,clock.Snapshot.Remaining);Assert.Equal(origin,player.Origin);Assert.Equal(camera,engine.Camera.LeftTop);
+        restore.Invoke(engine,[null]);Assert.Equal(Vector.NULL_VECTOR,engine.HeadImpactShakeOffset);
     }
 
     [Fact]
@@ -94,11 +150,13 @@ public sealed partial class LadderGapPhysicsTests
         typeof(Player).GetMethod("OnBlockedUp",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(player,null);
         Assert.True(player.ArmorTerrainState.PendingHead);
         var origin=player.Origin; var velocity=player.Velocity;
+        int animationTick=player.CurrentAnimation.CurrentFrame;
         for(int i=0;i<3;i++)
         {
-            player.Tick(Keys.JUMP);
+            player.Tick(Keys.JUMP,animate:true);
             Assert.Equal(origin,player.Origin);Assert.Equal(velocity,player.Velocity);
             Assert.Equal(2-i,player.ArmorTerrainState.Remaining);
+            Assert.Equal(animationTick,player.CurrentAnimation.CurrentFrame);
         }
         Assert.Same(replacement,layout.GetMapFrom((112,128)));Assert.Same(replacement,layout.GetMapFrom((128,128)));
         Assert.Same(left,layout.GetMapFrom((160,128)));

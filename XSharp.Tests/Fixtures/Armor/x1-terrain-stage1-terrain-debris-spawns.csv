@@ -1,0 +1,4 @@
+case,step,stage,boots,right,x,y,seed_before,seed_after,allocated
+helmet,9,1,0,1,144,386,54127,30170,5
+helmet,9,1,0,0,144,386,30170,56430,5
+boots,14,1,1,1,161,388,56699,49352,5

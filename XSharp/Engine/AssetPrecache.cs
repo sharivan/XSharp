@@ -68,6 +68,7 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X2PurpleBuster>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3BodyBarrierEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3HelmetRecoveryFlashEffect>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1TerrainDebrisEffect>();
         PrecacheNativePauseMenu();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);

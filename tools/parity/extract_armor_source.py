@@ -11,7 +11,7 @@ from pathlib import Path
 
 SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
-        (0x8184BC, 0x81851D, "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and animation0F without clearing VY; two following countdown updates do not move."),
+        (0x8184BC, 0x81851D, "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and camera shake0F without clearing VY; impact and two following countdown updates hold the existing animation and do not move."),
         (0x8198F2, 0x81992A, "Boot wall-jump helper: armor08, signed side probe+29 and Y+08; increment placed map, refresh, request sound23, allocate debris."),
         (0x819E97, 0x819F08, "Helmet01 probes X+08 thenX-08 atY-13hex. Each collision3C replaces that placed map by its successor, refreshes it and requests sound23. Return flag04 indicates at least one break."),
         (0x849129, 0x849144, "Breakable map replacement increments the16-bit placed map index at7E2000, not a pixel tile or transparent slot."),

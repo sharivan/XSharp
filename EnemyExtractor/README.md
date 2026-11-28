@@ -30,6 +30,25 @@ Progress goes to stderr and the final JSON summary to stdout. Exit codes are `0`
 
 ## Publish and reuse
 
+For reviewed X1 terrain actor2B artwork, an independent export mode reads the
+original compressed graphics and sprite assemblies directly:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom 'C:\ROMs\Megaman X (USA).sfc' `
+    --x1-terrain-art --output "$env:TEMP\x1-terrain-art"
+```
+
+It creates a17-cell RGBA `X1TerrainDebris.png` and an accompanying
+`X1TerrainDebris.art.json` provenance receipt. Stage resource bindings select
+the source palettes, including distinct palettes for the shared Armadillo,
+Mammoth and Octopus fragment graphics. The exporter rejects unknown revisions,
+ambiguous palette bindings, missing tiles and empty/oversized assemblies. This
+mode must be used alone with one ROM and its own output directory. The reusable
+API is `X1TerrainArtExporter.Export(RomImage.Load(romPath), outputDirectory)`.
+It neither launches an emulator nor assumes that injected terrain has caused
+its graphics to be loaded into native VRAM. See
+`docs/development/player-armors.md` for the runtime controller and capture scope.
+
 Create a Windows console executable that runs from any working directory with the .NET 9 runtime installed:
 
 ```powershell

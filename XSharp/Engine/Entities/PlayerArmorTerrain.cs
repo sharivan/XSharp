@@ -40,7 +40,7 @@ public partial class Player
         {
             bool right = BreakArmorMap(X1ArmorTerrainControl.HeadProbe(Origin, true));
             bool left = BreakArmorMap(X1ArmorTerrainControl.HeadProbe(Origin, false));
-            if (right || left) { WasBlockedUp = false; armorTerrain.BeginHeadBonk(); armorHeadMotionStopped = true; }
+            if (right || left) { WasBlockedUp = false; armorTerrain.BeginHeadBonk(); armorHeadMotionStopped = true; Engine.BeginHeadImpactShake(); }
         }
         else armorHeadMotionStopped = armorTerrain.AdvancePause();
         if (!armorHeadMotionStopped) return false;
@@ -52,15 +52,25 @@ public partial class Player
     private void BreakArmorBootTerrain(Direction wall)
     {
         if (CanUseArmorTerrain && Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X1)
-            BreakArmorMap(X1ArmorTerrainControl.BootProbe(Origin, wall == Direction.RIGHT));
+            BreakArmorMap(X1ArmorTerrainControl.BootProbe(Origin, wall == Direction.RIGHT),boots:true);
     }
 
-    private bool BreakArmorMap(Vector position)
+    private bool BreakArmorMap(Vector position,bool boots=false)
     {
         // Native probes use unshifted map pixels; placed engine terrain has
         // WORLD_OFFSET (one pixel upward), like the existing ceiling probes.
         if (!Engine.World.ForegroundLayout.TryBreakMap(position + Consts.WORLD_OFFSET)) return false;
         Engine.PlayNativeSound(OriginalGame.X1, 0x23, "Armor terrain break", "Player");
+        Engine.SpawnX1TerrainDebris(this,boots,position.X>=Origin.X);
         return true;
+    }
+
+    protected override void OnPostRender()
+    {
+        // $81:8514 returns without calling the native Player animation clock.
+        // Keep blinking/palette handling alive while holding the existing pose.
+        bool animating=Animating;
+        if(armorHeadMotionStopped)Animating=false;
+        try{base.OnPostRender();}finally{Animating=animating;}
     }
 }

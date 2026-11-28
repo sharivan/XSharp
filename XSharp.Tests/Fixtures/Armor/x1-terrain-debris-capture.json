@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "core": "BSNESv155+",
+  "route": "Native stage select, armor before stage entry; controlled breakable map placements, natural player movement.",
+  "scope": "Actor2B updates, emission RNG, head pose hold and camera shake; does not certify whole stage movement or shared small-pool competition.",
+  "files": {
+    "x1-terrain-stage1-armor-terrain.csv": "1d15da092b5bbbf927f65a7bfa276f77db1b912af522f923b6438d2eb69b0eff",
+    "x1-terrain-stage1-terrain-debris.csv": "dd76b8d43c13dd4e3d285fa431965dbea74eaaa8aa56d94508f06c4328b080a3",
+    "x1-terrain-stage1-terrain-debris-births.csv": "05c0ae827332b54437da66ab11b33fcdfc6a9ce7063902e6df8f76c8d6803bb0",
+    "x1-terrain-stage1-terrain-debris-spawns.csv": "f82076dad2f58258b8e5130d53fe8bf96012380062ae5a3d536f177ad5c45acc",
+    "x1-terrain-stage2-armor-terrain.csv": "4ae6938243576a716b812b1820e5bda1a00d4a2450e9f6133e588ef73802460d",
+    "x1-terrain-stage2-terrain-debris.csv": "07df032a090dec64e9db8a8468517df3715cb95f0f897e175d7d634a51d7cfdc",
+    "x1-terrain-stage2-terrain-debris-births.csv": "85563b115c512c5282a41f4e76dfd4faf87b10372fea11114edb8fbdbb985557",
+    "x1-terrain-stage2-terrain-debris-spawns.csv": "8c0fabe8a8725522872b10f030354748e01256bab4666730dbf35719b84af8ec",
+    "x1-terrain-stage2-terrain-shake-reads.csv": "33f058a515c6ba5ba39fb50c16933cedd6324f4d01eae0175c780f0350fdd5be"
+  }
+}
