@@ -26,6 +26,12 @@ public abstract partial class BaseEngine
         BuildPlayerArmorGraphics(source, armor);
         BuildNativePlayerArmorGraphics(armor);
         armor.ReleaseCurrentTexture();
+        foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
+        {
+            armor.CurrentTexture = CreateImageTextureFromAsset($"Sprites.X.{game}NativeArmorPoses.png");
+            BuildExtractedPlayerArmorGraphics(armor, game);
+            armor.ReleaseCurrentTexture();
+        }
         armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.X2GigaCrush.png");
         BuildGigaCrushPlayerGraphics(armor);
         armor.ReleaseCurrentTexture();
@@ -89,6 +95,24 @@ public abstract partial class BaseEngine
                     }
             }
             nativePlayerArmorFrames[pose] = layers;
+        }
+    }
+
+    internal void BuildExtractedPlayerArmorGraphics(SpriteSheet armor, OriginalGame game)
+    {
+        foreach (var entry in ExtractedArmorPoseLayers.Frames.Where(entry => entry.Game == game))
+        {
+            var frame = armor.AddFrame(entry.Source, Consts.HITBOX);
+            frame.SourceBox = entry.Source;
+            foreach (var pose in NativeArmorPoseAtlas.Poses.Keys.Where(pose => pose.Upward == entry.Upward && pose.Image == entry.Image))
+            {
+                if (entry.Part == ArmorParts.None)
+                {
+                    if (pose.Game == game) nativePlayerBlueFrames[pose] = frame;
+                }
+                else if (nativePlayerArmorFrames.TryGetValue(pose, out var layers))
+                    layers[(entry.Part, game)] = frame;
+            }
         }
     }
 

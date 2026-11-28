@@ -106,3 +106,19 @@ The ordinary X3 stage scanner and capsule acquisition/controller policies remain
 open. The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.
+
+The special-pose native-layer override now replaces73 X2 and120 X3 authored
+layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.
+X2 helmet/body/boots images95..98 still need validated references. This does not
+close the ordinary-pose or all-three-armors visual audit.
+
+New static X3 helmet receipts distinguish two features: stage-entry map resources
+are gated at00:A223..A25A (helmet01, nonzero stage and resource-table entry,
+checkpoint0,1FE1/02 clear), while stage-select status indicators use03:84B1..86E8 and independent
+actor0DD8. Do not implement the latter as an in-stage scanner. Special-weapon
+costs04:A55A..A5D8 have distinct base (helmet+body) and charged-extra (helmet-only)
+discounts. Only Hyper Charge's existing specialized spending currently applies
+its relevant discount; generic authored weapons must retain their own cost policy.
+The reviewed DB06 resource table is nonzero at indices0..7, then zero through13;
+the additional stage0 rejection leaves indices1..7. Verify this association before
+assuming a scanner animation is eligible on all eight Maverick stages.

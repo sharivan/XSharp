@@ -505,6 +505,41 @@
           "interpretation": "Idle initialization resets chip usage (+C2 bit 01), loads its image and returns before testing fresh Jump. This entry must finish before a one-frame preparation Jump."
         },
         {
+          "address": "00A223",
+          "length": 56,
+          "bytes": "ADE11F8902D025ACAE1FF020B93589F01BADD11F8901F014AD181FD00FA098207AB4206281A0CE207AB48009B94389F007A8207AB4206281",
+          "sha256": "7D7E62A71A3EA97251500B084B980BB1C8B6DF7FCD49B2BDC62AF1C4FA843767",
+          "interpretation": "Stage-entry scanner resource gate: reject1FE1/02, stage0, zero06:8935 stage-table entry, missing helmet1FD1/01, or nonzero checkpoint1F18. Accepted path queues resource lists98 thenCE; this is separate from the stage-select helmet indicator controller."
+        },
+        {
+          "address": "068935",
+          "length": 28,
+          "bytes": "9A9C9EA0A2A4A6A80000000000006600326674000000000074740000",
+          "sha256": "D8DEA00D7F78208C397B6FDDD62719FD646BA62972F512D10EA1810085A5BA14",
+          "interpretation": "DB06 stage-entry resource selectors: primary14 bytes are9A/9C/9E/A0/A2/A4/A6/A8/00/00/00/00/00/00; the separate stage0 rejection leaves nonzero indices1..7. Do not assume all eight Maverick stages pass this gate. Secondary14 entries supply ordinary stage resources. B47A reads resource pointers throughDB06, not code bank00."
+        },
+        {
+          "address": "0384B1",
+          "length": 568,
+          "bytes": "ADD11F8901F00B0BF4D80D2BA601FCC4842B6BCC84F68418853A85643664386439A9FF8537A9028501C220A9FF7F8D0203A918638D0403A910428D0603E220A9018DA10060A536C537D00DA538F008C639D004A906850160853764386439A9038527A904850160A9400C5E1FA2309E3000A5270BF400002B186944228D86002BC6271004A906850160ADC11EF0034CC785AD831EF000A636E437F010863764386439A9038527A9048501806ABD0C9C1006C9FFD061805BA9400C5E1FBD0C9C0A187D0C9C38E903A8A538C902F02FC901F017B97E9C20D2850980227BE90020D085E638A91085398024B97F9C202F860980227BE900E638A91085398010B9809C208C860980227BE90064386439A902850160A9028501A9401C5E1F20D18560606048BD0C9CC908F049C907F03EC906F033C905F028C904F01DC903F012C902F007ADD41F8901802FADD41F89028028ADD41F89048021ADD41F8908801AADD41F89108013ADD41F8920800CADD41F89408005ADD41F8980D003681A60686048BD0C9CC908F049C907F03EC906F033C905F028C904F01DC903F012C902F007ADD71F8901802FADD11F89108028ADD71F89088021ADD71F8902801AADD11F89208013ADD71F8904800CADD11F89408005ADD11F8980D003681A60686048BD0C9CC908F049C907F03EC906F033C905F028C904F01DC903F012C902F007ADD71F8910802FADD11F89088028ADD71F89208021ADD71F8980801AADD11F89048013ADD71F8940800CADD11F89018005ADD11F8902D003681A606860",
+          "sha256": "08AEBA7C4AF67FB13F388605F9D62642E7D53271B42F5A97035E6B00C4318AF0",
+          "interpretation": "Stage-select helmet indicator: helmet01 gates independent actor0DD8. Selection changes clear substates, schedule four resource updates47..44, then rotate heart/tank/armor status with16-update dwell. Heart bits use1FD4; tank bits use1FD7; armor/chip bits use1FD1/1FD7. This is called from00:C446 and does not describe the stage-entry map animation."
+        },
+        {
+          "address": "04A55A",
+          "length": 127,
+          "bytes": "5A08C220E21029FF008D0600AE0B0AF065BD52B38D0200ADD11F290500C90500D0034E0200BDB91F29FF3FF04D38ED02001003A900000900C09DB91F9C0400AD060029FF00C90400D02CBD68B38D0200ADD11F890100F0034E0200BDB91F29FF3F38ED02001003A900000900C09DB91FA90B008D0400287A1860287AE20360",
+          "sha256": "32612EF7A99D92FE6692D26FF9CE539766F6BDA9FFC43BD268ADB9C791A85332",
+          "interpretation": "Special-weapon energy spend: mask05 (helmet+body) halves base cost at06:B352 withLSR; positive remaining energy admits spending and underflow clamps to zero. Charge request04 subtracts extra06:B368 cost, halved by helmet01 alone. These are two distinct discounts; custom pay-on-press weapons do not inherit them automatically."
+        },
+        {
+          "address": "06B352",
+          "length": 44,
+          "bytes": "0005000100010001000100010001000100010004000000000001000000020002800100000002000200000000",
+          "sha256": "651F3EAD2EAE38A189F7FAD92426D8A054A0E8BA935C98D38A0AFF201DB36C82",
+          "interpretation": "Special-weapon basic and additional charged cost words; indexed by equipped weapon byte0A0B. Additional table startsB368. Units are native fractional resource units, not whole HUD points."
+        },
+        {
           "address": "04A95B",
           "length": 57,
           "bytes": "A5B6D011ADD11F8908F00AA502C906F007C908F003A90160C220A55CC97503E220D00DADD71F8980F0EBA90114C2F0E522E3C904B0DFA90060",

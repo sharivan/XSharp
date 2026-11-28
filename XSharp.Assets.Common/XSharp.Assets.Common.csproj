@@ -3,6 +3,8 @@
   <ItemGroup>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2GigaAmbient.png"><LogicalName>Sprites.X.X2GigaAmbient.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2GigaCrush.png"><LogicalName>Sprites.X.X2GigaCrush.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2NativeArmorPoses.png"><LogicalName>Sprites.X.X2NativeArmorPoses.png</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3NativeArmorPoses.png"><LogicalName>Sprites.X.X3NativeArmorPoses.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X1TerrainDebris.png"><LogicalName>Sprites.X.X1TerrainDebris.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X[small].png"><LogicalName>Sprites.X.X[small].png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X.png"><LogicalName>Sprites.X.ArmorAtlas.png</LogicalName></EmbeddedResource>
