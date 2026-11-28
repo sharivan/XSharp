@@ -9,6 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class Program
 {
+    private static ControllerHotplugSmoke.Provider? controllerSmokeProvider;
     [STAThread]
     private static int Main(string[] args)
     {
@@ -80,6 +81,7 @@ internal static class Program
                     host.RegisterSpecialWeapon(new("spark", "Spark", 5, 2), _ => true);
                 }
             };
+            if (args.Contains("--controller-hotplug")) controllerSmokeProvider = new();
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
@@ -95,6 +97,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (controllerSmokeProvider != null) return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
             if (args.Contains("--x2-giga-crush")) return X2GigaCrushSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys,capturePath);
             if (args.Contains("--x3-hyper-charge")) return X3HyperChargeSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
@@ -923,6 +926,8 @@ internal static class Program
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
+        protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()
+            => controllerSmokeProvider ?? base.CreateJoystickProvider();
         public Action? BeforePresent { get; set; }
         protected override void Present() { BeforePresent?.Invoke(); base.Present(); }
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)

@@ -1,0 +1,29 @@
+namespace XSharp.Engine.Input;
+
+/// <summary>The existing gamepad layout, with atomic reads and safe sparse-button handling.</summary>
+internal static class JoystickInputMapper
+{
+    internal static Keys Read(IJoystick joystick)
+    {
+        joystick.Poll();
+        var state = joystick.GetCurrentState();
+        var buttons = state.Buttons;
+        bool reverse = joystick.Capabilities.ButtonCount == 14;
+        bool Down(int index) => buttons != null && index < buttons.Length && buttons[index];
+        Keys keys = Keys.NONE;
+        if (Down(reverse ? 0 : 2)) keys |= Keys.SHOT;
+        if (Down(reverse ? 1 : 0)) keys |= Keys.JUMP;
+        if (Down(reverse ? 2 : 1)) keys |= Keys.DASH;
+        if (Down(7)) keys |= Keys.START;
+        var pov = state.PointOfViewControllers;
+        if (pov != null && pov.Length != 0)
+            keys |= pov[0] switch
+            {
+                0 => Keys.UP, 4500 => Keys.UP | Keys.RIGHT, 9000 => Keys.RIGHT,
+                13500 => Keys.RIGHT | Keys.DOWN, 18000 => Keys.DOWN,
+                22500 => Keys.DOWN | Keys.LEFT, 27000 => Keys.LEFT,
+                31500 => Keys.LEFT | Keys.UP, _ => Keys.NONE
+            };
+        return keys;
+    }
+}

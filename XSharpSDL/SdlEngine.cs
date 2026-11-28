@@ -132,17 +132,13 @@ public abstract class SdlEngine : BaseEngine
         keyboard.Acquire();
         return new DX9Keyboard(keyboard);
     }
+    protected override IJoystickProvider CreateJoystickProvider() => new DirectInputJoystickProvider(directInput);
+
     protected override IJoystick CreateJoystick()
     {
-        var devices = directInput.GetDevices(SharpDX.DirectInput.DeviceType.Gamepad, DeviceEnumerationFlags.AllDevices);
-        if (devices.Count == 0)
-            devices = directInput.GetDevices(SharpDX.DirectInput.DeviceType.Joystick, DeviceEnumerationFlags.AllDevices);
-        if (devices.Count == 0)
-            return null;
-        var joystick = new Joystick(directInput, devices[0].InstanceGuid);
-        joystick.Properties.BufferSize = 2048;
-        joystick.Acquire();
-        return new DX9Joystick(joystick);
+        var provider = CreateJoystickProvider();
+        var devices = provider.GetDevices();
+        return devices.Count == 0 ? null : provider.Open(devices[0]);
     }
 
     public override bool IsFocused() => Control.ContainsFocus;
