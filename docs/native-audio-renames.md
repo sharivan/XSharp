@@ -102,6 +102,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac` | `x2-3B-disk-boy-disk-throw.flac` |
 | X2 | `8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac` | `x2-3E-disk-boy-shield-break.flac` |
 | X2 | `d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac` | `x2-41-hanged-reploid-projectile-impact.flac` |
+| X2 | `591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764.flac` | `x2-59-item-tracer-target-lock.flac` |
 | X2 | `afd1c591a7000264bc5655c946317833d55bca07a28e577db94fa0eaaafe3150.flac` | `x2-5A-stage-exit-unavailable.flac` |
 | X2 | `a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac` | `x2-5D-sea-canthller-gate-movement.flac` |
 | X2 | `e49ccb979e6a4928dfffd02038292bf52a19e8b35c415b4b0bb066b21dc6cad0.flac` | `x2-5E-sole-solar-primary-beam.flac` |
@@ -138,4 +139,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 
-Current inventory: 125 renamed audio files and 125 renamed individual manifests.
+Current inventory: 126 renamed audio files and 126 renamed individual manifests.

@@ -96,7 +96,12 @@ Continue the original complete armor requirements: mixed parts, correct X1 dash
 admission, native X3 basic buster and normal/enhanced chips, original-code nuances
 including Neon Jump, startup profile/environment/convar wiring and runtime
 console controls. Review the actual current implementation before claiming any
-remaining subsystem complete. X2 Item Tracer work is parked in
-`tools/parity/item_tracer_probe.py` and the uncommitted capture-host flag; its
-initial energy setup5C00 was not a successful scanner reference (native ownership
-initialization uses4000). Do not stage this prototype with unrelated fixes.
+remaining subsystem complete. X2 Item Tracer is now implemented; see
+`docs/parity/x2-item-tracer/README.md`. Reinspection proved that the earlier
+5C00 experiment was a successful302-update scanner trace, not a bouncing-buster
+reference. Directory00:F90D maps id02 to01:8963; the bounce controller is id06.
+The4000 ownership-only experiment correctly emitted nothing. Native head-capsule
+acquisition writes FF to1FCD, and the HUD clamps a filled resource to5C.
+The ordinary X3 stage scanner and capsule acquisition/controller policies remain
+open. Also verify the X2 combined arms/boots ladder-speed rule noted in the
+original manual against its native movement code before closing the armor audit.

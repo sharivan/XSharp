@@ -9,6 +9,7 @@
   <ItemGroup>
     <None Include="../docs/parity/command-dash/*" Link="Fixtures/CommandDash/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-gunvolt/*" Link="Fixtures/GunVolt/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x2-item-tracer/*" Link="Fixtures/ItemTracer/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/armor-poses/x1-charge-particles.json" Link="Fixtures/Armor/x1-charge-particles.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

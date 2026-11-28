@@ -164,7 +164,8 @@ are **not implemented by the initial-hit damage rules**.
 
 - Native OAM/pose-clock parity and per-part pixel comparison for all special
   poses. Independent trilogy atlas layers are now active, as described below.
-- X2 helmet abilities and X3 stage scanner. X1 head pose hold, camera shake and
+- X3 stage scanner. X2 Item Tracer is implemented and validated below.
+  X1 head pose hold, camera shake and
   native terrain debris/RNG are implemented below; global small-slot competition
   and recycled native slot fractions remain high-precision-host work.
   X3 enhanced-helmet passive recovery is implemented below.
@@ -188,6 +189,25 @@ are **not implemented by the initial-hit damage rules**.
 
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
+
+## X2 helmet Item Tracer
+
+Equipping an X2 helmet unlocks `item_tracer` for the native X2 menu, ordinary
+weapon cycling or host selection, including mixed-family equipment:
+
+```csharp
+engine.EquipArmor(ArmorParts.Helmet, new(OriginalGame.X2));
+engine.TrySelectWeapon(BaseEngine.ItemTracerWeaponId);
+```
+
+Use the ordinary Shot action. The source controller scans, acquires the first
+active hint marker, homes using integer CX4 vector arithmetic, signals the
+location and blinks out. It costs no energy and allows one active cursor.
+All302 original controller updates match the scoped source capture. The ten
+native images, sound59, save-state behavior and old imported Sponge hint marker
+pass integrated checks. The exporter also emits editable
+`info_item_tracer_target` entities. See [source and validation](../parity/x2-item-tracer/README.md)
+for regeneration, corrected earlier annotations and precision limits.
 
 Giga availability follows the equipped X2 body, including after console/host part
 swaps. Its unlocked resource is retained for later re-equipping, but a full saved
@@ -1416,7 +1436,9 @@ vertical preparation anchoring. `$01:88ED` follows integer X for both kinds, but
 skips the Y write only for id01; full id03 preparation follows integer Y as well.
 All coordinate fractions are retained. Reflection uses the stationary selector3
 burst at `$01:8714/8BB9`, followed by routine08/state04 removal. The unrelated
-id02 bounce dispatcher at `$01:884B` must not be used for full id03 shots.
+id06 bounce dispatcher at `$01:884B` must not be used for full id03 shots.
+The directory at `$00:F90D` maps id02 to Item Tracer `$01:8963`; an earlier
+annotation identifying id02 as the bounce dispatcher was incorrect.
 
 Source sound02 starts/stops the charge, both upgraded emissions request06 and
 the retained X2 second shot periodically requests07. Charge effects remember

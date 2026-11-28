@@ -287,6 +287,14 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                         break;
                     }
 
+                    case 0x01:
+                        if(Type==1&&info.eventId==0x3B)
+                        {
+                            props.origin=new Vector(info.xpos,info.ypos);
+                            writer.AddEntity("info_item_tracer_target",props);
+                        }
+                        break;
+
                     case 0x02:
                         switch (info.eventId)
                         {

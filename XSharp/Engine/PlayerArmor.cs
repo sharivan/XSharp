@@ -70,7 +70,8 @@ public abstract partial class BaseEngine
         if (session.ArmorEquipment != null)
             EquipArmor(part, new(PlayerArmor.SourceGame ?? PlayerProfile.SourceGame ?? OriginalGame.X2));
         else session.Armor |= part;
-        if (part == ArmorParts.Body) {SynchronizeArmorWeapons();Player?.RefreshEquipmentPalette();}
+        SynchronizeArmorWeapons();
+        if (part == ArmorParts.Body) Player?.RefreshEquipmentPalette();
         return true;
     }
 }

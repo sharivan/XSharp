@@ -14,6 +14,7 @@ public abstract partial class BaseEngine
     internal void PrepareNativeArmorWeapons()
     {
         PrepareNativeHyperCharge();
+        PrepareNativeItemTracer();
         if(!specialWeapons.ContainsKey(GigaCrushWeaponId))
         {
             RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x2-giga-crush.json"),
@@ -33,6 +34,7 @@ public abstract partial class BaseEngine
     internal void SynchronizeArmorWeapons()
     {
         SynchronizeHyperCharge();
+        SynchronizeItemTracer();
         if(nativeGigaCrushRegistered&&UsesX2Body)TryUnlockWeapon(GigaCrushWeaponId);
     }
     internal bool CanAllocateGigaWeapon => Entities.Count<Consts.MAX_ENTITIES &&
