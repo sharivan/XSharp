@@ -6,28 +6,84 @@
       "VelocityY": 320,
       "IdleFrame": 12,
       "RiderFrame": 11,
-      "VelocityX": 0
+      "VelocityX": 0,
+      "Thrusters": [
+        {
+          "Selector": 0,
+          "Visible": true
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        }
+      ]
     },
     {
       "Flags": 0,
       "VelocityY": 0,
       "IdleFrame": 16,
       "RiderFrame": 15,
-      "VelocityX": 384
+      "VelocityX": 384,
+      "Thrusters": [
+        {
+          "Selector": 1,
+          "Visible": true
+        },
+        {
+          "Selector": 3,
+          "Visible": true
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        }
+      ]
     },
     {
       "Flags": 0,
       "VelocityY": -320,
       "IdleFrame": 14,
       "RiderFrame": 13,
-      "VelocityX": 0
+      "VelocityX": 0,
+      "Thrusters": [
+        {
+          "Selector": 2,
+          "Visible": true
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        }
+      ]
     },
     {
       "Flags": 64,
       "VelocityY": 0,
       "IdleFrame": 16,
       "RiderFrame": 15,
-      "VelocityX": -384
+      "VelocityX": -384,
+      "Thrusters": [
+        {
+          "Selector": 1,
+          "Visible": true
+        },
+        {
+          "Selector": 3,
+          "Visible": false
+        },
+        {
+          "Selector": 3,
+          "Visible": true
+        }
+      ]
     }
   ],
   "Routes": [

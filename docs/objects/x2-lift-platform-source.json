@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "regenerate": "python tools/parity/extract_lift_platform_source.py",
+  "animationTable": "2FCFD4",
+  "scope": "Source-backed presentation and route requests; not certification of original pool pressure or whole-scene scheduler parity.",
+  "spans": [
+    {
+      "address": "80DA97",
+      "length": 26,
+      "sha256": "06490CB45C081E65A108240B02DBC22C8FA026826261CD86A86BEBF48084F9F8",
+      "purpose": "40-entry stage-effect pool, 32 bytes per entry"
+    },
+    {
+      "address": "80D008",
+      "length": 37,
+      "sha256": "45AA25BE95AC6293960DEB512302346633C6C248B4587788C3F19266B7903A79",
+      "purpose": "Stage-effect dispatch through80:F653"
+    },
+    {
+      "address": "80F673",
+      "length": 2,
+      "sha256": "E8E6F8E2E6A3BDA037C0D4FA6ABE2D9715C437AE3DB7674021D972C2AB884D0F",
+      "purpose": "Effect10 dispatch entry to80:F72B"
+    },
+    {
+      "address": "80F72B",
+      "length": 5,
+      "sha256": "FE4764C306037F625979163A4BDC846AD97C5610563F03AAE8CBB1C239118051",
+      "purpose": "Trampoline to03:EAC3"
+    },
+    {
+      "address": "03EAC3",
+      "length": 64,
+      "sha256": "2B745923B9FBA4A9F440FD2866AAB3A014B7F47925E05D735DD3A52090396F02",
+      "purpose": "Effect initialization from DB06 E7EF, four-byte subtype rows"
+    },
+    {
+      "address": "06E88B",
+      "length": 12,
+      "sha256": "1622F5C88CAE37C85FC5CDE226F321AA6370F2699EAF62BCA5CAB7FAAD51204D",
+      "purpose": "Subtypes27/28/29: graphics9D, sheet7E, selectors0/3/4, attribute02"
+    },
+    {
+      "address": "03EB98",
+      "length": 27,
+      "sha256": "743BA60CB1EB16B4426D07DB65AAB81E51561F7973995075ED7FEA9DF4AD6A2A",
+      "purpose": "State0C consumes pending selector, otherwise advances animation; byte03 gates draw"
+    },
+    {
+      "address": "29B824",
+      "length": 90,
+      "sha256": "DC68036C80B7817560D80662FAF6617484E58B6A4059F6FA05A431A86F027DFE",
+      "purpose": "All-or-nothing helper allocation; third helper sets mirror40"
+    },
+    {
+      "address": "29B9BA",
+      "length": 47,
+      "sha256": "0A3A684111E0E6867617703543F3F667FCE1EFA84CDC1895BFC0A992BC6A86D4",
+      "purpose": "Parent removal clears helper entries; position synchronization copies integer X/Y"
+    },
+    {
+      "address": "29BA18",
+      "length": 44,
+      "sha256": "B2602521C818BCF358E99EA901CFBA20A433E75FEEA9B8AB1E51DB9ED0A5D235",
+      "purpose": "Three selector/visibility requests from06:DBCD"
+    },
+    {
+      "address": "06DBCD",
+      "length": 32,
+      "sha256": "AB99FE14672AF52FF16C7A85FB106E52E3791A841E47C0310164B450F773B56C",
+      "purpose": "Up/right/down/left helper selector and visibility pairs"
+    }
+  ]
+}
