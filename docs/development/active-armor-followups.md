@@ -1,0 +1,88 @@
+# Active armor investigation and requested follow-ups
+
+The full armor goal remains active. This is an ordering/evidence record, not a
+claim that the original-game parity work has been completed. Keep each validated
+milestone committed and merged locally; do not push. Preserve local launch edits.
+
+## Current stage: armor presentation and X1 upgraded buster
+
+- Command dash is implemented and merged: feature commit `0fc4d930`, master
+  merge `17306fdf`. All three games use the native12-update double-tap parser;
+  X3 boots include double Up. See `docs/parity/command-dash/README.md`.
+- Common atlas packing now has a generated ownership audit:75 poses x3 families
+  x4 parts =900 crops. `tools/parity/audit_common_armor_crops.py` preserves full
+  owned connected components, excludes unregistered neighboring blue poses and
+  refuses interleaved foreign pixels/ambiguous ties. Real GPU validation passed
+  all900 crops. This is a packing correction, not proof that all authored armor
+  poses/positions/colors match each ROM. Special poses and all three native armor
+  comparisons remain part of the user's requested review.
+- X1's charge particles previously used legacy presentation. New native66-frame
+  assets are composed from ROM/OAM/CGRAM matches. The195-update native trace
+  confirms the6F/70/71 sheets and palette0/2/3, with pink maximum charge.
+  Source controller is `$81:A1B5..A21D`; stage changes test post-player countdown
+  50/01 and retain the image clock. The hosted effect-origin correction passed:
+  all195 source updates match the live effect clock/stages. Graphics validation
+  passed391 tests (one existing skip) and30 real D3D9 image tests.
+- The user's damage reference is **X1 Gun Volt**. Test far, near, point blank,
+  airborne, and ordinary shots after the upgraded shot. Use a precharged native
+  state close to the target for efficient repeated experiments, and adopt this
+  reusable-state method in future native tests.
+  Prefer unthrottled/fast-forward native execution (clock/audio/VSync throttles
+  disabled), retaining every simulation update and required consecutive PPU data.
+- `tools/parity/capture_x1_gunvolt.py` prepared the encounter through Stage Select
+  ->native Mandrill stage6 initialization with arms already equipped ->controller
+  walking/charging. It saved `gunvolt-ready.State` and per-case charged states.
+  Only player invulnerability C13 is held; no target/shot/collision/position/RNG
+  state is forced. The first full capture completed successfully. Private output:
+  `%TEMP%/xsharp-armor-research/X1-gunvolt-damage-20261128`.
+- **Confirmed missing behavior:** besides the three projectile02 wave components,
+  the original creates weapon1D (`$81:9D3D..9D58`, wrapper `$80:F772`, controller
+  `$83:A59B..A604`). It follows integer player XY, retains initial facing,
+  clears damage flag30 each update, advances sprite54 animation0, and selects
+  its collider through `$86:C04E + (flags &7F)`. Gun Volt receiver3 gives this
+  entity1 damage repeatedly; the three wave components each give4. Do not
+  compensate for this missing entity with a blanket wave-damage multiplier.
+- Muzzle animation table is `$AF:C93F`, script `$AF:C941`: entries
+  `(1,00,0),(1,04,1),(2,08,2),(3,0C,3),(3,10,4),(1,14,5),(1,18,6),(1,98,6)`.
+  Initialization advances immediately, so the first published frame has flag04.
+  Terminal98 retires before collision/draw. Body frames/colliders must be adapted
+  together with the weapon's repeat-contact behavior.
+- Native Gun Volt has16 HP and receiver3 (damage row `$86:EFD7`). Captured far
+  and near wave hits deal4+4+4; subsequent lemons deal1 each. At point blank,
+  weapon1D hit once on each of updates0..5, then wave hits at6/7/8 killed it.
+  Air-low hit all three wave components; air-high hit two in this capture.
+  These are controlled experiments, not a full-stage parity claim.
+
+## Requested after the current stage
+
+1. Implement GodMode: invincibility with normal physical motion; remember the
+   last safe position supported by a solid **world tile**, and restore it on
+   abyss entry. Enemy captures/paralysis must not affect GodMode or NoClip;
+   check existing captures when either mode is enabled.
+2. Investigate camera jitter reported in Sponge against the original. Review
+   differences across X1/X2/X3 and separate camera profiles where justified.
+3. Implement editor/script/I/O entity `env_shake`, with adjustable intensity.
+   Native periodic shaking in X2 Gator is the default behavior reference.
+   Separate presentation shake from normal camera-follow motion.
+4. Audit additional trigger side effects across all maps of all three games.
+   The exporter should automatically give each identified trigger an output
+   `Trigger` invoking an identifiable empty script, retaining its standard action.
+   Record source addresses and behavior. Supply a regenerable script/tool that
+   fills analyzed actions with the developed native-based script code, leaving
+   unreviewed actions explicit instead of inventing behavior.
+5. Add reusable entity-driven tile and palette animation. Preserve/extract native
+   animation data, selectors, clocks and trigger/state dependencies. Audit all
+   X1/X2/X3 maps, reproduce their animations in the exported counterparts, and
+   make the level extractor regenerate the animation entities and required data.
+   Prefer entities over per-map scripts for this reusable system.
+
+## Other armor goal work remains
+
+Continue the original complete armor requirements: mixed parts, correct X1 dash
+admission, native X3 basic buster and normal/enhanced chips, original-code nuances
+including Neon Jump, startup profile/environment/convar wiring and runtime
+console controls. Review the actual current implementation before claiming any
+remaining subsystem complete. X2 Item Tracer work is parked in
+`tools/parity/item_tracer_probe.py` and the uncommitted capture-host flag; its
+initial energy setup5C00 was not a successful scanner reference (native ownership
+initialization uses4000). Do not stage this prototype with unrelated fixes.

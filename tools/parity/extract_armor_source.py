@@ -11,6 +11,7 @@ from pathlib import Path
 
 SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
+        (0x81A1B5, 0x81A21E, "X1 charge-particle actor01: initialize sheet6F, palette0 and animation0; retain the image clock across countdown50 -> sheet70/palette2 and arms/countdown01 -> sheet71/palette3. Copy integer player XY and facing/priority; retire when player charge phase becomes zero."),
         (0x819712, 0x819789, "Command dash: boots08/control-lock gates; fresh Left/Right mask03 arms +53/+54 with timer0C at+51. Matching fresh edge is tested before DEC. Rejected/opposite edges do not reload the timer. Accepted wall/ground requests return before decrement; ground request clears button-origin latch7E/40. Ground state admission00/02/04/0A and facing obstruction query."),
         (0x819D1A, 0x819D3D, "Dash continuation: command origin requires held forward direction from69/40; button origin requires held Dash and rejects the opposite direction. Native Left/Right bits02/01."),
         (0x8184BC, 0x81851D, "Rising jump head contact calls9E97. Successful helmet break enters substate04, timer02 and camera shake0F without clearing VY; impact and two following countdown updates hold the existing animation and do not move."),

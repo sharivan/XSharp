@@ -2,6 +2,12 @@
 
 
 def charge_particle_probe(game):
+    if game == "X1":
+        # The native small-effect ABI is shared; X1 uses a different pool,
+        # player countdown/phase bytes and camera. Inventory is the only write.
+        return charge_particle_probe("X2").replace("0xB48", "0xC98").replace("0x1FD0", "0x1F99").replace(
+            "0xA2F", "0xBFF").replace("0xA30", "0xC00").replace("0x1E5D", "0x1E4D").replace(
+            "0x1E60", "0x1E50").replace("X2-charge", "X1-charge")
     if game not in ("X2", "X3"):
         raise ValueError("Charge particle capture targets the pinned X2/X3 revisions")
     return r'''

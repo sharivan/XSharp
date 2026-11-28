@@ -14,23 +14,25 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
-    [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
     public void NativeParticleActorKeepsTheOriginalCycleAcrossStagesAndIgnoresExtraRenderCalls(OriginalGame game)
     {
         var player = PrepareEquippedX3Arms();
         engine.EquipArmor(XSharp.Engine.Games.ArmorParts.Arms, new(game));
         player.Origin = (128, 128);
         engine.Camera.NoConstraints = true; engine.Camera.SetOrigin((128, 112), false);
-        var update = typeof(Player).GetMethod("UpdateNativeChargeEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var update = typeof(Player).GetMethod(game==OriginalGame.X1?"UpdateX1ChargeEffects":"UpdateNativeChargeEffects", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var postRender = typeof(Sprite).GetMethod("OnPostRender", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var trace = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor",
-            game.ToString().ToLowerInvariant() + "-charge-particles.csv")).Skip(1).Select(line => line.Split(',')).ToArray();
+            game.ToString().ToLowerInvariant() + "-charge-particles.csv")).Skip(1).Select(line => line.Split(','))
+            .Where(row=>game!=OriginalGame.X1||row[4]=="1").ToArray();
         ChargingEffect? effect = null;
         for (int age = 0; age < trace.Length; age++)
         {
             byte phase = byte.Parse(trace[age][18], System.Globalization.CultureInfo.InvariantCulture);
             byte counter = byte.Parse(trace[age][17], System.Globalization.CultureInfo.InvariantCulture);
-            player.RestoreNativeBusterCharge(new(counter, phase, phase == 4 ? (byte)4 : phase == 6 ? (byte)2 : (byte)1,
+            if(game==OriginalGame.X1)player.RestoreX1BusterCharge(new(counter,phase,counter>80?(byte)3:counter>1?(byte)2:(byte)1,1,0,true));
+            else player.RestoreNativeBusterCharge(new(counter, phase, phase == 4 ? (byte)4 : phase == 6 ? (byte)2 : (byte)1,
                 1, 0, phase >= 8 ? (byte)1 : (byte)0, phase >= 8 ? (byte)1 : (byte)0));
             update.Invoke(player, null);
             if (age == 0)
@@ -48,10 +50,11 @@ public sealed partial class LadderGapPhysicsTests
             for (int draw = 0; draw < 3; draw++) postRender.Invoke(effect, null);
             Assert.Equal(before, effect.FrameCounter); Assert.Equal(image, effect.NativeParticleImage);
         }
-        player.RestoreNativeBusterCharge(new(201, 0, 1, 2, 4, 0, 2));
+        if(game==OriginalGame.X1)player.RestoreX1BusterCharge(default);
+        else player.RestoreNativeBusterCharge(new(201, 0, 1, 2, 4, 0, 2));
         update.Invoke(player, null);
         Assert.Null(player.ChargingEffect);
-        Assert.Equal(2, player.NativeBusterChargeState.SecondStored);
+        if(game!=OriginalGame.X1)Assert.Equal(2, player.NativeBusterChargeState.SecondStored);
     }
 
     [Theory]

@@ -1,5 +1,40 @@
 # Player armor implementation
 
+## Common crop ownership and native X1 charge particles
+
+The shared halo/midpoint crop still captured the previous gauntlet during X3
+dash shooting and cut its gun tip. Known common poses now use part/family-specific
+bounds from `tools/parity/audit_common_armor_crops.py`:75 poses, three families and
+four parts =900 cells. The audit assigns whole palette-visible connected
+components to pose owners and retains unregistered blue poses as exclusions.
+Ambiguous ties/interleaved foreign pixels stop generation. Empty layers use a
+checked transparent texel. Pivots/hitboxes stay unchanged. All900 cells pass real
+indexed-D3D9 ownership/pixel-count checks. This fixes packing; complete original
+pose/position/palette equivalence remains under review for all three armors.
+
+X1 arms now use66 native particle images from labelled ROM assemblies matched to
+consecutive OAM and captured CGRAM. Source `$81:A1B5..A21D` changes sheets6F/70/71
+and palettes0/2/3: post-player countdown50 changes the sheet;01 selects the pink
+maximum-charge palette. Changes retain the22-image, one-update loop. Particles
+follow integer Player XY instead of the old hitbox-center offset. Assets are
+precached from the common asset-only assembly. The receipt is
+`docs/parity/armor-poses/x1-charge-particles.json`. Model and real Player effect
+tests compare195 original updates and verify extra renders do not advance time.
+
+Validation:391 armor/presentation tests passed (one existing skip), and30 real
+D3D9 image tests passed, including900 common crops,66 X1 particle cells, native
+special-pose crops and the dash-shoot regression. Regeneration:
+
+```text
+python tools/parity/audit_common_armor_crops.py --check
+python tools/parity/extract_charge_particle_sprites.py --rom <X1-USA-ROM> --game X1 --capture <native-particle-capture> --check
+```
+
+Gun Volt damage is a separate investigation: original weapon1D is a missing
+player-following muzzle effect with repeated close contacts. Increasing all wave
+damage would not reproduce it. See [active follow-ups](active-armor-followups.md)
+for source evidence and the remaining requested work.
+
 Direction command dash (double Left/Right, plus double Up with X3 boots) now uses
 the original twelve-update parser and separate command-origin continuation. See
 [the command dash investigation](../parity/command-dash/README.md) for exact timing,
@@ -128,7 +163,8 @@ are **not implemented by the initial-hit damage rules**.
   native terrain debris/RNG are implemented below; global small-slot competition
   and recycled native slot fractions remain high-precision-host work.
   X3 enhanced-helmet passive recovery is implemented below.
-- X1 full gun-pose projection, native charge particles and contact artwork.
+- X1 full gun-pose projection and contact artwork. Native charge particles are
+  now integrated as described in the latest presentation milestone below.
   X3 chip Hyper Charge is integrated below. X1 charge/wave and normal X2/X3
   stored-shot controllers now have host adapters, as described below.
 - X2/X3 full gun-pose/OAM projection, airborne wall/dash interruptions, projectile
@@ -1410,15 +1446,17 @@ cancellation. These tests validate state and audio requests; they do not claim
 new live BizHawk audio/PPU parity captures or completed native charge-particle
 colors and firing-pose presentation.
 
-The packed common-pose atlas needs a bounded armor margin. The blue dash crop
+The initial packed common-pose repair used a bounded armor margin. The blue dash crop
 is `(34,341,38,26)`; expanding it blindly by four pixels samples the preceding
 pose and crosses row369 into the next panel. During precache, the armor builder
-now bounds the margin by midpoints to adjacent disjoint poses and by the common
+bounded the margin by midpoints to adjacent disjoint poses and by the common
 panel edge. It retains the original pose pivot, so the extra armor area does
 not shift the layer. Source-box tests exercise the production builder, and the
 Direct3D9 indexed-crop checks use the bounded dash cell. A composed-atlas image
 confirmed removal of the neighboring fragments. This scoped repair does not
-complete the native upgraded firing or upward-dash pose adapters.
+complete the native upgraded firing or upward-dash pose adapters. The later
+900-cell ownership audit below supersedes this midpoint heuristic for known
+common poses; the heuristic remains only for unreviewed/custom source boxes.
 
 ![Bounded dash layers: X1, X2 and X3 rows; base, arms, boots, body and composite columns](images/player-armor-dash-layers.png)
 
@@ -1725,7 +1763,7 @@ be supplied through the adapter's spawn-only `RetainedVelocity`; the general
 host still starts cleared and does not promise exact native pool recycling.
 
 The initial host emission currently uses standing gun offset00. Full walking,
-wall and ladder gun-pose mapping, native X1 charge-particle art, reflection/contact
+wall and ladder gun-pose mapping, reflection/contact
 art and whole-stage replay validation remain open. These limits are separate
 from the verified idle-shot controller and history trace.
 

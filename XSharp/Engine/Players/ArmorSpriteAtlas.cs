@@ -54,7 +54,14 @@ public static class ArmorSpriteAtlas
         int column = family switch { 0 => 0, 1 => 473, _ => 947 };
         Vector offset;
         if (x >= 0 && x < 473 && y >= 0 && source.Bottom < 369)
+        {
             offset = (column, (layer + 1) * 369);
+            // Armor extends differently for each family/part. Shared blue-pose
+            // midpoints can cut a boot while still including a neighbor's arm.
+            // Reviewed packing cells retain whole owned components and exclude
+            // other poses, without changing the source pivot.
+            if (CommonArmorCrops.TryGet(source, slot, game, out var reviewed)) poseCell = reviewed;
+        }
         else
         {
             // Specific poses have a shared local layout inside their family panels.
