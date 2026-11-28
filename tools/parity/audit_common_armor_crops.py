@@ -6,6 +6,7 @@ unregistered blue poses are retained as exclusion owners. Never silently split
 an arm/boot at a rectangle edge to remove a neighboring frame.
 """
 import argparse
+import ast
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -16,17 +17,29 @@ import runpy
 ROOT=Path(__file__).resolve().parents[2]
 
 
+def integer_expression(text):
+    node=ast.parse(text.strip(),mode="eval").body
+    def value(n):
+        if isinstance(n,ast.Constant)and type(n.value)is int:return n.value
+        if isinstance(n,ast.UnaryOp)and isinstance(n.op,ast.USub):return -value(n.operand)
+        if isinstance(n,ast.BinOp)and isinstance(n.op,(ast.Add,ast.Sub,ast.Mult)):
+            a,b=value(n.left),value(n.right)
+            return a+b if isinstance(n.op,ast.Add)else a-b if isinstance(n.op,ast.Sub)else a*b
+        raise ValueError("Nonconstant player frame registration requires review")
+    return value(node)
+
+
 def generate():
     atlas=ROOT/"XSharp/Assets/Sprites/X/X.png"
     reader=runpy.run_path(str(ROOT/"tools/Compare-NativeSpritePixels.py"))["read_png"]
     width,height,pixels=reader(atlas)
     source=(ROOT/"XSharp/Engine/Entities/Player.cs").read_text(encoding="utf-8")
     source=source.split('sequence = spriteSheet.AddFrameSquence("DyingExplosion")')[0]
-    poses=sorted(set(tuple(map(int,m.groups()[2:])) for m in re.finditer(
-        r"sequence.AddFrame\(\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)",source)))
+    poses=sorted(set(tuple(integer_expression(a)for a in m.group(1).split(',')[2:6])
+        for m in re.finditer(r"sequence.AddFrame\(([^)]+)\)",source)))
     poses=[b for b in poses if b[0]<473 and b[1]+b[3]<369]
     palette=set(tuple(map(int,m.groups()))for m in re.finditer(r"new Color\((\d+), (\d+), (\d+), 255\)",source))
-    if len(poses)!=75 or (width,height)!=(1420,3294):
+    if len(poses)!=79 or (width,height)!=(1420,3294):
         raise ValueError("Player registration/atlas layout changed; review the ownership inventory")
 
     def components(ox,oy):
@@ -98,7 +111,7 @@ def generate():
         "        result=new Box(values[index],values[index+1],values[index+2],values[index+3]);return true;", "    }","}",""]
     receipt=dict(schema=1,atlasSha256=hashlib.sha256(atlas.read_bytes()).hexdigest().upper(),
         method="8-connected palette-visible components; registered pose overlap ownership, unregistered blue pose exclusion, no interleaved foreign pixels. Source pivot is unchanged.",
-        scope="75 used common poses, three families and four parts (900 crops). Special poses and original-game art/palette parity require separate review.",
+        scope="79 used common poses, including arithmetic registrations, three families and four parts (948 crops). Special poses and original-game art/palette parity require separate review.",
         excludedBluePoses=unknown,entries=entries)
     return "\n".join(code),json.dumps(receipt,indent=2)+"\n"
 
@@ -111,7 +124,7 @@ def main():
         if args.check:
             if path.read_text(encoding="utf-8")!=content:raise ValueError(f"Stale crop audit: {path}")
         else:path.write_text(content,encoding="utf-8")
-    print("Verified"if args.check else"Generated","900 common armor crops")
+    print("Verified"if args.check else"Generated","948 common armor crops")
 
 
 if __name__=="__main__":main()

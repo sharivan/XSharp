@@ -110,7 +110,10 @@ public sealed partial class LadderGapPhysicsTests
         sheets[names["X"]].AddFrameSquence("ShootWallSliding").AddFrame(new XSharp.Math.Fixed.Geometry.Box(0, 0, 32, 40),
             Consts.HITBOX, 1, true);
         names["X Charging Effects"] = sheets.Count; sheets.Add(effects);
+        var muzzleSheet=new Sheet();muzzleSheet.AddFrameSquence("Muzzle").AddFrame(new XSharp.Math.Fixed.Geometry.Box(0,0,128,128),XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX,1,true);
+        names["X1 Native Arm Muzzle"]=sheets.Count;sheets.Add(muzzleSheet);
         var actions = (Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
+        actions[typeof(X1ArmMuzzleWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X1ArmMuzzleWeapon)){Called=true};
         foreach (var type in new[] {typeof(Weapon),typeof(NativeX3Buster),typeof(ChargingEffect),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon),typeof(X3BusterTrailEffect)})
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var player = CapturePlayer();

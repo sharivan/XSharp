@@ -203,7 +203,11 @@ public partial class CommonEnemyIntegrationTests
         BusterSprites.AddProfiles(sheet);
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string,int>>("spriteSheetsByName")["X Weapons"] = sheets.Count; sheets.Add(sheet);
+        var muzzleSheet=new MemorySheet();
+        muzzleSheet.AddFrameSquence("Muzzle").AddFrame(new Box(0,0,128,128),Box.EMPTY_BOX,1,true);
+        Get<Dictionary<string,int>>("spriteSheetsByName")["X1 Native Arm Muzzle"]=sheets.Count;sheets.Add(muzzleSheet);
         var actions = Get<Dictionary<string,PrecacheAction>>("precacheActions");
+        actions[typeof(X1ArmMuzzleWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X1ArmMuzzleWeapon)){Called=true};
         foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon),typeof(XSharp.Engine.Entities.Effects.X3BusterTrailEffect) })
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         return sheet;

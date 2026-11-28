@@ -4,11 +4,13 @@
 
 The shared halo/midpoint crop still captured the previous gauntlet during X3
 dash shooting and cut its gun tip. Known common poses now use part/family-specific
-bounds from `tools/parity/audit_common_armor_crops.py`:75 poses, three families and
-four parts =900 cells. The audit assigns whole palette-visible connected
+bounds from `tools/parity/audit_common_armor_crops.py`:79 poses, three families and
+four parts =948 cells. The first900-cell inventory missed four registrations with
+arithmetic origin arguments; the parser now accepts checked constant integer
+arithmetic and refuses other expressions. The audit assigns whole palette-visible connected
 components to pose owners and retains unregistered blue poses as exclusions.
 Ambiguous ties/interleaved foreign pixels stop generation. Empty layers use a
-checked transparent texel. Pivots/hitboxes stay unchanged. All900 cells pass real
+checked transparent texel. Pivots/hitboxes stay unchanged. All948 cells pass real
 indexed-D3D9 ownership/pixel-count checks. This fixes packing; complete original
 pose/position/palette equivalence remains under review for all three armors.
 
@@ -21,8 +23,9 @@ precached from the common asset-only assembly. The receipt is
 `docs/parity/armor-poses/x1-charge-particles.json`. Model and real Player effect
 tests compare195 original updates and verify extra renders do not advance time.
 
-Validation:391 armor/presentation tests passed (one existing skip), and30 real
-D3D9 image tests passed, including900 common crops,66 X1 particle cells, native
+Earlier validation:391 armor/presentation tests passed (one existing skip), and30 real
+D3D9 image tests passed. The expanded inventory and new muzzle images pass31
+D3D9 image tests, including948 common crops,66 X1 particle cells, native
 special-pose crops and the dash-shoot regression. Regeneration:
 
 ```text
@@ -30,10 +33,12 @@ python tools/parity/audit_common_armor_crops.py --check
 python tools/parity/extract_charge_particle_sprites.py --rom <X1-USA-ROM> --game X1 --capture <native-particle-capture> --check
 ```
 
-Gun Volt damage is a separate investigation: original weapon1D is a missing
-player-following muzzle effect with repeated close contacts. Increasing all wave
-damage would not reproduce it. See [active follow-ups](active-armor-followups.md)
-for source evidence and the remaining requested work.
+Gun Volt's missing close-range damage is addressed by original weapon1D, an
+independent player-following muzzle effect with repeated close contacts. Its
+animation, hitboxes, captured facing and integer-position following are now
+implemented alongside the three existing wave parts. Increasing all wave damage
+would not reproduce it. See [the Gun Volt investigation](../parity/x1-gunvolt/README.md)
+for source evidence, validation scope and remaining full encounter comparisons.
 
 Direction command dash (double Left/Right, plus double Up with X3 boots) now uses
 the original twelve-update parser and separate command-origin continuation. See
@@ -1455,7 +1460,7 @@ not shift the layer. Source-box tests exercise the production builder, and the
 Direct3D9 indexed-crop checks use the bounded dash cell. A composed-atlas image
 confirmed removal of the neighboring fragments. This scoped repair does not
 complete the native upgraded firing or upward-dash pose adapters. The later
-900-cell ownership audit below supersedes this midpoint heuristic for known
+948-cell ownership audit supersedes this midpoint heuristic for known
 common poses; the heuristic remains only for unreviewed/custom source boxes.
 
 ![Bounded dash layers: X1, X2 and X3 rows; base, arms, boots, body and composite columns](images/player-armor-dash-layers.png)

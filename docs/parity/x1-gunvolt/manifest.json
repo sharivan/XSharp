@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "core": "BSNESv115+",
+  "scope": "Captured before the new Snes9x-only X1 policy. Native initialized Mandrill encounter, controller-only approach/charge/fire; only player C13 invulnerability is held. No enemy/collision/shot/position/RNG writes. Reusable charged states remain private.",
+  "files": {
+    "gunvolt-frames.csv": "8DB0E226D37644D79678E30CADA6D474A8F49CF3C3CDAB938F4DB611D44475E7",
+    "gunvolt-weapons.csv": "88B62D4475FC54D99FA0596B2B6B95F567C5A763326ECEA1AD618AFC55D5988E",
+    "gunvolt-hits.csv": "7B21FA51870F64A654CD205B518E0540E52727E7924C4C92884EAEB894B3E016",
+    "muzzle-poses.csv": "BE479AED42C1CBDD882512C02A85C989A5341D9A82091F2D386F8A6157E14B66"
+  },
+  "initialStateSha256": "FF7C011C3D17C1C7CDC2E066CBC5AD6A68046A838717F003C83E71D385A305A4",
+  "scriptSha256": "B77A3E70E05064C9FA4A6172E210CE0369D52AF3F8AAC102528C47D6AB32C253"
+}

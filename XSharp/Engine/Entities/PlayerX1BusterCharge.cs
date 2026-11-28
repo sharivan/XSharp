@@ -41,7 +41,7 @@ public partial class Player
             else RefreshAnimation();
             switch (result.WeaponRequest)
             {
-                case 4: Engine.FireX1ArmShot(this, 0); break;
+                case 4: Engine.FireX1ArmShot(this, X1ArmGunPose); break;
                 case 8: shootingCharged = true; ShootCharged(); break;
                 case 2: shootingCharged = true; ShootSemiCharged(); break;
                 default: ShootLemon(); break;

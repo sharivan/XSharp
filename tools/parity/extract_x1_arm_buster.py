@@ -6,6 +6,11 @@ from pathlib import Path
 
 SHA1 = "449A00631208FBCC8D58209E66D0D488674B7FB1"
 SPANS = [
+    (0x8193A8,0x8194A5,"Shot helpers: animation base plus low flag nibble, doubled to select weapon+3C gun-offset byte pair; the direct-pose helper doubles only the supplied base."),
+    (0x8184B1,0x8184BC,"Jumping shoot-animation base01; low flag0/1/2 gives gun pairs02/04/06, not the standing pair00."),
+    (0x819D3D,0x819D59,"After original projectile02 allocation, independently allocate weapon1D if a weapon slot is free."),
+    (0x83A59B,0x83A605,"Player-following muzzle weapon1D: clear damage flag each update, retain initial facing, copy integer Player XY, advance sprite54 animation0 and index collision by flags&7F. Terminal flag retires before draw."),
+    (0x849E10,0x849EA4,"Receiver-selected damage row. Nonlethal weapon1D is exempt from INC weapon+30, allowing repeated close-range contact on following updates."),
     (0x81A163, 0x81A1B5, "Small trail actor00: subid selects animation and history offset; bit4000 selects render class, not vertical flip."),
     (0x83898E, 0x838C3E, "X1 projectile02: preparation marker creates variant04 then02, staggered flight, signed gravity oscillation, reflection, impact and independent history drain."),
     (0x828174, 0x82823E, "Signed gravity integration and 24-bit movement: up-positive VY; subtract/add unsigned gravity before displacement."),
@@ -39,6 +44,7 @@ def extract(rom):
         animations.append(dict(selector=selector, address=first, entries=entries, loop=seen[address]))
     return dict(schema=1, romSha1=SHA1, animations=animations,
         gunOffsets=list(read(0x86BE39, 68)), hitbox=list(read(0x86BE7D, 4)),
+        muzzleEntries=[list(read(0xAFC941+i*3,3))for i in range(8)],muzzleHitboxes=list(read(0x86C04E,28)),
         verticalSpeeds=[int.from_bytes(read(0x86BE81+i*2, 2), "little", signed=True) for i in range(3)],
         flightModes=list(read(0x86BE87, 6)),
         verticalOffsets=[int.from_bytes(read(0x86BE8D+i*2, 2), "little", signed=True) for i in range(3)],
@@ -60,6 +66,8 @@ def render(data):
     lines += ['        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))', '    };']
     for name, key, kind in [('GunOffsets','gunOffsets','byte'),('Hitbox','hitbox','byte'),('VerticalSpeeds','verticalSpeeds','short'),('FlightModes','flightModes','byte'),('VerticalOffsets','verticalOffsets','short'),('Delays','delays','byte'),('TrailHistoryOffsets','trailHistoryOffsets','byte')]:
         lines.append(f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,data[key]))}];")
+    lines.append("    internal static readonly Entry[] MuzzleEntries = ["+', '.join(f'new({d},0x{f:02X},{i})'for d,f,i in data['muzzleEntries'])+"];")
+    lines.append("    internal static readonly byte[] MuzzleHitboxes = ["+', '.join(map(str,data['muzzleHitboxes']))+"];")
     return '\n'.join(lines+['}', ''])
 
 

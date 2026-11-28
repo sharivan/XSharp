@@ -140,6 +140,78 @@
     9,
     9
   ],
+  "muzzleEntries": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      4,
+      1
+    ],
+    [
+      2,
+      8,
+      2
+    ],
+    [
+      3,
+      12,
+      3
+    ],
+    [
+      3,
+      16,
+      4
+    ],
+    [
+      1,
+      20,
+      5
+    ],
+    [
+      1,
+      24,
+      6
+    ],
+    [
+      1,
+      152,
+      6
+    ]
+  ],
+  "muzzleHitboxes": [
+    237,
+    253,
+    9,
+    17,
+    233,
+    254,
+    15,
+    27,
+    241,
+    255,
+    18,
+    36,
+    0,
+    255,
+    24,
+    40,
+    17,
+    255,
+    24,
+    40,
+    19,
+    255,
+    21,
+    42,
+    27,
+    255,
+    21,
+    32
+  ],
   "verticalSpeeds": [
     1354,
     394,
@@ -176,6 +248,36 @@
     7
   ],
   "source": [
+    {
+      "address": "8193A8",
+      "length": 253,
+      "bytes": "8D0000A535C567B075AD0D1FD070A533C908D004A57DD066223E8382D06020A594F05B1A8D0D1F20FA9F2487500AA9401487A91722CD88806459A53DD040E635FE00009E0B00203D9DAD0D1F29FFA8B91FBBF02AA9108550646FA5138D0100DAA50F290F186D000022078F84FAA50F290F186D00000A9D3C00AD01008513E2106459608D0000AF759E80CF3A8581F005A9800C9E1FA535C567B05DAD0D1FD058A533C908D004A57DD04E223E8382D04820A594F0431A8D0D1F20FA9F2487500AA9401487A91722CD8880A53DD02AE635FE00009E0B00203D9DAD0D1F29FFA8B91FBBF014A9108550646FAD00000A9D3C00AD000022078F84E210645960",
+      "interpretation": "Shot helpers: animation base plus low flag nibble, doubled to select weapon+3C gun-offset byte pair; the direct-pose helper doubles only the supplied base."
+    },
+    {
+      "address": "8184B1",
+      "length": 11,
+      "bytes": "A53B8940F005A90120A893",
+      "interpretation": "Jumping shoot-animation base01; low flag0/1/2 gives gun pairs02/04/06, not the standing pair00."
+    },
+    {
+      "address": "819D3D",
+      "length": 28,
+      "bytes": "A533D017BD0A00C902D010DA223E8382D008FE0000A91D9D0A00FA60",
+      "interpretation": "After original projectile02 allocation, independently allocate weapon1D if a weapon slot is free."
+    },
+    {
+      "address": "83A59B",
+      "length": 106,
+      "bytes": "A6017CA0A5AAA5D8A5D6A5D6A5D6A5A9028501A9FF8510A90885186430AE7A1FADB90B297009068511A9508531A9AB8532A9548516A90022078F846430C220ADAD0B8505ADB00B850822EA8E84A50F297F0018694EC08520E220A50F10045CA3838222CA8F845CB48082",
+      "interpretation": "Player-following muzzle weapon1D: clear damage flag each update, retain initial facing, copy integer Player XY, advance sprite54 animation0 and index collision by flags&7F. Terminal flag retires before draw."
+    },
+    {
+      "address": "849E10",
+      "length": 148,
+      "bytes": "C2208E1E1FBD0A0029FF008D0000A52829FF000AA8B937EF186D0000A8E2209C0500AD00008D1D1FA9018D0400A900EBB937EF100E8E0000297FAAFCE59EAE00008051D0039C0400AD1D1FC919F004C91AD006A93C22A28880A527297F38F937EF3021F01F8527A91122A28880A9089D01009E02009E0300BD0A00C91DF011FE3000800C6427A9FF8D0400A9069D0100A9800427",
+      "interpretation": "Receiver-selected damage row. Nonlethal weapon1D is exempt from INC weapon+30, allowing repeated close-range contact on following updates."
+    },
     {
       "address": "81A163",
       "length": 82,
