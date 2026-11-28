@@ -1,7 +1,9 @@
 """Controlled X2 body-weapon admission through the native equipment menu."""
+import runpy
+from pathlib import Path
 
 
-def giga_crush_probe(game, pose_armor=None):
+def giga_crush_probe(game, pose_armor=None, raster=False):
     if game != "X2":
         raise ValueError("Giga Crush probe requires X2 USA")
     if pose_armor is not None and not 0 <= pose_armor <= 15:
@@ -11,6 +13,7 @@ def giga_crush_probe(game, pose_armor=None):
  output:write("case,step,frame,lag,energy,weapon,state,substate,x,y,vx,vy,image,flags,remaining,script,freeze,slot,id,routine,actor_state,actor_substate,bytes,player_bytes\n")
  local code=assert(io.open(ROOT.."/giga-crush-code.csv","w"));code:write("case,step,kind,address,value,pc,dp\n")
  local currentCase="";local currentStep=0;local active=false;local seen={}
+ @RASTER_PROBE@
  local actors=assert(io.open(ROOT.."/giga-small-updates.csv","w"))
  actors:write("case,step,frame,slot,bytes,player_x,player_y,camera_x,camera_y,counter,rng\n")
  event.on_bus_exec(function()
@@ -134,7 +137,7 @@ def giga_crush_probe(game, pose_armor=None):
   end
   output:flush();code:flush();updates:flush();actors:flush()
  end
- active=false;output:close();code:close();updates:close();poses:close();actors:close();ambientPoses:close();assert(savestate.load(ROOT.."/opened.State",true))
+ active=false;output:close();code:close();updates:close();poses:close();actors:close();ambientPoses:close();@RASTER_CLEANUP@ assert(savestate.load(ROOT.."/opened.State",true))
 '''.replace("@CASES@", '{{"full",'+str(pose_armor)+',0x5C00,false}}' if pose_armor is not None else '{{"full",4,0x5C00,false},{"underfull",4,0x5BFF,false},{"no-body",0,0x5C00,false},{"airborne",4,0x5C00,true}}').replace("@MENU_STATE@", "giga-art-menu.State" if pose_armor is not None else "opened.State").replace("@PREPARE_ART@", r'''
  assert(savestate.load(ROOT.."/before.State",true))
  memory.write_u8(0x1FD0,@MASK@,"WRAM")
@@ -149,4 +152,4 @@ def giga_crush_probe(game, pose_armor=None):
  for i=1,90 do step("giga-art-settle") end
  dump("giga-ready")
  savestate.save(ROOT.."/giga-art-menu.State",true)
-'''.replace("@MASK@",str(pose_armor)) if pose_armor is not None else "")
+'''.replace("@MASK@",str(pose_armor)) if pose_armor is not None else "").replace("@RASTER_PROBE@", runpy.run_path(str(Path(__file__).with_name("giga_raster_probe.py")))["giga_raster_probe"]() if raster else "").replace("@RASTER_CLEANUP@", "raster:close();" if raster else "")

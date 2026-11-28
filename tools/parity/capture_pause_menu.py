@@ -923,6 +923,7 @@ def main():
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-armor-head", action="store_true", help="Controlled X3 helmet-chip health and reserve recovery")
     parser.add_argument("--probe-armor-terrain", action="store_true", help="Controlled X1 head/boot breakable-map interaction")
+    parser.add_argument("--giga-raster", action="store_true", help="Capture completed X2 Giga window/PPU buffers at the native Player dispatcher")
     parser.add_argument("--giga-pose-armor", type=int, choices=range(16), help="Rebuild original X2 stage resources with this inventory before Giga pose capture")
     parser.add_argument("--probe-giga-crush", action="store_true", help="Controlled X2 body-weapon admission through the original menu")
     parser.add_argument("--probe-meters", action="store_true", help="Capture reviewed HP, capacity, lives and energy meter combinations")
@@ -941,6 +942,8 @@ def main():
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
     parser.add_argument("--x1-stage-armor", type=int, choices=range(16), help="Set inventory at Stage Select before native X1 stage/graphics initialization")
     args = parser.parse_args()
+    if args.giga_raster and not args.probe_giga_crush:
+        raise ValueError("Giga raster capture requires --probe-giga-crush")
     if args.giga_pose_armor is not None and not args.probe_giga_crush:
         raise ValueError("Giga pose inventory requires --probe-giga-crush")
     if args.timeout_seconds is not None and not 60 <= args.timeout_seconds <= 7200:
@@ -1029,7 +1032,7 @@ def main():
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (armor_head_probe(game) if args.probe_armor_head else "") +
                           (armor_terrain_probe(game) if args.probe_armor_terrain else "") +
-                          (runpy.run_path(str(Path(__file__).with_name("giga_crush_probe.py")))["giga_crush_probe"](game,args.giga_pose_armor) if args.probe_giga_crush else "") +
+                          (runpy.run_path(str(Path(__file__).with_name("giga_crush_probe.py")))["giga_crush_probe"](game,args.giga_pose_armor,args.giga_raster) if args.probe_giga_crush else "") +
                           (meter_probe(game) if args.probe_meters else "") + (preview_probe(game) if args.probe_preview else "") +
                           (navigation_probe(game) if args.probe_navigation else "") +
                           (ride_armor_probe(game) if args.probe_ride_armor else "") +
@@ -1085,7 +1088,7 @@ def main():
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core="BSNESv115+", controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
-                    controlledGigaCrush=args.probe_giga_crush,
+                    controlledGigaCrush=args.probe_giga_crush,controlledGigaRaster=args.giga_raster,
                     controlledGigaPoseArmor=args.giga_pose_armor,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,

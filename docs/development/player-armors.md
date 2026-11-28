@@ -502,6 +502,56 @@ the attack/weapon lifetime with unchanged precached sound and sprite-sheet
 counts and no runtime ROM dependency. The source and image extractors also
 passed their reproducibility checks.
 
+## X2 Giga window/color source state (2026-11-28)
+
+`X2GigaWindowControl` is a device-independent port of the original window/color
+protocol at `$08:9E7D..A5DB`. This milestone does not yet change engine rendering.
+The render bridge must consume this state separately for tiles and sprites;
+a white additive overlay on the completed frame would apply different rules.
+
+The PPU writer at `$08:80FF` establishes the shadow mapping: C5/C6 write
+W12SEL/W34SEL, C8 writes WOBJSEL, C9/CA write CGWSEL/CGADSUB and CB/CC/CD supply
+fixed RGB. These are distinct from the actor/world freeze clocks. The model
+preserves the original register values when restoring the previous scene,
+including their high channel-selector bits. C4 belongs to the NMI HDMA scheduler
+and is explicitly outside this controller's comparison contract.
+
+The circles use the original integer error update, including the carry between
+successive ADC instructions, instead of a floating-point distance or a generic
+circle approximation. Two outer buffers at7F:B800/C640 and two inner buffers
+at7F:C840/CA40 alternate through the original HDMA pointer tables. Native row256
+can alias the next working buffer, so the model keeps a shared64KB bank instead
+of four isolated arrays. It preserves the source scratch clearing extent,
+center clamping, inclusive byte boundaries, horizontal-line phase and final
+expanding-window phase. The source's top/bottom row stepping and fill termination
+are kept as written rather than replaced with a symmetric fill.
+
+The read-only `--giga-raster` probe records the completed prior state at the
+original Player dispatcher, separately from NMI/frame-end observations. Its
+fixture contains229 states. The focused comparison checks all586,240 captured
+window/scratch bytes across those states, plus owned register values, pointer
+tables and channel descriptors. Two intermediate binary save/restores continue
+the same comparison. A bank-crossing lookup is explicitly rejected by this
+initial model; additional boundary-scene traces and mapped-data support are
+required before enabling it for arbitrary runtime positions.
+
+```text
+python tools/parity/capture_pause_menu.py --rom <X2-USA-ROM> --bizhawk <EmuHawk.exe> --state <initialized-stage2-state> --wait-frames 0 --probe-giga-crush --giga-pose-armor 15 --giga-raster --accurate-video --output <new-private-directory>
+python tools/parity/extract_x2_giga_crush.py --rom <X2-USA-ROM> --check
+```
+
+The completed native capture was also repeated on the private non-input desktop
+used by the background launcher. Its window trace, small-actor trace and pause
+reference image were byte-identical to the earlier capture. The new launcher
+keeps automated BizHawk forms from taking foreground focus without changing
+the user's emulator configuration. The capture completed during720 foreground
+checks; separate tests verify the child's actual desktop and cleanup after
+success, nonzero exit, failed creation and timeout.
+
+The focused armor/buster/scheduling suite now passes652 tests with one optional
+skip. Remaining Giga presentation work includes SNES layer/window/color
+composition in the render backends, presentation timing/lag and boundary cases.
+
 ## X3 enhanced helmet recovery (2026-11-27)
 
 `X3HelmetRecoveryControl` translates USA `$04:A9E0..AA45`. Equip it with
