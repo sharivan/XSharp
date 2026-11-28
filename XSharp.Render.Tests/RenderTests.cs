@@ -29,6 +29,7 @@ public class RenderTests
         }
 
         internal void Detach() => Engine = previous;
+        internal void ReadColor(ITexture texture,int[] pixels)=>ReadSnesColorPixels(texture,pixels);
     }
 
     private static void WithDevice(string driver, Action<SdlRenderDevice> action)
@@ -68,6 +69,30 @@ public class RenderTests
         device.Clear(Color.Black);
         device.Draw(null, Quad(Color.Red));
         Assert.All(device.ReadPixels(32,32), pixel => Assert.Equal(Color.Red.ToBgra(), pixel));
+    });
+
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void SnesColorReadbackRetainsItsTargetAndWindowArithmetic(string driver)=>WithDevice(driver,device=>
+    {
+        using var source=device.CreateTexture(32,32,target:true);
+        using var destination=device.CreateTexture(32,32,target:true);
+        device.SetTarget(source);device.Clear(new Color(8,33,16));
+        device.SetTarget(destination);device.Clear(Color.Red);
+        var engine=new FrameEngine(device);
+        try
+        {
+            int[] pixels=new int[32*32];engine.ReadColor(source,pixels);
+            Assert.All(pixels,p=>Assert.Equal(unchecked((int)0xFF082110),p));
+            Assert.All(device.ReadPixels(32,32),p=>Assert.Equal(Color.Red.ToBgra(),p));
+            byte[] bounds=new byte[448];for(int y=0;y<224;y++){bounds[y*2]=120;bounds[y*2+1]=130;}
+            var math=new XSharp.Graphics.Snes.SnesWindowColorFrame();
+            math.Configure(0x13,0x13,0,0,0x20,0,0,0x12,0x7F,8,16,31,bounds,bounds);
+            math.Apply(pixels,32,32,XSharp.Graphics.Snes.SnesColorLayer.Bg1);
+            Assert.Equal(unchecked((int)0xFF4AA5FF),pixels[8]);Assert.Equal(unchecked((int)0xFF082110),pixels[7]);
+        }
+        finally{engine.Detach();device.SetTarget(null);}
     });
 
     [Theory]
@@ -208,7 +233,7 @@ public class RenderTests
             device.Clear(Color.Blue);
             device.Draw((SdlTexture)frame.Texture, Quad(Color.White), palette);
             int[] rendered = device.ReadPixels(32, 32);
-            using var stream = typeof(Player).Assembly.GetManifestResourceStream("XSharp.Assets." + resource)!;
+            using var stream = engine.OpenAssetForPrecache(resource);
             using var original = new System.Drawing.Bitmap(stream);
             for (int row = 0; row < 32; row++)
             {

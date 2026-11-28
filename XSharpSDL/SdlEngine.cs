@@ -21,6 +21,10 @@ namespace XSharp.Engine;
 
 public abstract class SdlEngine : BaseEngine
 {
+    protected override bool SupportsSnesColorComposition => true;
+    protected override void ReadSnesColorPixels(ITexture texture, int[] pixels) => ((SdlTexture)texture).CopyRenderPixels(pixels);
+    protected override void DrawSnesComposedTexture(ITexture texture)
+        => DrawQuad((SdlTexture)texture, 0, 0, (float)StageSize.X, (float)StageSize.Y, Matrix.Identity, null, null);
     private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     private DirectInput directInput;
     private IRenderTarget currentTarget;

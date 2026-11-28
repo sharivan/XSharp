@@ -39,6 +39,7 @@ internal static class SdlNativePauseMenuSmoke
         for (int tick = 0; tick < 420; tick++) Tick(GameKeys.NONE);
         Require(engine.Device.Driver == driver && engine.Player.Alive, "Wrong driver or failed level startup.");
         engine.Player.Invincible = true;
+        if(args.Contains("--x2-giga-crush"))return X2GigaCrushSmoke.Run(engine,keys=>engine.Input=keys,null);
 
         // Independent exhaustive five-bit RGB coverage, plus authored low bits.
         // Fill the prepared scene target; subsequent gameplay redraws it normally.

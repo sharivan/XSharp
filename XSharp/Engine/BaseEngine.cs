@@ -1201,6 +1201,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         blackPixelTexture = CreateImageTextureFromEmbeddedResource("Tiles.black_pixel.png", false);
 
         stageTexture = CreateStageTexture();
+        PrepareSnesColorComposition();
 
         RecallPrecacheActions();
 
@@ -2896,6 +2897,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         playerArmorFrames.Clear();
         nativePlayerBlueFrames.Clear();
         nativePlayerArmorFrames.Clear();
+        gigaPlayerFrames.Clear();
 
         foreach (var palette in precachedPalettes)
             DisposeResource(palette);
@@ -2908,6 +2910,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         DisposeResource(whitePixelTexture);
         DisposeResource(blackPixelTexture);
         DisposeResource(stageTexture);
+        DisposeSnesColorComposition();
 
         DisposeResource(foregroundTilemap);
         DisposeResource(backgroundTilemap);
@@ -3013,58 +3016,61 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         renderingShakenWorld=!Editing;
         try
         {
-            if (!Editing && drawBackground)
+            if (!RenderGigaColorWorld())
             {
-                World.RenderBackground(0);
-                World.RenderBackground(1);
-            }
-
-            if (drawDownLayer)
-                World.RenderForeground(0);
-
-            if (drawSprites)
-            {
-                // Render down layer sprites
-                foreach (var sprite in sprites[0])
+                if (!Editing && drawBackground)
                 {
-                    if (!sprite.Alive || !sprite.Visible)
-                        continue;
+                    World.RenderBackground(0);
+                    World.RenderBackground(1);
+                }
 
-                    if (sprite == Player)
+                if (drawDownLayer)
+                    World.RenderForeground(0);
+
+                if (drawSprites)
+                {
+                    // Render down layer sprites
+                    foreach (var sprite in sprites[0])
                     {
-                        if (drawX)
+                        if (!sprite.Alive || !sprite.Visible)
+                            continue;
+
+                        if (sprite == Player)
+                        {
+                            if (drawX)
+                                sprite.Render(this);
+                        }
+                        else
+                        {
                             sprite.Render(this);
-                    }
-                    else
-                    {
-                        sprite.Render(this);
+                        }
                     }
                 }
-            }
 
-            if (drawUpLayer)
-                World.RenderForeground(1);
+                if (drawUpLayer)
+                    World.RenderForeground(1);
 
-            if (drawSprites)
-            {
-                // Render up layer sprites
-                foreach (var sprite in sprites[1])
+                if (drawSprites)
                 {
-                    if (!sprite.Alive || !sprite.Visible)
-                        continue;
+                    // Render up layer sprites
+                    foreach (var sprite in sprites[1])
+                    {
+                        if (!sprite.Alive || !sprite.Visible)
+                            continue;
 
-                    if (sprite == Player)
-                    {
-                        if (drawX)
+                        if (sprite == Player)
+                        {
+                            if (drawX)
+                                sprite.Render(this);
+                        }
+                        else
+                        {
                             sprite.Render(this);
-                    }
-                    else
-                    {
-                        sprite.Render(this);
+                        }
                     }
                 }
-            }
 
+            }
         }
         finally { renderingShakenWorld=false; }
 

@@ -42,6 +42,24 @@ namespace XSharp.Engine;
 
 public class DX9Engine : BaseEngine
 {
+    private SharpDX.Direct3D9.Surface snesReadback;
+    protected override bool SupportsSnesColorComposition => true;
+    protected override void PrepareSnesColorReadback(int width, int height)
+        => snesReadback = SharpDX.Direct3D9.Surface.CreateOffscreenPlain(Device, width, height, DX9Format.A8R8G8B8, Pool.SystemMemory);
+    protected override void ReadSnesColorPixels(ITexture texture, int[] pixels)
+    {
+        using var source = ((DX9Texture)texture).GetSurfaceLevel(0);
+        Device.GetRenderTargetData(source, snesReadback);
+        var locked = snesReadback.LockRectangle(D3D9LockFlags.ReadOnly);
+        try
+        {
+            for (int y = 0; y < texture.Height; y++)
+                System.Runtime.InteropServices.Marshal.Copy(IntPtr.Add(locked.DataPointer, y * locked.Pitch), pixels, y * texture.Width, texture.Width);
+        }
+        finally { snesReadback.UnlockRectangle(); }
+    }
+    protected override void DrawSnesComposedTexture(ITexture texture)
+        => TryDrawTextureWithSnesBrightness(texture, 15);
     private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     new public static DX9Engine Engine => (DX9Engine) BaseEngine.Engine;
 
@@ -244,6 +262,7 @@ public class DX9Engine : BaseEngine
 
     protected override void DisposeDeviceResources()
     {
+        DisposeResource(snesReadback); snesReadback = null;
         for (int i = 0; i < renderTargets.Length; i++)
         {
             var target = renderTargets[i];

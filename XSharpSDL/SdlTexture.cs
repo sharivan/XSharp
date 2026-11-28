@@ -163,6 +163,22 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         return brightnessHandle;
     }
 
+    internal void CopyRenderPixels(int[] destination)
+    {
+        ObjectDisposedException.ThrowIf(pixels == IntPtr.Zero, this);
+        if (!target || locked || destination.Length != checked(Width * Height))
+            throw new ArgumentException("Expected an unlocked render target and a complete pixel buffer.");
+        var previous = SDL_GetRenderTarget(Device.Renderer);
+        try
+        {
+            SdlRenderDevice.Check(SDL_SetRenderTarget(Device.Renderer, handle));
+            var rect = new SDL_Rect { w = Width, h = Height };
+            SdlRenderDevice.Check(SDL_RenderReadPixels(Device.Renderer, ref rect, SDL_PIXELFORMAT_ARGB8888, pixels, Pitch));
+        }
+        finally { SdlRenderDevice.Check(SDL_SetRenderTarget(Device.Renderer, previous)); }
+        new ReadOnlySpan<int>((void*)pixels, destination.Length).CopyTo(destination);
+    }
+
     internal IntPtr GetHandle(Palette palette, FadingControl fading)
     {
         ObjectDisposedException.ThrowIf(pixels == IntPtr.Zero, this);
@@ -186,18 +202,27 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             && uploadedFade == levels && uploadedFadeColor == fadeColor)
             return uploadHandle;
         PrepareUpload();
-        var colors = uploadPixels;
-        for (int i = 0; i < colors.Length; i++)
+        if(Format==Format.A8R8G8B8&&sdlPalette==null&&levels==Vector4.Zero)
         {
-            var color = Format == Format.L8
-                ? sdlPalette?.GetColor(((byte*)pixels)[i]) ?? new Color(((byte*)pixels)[i])
-                : Color.FromBgra(((int*)pixels)[i]);
-            if (Format == Format.X8R8G8B8)
-                color.A = 255;
-            colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+            // Composition passes already contain final BGRA pixels. Upload the
+            // prepared native storage directly, avoiding a second color walk.
+            SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle,IntPtr.Zero,pixels,Pitch));
         }
-        fixed (int* pointer = colors)
-            SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, IntPtr.Zero, (IntPtr)pointer, Width * 4));
+        else
+        {
+            var colors = uploadPixels;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                var color = Format == Format.L8
+                    ? sdlPalette?.GetColor(((byte*)pixels)[i]) ?? new Color(((byte*)pixels)[i])
+                    : Color.FromBgra(((int*)pixels)[i]);
+                if (Format == Format.X8R8G8B8)
+                    color.A = 255;
+                colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+            }
+            fixed (int* pointer = colors)
+                SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, IntPtr.Zero, (IntPtr)pointer, Width * 4));
+        }
         uploadedRevision = revision;
         uploadedPalette = sdlPalette;
         uploadedPaletteRevision = paletteRevision;

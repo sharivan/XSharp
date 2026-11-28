@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "originalSha256": "d4bd4ff11f5b7274d6730972c9f3445dc21eb5b88c58d763bf13acfb34f725a3",
+  "traceSha256": "a83e81a01ed5c45ba0137a5dc6beedbaa437c13accedb475edbe30277e21b2eb",
+  "scriptSha256": "e086c249e54c2dd3ae04e3fcf4972211f73e65fe479d641aa4b25f6216511f7d",
+  "scope": "Controlled CPU-entry geometry probes at08:9E21. Player Y relative to camera patched to -32,0,224,320 after entry. First three complete229 updates each; fourth partial137 updates. These are native arithmetic/HDMA fixtures, not gameplay routes. LF normalized."
+}
