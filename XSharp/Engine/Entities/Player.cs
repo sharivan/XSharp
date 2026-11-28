@@ -2043,7 +2043,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             Velocity = Velocity.XVector;
                         }
-                        else if ((!WallJumping || wallJumpFrameCounter >= 3) && HasWallJumpHeadroom())
+                        // X2 $08:9A99..9B16 prepares the kick without testing
+                        // fresh Jump. Only $10/04 ($08:9B2F) admits another
+                        // request, after update6 has prepared the impulse.
+                        else if ((!WallJumping || wallJumpFrameCounter >= (Physics.UseOriginalWallJumpTiming ? 6 : 3)) && HasWallJumpHeadroom())
                         {
                             Direction wallJumpDir = GetWallJumpDir();
                             if (wallJumpDir != Direction.NONE)
