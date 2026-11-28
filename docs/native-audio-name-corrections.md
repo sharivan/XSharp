@@ -1,5 +1,35 @@
 # Corrections to identified native audio names
 
+## X1 jump versus dash
+
+The previous `x1-08-x-jump.flac` name and its runtime jump routing were wrong.
+The native player state table at81:82A1 resolves state06 to81:8481 (ground jump),
+state10 to81:870E (wall jump) and state14 to81:8904 (dash). Ground/wall jump
+queue06 at81:8495/8725; dash queues08 at81:8918. Armor boots do not select the
+jump command. X2/X3 retain08 for jump.
+
+The old hash-named command06 clip is now `x1-06-x-jump.flac`; the former
+`x1-08-x-jump.flac` is now `x1-08-x-dash.flac`. Their `.clip.json` sidecars,
+all bank manifest references and the cache index follow the same names. PCM,
+encoded hashes and command identities are unchanged. The catalog and original
+filename map make both renames reproducible. Regenerate the bounded dispatch/
+call evidence with `python tools/parity/extract_player_jump_audio_source.py`.
+
+The old Rev1 observation in `objects/x1-boss-health-sound-source.json` is retained
+and reclassified as dash (native state20 decimal =14 hexadecimal). It does not
+prove a jump event. Eight audio routing cases now include X1 ground/wall jump
+with and without boots and preserve X2/X3 and custom/missing-asset behavior.
+
+Validation on2026-11-28: both muted DX9 Penguin host runs requested the cached
+`Native/X1/Common/06` once, with and without X1 boots. The complete audio suite
+passed102 cases with7 existing optional skips. Its bundle-atomicity fixture now
+compares against the actual pre-transaction armor policy, since selecting the X3
+player bundle intentionally selects X3 armor rather than the old default policy.
+The sandbox build passed. AudioExtractor decoded/hash-verified all168 installed
+X1 files and3641 manifest references after renaming; no PCM was regenerated.
+
+## Mechanical breakup
+
 ROM review of Armor Soldier death ($83:CAAB..CAF4) showed that $83:CC52 is a
 fragment allocator called at destruction, not a gunner-shot routine. Its $21
 sound command at $83:CC56 must play once during mechanical breakup. The gunner

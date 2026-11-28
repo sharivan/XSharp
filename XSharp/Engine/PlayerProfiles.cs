@@ -1,4 +1,5 @@
 using System;
+using XSharp.Engine.Content;
 using XSharp.Engine.Players;
 
 namespace XSharp.Engine;
@@ -8,9 +9,13 @@ public abstract partial class BaseEngine
     private bool profileEnvironmentConfigured;
     private PlayerProfile playerProfile = XSharp.Engine.Players.PlayerProfile.Custom;
 
-    internal bool TryPlayPlayerJumpSound(bool wallJump) =>
-        PlayerProfile.SourceGame is { } game &&
-        PlayNativeSound(game, 0x08, wallJump ? "Player wall jump" : "Player ground jump", "Player", channelIndex: 0);
+    internal bool TryPlayPlayerJumpSound(bool wallJump)
+    {
+        if (PlayerProfile.SourceGame is not { } game) return false;
+        // X1 state06/10 queue06; state14 queues08 for dash. X2/X3 use08 for jump.
+        byte command = game == OriginalGame.X1 ? (byte)0x06 : (byte)0x08;
+        return PlayNativeSound(game, command, wallJump ? "Player wall jump" : "Player ground jump", "Player", channelIndex: 0);
+    }
     private void ConfigurePlayerProfileEnvironment()
     {
         if (profileEnvironmentConfigured) return;

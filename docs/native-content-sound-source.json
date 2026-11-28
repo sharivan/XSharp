@@ -1547,29 +1547,6 @@
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
-      "command": 8,
-      "name": "X Jump",
-      "calls": [
-        {
-          "address": "818918",
-          "target": "8088CD",
-          "spanStart": "818908",
-          "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
-          "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
-        },
-        {
-          "address": "8190B3",
-          "target": "8088CD",
-          "spanStart": "8190A3",
-          "bytes": "851AE220A9048503A940858C6475A90822CD8880A9352207",
-          "sha256": "F11DB78C7B354EAA2D8F93A519ABF433D164DD32EEBEB4683FA59ED2288C69AA"
-        }
-      ]
-    },
-    {
-      "game": "X1",
-      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
-      "context": "Common",
       "command": 12,
       "name": "Health Fill Tick",
       "calls": [
@@ -2203,6 +2180,52 @@
           "spanStart": "2AF6C1",
           "bytes": "A929221E8500",
           "sha256": "DB3274BC153E6DC8854792A89FBC28C85F479D8B7F70C8BE0C59A42F61A82E94"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 8,
+      "name": "X Dash",
+      "calls": [
+        {
+          "address": "818918",
+          "target": "8088CD",
+          "spanStart": "818908",
+          "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
+          "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
+        },
+        {
+          "address": "8190B3",
+          "target": "8088CD",
+          "spanStart": "8190A3",
+          "bytes": "851AE220A9048503A940858C6475A90822CD8880A9352207",
+          "sha256": "F11DB78C7B354EAA2D8F93A519ABF433D164DD32EEBEB4683FA59ED2288C69AA"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 6,
+      "name": "X Jump",
+      "calls": [
+        {
+          "address": "818495",
+          "target": "8088CD",
+          "spanStart": "818485",
+          "bytes": "848C84A2841485A9028503207899A90622CD8880A9011865",
+          "sha256": "AC40D0A99717212B7EEAF1F62B94F243A710732CA0CEA6804325FDB9BF9BCA01"
+        },
+        {
+          "address": "818725",
+          "target": "8088CD",
+          "spanStart": "818715",
+          "bytes": "458790872488A9028503A904854EA90622CD8880A54F8569",
+          "sha256": "19DF235335C7A59FB70753E9CA5E71F7B142C309A367EB98E2711FC4E4471090"
         }
       ]
     }

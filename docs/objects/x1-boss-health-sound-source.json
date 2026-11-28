@@ -55,7 +55,24 @@
       535
     ]
   },
-  "jumpNaming": {
+  "nativeCapture": {
+    "game": "X1",
+    "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "movie": "Penguin Fight.bk2",
+    "movieSha256": "456B0F8BF665E2F03DAAC810149084F782EF35D3636413034636BF5F94F214E3",
+    "core": "BSNESv115+",
+    "frames": 560,
+    "traceSha256": "36F92A64C1970C4981B69280DAAB873C71A721B877B7E925A53C5854A28A2779",
+    "executableSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "coreImageSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+    "scriptSha256": "A57CB87C89400702014535F980D18C08E550A3F18F51BB000ADAAEEFBC253D4B",
+    "queueEntries": 38,
+    "validatedJslCandidates": 38,
+    "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
+  },
+  "limits": "Native original movie observations and adapted cue cadence. Initial intro/global update phase, PCM voice priorities, panning and complete boss acoustic parity are not certified. Common SPC banks were independently compared across USA 1.0 and Rev 1 in the X1 door source record.",
+  "laterSharedHealthReview": "native-health-recovery-source.json extends the binding to health drops and X2/X3 boss fill. The earlier X1-only fallback description records that checkpoint.",
+  "dashNaming": {
     "command": "08",
     "call": "818918",
     "rev1Call": "818922",
@@ -82,23 +99,6 @@
         "dp_17": "81"
       }
     ],
-    "scope": "Identifies and names the extracted clip; does not change player movement or jump sound routing."
-  },
-  "nativeCapture": {
-    "game": "X1",
-    "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
-    "movie": "Penguin Fight.bk2",
-    "movieSha256": "456B0F8BF665E2F03DAAC810149084F782EF35D3636413034636BF5F94F214E3",
-    "core": "BSNESv115+",
-    "frames": 560,
-    "traceSha256": "36F92A64C1970C4981B69280DAAB873C71A721B877B7E925A53C5854A28A2779",
-    "executableSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
-    "coreImageSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
-    "scriptSha256": "A57CB87C89400702014535F980D18C08E550A3F18F51BB000ADAAEEFBC253D4B",
-    "queueEntries": 38,
-    "validatedJslCandidates": 38,
-    "scope": "Read-only queue-entry/register/stack observations. Caller candidates require static JSL validation; no input or RAM edits."
-  },
-  "limits": "Native original movie observations and adapted cue cadence. Initial intro/global update phase, PCM voice priorities, panning and complete boss acoustic parity are not certified. Common SPC banks were independently compared across USA 1.0 and Rev 1 in the X1 door source record.",
-  "laterSharedHealthReview": "native-health-recovery-source.json extends the binding to health drops and X2/X3 boss fill. The earlier X1-only fallback description records that checkpoint."
+    "scope": "Historical command08 observation, corrected to dash: player state20 is native state14 hexadecimal. Ground/wall jump instead use command06 at818495/818725; see player-jump-audio-source.json."
+  }
 }

@@ -56,10 +56,20 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/930a79fbd0593b724d83b5e2c7f962478f21c56a4b2740beee507c5ec7cc9a82.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-06-x-jump.flac",
+      "originalManifest": "X1/Sfx/Clips/930a79fbd0593b724d83b5e2c7f962478f21c56a4b2740beee507c5ec7cc9a82.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-06-x-jump.flac.clip.json",
+      "sha256": "EB50C29C1630D5BD3825FDF1EDB2899396E3853CF9A50A0886A7C2EFA24E6026",
+      "pcmSha256": "A3EB81F28C92FF7BE72C5B38ACBDCFD49529CC26DA9AD8908D16D4E4CED538BF",
+      "deduplicationKey": "930a79fbd0593b724d83b5e2c7f962478f21c56a4b2740beee507c5ec7cc9a82"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac",
-      "renamedFile": "X1/Sfx/Clips/x1-08-x-jump.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-08-x-dash.flac",
       "originalManifest": "X1/Sfx/Clips/0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7.flac.clip.json",
-      "renamedManifest": "X1/Sfx/Clips/x1-08-x-jump.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-08-x-dash.flac.clip.json",
       "sha256": "D0A419E1FE8B29837CAEF6816E2C78AFABAD32B3D41A2D2493BB7996AB892BD7",
       "pcmSha256": "12F850019E1A5BDE49E2F0E2ADCC06A4E3039802B3E67DAECFE62DC3E9BDED3E",
       "deduplicationKey": "0cb1f7738a9dfb4afd8e3a2472be3954f36d2c8ebb0b4cb895857df494b169c7"

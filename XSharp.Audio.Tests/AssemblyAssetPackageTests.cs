@@ -94,12 +94,13 @@ public sealed partial class ManifestIntegrationTests
         const string bundle = "Profiles/Fixture/custom-player.json";
         engine.RegisterAssetAssembly(Assembly.Load("XSharp.AssetFixture"));
         engine.PlayerProfile = PlayerProfile.X3;
+        var oldArmor = engine.PlayerArmor; // The X3 player bundle now supplies its own armor policy.
         var oldMenu = new PauseMenuProfile { Title = "Previous" };
         engine.PauseMenu = oldMenu;
 
         Assert.Throws<InvalidOperationException>(() => engine.ApplyPlayerProfileAsset(bundle));
         Assert.Same(PlayerProfile.X3, engine.PlayerProfile);
-        Assert.Same(ArmorProfile.Default, engine.PlayerArmor);
+        Assert.Same(oldArmor, engine.PlayerArmor);
         Assert.Same(oldMenu, engine.PauseMenu);
         Assert.Equal("fixture-equipment", engine.LoadPlayerProfileAsset(bundle).Name);
         Assert.Same(PlayerProfile.X3, engine.PlayerProfile);
