@@ -47,13 +47,14 @@ rewards must also be session-owned through GameManager.
 
 ## Controller connection and disconnection
 
-The user requests detection after startup and visible notifications both in the
-console and game. Current source creates a joystick only at device reset, and
-`BaseEngine.ReadFrameInput` permanently drops it after a poll exception. Automatic
-rediscovery and notifications are still open. DX9 uses DirectInput; DX11/OpenGL
-inherit the SDL host, so cover both backends without leaking device handling into
-physics or resource loading. Verify connection, disconnection, reconnection and
-normal input; avoid repeated error/message spam.
+Implemented on `feature/controller-hotplug`: shared attached-device discovery,
+automatic reacquisition/failover, one console and HUD notice per inventory edge,
+safe sparse input arrays and handle lifetime independent of graphics resets.
+Detection runs before console/pause/movie gates. All three visual hosts use the
+same DirectInput provider. See [controller hotplug](../controller-hotplug.md) for
+API, behavior and validation:24 focused cases,46 combined regressions, muted DX9
+host smoke with synthetic connection/removal/reconnect and successful DX11/OpenGL
+builds. Physical USB/Bluetooth plug/unplug is not certified by simulated tests.
 
 ## General enemy/object respawn
 

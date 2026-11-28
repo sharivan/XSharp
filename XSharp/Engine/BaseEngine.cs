@@ -1110,6 +1110,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected virtual void Unload()
     {
+        ShutdownControllerConnections();
         ShutdownDeveloperConsole();
         UnloadLevel();
 
@@ -1190,8 +1191,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         DisposeDevice();
         InitGraphicDevice();
 
+        keyboard?.Dispose();
         keyboard = CreateKeyboard();
-        joystick = CreateJoystick();
+        UpdateControllerConnections(Environment.TickCount64);
 
         CreateFonts();
 
@@ -1806,68 +1808,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 try
                 {
-                    joystick.Poll();
-                    var joyState = joystick.GetCurrentState();
-                    bool[] buttons = joyState.Buttons;
-                    bool reverseButtons = joystick.Capabilities.ButtonCount == 14;
-                    if (buttons != null && buttons.Length > 0)
-                    {
-                        if (reverseButtons ? buttons[0] : buttons[2])
-                            keys |= Keys.SHOT;
-
-                        if (reverseButtons ? buttons[1] : buttons[0])
-                            keys |= Keys.JUMP;
-
-                        if (reverseButtons ? buttons[2] : buttons[1])
-                            keys |= Keys.DASH;
-
-                        if (buttons[7])
-                            keys |= Keys.START;
-                    }
-
-                    int[] pov = joyState.PointOfViewControllers;
-                    if (pov != null && pov.Length > 0)
-                    {
-                        switch (pov[0])
-                        {
-                            case 0:
-                                keys |= Keys.UP;
-                                break;
-
-                            case 4500:
-                                keys |= Keys.UP | Keys.RIGHT;
-                                break;
-
-                            case 9000:
-                                keys |= Keys.RIGHT;
-                                break;
-
-                            case 13500:
-                                keys |= Keys.DOWN | Keys.RIGHT;
-                                break;
-
-                            case 18000:
-                                keys |= Keys.DOWN;
-                                break;
-
-                            case 22500:
-                                keys |= Keys.DOWN | Keys.LEFT;
-                                break;
-
-                            case 27000:
-                                keys |= Keys.LEFT;
-                                break;
-
-                            case 31500:
-                                keys |= Keys.UP | Keys.LEFT;
-                                break;
-                        }
-                    }
+                    keys |= JoystickInputMapper.Read(joystick);
                 }
                 catch (Exception e)
                 {
-                    LogWarning("Joystick input disabled: " + e.Message, "Input");
-                    joystick = null;
+                    ControllerPollFailed(e);
                 }
             }
         }
@@ -2115,6 +2060,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         earlyPostThinkEntities.Clear();
         demoFramePending = false;
+        // Hardware discovery must continue while paused, at movie EOF, or with the console open.
+        UpdateControllerConnections(Environment.TickCount64);
         AdvanceConsole();
         bool nextFrame = !frameAdvance;
         Keys keys = Console.CapturesInput ? Keys.NONE : ReadFrameInput(out nextFrame);

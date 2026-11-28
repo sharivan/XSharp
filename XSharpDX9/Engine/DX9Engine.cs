@@ -201,27 +201,13 @@ public class DX9Engine : BaseEngine
         return new DX9Keyboard(result);
     }
 
+    protected override IJoystickProvider CreateJoystickProvider() => new DirectInputJoystickProvider(directInput);
+
     protected override IJoystick CreateJoystick()
     {
-        var joystickGuid = Guid.Empty;
-        foreach (var deviceInstance in directInput.GetDevices(SharpDX.DirectInput.DeviceType.Gamepad, DeviceEnumerationFlags.AllDevices))
-            joystickGuid = deviceInstance.InstanceGuid;
-
-        if (joystickGuid == Guid.Empty)
-        {
-            foreach (var deviceInstance in directInput.GetDevices(SharpDX.DirectInput.DeviceType.Joystick, DeviceEnumerationFlags.AllDevices))
-                joystickGuid = deviceInstance.InstanceGuid;
-        }
-
-        if (joystickGuid != Guid.Empty)
-        {
-            var result = new Joystick(directInput, joystickGuid);
-            result.Properties.BufferSize = 2048;
-            result.Acquire();
-            return new DX9Joystick(result);
-        }
-
-        return null;
+        var provider = CreateJoystickProvider();
+        var devices = provider.GetDevices();
+        return devices.Count == 0 ? null : provider.Open(devices[0]);
     }
 
     protected override void Initialize(dynamic initializers)
@@ -257,7 +243,8 @@ public class DX9Engine : BaseEngine
         consoleHost?.Dispose(); consoleHost = null;
         DisposeResource(Direct3D);
 
-        base.Unload();
+        try { base.Unload(); }
+        finally { directInput?.Dispose(); }
     }
 
     protected override void DisposeDeviceResources()

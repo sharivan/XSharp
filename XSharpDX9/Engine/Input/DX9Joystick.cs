@@ -32,7 +32,12 @@ public class DX9Joystick(Joystick joystick) : IJoystick
 
     public void Poll()
     {
-        joystick.Poll();
+        try { joystick.Poll(); }
+        catch (SharpDX.SharpDXException error) when (error.ResultCode == ResultCode.InputLost || error.ResultCode == ResultCode.NotAcquired)
+        {
+            joystick.Acquire();
+            joystick.Poll();
+        }
     }
 
     private DX9Capabilities GetCapabilities()
@@ -43,10 +48,7 @@ public class DX9Joystick(Joystick joystick) : IJoystick
             return capabilities;
         }
 
-        var currCapabilities = joystick.Capabilities;
-        if (capabilities.capabilities != currCapabilities)
-            capabilities.capabilities = currCapabilities;
-
+        // Capabilities belong to this device instance; hotplug creates a new wrapper.
         return capabilities;
     }
 }
