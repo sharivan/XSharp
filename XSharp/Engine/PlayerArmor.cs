@@ -27,6 +27,16 @@ public abstract partial class BaseEngine
     public ArmorLoadout PlayerArmorEquipment => GameManager?.Context.ArmorEquipment ??
         ArmorLoadout.FromParts(PlayerArmorParts, PlayerArmor.SourceGame ?? PlayerProfile.SourceGame ?? OriginalGame.X2);
 
+    internal FixedSingle GetArmoredLadderSpeed(FixedSingle normalSpeed)
+    {
+        // An untyped legacy custom mask must keep its former physics. Native
+        // profiles resolve that mask against their own family; explicit parts
+        // retain their individual capability regardless of the base player.
+        var equipment = GameManager?.Context.ArmorEquipment ??
+            (PlayerArmor.SourceGame.HasValue || PlayerProfile.SourceGame.HasValue ? PlayerArmorEquipment : null);
+        return PlayerArmor.LadderSpeed(equipment, normalSpeed);
+    }
+
     /// <summary>Changes session equipment without loading assets during gameplay.</summary>
     public void EquipArmor(ArmorLoadout equipment)
     {

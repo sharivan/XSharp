@@ -1907,7 +1907,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                     else if (!TopLadderClimbing && !TopLadderDescending)
                                     {
-                                        Velocity = new Vector(0, -Physics.LadderSpeed);
+                                        Velocity = new Vector(0, -EffectiveLadderSpeed);
                                         CurrentAnimation?.Start();
                                     }
                                 }
@@ -1958,7 +1958,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         }
                                         else if (!TopLadderClimbing && !TopLadderDescending)
                                         {
-                                            Velocity = new Vector(0, Physics.LadderSpeed);
+                                            Velocity = new Vector(0, EffectiveLadderSpeed);
                                             CurrentAnimation?.Start();
                                         }
                                     }
@@ -2884,9 +2884,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
 
             if (PressingUp)
-                Velocity = new Vector(0, Shooting ? 0 : -Physics.LadderSpeed);
+                Velocity = new Vector(0, Shooting ? 0 : -EffectiveLadderSpeed);
             else if (PressingDown)
-                Velocity = new Vector(0, Shooting ? 0 : Physics.LadderSpeed);
+                Velocity = new Vector(0, Shooting ? 0 : EffectiveLadderSpeed);
             else
                 CurrentAnimation.Stop();
 
@@ -2913,9 +2913,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetState(PlayerState.LADDER, 0);
 
             if (PressingUp)
-                Velocity = new Vector(0, Shooting ? 0 : -Physics.LadderSpeed);
+                Velocity = new Vector(0, Shooting ? 0 : -EffectiveLadderSpeed);
             else if (PressingDown)
-                Velocity = new Vector(0, Shooting ? 0 : Physics.LadderSpeed);
+                Velocity = new Vector(0, Shooting ? 0 : EffectiveLadderSpeed);
             else
                 CurrentAnimation.Stop();
 
@@ -3821,5 +3821,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // Native pause admission runs before the stage simulation. Keep this aligned with gameplay control gates.
     internal bool CanEnterNativePauseMenu => Alive && !InputLocked && !Freezed && !Dying && !spawning &&
         !teleporting && !VictoryPosing && !CrossingBossDoor && !ScriptedWalking;
+
+    private FixedSingle EffectiveLadderSpeed => Engine.GetArmoredLadderSpeed(Physics.LadderSpeed);
 
 }

@@ -103,5 +103,6 @@ reference. Directory00:F90D maps id02 to01:8963; the bounce controller is id06.
 The4000 ownership-only experiment correctly emitted nothing. Native head-capsule
 acquisition writes FF to1FCD, and the HUD clamps a filled resource to5C.
 The ordinary X3 stage scanner and capsule acquisition/controller policies remain
-open. Also verify the X2 combined arms/boots ladder-speed rule noted in the
-original manual against its native movement code before closing the armor audit.
+open. The combined arms/boots ladder-speed rule is now implemented for X2/X3:
+`08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
+Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.

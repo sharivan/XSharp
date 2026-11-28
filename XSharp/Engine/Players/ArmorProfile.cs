@@ -13,6 +13,7 @@ public record ArmorProfile
     public static ArmorProfile X2 { get; } = new MegaManX2ArmorProfile();
     public static ArmorProfile X3 { get; } = new MegaManX3ArmorProfile();
     public virtual OriginalGame? SourceGame => null;
+    public virtual bool SupportsCombinedLadderBoost => false;
 
     public bool DashRequiresLegs { get; init; }
     public int BodyDamagePercent { get; init; } = 100;
@@ -21,6 +22,14 @@ public record ArmorProfile
     public string BodyPaletteName { get; init; }
 
     public bool CanDash(ArmorParts parts) => !DashRequiresLegs || parts.HasFlag(ArmorParts.Legs);
+
+    /// <summary>X2/X3 double stored ladder speed when arms and boots are present.
+    /// Mixed equipment combines parts that both provide that capability; X1
+    /// parts do not acquire it merely from the player's selected game.</summary>
+    public virtual FixedSingle LadderSpeed(ArmorLoadout equipment, FixedSingle normalSpeed) =>
+        equipment?.Arms is { } arms && equipment.Legs is { } legs &&
+        ForGame(arms.Game).SupportsCombinedLadderBoost && ForGame(legs.Game).SupportsCombinedLadderBoost
+            ? normalSpeed * 2 : normalSpeed;
 
     public virtual FixedSingle DamageTaken(ArmorParts parts, FixedSingle damage) =>
         parts.HasFlag(ArmorParts.Body) ? damage * (FixedSingle)(BodyDamagePercent / 100.0) : damage;
@@ -52,6 +61,7 @@ public sealed record MegaManXArmorProfile : ArmorProfile
 public sealed record MegaManX2ArmorProfile : ArmorProfile
 {
     public override OriginalGame? SourceGame => OriginalGame.X2;
+    public override bool SupportsCombinedLadderBoost => true;
     // X2 $08:DA15: subtract one, minimum one, then subtract another at >= 5.
     public override FixedSingle DamageTaken(ArmorParts parts, FixedSingle damage)
     {
@@ -65,6 +75,7 @@ public sealed record MegaManX2ArmorProfile : ArmorProfile
 public sealed record MegaManX3ArmorProfile : ArmorProfile
 {
     public override OriginalGame? SourceGame => OriginalGame.X3;
+    public override bool SupportsCombinedLadderBoost => true;
     // X3 $04:CE3C: the initial hit is halved, rounded down, minimum one.
     // This stateless policy describes the initial hit. Player's independent
     // X3BodyBarrierControl handles subsequent hits, hurt recovery and lifetime.
