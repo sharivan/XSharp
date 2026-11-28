@@ -44,6 +44,27 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public RideArmorModels RideArmors { get; set; }
     public Dictionary<string, int> WeaponEnergy { get; set; } = new(StringComparer.Ordinal);
     public string SelectedWeaponId { get; set; }
+    public const int SubTankCapacity = 14;
+
+    public HashSet<string> HeartTanks { get; set; } = new(StringComparer.Ordinal);
+    public HashSet<string> SubTanks { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
+    public List<string> SubTankOrder { get; set; } = [];
+    public SubTankTransfer? ActiveSubTank { get; set; }
+    public NativeX1ReserveContext NativeX1Reserves { get; set; }
+
+    internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
+        .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
+
+    public int GetSubTankEnergy(string id) => System.Math.Clamp(SubTankEnergy.GetValueOrDefault(id), 0, SubTankCapacity);
+
+    internal void NormalizeSubTanks()
+    {
+        SubTankOrder = OrderedSubTanks().ToList();
+        foreach (string id in SubTankOrder)
+            SubTankEnergy[id] = GetSubTankEnergy(id);
+    }
+
     public virtual void Validate()
     {
         try { ArmorEquipment?.Validate(); }
@@ -55,13 +76,21 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
             WeaponEnergy == null || WeaponEnergy.Any(entry => string.IsNullOrWhiteSpace(entry.Key) || entry.Value < 0) ||
             SelectedWeaponId != null && !WeaponEnergy.ContainsKey(SelectedWeaponId))
             throw new InvalidDataException("Invalid session state.");
+        if (HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
+            HeartTanks.Concat(SubTanks).Any(string.IsNullOrWhiteSpace) ||
+            SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32) ||
+            SubTankOrder == null || SubTankOrder.Any(id => !SubTanks.Contains(id)) ||
+            SubTankOrder.Distinct(StringComparer.Ordinal).Count() != SubTankOrder.Count ||
+            ActiveSubTank is { } transfer && !transfer.IsValid(this))
+            throw new InvalidDataException("Invalid player inventory.");
+        NativeX1Reserves?.Validate(this);
     }
 }
 
 /// <summary>Optional native X1 reserve bytes and stable slot identities, including empty-byte underflow.</summary>
 public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1ReserveBank.State Bank)
 {
-    internal NativeX1ReserveContext Synchronize(CampaignContext campaign)
+    internal NativeX1ReserveContext Synchronize(SessionContext campaign)
     {
         if (SlotIds.IsDefault || SlotIds.Length!=4 || Bank==null) throw new InvalidDataException("Invalid native X1 reserve context.");
         var bank = new X1ReserveBank(); bank.Restore(Bank);
@@ -77,7 +106,7 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
         if (!changed) return this;
         bank.OpenMenu(); return this with { Bank = bank.Snapshot };
     }
-    internal void Validate(CampaignContext campaign)
+    internal void Validate(SessionContext campaign)
     {
         if (SlotIds.IsDefault || SlotIds.Length != 4 || SlotIds.Any(string.IsNullOrWhiteSpace) || SlotIds.Distinct(StringComparer.Ordinal).Count() != 4)
             throw new InvalidDataException("Invalid native X1 reserve slot identities.");
@@ -86,7 +115,7 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
         for (int slot=0;slot<4;slot++)
             if (((bank.Raw(slot)&128)!=0) != campaign.SubTanks.Contains(SlotIds[slot]) ||
                 (bank.Raw(slot)&128)!=0 && campaign.GetSubTankEnergy(SlotIds[slot]) != System.Math.Min(14,bank.Raw(slot)&15))
-                throw new InvalidDataException("Native X1 reserves disagree with campaign inventory.");
+                throw new InvalidDataException("Native X1 reserves disagree with player inventory.");
         if (bank.Active && campaign.ActiveSubTank != null) throw new InvalidDataException("Conflicting reserve transfers.");
     }
 }
@@ -94,45 +123,20 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
-    public const int SubTankCapacity = 14;
-
     public HashSet<string> CompletedStages { get; set; } = new(StringComparer.Ordinal);
-    public HashSet<string> HeartTanks { get; set; } = new(StringComparer.Ordinal);
-    public HashSet<string> SubTanks { get; set; } = new(StringComparer.Ordinal);
-    public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
-    public List<string> SubTankOrder { get; set; } = [];
-    public SubTankTransfer? ActiveSubTank { get; set; }
-    public NativeX1ReserveContext NativeX1Reserves { get; set; }
     /// <summary>Original stage-context variant (X2 $1FAE / X3 $1FAF), independent of checkpoint.</summary>
     public byte NativeStageVariant { get; set; }
     /// <summary>X2's recovered Zero parts ($1FD6/$1FD7/$1FD8 bit 7). This does not enable Zero as a playable character.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public X2ZeroParts ZeroParts { get; set; }
 
-    internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
-        .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
-
-    public int GetSubTankEnergy(string id) => System.Math.Clamp(SubTankEnergy.GetValueOrDefault(id), 0, SubTankCapacity);
-
-    internal void NormalizeSubTanks()
-    {
-        SubTankOrder = OrderedSubTanks().ToList();
-        foreach (string id in SubTankOrder)
-            SubTankEnergy[id] = GetSubTankEnergy(id);
-    }
-
     public override void Validate()
     {
         base.Validate();
-        if ((ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || HeartTanks == null || SubTanks == null || SubTankEnergy == null ||
-            CompletedStages.Concat(HeartTanks).Concat(SubTanks).Any(string.IsNullOrWhiteSpace) ||
-            SubTankEnergy.Any(e => !SubTanks.Contains(e.Key) || e.Value is < 0 or > 32) ||
-            SubTankOrder == null || SubTankOrder.Any(id => !SubTanks.Contains(id)) ||
-            SubTankOrder.Distinct(StringComparer.Ordinal).Count() != SubTankOrder.Count ||
-            ActiveSubTank is { } transfer && !transfer.IsValid(this))
+        if ((ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || CompletedStages.Any(string.IsNullOrWhiteSpace))
             throw new InvalidDataException("Invalid campaign progress.");
-        NativeX1Reserves?.Validate(this);
     }
+
 }
 
 /// <summary>A reserve transfer in progress while the game is paused.</summary>
@@ -143,16 +147,16 @@ public sealed record SubTankTransfer(string TankId, OriginalGame Game, bool Full
     internal int Cadence => Game == OriginalGame.X1 ? 4 : 2;
     internal int HealthPerStep => NativeHealthPerStep != 0 ? NativeHealthPerStep : Game == OriginalGame.X1 && Full ? 2 : 1;
 
-    internal bool IsValid(CampaignContext context)
+    internal bool IsValid(SessionContext context)
     {
         if (TankId == null || !context.SubTanks.Contains(TankId) || !Enum.IsDefined(Game) ||
             NativeHealthPerStep is < 0 or > 2 || NativeHealthPerStep != 0 && Game != OriginalGame.X1 ||
-            TicksUntilStep < 1 || TicksUntilStep > Cadence || Remaining is < 1 or > CampaignContext.SubTankCapacity * 2)
+            TicksUntilStep < 1 || TicksUntilStep > Cadence || Remaining is < 1 or > SessionContext.SubTankCapacity * 2)
             return false;
 
         int units = context.GetSubTankEnergy(TankId);
         return Full && Game != OriginalGame.X1 ? Remaining / 2 == units :
-            Remaining == units && (Full || units < CampaignContext.SubTankCapacity);
+            Remaining == units && (Full || units < SessionContext.SubTankCapacity);
     }
 }
 
@@ -174,7 +178,8 @@ public abstract class GameManager
     public LevelDefinition ResolveLevel(string id) => levels.TryGetValue(id, out var level) ? level
         : id.StartsWith("file:", StringComparison.Ordinal) ? LevelDefinition.FromFile(id[5..])
         : throw new FileNotFoundException($"Level '{id}' is not registered with game manager '{Id}'.");
-    public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level) { }
+    public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
+        => engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
     public virtual void OnPlayerSpawned(BaseEngine engine) { }
     public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player) => player.Lives--;
     /// <summary>Authored games own stage exit eligibility. Test/demo sessions have no stage-selection destination.</summary>
@@ -197,7 +202,28 @@ public abstract class GameManager
         engine.PlayVictorySound(); engine.DoDelayedAction((int)(6.5 * 60), () => player.StartTeleporting(true));
     }
     public virtual void CompleteStage(string levelId) { }
-    public virtual bool TryCollect(PersistentItemKind kind, string itemId) => Context.CollectedItems.Add(itemId);
+    public virtual bool TryCollect(PersistentItemKind kind, string itemId)
+    {
+        if (!Context.CollectedItems.Add(itemId)) return false;
+        var context = Context;
+        if (kind == PersistentItemKind.HeartTank) context.HeartTanks.Add(itemId);
+        else if (context.SubTanks.Add(itemId))
+        {
+            // Old sessions may have reserve data without an explicit acquisition order.
+            context.NormalizeSubTanks();
+            if (context.NativeX1Reserves is { } native)
+            {
+                var bank = new X1ReserveBank(); bank.Restore(native.Bank);
+                int slot = Enumerable.Range(0,4).FirstOrDefault(index => (bank.Raw(index)&128)==0,-1);
+                if (slot >= 0)
+                {
+                    bank.SetRaw(slot,128);
+                    context.NativeX1Reserves = native with { SlotIds = native.SlotIds.SetItem(slot,itemId), Bank = bank.Snapshot };
+                }
+            }
+        }
+        return true;
+    }
     public bool WasCollected(string itemId) => Context.CollectedItems.Contains(itemId);
     /// <summary>Native reward ownership survives equipment changes and level reloads.
     /// Authoring EquipArmor calls do not implicitly collect a capsule.</summary>
@@ -225,8 +251,8 @@ public abstract class GameManager
     }
     public string CaptureState()
     {
-        if (Context is CampaignContext campaign && campaign.NativeX1Reserves is { } native)
-            campaign.NativeX1Reserves = native.Synchronize(campaign);
+        if (Context.NativeX1Reserves is { } native)
+            Context.NativeX1Reserves = native.Synchronize(Context);
         return JsonSerializer.Serialize(new Snapshot(1, Id, Context is CampaignContext,
             JsonSerializer.SerializeToElement(Context, Context.GetType())));
     }
@@ -240,6 +266,7 @@ public abstract class GameManager
         SessionContext restored = (SessionContext)snapshot.Context.Deserialize(Context.GetType());
         restored?.Validate();
         if (restored == null) throw new InvalidDataException("Missing session context.");
+        restored.NormalizeSubTanks();
         RestoreContext(restored);
     }
     protected abstract void RestoreContext(SessionContext context);
@@ -290,7 +317,6 @@ public class CampaignGameManager : GameManager
     protected override void RestoreContext(SessionContext restored)
     {
         var campaign = (CampaignContext)restored;
-        campaign.NormalizeSubTanks();
         context = campaign;
     }
     public override void CompleteStage(string levelId) => context.CompletedStages.Add(levelId);
@@ -298,27 +324,7 @@ public class CampaignGameManager : GameManager
     {
         // Resolve configuration during loading, never for the first time on an Escape press.
         if (StageSelectionLevelId != null) _ = ResolveLevel(StageSelectionLevelId);
-        engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + context.HeartTanks.Count * 2;
+        base.OnLevelLoaded(engine, level);
     }
-    public override bool TryCollect(PersistentItemKind kind, string itemId)
-    {
-        if (!base.TryCollect(kind, itemId)) return false;
-        if (kind == PersistentItemKind.HeartTank) context.HeartTanks.Add(itemId);
-        else if (context.SubTanks.Add(itemId))
-        {
-            // Old sessions may have reserve data without an explicit acquisition order.
-            context.NormalizeSubTanks();
-            if (context.NativeX1Reserves is { } native)
-            {
-                var bank = new X1ReserveBank(); bank.Restore(native.Bank);
-                int slot = Enumerable.Range(0,4).FirstOrDefault(index => (bank.Raw(index)&128)==0,-1);
-                if (slot >= 0)
-                {
-                    bank.SetRaw(slot,128);
-                    context.NativeX1Reserves = native with { SlotIds = native.SlotIds.SetItem(slot,itemId), Bank = bank.Snapshot };
-                }
-            }
-        }
-        return true;
-    }
+
 }

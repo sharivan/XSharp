@@ -30,7 +30,7 @@ public abstract partial class BaseEngine
     {
         if (!Paused) return;
         if (AdvanceNativeX1ReserveTransfer()) return;
-        if (Campaign is { ActiveSubTank: { } transfer } campaign)
+        if (PlayerInventory is { ActiveSubTank: { } transfer } campaign)
         {
             showSubTanks = true;
             AdvanceSubTankTransfer(campaign, transfer);
@@ -47,7 +47,7 @@ public abstract partial class BaseEngine
             return;
         }
 
-        var tanks = Campaign;
+        var tanks = PlayerInventory;
         if ((pressed & (Keys.SELECT | Keys.LEFT | Keys.RIGHT)) != 0 && tanks?.SubTanks.Count > 0)
         {
             showSubTanks = !showSubTanks;
@@ -91,7 +91,7 @@ public abstract partial class BaseEngine
             new RectangleF(left + 14, y, width - 28, rowHeight),
             FontDrawFlags.Top | FontDrawFlags.Left, profile.Text);
 
-        var campaign = Campaign;
+        var campaign = PlayerInventory;
         bool hasTanks = campaign?.SubTanks.Count > 0;
         var transfer = campaign?.ActiveSubTank;
         bool tanksVisible = hasTanks && (showSubTanks || transfer != null);
@@ -106,7 +106,7 @@ public abstract partial class BaseEngine
         {
             var ids = campaign.OrderedSubTanks().ToArray();
             rows = ids.Select((id, index) =>
-                $"Sub-Tank {index + 1}  {campaign.GetSubTankEnergy(id)}/{CampaignContext.SubTankCapacity}").ToArray();
+                $"Sub-Tank {index + 1}  {campaign.GetSubTankEnergy(id)}/{SessionContext.SubTankCapacity}").ToArray();
             selected = transfer != null ? System.Array.IndexOf(ids, transfer.TankId) :
                 System.Math.Clamp(selectedSubTank, 0, ids.Length - 1);
             footer = transfer != null ? "Transferring energy..." : "Left/Right for weapons   Shot to use";

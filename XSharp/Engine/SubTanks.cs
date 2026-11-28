@@ -8,28 +8,28 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private CampaignContext? Campaign => GameManager?.Context as CampaignContext;
-    private bool SubTankTransferActive => Campaign?.ActiveSubTank != null || Campaign?.NativeX1Reserves?.Bank.Selected is >= 0;
+    private SessionContext? PlayerInventory => GameManager?.Context;
+    private bool SubTankTransferActive => PlayerInventory?.ActiveSubTank != null || PlayerInventory?.NativeX1Reserves?.Bank.Selected is >= 0;
 
     // Full-health pickups select the first owned slot with space. Excess never carries over.
     internal bool TryStoreSubTankHealth(int units, out bool full)
     {
         full = false;
         if (Player is not { Alive: true, Dying: false } || Player.Health != HealthCapacity ||
-            Campaign is not { } campaign)
+            PlayerInventory is not { } campaign)
             return false;
 
         if (PauseMenu?.SourceGame == OriginalGame.X1 && campaign.NativeX1Reserves != null) return TryStoreNativeX1ReserveHealth(units,out full);
 
         string? id = campaign.OrderedSubTanks().FirstOrDefault(id =>
-            campaign.GetSubTankEnergy(id) < CampaignContext.SubTankCapacity);
+            campaign.GetSubTankEnergy(id) < SessionContext.SubTankCapacity);
         if (id == null)
             return false;
 
         PlayCollectionSound(CollectionAudioAction.SubTankFill);
-        int stored = System.Math.Min(campaign.GetSubTankEnergy(id) + units, CampaignContext.SubTankCapacity);
+        int stored = System.Math.Min(campaign.GetSubTankEnergy(id) + units, SessionContext.SubTankCapacity);
         campaign.SubTankEnergy[id] = stored;
-        full = stored == CampaignContext.SubTankCapacity;
+        full = stored == SessionContext.SubTankCapacity;
         if (full)
             PlayCollectionSound(CollectionAudioAction.SubTankFull);
         return true;
@@ -39,7 +39,7 @@ public abstract partial class BaseEngine
     public bool TryUseSubTank(string? id)
     {
         if (!Paused || Freezing || id == null || Player is not { Alive: true, Dying: false } ||
-            Player.Health >= HealthCapacity || Campaign is not { ActiveSubTank: null } campaign ||
+            Player.Health >= HealthCapacity || PlayerInventory is not { ActiveSubTank: null } campaign ||
             SubTankTransferActive)
             return false;
 
@@ -55,7 +55,7 @@ public abstract partial class BaseEngine
         if (units == 0)
             return false;
 
-        bool full = units == CampaignContext.SubTankCapacity;
+        bool full = units == SessionContext.SubTankCapacity;
         var game = PauseMenu?.SourceGame ?? CurrentGame;
         int steps = full && game != OriginalGame.X1 ? 2 * units : units;
         campaign.SubTankEnergy[id] = units;
@@ -64,7 +64,7 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    private void AdvanceSubTankTransfer(CampaignContext campaign, SubTankTransfer transfer)
+    private void AdvanceSubTankTransfer(SessionContext campaign, SubTankTransfer transfer)
     {
         if (transfer.TicksUntilStep > 1)
         {
@@ -89,7 +89,7 @@ public abstract partial class BaseEngine
         }
     }
 
-    private static void CompactSubTanks(CampaignContext campaign, SubTankTransfer transfer)
+    private static void CompactSubTanks(SessionContext campaign, SubTankTransfer transfer)
     {
         var slots = campaign.OrderedSubTanks().ToList();
         if (transfer.Game == OriginalGame.X1)
@@ -110,7 +110,7 @@ public abstract partial class BaseEngine
             int remaining = slots.Sum(campaign.GetSubTankEnergy);
             foreach (string id in slots)
             {
-                int energy = System.Math.Min(remaining, CampaignContext.SubTankCapacity);
+                int energy = System.Math.Min(remaining, SessionContext.SubTankCapacity);
                 campaign.SubTankEnergy[id] = energy;
                 remaining -= energy;
             }

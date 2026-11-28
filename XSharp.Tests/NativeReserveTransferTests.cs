@@ -43,12 +43,14 @@ public sealed class NativeReserveTransferTests
         ["second-full"] = [7, 14, 3, 0], ["third-partial"] = [7, 14, 3, 0], ["empty"] = [7, 14, 3, 0]
     };
     [Theory]
-    [InlineData(OriginalGame.X2), InlineData(OriginalGame.X3)]
-    public void CampaignDrainAndMenuAudioMatchNativeTransferFrames(OriginalGame game)
+    [InlineData(OriginalGame.X2, 0), InlineData(OriginalGame.X3, 0)]
+    [InlineData(OriginalGame.X2, 1), InlineData(OriginalGame.X3, 1)]
+    [InlineData(OriginalGame.X2, 2), InlineData(OriginalGame.X3, 2)]
+    public void SessionDrainAndMenuAudioMatchNativeTransferFrames(OriginalGame game, int managerKind)
     {
         using var reader = new StreamReader(typeof(NativeReserveTransferTests).Assembly
             .GetManifestResourceStream($"Fixtures/{game.ToString().ToLowerInvariant()}-reserve-transfer.csv")!);
-        _ = reader.ReadLine(); BaseEngine? engine = null; CampaignGameManager? campaign = null; Player? player = null;
+        _ = reader.ReadLine(); BaseEngine? engine = null; GameManager? campaign = null; Player? player = null;
         var requests = new List<NativeSoundRequest>(); int compared = 0;
         while (reader.ReadLine() is { } line)
         {
@@ -60,7 +62,12 @@ public sealed class NativeReserveTransferTests
             if (relative == 0)
             {
                 engine = new Mock<BaseEngine>().Object;
-                campaign = new("reserve-fixture", [new LevelDefinition("stage", () => new MemoryStream())], "stage");
+                var level = new LevelDefinition("stage", () => new MemoryStream());
+                campaign = managerKind switch
+                {
+                    0 => new CampaignGameManager("reserve-fixture", [level], "stage"),
+                    1 => new DemoGameManager("reserve-fixture", level), _ => new LevelTestGameManager(level)
+                };
                 typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, campaign);
                 player = new Player { Health = int.Parse(row[1]) };
                 typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(player, true);

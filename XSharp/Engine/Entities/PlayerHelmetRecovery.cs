@@ -20,7 +20,7 @@ public partial class Player
         if (Engine.Paused || Freezed) return; // A paused simulation does not consume or reset the clock.
         bool chip = Engine.PlayerArmorEquipment.Helmet is { Game: OriginalGame.X3, Enhanced: true };
         if (!chip) { ResetHelmetRecovery(); return; }
-        var campaign = Engine.GameManager?.Context as CampaignContext;
+        var campaign = Engine.GameManager?.Context;
         string[] ids = campaign?.OrderedSubTanks().Take(4).ToArray() ?? [];
         Span<byte> reserves = stackalloc byte[4]; reserves.Clear();
         for (int i = 0; i < ids.Length; i++) reserves[i] = (byte)(128 | campaign.GetSubTankEnergy(ids[i]));

@@ -25,11 +25,12 @@ The user reports missing tank/charge display in pause, no full-HP pickup storage
 and hearts/sub-tanks reappearing after respawns/death. Capsule and other permanent
 rewards must also be session-owned through GameManager.
 
-- Confirmed source limitation: `SubTanks.cs` and native menu reserve projection
-  use `CampaignContext`; Demo/LevelTest managers own only `SessionContext`.
-  Consequently their tank acquisition is recorded only in CollectedItems, with
-  no actual tank bank, fill or menu slot. Correct shared player inventory rather
-  than pretending a one-stage sandbox is a full campaign.
+- Fixed the campaign-only inventory limitation: reserve ownership/energy and
+  hearts now belong to `SessionContext`. Demo and sandbox managers share reward
+  acquisition, HP capacity restoration, full-HP drop storage, menu projection,
+  use and save/load. They remain sessions without implicit campaign progression.
+  [Session player inventory](../session-player-inventory.md) records the API and
+  passing native/custom menu and actual drop collection smokes.
 - Permanent-ID bookkeeping now uses the authored placement, rejects already
   collected hearts/tanks before proximity activation and safely cancels explicit
   forced spawns. `Entity.Kill` accepts `Spawning`; initialization avoids
@@ -38,11 +39,10 @@ rewards must also be session-owned through GameManager.
   [spawn initialization](../entity-spawn-timing.md). Six cases failed before and
   pass after; a native Dodge Blaster without an attachment wall also now cancels
   correctly. Session reserve-bank/menu support below remains a separate issue.
-- Verify death, checkpoint reload, camera re-entry, F8 level changes, full save
-  restoration and menu use. Keep acquired item identities stable. GameManager,
-  not item sprites, must own lifetime progression. Native profile fill/use rules
-  and reserve slots already have scoped tests; preserve them when widening the
-  context support. This investigation is not yet complete.
+- Level reload/full snapshot collectible suppression passed on packaged X2/02.
+  All three native menus and custom drop/transfer paths passed using ordinary
+  sessions. Capsule world presentation remains part of the main armor goal;
+  its independent reward ownership is already covered separately.
 
 ## Controller connection and disconnection
 

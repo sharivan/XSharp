@@ -512,7 +512,7 @@ internal static class NativePauseMenuSmoke
     }
     public static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input, string? capture, OriginalGame game = OriginalGame.X2)
     {
-        var manager = (CampaignGameManager)engine.GameManager;
+        var manager = engine.GameManager;
         var player = engine.Player;
         var reserveCues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
