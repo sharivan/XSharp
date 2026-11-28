@@ -145,6 +145,13 @@ are **not implemented by the initial-hit damage rules**.
 The first equipment/configuration milestone does not constitute complete native
 armor behavior or visual/frame parity.
 
+Giga availability follows the equipped X2 body, including after console/host part
+swaps. Its unlocked resource is retained for later re-equipping, but a full saved
+bar alone cannot start a new cast with another body or no body. Already emitted
+effects retain their own lifetime. This equipment gate is a mixed-loadout host
+rule; the original game does not allow removing the body part. The focused
+Giga/Hyper suite passes46 cases, including remove/swap/re-equip coverage.
+
 ## X1 helmet and boot terrain interaction (2026-11-27)
 
 Equipped X1 helmets break collision3C metatiles during a rising head contact.

@@ -90,6 +90,19 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void GigaCannotStartWithoutItsEquippedBodyEvenWhenAnUnlockedFullResourceIsRetained()
+    {
+        var player=PrepareGigaPlayer();engine.TrySetWeaponEnergy(BaseEngine.GigaCrushWeaponId,7168);
+        engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId);
+        engine.EquipArmor(ArmorParts.Body,new(OriginalGame.X3));
+        player.Tick(Keys.SHOT);Assert.False(player.GigaCrushing);Assert.Equal(7168,engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
+        engine.EquipArmor(ArmorParts.Body,null);player.Tick(Keys.NONE);player.Tick(Keys.SHOT);
+        Assert.False(player.GigaCrushing);Assert.Equal(7168,engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
+        engine.EquipArmor(ArmorParts.Body,new(OriginalGame.X2));player.Tick(Keys.NONE);player.Tick(Keys.SHOT);
+        Assert.True(player.GigaCrushing);Assert.Equal(0,engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
+    }
+
+    [Fact]
     public void GigaActualSpecialInputConsumesFullChargeOnceAndReleasesTheWorldBeforePlayerControl()
     {
         var player=PrepareGigaPlayer();Assert.True(engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId));

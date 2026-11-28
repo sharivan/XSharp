@@ -24,7 +24,7 @@ public partial class Player
     }
     internal bool TryBeginGigaCrush()
     {
-        if(GigaCrushing||Engine.Paused||Engine.FreezingSprites||Engine.Freezing||!Engine.CanAllocateGigaWeapon||
+        if(!Engine.CanUseNativeGigaCrush||GigaCrushing||Engine.Paused||Engine.FreezingSprites||Engine.Freezing||!Engine.CanAllocateGigaWeapon||
             spawning||teleporting||TakingDamage||Dying||NoClip||CrossingBossDoor||ScriptedWalking||InputLocked||
             MountedVehicle!=null||IsCaptured||OnLadder||PreLadderClimbing||TopLadderClimbing||TopLadderDescending||ForcedState!=PlayerState.NONE)return false;
         GigaCrush.Begin(Origin,Direction==Direction.RIGHT);return true;
