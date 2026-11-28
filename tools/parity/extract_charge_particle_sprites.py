@@ -1,4 +1,4 @@
-"""Compose all observed X2/X3 charge particle images from validated ROM/OAM/PPU data."""
+"""Compose X1/X2/X3 charge particle images from validated ROM/OAM/PPU data."""
 import argparse
 import csv
 import hashlib
@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from extract_player_armor_pose_map import native_pixels, REVISIONS
 from extract_x3_barrier import png
+
+REVISIONS = {**REVISIONS, "X1": "449A00631208FBCC8D58209E66D0D488674B7FB1"}
 
 
 def compose(rom, capture, game):
@@ -19,7 +21,7 @@ def compose(rom, capture, game):
         if len(data) != count: raise ValueError("Truncated charge animation metadata")
         return data
     def number(address, count): return int.from_bytes(read(address, count), "little")
-    animation_table = 0x2FA000 if game == "X2" else 0x3F8000
+    animation_table = {"X1":0xAFA000,"X2":0x2FA000,"X3":0x3F8000}[game]
     scripts = []
     for sheet in (111, 112, 113):
         table = number(animation_table + sheet * 3, 3)
@@ -40,7 +42,7 @@ def compose(rom, capture, game):
             row = candidates[0]
             if int(row["attributes"]) & 0xC0 != 0x40:
                 raise ValueError("Expected the canonical right-facing particle reference")
-            indexed, assemblies, hashes = native_pixels(rom, row, capture)
+            indexed, assemblies, hashes = native_pixels(rom, row, capture, x1=game=="X1")
             cgram = (capture / (row["name"] + "-CGRAM.bin")).read_bytes()
             palette = (128 + (int(row["attributes"]) >> 1 & 7) * 16) * 2
             for (x, y), color in indexed.items():
@@ -52,7 +54,7 @@ def compose(rom, capture, game):
                 rgba[at:at + 4] = pixel
             frames.append(dict(stage=stage, image=image, capture=row, assemblies=assemblies, ppuSha256=hashes,
                 opaquePixels=len(indexed), paletteBytes=cgram[palette:palette + 32].hex().upper()))
-    start, end = (0x2AC16B, 0x2AC1E2) if game == "X2" else (0x0184C1, 0x018578)
+    start, end = {"X1":(0x81A1B5,0x81A21E),"X2":(0x2AC16B,0x2AC1E2),"X3":(0x0184C1,0x018578)}[game]
     offset = ((start >> 16) & 127) * 32768 + (start & 32767)
     source = rom[offset:offset + end - start]
     image = png(width, height, rgba)

@@ -62,8 +62,6 @@ public partial class Player
         PaletteName = (state.PaletteIndex & 2) != 0 ? Engine.NormalPlayerPalette :
             (state.PaletteIndex & 4) != 0 ? "chargeLevel2Palette" : "chargeLevel1Palette";
         if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
-        // X1 particle OAM has not been reviewed. Keep the legacy effect separate
-        // from the source charge/palette clock and never submit X2/X3 particles.
-        if (ChargingEffect != null) ChargingEffect.Level = state.PaletteLevel == 1 ? 2 : 1;
+        ChargingEffect?.UpdateNativePresentation();
     }
 }

@@ -20,6 +20,38 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
+    public void AllNineHundredCommonArmorCropsPreserveOwnedPixelsThroughTheGpu() => WithDevice((engine,device)=>
+    {
+        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","common-armor-crops.json")));
+        using var stream=engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
+        using var copy=new MemoryStream();stream.CopyTo(copy);
+        Assert.Equal(manifest.RootElement.GetProperty("atlasSha256").GetString(),Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(copy.ToArray())));
+        var colors=XSharp.Engine.Entities.Player.PALETTE;
+        using var paletteTexture=new DX9Texture(device,256,1,1,Usage.None,XSharp.Graphics.Format.A8R8G8B8,Pool.Managed);
+        using var palette=engine.NewPalette(paletteTexture,colors.Length);
+        for(int i=0;i<colors.Length;i++)palette.SetColor(paletteTexture,i,colors[i]);
+        using var sheet=engine.NewSheet();sheet.CurrentPalette=palette;
+        sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        int compared=0;
+        foreach(var row in manifest.RootElement.GetProperty("entries").EnumerateArray())
+        {
+            var a=row.GetProperty("source").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
+            var source=new XSharp.Math.Fixed.Geometry.Box(a[0]+a[2]/2,a[1]+a[3]/2,a[0],a[1],a[2],a[3]);
+            int family=row.GetProperty("family").GetInt32(),layer=row.GetProperty("layer").GetInt32();
+            var part=layer switch{1=>ArmorParts.Helmet,2=>ArmorParts.Arms,3=>ArmorParts.Legs,_=>ArmorParts.Body};
+            Assert.True(ArmorSpriteAtlas.TrySource(source,part,(OriginalGame)family,out var crop));
+            var bounds=row.GetProperty("crop").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
+            Assert.Equal(bounds[0]+(family==0?0:family==1?473:947),crop.Left.Floor());Assert.Equal(bounds[1]+layer*369,crop.Top.Floor());
+            Assert.Equal(bounds[2],crop.Width.Floor());Assert.Equal(bounds[3],crop.Height.Floor());
+            Assert.Equal(source.Origin+new XSharp.Math.Fixed.Geometry.Vector(family==0?0:family==1?473:947,layer*369),crop.Origin);
+            var frame=sheet.AddFrame(crop,XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);var data=frame.Texture.LockRectangle();int opaque=0;
+            try{for(int y=0;y<bounds[3];y++)for(int x=0;x<bounds[2];x++)if(Marshal.ReadByte(data.DataPointer+y*data.Pitch+x)!=0)opaque++;}
+            finally{frame.Texture.UnlockRectangle();}
+            Assert.True(opaque==row.GetProperty("opaquePixels").GetInt32(),$"Ownership changed for {family}/{part}/{source}: {opaque}");compared++;
+        }
+        Assert.Equal(900,compared);sheet.ReleaseCurrentTexture();
+    });
+    [Fact]
     public void ColorPassReadbackWorksWithinTheActiveSceneWithoutNewTargetsPerFrame()=>WithDevice((engine,device)=>
     {
         using var texture=new DX9Texture(device,256,224,1,Usage.RenderTarget,XSharp.Graphics.Format.A8R8G8B8,Pool.Default);
@@ -50,6 +82,7 @@ public sealed class Dx9SpriteImageTests
     [Theory]
     [InlineData("Sprites.X.X3ArmBuster.png", 9, 1)]
     [InlineData("Sprites.X.X2ChargeParticles.png", 22, 3)]
+    [InlineData("Sprites.X.X1ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X3ChargeParticles.png", 22, 3)]
     [InlineData("Sprites.X.X1ArmBuster.png", 6, 1)]
     [InlineData("Sprites.X.X3ChargedBuster.png", 5, 1)]
@@ -199,7 +232,7 @@ public sealed class Dx9SpriteImageTests
 
     [Theory]
     [InlineData(226,29,30,34)] [InlineData(50,67,20,34)] [InlineData(56,146,19,46)]
-    [InlineData(137,261,26,48)] [InlineData(34,341,38,26)] [InlineData(478,157,25,36)]
+    [InlineData(137,261,26,48)] [InlineData(34,341,38,26)] [InlineData(115,341,48,26)] [InlineData(478,157,25,36)]
     public void ArmorLayersRemainVisibleAndMatchTheAtlasThroughRealIndexedGpuCrops(int left,int top,int width,int height) => WithDevice((engine,device) =>
     {
         using var stream=engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");

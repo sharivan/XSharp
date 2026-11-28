@@ -100,15 +100,16 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void DashArmorHaloDoesNotCaptureThePreviousPoseOrTheNextPanel()
+    public void DashArmorUsesItsOwnedBootComponentWithoutMovingThePivot()
     {
         var dash=new Box(48,348,34,341,38,26);
         var cell=ArmorSpriteAtlas.PoseCell(dash,[new Box(4,335,28,31),dash,new Box(76,335,37,31)]);
         Assert.Equal(new Box(33,337,41,32),cell);
         Assert.True(ArmorSpriteAtlas.TrySource(dash,ArmorParts.Legs,OriginalGame.X2,out var crop,cell));
-        Assert.Equal((cell.Left+473,cell.Top+1107),(crop.Left,crop.Top));
-        Assert.Equal(cell.LeftTop-dash.Origin,crop.Mins);
-        Assert.Equal(cell.RightBottom-dash.Origin,crop.Maxs);
+        var owned=new Box(34,354,27,13);
+        Assert.Equal((owned.Left+473,owned.Top+1107),(crop.Left,crop.Top));
+        Assert.Equal(owned.LeftTop-dash.Origin,crop.Mins);
+        Assert.Equal(owned.RightBottom-dash.Origin,crop.Maxs);
         Assert.Equal(dash.Origin+new Vector(473,1107),crop.Origin);
     }
 
@@ -126,10 +127,11 @@ public partial class CommonEnemyIntegrationTests
             var part = new ArmorPartEquipment(game);
             var equipment = new ArmorLoadout { Helmet = part, Arms = part, Legs = part, Body = part };
             Assert.True(engine.TryGetPlayerArmorLayers(dash, equipment, out var layers));
-            foreach (var frame in new[] { layers.Base, layers.Arms, layers.Legs, layers.Body })
+            foreach (var (slot,frame) in new[] { (ArmorParts.Helmet,layers.Base), (ArmorParts.Arms,layers.Arms), (ArmorParts.Legs,layers.Legs), (ArmorParts.Body,layers.Body) })
             {
-                Assert.Equal(new Vector(-15, -11), frame.SourceBox.Mins);
-                Assert.Equal(new Vector(26, 21), frame.SourceBox.Maxs);
+                Assert.True(CommonArmorCrops.TryGet(dash.SourceBox,slot,game,out var owned));
+                Assert.Equal(owned.LeftTop-dash.SourceBox.Origin,frame.SourceBox.Mins);
+                Assert.Equal(owned.RightBottom-dash.SourceBox.Origin,frame.SourceBox.Maxs);
                 Assert.Equal(dash.Hitbox, frame.Hitbox);
             }
         }
@@ -143,8 +145,9 @@ public partial class CommonEnemyIntegrationTests
         {
             Assert.True(ArmorSpriteAtlas.TrySource(source,slot,game,out var result));
             Assert.Equal(source.Origin+new Vector(column,row),result.Origin);
-            Assert.Equal(source.Mins-new Vector(4,4),result.Mins);
-            Assert.Equal(source.Maxs+new Vector(4,4),result.Maxs);
+            Assert.True(CommonArmorCrops.TryGet(source,slot,game,out var owned));
+            Assert.Equal(owned.LeftTop-source.Origin,result.Mins);
+            Assert.Equal(owned.RightBottom-source.Origin,result.Maxs);
         }
     }
 
@@ -165,9 +168,9 @@ public partial class CommonEnemyIntegrationTests
             {
                 Assert.Equal(helmet==0,ReferenceEquals(frame,layers.Base));
                 Assert.Equal(arms!=0,layers.Arms!=null);Assert.Equal(legs!=0,layers.Legs!=null);Assert.Equal(body!=0,layers.Body!=null);
-                if(arms!=0)Assert.Equal(frame.SourceBox.Top+738-4,layers.Arms.SourceBox.Top);
-                if(legs!=0)Assert.Equal(frame.SourceBox.Top+1107-4,layers.Legs.SourceBox.Top);
-                if(body!=0)Assert.Equal(frame.SourceBox.Top+1476-4,layers.Body.SourceBox.Top);
+                if(arms!=0)Assert.Equal(frame.SourceBox.Origin.Y+738,layers.Arms.SourceBox.Origin.Y);
+                if(legs!=0)Assert.Equal(frame.SourceBox.Origin.Y+1107,layers.Legs.SourceBox.Origin.Y);
+                if(body!=0)Assert.Equal(frame.SourceBox.Origin.Y+1476,layers.Body.SourceBox.Origin.Y);
             }
             checkedCases++;
         }
@@ -183,8 +186,19 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.TryGetPlayerArmorLayers(frame,equipment,out var layers));Assert.Same(frame,layers.Base);
         foreach(var layer in new[]{layers.Arms,layers.Legs,layers.Body})
         {
-            Assert.NotNull(layer);Assert.Equal(frame.SourceBox.Left+947-4,layer.SourceBox.Left);
+            Assert.NotNull(layer);Assert.Equal(frame.SourceBox.Origin.X+947,layer.SourceBox.Origin.X);
             Assert.Equal(frame.Hitbox,layer.Hitbox);
         }
+    }
+
+    [Fact]
+    public void ShootDashExcludesThePreviousGauntletAndRetainsTheX3GunProtrusion()
+    {
+        var source=new Box(129,348,115,341,48,26);
+        Assert.True(ArmorSpriteAtlas.TrySource(source,ArmorParts.Arms,OriginalGame.X3,out var crop));
+        Assert.Equal((1074,1081,40,15),(crop.Left.Floor(),crop.Top.Floor(),crop.Width.Floor(),crop.Height.Floor()));
+        Assert.True(crop.Left>947+113); // Neighboring pre-dash gauntlet cannot enter this draw.
+        Assert.True(crop.Right>947+166); // Own gun extends beyond the blue frame's right edge163.
+        Assert.Equal(source.Origin+new Vector(947,738),crop.Origin);
     }
 }

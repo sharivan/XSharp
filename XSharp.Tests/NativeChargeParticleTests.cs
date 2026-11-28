@@ -10,6 +10,25 @@ namespace XSharp.Tests;
 public sealed class NativeChargeParticleTests
 {
     [Fact]
+    public void X1ParticleSheetFollowsItsCountdownWithoutResettingTheImageClock()
+    {
+        int stage=0,age=0;var stages=new HashSet<int>();
+        foreach(var row in File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor","x1-charge-particles.csv"))
+            .Skip(1).Select(line=>line.Split(',')).Where(row=>row[4]=="1"))
+        {
+            int N(int i)=>int.Parse(row[i],CultureInfo.InvariantCulture);
+            Assert.Equal(0,N(2));
+            stage=NativeChargeParticles.StageX1(stage,new((byte)N(17),(byte)N(18),0,0,0,false));
+            Assert.Equal(N(8)-110,stage);Assert.Equal(N(9)&127,NativeChargeParticles.Image(age));
+            Assert.Equal(stage==1?0:stage==2?2:3,N(10)>>1&7);
+            age++;stages.Add(stage);
+        }
+        Assert.Equal(195,age);Assert.Equal(new[]{1,2,3},stages.Order().ToArray());
+        Assert.Equal(0,NativeChargeParticles.StageX1(3,default));
+        Assert.Equal(3,NativeChargeParticles.StageX1(3,new(0,4,1,1,4,true)));
+    }
+
+    [Fact]
     public void PlayerPrecacheDeclaresTheParticleActorBeforeAnyChargeInput()
     {
         Assert.Contains(typeof(XSharp.Engine.Entities.Effects.ChargingEffect),
@@ -37,7 +56,7 @@ public sealed class NativeChargeParticleTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
     public void AllSixtySixPackagedParticleImagesRetainNativeAssemblyAndPaletteEvidence(OriginalGame game)
     {
         using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
@@ -65,7 +84,7 @@ public sealed class NativeChargeParticleTests
             Assert.InRange(stage, 1, 3);
             Assert.InRange(frame.GetProperty("image").GetInt32(), 0, 21);
             Assert.Equal(110 + stage, int.Parse(frame.GetProperty("capture").GetProperty("sheet").GetString()!));
-            int expectedPalette = stage == 1 ? 0 : stage == 3 && game == OriginalGame.X2 ? 3 : 2;
+            int expectedPalette = stage == 1 ? 0 : stage == 3 && game != OriginalGame.X3 ? 3 : 2;
             int attributes = int.Parse(frame.GetProperty("capture").GetProperty("attributes").GetString()!);
             Assert.Equal(expectedPalette, attributes >> 1 & 7);
             Assert.True(frame.GetProperty("opaquePixels").GetInt32() > 0);
