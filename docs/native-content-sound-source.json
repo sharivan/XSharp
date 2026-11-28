@@ -6,6 +6,115 @@
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
+      "command": 3,
+      "name": "Buster Charge",
+      "calls": [
+        {
+          "address": "819871",
+          "target": "8088CD",
+          "spanStart": "819861",
+          "bytes": "A557C996D0E7A9048558A9400487A90322CD8880A903855B",
+          "sha256": "9E8AEC3B253E566CBE54BABB1151829C1AC3D6DC0591A461CD1427D04968A854"
+        }
+      ],
+      "evidenceNotes": "8197EE queues17 to stop charge; lifecycle context, not the charge-start sound;81988C queues17 to stop charge; lifecycle context, not the charge-start sound"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 5,
+      "name": "Buster Arm Wave",
+      "calls": [
+        {
+          "address": "81A025",
+          "target": "8088CD",
+          "spanStart": "81A015",
+          "bytes": "A659E004D0011A186533AABD0EBB300422CD8880C210FA60",
+          "sha256": "6E21D7DB94B3924FA5D496CE4EB16783A02E4676A65867D3F4FB0BE93394966D"
+        }
+      ],
+      "evidenceNotes": "819FFA..81A029;86BB0E;request04 selects common-weapon table index1",
+      "dataEvidence": [
+        {
+          "address": "86BB0E",
+          "length": 8,
+          "bytes": "01056002662A652A",
+          "sha256": "6BAE61CC60512043A34F80C7D9C3BCF2E8BE935AB75C7B7F91F57C771C8D467F",
+          "commandOffset": 1,
+          "purpose": "Request04 selects common-weapon table index1, which queues sound05 through81:A025"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 7,
+      "name": "Buster Stored Shot Ready",
+      "calls": [
+        {
+          "address": "08BE6F",
+          "target": "008549",
+          "spanStart": "08BE5F",
+          "bytes": "8ED011A58FF00DADCC09290FD006A9072249850060A5028D",
+          "sha256": "F830E9EECC163E8CDEA1640835518432B2B10F0DBA118BC03A4CFE044340F165"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 7,
+      "name": "Buster Stored Shot Ready",
+      "calls": [
+        {
+          "address": "04AF62",
+          "target": "01802B",
+          "spanStart": "04AF52",
+          "bytes": "ADFF09297FF00DADCC09290FD006A907222B800160A5028D",
+          "sha256": "151001ECED03637EFD8F0538B01F8FBE4D4720275739202D9F0CA8BFDD295649"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 62,
+      "name": "Disk Boy Shield Break",
+      "calls": [
+        {
+          "address": "058EEB",
+          "target": "00851E",
+          "spanStart": "058EDB",
+          "bytes": "8E20BA8F2252D708229AD7081015A93E221E8500C210A637",
+          "sha256": "A462E0F9FED436A563972A8BD1FA00290021688E7F483F243E1E391B88644165"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 65,
+      "name": "Hanged Reploid Projectile Impact",
+      "calls": [
+        {
+          "address": "02D7FC",
+          "target": "00851E",
+          "spanStart": "02D7EC",
+          "bytes": "A9148520A9DE8521A90A2290C608A941221E8500A9028502",
+          "sha256": "0E63863B73371DE751752E36479ED93B3B9C90EE64BA0CAF7FD470653E0F4140"
+        }
+      ],
+      "evidenceNotes": "hanged-reploid-head-cues.csv"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
       "command": 9,
       "name": "Damage Impact",
       "calls": [
@@ -275,6 +384,23 @@
           "spanStart": "01E94D",
           "bytes": "BD0000F01FBD3A00C503D012E210A923221E8500A90C2290",
           "sha256": "261B5C4CE868DBBEA0EECC40F0F5BBDFC905A46881049A1CEBE9CD32E2A644A7"
+        },
+        {
+          "address": "08E11F",
+          "target": "00851E",
+          "spanStart": "08E10F",
+          "bytes": "CC09890FD00E2242CB082901AABD94B0221E8500ADCC092C",
+          "sha256": "B364C86D4BCF630A5C351C4F66A90CF400865EAB76BE47A76F2D6DD9E7FF9367"
+        }
+      ],
+      "dataEvidence": [
+        {
+          "address": "06B094",
+          "length": 2,
+          "bytes": "2326",
+          "sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+          "commandOffset": 0,
+          "purpose": "Cannon Driver destruction emitter E10B: choose23/26 from RNG bit0 before position draws and effect allocation."
         }
       ]
     },
@@ -996,6 +1122,13 @@
           "spanStart": "08F867",
           "bytes": "00E2306064026403605C4BDB00BD13D9221E85008A0AAAC2",
           "sha256": "41C4E551E4DDA3D656506910E1164F4B94EA172AA6CA39B4B88636853C08CAB3"
+        },
+        {
+          "address": "08E11F",
+          "target": "00851E",
+          "spanStart": "08E10F",
+          "bytes": "CC09890FD00E2242CB082901AABD94B0221E8500ADCC092C",
+          "sha256": "B364C86D4BCF630A5C351C4F66A90CF400865EAB76BE47A76F2D6DD9E7FF9367"
         }
       ],
       "dataEvidence": [
@@ -1006,6 +1139,14 @@
           "sha256": "488CEA4559D1DCFA473AD24232D2824D6DB0484DB82F153DE6834B3B00E4CE7F",
           "commandOffset": 5,
           "purpose": "Tubamail generator death invokes F874 with X=1: offset +16, command 26."
+        },
+        {
+          "address": "06B094",
+          "length": 2,
+          "bytes": "2326",
+          "sha256": "5CE408F70B08945D0B89F44FBDD848765D11C7462CDEFEDBD14D6EEE6B8B3370",
+          "commandOffset": 1,
+          "purpose": "Cannon Driver destruction emitter E10B: choose23/26 from RNG bit0 before position draws and effect allocation."
         }
       ]
     },
@@ -1540,6 +1681,29 @@
           "spanStart": "81E7D8",
           "bytes": "E22022DC9F8422E69F84A50B1007A94122CD888060A94022",
           "sha256": "919974DFA0D5C34AE7801E0C9BAA9E0CF89C2D9E39A8036126539B4D852E5BFF"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 8,
+      "name": "X Dash",
+      "calls": [
+        {
+          "address": "818918",
+          "target": "8088CD",
+          "spanStart": "818908",
+          "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
+          "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
+        },
+        {
+          "address": "8190B3",
+          "target": "8088CD",
+          "spanStart": "8190A3",
+          "bytes": "851AE220A9048503A940858C6475A90822CD8880A9352207",
+          "sha256": "F11DB78C7B354EAA2D8F93A519ABF433D164DD32EEBEB4683FA59ED2288C69AA"
         }
       ]
     },
@@ -2177,9 +2341,9 @@
         {
           "address": "2AF6C3",
           "target": "00851E",
-          "spanStart": "2AF6C1",
-          "bytes": "A929221E8500",
-          "sha256": "DB3274BC153E6DC8854792A89FBC28C85F479D8B7F70C8BE0C59A42F61A82E94"
+          "spanStart": "2AF6B3",
+          "bytes": "62A90485018D531FAF391F00F000A929221E8500C210A002",
+          "sha256": "12AE861A0FD179CC2914315F6705B31F87CC37DEEF883C8724980B4802C8D6AC"
         }
       ]
     },
@@ -2187,24 +2351,186 @@
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",
-      "command": 8,
-      "name": "X Dash",
+      "command": 38,
+      "name": "Crusher Terrain Break",
       "calls": [
         {
-          "address": "818918",
-          "target": "8088CD",
-          "spanStart": "818908",
-          "bytes": "890D894389A90285036475202A99A90822CD8880208895A9",
-          "sha256": "7E068A8A7522D6133AF7838D9BA88D57D41DB51B5221AF859237252D455BF4D2"
-        },
+          "address": "828AA9",
+          "target": "8088A2",
+          "spanStart": "828A99",
+          "bytes": "11918422D7B880E220641F60C210A92622A28880A0050022",
+          "sha256": "45581CE45B3B08A02326C44A6591F8BA01441068F7D55500E15977C7E35A4BD2"
+        }
+      ],
+      "evidenceNotes": "Crusher solid terrain destruction helper"
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 44,
+      "name": "Menu Cursor Move",
+      "calls": [
         {
-          "address": "8190B3",
+          "address": "80C6D5",
           "target": "8088CD",
-          "spanStart": "8190A3",
-          "bytes": "851AE220A9048503A940858C6475A90822CD8880A9352207",
-          "sha256": "F11DB78C7B354EAA2D8F93A519ABF433D164DD32EEBEB4683FA59ED2288C69AA"
+          "spanStart": "80C6C5",
+          "bytes": "FF000A18690001A822118082E230A92C22CD88802086C7AD",
+          "sha256": "7A53087614454A707FE3798D0445BAEE7251A4D0E9B57CE4B08D34F770A441B0"
         }
       ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 45,
+      "name": "Stage Exit Confirmation",
+      "calls": [
+        {
+          "address": "80C725",
+          "target": "8088CD",
+          "spanStart": "80C715",
+          "bytes": "22A50AC909D0182052C9F017E621A92D22CD88800BF40000",
+          "sha256": "CBB2DB8D30E88BEFB9A29745E70427CBF5C854C3ED499F1C9ECACAFC42173473"
+        }
+      ]
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 116,
+      "name": "Stage Exit Unavailable",
+      "calls": [
+        {
+          "address": "80C967",
+          "target": "8088CD",
+          "spanStart": "80C957",
+          "bytes": "C909B00A0AAABD861F2940F00160A97422CD8880A9006008",
+          "sha256": "803523F73890FEC064BD0DE0D6DF6EB6CD50633F586160A7D1F10A77B86A2A90"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 28,
+      "name": "Menu Cursor Move",
+      "calls": [
+        {
+          "address": "00C233",
+          "target": "008549",
+          "spanStart": "00C223",
+          "bytes": "F0128628A21EA904860A85026403A91C224985004C5CC6A6",
+          "sha256": "7D3357AD813035027D4024B94151E4CA430BA52DD1FE90D6F7D22331583733E6"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 29,
+      "name": "Stage Exit Confirmation",
+      "calls": [
+        {
+          "address": "00C1A0",
+          "target": "008549",
+          "spanStart": "00C190",
+          "bytes": "23A502C904D0182022C6F017E627A91D224985000BF40000",
+          "sha256": "737C8AB768A13E825AA8A23AAB9C951567B0A5A988BF871F82EF36BE2BA60715"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 90,
+      "name": "Stage Exit Unavailable",
+      "calls": [
+        {
+          "address": "00C644",
+          "target": "008549",
+          "spanStart": "00C634",
+          "bytes": "F00CBDA29BAABDBB1F2940F00160A95A22498500A90060C2",
+          "sha256": "4CE47EFCD8F6A1D2F30706100B74A89D2882FA76D1D2ADF0B1263888F0093738"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 28,
+      "name": "Menu Cursor Move",
+      "calls": [
+        {
+          "address": "00C7E1",
+          "target": "01802B",
+          "spanStart": "00C7D1",
+          "bytes": "860A2087C9A9048502640320E8C7A91C222B80014C2ECFA5",
+          "sha256": "070D34ED3363F85B2A50574E1BDEB9431A4A4E1C1D416FFD095F2D402274B7F3"
+        },
+        {
+          "address": "00C89A",
+          "target": "01802B",
+          "spanStart": "00C88A",
+          "bytes": "E48A0A186916850A20D1C820E9C8A91C222B8001608940F0",
+          "sha256": "DC73A37D1288C84DFFBC55962CDF07C7F441574D68EFBD989D40ADDA84A638DF"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 29,
+      "name": "Stage Exit Confirmation",
+      "calls": [
+        {
+          "address": "00C6FC",
+          "target": "01802B",
+          "spanStart": "00C6EC",
+          "bytes": "23A502C904D01820F4CEF017E627A91D222B80010BF40000",
+          "sha256": "AED660CA635305503EB53F33B15E5B32885ABB03371A64A9558B50EE542720EF"
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 90,
+      "name": "Stage Exit Unavailable",
+      "calls": [
+        {
+          "address": "00CF16",
+          "target": "01802B",
+          "spanStart": "00CF06",
+          "bytes": "F00CBDBABCAABDBC1F2940F00160A95A222B8001A90060C2",
+          "sha256": "F31AF6E76A1E3B6535A076AF01C3B1584528B808DEAC7DCED7DF47669D6D7BE7"
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 89,
+      "name": "Item Tracer Target Lock",
+      "calls": [
+        {
+          "address": "018A5C",
+          "target": "00851E",
+          "spanStart": "018A4C",
+          "bytes": "A9068502A93C853BA53B290FD006A959221E850060C63BD0",
+          "sha256": "9233C947A6847449E37DECF2D5A2FF72D1BB0F55F1A15ED5690ADEA0021ED9C5"
+        }
+      ],
+      "evidenceNotes": "018A54..018A60: weapon02 locked phase requests59 when its countdown is divisible by16"
     },
     {
       "game": "X1",

@@ -19,6 +19,8 @@ class SoundTableEvidenceTests(unittest.TestCase):
             entry["Command"] ^= 1
         elif fault == "hash":
             entry["DataEvidence"][0]["Sha256"] = "00" * 32
+        elif fault == "call":
+            entry["Evidence"] = "818493" # LDA #06 is not the JSL at818495.
         with tempfile.TemporaryDirectory(prefix="xsharp-sound-evidence-") as temporary:
             path = Path(temporary)
             (path / "catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
@@ -36,6 +38,13 @@ class SoundTableEvidenceTests(unittest.TestCase):
                 for row in table_rows:
                     for evidence in row["dataEvidence"]:
                         self.assertEqual(row["command"], bytes.fromhex(evidence["bytes"])[evidence["commandOffset"]])
+                jump = next(row for row in mappings if row["game"] == "X1" and row["command"] == 6)
+                self.assertEqual(["818495", "818725"], [call["address"] for call in jump["calls"]])
+                dash = next(row for row in mappings if row["game"] == "X1" and row["command"] == 8)
+                self.assertEqual("X Dash", dash["name"])
+                wave = next(row for row in mappings if row["game"] == "X1" and row["command"] == 5)
+                self.assertEqual("81A025", wave["calls"][0]["address"])
+                self.assertIn("request04", wave["evidenceNotes"])
 
     def test_preserves_checked_dynamic_command_tables(self):
         self.check_catalog(None)
@@ -45,6 +54,9 @@ class SoundTableEvidenceTests(unittest.TestCase):
 
     def test_rejects_a_changed_source_table(self):
         self.check_catalog("hash")
+
+    def test_rejects_an_immediate_instruction_mistaken_for_a_queue_call(self):
+        self.check_catalog("call")
 
 
 if __name__ == "__main__":
