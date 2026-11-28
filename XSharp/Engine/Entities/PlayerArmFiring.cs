@@ -101,13 +101,22 @@ public partial class Player
     private void EmitNativeArmShot(bool second, byte image)
     {
         byte level = second ? NativeBusterChargeState.SecondStored : NativeBusterChargeState.FirstStored;
-        if (level == 0) return;
+        if (level == 0 || !Engine.CanEmitHyperShot) return;
         byte x2Pose = WallSliding ? (byte)(48 + 2 * NativeWallShotPhase) :
             OnLadderOnly ? (byte)62 : (byte)(second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
         bool emitted = HasX2ArmUpgrade
             ? Engine.FireX2StoredArmShot(this,second,level,x2Pose)
             : Engine.FireX3StoredArmShot(this,second,level,image);
-        if (emitted) NativeCharge.ConsumeStored(second);
+        if (emitted)
+        {
+            var palette=NativeCharge.Snapshot;
+            NativeCharge.ConsumeStored(second);
+            if(Engine.NativeHyperChargeSelected)
+            {
+                Engine.SpendHyperShot();
+                NativeCharge.Restore(NativeCharge.Snapshot with{PaletteLevel=palette.PaletteLevel,PaletteTimer=palette.PaletteTimer,PaletteIndex=palette.PaletteIndex});
+            }
+        }
     }
 
     // Called before changing equipment, while the old charge/audio policy is still selected.

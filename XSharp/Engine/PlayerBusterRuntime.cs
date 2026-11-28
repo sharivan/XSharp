@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using XSharp.Gameplay.X1;
+using XSharp.Gameplay.X3;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
 
@@ -13,7 +14,8 @@ public abstract partial class BaseEngine
     private sealed record BusterRuntimeState(byte Counter, byte Phase, byte PaletteLevel, byte PaletteTimer, byte PaletteIndex,
         byte FirstStored = 0, byte SecondStored = 0, SnesArmFiringControl.State Firing = default,
         OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null,
+        X3HyperChargeControl.State Hyper = default);
     // Optional scalar extension: no new serializable Player fields are inserted
     // into legacy save states or movie starting snapshots.
     private string CapturePlayerBusterRuntime()
@@ -28,12 +30,12 @@ public abstract partial class BaseEngine
         var charge = Player.NativeBusterChargeState; var firing = Player.NativeArmFiringState;
         if (charge == default && firing == default && !Player.NativeArmFallRemainder) return null;
         return JsonSerializer.Serialize(new BusterRuntimeState(charge.Counter, charge.Phase, charge.PaletteLevel,
-            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder));
+            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder,Hyper:Player.HyperChargeState));
     }
 
     private void RestorePlayerBusterRuntime(string json)
     {
-        if (json == null) { Player?.RestoreX1BusterCharge(default); Player?.RestoreNativeBusterCharge(default); Player?.RestoreNativeArmFiring(default); Player?.RestoreNativeArmFallRemainder(false); return; }
+        if (json == null) { Player?.RestoreX1BusterCharge(default); Player?.RestoreNativeBusterCharge(default); Player?.RestoreNativeArmFiring(default); Player?.RestoreNativeArmFallRemainder(false); Player?.RestoreHyperCharge(default); return; }
         if (Player?.UsesNativeCharge != true && Player?.UsesX1Charge != true)
             throw new InvalidDataException("Native buster runtime state requires a compatible equipped player/buster.");
         try
@@ -45,7 +47,7 @@ public abstract partial class BaseEngine
                 if (state.SourceGame != OriginalGame.X1 || !Player.UsesX1Charge || state.X1Charge is not {} x1 ||
                     state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
-                    state.Firing != default || state.ArmFallRemainder)
+                    state.Firing != default || state.ArmFallRemainder || state.Hyper != default)
                     throw new InvalidDataException("X1 buster state requires its own charge representation and equipped arm controller.");
                 new X1BusterChargeControl().Restore(x1); // Validate before mutating any live state.
                 Player.RestoreX1BusterCharge(x1);
@@ -68,9 +70,13 @@ public abstract partial class BaseEngine
             SnesBusterChargeControl chargeControl = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
             SnesArmFiringControl firingControl = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
             chargeControl.Restore(charge); firingControl.Restore(state.Firing);
+            new X3HyperChargeControl().Restore(state.Hyper);
+            if(state.Hyper!=default&&(game!=OriginalGame.X3||!UsesX3ArmChip||!NativeHyperChargeSelected))
+                throw new ArgumentException("Hyper Charge state requires the equipped X3 arm chip and selected weapon.");
             Player.RestoreNativeBusterCharge(charge);
             Player.RestoreNativeArmFiring(state.Firing);
             Player.RestoreNativeArmFallRemainder(state.ArmFallRemainder);
+            Player.RestoreHyperCharge(state.Hyper);
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid buster runtime state.", error); }
     }
