@@ -2210,6 +2210,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (Freezing)
                 return false;
 
+            if(!paused && (Player==null || !Player.Freezed))headImpactShake.Advance();
+
             if (paused || Player != null && Player.Freezed && (!FreezingSprites || freezingSpriteExceptions.Contains(Player)))
             {
                 Player?.PreThink();
@@ -2293,7 +2295,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public Vector2 WorldVectorToScreen(Vector v, bool transform = true)
     {
         var drawScale = transform ? GetDrawScale() : (1, 1);
-        return ((v.RoundToFloor() - Camera.LeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToVector2();
+        return ((v.RoundToFloor() - RenderCameraLeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToVector2();
     }
 
     public Vector2 WorldVectorToScreen(FixedSingle x, FixedSingle y)
@@ -2321,7 +2323,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public RectangleF WorldBoxToScreen(Box box, bool transform = true)
     {
         var drawScale = transform ? GetDrawScale() : (1, 1);
-        return ((box.LeftTopOrigin().RoundOriginToFloor() - Camera.LeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToRectangleF();
+        return ((box.LeftTopOrigin().RoundOriginToFloor() - RenderCameraLeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToRectangleF();
     }
 
     public IReadOnlyList<Sprite> GetSprites(int layer)
@@ -2545,6 +2547,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         selectedSubTank = 0;
         paused = false;
         ResetNativePauseTransition();
+        ResetHeadImpactShake();
         SceneBrightness = 15;
         lock (this)
         {
@@ -3004,57 +3007,63 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SetRenderTarget(0, stageRenderTarget);
         Clear(Color.Transparent);
 
-        if (!Editing && drawBackground)
+        renderingShakenWorld=!Editing;
+        try
         {
-            World.RenderBackground(0);
-            World.RenderBackground(1);
-        }
-
-        if (drawDownLayer)
-            World.RenderForeground(0);
-
-        if (drawSprites)
-        {
-            // Render down layer sprites
-            foreach (var sprite in sprites[0])
+            if (!Editing && drawBackground)
             {
-                if (!sprite.Alive || !sprite.Visible)
-                    continue;
+                World.RenderBackground(0);
+                World.RenderBackground(1);
+            }
 
-                if (sprite == Player)
+            if (drawDownLayer)
+                World.RenderForeground(0);
+
+            if (drawSprites)
+            {
+                // Render down layer sprites
+                foreach (var sprite in sprites[0])
                 {
-                    if (drawX)
+                    if (!sprite.Alive || !sprite.Visible)
+                        continue;
+
+                    if (sprite == Player)
+                    {
+                        if (drawX)
+                            sprite.Render(this);
+                    }
+                    else
+                    {
                         sprite.Render(this);
-                }
-                else
-                {
-                    sprite.Render(this);
+                    }
                 }
             }
-        }
 
-        if (drawUpLayer)
-            World.RenderForeground(1);
+            if (drawUpLayer)
+                World.RenderForeground(1);
 
-        if (drawSprites)
-        {
-            // Render up layer sprites
-            foreach (var sprite in sprites[1])
+            if (drawSprites)
             {
-                if (!sprite.Alive || !sprite.Visible)
-                    continue;
+                // Render up layer sprites
+                foreach (var sprite in sprites[1])
+                {
+                    if (!sprite.Alive || !sprite.Visible)
+                        continue;
 
-                if (sprite == Player)
-                {
-                    if (drawX)
+                    if (sprite == Player)
+                    {
+                        if (drawX)
+                            sprite.Render(this);
+                    }
+                    else
+                    {
                         sprite.Render(this);
-                }
-                else
-                {
-                    sprite.Render(this);
+                    }
                 }
             }
+
         }
+        finally { renderingShakenWorld=false; }
 
         foreach (var layer in huds)
         {

@@ -1205,6 +1205,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        Engine.ResetHeadImpactShake();
         ResetArmorTerrain();
         ResetHelmetRecovery();
         ResetBodyBarrier();

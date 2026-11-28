@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "variants": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    50,
+    51,
+    52,
+    53,
+    50,
+    51,
+    52,
+    53,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "parameters": [
+    {
+      "variant": 0,
+      "gfx": 70,
+      "sheet": 67,
+      "selector": 4,
+      "layer": 2
+    },
+    {
+      "variant": 46,
+      "gfx": 118,
+      "sheet": 127,
+      "selector": 0,
+      "layer": 0
+    },
+    {
+      "variant": 47,
+      "gfx": 118,
+      "sheet": 127,
+      "selector": 1,
+      "layer": 0
+    },
+    {
+      "variant": 48,
+      "gfx": 118,
+      "sheet": 127,
+      "selector": 2,
+      "layer": 0
+    },
+    {
+      "variant": 49,
+      "gfx": 118,
+      "sheet": 127,
+      "selector": 3,
+      "layer": 0
+    },
+    {
+      "variant": 50,
+      "gfx": 119,
+      "sheet": 127,
+      "selector": 0,
+      "layer": 0
+    },
+    {
+      "variant": 51,
+      "gfx": 119,
+      "sheet": 127,
+      "selector": 1,
+      "layer": 0
+    },
+    {
+      "variant": 52,
+      "gfx": 119,
+      "sheet": 127,
+      "selector": 2,
+      "layer": 0
+    },
+    {
+      "variant": 53,
+      "gfx": 119,
+      "sheet": 127,
+      "selector": 3,
+      "layer": 0
+    }
+  ],
+  "animations": [
+    {
+      "sheet": 67,
+      "selector": 4,
+      "address": 11518367,
+      "duration": 2,
+      "flags": 128,
+      "image": 9
+    },
+    {
+      "sheet": 127,
+      "selector": 0,
+      "address": 11524401,
+      "duration": 8,
+      "flags": 128,
+      "image": 0
+    },
+    {
+      "sheet": 127,
+      "selector": 1,
+      "address": 11524406,
+      "duration": 8,
+      "flags": 128,
+      "image": 1
+    },
+    {
+      "sheet": 127,
+      "selector": 2,
+      "address": 11524411,
+      "duration": 8,
+      "flags": 128,
+      "image": 2
+    },
+    {
+      "sheet": 127,
+      "selector": 3,
+      "address": 11524416,
+      "duration": 8,
+      "flags": 128,
+      "image": 3
+    }
+  ],
+  "vx": [
+    256,
+    -256,
+    768,
+    384
+  ],
+  "vy": [
+    768,
+    384,
+    1280,
+    0
+  ],
+  "source": [
+    {
+      "address": "819F08",
+      "bytes": "A902047E8004A902147EC210A0040022D38282F0034CAE9FFE0000A92B9D0A00228690842903188D00005AA900EBAD7A1F0A0A6D0000A8B9DABA9D0B00A9309D1100C221A0EDFFA57E890200F003A008008C0000A5086D00009D08009E0C00A00800A57E890200F003A01000982428100449FFFF1A1865059D0500A930009D1E0022869084290C00A8B969CE9D1A0022869084290C00A8B971CE9D1C007AE2208830034C179FE2",
+      "interpretation": "Five allocation attempts; three RNG calls for each successful slot."
+    },
+    {
+      "address": "83F945",
+      "bytes": "A501D06CE601C230A50B297F000A0AA8E220A900EBB925E0AABF00827F8518A51129708511BF00837F290F0411B928E08512B926E085166410C220240A101FA93000851E22869084290E00AABDD5E1851A22869084290E00AABDE5E1851C7B38E92819E2202920850BB927E05C078F84C220A50CF011C508B00D8508640CA51C49FFFF1A4A851CE220E610226E808290045C9883822274818222EA8E84A5104AA60BF004B008800290045CB480826B",
+      "interpretation": "Terrain actor2B: initialize without draw, integer camera retirement before motion, accelerate then move, slot-parity flicker."
+    },
+    {
+      "address": "8282D3",
+      "bytes": "C230A22819BD0000F05E8A18692000AAE0081D90F0E220A9016B",
+      "interpretation": "31 small slots1928..1CE8; scan zero header words in ascending order."
+    },
+    {
+      "address": "848EEA",
+      "bytes": "088BE230C613D05DA9AF48ABC221A514690300A40F1037851472148031088BC2308D0E00A51629FF008D0C000A186D0C00AABF00A0AF8514E220BF02A0AF48ABC220AD0E0029FF000AA8B11465148514E230B2148513A001B114850FC8B1148517A9800417AB286B",
+      "interpretation": "Native three-byte animation clock."
+    },
+    {
+      "address": "849086",
+      "bytes": "08C220ADA60B0A186DA60BEBE2208DA70B186DA60B8DA60B286B",
+      "interpretation": "X1 RNG at0BA6: same committed seed recurrence used by X2."
+    },
+    {
+      "address": "82806E",
+      "bytes": "C22038A505ED4D1E18694000C98001B00D38A508ED501E18694000C96001E2206BC22038A505ED4D1E18696000C9C001B00F38A508ED501E18695000C98001902AE220640E6BC22038A505ED4D1E18692000C94001B00F38A508ED501E18691000C900019005E220640E6BE220A981850E",
+      "interpretation": "Separate retirement and display bounds."
+    },
+    {
+      "address": "80DDFE",
+      "bytes": "A530890100F0032069E1A530890200F003209AE120CB",
+      "interpretation": "Camera effect dispatch tests flags through direct page1E48."
+    },
+    {
+      "address": "80E19A",
+      "bytes": "E220C632F024C639D00AA53D4980853DA5378539A53D3016A53B8D00009C0100C221A5086D0000850860A9021430C22060",
+      "interpretation": "Vertical shake decrements lifetime first; toggles phase each timer expiry, adds unsigned amplitude on nonnegative phase, clears active flag on expiry."
+    },
+    {
+      "address": "84A333",
+      "bytes": "08E230A203A001800308E2308D7A1E8E831E8C7F1E8C811E9C851EA9020C781E286B",
+      "interpretation": "Head impact calls the camera-shake initializer, not an animation selector."
+    }
+  ]
+}

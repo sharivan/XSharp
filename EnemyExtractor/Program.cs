@@ -9,6 +9,7 @@ string? packets = null, recipe = null, transpile = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
 bool soundCalls = false;
+bool x1TerrainArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -20,6 +21,7 @@ try
         switch (args[index])
         {
             case "--sound-calls": soundCalls = true; break;
+            case "--x1-terrain-art": x1TerrainArt = true; break;
             case "--sound-pool": soundPool = Next(); break;
             case "--packets": packets = Next(); break;
             case "--recipe": recipe = Next(); break;
@@ -36,6 +38,13 @@ try
             case "--help" or "-h": Help(); return 0;
             default: throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if(x1TerrainArt)
+    {
+        if(roms.Count!=1||output==null||soundCalls||animationAssembly.HasValue||packets!=null||recipe!=null||transpile!=null||ids!=null)
+            throw new ArgumentException("Terrain art requires one --rom and --output directory.");
+        X1TerrainArtExporter.Export(RomImage.Load(roms[0]),output);
+        Console.WriteLine("Extracted seventeen native X1 terrain fragment images and palette provenance.");return 0;
     }
     if (soundCalls)
     {
@@ -116,5 +125,7 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>
+      Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

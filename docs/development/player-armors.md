@@ -119,8 +119,9 @@ are **not implemented by the initial-hit damage rules**.
 
 - Native OAM/pose-clock parity and per-part pixel comparison for all special
   poses. Independent trilogy atlas layers are now active, as described below.
-- X2 helmet abilities and X3 stage scanner; X1 head-bonk presentation and native
-  terrain debris/RNG. X1 helmet/boot terrain interactions are implemented below.
+- X2 helmet abilities and X3 stage scanner. X1 head pose hold, camera shake and
+  native terrain debris/RNG are implemented below; global small-slot competition
+  and recycled native slot fractions remain high-precision-host work.
   X3 enhanced-helmet passive recovery is implemented below.
 - Native direction-double-tap admission/continuation. X2/X3 button-started air
   dash and X3 enhanced-boots reuse are implemented below.
@@ -194,18 +195,78 @@ and accepted boot probe, together with production Player input and map mutation.
 The engine smoke loads an older imported Penguin package without a ROM, performs
 a real jump, verifies the successor tile and pause, then saves/loads and checks
 the terrain change and resumed ascent. This milestone does not claim full Player
-trace equivalence. Native head-bonk artwork and the five source debris actors
-(including their RNG advances and small-slot allocation competition) remain to
-be integrated. They are not replaced with generic physics particles or hidden
-cosmetic RNG consumption. Reproduce the protocol capture with
+trace equivalence. Reproduce the original terrain protocol capture with
 `capture_pause_menu.py --x1-stage 1 --probe-armor-terrain`; fingerprints are in
 `Fixtures/Armor/x1-armor-terrain-capture.json`.
 
-For the pending debris adapter, `$81:9F08..9FAE` attempts five small actors2B and
+For the debris adapter, `$81:9F08..9FAE` attempts five small actors2B and
 returns immediately on the first allocation failure. Each successful actor
 consumes three RNG advances: stage*4 plus low two bits selects a subid through
 `$86:BADA`; independent masks000C index VX atCE69 and VY atCE71, with stride4
 (offsets0/4/8/12). The receipt retains these bytes and the13x4 variant table.
+
+### Native fragments and head presentation (2026-11-28)
+
+`X1TerrainDebrisControl` adapts actor2B `$83:F945..F9F3` without renderer, audio,
+ROM or executable-host dependencies. Initialization consumes no movement tick.
+Later updates retire against the camera before movement, subtract gravity30h
+before integrating upward-positive native VY, wrap signed24-bit8.8 positions,
+and advance the source self-loop animation. Drawing alternates by the native
+slot's parity: even slots draw on odd ticks. Retirement bounds and display
+bounds are distinct. Head and boot breaks now create these actors, and reserve
+each free slot before consuming its three random values. Full allocation failure
+consumes no RNG. One broken metatile attempts five actors; a two-cell head hit
+can create ten. The graphics and sound dependencies are prepared during level
+precache, including levels whose equipment changes later through the console.
+
+The head branch's `$84:A333` call initializes **camera shake**, not animation0F.
+The previous source-receipt interpretation was corrected. During the impact
+update and two countdown updates the existing Player pose and animation clock
+are held; blinking and charge handling continue. The source vertical effect at
+`$80:E19A..E1CA` starts with lifetime15 and amplitude3, decrements before testing
+expiry, then alternates between zero and +3 camera pixels. The engine applies
+this offset to world drawing only, preserving the tracking camera, collision,
+HUD and editor transforms. The optional armor save extension preserves the shake
+clock; older snapshots default to no shake. Particle retirement/display uses
+the corresponding shaken viewport.
+
+The reusable console command below rebuilds a17-cell atlas directly from the
+original compressed graphics, explicit sprite assemblies and palette bindings:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom <X1-USA-ROM> --x1-terrain-art --output <directory>
+```
+
+It emits `X1TerrainDebris.png` and `X1TerrainDebris.art.json`, including source
+addresses/bytes, graphics hash, palette bytes, resource records and PNG hash.
+The default variant uses gfx46/paletteE2; Chameleon uses gfx76/paletteEE.
+Armadillo, Mammoth and Octopus share gfx77 but use palettes1DE/F0/17E respectively.
+The extractor requires an unambiguous palette binding and rejects missing tiles
+or oversized/empty assemblies. Injecting a breakable map at a stage entrance
+does not guarantee that its fragment graphics are loaded in native VRAM, so such
+captures must not supply final artwork. Runtime assets have no ROM dependency.
+
+The expanded muted captures enter stages1/2 through Stage Select with armor
+already equipped, then reuse native-start save states for the controlled probes.
+`Fixtures/Armor/x1-terrain-debris-capture.json` fingerprints their actor, birth,
+emission and shake CSVs. Tests compare every retained actor update's position,
+velocity, animation bytes, parity and visibility, as well as each emission's
+variant, offsets, velocities and final seed. Head pose hold and every shake tick
+are checked separately. These are scoped protocols, not whole-stage parity.
+The host's31-slot capacity currently covers this terrain family, rather than
+every native small actor sharing that pool; it does not implicitly reuse another
+native actor's stale position fractions. Those remain explicit limits of the
+optional original-machine fidelity mode.
+
+Validation for this addition: the focused armor/buster suite passed635 tests
+(one optional test skipped); its fixture comparisons cover937+842 actor updates.
+Nine DX9 GPU crop cases passed, including all17 fragment cells with exact RGBA
+readback. The muted level smoke loads `XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel`,
+checks the double break, ten fragments, frozen motion, save/load of particle
+state/RNG and a boot break, with no ROM or late sprite-sheet creation. The demo's
+authored Penguin package has no breakable3C cells, so it is not the fixture for
+this controlled terrain smoke. Repeating the ROM-art export produced identical
+PNG and manifest bytes.
 
 ## X3 enhanced helmet recovery (2026-11-27)
 

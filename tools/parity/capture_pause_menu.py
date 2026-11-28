@@ -794,7 +794,7 @@ def empty_reserve_probe(game):
 """
 
 
-def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory="", game=None):
+def lua(output, wait, boot, stage=None, settle=150, skip_dialogue=0, probe="", state="", trace="", inventory="", game=None, stage_armor=None):
     root = output.as_posix()
     if "]]" in root:
         raise ValueError("Lua delimiter in output path")
@@ -876,7 +876,7 @@ end
 local ok,err=xpcall(main,debug.traceback)
 if not ok then local f=assert(io.open(ROOT.."/error.txt","w")) f:write(tostring(err)) f:close() end
 client.exit()
-''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, inventory,
+''' % (root, state, trace, ('local route=assert(loadfile([[' + (Path(__file__).resolve().parents[1] / 'bizhawk/MMX1_StageRoute.lua').as_posix() + ']]))(); route.prepareStageSelect(ROOT); ' + (f'memory.write_u8(0x1F99,{stage_armor},"WRAM"); ' if stage_armor is not None else '') + 'route.selectStage(ROOT,' + str(stage) + ')') if stage is not None else '', "true" if boot else "false", wait, settle, skip_dialogue, skip_dialogue, inventory,
        f'assert(memory.read_u8({0x1EC9 if game == "X1" else 0x1ED9},"WRAM")=={4 if game == "X1" else 2},"Native equipment menu did not open; verify gameplay preparation")' if game else '', probe)
 
 
@@ -932,6 +932,7 @@ def main():
     parser.add_argument("--probe-reserve-transfer", action="store_true", help="Trace X2/X3 reserve transfer, compaction, mapped input and sound")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
     parser.add_argument("--x1-stage", type=int, choices=range(1, 9))
+    parser.add_argument("--x1-stage-armor", type=int, choices=range(16), help="Set inventory at Stage Select before native X1 stage/graphics initialization")
     args = parser.parse_args()
     if args.timeout_seconds is not None and not 60 <= args.timeout_seconds <= 7200:
         raise ValueError("Capture timeout must be between 60 and 7200 seconds")
@@ -986,6 +987,8 @@ def main():
     script = output / "capture.lua"
     if args.x1_stage is not None and (args.movie or game != "X1" or sha1 != "449A00631208FBCC8D58209E66D0D488674B7FB1"):
         raise ValueError("The Stage Select route requires the pinned X1 USA fresh boot")
+    if args.x1_stage_armor is not None and args.x1_stage is None:
+        raise ValueError("Stage armor requires the native X1 Stage Select route")
     if args.state and (args.movie or args.boot or args.x1_stage):
         raise ValueError("A native state cannot be combined with movie or boot routing")
     state_lua = ""
@@ -1027,7 +1030,7 @@ def main():
                           (exit_eligibility_probe(game) if args.probe_exit_eligibility else "") +
                           (exit_timing_probe(game) if args.probe_exit_timing else ""),
                           state_lua, control_trace(game) if args.trace_control else "",
-                          (inventory_setup(game) if args.full_inventory else "") + ("\n" + "\n".join(f'memory.write_u8({0x1FD6+part},{128 if args.x2_zero_parts & (1<<part) else 0},"WRAM")' for part in range(3)) if args.x2_zero_parts is not None else ""), game=game), encoding="utf-8")
+                          (inventory_setup(game) if args.full_inventory else "") + ("\n" + "\n".join(f'memory.write_u8({0x1FD6+part},{128 if args.x2_zero_parts & (1<<part) else 0},"WRAM")' for part in range(3)) if args.x2_zero_parts is not None else ""), game=game, stage_armor=args.x1_stage_armor), encoding="utf-8")
     command = [str(emulator), "--gdi", "--chromeless", "--config=" + str(private_config)]
     if args.movie:
         movie = args.movie.resolve()

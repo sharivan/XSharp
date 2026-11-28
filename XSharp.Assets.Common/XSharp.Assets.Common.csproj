@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><Description>Resource-only default player, buster and profile assets.</Description></PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X1TerrainDebris.png"><LogicalName>Sprites.X.X1TerrainDebris.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X[small].png"><LogicalName>Sprites.X.X[small].png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X.png"><LogicalName>Sprites.X.ArmorAtlas.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X3BodyBarrier.png"><LogicalName>Sprites.X.X3BodyBarrier.png</LogicalName></EmbeddedResource>
