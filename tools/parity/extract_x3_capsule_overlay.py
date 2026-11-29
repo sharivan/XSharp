@@ -46,7 +46,32 @@ def extract(path):
                     flags=flags, image=image, nextAddress=f"{next_pointer:06X}"))
                 pointer = next_pointer
             animations.append(dict(selector=selector, entries=entries, loop=visited[pointer]))
-        sheets.append(dict(part=part, sheet=sheet, table=f"{table:06X}", animations=animations))
+        frame_table = int.from_bytes(read(0x8D8000 + sheet * 3, 3), "little")
+        frame_tables = [int.from_bytes(read(0x8D8000 + index * 3, 3), "little") for index in range(256)]
+        frame_extent = min(pointer for pointer in frame_tables if pointer > frame_table) - frame_table
+        if frame_extent != 90:
+            raise ValueError("Unexpected X3 part overlay frame-table extent")
+        frames = []
+        for index in range(frame_extent // 3):
+            address = int.from_bytes(read(frame_table + index * 3, 3), "little")
+            count = read(address, 1)[0]
+            if not 1 <= count <= 128:
+                raise ValueError("Invalid X3 overlay sprite assembly")
+            data = read(address, 1 + count * 4)
+            frames.append(dict(index=index, address=f"{address:06X}", parts=count,
+                bytes=data.hex().upper(), sha256=hashlib.sha256(data).hexdigest().upper()))
+        if any(entry["image"] >= len(frames) for animation in animations for entry in animation["entries"]):
+            raise ValueError("Overlay animation references an absent source image")
+        resource = 0xC0 + (sheet - 0x8D) * 2
+        resource_table = 0x86F3C3 + resource
+        load = 0x860000 | int.from_bytes(read(resource_table, 2), "little")
+        transfer = read(load, 6)
+        if transfer[0] != 0x94 + sheet - 0x8D or transfer[5] != 0xFF:
+            raise ValueError("Unexpected X3 overlay dynamic-graphics binding")
+        sheets.append(dict(part=part, sheet=sheet, table=f"{table:06X}", animations=animations,
+            frameTable=f"{frame_table:06X}", frames=frames,
+            graphics=dict(request=resource, tableEntry=f"{resource_table:06X}", loadAddress=f"{load:06X}",
+                bytes=transfer.hex().upper(), graphicsId=transfer[0])))
     # All four sheets currently share script addresses but select different art.
     # Reject a changed association rather than silently applying helmet timing.
     if any(s["animations"] != sheets[0]["animations"] for s in sheets[1:]):
@@ -69,7 +94,9 @@ def extract(path):
     spans = []
     for start, end in ((0x05C6C7, 0x05C837), (0x04B94A, 0x04B9B2),
                        (0x86CDDB, 0x86CDE3), (0x3FDD00, 0x3FDD76),
-                       (0x13C278, 0x13C46F), (0x86CD09, 0x86CD9F)):
+                       (0x13C278, 0x13C46F), (0x86CD09, 0x86CD9F),
+                       (0x038FA4, 0x038FE2), (0x86F483, 0x86F48B), (0x86F6CC, 0x86F6E4),
+                       (0x88D8F9, 0x88D8FB), (0x88DC63, 0x88DC67), (0x00B2DB, 0x00B3A8)):
         data = read(start, end - start)
         spans.append(dict(address=f"{start:06X}", bytes=data.hex().upper(),
             sha256=hashlib.sha256(data).hexdigest().upper()))

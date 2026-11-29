@@ -1,0 +1,283 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SpriteAssembly": 136,
+  "GraphicsId": 136,
+  "PaletteIndex": 228,
+  "PaletteAddress": 9218944,
+  "PaletteSha256": "11FED25D57D7B3F0692EAC3F3F4692FA0FCE3C89D64035C4360FF83BC0CCD70F",
+  "Palette": [
+    [
+      107,
+      132,
+      148,
+      0
+    ],
+    [
+      132,
+      239,
+      231,
+      255
+    ],
+    [
+      41,
+      181,
+      140,
+      255
+    ],
+    [
+      214,
+      198,
+      99,
+      255
+    ],
+    [
+      189,
+      148,
+      82,
+      255
+    ],
+    [
+      148,
+      82,
+      49,
+      255
+    ],
+    [
+      247,
+      33,
+      8,
+      255
+    ],
+    [
+      247,
+      132,
+      239,
+      255
+    ],
+    [
+      66,
+      214,
+      165,
+      255
+    ],
+    [
+      0,
+      231,
+      255,
+      255
+    ],
+    [
+      0,
+      140,
+      255,
+      255
+    ],
+    [
+      33,
+      66,
+      214,
+      255
+    ],
+    [
+      247,
+      247,
+      247,
+      255
+    ],
+    [
+      165,
+      165,
+      165,
+      255
+    ],
+    [
+      107,
+      107,
+      107,
+      255
+    ],
+    [
+      41,
+      41,
+      41,
+      255
+    ]
+  ],
+  "FrameTable": 896466,
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 48,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 96,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 144,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 192,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 240,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 288,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 336,
+      "Top": 0,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 96,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 48,
+      "Top": 96,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 96,
+      "Top": 96,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 144,
+      "Top": 96,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 192,
+      "Top": 96,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        3,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 240,
+      "Top": 96,
+      "Width": 48,
+      "Height": 96,
+      "Origin": [
+        24,
+        50
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Uploads": {
+    "tileBias": 64
+  },
+  "Fidelity": "Original geometry, tile uploads and selected palette. Dialogue, timing, collision and rendered-game equivalence are separate validations."
+}

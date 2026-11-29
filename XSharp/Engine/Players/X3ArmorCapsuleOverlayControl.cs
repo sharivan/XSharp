@@ -26,7 +26,9 @@ public sealed class X3ArmorCapsuleOverlayControl
     /// marker, before the child actually removes itself on its following update.</summary>
     public bool IsAcquisitionAnimation => state.Phase is Phase.StartAnimation or Phase.Animate;
     public byte AnimationSheet => (byte)(0x8D + PartIndex(state.Part));
-    public byte SpriteAssembly => 0x98;
+    // $03:8FA5..8FCB selects BOTH frame table and image from16/17. The98
+    // written to actor+10 at05:C713 is not a frame-table directory index.
+    public byte SpriteAssembly => AnimationSheet;
     public ushort GraphicsRequest => (ushort)((0x60 + PartIndex(state.Part)) * 2);
     private X3ArmorCapsuleOverlayData.Entry[] Entries => state.Outbound
         ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
