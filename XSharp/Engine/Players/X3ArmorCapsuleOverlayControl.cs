@@ -1,0 +1,114 @@
+using System;
+using XSharp.Engine.Games;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>Device-free X3 USA actor4E,05:C6C7..C836, for an ordinary part or
+/// enhancement chip. The host owns graphics allocation, positioning and reward
+/// application. Hyper Chip's four-part cycle is a separate, unsupported reward.</summary>
+public sealed class X3ArmorCapsuleOverlayControl
+{
+    public enum Phase { RequestGraphics, WaitForGraphics, InitializePresentation, StartAnimation, Animate, Finish, Removed }
+    public readonly record struct State(ArmorParts Part, bool Enhanced, bool Outbound,
+        Phase Phase, byte WaitRemaining, int Entry, byte AnimationRemaining);
+    public readonly record struct Update(bool RequestGraphics = false, bool InitializePresentation = false,
+        bool Draw = false, byte Image = 0, byte AnimationFlags = 0, byte? SoundCommand = null,
+        ushort? PaletteResource = null, bool RequestReward = false, bool Remove = false);
+
+    private State state;
+    public State Snapshot => state;
+    public ArmorParts Part => state.Part;
+    public bool Enhanced => state.Enhanced;
+    public bool Outbound => state.Outbound;
+    public bool Active => state.Phase != Phase.Removed;
+    /// <summary>The capsule waits while the child is in native main state02,
+    /// including its animation-start update. It stops waiting on the terminal
+    /// marker, before the child actually removes itself on its following update.</summary>
+    public bool IsAcquisitionAnimation => state.Phase is Phase.StartAnimation or Phase.Animate;
+    public byte AnimationSheet => (byte)(0x8D + PartIndex(state.Part));
+    public byte SpriteAssembly => 0x98;
+    public ushort GraphicsRequest => (ushort)((0x60 + PartIndex(state.Part)) * 2);
+    private X3ArmorCapsuleOverlayData.Entry[] Entries => state.Outbound
+        ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
+
+    public X3ArmorCapsuleOverlayControl(ArmorParts part, bool enhanced = false, bool outbound = false)
+    {
+        PartIndex(part);
+        state = new(part, enhanced, outbound, outbound ? Phase.InitializePresentation : Phase.RequestGraphics, 0, -1, 0);
+    }
+
+    public Update Advance()
+    {
+        switch (state.Phase)
+        {
+            case Phase.RequestGraphics:
+                state = state with { Phase = Phase.WaitForGraphics, WaitRemaining = 4 };
+                return new(RequestGraphics: true);
+            case Phase.WaitForGraphics:
+                byte wait = (byte)(state.WaitRemaining - 1);
+                state = state with { WaitRemaining = wait, Phase = wait == 0 ? Phase.InitializePresentation : Phase.WaitForGraphics };
+                return default;
+            case Phase.InitializePresentation:
+                // C734 samples integer player X/Y once; the host applies (0,-64).
+                // Native loading code returns without drawing or advancing animation.
+                state = state with { Phase = Phase.StartAnimation };
+                return new(InitializePresentation: true, PaletteResource: 0xE4);
+            case Phase.StartAnimation:
+                state = state with { Phase = Phase.Animate, Entry = 0, AnimationRemaining = Entries[0].Duration };
+                // Initial Set does not inspect reward/terminal flags this update.
+                return new(Draw: true, Image: Entries[0].Image, AnimationFlags: Entries[0].Flags,
+                    SoundCommand: state.Outbound ? null : (byte)0x2B);
+            case Phase.Animate:
+                byte remaining = (byte)(state.AnimationRemaining - 1);
+                int entry = state.Entry;
+                if (remaining == 0)
+                {
+                    entry = (Entries[entry].Flags & 0x80) != 0
+                        ? state.Outbound ? X3ArmorCapsuleOverlayData.Loop1 : X3ArmorCapsuleOverlayData.Loop0
+                        : entry + 1;
+                    remaining = Entries[entry].Duration;
+                }
+                var frame = Entries[entry];
+                state = state with { Entry = entry, AnimationRemaining = remaining,
+                    Phase = (frame.Flags & 0x80) != 0 ? Phase.Finish : Phase.Animate };
+                // C794 tests bit40 EVERY update, even while an entry is held.
+                // A source reward request is not an unconditional repeat grant:
+                // the host must use the acquisition API's ownership admission.
+                bool reward = (frame.Flags & 0x40) != 0;
+                return new(Draw: true, Image: frame.Image, AnimationFlags: frame.Flags,
+                    PaletteResource: reward ? (ushort)0xA0 : null, RequestReward: reward);
+            case Phase.Finish:
+                state = state with { Phase = Phase.Removed };
+                return new(PaletteResource: 0xA0, Remove: true);
+            case Phase.Removed:
+                return default;
+            default:
+                throw new InvalidOperationException("Invalid X3 capsule overlay phase.");
+        }
+    }
+
+    public void Restore(State value)
+    {
+        PartIndex(value.Part);
+        if (!Enum.IsDefined(value.Phase) || value.Outbound && value.Phase is Phase.RequestGraphics or Phase.WaitForGraphics)
+            throw new ArgumentException("Invalid X3 capsule overlay phase.", nameof(value));
+        var entries = value.Outbound ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
+        bool hasAnimation = value.Phase is Phase.Animate or Phase.Finish or Phase.Removed;
+        bool validAnimation = hasAnimation
+            ? value.Entry >= 0 && value.Entry < entries.Length && value.AnimationRemaining >= 1 &&
+                value.AnimationRemaining <= entries[value.Entry].Duration &&
+                ((entries[value.Entry].Flags & 0x80) != 0) == (value.Phase is Phase.Finish or Phase.Removed)
+            : value.Entry == -1 && value.AnimationRemaining == 0;
+        bool validWait = value.Phase == Phase.WaitForGraphics
+            ? value.WaitRemaining is >= 1 and <= 4 : value.WaitRemaining == 0;
+        if (!validAnimation || !validWait)
+            throw new ArgumentException("Invalid X3 capsule overlay counters.", nameof(value));
+        state = value;
+    }
+
+    private static int PartIndex(ArmorParts part) => part switch
+    {
+        ArmorParts.Helmet => 0, ArmorParts.Arms => 1, ArmorParts.Body => 2, ArmorParts.Legs => 3,
+        _ => throw new ArgumentOutOfRangeException(nameof(part), "Select a single armor part.")
+    };
+}

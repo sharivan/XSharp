@@ -137,6 +137,15 @@ The packet's initial D4/unloaded-tile diagnostics are historical; the explicit
 recipe resolves selected geometry. Its neutral required animation lists and
 guessed hitbox are research export placeholders, not a native controller/hitbox
 reference. Keep this research private until the actual actor integration.
+The accepted X3 sequence and ordinary part/chip overlay now also have device-free
+ports (`X3ArmorCapsuleAcquisitionControl` / `X3ArmorCapsuleOverlayControl`). Their
+timelines and eight stage walkouts regenerate through
+`tools/parity/extract_x3_capsule_overlay.py`. Acquisition follows the child's
+main-state transition, not the unused128 timer. Incoming reward requests happen
+on child updates70/71, so the adapter must use the idempotent acquisition API;
+outgoing overlays never request a reward. World actor integration, admission,
+dialogue, source art/palettes and Hyper Chip's four-part cycle remain open.
+See `docs/parity/armor-capsules.md` for boundaries and validation scope.
 The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.
