@@ -2,9 +2,9 @@
   "profiles": {
     "X1 Intro": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X1 --stage=0",
+      "commandLineArgs": "--game=X1 --stage=0 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x1",
         "XSHARP_PHYSICS": "x1",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1",
@@ -13,31 +13,36 @@
     },
     "X1 Mandrill": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X1 --stage=6",
+      "commandLineArgs": "--game=X1 --stage=6 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x1",
         "XSHARP_PHYSICS": "x1",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1",
-        "XSHARP_BUSTER": "x1"
+        "XSHARP_BUSTER": "x1",
+        "XSHARP_ARMOR_HELMET": "x1",
+        "XSHARP_ARMOR_BODY": "x1",
+        "XSHARP_ARMOR_ARMS": "x1",
+        "XSHARP_ARMOR_LEGS": "x1"
       }
     },
     "X1 Kuwanger": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X1 --stage=7",
+      "commandLineArgs": "--game=X1 --stage=7 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x1",
         "XSHARP_PHYSICS": "x1",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1",
-        "XSHARP_BUSTER": "x1"
+        "XSHARP_BUSTER": "x1",
+        "XSHARP_ARMOR_LEGS": "x1"
       }
     },
     "X2 Sponge": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X2 --stage=2",
+      "commandLineArgs": "--game=X2 --stage=2 --asset-package=\"XSharp.Assets.X2.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x2",
         "XSHARP_PHYSICS": "x2",
         "XSHARP_COMMON_AUDIO": "x2",
         "XSHARP_PLAYER": "x2",
@@ -46,20 +51,24 @@
     },
     "X3 Hornet": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X3 --stage=1",
+      "commandLineArgs": "--game=X3 --stage=1 --asset-package=\"XSharp.Assets.X3.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x3",
         "XSHARP_PHYSICS": "x3",
         "XSHARP_COMMON_AUDIO": "x3",
         "XSHARP_PLAYER": "x3",
-        "XSHARP_BUSTER": "x3"
+        "XSHARP_BUSTER": "x3",
+        "XSHARP_ARMOR_HELMET": "x3",
+        "XSHARP_ARMOR_BODY": "x3",
+        "XSHARP_ARMOR_ARMS": "x3",
+        "XSHARP_ARMOR_LEGS": "x3"
       }
     },
     "X2 Gator": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X2 --stage=8",
+      "commandLineArgs": "--game=X2 --stage=8 --asset-package=\"XSharp.Assets.X2.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x2",
         "XSHARP_PHYSICS": "x2",
         "XSHARP_COMMON_AUDIO": "x2",
         "XSHARP_PLAYER": "x2",
@@ -68,24 +77,30 @@
     },
     "X2 Crab": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X2 --stage=3",
+      "commandLineArgs": "--game=X2 --stage=3 --asset-package=\"XSharp.Assets.X2.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x2",
         "XSHARP_PHYSICS": "x2",
         "XSHARP_COMMON_AUDIO": "x2",
         "XSHARP_PLAYER": "x2",
-        "XSHARP_BUSTER": "x2"
+        "XSHARP_BUSTER": "x2",
+        "XSHARP_ARMOR_HELMET": "x2",
+        "XSHARP_ARMOR_ARMS": "x2",
+        "XSHARP_ARMOR_LEGS": "x2"
       }
     },
     "X2 Moth": {
       "commandName": "Project",
-      "commandLineArgs": "--game=X2 --stage=1",
+      "commandLineArgs": "--game=X2 --stage=1 --asset-package=\"XSharp.Assets.X2.dll\"",
       "environmentVariables": {
-        "XSHARP_PAUSE_MENU": "1",
+        "XSHARP_PAUSE_MENU": "x2",
         "XSHARP_PHYSICS": "x2",
         "XSHARP_COMMON_AUDIO": "x2",
         "XSHARP_PLAYER": "x2",
-        "XSHARP_BUSTER": "x2"
+        "XSHARP_BUSTER": "x2",
+        "XSHARP_ARMOR_HELMET": "x2",
+        "XSHARP_ARMOR_ARMS": "x2",
+        "XSHARP_ARMOR_LEGS": "x2"
       }
     }
   }

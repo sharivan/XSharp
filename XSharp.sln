@@ -1,7 +1,6 @@
-
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.4.33205.214
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "XSharp", "XSharp\XSharp.csproj", "{55AD8C1E-FA85-4E17-ADA8-820F81B2A799}"
 EndProject
@@ -79,8 +78,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XSharp.LevelSandbox", "XSharp.LevelSandbox\XSharp.LevelSandbox.csproj", "{C64D776E-2E00-4F2D-BF4E-6F20BADFDBF9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XSharp.RomCompatibility", "XSharp.RomCompatibility\XSharp.RomCompatibility.csproj", "{84DC32A0-CFE8-44B6-B6EB-C1FFE03B070A}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MegaEDXCore", "MegaEDXCore", "{20330F2A-37AC-3D15-C981-62CC390131C7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XSharp.LevelValidation", "tools\XSharp.LevelValidation\XSharp.LevelValidation.csproj", "{36FBF47A-E82D-417B-AC40-287C6ACE2435}"
 EndProject
