@@ -53,64 +53,60 @@ jobs:
           dotnet --info
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Generate native assets from authorized ROMs, never from public ROM sites.
-      # The private ZIP must contain X1.sfc, X2.sfc and X3.sfc at its root.
+      # Generate native audio from the ROMs in the checked-out release source.
+      # AudioExtractor validates the ROM contents rather than the file extension.
       - name: Regenerate and validate native audio assets
         shell: pwsh
-        env:
-          ROM_ARCHIVE_URL: ${{ secrets.XSHARP_ROMS_ARCHIVE_URL }}
-          ROM_ARCHIVE_SHA256: ${{ vars.XSHARP_ROMS_ARCHIVE_SHA256 }}
         run: |
           $ErrorActionPreference = 'Stop'
           $nativeRoot = Join-Path $env:GITHUB_WORKSPACE 'XSharp/Assets/Sounds/Native'
+          $romRoot = Join-Path $env:GITHUB_WORKSPACE 'XSharp/Assets/ROMs'
           $games = @('X1', 'X2', 'X3')
+          $roms = @{
+            X1 = (Join-Path $romRoot 'ShittyDash.mmx')
+            X2 = (Join-Path $romRoot 'BestGame.mmx')
+            X3 = (Join-Path $romRoot 'ZeroIsJegue.mmx')
+          }
           $required = foreach ($game in $games) {
             Join-Path $nativeRoot "$game/Sfx/Common/manifest.json"
             Join-Path $nativeRoot "$game/Music/manifest.json"
           }
 
-          $missing = @($required | Where-Object {
-            -not (Test-Path -LiteralPath $_ -PathType Leaf)
-          })
-          if ($missing.Count -eq 0) {
-            Write-Host 'Native audio assets are already present.'
-            return
+          # Validate inputs and avoid accidentally mixing distinct extractions.
+          foreach ($game in $games) {
+            if (-not (Test-Path -LiteralPath $roms[$game] -PathType Leaf)) {
+              throw "Missing source ROM for $game`: $($roms[$game])"
+            }
+            if (Test-Path -LiteralPath (Join-Path $nativeRoot $game)) {
+              throw "Unexpected existing native audio directory for $game; a clean checkout is required."
+            }
           }
 
-          if ([string]::IsNullOrWhiteSpace($env:ROM_ARCHIVE_URL) -or
-              $env:ROM_ARCHIVE_SHA256 -notmatch '^[0-9a-fA-F]{64}$') {
-            throw 'Configure XSHARP_ROMS_ARCHIVE_URL (secret) and XSHARP_ROMS_ARCHIVE_SHA256 (variable) for an authorized private ROM archive.'
-          }
-          $uri = [Uri]$env:ROM_ARCHIVE_URL
-          if (-not $uri.IsAbsoluteUri -or $uri.Scheme -ne 'https') {
-            throw 'The private ROM archive URL must use HTTPS.'
+          # Build once, and verify the actual ROM identities before downloading
+          # tools or spending time on the full audio extraction.
+          dotnet build ./AudioExtractor/AudioExtractor.csproj -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'AudioExtractor build failed.' }
+          $extractor = Join-Path $env:GITHUB_WORKSPACE 'AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll'
+          foreach ($game in $games) {
+            $catalogText = & dotnet $extractor --rom $roms[$game] --catalog
+            if ($LASTEXITCODE -ne 0) { throw "Invalid or unsupported source ROM for $game." }
+            $catalog = ($catalogText -join "`n") | ConvertFrom-Json
+            if ($catalog.Game -cne $game.ToLowerInvariant()) {
+              throw "The source ROM for $game was identified as $($catalog.Game)."
+            }
+            Write-Host "$game ROM validated: $($catalog.RomSha1)"
           }
 
-          # Keep original ROMs and extraction tools outside the checkout and
-          # outside the build output. Never upload or cache these input ROMs.
+          # Keep the extraction tools and temporary generated files outside the
+          # checkout and the build output. The original ROMs are read in place.
           $work = Join-Path $env:RUNNER_TEMP ('xsharp-audio-' + [guid]::NewGuid().ToString('N'))
-          $archive = Join-Path $work 'roms.zip'
-          $roms = Join-Path $work 'roms'
           $generated = Join-Path $work 'generated'
           $coreDir = Join-Path $work 'core'
           $ffmpegDir = Join-Path $work 'ffmpeg'
           New-Item -ItemType Directory -Path $work -Force | Out-Null
 
           try {
-            Invoke-WebRequest -Uri $uri -OutFile $archive
-            $actualHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
-            if ($actualHash -ne $env:ROM_ARCHIVE_SHA256) {
-              throw 'ROM archive SHA-256 mismatch.'
-            }
-            Expand-Archive -LiteralPath $archive -DestinationPath $roms
-            foreach ($game in $games) {
-              if (-not (Test-Path -LiteralPath (Join-Path $roms "$game.sfc") -PathType Leaf)) {
-                throw "The private ROM archive must contain $game.sfc at its root."
-              }
-            }
-
-            # The existing project helpers provision the headless emulator
-            # and the encoder. Import-NativeAudio builds AudioExtractor itself.
+            # Provision the headless emulator and encoder using project helpers.
             & ./tools/Get-AudioExtractorCore.ps1 -Destination $coreDir
             & ./tools/Get-AudioEncoder.ps1 -Destination $ffmpegDir
             $core = Join-Path $coreDir 'snes9x_libretro.dll'
@@ -124,13 +120,14 @@ jobs:
             # The importer requires a fresh/empty output directory. Native/
             # contains a tracked README, so generate in a separate directory.
             $import = @{
-              X1Rom = (Join-Path $roms 'X1.sfc')
-              X2Rom = (Join-Path $roms 'X2.sfc')
-              X3Rom = (Join-Path $roms 'X3.sfc')
+              X1Rom = $roms['X1']
+              X2Rom = $roms['X2']
+              X3Rom = $roms['X3']
               Core = $core
               Output = $generated
               Format = 'flac'
               Ffmpeg = $ffmpeg
+              NoBuild = $true
             }
             & ./tools/Import-NativeAudio.ps1 @import
             & ./tools/Test-NativeAudioAssets.ps1 -Root $generated -Ffmpeg $ffmpeg
