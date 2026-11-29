@@ -36,7 +36,8 @@ internal static class Program
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
                 PrepareFlamer = args.Contains("--flamer"),
                 PrepareScripts = args.Contains("--scripting"),
-                PrepareGroundSineFaller = args.Contains("--ground-sine-faller")
+                PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
+                PrepareCapsuleOverlay = args.Contains("--capsule-overlay")
             };
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
@@ -98,6 +99,7 @@ internal static class Program
             if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
             for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--capsule-overlay")) return X3CapsuleOverlaySmoke.Run(engine, capturePath);
             if (args.Contains("--lift-thrusters")) return LiftPlatformThrusterSmoke.Run(engine);
             if (controllerSmokeProvider != null) return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
@@ -951,12 +953,14 @@ internal static class Program
         public bool PrepareAmenhopper { get; init; }
         public bool PrepareFlamer { get; init; }
         public bool PrepareGroundSineFaller { get; init; }
+        public bool PrepareCapsuleOverlay { get; init; }
         public bool PrepareScripts { get; init; }
         public int Loaded { get; private set; }
         public int Unloaded { get; private set; }
         public override void OnLoaded(BaseEngine engine)
         {
             Loaded++; inner.OnLoaded(engine);
+            if (PrepareCapsuleOverlay) engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleOverlayEffect>();
             if (PrepareLiftThrusters) engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
             if(PrepareScripts) ScriptingSmoke.Prepare(engine);
             if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();

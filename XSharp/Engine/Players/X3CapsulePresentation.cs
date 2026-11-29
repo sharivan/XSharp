@@ -1,0 +1,78 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using XSharp.Engine.Games;
+using XSharp.Graphics;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>Loads the optional data-only X3 capsule assets during precache.
+/// Simulation and save states retain sheet/palette names, not asset streams.</summary>
+internal static class X3CapsulePresentation
+{
+    internal sealed class Atlas
+    {
+        public int Schema { get; set; }
+        public string Game { get; set; }
+        public int SpriteAssembly { get; set; }
+        public int[][] Palette { get; set; }
+        public Frame[] Frames { get; set; }
+    }
+    internal sealed class Frame
+    {
+        public int Index { get; set; }
+        public int Left { get; set; }
+        public int Top { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int[] Origin { get; set; }
+        public int[] MissingTiles { get; set; }
+    }
+
+    internal static string OverlayName(ArmorParts part) => part switch
+    {
+        ArmorParts.Helmet => "ArmorCapsuleHelmetOverlayX3", ArmorParts.Arms => "ArmorCapsuleArmsOverlayX3",
+        ArmorParts.Body => "ArmorCapsuleBodyOverlayX3", ArmorParts.Legs => "ArmorCapsuleLegsOverlayX3",
+        _ => throw new ArgumentOutOfRangeException(nameof(part), "Select a single capsule reward part.")
+    };
+    internal static string Key(ArmorParts part) => "X3/Capsule/" + OverlayName(part);
+
+    internal static void PrecacheOverlay(BaseEngine engine, ArmorParts part)
+    {
+        string asset = "Capsules/X3/" + OverlayName(part), key = Key(part);
+        using var source = engine.OpenAssetForPrecache(asset + ".json");
+        var atlas = JsonSerializer.Deserialize<Atlas>(source) ?? throw new InvalidDataException("Missing X3 capsule atlas metadata.");
+        Validate(atlas, part);
+        var colors = Array.ConvertAll(atlas.Palette, color => new Color(color[0], color[1], color[2], color[3]));
+        colors[0] = Color.Transparent;
+        var palette = engine.PrecachePalette(key, colors);
+        var sheet = engine.CreateSpriteSheet(key, true, true);
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset(asset + ".png");
+        try
+        {
+            var sequence = sheet.AddFrameSquence("Original");
+            foreach (var frame in atlas.Frames)
+                sequence.AddFrame(frame.Origin[0], frame.Origin[1], frame.Left, frame.Top, frame.Width, frame.Height, 1, frame.Index == 0);
+        }
+        finally { sheet.ReleaseCurrentTexture(); }
+    }
+
+    internal static void Validate(Atlas atlas, ArmorParts part)
+    {
+        int assembly = new X3ArmorCapsuleOverlayControl(part).SpriteAssembly;
+        if (atlas.Schema != 1 || atlas.Game != "X3" || atlas.SpriteAssembly != assembly || atlas.Palette?.Length != 16 || atlas.Frames?.Length != 30)
+            throw new InvalidDataException("Invalid X3 capsule atlas identity.");
+        foreach (var color in atlas.Palette)
+            if (color?.Length != 4 || Array.Exists(color, component => component is < 0 or > 255))
+                throw new InvalidDataException("Invalid X3 capsule palette.");
+        for (int index = 0; index < atlas.Frames.Length; index++)
+        {
+            var frame = atlas.Frames[index];
+            if (frame == null || frame.Index != index || frame.Left is < 0 or > 8192 || frame.Top is < 0 or > 8192 ||
+                frame.Width is < 1 or > 512 || frame.Height is < 1 or > 512 || frame.Origin?.Length != 2 ||
+                Array.Exists(frame.Origin, origin => origin is < -512 or > 512) || frame.MissingTiles == null || frame.MissingTiles.Length != 0)
+                throw new InvalidDataException("Invalid or unresolved X3 capsule frame geometry.");
+        }
+    }
+}

@@ -1,8 +1,33 @@
 # Active armor investigation and requested follow-ups
 
-The full armor goal remains active. This is an ordering/evidence record, not a
+The full armor goal is paused at the user's request on2026-11-28. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
+
+## Paused capsule overlay integration
+
+The last validated master milestone is `c74d5cb2` (complete native X3 capsule
+presentation assets, extractor and source-table correction). Pending integration
+is preserved as a WIP commit on `feature/player-armors`; do not merge that WIP
+until the host state-restoration failure below is fixed and revalidated.
+
+The WIP adds `X3ArmorCapsuleOverlayEffect`, optional-package atlas precache,
+semantic part selection, marker-driven acquisition/audio, fixed sampled player
+position/facing, unit fixtures and a muted DX9 `--capsule-overlay` smoke. The22
+focused tests passed before the final pre-spawn part-setter adjustment and its
+additional regression case; rerun that group on resumption.
+
+The host smoke reaches its full-engine save test, then fails with:
+`Type 'XSharp.Engine.Players.X3ArmorCapsuleOverlayControl' is not serializable.`
+JSON controller snapshots do not prove compatibility with the engine's binary
+serializer. Review the control and nested state serialization contract, then
+rerun the muted host save/restore/continuation test. No successful host snapshot,
+rendered-scene comparison or complete world capsule is claimed by this WIP.
+The smoke uses `--asset-package=<XSharp.Assets.X3.dll>` with a packaged level;
+all four overlays must be declared during the level's precache callback.
+
+Do not resume implementation automatically while the goal is paused. The user's
+unrelated Sandbox launch settings remain uncommitted and must be preserved.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform
