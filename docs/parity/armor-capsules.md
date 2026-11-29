@@ -188,12 +188,36 @@ the graphics wait, starts on2, has no reward/sound request, displays its termina
 marker on14 and removes on15. Update numbers count the child's first controller
 call as1, not its allocation frame.
 
-The four semantic parts select animation sheets8D..90 and sprite assembly98.
+The four semantic parts select animation and frame-table directories8D..90.
+The draw path `$03:8FA4..8FDF` uses actor16/17, not the98 written into actor10.
+The previous note calling98 the sprite assembly was incorrect: directory98 has
+only two images and cannot supply this overlay's30 images. The control's
+`SpriteAssembly` now reports the actual part-specific directory, with all30
+source assembly records and their hashes retained in the regeneration receipt.
 Their timelines share addresses in the pinned revision, while their graphics
-resources differ. Normal parts and matching chips use the same part timeline.
+resources differ: requestsC0/C2/C4/C6 at `$86:F483..F48A` load graphics94..97
+through `$86:F6CC..F6E3`. Normal parts and matching chips use the same part timeline.
 Presentation initialization samples integer player X/Y once with offset(0,-64).
 The adapter must preserve this origin and supply the source art/palette resources;
 the control does not synthesize images or recolor a different part's graphics.
+
+`EnemyExtractor --x3-capsule-art` now composes the complete presentation without
+using the older heuristic enemy packets. The data-only X3 asset assembly embeds
+seven PNG/JSON pairs under `Capsules/X3/`: both body colors, the hologram and four
+part overlays. Its source loader replays the split upload of common graphics98
+through08:D7C9, alongside the individual94..97 upload. The15 common tiles occupy
+96..103 and112..118; they are not contiguous. All159 frames across the seven
+sheets resolve their tile coverage before writing. A missing tile fails export
+instead of producing an apparently successful transparent frame. The exported
+metadata retains frame origins, source revision, palette and upload provenance.
+These resources prepare world integration; they do not make `AddCapsule` functional.
+The extractor suite passes77 cases, including scatter destinations, source
+offsets, queue-drain/zero markers and malformed-layout rejection. Two exports
+produce identical bytes for all14 assets. The X3 asset package builds without
+warnings/errors; inspection of that built assembly confirms14 embedded resources
+and159 frames. The266 controller/equipment regressions remain green after the
+frame-table correction. Body and helmet-effect atlases were visually inspected;
+the remaining original-game palette/scene comparison is still a separate check.
 
 Regenerate/check the timelines, eight walkouts and source receipt with:
 

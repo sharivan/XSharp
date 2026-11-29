@@ -146,6 +146,13 @@ on child updates70/71, so the adapter must use the idempotent acquisition API;
 outgoing overlays never request a reward. World actor integration, admission,
 dialogue, source art/palettes and Hyper Chip's four-part cycle remain open.
 See `docs/parity/armor-capsules.md` for boundaries and validation scope.
+The render's frame-table selection was rechecked at03:8FA4..8FDF: actor16,
+not actor10=98, selects the part assembly8D..90. The overlay control and receipt
+now use the correct30-frame tables. `EnemyExtractor --x3-capsule-art` regenerates
+the seven source presentation sheets in the data-only X3 asset package. Shared
+graphics98 needs scatter uploads into96..103/112..118; it must not be padded or
+treated as continuous tiles. The remaining world work must consume these assets
+at precache, wire actor5C/dialogue, and apply the already ported sequence callbacks.
 The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.

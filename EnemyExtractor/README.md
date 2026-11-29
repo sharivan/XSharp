@@ -268,6 +268,7 @@ format used by `$08:C9B8`, applies uploads from a decompressed graphics resource
 and retains preceding uploads for zero-descriptor frames. This helper currently
 models the reviewed page-zero layout, independently of the engine or emulator.
 It rejects source banks other than 7F and partial-tile transfers.
+
 Static export replays descriptors in canonical forward frame order. It does not
 emulate arbitrary animation history, DMA timing or unrelated VRAM producers.
 The [Pararoid center recipe](../docs/enemies/native/recipes/pararoid-s38-center-art.json)
@@ -276,3 +277,22 @@ first, then pass its packet root, this recipe and the same pinned X2 ROM to the
 runtime art export command. The center's object tile bank begins at byte C000;
 the nearby decorative components use E000. The [source record](../docs/enemies/native/pararoid-s38-source.json)
 retains the observed WRAM/VRAM bindings and transfer hashes.
+
+X3 ordinary armor capsules have a standalone art extraction mode:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --x3-capsule-art --output XSharp.Assets.X3/Capsules
+```
+
+It exports seven PNG/JSON pairs: blue/pink capsule bodies, the hologram, and
+all four30-image part overlays. The renderer selects assembly directories8D..90
+through actor16; the98 stored in actor10 is not a two-image assembly override.
+Each overlay combines its dynamic part upload (graphics94..97) with shared
+graphics98. `X3StageSpriteUploads` reads the source scatter layout at08:D7C9:
+resource98 copies eight tiles to96..103 and seven to112..118. Treating those
+fifteen tiles as a continuous range silently loses effect frames. Missing tiles
+are rejected before any atlas is written. JSON records palettes, source revision,
+frame origins/rectangles and upload provenance. The data-only X3 package embeds
+these resources under `Capsules/X3/`; the engine needs no ROM to read them.
+This command does not implement capsule dialogue, admission, collision or timing,
+and its selected palette composition is not an original-game screenshot comparison.

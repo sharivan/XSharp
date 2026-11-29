@@ -25,7 +25,11 @@ public sealed class X3ArmorCapsuleOverlayTests
         var entries = sheet.GetProperty("animations")[outbound ? 1 : 0].GetProperty("entries").EnumerateArray().ToArray();
         var control = new X3ArmorCapsuleOverlayControl(part, enhanced, outbound);
         Assert.Equal(sheet.GetProperty("sheet").GetByte(), control.AnimationSheet);
-        Assert.Equal(0x98, control.SpriteAssembly);
+        Assert.Equal(sheet.GetProperty("sheet").GetByte(), control.SpriteAssembly);
+        Assert.Equal(30, sheet.GetProperty("frames").GetArrayLength());
+        Assert.All(entries, entry => Assert.InRange(entry.GetProperty("image").GetInt32(),
+            0, sheet.GetProperty("frames").GetArrayLength() - 1));
+        Assert.Equal(sheet.GetProperty("graphics").GetProperty("request").GetInt32(), control.GraphicsRequest);
         Assert.Equal((0x60 + partIndex) * 2, control.GraphicsRequest);
         int start = outbound ? 2 : 7, entryIndex = 0, age = 0;
         var rewards = new List<int>(); var sounds = new List<int>(); var terminal = new List<int>();
