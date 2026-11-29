@@ -4,64 +4,210 @@ on:
   push:
     tags:
       - '*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag (for example, v1.0.0)'
+        required: true
+        type: string
 
 env:
-  # Path to the solution file relative to the root of the project.
-  SOLUCTION_FILE_PATH: .
-
-  # Configuration type to build.
-  # You can convert this to a build matrix if you need coverage of multiple configuration types.
-  # https://docs.github.com/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+  SOLUTION_FILE_PATH: XSharp.sln
   BUILD_CONFIGURATION: Release
+  DEMO_OUTPUT_PATH: XSharpDemo/bin/Release/net9.0-windows7.0
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
-  discussions: write
+
+concurrency:
+  group: msbuild-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Release
-    strategy:
-      matrix:
-        kind: ['windows']
-        include:
-          - kind: windows
-            os: windows-latest
-            target: win-x64
-    runs-on: ${{ matrix.os }}
+    name: Release (windows)
+    runs-on: windows-latest
+    timeout-minutes: 360
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v3
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') {
+            throw 'Use an existing tag with a filename-safe name, such as v1.0.0.'
+          }
 
-    - name: Add MSBuild to PATH
-      uses: microsoft/setup-msbuild@v1.0.2
-      with:
-        msbuild-architecture: x64
+      - name: Checkout release source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
 
-    - name: Restore NuGet packages
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      run: nuget restore ${{env.SOLUCTION_FILE_PATH}}
+      # Use the SDK selected by global.json. The hosted Windows image provides
+      # modern .NET SDKs; dotnet msbuild keeps the SDK and MSBuild compatible.
+      - name: Check .NET SDK
+        shell: pwsh
+        run: |
+          dotnet --info
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    - name: Build
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      # Add additional options to the MSBuild command line here (like platform or verbosity level).
-      # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
-      run: msbuild /m /p:AllowUnsafeBlocks=true /p:Configuration=${{env.BUILD_CONFIGURATION}} /verbosity:minimal /p:NoWarn=1591 ${{env.SOLUCTION_FILE_PATH}}
-      
-    - name: Upload Build as Artifact
-      uses: actions/upload-artifact@v3
-      with:
-        name: XSharpDemo_Release
-        path: XSharpDemo\bin\Release\net7.0-windows
-        
-    - name: Pack Build
-      run: 7z a "XSharp-${{ github.ref_name }}.zip" .\XSharpDemo\bin\Release\net7.0-windows\*
-        
-    - name: Publish
-      uses: softprops/action-gh-release@v1
-      with:
-        files: |
-          XSharp-${{ github.ref_name }}.zip
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Generate native assets from authorized ROMs, never from public ROM sites.
+      # The private ZIP must contain X1.sfc, X2.sfc and X3.sfc at its root.
+      - name: Regenerate and validate native audio assets
+        shell: pwsh
+        env:
+          ROM_ARCHIVE_URL: ${{ secrets.XSHARP_ROMS_ARCHIVE_URL }}
+          ROM_ARCHIVE_SHA256: ${{ vars.XSHARP_ROMS_ARCHIVE_SHA256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nativeRoot = Join-Path $env:GITHUB_WORKSPACE 'XSharp/Assets/Sounds/Native'
+          $games = @('X1', 'X2', 'X3')
+          $required = foreach ($game in $games) {
+            Join-Path $nativeRoot "$game/Sfx/Common/manifest.json"
+            Join-Path $nativeRoot "$game/Music/manifest.json"
+          }
+
+          $missing = @($required | Where-Object {
+            -not (Test-Path -LiteralPath $_ -PathType Leaf)
+          })
+          if ($missing.Count -eq 0) {
+            Write-Host 'Native audio assets are already present.'
+            return
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:ROM_ARCHIVE_URL) -or
+              $env:ROM_ARCHIVE_SHA256 -notmatch '^[0-9a-fA-F]{64}$') {
+            throw 'Configure XSHARP_ROMS_ARCHIVE_URL (secret) and XSHARP_ROMS_ARCHIVE_SHA256 (variable) for an authorized private ROM archive.'
+          }
+          $uri = [Uri]$env:ROM_ARCHIVE_URL
+          if (-not $uri.IsAbsoluteUri -or $uri.Scheme -ne 'https') {
+            throw 'The private ROM archive URL must use HTTPS.'
+          }
+
+          # Keep original ROMs and extraction tools outside the checkout and
+          # outside the build output. Never upload or cache these input ROMs.
+          $work = Join-Path $env:RUNNER_TEMP ('xsharp-audio-' + [guid]::NewGuid().ToString('N'))
+          $archive = Join-Path $work 'roms.zip'
+          $roms = Join-Path $work 'roms'
+          $generated = Join-Path $work 'generated'
+          $coreDir = Join-Path $work 'core'
+          $ffmpegDir = Join-Path $work 'ffmpeg'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+
+          try {
+            Invoke-WebRequest -Uri $uri -OutFile $archive
+            $actualHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
+            if ($actualHash -ne $env:ROM_ARCHIVE_SHA256) {
+              throw 'ROM archive SHA-256 mismatch.'
+            }
+            Expand-Archive -LiteralPath $archive -DestinationPath $roms
+            foreach ($game in $games) {
+              if (-not (Test-Path -LiteralPath (Join-Path $roms "$game.sfc") -PathType Leaf)) {
+                throw "The private ROM archive must contain $game.sfc at its root."
+              }
+            }
+
+            # The existing project helpers provision the headless emulator
+            # and the encoder. Import-NativeAudio builds AudioExtractor itself.
+            & ./tools/Get-AudioExtractorCore.ps1 -Destination $coreDir
+            & ./tools/Get-AudioEncoder.ps1 -Destination $ffmpegDir
+            $core = Join-Path $coreDir 'snes9x_libretro.dll'
+            $ffmpegFile = Get-ChildItem -LiteralPath $ffmpegDir -Filter ffmpeg.exe -File -Recurse |
+              Select-Object -First 1
+            if (-not $ffmpegFile -or -not (Test-Path -LiteralPath $core -PathType Leaf)) {
+              throw 'Could not provision the Snes9x core or FFmpeg.'
+            }
+            $ffmpeg = $ffmpegFile.FullName
+
+            # The importer requires a fresh/empty output directory. Native/
+            # contains a tracked README, so generate in a separate directory.
+            $import = @{
+              X1Rom = (Join-Path $roms 'X1.sfc')
+              X2Rom = (Join-Path $roms 'X2.sfc')
+              X3Rom = (Join-Path $roms 'X3.sfc')
+              Core = $core
+              Output = $generated
+              Format = 'flac'
+              Ffmpeg = $ffmpeg
+            }
+            & ./tools/Import-NativeAudio.ps1 @import
+            & ./tools/Test-NativeAudioAssets.ps1 -Root $generated -Ffmpeg $ffmpeg
+
+            # Validate all packages before installing them in their expected
+            # locations. Avoid mixing a new extraction with existing data.
+            foreach ($game in $games) {
+              $gameRoot = Join-Path $generated $game
+              foreach ($manifest in 'Sfx/Common/manifest.json', 'Music/manifest.json') {
+                if (-not (Test-Path -LiteralPath (Join-Path $gameRoot $manifest) -PathType Leaf)) {
+                  throw "Missing generated manifest for $game`: $manifest"
+                }
+              }
+              if (Test-Path -LiteralPath (Join-Path $nativeRoot $game)) {
+                throw "Refusing to mix generated assets with an existing $game directory."
+              }
+            }
+            New-Item -ItemType Directory -Path $nativeRoot -Force | Out-Null
+            foreach ($game in $games) {
+              Move-Item -LiteralPath (Join-Path $generated $game) -Destination $nativeRoot
+            }
+          } finally {
+            Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+          $missing = @($required | Where-Object {
+            -not (Test-Path -LiteralPath $_ -PathType Leaf)
+          })
+          if ($missing.Count -gt 0) {
+            throw ('Missing native audio manifests: ' + ($missing -join ', '))
+          }
+
+      - name: Restore and build
+        shell: pwsh
+        run: |
+          dotnet msbuild $env:SOLUTION_FILE_PATH /restore /m /p:AllowUnsafeBlocks=true "/p:Configuration=$env:BUILD_CONFIGURATION" /verbosity:minimal /p:NoWarn=1591
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify and pack build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $demo = Join-Path $env:DEMO_OUTPUT_PATH 'XSharpDemo.exe'
+          if (-not (Test-Path -LiteralPath $demo -PathType Leaf)) {
+            throw 'XSharpDemo.exe was not produced at the expected output path.'
+          }
+
+          foreach ($game in 'X1', 'X2', 'X3') {
+            $assembly = Join-Path $env:DEMO_OUTPUT_PATH "XSharp.Assets.$game.dll"
+            if (-not (Test-Path -LiteralPath $assembly -PathType Leaf)) {
+              throw "Missing asset assembly: $assembly"
+            }
+            foreach ($manifest in 'Sfx/Common/manifest.json', 'Music/manifest.json') {
+              $path = Join-Path $env:DEMO_OUTPUT_PATH "Assets/Sounds/Native/$game/$manifest"
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                throw "Missing packaged audio manifest: $path"
+              }
+            }
+          }
+
+          $archive = "XSharp-$env:RELEASE_TAG.zip"
+          & 7z a -tzip $archive "$env:DEMO_OUTPUT_PATH/*"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & 7z t $archive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Build as Artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: XSharpDemo_Release
+          path: ${{ env.DEMO_OUTPUT_PATH }}
+          if-no-files-found: error
+          compression-level: 1
+
+      - name: Publish
+        uses: softprops/action-gh-release@v3.0.4
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: XSharp-${{ env.RELEASE_TAG }}.zip
+          fail_on_unmatched_files: true
