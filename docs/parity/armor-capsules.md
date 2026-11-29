@@ -152,8 +152,76 @@ mid-cycle snapshot continuation and rejection of malformed counters. The broader
 capsule/armor/helmet/command-dash group passed187 cases. No native frame-trace
 or rendered beam equivalence is claimed by those source-derived tests.
 
-The generic meaning of0A8E, the enclosing state08 sequence, native dialogue
-presentation and the host world controller remain to be completed. Actor5C's
+### X3 accepted sequence and reward overlay
+
+`X3ArmorCapsuleAcquisitionControl` now ports the accepted state08 sequence at
+`$13:C278..C45B`, independently of devices. The host must first complete the
+entry/admission/dialogue states; constructing this control is not a substitute
+for those checks. Its boundaries describe the operations the world adapter must
+perform, including alignment/input reset, object load-set save/restore, overlays,
+exit pose, forced walkout and final camera/palette/control restoration.
+
+- The beginning update queues1B and requests player palette100. Twenty later
+  updates restore the original object load-set selector and initialize the beam.
+  Native1F18 is an object resource selector, not an audio-volume setting.
+- The beam charges for255 updates. At remaining20 it requests incoming overlay
+  actor4E. The expiry update still advances particles but skips the palette call.
+- Recession follows the live child's main state02. The native assignment128 to
+  the timer is unused here; it is **not** a timeout. Failed/missing child
+  allocation takes the normal end-beam branch. That branch requests base beam
+  palette162 for an ordinary part orD6 for a chip, not the capsule body palette.
+- After30 updates it requests the outgoing overlay; another30 requests the
+  player's exit pose; another60 begins the per-stage forced-input script.
+  Walkout durations and fresh-press edges preserve the source's decrement,
+  fetch and held-input ordering. All eight ordinary part/chip stage scripts are
+  extracted, including stage8's208-update fire hold and separate second press.
+  Native0200 is Left and0100 is Right; logical keys are stored in the generated
+  runtime data instead of forwarding packed event subtypes.
+
+`X3ArmorCapsuleOverlayControl` ports actor4E at `$05:C6C7..C836` for ordinary
+parts/chips. It requests the part's dynamic graphics, waits four updates and
+initializes the presentation on a separate update. Incoming animation starts
+on update7, queues2B once, requests the reward on updates70 **and71**, displays
+the terminal marker on74 and removes on75. The host must call the idempotent
+`TryAcquireX3ArmorCapsule` at each reward request. The outgoing overlay skips
+the graphics wait, starts on2, has no reward/sound request, displays its terminal
+marker on14 and removes on15. Update numbers count the child's first controller
+call as1, not its allocation frame.
+
+The four semantic parts select animation sheets8D..90 and sprite assembly98.
+Their timelines share addresses in the pinned revision, while their graphics
+resources differ. Normal parts and matching chips use the same part timeline.
+Presentation initialization samples integer player X/Y once with offset(0,-64).
+The adapter must preserve this origin and supply the source art/palette resources;
+the control does not synthesize images or recolor a different part's graphics.
+
+Regenerate/check the timelines, eight walkouts and source receipt with:
+
+```powershell
+python tools/parity/extract_x3_capsule_overlay.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_overlay.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+The receipt is [x3-capsule-overlay-source.json](x3-capsule-overlay-source.json).
+Both controls support validated snapshots, including partial loading, particle,
+palette, animation and walkout intervals. Tests compare each image/duration and
+each walkout input against the extracted receipt, and exercise actual acquisition
+API callbacks for mixed loadouts. These are source-derived controller tests,
+not original frame traces or a working/rendered world capsule. Hyper Chip's
+four-part overlay cycle remains deferred.
+
+The overlay/accepted-sequence group passes63 cases. The expanded capsule,
+equipment, terrain, air-dash, helmet, command-dash and startup-options group
+passes266. The parent-before-child scheduler fixture acquires the arm chip
+once, fills Hyper Charge once, preserves a mixed X2 boots slot and keeps the
+weapon selection unchanged. That fixture's allocation/update order is explicit;
+it does not establish original object-slot ordering. A world adapter must precache
+all body/hologram/overlay/particle art and audio before gameplay. Native dynamic
+load requests select already prepared resources in the host; they must not
+introduce runtime ROM reads, image decoding or audio loading.
+
+The generic meaning of0A8E, native dialogue presentation and the host world
+controller remain to be completed. Actor5C's
 entry05:C837 uses sprite89, separately from capsule88/reward4E. The earlier note
 calling018000 a dialogue service was incorrect: that entry is the native audio
 queue. No original-frame or hosted cutscene claim follows from these static leads.
