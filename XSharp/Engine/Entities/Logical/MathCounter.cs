@@ -32,24 +32,28 @@ public class MathCounter : LogicalEntity
 
     private float value = 0;
 
+    [Property]
     public float Value
     {
         get => value;
         set => SetValue(value);
     }
 
+    [Property]
     public float InitialValue
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MinValue
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MaxValue
     {
         get;

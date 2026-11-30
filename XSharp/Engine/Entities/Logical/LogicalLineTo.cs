@@ -22,18 +22,21 @@ public class LogicalLineTo : LogicalEntity
     private Entity startEntity;
     private Entity endEntity;
 
+    [Property]
     public Entity StartEntity
     {
         get => startEntity;
         set => SetStartEntity(value);
     }
 
+    [Property]
     public Entity EndEntity
     {
         get => endEntity;
         set => SetEndEntity(value);
     }
 
+    [Property]
     public Metric Metric
     {
         get;

@@ -7,18 +7,22 @@ public enum DynamicProperty
     PALETTE
 }
 
+[Entity("trigger_change_dynamic_property")]
 public class ChangeDynamicPropertyTrigger : SplitterTrigger
 {
+    [Property]
     public DynamicProperty Property
     {
         get; set;
     }
 
+    [Property]
     public int Forward
     {
         get; set;
     }
-
+    
+    [Property]
     public int Backward
     {
         get; set;

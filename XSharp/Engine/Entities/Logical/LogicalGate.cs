@@ -25,24 +25,28 @@ public class LogicalGate : LogicalEntity
     [Output]
     public event LogicalGateValueEvent OutValue;
 
+    [Property]
     public LogicalGateMode Mode
     {
         get => mode;
         set => SetMode(value);
     }
 
+    [Property]
     public bool InValueA
     {
         get => inValueA;
         set => SetValueA(value);
     }
 
+    [Property]
     public bool InValueB
     {
         get => inValueB;
         set => SetValueB(value);
     }
 
+    [Property]
     public bool Result
     {
         get;

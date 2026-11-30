@@ -61,6 +61,7 @@ public class LogicalRandom : LogicalEntity
     [Output]
     public event LogicalRandomEvent OnTrigger16;
 
+    [Property]
     public bool Once
     {
         get;

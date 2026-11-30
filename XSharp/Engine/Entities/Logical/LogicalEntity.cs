@@ -11,6 +11,7 @@ public abstract class LogicalEntity : Entity, IEnableDisable
     [Output] public event LogicalEntityEvent OnEnabled;
     [Output] public event LogicalEntityEvent OnDisabled;
 
+    [Property]
     public bool Enabled
     {
         get => enabled;

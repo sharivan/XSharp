@@ -12,7 +12,9 @@ public class AmbientGeneric : LogicalEntity
     [Property] public bool StartSilent { get; set; }
     [Property] public double StopTime { get; set; } = -1;
     [Property] public double LoopTime { get; set; } = -1;
+
     /// <summary>Last play/stop intent. A replacement track on the shared channel is never stopped by this entity.</summary>
+    [Property]
     public bool Active { get; private set; }
 
     public override void Spawn()

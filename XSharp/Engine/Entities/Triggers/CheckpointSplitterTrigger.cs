@@ -2,17 +2,20 @@
 
 namespace XSharp.Engine.Entities.Triggers;
 
+[Entity("trigger_checkpoint_splitter")]
 public class CheckpointSplitterTrigger : SplitterTrigger
 {
     private EntityReference<Checkpoint> checkpoint;
     private EntityReference<Checkpoint> lastCheckpoint = null;
 
+    [Property]
     public Checkpoint Checkpoint
     {
         get => checkpoint;
         set => checkpoint = Engine.Entities.GetReferenceTo(value);
     }
 
+    [Property]
     public SplitterTriggerDirection CheckpointDirection
     {
         get;

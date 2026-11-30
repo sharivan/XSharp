@@ -14,24 +14,28 @@ public class MathRemap : LogicalEntity
     [Output]
     public event MathRemapValueEvent OutValue;
 
+    [Property]
     public float MinInput
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MaxInput
     {
         get;
         set;
     } = 100;
 
+    [Property]
     public float MinOutput
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MaxOutput
     {
         get;

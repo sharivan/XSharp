@@ -26,18 +26,21 @@ public class LogicalCompare : LogicalEntity
     [Output]
     public event LogicalCompareEvent OnGreaterThan;
 
+    [Property]
     public float InitialValue
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float Value
     {
         get => value;
         set => SetValue(value);
     }
 
+    [Property]
     public float CompareValue
     {
         get => compareValue;

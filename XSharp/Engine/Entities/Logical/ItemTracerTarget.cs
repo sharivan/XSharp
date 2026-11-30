@@ -5,7 +5,7 @@ namespace XSharp.Engine.Entities.Logical;
 /// <summary>Authored scanner hint. Original X2 type1/id3B records use these
 /// independent points; they are not inferred from nearby collectible sprites.</summary>
 [Entity("info_item_tracer_target")]
-public sealed class ItemTracerTarget : Entity,IEnableDisable
+public sealed class ItemTracerTarget : Entity, IEnableDisable
 {
     [Property] public bool Enabled{get;set;}=true;
     protected override Box GetHitbox()=>new(-1,-1,2,2);

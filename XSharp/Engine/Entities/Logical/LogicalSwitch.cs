@@ -64,6 +64,7 @@ public class LogicalSwitch : LogicalEntity
     [Output]
     public event LogicalSwitchEvent OnDefault;
 
+    [Property]
     public int Value
     {
         get => value;

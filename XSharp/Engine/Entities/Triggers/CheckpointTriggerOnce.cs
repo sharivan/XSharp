@@ -2,11 +2,13 @@
 
 namespace XSharp.Engine.Entities.Triggers;
 
+[Entity("trigger_checkpoint_once")]
 public class CheckpointTriggerOnce : Trigger
 {
     private EntityReference<Checkpoint> checkpoint;
     private EntityReference<Checkpoint> lastCheckpoint = null;
 
+    [Property]
     public Checkpoint Checkpoint
     {
         get => checkpoint;

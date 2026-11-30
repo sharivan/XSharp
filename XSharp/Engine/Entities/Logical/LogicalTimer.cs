@@ -8,12 +8,14 @@ public class LogicalTimer : LogicalEntity
     [Output]
     public event TimerEvent OnTimer;
 
+    [Property]
     public int Interval // in frames
     {
         get;
         set;
     }
 
+    [Property]
     public long TickCounter
     {
         get;
