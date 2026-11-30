@@ -22,6 +22,7 @@ public class LogicScript : LogicalEntity
         internal string ActivatorIdentity;
         internal string OutputIdentity;
     }
+
     private ScriptExecutionState execution;
     private List<PendingCall> pending = [];
     private long nextOrder;
@@ -32,21 +33,34 @@ public class LogicScript : LogicalEntity
     {
         get; set;
     }
-    [Property] public string Language { get; set; } = "lua";
-    [Property] public string Source { get; set; } = "";
-    [Property] public string ThinkFunction { get; set; } = "Think";
-    [Property] public bool StartEnabled { get; set; } = true;
+
+    [Property]
+    public string Language { get; set; } = "lua";
+
+    [Property]
+    public string Source { get; set; } = "";
+
+    [Property]
+    public string ThinkFunction { get; set; } = "Think";
+
+    [Property]
+    public bool StartEnabled { get; set; } = true;
+
     [Property]
     public bool ReceiveLevelEvents
     {
         get; set;
     }
+
     public string LastError
     {
         get; private set;
     }
+
     [Output] public event EntityEvent OnScriptError;
+
     public int PendingCallCount => pending.Count;
+
     private bool CanExecute => Enabled && (!Spawning || StartEnabled) && LastError == null;
 
     public override void Spawn()
@@ -103,6 +117,7 @@ public class LogicScript : LogicalEntity
     {
         if (!CanExecute)
             return ScriptValue.Nil;
+
         try
         {
             InitializeScript();
@@ -121,6 +136,7 @@ public class LogicScript : LogicalEntity
     {
         if (!ReceiveLevelEvents || !CanExecute)
             return;
+
         try
         {
             InitializeScript();
@@ -136,6 +152,7 @@ public class LogicScript : LogicalEntity
     {
         if (!CanExecute)
             return;
+
         try
         {
             InitializeScript();
@@ -152,6 +169,7 @@ public class LogicScript : LogicalEntity
     {
         if (!CanExecute)
             return;
+
         try
         {
             InitializeScript();
@@ -164,8 +182,10 @@ public class LogicScript : LogicalEntity
     {
         if (frames < 0 || frames > 60 * 60 * 24 || pending.Count >= 1024)
             throw new ScriptException("Invalid or excessive scheduled script calls.");
+
         var io = Engine.EntityOutputs;
         var context = io.CurrentContext;
+
         pending.Add(new()
         {
             Function = function,
@@ -180,14 +200,18 @@ public class LogicScript : LogicalEntity
     protected override void OnThink()
     {
         base.OnThink();
+
         if (!Enabled || LastError != null)
             return;
+
         try
         {
             InitializeScript();
+
             // Snapshot the due set: callbacks scheduled while executing run no earlier than the next frame.
             if (!Enabled || MarkedToRemove)
                 return;
+
             foreach (var call in pending.Where(c => c.Frame <= Engine.FrameCounter).OrderBy(c => c.Frame).ThenBy(c => c.Order).ToArray())
             {
                 pending.Remove(call);
@@ -195,9 +219,11 @@ public class LogicScript : LogicalEntity
                 var context = new EntityIOContext(this, io.RestoreEntityIdentity(call.ActivatorIdentity), io.RestoreEntityIdentity(call.CallerIdentity),
                     Guid.TryParseExact(call.OutputIdentity, "N", out var id) ? id : Guid.Empty);
                 io.RunWithContext(context, () => Session().Call(call.Function));
+
                 if (!Enabled || MarkedToRemove)
                     return;
             }
+
             if (Enabled && !string.IsNullOrEmpty(ThinkFunction) && Session().HasFunction(ThinkFunction))
                 Session().Call(ThinkFunction);
         }
@@ -221,7 +247,6 @@ public class LogicScript : LogicalEntity
     internal void ReleaseRuntime()
     {
         execution?.Session?.Dispose();
-        if (execution != null)
-            execution.Session = null;
+        execution?.Session = null;
     }
 }

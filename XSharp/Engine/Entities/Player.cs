@@ -645,8 +645,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
 
             field = value;
-            if (Engine.GameManager != null)
-                Engine.GameManager.Context.Lives = value;
+            Engine.GameManager?.Context.Lives = value;
         }
     }
 

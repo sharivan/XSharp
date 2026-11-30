@@ -515,11 +515,8 @@ internal class Partition<T>(Box box, int rows, int cols) : ISerializable where T
         {
             for (int row = 0; row < rows; row++)
             {
-                if (grid[col, row] != null)
-                {
-                    grid[col, row].Clear();
-                    grid[col, row] = null;
-                }
+                grid[col, row]?.Clear();
+                grid[col, row] = null;
             }
         }
     }

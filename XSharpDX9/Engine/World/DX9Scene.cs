@@ -109,11 +109,8 @@ public class DX9Scene : Scene
         {
             for (int i = 0; i < layers.Length; i++)
             {
-                if (layers[i] != null)
-                {
-                    layers[i].Dispose();
-                    layers[i] = null;
-                }
+                layers[i]?.Dispose();
+                layers[i] = null;
             }
         }
         finally

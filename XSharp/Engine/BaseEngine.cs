@@ -105,11 +105,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public static void DisposeEngine()
     {
-        if (Engine != null)
-        {
-            Engine.Dispose();
-            Engine = null;
-        }
+        Engine?.Dispose();
+        Engine = null;
     }
 
     public static uint NextHighestPowerOfTwo(uint v)

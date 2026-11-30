@@ -59,9 +59,9 @@ public abstract partial class BaseEngine
         Var("camera_unlocked", "0", "Ignore level camera constraints.", flags: ConFlags.Cheat,
             get: () => NoCameraConstraints ? "1" : "0", set: s => NoCameraConstraints = B(s));
         Var("sv_noclip", "0", "Move the player through world geometry.", flags: ConFlags.Cheat,
-            get: () => Player?.NoClip == true ? "1" : "0", set: s => { if (Player != null) Player.NoClip = B(s); });
+            get: () => Player?.NoClip == true ? "1" : "0", set: s => { Player?.NoClip = B(s); });
         Var("sv_god", "0", "Make the player invincible.", flags: ConFlags.Cheat,
-            set: s => { if (Player != null) Player.Invincible = B(s); });
+            set: s => { Player?.Invincible = B(s); });
         Var("sv_gravity", F((double) PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
             get: () => F((double) PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
