@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace XSharp.Engine.Entities.Logical;
 
@@ -53,7 +49,7 @@ public class MathRemap : LogicalEntity
             return MinOutput + (MaxOutput - MinOutput) * ((input - MinInput) / (MaxInput - MinInput));
         }
         catch (DivideByZeroException)
-        {           
+        {
         }
 
         return MinOutput;

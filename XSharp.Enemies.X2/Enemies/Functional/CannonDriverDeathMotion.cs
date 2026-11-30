@@ -6,26 +6,78 @@ namespace XSharp.Enemies.X2;
 [XSharp.Serialization.Serializable]
 internal sealed class CannonDriverDeathMotion
 {
-    internal Vector Origin { get; }
-    internal byte State { get; private set; }
-    internal byte Timer { get; private set; }
-    internal byte Fade { get; private set; }
-    internal byte FadeStep { get; private set; }
-    internal bool RequestsDraw { get; private set; }
-    internal bool RequestsDrop { get; private set; }
-    internal bool Finished { get; private set; }
-    internal CannonDriverDeathMotion(Vector origin,byte oldTimer,byte oldFade,byte oldStep,bool culled=false)
-    {Origin=origin;Timer=oldTimer;Fade=oldFade;FadeStep=oldStep;State=culled?(byte)4:(byte)0;}
-
-    internal void Advance(byte tick,Func<ushort> random,Action<Vector> effect,Action<byte> sound)
+    internal Vector Origin
     {
-        RequestsDraw=RequestsDrop=false;if(Finished)return;
-        if(State==0){Timer=175;FadeStep=16;Fade=0;State=2;return;}
-        if(State==4){RequestsDrop=Finished=true;return;}
-        if(State!=2)throw new InvalidOperationException("Invalid Cannon Driver destruction state.");
-        CannonDriverEffects.Burst(Origin,tick,random,effect,sound);
-        if(--Timer==0){RequestsDrop=Finished=true;return;}
-        int sum=Fade+FadeStep;Fade=unchecked((byte)sum);
-        if(sum>255)FadeStep=unchecked((byte)(FadeStep+4));else RequestsDraw=true;
+        get;
+    }
+    internal byte State
+    {
+        get; private set;
+    }
+    internal byte Timer
+    {
+        get; private set;
+    }
+    internal byte Fade
+    {
+        get; private set;
+    }
+    internal byte FadeStep
+    {
+        get; private set;
+    }
+    internal bool RequestsDraw
+    {
+        get; private set;
+    }
+    internal bool RequestsDrop
+    {
+        get; private set;
+    }
+    internal bool Finished
+    {
+        get; private set;
+    }
+    internal CannonDriverDeathMotion(Vector origin, byte oldTimer, byte oldFade, byte oldStep, bool culled = false)
+    {
+        Origin = origin;
+        Timer = oldTimer;
+        Fade = oldFade;
+        FadeStep = oldStep;
+        State = culled ? (byte) 4 : (byte) 0;
+    }
+
+    internal void Advance(byte tick, Func<ushort> random, Action<Vector> effect, Action<byte> sound)
+    {
+        RequestsDraw = RequestsDrop = false;
+        if (Finished)
+            return;
+        if (State == 0)
+        {
+            Timer = 175;
+            FadeStep = 16;
+            Fade = 0;
+            State = 2;
+            return;
+        }
+        if (State == 4)
+        {
+            RequestsDrop = Finished = true;
+            return;
+        }
+        if (State != 2)
+            throw new InvalidOperationException("Invalid Cannon Driver destruction state.");
+        CannonDriverEffects.Burst(Origin, tick, random, effect, sound);
+        if (--Timer == 0)
+        {
+            RequestsDrop = Finished = true;
+            return;
+        }
+        int sum = Fade + FadeStep;
+        Fade = unchecked((byte) sum);
+        if (sum > 255)
+            FadeStep = unchecked((byte) (FadeStep + 4));
+        else
+            RequestsDraw = true;
     }
 }

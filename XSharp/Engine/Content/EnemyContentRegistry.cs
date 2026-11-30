@@ -1,23 +1,35 @@
 using System;
 using System.Collections.Generic;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Content;
 
-public enum PlayerWeaponKind : byte { Lemon, SemiCharged, Charged }
+public enum PlayerWeaponKind : byte
+{
+    Lemon, SemiCharged, Charged
+}
 
 public delegate Weapon PlayerWeaponFactory(BaseEngine engine, Player shooter, Vector legacyOrigin, bool dash);
-public enum PlayerEffectKind : byte { WallKick, DashSmoke, DashSpark }
+public enum PlayerEffectKind : byte
+{
+    WallKick, DashSmoke, DashSpark
+}
 public delegate SpriteEffect PlayerEffectFactory(BaseEngine engine, Player player);
 
-public enum OriginalGame : byte { X1, X2, X3 }
+public enum OriginalGame : byte
+{
+    X1, X2, X3
+}
 
 public interface IGameContentModule
 {
-    string Id { get; }
+    string Id
+    {
+        get;
+    }
     void Register(EnemyContentRegistry registry);
 }
 
@@ -43,8 +55,10 @@ public sealed class EnemyContentRegistry
 
     public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
-        if (eventId is 0 or > 255) throw new ArgumentOutOfRangeException(nameof(eventId));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
+        if (eventId is 0 or > 255)
+            throw new ArgumentOutOfRangeException(nameof(eventId));
         ArgumentNullException.ThrowIfNull(factory);
         if (!factories.TryAdd((game, eventId), factory))
             throw new InvalidOperationException($"An object factory already exists for {game}/{eventId:X2}.");
@@ -54,7 +68,8 @@ public sealed class EnemyContentRegistry
     /// event controller, without either module depending on the other assembly.</summary>
     public void RegisterSubtype(OriginalGame game, ushort eventId, ushort subtype, OriginalObjectFactory factory)
     {
-        if (!Enum.IsDefined(game) || eventId is 0 or > 255 || subtype > 255) throw new ArgumentOutOfRangeException(nameof(eventId));
+        if (!Enum.IsDefined(game) || eventId is 0 or > 255 || subtype > 255)
+            throw new ArgumentOutOfRangeException(nameof(eventId));
         ArgumentNullException.ThrowIfNull(factory);
         if (!subtypeFactories.TryAdd((game, eventId, subtype), factory))
             throw new InvalidOperationException($"An object subtype factory already exists for {game}/{eventId:X2}/{subtype:X2}.");
@@ -85,7 +100,8 @@ public sealed class EnemyContentRegistry
     public bool TryCreate(OriginalGame game, ushort eventId, BaseEngine engine, ushort subtype, Vector origin, out Sprite entity)
     {
         entity = null;
-        if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory) && !factories.TryGetValue((game, eventId), out factory)) return false;
+        if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory) && !factories.TryGetValue((game, eventId), out factory))
+            return false;
         entity = factory(engine, subtype, origin);
         return true;
     }
@@ -98,12 +114,16 @@ public sealed class EnemyContentRegistry
             throw new InvalidOperationException("A legacy type alias is already registered.");
     }
 
-    internal Type ResolveLegacyType(string assembly, string name) => legacyTypes.GetValueOrDefault((assembly, name));
+    internal Type ResolveLegacyType(string assembly, string name)
+    {
+        return legacyTypes.GetValueOrDefault((assembly, name));
+    }
 
     /// <summary>Registers optional, renderer-independent level logic, independently of enemy factories.</summary>
     public void RegisterLevelController(OriginalGame game, ushort level, string id, Func<BaseEngine, Entity> factory)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(factory);
         if (!levelControllers.TryAdd((game, level, id), factory))
@@ -113,17 +133,21 @@ public sealed class EnemyContentRegistry
     /// <summary>Optional player weapons, scoped to one original game without a core dependency on that game.</summary>
     public void RegisterPlayerWeapon(OriginalGame game, PlayerWeaponKind kind, PlayerWeaponFactory factory)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
         ArgumentNullException.ThrowIfNull(factory);
-        if (!playerWeapons.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player weapon factory already exists.");
+        if (!playerWeapons.TryAdd((game, kind), factory))
+            throw new InvalidOperationException("A player weapon factory already exists.");
     }
 
     internal bool TryCreatePlayerWeapon(OriginalGame game, PlayerWeaponKind kind, BaseEngine engine, Player shooter,
         Vector origin, bool dash, out Weapon weapon)
     {
         weapon = null;
-        if (!playerWeapons.TryGetValue((game, kind), out var factory)) return false;
+        if (!playerWeapons.TryGetValue((game, kind), out var factory))
+            return false;
         weapon = factory(engine, shooter, origin, dash);
         return true; // Null means the native pool was full; do not fall back to another implementation.
     }
@@ -131,16 +155,20 @@ public sealed class EnemyContentRegistry
     /// <summary>Optional effects owned by game content, independently of the movement profile.</summary>
     public void RegisterPlayerEffect(OriginalGame game, PlayerEffectKind kind, PlayerEffectFactory factory)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
         ArgumentNullException.ThrowIfNull(factory);
-        if (!playerEffects.TryAdd((game, kind), factory)) throw new InvalidOperationException("A player effect factory already exists.");
+        if (!playerEffects.TryAdd((game, kind), factory))
+            throw new InvalidOperationException("A player effect factory already exists.");
     }
 
     internal bool TryCreatePlayerEffect(OriginalGame game, PlayerEffectKind kind, BaseEngine engine, Player player, out SpriteEffect effect)
     {
         effect = null;
-        if (!playerEffects.TryGetValue((game, kind), out var factory)) return false;
+        if (!playerEffects.TryGetValue((game, kind), out var factory))
+            return false;
         effect = factory(engine, player);
         // Null also permits content whose independent controller owns the native emission phase.
         return true;
@@ -148,10 +176,12 @@ public sealed class EnemyContentRegistry
 
     public void RegisterGameController(OriginalGame game, string id, Func<BaseEngine, Entity> factory)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(factory);
-        if (!gameControllers.TryAdd((game, id), factory)) throw new InvalidOperationException("A game controller already exists.");
+        if (!gameControllers.TryAdd((game, id), factory))
+            throw new InvalidOperationException("A game controller already exists.");
     }
 
     internal IEnumerable<Entity> CreateLevelControllers(OriginalGame game, ushort level, BaseEngine engine)

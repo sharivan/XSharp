@@ -15,24 +15,34 @@ public partial class LadderGapPhysicsTests
         string id = "test/" + Guid.NewGuid().ToString("N");
         engine.PrecacheScript(id, source);
         var script = engine.AddLogicScript(id);
-        script.NotifySpawn(); script.PostSpawn();
+        script.NotifySpawn();
+        script.PostSpawn();
         return script;
     }
     private static void TickScript(LogicScript script)
-        => typeof(LogicScript).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(script, null);
+    {
+        typeof(LogicScript).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(script, null);
+    }
 
     [Fact]
     public void LogicScriptHasPrivateScopesNormalInputsAndIsNonPhysical()
     {
         const string source = "local n=0; function Think() n=n+1 end; function Value() return n end";
-        var first = ScriptEntity(source); var second = ScriptEntity(source);
-        TickScript(first); TickScript(first); TickScript(second);
+        var first = ScriptEntity(source);
+        var second = ScriptEntity(source);
+        TickScript(first);
+        TickScript(first);
+        TickScript(second);
         Assert.Equal(2, first.CallFunction("Value").AsNumber());
         Assert.Equal(1, second.CallFunction("Value").AsNumber());
-        Assert.False(first.CheckTouchingEntities); Assert.False(first.KillOnOffscreen);
-        first.Disable(); TickScript(first); first.Enable();
+        Assert.False(first.CheckTouchingEntities);
+        Assert.False(first.KillOnOffscreen);
+        first.Disable();
+        TickScript(first);
+        first.Enable();
         Assert.Equal(2, first.CallFunction("Value").AsNumber());
-        first.RunScriptCode("function Add() Think(); Think() end"); first.CallScriptFunction("Add");
+        first.RunScriptCode("function Add() Think(); Think() end");
+        first.CallScriptFunction("Add");
         Assert.Equal(4, first.CallFunction("Value").AsNumber());
         Assert.Null(first.LastError);
     }
@@ -47,13 +57,17 @@ public partial class LadderGapPhysicsTests
             function C() order=order*10+3 end
             function Value() return order end
             """);
-        script.Schedule("A", 1); script.Schedule("B", 1);
-        TickScript(script); Assert.Equal(0, script.CallFunction("Value").AsNumber());
+        script.Schedule("A", 1);
+        script.Schedule("B", 1);
+        TickScript(script);
+        Assert.Equal(0, script.CallFunction("Value").AsNumber());
         typeof(BaseEngine).GetProperty("FrameCounter")!.SetValue(engine, 1L);
-        TickScript(script); Assert.Equal(12, script.CallFunction("Value").AsNumber());
+        TickScript(script);
+        Assert.Equal(12, script.CallFunction("Value").AsNumber());
         Assert.Equal(1, script.PendingCallCount);
         typeof(BaseEngine).GetProperty("FrameCounter")!.SetValue(engine, 2L);
-        TickScript(script); Assert.Equal(123, script.CallFunction("Value").AsNumber());
+        TickScript(script);
+        Assert.Equal(123, script.CallFunction("Value").AsNumber());
     }
 
     [Fact]
@@ -61,9 +75,13 @@ public partial class LadderGapPhysicsTests
     {
         var broken = ScriptEntity("function Think() engine.call('System.IO.File.Delete', 'anything') end");
         var working = ScriptEntity("function Value() return 42 end");
-        int errors = 0; broken.OnScriptError += _ => errors++;
-        TickScript(broken); TickScript(broken);
-        Assert.False(broken.Enabled); Assert.NotNull(broken.LastError); Assert.Equal(1, errors);
+        int errors = 0;
+        broken.OnScriptError += _ => errors++;
+        TickScript(broken);
+        TickScript(broken);
+        Assert.False(broken.Enabled);
+        Assert.NotNull(broken.LastError);
+        Assert.Equal(1, errors);
         Assert.Equal(42, working.CallFunction("Value").AsNumber());
     }
 
@@ -77,7 +95,8 @@ public partial class LadderGapPhysicsTests
         script.RunScriptFile("helper");
         Assert.Equal(7, script.CallFunction("Value").AsNumber());
         script.RunScriptFile("../../outside.lua");
-        Assert.NotNull(script.LastError); Assert.False(script.Enabled);
+        Assert.NotNull(script.LastError);
+        Assert.False(script.Enabled);
     }
 
     [Fact]
@@ -85,7 +104,8 @@ public partial class LadderGapPhysicsTests
     {
         int effects = 0;
         engine.Scripts.RegisterApi("effect", (_, _) => { effects++; return ScriptValue.Nil; });
-        engine.PrecacheScript("valid", "engine.call('effect')"); Assert.Equal(0, effects);
+        engine.PrecacheScript("valid", "engine.call('effect')");
+        Assert.Equal(0, effects);
         Assert.ThrowsAny<Exception>(() => engine.PrecacheScript("invalid", "function broken("));
         typeof(BaseEngine).GetProperty("LevelAssetsPrecached")!.SetValue(engine, true);
         Assert.Throws<InvalidOperationException>(() => engine.PrecacheScript("late", "n=1"));
@@ -100,14 +120,18 @@ public partial class LadderGapPhysicsTests
             function OnBossDoorClosed(second) n=n+(second and 100 or 2) end
             function Value() return n end
             """;
-        var listener = ScriptEntity(source); listener.ReceiveLevelEvents = true;
+        var listener = ScriptEntity(source);
+        listener.ReceiveLevelEvents = true;
         var unrelated = ScriptEntity(source);
         typeof(BaseEngine).GetMethod("DoorOpening", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, [true]);
         typeof(BaseEngine).GetMethod("DoorClosing", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, [false]);
         Assert.Equal(12, listener.CallFunction("Value").AsNumber());
         Assert.Equal(0, unrelated.CallFunction("Value").AsNumber());
-        engine.DispatchLevelScriptEvent("OptionalMissingFunction"); Assert.Null(listener.LastError);
-        listener.Disable(); engine.DispatchLevelScriptEvent("OnBossDoorOpening", ScriptValue.From(true)); listener.Enable();
+        engine.DispatchLevelScriptEvent("OptionalMissingFunction");
+        Assert.Null(listener.LastError);
+        listener.Disable();
+        engine.DispatchLevelScriptEvent("OnBossDoorOpening", ScriptValue.From(true));
+        listener.Enable();
         Assert.Equal(12, listener.CallFunction("Value").AsNumber());
     }
 
@@ -115,9 +139,13 @@ public partial class LadderGapPhysicsTests
     public void InitiallyDisabledScriptsDoNotReceiveEventsBeforeTheirDeferredSpawnCompletes()
     {
         engine.PrecacheScript("disabled", "n=0; function OnReady() n=n+1 end; function Value() return n end");
-        var script = engine.AddLogicScript("disabled"); script.StartEnabled = false; script.ReceiveLevelEvents = true;
+        var script = engine.AddLogicScript("disabled");
+        script.StartEnabled = false;
+        script.ReceiveLevelEvents = true;
         engine.DispatchLevelScriptEvent("OnReady");
-        script.NotifySpawn(); script.PostSpawn(); script.Enable();
+        script.NotifySpawn();
+        script.PostSpawn();
+        script.Enable();
         Assert.Equal(0, script.CallFunction("Value").AsNumber());
     }
 
@@ -154,12 +182,14 @@ public partial class LadderGapPhysicsTests
         }
         stream.Position = 0;
         var package = LevelPackage.Read(stream);
-        foreach (var action in LevelEntityLoader.Prepare(package)) action(engine);
+        foreach (var action in LevelEntityLoader.Prepare(package))
+            action(engine);
         engine.DispatchLevelScriptEvent("OnReady");
         var scope = engine.Entities.OfType<LogicScript>().Single();
         Assert.Equal(8, scope.CallFunction("Value").AsNumber());
         scope.RunScriptFile("scripts/helper.lua");
-        Assert.Equal(19, scope.CallFunction("Value").AsNumber()); Assert.Null(scope.LastError);
+        Assert.Equal(19, scope.CallFunction("Value").AsNumber());
+        Assert.Null(scope.LastError);
     }
 }
 
@@ -186,7 +216,8 @@ public sealed class ScriptLevelPackageTests
             : """[{"id":"stage","source":""}]""")!;
         fixture["entities/entities.json"].AsArray().Add(new JsonObject
         {
-            ["ClassName"] = "logic_script", ["Properties"] = new JsonObject { ["script"] = reference }
+            ["ClassName"] = "logic_script",
+            ["Properties"] = new JsonObject { ["script"] = reference }
         });
         using var archive = LevelPackageTests.Archive(fixture);
         Assert.Throws<InvalidDataException>(() => LevelPackage.Read(archive).ValidateForRuntime());

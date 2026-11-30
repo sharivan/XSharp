@@ -57,22 +57,24 @@ public static class RuntimeArtExporter
                         m.GetProperty("artifacts_sha256").GetProperty(file).GetString(), StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Contextual source checksum mismatch.");
                 var original = r.AssemblyId >= 0 ? SpriteExtractor.Frames(rom, r.AssemblyId).Frames.ToArray() :
-                    JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet,"assembly.json")),
+                    JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet, "assembly.json")),
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
                 var (tiles, level, load) = r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0
                     ? (Array.Empty<byte[]>(), -1, -1) : ResolveTiles(rom, m, r, original, packet);
-                resolvedLevel = level; resolvedLoad = load;
-                bool gray=r.Sheet=="sprites-diagnostic-grayscale";
-                int[][] rgba=r.PaletteIndex >= 0 ? OriginalPalette(rom, r.PaletteIndex) : gray ? Enumerable.Range(0,16).Select(i=>new[]{i*16,i*16,i*16,i==0?0:255}).ToArray() :
-                    m.GetProperty("palettes").EnumerateArray().Single(p=>p.GetProperty("index").GetInt32()==Convert.ToInt32(r.Sheet[8..],16))
-                        .GetProperty("colors_rgba").EnumerateArray().Select(c=>c.EnumerateArray().Select(n=>n.GetInt32()).ToArray()).ToArray();
-                var colors = rgba.Select(c => new Rgba((byte)c[0], (byte)c[1], (byte)c[2], (byte)c[3])).ToArray();
+                resolvedLevel = level;
+                resolvedLoad = load;
+                bool gray = r.Sheet == "sprites-diagnostic-grayscale";
+                int[][] rgba = r.PaletteIndex >= 0 ? OriginalPalette(rom, r.PaletteIndex) : gray ? Enumerable.Range(0, 16).Select(i => new[] { i * 16, i * 16, i * 16, i == 0 ? 0 : 255 }).ToArray() :
+                    m.GetProperty("palettes").EnumerateArray().Single(p => p.GetProperty("index").GetInt32() == Convert.ToInt32(r.Sheet[8..], 16))
+                        .GetProperty("colors_rgba").EnumerateArray().Select(c => c.EnumerateArray().Select(n => n.GetInt32()).ToArray()).ToArray();
+                var colors = rgba.Select(c => new Rgba((byte) c[0], (byte) c[1], (byte) c[2], (byte) c[3])).ToArray();
                 var result = r.X1DynamicTileTable >= 0
                     ? SpriteExtractor.ComposeSheet(original, frame => X1DynamicSpriteTiles.ForFrame(rom, r.X1DynamicTileTable, frame), colors)
                     : r.X2DynamicTileTable >= 0 ? SpriteExtractor.ComposeSheet(original, frame => X2DynamicSpriteTiles.ForFrame(rom,
                         r.GraphicsId >= 0 ? r.GraphicsId : m.GetProperty("graphics_id").GetInt32(), r.X2DynamicTileTable, frame), colors)
                     : SpriteExtractor.ComposeSheet(original, tiles, colors);
-                canvas=result.Canvas; composed=result.Frames.ToArray();
+                canvas = result.Canvas;
+                composed = result.Frames.ToArray();
             }
             foreach (var sequence in new[] { r.Idle, r.Move, r.Attack, r.Shot })
                 foreach (int index in sequence)
@@ -88,24 +90,48 @@ public static class RuntimeArtExporter
                     .GetProperty("colors_rgba").EnumerateArray().Select(c => c.EnumerateArray().Select(n => n.GetInt32()).ToArray()).ToArray();
             var frames = Enumerable.Range(0, composed?.Length ?? rows.Length).Select(i => new
             {
-                Left = composed?[i].Left ?? rows[i].GetProperty("left").GetInt32(), Top = composed?[i].Top ?? rows[i].GetProperty("top").GetInt32(),
-                Width = composed?[i].Width ?? rows[i].GetProperty("width").GetInt32(), Height = composed?[i].Height ?? rows[i].GetProperty("height").GetInt32(),
-                OriginX = composed?[i].Origin[0] ?? rows[i].GetProperty("origin")[0].GetInt32(), OriginY = composed?[i].Origin[1] ?? rows[i].GetProperty("origin")[1].GetInt32()
+                Left = composed?[i].Left ?? rows[i].GetProperty("left").GetInt32(),
+                Top = composed?[i].Top ?? rows[i].GetProperty("top").GetInt32(),
+                Width = composed?[i].Width ?? rows[i].GetProperty("width").GetInt32(),
+                Height = composed?[i].Height ?? rows[i].GetProperty("height").GetInt32(),
+                OriginX = composed?[i].Origin[0] ?? rows[i].GetProperty("origin")[0].GetInt32(),
+                OriginY = composed?[i].Origin[1] ?? rows[i].GetProperty("origin")[1].GetInt32()
             }).ToArray();
             prepared.Add((r.Name, image, canvas, new
             {
-                Game = m.GetProperty("game").GetString(), EventId = m.GetProperty("event_id").GetInt32(),
-                RomSha1 = m.GetProperty("rom_sha1").GetString(), SourcePacket = r.Packet, r.TileBias, r.ContextLevel, r.ContextLoadSet, r.TransparentTiles, r.AssemblyId, r.GraphicsId, r.PaletteIndex, r.X1DynamicTileTable, r.X2DynamicTileTable, ResolvedContextLevel = resolvedLevel, ResolvedContextLoadSet = resolvedLoad,
+                Game = m.GetProperty("game").GetString(),
+                EventId = m.GetProperty("event_id").GetInt32(),
+                RomSha1 = m.GetProperty("rom_sha1").GetString(),
+                SourcePacket = r.Packet,
+                r.TileBias,
+                r.ContextLevel,
+                r.ContextLoadSet,
+                r.TransparentTiles,
+                r.AssemblyId,
+                r.GraphicsId,
+                r.PaletteIndex,
+                r.X1DynamicTileTable,
+                r.X2DynamicTileTable,
+                ResolvedContextLevel = resolvedLevel,
+                ResolvedContextLoadSet = resolvedLoad,
                 Fidelity = diagnostic ? "Original geometry; diagnostic palette; approximate animation" : "Original geometry and palette; approximate animation" + (r.TransparentTiles is { Length: > 0 } ? "; explicitly transparent unloaded tile padding" : ""),
                 Diagnostics = m.GetProperty("diagnostics").EnumerateArray().Select(d => d.GetString()).ToArray(),
-                Palette = palette, Frames = frames, r.Idle, r.Move, r.Attack, r.Shot, r.Hitbox
+                Palette = palette,
+                Frames = frames,
+                r.Idle,
+                r.Move,
+                r.Attack,
+                r.Shot,
+                r.Hitbox
             }));
         }
         Directory.CreateDirectory(output);
         foreach (var item in prepared)
         {
-            if(item.Canvas is {} rendered) PngWriter.Write(Path.Combine(output,item.Name+".png"),rendered.Width,rendered.Height,rendered.Pixels);
-            else File.Copy(item.Image, Path.Combine(output, item.Name + ".png"), true);
+            if (item.Canvas is { } rendered)
+                PngWriter.Write(Path.Combine(output, item.Name + ".png"), rendered.Width, rendered.Height, rendered.Pixels);
+            else
+                File.Copy(item.Image, Path.Combine(output, item.Name + ".png"), true);
             File.WriteAllText(Path.Combine(output, item.Name + ".json"), JsonSerializer.Serialize(item.Art, new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
         return prepared.Count;
@@ -113,54 +139,68 @@ public static class RuntimeArtExporter
     private static (byte[][] Tiles, int Level, int Load) ResolveTiles(RomImage rom, JsonElement manifest,
         RuntimeArtRequest request, SpriteFrame[] frames, string packet)
     {
-        int main=request.GraphicsId >= 0 ? request.GraphicsId : manifest.GetProperty("graphics_id").GetInt32();
-        var contexts=request.ContextLevel != -1 ? SpriteExtractor.ResourceContexts(rom) : new Dictionary<int,List<ResourceContext>>();
-        var all=contexts.Values.SelectMany(c=>c).ToArray();
-        var candidates=request.ContextLevel == -2 ? all.Where(c=>c.GraphicsId==main)
-            .Select(c=>(c.Level,c.LoadSet)).Distinct().ToArray() : new[]{(request.ContextLevel,request.ContextLoadSet)};
-        int[] selected=request.Idle.Concat(request.Move).Concat(request.Attack).Concat(request.Shot).ToArray();
-        if(selected.Any(i=>i<0 || i>=frames.Length)) throw new InvalidDataException("Missing original assembly frame.");
-        var decoded=new Dictionary<int,byte[][]>();
-        foreach(var (level,load) in candidates)
+        int main = request.GraphicsId >= 0 ? request.GraphicsId : manifest.GetProperty("graphics_id").GetInt32();
+        var contexts = request.ContextLevel != -1 ? SpriteExtractor.ResourceContexts(rom) : new Dictionary<int, List<ResourceContext>>();
+        var all = contexts.Values.SelectMany(c => c).ToArray();
+        var candidates = request.ContextLevel == -2 ? all.Where(c => c.GraphicsId == main)
+            .Select(c => (c.Level, c.LoadSet)).Distinct().ToArray() : new[] { (request.ContextLevel, request.ContextLoadSet) };
+        int[] selected = request.Idle.Concat(request.Move).Concat(request.Attack).Concat(request.Shot).ToArray();
+        if (selected.Any(i => i < 0 || i >= frames.Length))
+            throw new InvalidDataException("Missing original assembly frame.");
+        var decoded = new Dictionary<int, byte[][]>();
+        foreach (var (level, load) in candidates)
         {
-            var tiles=Enumerable.Range(0,512).Select(_=>new byte[64]).ToArray();var available=new bool[512];
-            void Add(byte[][] chunk,int offset)
+            var tiles = Enumerable.Range(0, 512).Select(_ => new byte[64]).ToArray();
+            var available = new bool[512];
+            void Add(byte[][] chunk, int offset)
             {
-                for(int i=0;i<chunk.Length;i++) if(offset+i is >=0 and <512) {tiles[offset+i]=chunk[i];available[offset+i]=true;}
-            }
-            if(level>=0)
-            {
-                var records=all.Where(c=>c.Level==level && c.LoadSet==load).OrderBy(c=>c.RecordAddress).ToArray();
-                var target=records.FirstOrDefault(c=>c.GraphicsId==main);
-                if(target==null) continue;
-                foreach(var c in records)
-                {
-                    if(!decoded.TryGetValue(c.GraphicsId,out var rawTiles))
+                for (int i = 0; i < chunk.Length; i++)
+                    if (offset + i is >= 0 and < 512)
                     {
-                        int address=rom.Profile.Graphics+c.GraphicsId*5;
-                        int size=rom.Number(address+(rom.Profile.Game=="x1"?0:5),2);
-                        var raw=GraphicsDecoder.Decompress(rom.RawBytes,rom.Offset(rom.Number(address+2,3)),size,rom.Profile.Game).Bytes;
-                        decoded[c.GraphicsId]=rawTiles=GraphicsDecoder.Tiles4Bpp(raw[..(raw.Length/32*32)]);
+                        tiles[offset + i] = chunk[i];
+                        available[offset + i] = true;
                     }
-                    Add(rawTiles,(c.VramWord-target.VramWord)/16+request.TileBias);
+            }
+            if (level >= 0)
+            {
+                var records = all.Where(c => c.Level == level && c.LoadSet == load).OrderBy(c => c.RecordAddress).ToArray();
+                var target = records.FirstOrDefault(c => c.GraphicsId == main);
+                if (target == null)
+                    continue;
+                foreach (var c in records)
+                {
+                    if (!decoded.TryGetValue(c.GraphicsId, out var rawTiles))
+                    {
+                        int address = rom.Profile.Graphics + c.GraphicsId * 5;
+                        int size = rom.Number(address + (rom.Profile.Game == "x1" ? 0 : 5), 2);
+                        var raw = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(rom.Number(address + 2, 3)), size, rom.Profile.Game).Bytes;
+                        decoded[c.GraphicsId] = rawTiles = GraphicsDecoder.Tiles4Bpp(raw[..(raw.Length / 32 * 32)]);
+                    }
+                    Add(rawTiles, (c.VramWord - target.VramWord) / 16 + request.TileBias);
                 }
             }
             else
             {
-                int descriptor=rom.Profile.Graphics+main*5;
-                byte[] raw=request.GraphicsId >= 0 ? GraphicsDecoder.Decompress(rom.RawBytes,
-                    rom.Offset(rom.Number(descriptor+2,3)), rom.Number(descriptor+(rom.Profile.Game=="x1"?0:5),2), rom.Profile.Game).Bytes :
-                    File.ReadAllBytes(Path.Combine(packet,"tiles.4bpp"));
-                Add(GraphicsDecoder.Tiles4Bpp(raw[..(raw.Length/32*32)]),request.TileBias);
+                int descriptor = rom.Profile.Graphics + main * 5;
+                byte[] raw = request.GraphicsId >= 0 ? GraphicsDecoder.Decompress(rom.RawBytes,
+                    rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + (rom.Profile.Game == "x1" ? 0 : 5), 2), rom.Profile.Game).Bytes :
+                    File.ReadAllBytes(Path.Combine(packet, "tiles.4bpp"));
+                Add(GraphicsDecoder.Tiles4Bpp(raw[..(raw.Length / 32 * 32)]), request.TileBias);
             }
-            foreach(int tile in request.TransparentTiles ?? [])
+            foreach (int tile in request.TransparentTiles ?? [])
             {
-                if(tile is <0 or >=512) throw new InvalidDataException("Invalid explicitly transparent tile.");
-                if(!available[tile]) { tiles[tile]=new byte[64]; available[tile]=true; }
+                if (tile is < 0 or >= 512)
+                    throw new InvalidDataException("Invalid explicitly transparent tile.");
+                if (!available[tile])
+                {
+                    tiles[tile] = new byte[64];
+                    available[tile] = true;
+                }
             }
-            bool complete=selected.All(i=>frames[i].Parts.All(p=>Enumerable.Range(0,p.Size/8).All(y=>
-                Enumerable.Range(0,p.Size/8).All(x=>p.Tile+x+y*16 is >=0 and <512 && available[p.Tile+x+y*16]))));
-            if(complete) return(tiles,level,load);
+            bool complete = selected.All(i => frames[i].Parts.All(p => Enumerable.Range(0, p.Size / 8).All(y =>
+                Enumerable.Range(0, p.Size / 8).All(x => p.Tile + x + y * 16 is >= 0 and < 512 && available[p.Tile + x + y * 16]))));
+            if (complete)
+                return (tiles, level, load);
         }
         throw new InvalidDataException($"No complete original tile context for {request.Name}.");
     }

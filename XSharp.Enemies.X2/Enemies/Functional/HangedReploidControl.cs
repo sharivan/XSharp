@@ -12,16 +12,23 @@ internal sealed class HangedReploidControl : Entity
     {
         Body = Engine.Entities.GetReferenceTo(body);
         Motion = new(body.Origin);
-        if (released) Motion.Release();
+        if (released)
+            Motion.Release();
     }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = false;
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
     }
     protected override void OnThink()
     {
         base.OnThink();
-        if (Body.Target is not { Alive: true, MarkedToRemove: false }) Kill();
+        if (Body.Target is not { Alive: true, MarkedToRemove: false })
+            Kill();
     }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

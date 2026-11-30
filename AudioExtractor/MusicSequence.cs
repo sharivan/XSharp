@@ -33,7 +33,7 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
             frames += (tick - previous) * 131072.0 * rate / (32040.0 * tempo);
         }
         double quantum = 512.0 * rate / 32040;
-        return checked((long)Math.Ceiling(Math.Ceiling(frames / quantum - 1e-9) * quantum));
+        return checked((long) Math.Ceiling(Math.Ceiling(frames / quantum - 1e-9) * quantum));
     }
 
     public static MusicSequence Read(AudioRom rom, int preset)
@@ -43,7 +43,7 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         // unlike X1 it does not have a valid uploaded music bank.
         if (rom.Game != "x1" && song.Sequence == 0x10)
             return new(song.Sequence, true, 0, 0, 0, 0, [], [], "not-a-music-bank");
-        var blocks = rom.ReadBank((byte)song.Sequence);
+        var blocks = rom.ReadBank((byte) song.Sequence);
         int header = rom.Game == "x1" ? 0xDB0 : 0xDD0;
         if (blocks[0].Target != header)
             return new(song.Sequence, true, 0, 0, 0, 0, [], [], "not-a-music-bank");
@@ -135,30 +135,30 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                             attributes = (attributes & ~7) | (Next() & 7);
                             break;
                         case >= 0xE and <= 0x11:
+                        {
+                            int slot = op - 0xE, count = Next(), destination = Word(pc);
+                            pc += 2;
+                            if (repeats[slot] == 0)
                             {
-                                int slot = op - 0xE, count = Next(), destination = Word(pc);
-                                pc += 2;
-                                if (repeats[slot] == 0)
-                                {
-                                    repeats[slot] = (byte)count;
-                                    pc = destination;
-                                }
-                                else if (--repeats[slot] != 0)
-                                    pc = destination;
-                                break;
+                                repeats[slot] = (byte) count;
+                                pc = destination;
                             }
+                            else if (--repeats[slot] != 0)
+                                pc = destination;
+                            break;
+                        }
                         case >= 0x12 and <= 0x15:
+                        {
+                            int slot = op - 0x12, flags = Next(), destination = Word(pc);
+                            pc += 2;
+                            if (repeats[slot] == 1)
                             {
-                                int slot = op - 0x12, flags = Next(), destination = Word(pc);
-                                pc += 2;
-                                if (repeats[slot] == 1)
-                                {
-                                    repeats[slot] = 0;
-                                    attributes = (attributes & ~0x68) | flags;
-                                    pc = destination;
-                                }
-                                break;
+                                repeats[slot] = 0;
+                                attributes = (attributes & ~0x68) | flags;
+                                pc = destination;
                             }
+                            break;
+                        }
                         case 0x16:
                             pc = Word(pc);
                             break;

@@ -1,7 +1,7 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -14,7 +14,8 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
     public override EnemyDefinition Definition => Data;
     private JellySeekerControl control = new();
     public JellySeekerPhase Phase => control.Phase;
-    [Precache] internal static void Precache()
+    [Precache]
+    internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Song-15");
@@ -22,7 +23,8 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         var data = Data.Art.OriginalAnimation;
-        control.Initialize(Origin, data.Table, data.Read); OriginalAnimation = control.Animation;
+        control.Initialize(Origin, data.Table, data.Read);
+        OriginalAnimation = control.Animation;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
     }
     protected override void ThinkOriginalControl()
@@ -30,9 +32,14 @@ public sealed class JellySeeker : OriginalAnimatedEnemy
         var data = Data.Art.OriginalAnimation;
         byte? cue = control.Step(Engine.Player?.Origin ?? Origin, Engine.RNG.NextValue, data.Table, data.Read);
         OriginalAnimation = control.Animation;
-        Origin = control.Origin; Velocity = control.Velocity;
-        if (cue is { } command) PlayNativeSound(command, "Jelly Seeker electric discharge", context: "Song-15");
+        Origin = control.Origin;
+        Velocity = control.Velocity;
+        if (cue is { } command)
+            PlayNativeSound(command, "Jelly Seeker electric discharge", context: "Song-15");
     }
-    protected override Box GetHitbox() => control.Phase == JellySeekerPhase.Discharging
+    protected override Box GetHitbox()
+    {
+        return control.Phase == JellySeekerPhase.Discharging
         ? new(-24, -24, 48, 44) : new(-9, -17, 18, 34); // $06:CDFB / CDF6.
+    }
 }

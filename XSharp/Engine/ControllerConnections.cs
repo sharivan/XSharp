@@ -7,7 +7,11 @@ public abstract partial class BaseEngine
 {
     // Hardware lifetimes and wall-clock discovery never enter save-state/movie data.
     private JoystickConnectionMonitor joystickConnections;
-    protected virtual IJoystickProvider CreateJoystickProvider() => null;
+    protected virtual IJoystickProvider CreateJoystickProvider()
+    {
+        return null;
+    }
+
     public string ActiveControllerName => joystickConnections?.ActiveDevice?.Name;
 
     internal void UpdateControllerConnections(long now)
@@ -27,7 +31,10 @@ public abstract partial class BaseEngine
 
     private void ShutdownControllerConnections()
     {
-        joystickConnections?.Dispose(); joystickConnections = null; joystick = null;
-        keyboard?.Dispose(); keyboard = null;
+        joystickConnections?.Dispose();
+        joystickConnections = null;
+        joystick = null;
+        keyboard?.Dispose();
+        keyboard = null;
     }
 }

@@ -19,7 +19,8 @@ public abstract partial class BaseEngine
             PlayerInventory is not { } campaign)
             return false;
 
-        if (PauseMenu?.SourceGame == OriginalGame.X1 && campaign.NativeX1Reserves != null) return TryStoreNativeX1ReserveHealth(units,out full);
+        if (PauseMenu?.SourceGame == OriginalGame.X1 && campaign.NativeX1Reserves != null)
+            return TryStoreNativeX1ReserveHealth(units, out full);
 
         string? id = campaign.OrderedSubTanks().FirstOrDefault(id =>
             campaign.GetSubTankEnergy(id) < SessionContext.SubTankCapacity);
@@ -45,12 +46,14 @@ public abstract partial class BaseEngine
 
         if (PauseMenu?.SourceGame == OriginalGame.X1)
         {
-            if (!campaign.SubTanks.Contains(id)) return false;
+            if (!campaign.SubTanks.Contains(id))
+                return false;
             GetNativeX1ReserveBank();
             int slot = campaign.NativeX1Reserves.SlotIds.IndexOf(id);
             return slot >= 0 && BeginNativeX1Reserve(slot);
         }
-        if (!campaign.SubTanks.Contains(id)) return false;
+        if (!campaign.SubTanks.Contains(id))
+            return false;
         int units = campaign.GetSubTankEnergy(id);
         if (units == 0)
             return false;
@@ -60,7 +63,10 @@ public abstract partial class BaseEngine
         int steps = full && game != OriginalGame.X1 ? 2 * units : units;
         campaign.SubTankEnergy[id] = units;
         var transfer = new SubTankTransfer(id, game, full, steps, 0);
-        campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.Cadence };
+        campaign.ActiveSubTank = transfer with
+        {
+            TicksUntilStep = transfer.Cadence
+        };
         return true;
     }
 
@@ -68,20 +74,28 @@ public abstract partial class BaseEngine
     {
         if (transfer.TicksUntilStep > 1)
         {
-            campaign.ActiveSubTank = transfer with { TicksUntilStep = transfer.TicksUntilStep - 1 };
+            campaign.ActiveSubTank = transfer with
+            {
+                TicksUntilStep = transfer.TicksUntilStep - 1
+            };
             return;
         }
 
         if (PauseMenu?.SourceGame is OriginalGame.X2 or OriginalGame.X3)
             PlayNativeSound(transfer.Game, 0x15, "Native reserve health tick", "Common", channelIndex: 0);
-        else PlayCollectionSound(CollectionAudioAction.HealthFill);
+        else
+            PlayCollectionSound(CollectionAudioAction.HealthFill);
         Player.Health = FixedSingle.Min(HealthCapacity, Player.Health + transfer.HealthPerStep);
         int remaining = transfer.Remaining - 1;
         if (transfer.Game == OriginalGame.X1 || !transfer.Full || (remaining & 1) != 0)
             campaign.SubTankEnergy[transfer.TankId]--;
 
         if (remaining > 0)
-            campaign.ActiveSubTank = transfer with { Remaining = remaining, TicksUntilStep = transfer.Cadence };
+            campaign.ActiveSubTank = transfer with
+            {
+                Remaining = remaining,
+                TicksUntilStep = transfer.Cadence
+            };
         else
         {
             CompactSubTanks(campaign, transfer);

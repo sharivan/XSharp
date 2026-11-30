@@ -36,7 +36,8 @@ public partial class CommonEnemyIntegrationTests
             engine.SoundAssetsDirectory = root;
             Set("soundChannels", Enumerable.Repeat<SoundChannel>(null!, 8).ToList());
             var rom = new MMXCoreLoader();
-            typeof(MMXCore).GetProperty("Type")!.SetValue(rom, (byte)2); Set("mmx", rom);
+            typeof(MMXCore).GetProperty("Type")!.SetValue(rom, (byte) 2);
+            Set("mmx", rom);
             Assert.Equal(OriginalGame.X3, engine.CurrentGame);
             engine.PrecacheEntityAssets(type);
             Assert.DoesNotContain(engine.Entities, entity => entity.GetType() == type);
@@ -56,6 +57,9 @@ public partial class CommonEnemyIntegrationTests
     private sealed class FixedGameEnemy : Enemy
     {
         public FixedGameEnemy() => throw new InvalidOperationException("Precache must not construct a future actor.");
-        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX;
+        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox()
+        {
+            return XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX;
+        }
     }
 }

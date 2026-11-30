@@ -27,8 +27,9 @@ public sealed partial class ManifestIntegrationTests
         engine.PlayerProfile = PlayerProfile.FromName(profile);
         var manager = new DemoGameManager("jump-fixture", new LevelDefinition("stage", () => new MemoryStream()));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
-        if (boots) engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
-        byte command = game == OriginalGame.X1 ? (byte)0x06 : (byte)0x08;
+        if (boots)
+            engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
+        byte command = game == OriginalGame.X1 ? (byte) 0x06 : (byte) 0x08;
         engine.PlayerBuster = BusterProfile.Custom;
         engine.CommonAudio = CommonAudioProfile.Custom;
         string root = Path.Combine(Path.GetTempPath(), "xsharp-jump-audio-" + Guid.NewGuid().ToString("N"));
@@ -47,9 +48,11 @@ public sealed partial class ManifestIntegrationTests
                 manifest["entries"]![0]!["id"] = command;
                 File.WriteAllText(Path.Combine(bank, "manifest.json"), manifest.ToJsonString());
             }
-            if (game is { } sourceGame) Assert.Equal(native, engine.PrecacheNativeSoundContext(sourceGame));
+            if (game is { } sourceGame)
+                Assert.Equal(native, engine.PrecacheNativeSoundContext(sourceGame));
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
 
             var requests = new List<NativeSoundRequest>();
             engine.NativeSoundRequested += requests.Add;
@@ -64,16 +67,21 @@ public sealed partial class ManifestIntegrationTests
                 Assert.Equal(0, request.ChannelIndex);
                 Assert.Equal(wallJump ? "Player wall jump" : "Player ground jump", request.Action);
             }
-            else Assert.Empty(requests);
+            else
+                Assert.Empty(requests);
 
-            if (native) Assert.Contains($"Native/{game}/Common/{command:X2}", channels[0].Stream.Source.Names);
-            else Assert.Null(channels[0].Stream.Source);
+            if (native)
+                Assert.Contains($"Native/{game}/Common/{command:X2}", channels[0].Stream.Source.Names);
+            else
+                Assert.Null(channels[0].Stream.Source);
             Assert.All(channels.Skip(1), channel => Assert.Null(channel.Stream.Source));
         }
         finally
         {
-            foreach (var channel in channels) channel.Dispose();
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            foreach (var channel in channels)
+                channel.Dispose();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 }

@@ -1,7 +1,7 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -9,14 +9,20 @@ namespace XSharp.Enemies.X2;
 /// <summary>Group-23 central chassis art. Damage remains owned by the independent armor receiver.</summary>
 internal sealed class PararoidS38CenterVisual : Sprite
 {
-    internal static EnemyDefinition Data { get; } = new(typeof(PararoidS38CenterVisual),
+    internal static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(PararoidS38CenterVisual),
         new(EnemyMotion.Stationary, Damage: 0), nativeAnimation: true);
     internal EntityReference<PararoidS38Components> Components { get; private set; } = null!;
     private PararoidS38ComponentMotion motion = null!;
     private byte previousPose = 2;
 
     [Precache]
-    internal static void Precache() => EnemyDefinition.Precache(Data);
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 
     internal void Initialize(PararoidS38Components components, Vector origin)
     {
@@ -61,9 +67,15 @@ internal sealed class PararoidS38CenterVisual : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Components.Target.Alive || Components.Target.MarkedToRemove) Kill();
+        if (!Components.Target.Alive || Components.Target.MarkedToRemove)
+            Kill();
     }
 
-    protected override void DoPhysics() { }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics()
+    {
+    }
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

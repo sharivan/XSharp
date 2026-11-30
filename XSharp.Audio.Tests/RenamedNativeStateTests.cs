@@ -25,16 +25,20 @@ public sealed partial class ManifestIntegrationTests
             Set("soundChannels", channels.Cast<SoundChannel>().ToList());
             engine.PrecacheNativeSoundContext(OriginalGame.X2);
             engine.PlayNativeSound(OriginalGame.X2, 1, "state fixture", "test");
-            var active = channels[4]; active.Stream.Read(new byte[12000], 0, 12000);
+            var active = channels[4];
+            active.Stream.Read(new byte[12000], 0, 12000);
             string savedPath = active.Stream.Source.RelativePath;
             string[] savedNames = active.Stream.Source.Names.ToArray();
             using var state = new MemoryStream();
             using var serializer = new BinarySerializer(state);
             active.Serialize(serializer);
-            byte[] expected = new byte[256]; active.Stream.Read(expected, 0, expected.Length);
-            foreach (var current in channels) current.Stop();
-            var sounds = (List<PrecachedSound>)typeof(BaseEngine).GetField("precachedSounds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
-            foreach (var sound in sounds) sound.Dispose();
+            byte[] expected = new byte[256];
+            active.Stream.Read(expected, 0, expected.Length);
+            foreach (var current in channels)
+                current.Stop();
+            var sounds = (List<PrecachedSound>) typeof(BaseEngine).GetField("precachedSounds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+            foreach (var sound in sounds)
+                sound.Dispose();
             Set("precachedSounds", new List<PrecachedSound>());
             Set("precachedSoundsByName", new Dictionary<string, int>());
             Set("precachedSoundsByFileName", new Dictionary<string, int>());
@@ -45,18 +49,20 @@ public sealed partial class ManifestIntegrationTests
             json["entries"]![1]!["file"] = "renamed-tone.flac";
             File.WriteAllText(manifest, json.ToJsonString());
             engine.PrecacheNativeSoundContext(OriginalGame.X2);
-            using ((IDisposable)Invoke("BeginSoundStateRestore")!)
+            using ((IDisposable) Invoke("BeginSoundStateRestore")!)
             {
                 var ambiguous = Assert.Throws<TargetInvocationException>(() => Invoke("ResolveSavedSoundPath",
                     "Native/X2/Sfx/Clips/ambiguous.flac", new[] { "Native/X2/Common/00", "Native/X2/Common/01" }));
                 Assert.IsType<InvalidDataException>(ambiguous.InnerException);
-                string resolved = (string)Invoke("ResolveSavedSoundPath", savedPath, savedNames)!;
+                string resolved = (string) Invoke("ResolveSavedSoundPath", savedPath, savedNames)!;
                 Assert.EndsWith("renamed-tone.flac", resolved);
-                state.Position = 0; active.Deserialize(serializer);
+                state.Position = 0;
+                active.Deserialize(serializer);
                 Assert.Equal(12000, active.Stream.Position);
                 Assert.Equal(8000, active.Stream.LoopPoint);
                 Assert.Equal(resolved, active.Stream.Source.RelativePath);
-                byte[] actual = new byte[256]; active.Stream.Read(actual, 0, actual.Length);
+                byte[] actual = new byte[256];
+                active.Stream.Read(actual, 0, actual.Length);
                 Assert.Equal(expected, actual);
             }
             Assert.Null(typeof(BaseEngine).GetField("soundStatePathAliases", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine));
@@ -64,8 +70,10 @@ public sealed partial class ManifestIntegrationTests
         }
         finally
         {
-            foreach (var current in channels) current.Dispose();
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            foreach (var current in channels)
+                current.Dispose();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 
@@ -79,6 +87,9 @@ public sealed partial class ManifestIntegrationTests
             Assert.Equal(path, Invoke("ResolveSavedSoundPath", path, new[] { "Native/X2/Common/01" }));
     }
 
-    private object? Invoke(string name, params object[] arguments) => typeof(BaseEngine)
+    private object? Invoke(string name, params object[] arguments)
+    {
+        return typeof(BaseEngine)
         .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, arguments);
+    }
 }

@@ -45,10 +45,10 @@ public static class Mmx2SlidameExitMaps
         for (int strip = recipe + 1; (Byte(rom, strip) & 0x7F) != 0; strip += 7)
         {
             int control = Byte(rom, strip) & 0x7F;
-            int px = unchecked((ushort)(x + Word(rom, strip + 1)));
-            int py = unchecked((ushort)(y + Word(rom, strip + 3)));
+            int px = unchecked((ushort) (x + Word(rom, strip + 1)));
+            int py = unchecked((ushort) (y + Word(rom, strip + 3)));
             // The 65816 adds the relative address in 16 bits, within data bank 04.
-            int maps = 0x040000 | unchecked((ushort)(recipe + Word(rom, strip + 5)));
+            int maps = 0x040000 | unchecked((ushort) (recipe + Word(rom, strip + 5)));
             int dx = (control & 1) == 0 ? 16 : 0;
             for (int cell = 0; cell < (control >> 1); cell++, px += dx, py += 16 - dx)
                 writes.Add(new(px, py, Word(rom, maps + cell * 2)));
@@ -56,9 +56,20 @@ public static class Mmx2SlidameExitMaps
         return writes.ToArray();
     }
 
-    private static int Offset(int address) => ((address >> 16) & 0x7F) * 0x8000 + (address & 0x7FFF);
-    private static byte Byte(ReadOnlySpan<byte> rom, int address) => rom[Offset(address)];
-    private static ushort Word(ReadOnlySpan<byte> rom, int address) => BinaryPrimitives.ReadUInt16LittleEndian(rom[Offset(address)..]);
+    private static int Offset(int address)
+    {
+        return ((address >> 16) & 0x7F) * 0x8000 + (address & 0x7FFF);
+    }
+
+    private static byte Byte(ReadOnlySpan<byte> rom, int address)
+    {
+        return rom[Offset(address)];
+    }
+
+    private static ushort Word(ReadOnlySpan<byte> rom, int address)
+    {
+        return BinaryPrimitives.ReadUInt16LittleEndian(rom[Offset(address)..]);
+    }
 }
 
 public sealed record Mmx2SlidameExitProgram(int Stage, int Variant, Mmx2SlidameMapWrite[][] Groups);

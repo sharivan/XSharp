@@ -1,12 +1,15 @@
-using XSharp.Engine.Content;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Content;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>Common enemies and hostile devices missing from the legacy X1 implementation.</summary>
 public static class X1EnemyRoster
 {
-    public static IReadOnlyList<EnemyDefinition> Definitions { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<EnemyDefinition> Definitions
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         Planty.Data,
         Crusher.Data,
@@ -33,7 +36,10 @@ public static class X1EnemyRoster
         LiftCannon.Data,
         SeaAttacker.Data, Flamer.Data, SlideCannon.Data, ScrapRobo.Data, Creeper.Data,
     });
-    public static IReadOnlyList<EnemyDefinition> Variants { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<EnemyDefinition> Variants
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         BattonBone.Data, BattonM501.Data, ArmorSoldierPilot.Data, Iworm.Data,
         GroundSineFaller.Data, Scrap.Data, SlideCannonBase.Data

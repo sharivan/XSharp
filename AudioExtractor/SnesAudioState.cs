@@ -27,7 +27,7 @@ public static class SnesAudioState
             if (!baseline.AsSpan(ram + block.Target, block.Data.Length).SequenceEqual(block.Data))
                 throw new InvalidDataException("Canonical SPC resources do not match the ROM; unsupported core state layout or active baseline.");
         }
-        byte[] state = (byte[])baseline.Clone();
+        byte[] state = (byte[]) baseline.Clone();
         foreach (var block in overlays)
         {
             CheckRange(block, resourceStart);
@@ -38,20 +38,20 @@ public static class SnesAudioState
 
     static void CheckRange(AudioBankBlock block, int resourceStart)
     {
-        if (block.Target < resourceStart || block.Data.Length == 0 || (long)block.Target + block.Data.Length > 65536)
+        if (block.Target < resourceStart || block.Data.Length == 0 || (long) block.Target + block.Data.Length > 65536)
             throw new InvalidDataException("Only static SPC resource banks may overlay the canonical capture state.");
     }
 
     public static int FindSoundBlock(ReadOnlySpan<byte> state)
     {
-        int lineEnd = state.IndexOf((byte)'\n');
+        int lineEnd = state.IndexOf((byte) '\n');
         if (!state.StartsWith("#!s9xsnp:"u8) || lineEnd != 13 ||
             !int.TryParse(Encoding.ASCII.GetString(state[9..13]), NumberStyles.None, CultureInfo.InvariantCulture, out int version) || version < 1)
             throw new InvalidDataException("Unsupported Snes9x snapshot header.");
         int cursor = lineEnd + 1, sound = -1;
         while (cursor < state.Length)
         {
-            if (state[cursor..].IndexOfAnyExcept((byte)0) < 0)
+            if (state[cursor..].IndexOfAnyExcept((byte) 0) < 0)
                 break; // Some cores pad their advertised serialization buffer.
             if (state.Length - cursor < 11 || state[cursor + 3] != ':' || state[cursor + 10] != ':')
                 throw new InvalidDataException("Malformed Snes9x snapshot block.");

@@ -5,7 +5,10 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Players;
 
-public enum ArmorAirDashPhase { Inactive, Dash, Recovery }
+public enum ArmorAirDashPhase
+{
+    Inactive, Dash, Recovery
+}
 
 /// <summary>X2 $08:9D04/9DD2 and X3 $04:8AB6/8C05 airborne dash. Stored velocity and displacement are
 /// separate: the horizontal dispatcher does not integrate its retained Y speed.</summary>
@@ -16,26 +19,30 @@ public sealed class ArmorAirDashControl
         byte Timer, byte RecoveryRemaining, Vector Velocity, Vector Motion,
         OriginalGame Game = OriginalGame.X2, bool Upward = false, byte AnimationEntry = 0,
         byte AnimationRemaining = 0, bool BudgetInitialized = false, bool ExtraReady = false, bool SoundRequested = false);
-    private State state;
-    public State Snapshot => state;
-    public ArmorAirDashPhase Phase => state.Phase;
-    public bool Active => state.Phase != ArmorAirDashPhase.Inactive;
-    public bool UsesDashPose => !state.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !state.Initialized);
-    public bool UsesUpwardPose => state.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !state.Initialized);
-    public byte UpwardImage => X3ArmorDashData.Images[state.AnimationEntry];
-    public bool Upward => state.Upward;
-    public OriginalGame Game => state.Game;
-    public bool ExtraDashReady => !state.BudgetInitialized || state.ExtraReady;
-    public bool SoundRequested => state.SoundRequested;
-    public byte UpwardAnimationFlags => X3ArmorDashData.Flags[state.AnimationEntry];
-    public Vector Velocity => state.Velocity;
-    public Vector Motion => state.Motion;
+
+    public State Snapshot
+    {
+        get; private set;
+    }
+    public ArmorAirDashPhase Phase => Snapshot.Phase;
+    public bool Active => Snapshot.Phase != ArmorAirDashPhase.Inactive;
+    public bool UsesDashPose => !Snapshot.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !Snapshot.Initialized);
+    public bool UsesUpwardPose => Snapshot.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !Snapshot.Initialized);
+    public byte UpwardImage => X3ArmorDashData.Images[Snapshot.AnimationEntry];
+    public bool Upward => Snapshot.Upward;
+    public OriginalGame Game => Snapshot.Game;
+    public bool ExtraDashReady => !Snapshot.BudgetInitialized || Snapshot.ExtraReady;
+    public bool SoundRequested => Snapshot.SoundRequested;
+    public byte UpwardAnimationFlags => X3ArmorDashData.Flags[Snapshot.AnimationEntry];
+    public Vector Velocity => Snapshot.Velocity;
+    public Vector Motion => Snapshot.Motion;
     public byte NativeState => Phase switch
     {
-        ArmorAirDashPhase.Dash => state.Upward ? (byte)0x68 : (byte)0x54,
-        ArmorAirDashPhase.Recovery => state.Upward ? (byte)0x6A : (byte)0x56, _ => 8
+        ArmorAirDashPhase.Dash => Snapshot.Upward ? (byte) 0x68 : (byte) 0x54,
+        ArmorAirDashPhase.Recovery => Snapshot.Upward ? (byte) 0x6A : (byte) 0x56,
+        _ => 8
     };
-    public byte NativeSubstate => state.Initialized ? (byte)1 : (byte)0;
+    public byte NativeSubstate => Snapshot.Initialized ? (byte) 1 : (byte) 0;
 
     /// <summary>The X2 gate compares +5C to 0375, so a dash jump already consumes
     /// this opportunity. X3 $04:A973 consumes chip bit +C2/01 before testing the
@@ -43,17 +50,24 @@ public sealed class ArmorAirDashControl
     public bool TryBegin(ArmorPartEquipment boots, FixedSingle airSpeed, bool facingRight, Vector velocity,
         bool upward = false, bool admissionBlocked = false)
     {
-        if (Active || boots?.Game is not (OriginalGame.X2 or OriginalGame.X3)) return false;
+        if (Active || boots?.Game is not (OriginalGame.X2 or OriginalGame.X3))
+            return false;
         boots.Validate();
         if (airSpeed == Speed)
         {
-            if (boots.Game != OriginalGame.X3 || !boots.Enhanced || !ExtraDashReady) return false;
-            state = state with { BudgetInitialized = true, ExtraReady = false };
+            if (boots.Game != OriginalGame.X3 || !boots.Enhanced || !ExtraDashReady)
+                return false;
+            Snapshot = Snapshot with
+            {
+                BudgetInitialized = true,
+                ExtraReady = false
+            };
         }
-        if (admissionBlocked) return false;
+        if (admissionBlocked)
+            return false;
         upward &= boots.Game == OriginalGame.X3;
-        state = new(ArmorAirDashPhase.Dash, facingRight, false, upward ? (byte)0x20 : (byte)0x10, 0,
-            velocity, Vector.NULL_VECTOR, boots.Game, upward, BudgetInitialized: state.BudgetInitialized, ExtraReady: state.ExtraReady);
+        Snapshot = new(ArmorAirDashPhase.Dash, facingRight, false, upward ? (byte) 0x20 : (byte) 0x10, 0,
+            velocity, Vector.NULL_VECTOR, boots.Game, upward, BudgetInitialized: Snapshot.BudgetInitialized, ExtraReady: Snapshot.ExtraReady);
         return true;
     }
 
@@ -62,68 +76,136 @@ public sealed class ArmorAirDashControl
     public void Advance(bool dashHeld, bool oppositeHeld, bool horizontalHeld, bool sideBlocked,
         FixedSingle gravity, FixedSingle terminalSpeed, bool ceilingBlocked = false)
     {
-        state = state with { SoundRequested = false };
-        if (!Active) { state = state with { Motion = Vector.NULL_VECTOR }; return; }
+        Snapshot = Snapshot with
+        {
+            SoundRequested = false
+        };
+        if (!Active)
+        {
+            Snapshot = Snapshot with
+            {
+                Motion = Vector.NULL_VECTOR
+            };
+            return;
+        }
         if (Phase == ArmorAirDashPhase.Dash)
         {
-            if (!state.Initialized)
+            if (!Snapshot.Initialized)
             {
                 // Entry writes FF to +1D without clearing +1C. Retain the native
                 // low byte, even though this velocity is ignored by horizontal motion.
-                int nativeY = -(state.Velocity.Y.RawValue >> 8);
-                short retained = unchecked((short)(0xFF00 | (nativeY & 255)));
-                state = state with { Initialized = true, Velocity =
-                    new(state.Upward ? state.Velocity.X : state.Right ? Speed : -Speed, FixedSingle.FromSubpixels(-retained)),
-                    SoundRequested = !state.Upward, AnimationEntry = 0, AnimationRemaining = state.Upward ? (byte)3 : (byte)0 };
+                int nativeY = -(Snapshot.Velocity.Y.RawValue >> 8);
+                short retained = unchecked((short) (0xFF00 | (nativeY & 255)));
+                Snapshot = Snapshot with
+                {
+                    Initialized = true,
+                    Velocity =
+                    new(Snapshot.Upward ? Snapshot.Velocity.X : Snapshot.Right ? Speed : -Speed, FixedSingle.FromSubpixels(-retained)),
+                    SoundRequested = !Snapshot.Upward,
+                    AnimationEntry = 0,
+                    AnimationRemaining = Snapshot.Upward ? (byte) 3 : (byte) 0
+                };
             }
-            if (!dashHeld || oppositeHeld || (state.Upward ? ceilingBlocked : sideBlocked))
+            if (!dashHeld || oppositeHeld || (Snapshot.Upward ? ceilingBlocked : sideBlocked))
             {
-                state = state with { Phase = ArmorAirDashPhase.Recovery, Initialized = false, Motion = Vector.NULL_VECTOR };
+                Snapshot = Snapshot with
+                {
+                    Phase = ArmorAirDashPhase.Recovery,
+                    Initialized = false,
+                    Motion = Vector.NULL_VECTOR
+                };
                 return;
             }
-            byte remaining = unchecked((byte)(state.Timer - 1));
-            if (state.Upward)
+            byte remaining = unchecked((byte) (Snapshot.Timer - 1));
+            if (Snapshot.Upward)
             {
-                var vy = -FixedSingle.FromSubpixels(X3ArmorDashData.UpwardSpeeds[state.AnimationEntry]);
-                state = state with { Velocity = new(state.Velocity.X, vy), Motion = new(0, vy) };
+                var vy = -FixedSingle.FromSubpixels(X3ArmorDashData.UpwardSpeeds[Snapshot.AnimationEntry]);
+                Snapshot = Snapshot with
+                {
+                    Velocity = new(Snapshot.Velocity.X, vy),
+                    Motion = new(0, vy)
+                };
             }
-            else state = state with { Motion = state.Velocity.XVector };
-            state = state with { Timer = remaining };
-            if ((remaining & 0x80) != 0)
-                state = state with { Phase = ArmorAirDashPhase.Recovery, Initialized = false };
-            else if (state.Upward)
+            else
+                Snapshot = Snapshot with
+                {
+                    Motion = Snapshot.Velocity.XVector
+                };
+            Snapshot = Snapshot with
             {
-                state = state with { SoundRequested = (X3ArmorDashData.Flags[state.AnimationEntry] & 0x40) != 0 };
-                byte countdown = (byte)(state.AnimationRemaining - 1), entry = state.AnimationEntry;
+                Timer = remaining
+            };
+            if ((remaining & 0x80) != 0)
+                Snapshot = Snapshot with
+                {
+                    Phase = ArmorAirDashPhase.Recovery,
+                    Initialized = false
+                };
+            else if (Snapshot.Upward)
+            {
+                Snapshot = Snapshot with
+                {
+                    SoundRequested = (X3ArmorDashData.Flags[Snapshot.AnimationEntry] & 0x40) != 0
+                };
+                byte countdown = (byte) (Snapshot.AnimationRemaining - 1), entry = Snapshot.AnimationEntry;
                 if (countdown == 0)
                 {
-                    entry = (byte)System.Math.Min(entry + 1, 6);
+                    entry = (byte) System.Math.Min(entry + 1, 6);
                     countdown = X3ArmorDashData.Durations[entry];
                 }
-                state = state with { AnimationEntry = entry, AnimationRemaining = countdown };
+                Snapshot = Snapshot with
+                {
+                    AnimationEntry = entry,
+                    AnimationRemaining = countdown
+                };
             }
             return;
         }
-        if (!state.Initialized)
-            state = state with { Initialized = true, RecoveryRemaining = 8, Velocity = Vector.NULL_VECTOR };
-        byte recovery = (byte)(state.RecoveryRemaining - 1);
-        state = state with { RecoveryRemaining = recovery };
+        if (!Snapshot.Initialized)
+            Snapshot = Snapshot with
+            {
+                Initialized = true,
+                RecoveryRemaining = 8,
+                Velocity = Vector.NULL_VECTOR
+            };
+        byte recovery = (byte) (Snapshot.RecoveryRemaining - 1);
+        Snapshot = Snapshot with
+        {
+            RecoveryRemaining = recovery
+        };
         if (recovery == 0 || horizontalHeld)
         {
-            state = state with { Phase = ArmorAirDashPhase.Inactive, Initialized = false, Motion = Vector.NULL_VECTOR };
+            Snapshot = Snapshot with
+            {
+                Phase = ArmorAirDashPhase.Inactive,
+                Initialized = false,
+                Motion = Vector.NULL_VECTOR
+            };
             return;
         }
-        var vertical = XSharp.Physics.VerticalPhysics.Step(state.Velocity.Y, gravity, terminalSpeed, false, false);
-        state = state with { Velocity = new(0, vertical.Velocity), Motion = new(0, vertical.Velocity) };
+        var vertical = XSharp.Physics.VerticalPhysics.Step(Snapshot.Velocity.Y, gravity, terminalSpeed, false, false);
+        Snapshot = Snapshot with
+        {
+            Velocity = new(0, vertical.Velocity),
+            Motion = new(0, vertical.Velocity)
+        };
     }
 
     public void ResetUsage()
     {
-        if (state.BudgetInitialized) state = state with { ExtraReady = true };
+        if (Snapshot.BudgetInitialized)
+            Snapshot = Snapshot with
+            {
+                ExtraReady = true
+            };
     }
     public void Cancel(bool resetBudget = false)
     {
-        state = resetBudget ? default : default(State) with { BudgetInitialized = state.BudgetInitialized, ExtraReady = state.ExtraReady };
+        Snapshot = resetBudget ? default : default(State) with
+        {
+            BudgetInitialized = Snapshot.BudgetInitialized,
+            ExtraReady = Snapshot.ExtraReady
+        };
     }
     public void Restore(State snapshot)
     {
@@ -134,6 +216,6 @@ public sealed class ArmorAirDashControl
             snapshot.Phase == ArmorAirDashPhase.Dash && snapshot.Timer > (snapshot.Upward ? 32 : 16) ||
             snapshot.Phase == ArmorAirDashPhase.Recovery && snapshot.Initialized && snapshot.RecoveryRemaining == 0)
             throw new ArgumentException("Invalid airborne armor dash state.");
-        state = snapshot;
+        Snapshot = snapshot;
     }
 }

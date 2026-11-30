@@ -8,13 +8,24 @@ namespace XSharp.Gameplay.X2;
 [Serializable]
 public sealed class X2DustMotion
 {
-    public Vector Origin { get; private set; }
-    public short VelocityY { get; private set; }
+    public Vector Origin
+    {
+        get; private set;
+    }
+    public short VelocityY
+    {
+        get; private set;
+    }
     private short gravity;
-    public void Initialize(Vector origin, bool slow = false) { Origin = origin; VelocityY = 0; gravity = slow ? (short)8 : (short)16; }
+    public void Initialize(Vector origin, bool slow = false)
+    {
+        Origin = origin;
+        VelocityY = 0;
+        gravity = slow ? (short) 8 : (short) 16;
+    }
     public void Step()
     {
-        VelocityY = unchecked((short)(VelocityY + gravity));
+        VelocityY = unchecked((short) (VelocityY + gravity));
         int y = ((Origin.Y.RawValue >> 8) - VelocityY) << 8 >> 8;
         Origin = new Vector(Origin.X, FixedSingle.FromSubpixels(y));
     }

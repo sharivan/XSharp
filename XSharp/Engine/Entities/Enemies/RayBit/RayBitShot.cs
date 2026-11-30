@@ -82,7 +82,8 @@ public class RayBitShot : Enemy
         {
             ContactDamage = CONTACT_DAMAGE;
             Velocity = Direction == Direction.LEFT ? -SPEED : SPEED;
-            if (!PlayNativeSound(0x33, "Ray Bit laser release")) Engine.PlaySound(4, "Armadillo Laser"); // $878928.
+            if (!PlayNativeSound(0x33, "Ray Bit laser release"))
+                Engine.PlaySound(4, "Armadillo Laser"); // $878928.
         }
     }
 

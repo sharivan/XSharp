@@ -5,7 +5,10 @@ using XSharp.CommandConsole;
 
 namespace XSharp.Engine;
 
-public enum EngineLogSeverity { Information, Warning, Error }
+public enum EngineLogSeverity
+{
+    Information, Warning, Error
+}
 public sealed record EngineLogEntry(long Frame, EngineLogSeverity Severity, string Message, string Source);
 
 public abstract partial class BaseEngine
@@ -17,15 +20,32 @@ public abstract partial class BaseEngine
     public event Action<EngineLogEntry> Logged;
 
     /// <summary>Thread-safe, bounded diagnostic output. Does not require graphics/audio or an open console.</summary>
-    public void Log(string message, string source = null) => WriteLog(EngineLogSeverity.Information, message, source);
-    public void LogWarning(string message, string source = null) => WriteLog(EngineLogSeverity.Warning, message, source);
-    public void LogError(string message, string source = null) => WriteLog(EngineLogSeverity.Error, message, source);
+    public void Log(string message, string source = null)
+    {
+        WriteLog(EngineLogSeverity.Information, message, source);
+    }
+
+    public void LogWarning(string message, string source = null)
+    {
+        WriteLog(EngineLogSeverity.Warning, message, source);
+    }
+
+    public void LogError(string message, string source = null)
+    {
+        WriteLog(EngineLogSeverity.Error, message, source);
+    }
+
     public void WriteLog(EngineLogSeverity severity, string message, string source = null)
     {
-        if (!Enum.IsDefined(severity)) throw new ArgumentOutOfRangeException(nameof(severity));
+        if (!Enum.IsDefined(severity))
+            throw new ArgumentOutOfRangeException(nameof(severity));
         ArgumentNullException.ThrowIfNull(message);
         if (Interlocked.Increment(ref queuedEngineLogs) > 4096)
-        { Interlocked.Decrement(ref queuedEngineLogs); Interlocked.Increment(ref droppedEngineLogs); return; }
+        {
+            Interlocked.Decrement(ref queuedEngineLogs);
+            Interlocked.Increment(ref droppedEngineLogs);
+            return;
+        }
         engineLogs.Enqueue(new(FrameCounter, severity, message.Length > 32768 ? message[..32768] : message,
             source?.Length > 128 ? source[..128] : source));
     }
@@ -36,11 +56,22 @@ public abstract partial class BaseEngine
         {
             Interlocked.Decrement(ref queuedEngineLogs);
             Console.Print($"[{entry.Severity}]" + (string.IsNullOrEmpty(entry.Source) ? " " : $" [{entry.Source}] ") + entry.Message,
-                entry.Severity switch { EngineLogSeverity.Warning => ConsoleLineKind.Warning, EngineLogSeverity.Error => ConsoleLineKind.Error, _ => ConsoleLineKind.Text });
-            if (Logged != null) foreach (Action<EngineLogEntry> listener in Logged.GetInvocationList())
-                try { listener(entry); } catch (Exception ex) { Console.Print("Log listener failed: " + ex.Message, ConsoleLineKind.Warning); }
+                entry.Severity switch
+                {
+                    EngineLogSeverity.Warning => ConsoleLineKind.Warning,
+                    EngineLogSeverity.Error => ConsoleLineKind.Error,
+                    _ => ConsoleLineKind.Text
+                });
+            if (Logged != null)
+                foreach (Action<EngineLogEntry> listener in Logged.GetInvocationList())
+                    try
+                    {
+                        listener(entry);
+                    }
+                    catch (Exception ex) { Console.Print("Log listener failed: " + ex.Message, ConsoleLineKind.Warning); }
         }
         int dropped = Interlocked.Exchange(ref droppedEngineLogs, 0);
-        if (dropped != 0) Console.Print($"[Warning] Diagnostic queue full; {dropped} messages were dropped.", ConsoleLineKind.Warning);
+        if (dropped != 0)
+            Console.Print($"[Warning] Diagnostic queue full; {dropped} messages were dropped.", ConsoleLineKind.Warning);
     }
 }

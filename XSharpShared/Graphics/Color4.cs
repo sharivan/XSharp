@@ -184,11 +184,20 @@ public struct Color4 : IEquatable<Color4>, IFormattable
         {
             switch (index)
             {
-                case 0: Red = value; break;
-                case 1: Green = value; break;
-                case 2: Blue = value; break;
-                case 3: Alpha = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Color4 run from 0 to 3, inclusive.");
+                case 0:
+                    Red = value;
+                    break;
+                case 1:
+                    Green = value;
+                    break;
+                case 2:
+                    Blue = value;
+                    break;
+                case 3:
+                    Alpha = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Color4 run from 0 to 3, inclusive.");
             }
         }
     }

@@ -6,6 +6,8 @@ namespace XSharp.Engine;
 
 public static class X1BossFactories
 {
-    public static EntityReference<Bosspider> AddBosspider(this BaseEngine engine, ushort subtype, Vector origin) =>
-        engine.CreateBoss<Bosspider>(origin);
+    public static EntityReference<Bosspider> AddBosspider(this BaseEngine engine, ushort subtype, Vector origin)
+    {
+        return engine.CreateBoss<Bosspider>(origin);
+    }
 }

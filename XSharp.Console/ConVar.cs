@@ -3,34 +3,72 @@ using System.Globalization;
 namespace XSharp.CommandConsole;
 
 [Flags]
-public enum ConFlags { None = 0, Archive = 1, Cheat = 2, ReadOnly = 4, Hidden = 8, Notify = 16 }
-public enum ConVarType { String, Boolean, Integer, Float }
+public enum ConFlags
+{
+    None = 0, Archive = 1, Cheat = 2, ReadOnly = 4, Hidden = 8, Notify = 16
+}
+public enum ConVarType
+{
+    String, Boolean, Integer, Float
+}
 
 /// <summary>Engine-global named value with explicit metadata, validation and change notification.</summary>
 public sealed class ConVar
 {
-    private string value;
     private bool changing;
     private bool importingEnvironment;
     private string? environmentArchiveValue;
-    public string Name { get; }
-    public string DefaultValue { get; }
-    public string Help { get; }
-    public ConFlags Flags { get; }
-    public ConVarType Type { get; }
-    public double? Minimum { get; }
-    public double? Maximum { get; }
-    public Func<string>? Getter { get; init; }
-    public Action<string>? Setter { get; init; }
+    public string Name
+    {
+        get;
+    }
+    public string DefaultValue
+    {
+        get;
+    }
+    public string Help
+    {
+        get;
+    }
+    public ConFlags Flags
+    {
+        get;
+    }
+    public ConVarType Type
+    {
+        get;
+    }
+    public double? Minimum
+    {
+        get;
+    }
+    public double? Maximum
+    {
+        get;
+    }
+    public Func<string>? Getter
+    {
+        get; init;
+    }
+    public Action<string>? Setter
+    {
+        get; init;
+    }
     public bool AffectsSimulation { get; init; } = true;
     /// <summary>Optional startup environment binding. Import never evaluates console command text.</summary>
-    public string? EnvironmentVariable { get; init; }
-    public string StoredValue => value;
+    public string? EnvironmentVariable
+    {
+        get; init;
+    }
+    public string StoredValue
+    {
+        get; private set;
+    }
     internal string ArchiveString => environmentArchiveValue ?? String;
     public event Action<ConVar, string>? Changed;
-    public string String => Getter?.Invoke() ?? value;
+    public string String => Getter?.Invoke() ?? StoredValue;
     public double Float => double.TryParse(String, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n) ? n : 0;
-    public int Int => (int)System.Math.Clamp(Float, int.MinValue, int.MaxValue);
+    public int Int => (int) System.Math.Clamp(Float, int.MinValue, int.MaxValue);
     public bool Bool => Float != 0;
 
     public ConVar(string name, string defaultValue, string help = "", ConVarType type = ConVarType.String,
@@ -38,29 +76,43 @@ public sealed class ConVar
     {
         DeveloperConsole.ValidateName(name);
         if (minimum is { } min && !double.IsFinite(min) || maximum is { } max && !double.IsFinite(max)
-            || minimum > maximum) throw new ArgumentException("Invalid convar bounds.");
-        Name = name; Help = help; Type = type; Flags = flags; Minimum = minimum; Maximum = maximum;
-        value = Normalize(defaultValue); DefaultValue = value;
+            || minimum > maximum)
+            throw new ArgumentException("Invalid convar bounds.");
+        Name = name;
+        Help = help;
+        Type = type;
+        Flags = flags;
+        Minimum = minimum;
+        Maximum = maximum;
+        StoredValue = Normalize(defaultValue);
+        DefaultValue = StoredValue;
     }
 
     public void Set(string text, bool cheats = false, bool force = false)
     {
-        if (!force && Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{Name} is read only.");
-        if (!force && Flags.HasFlag(ConFlags.Cheat) && !cheats) throw new ConsoleCommandException($"Can't change {Name} without sv_cheats 1.");
-        string next = Normalize(text), previous = value, effectivePrevious = String;
+        if (!force && Flags.HasFlag(ConFlags.ReadOnly))
+            throw new ConsoleCommandException($"{Name} is read only.");
+        if (!force && Flags.HasFlag(ConFlags.Cheat) && !cheats)
+            throw new ConsoleCommandException($"Can't change {Name} without sv_cheats 1.");
+        string next = Normalize(text), previous = StoredValue, effectivePrevious = String;
         if (next == effectivePrevious && next == previous)
         {
-            if (!importingEnvironment) environmentArchiveValue = null;
+            if (!importingEnvironment)
+                environmentArchiveValue = null;
             return;
         }
-        if (changing) throw new ConsoleCommandException($"Recursive change of {Name}.");
-        changing = true; value = next;
+        if (changing)
+            throw new ConsoleCommandException($"Recursive change of {Name}.");
+        changing = true;
+        StoredValue = next;
         try
         {
-            Setter?.Invoke(next); Changed?.Invoke(this, effectivePrevious);
-            if (!importingEnvironment) environmentArchiveValue = null;
+            Setter?.Invoke(next);
+            Changed?.Invoke(this, effectivePrevious);
+            if (!importingEnvironment)
+                environmentArchiveValue = null;
         }
-        catch { value = previous; Setter?.Invoke(effectivePrevious); throw; }
+        catch { StoredValue = previous; Setter?.Invoke(effectivePrevious); throw; }
         finally { changing = false; }
     }
 
@@ -70,20 +122,29 @@ public sealed class ConVar
     {
         string archived = ArchiveString;
         importingEnvironment = true;
-        try { Set(text, force: true); environmentArchiveValue = archived; }
+        try
+        {
+            Set(text, force: true);
+            environmentArchiveValue = archived;
+        }
         finally { importingEnvironment = false; }
     }
 
     private string Normalize(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        if (text.Length > 16384 || text.IndexOfAny(['\r', '\n', '\0']) >= 0) throw new ConsoleCommandException("Invalid convar value.");
-        if (Type == ConVarType.String) return text;
-        if (Type == ConVarType.Boolean && bool.TryParse(text, out bool b)) return b ? "1" : "0";
+        if (text.Length > 16384 || text.IndexOfAny(['\r', '\n', '\0']) >= 0)
+            throw new ConsoleCommandException("Invalid convar value.");
+        if (Type == ConVarType.String)
+            return text;
+        if (Type == ConVarType.Boolean && bool.TryParse(text, out bool b))
+            return b ? "1" : "0";
         if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
             throw new ConsoleCommandException($"{Name} requires a finite number.");
-        if (Minimum is { } min) number = System.Math.Max(min, number);
-        if (Maximum is { } max) number = System.Math.Min(max, number);
+        if (Minimum is { } min)
+            number = System.Math.Max(min, number);
+        if (Maximum is { } max)
+            number = System.Math.Min(max, number);
         return Type switch
         {
             ConVarType.Boolean => number == 0 ? "0" : "1",
@@ -94,7 +155,10 @@ public sealed class ConVar
 }
 
 public sealed class ConsoleCommandException(string message) : Exception(message);
-public enum ConsoleLineKind { Text, Command, Warning, Error }
+public enum ConsoleLineKind
+{
+    Text, Command, Warning, Error
+}
 public sealed record ConsoleLine(long Sequence, string Text, ConsoleLineKind Kind);
 public sealed record CommandArguments(IReadOnlyList<string> Values, string Raw)
 {
@@ -102,20 +166,30 @@ public sealed record CommandArguments(IReadOnlyList<string> Values, string Raw)
     {
         get
         {
-            bool quoted = false; int i = 0;
+            bool quoted = false;
+            int i = 0;
             for (; i < Raw.Length; i++)
             {
-                if (Raw[i] == '"') quoted = !quoted;
-                else if (!quoted && char.IsWhiteSpace(Raw[i])) break;
+                if (Raw[i] == '"')
+                    quoted = !quoted;
+                else if (!quoted && char.IsWhiteSpace(Raw[i]))
+                    break;
             }
             return Raw[i..].TrimStart();
         }
     }
     public int Count => Values.Count;
     public string this[int index] => index >= 0 && index < Count ? Values[index] : "";
-    public string Rest(int start = 1) => string.Join(' ', Values.Skip(start));
+    public string Rest(int start = 1)
+    {
+        return string.Join(' ', Values.Skip(start));
+    }
+
     public void Require(int minimum, int maximum, string usage)
-    { if (Count < minimum || Count > maximum) throw new ConsoleCommandException("Usage: " + usage); }
+    {
+        if (Count < minimum || Count > maximum)
+            throw new ConsoleCommandException("Usage: " + usage);
+    }
 }
 public sealed record ConCommand(string Name, string Help, Action<CommandArguments> Execute,
     ConFlags Flags = ConFlags.None, Func<string, IEnumerable<string>>? Complete = null, bool MutatesWorld = true);

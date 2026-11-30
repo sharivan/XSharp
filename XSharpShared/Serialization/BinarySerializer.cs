@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
 
 using XSharp.Factories;
 using XSharp.Math.Fixed;
@@ -1679,5 +1678,8 @@ public class BinarySerializer : Serializer, IDisposable
         }
     }
     /// <summary>Allows a host to resolve explicitly registered content moves without rewriting save-state bytes.</summary>
-    public virtual Type ResolveTypeName(string name) => Type.GetType(name, true);
+    public virtual Type ResolveTypeName(string name)
+    {
+        return Type.GetType(name, true);
+    }
 }

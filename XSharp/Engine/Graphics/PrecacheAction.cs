@@ -100,7 +100,8 @@ public class PrecacheAction : ISerializable
 
             if (!Called)
             {
-                if (Method != null) BaseEngine.Engine.RequireAssetPrecache(Type.FullName);
+                if (Method != null)
+                    BaseEngine.Engine.RequireAssetPrecache(Type.FullName);
                 Method?.Invoke(null, null);
                 Called = true;
             }

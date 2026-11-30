@@ -400,7 +400,6 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private FixedSingle baseHSpeed = Consts.WALKING_SPEED;
     private long lastMovingFrame = 0;
-    private int walkingResumeFrames;
     private int landingFramesRemaining;
     private bool initializeWalkingAfterTransition;
     // A blocked turn or completed landing leaves a stationary walking request before initialization.
@@ -411,19 +410,31 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     /// <summary>Collision-free descent updates at the next spawn. ROM hosts supply
     /// the X1 checkpoint's telDwn counter; custom hosts may leave it at zero.</summary>
-    public byte SpawnCollisionDelay { get; set; }
+    public byte SpawnCollisionDelay
+    {
+        get; set;
+    }
     private int wallJumpFrameCounter;
     private int wallSlideFrameCounter;
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
 
-    private enum TopLadderDescentPhase { NONE, INITIALIZE, START_ANIMATION, ANIMATING, FINISH }
+    private enum TopLadderDescentPhase
+    {
+        NONE, INITIALIZE, START_ANIMATION, ANIMATING, FINISH
+    }
     private TopLadderDescentPhase topLadderDescentPhase;
-    private enum TopLadderClimbPhase { NONE, INITIALIZE, MOVE, START_ANIMATION, ANIMATING, FINISH }
+    private enum TopLadderClimbPhase
+    {
+        NONE, INITIALIZE, MOVE, START_ANIMATION, ANIMATING, FINISH
+    }
     private TopLadderClimbPhase topLadderClimbPhase;
     private int topLadderClimbMoveFrames;
-    private enum LadderMountPhase { NONE, INITIALIZE, ANIMATING, FINISH, INITIALIZE_LADDER }
+    private enum LadderMountPhase
+    {
+        NONE, INITIALIZE, ANIMATING, FINISH, INITIALIZE_LADDER
+    }
     private LadderMountPhase ladderMountPhase;
     private int ladderMountFrames;
     private Vector pendingLadderMountOrigin;
@@ -537,7 +548,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public int WallJumpAge => WallJumping ? wallJumpFrameCounter : 0;
 
     /// <summary>Native idle resume counter; a slide can also retain the wall-kick direction byte here.</summary>
-    public int WalkingResumeUpdatesRemaining => walkingResumeFrames;
+    public int WalkingResumeUpdatesRemaining
+    {
+        get; private set;
+    }
 
     /// <summary>The wall retained by slide control, independently of the player's current facing.</summary>
     public Direction WallSlideDirection => state == PlayerState.WALL_SLIDE ? stateDirection : Direction.NONE;
@@ -631,7 +645,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
 
             field = value;
-            if (Engine.GameManager != null) Engine.GameManager.Context.Lives = value;
+            if (Engine.GameManager != null)
+                Engine.GameManager.Context.Lives = value;
         }
     }
 
@@ -735,9 +750,6 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         private set;
     }
 
-    [XSharp.Serialization.NotSerializable]
-    private PlayerPhysicsProfile physics = PlayerPhysicsProfile.Legacy;
-
     // Consumed by physics in the same tick as the animation callback; never persists across complete ticks.
     [XSharp.Serialization.NotSerializable]
     private bool skipWalkingTransitionMotion;
@@ -770,8 +782,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     [XSharp.Serialization.NotSerializable]
     private bool skipDashTransitionMotion;
 
-    public PlayerPhysicsProfile Physics => physics ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy;
-    internal void ApplyConsolePhysics(PlayerPhysicsProfile profile) { profile.Validate(); physics = profile; }
+    [field: XSharp.Serialization.NotSerializable]
+    public PlayerPhysicsProfile Physics { get => field ??= Engine?.PlayerPhysics ?? PlayerPhysicsProfile.Legacy; private set; } = PlayerPhysicsProfile.Legacy;
+    internal void ApplyConsolePhysics(PlayerPhysicsProfile profile)
+    {
+        profile.Validate();
+        Physics = profile;
+    }
 
     private bool UsesOriginalFloorTiming => (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact) &&
         !spawning && !teleporting && !CrossingBossDoor;
@@ -805,8 +822,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // after rising vertically beside its edge. Resolve the whole overlap now,
         // rather than leaving the ordinary next-update floor adjustment to finish it.
         collider.AdjustOnTheFloor(MAP_SIZE);
-        FixedSingle fraction = FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart);
-        FixedSingle resolvedFraction = FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart);
+        FixedSingle fraction = FixedSingle.FromRawValue((int) requestedOrigin.Y.RawFracPart);
+        FixedSingle resolvedFraction = FixedSingle.FromRawValue((int) collider.Box.Origin.Y.RawFracPart);
         collider.Translate((0, fraction - resolvedFraction));
         // X2 records contact now, but its controller consumes it next tick. Reuse Sprite's serialized latch.
         WasLanded = true;
@@ -850,7 +867,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     internal void CapturePhysics(PlayerPhysicsProfile profile)
     {
         profile.Validate();
-        physics = profile;
+        Physics = profile;
         baseHSpeed = profile.WalkingSpeed;
         if (worldCollider != null)
         {
@@ -939,7 +956,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected AnimationReference GetAnimation(PlayerState state, bool shooting)
     {
-        if (state == PlayerState.FALL && ArmorAirDashUsesDashPose) state = PlayerState.DASH;
+        if (state == PlayerState.FALL && ArmorAirDashUsesDashPose)
+            state = PlayerState.DASH;
         return animations[(int) state, shooting && !(spawning || teleporting || TopLadderClimbing || TopLadderDescending || PreLadderClimbing || PreWalking || TakingDamage || Dying || VictoryPosing) ? 1 : state == PlayerState.STAND && Tired ? 2 : 0];
     }
 
@@ -994,7 +1012,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnBlockedUp()
     {
         base.OnBlockedUp();
-        if (QueueArmorHeadContact()) return;
+        if (QueueArmorHeadContact())
+            return;
 
         if (CrossingBossDoor || teleporting || Dying)
             return;
@@ -1212,8 +1231,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ResetBodyBarrier();
         nativeChargeControl = null;
         nativeX1Charge = null;
-        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
-        nativeArmFallRemainder = false;
+        nativeArmFiring?.Cancel();
+        nativeArmMotionPrepared = false;
+        NativeArmFallRemainder = false;
         armorAirDashControl?.Cancel(resetBudget: true);
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
@@ -1225,7 +1245,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         spawnCollisionUpdatesRemaining = SpawnCollisionDelay;
 
         frameCounter = 0;
-        walkingResumeFrames = 0;
+        WalkingResumeUpdatesRemaining = 0;
         landingFramesRemaining = 0;
         initializeWalkingAfterTransition = false;
         idleWallTurnPending = false;
@@ -1269,11 +1289,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ResetHelmetRecovery();
         ResetBodyBarrier();
         ReleaseCaptureCore(false);
-        if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
+        if (MountedVehicle != null)
+            DismountVehicle(Vector.NULL_VECTOR);
         // TODO : Implement the remaining
 
-        if (Engine.GameManager is {} manager) manager.OnPlayerDeath(Engine, this);
-        else Lives--;
+        if (Engine.GameManager is { } manager)
+            manager.OnPlayerDeath(Engine, this);
+        else
+            Lives--;
 
         base.OnDeath();
     }
@@ -1478,9 +1501,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         armorHeadMotionStopped = false;
-        gigaMotionPrepared=false;
+        gigaMotionPrepared = false;
         AdvanceHelmetRecovery();
-        nativeArmMotionPrepared=false;
+        nativeArmMotionPrepared = false;
         armorAirDashMotionPrepared = false;
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
@@ -1488,21 +1511,35 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalLandingComplete = false;
         base.OnThink();
         AdvanceCommandDash();
-        if (UpdateCapturedControl()) { armorAirDashControl?.Cancel(); return; }
-        if (MountedVehicle is {} vehicle)
+        if (UpdateCapturedControl())
         {
             armorAirDashControl?.Cancel();
-            if (!vehicle.Alive || vehicle.MarkedToRemove) DismountVehicle(Vector.NULL_VECTOR);
+            return;
+        }
+        if (MountedVehicle is { } vehicle)
+        {
+            armorAirDashControl?.Cancel();
+            if (!vehicle.Alive || vehicle.MarkedToRemove)
+                DismountVehicle(Vector.NULL_VECTOR);
             else
             {
                 Keys pressed = Keys & ~LastKeys;
-                if (pressed.HasFlag(Keys.START)) { if (Engine.Paused) Engine.ContinueGame(); else Engine.PauseGame(); }
-                if (!Engine.Paused) ((IPlayerVehicle)vehicle).ReadRiderInput(this, Keys, pressed);
+                if (pressed.HasFlag(Keys.START))
+                {
+                    if (Engine.Paused)
+                        Engine.ContinueGame();
+                    else
+                        Engine.PauseGame();
+                }
+                if (!Engine.Paused)
+                    ((IPlayerVehicle) vehicle).ReadRiderInput(this, Keys, pressed);
                 return;
             }
         }
-        if (UpdateGigaCrush()) return;
-        if (UpdateArmorHeadBonk()) return;
+        if (UpdateGigaCrush())
+            return;
+        if (UpdateArmorHeadBonk())
+            return;
         if (!Engine.Paused && initializeFallAfterTransition)
         {
             // X2's $08/00 falling entry clears the old slide/ladder speed on
@@ -1518,7 +1555,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (Walking)
             {
                 baseHSpeed = PreWalking ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
-                if (PreWalking) CurrentAnimation?.Start();
+                if (PreWalking)
+                    CurrentAnimation?.Start();
                 Velocity = (stateDirection == Direction.LEFT ? -baseHSpeed : baseHSpeed, 0);
             }
             initializeWalkingAfterTransition = false;
@@ -1533,8 +1571,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
-        if (UpdateNativeArmFiringControl()) return;
-        if (UpdateArmorAirDash()) return;
+        if (UpdateNativeArmFiringControl())
+            return;
+        if (UpdateArmorAirDash())
+            return;
         if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
         {
@@ -1545,7 +1585,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 spark?.KillOnNextFrame();
                 dashSparkEffect = null;
             }
-            jumping = false; WallJumping = false;
+            jumping = false;
+            WallJumping = false;
             SetState(PlayerState.FALL, 0);
             initializeFallAfterTransition = true;
             skipGroundSupportLossMotion = true;
@@ -1553,7 +1594,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         bool originalIdleLadderControl = Standing;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
-        if (!Engine.Paused) idleWallTurnPending = false;
+        if (!Engine.Paused)
+            idleWallTurnPending = false;
         // X2's global dash request runs before walking control ($08:BBB8..BBC1).
         // A newly accepted dash + jump therefore uses $08:BA14's prepared jump;
         // an already-held dash does not preempt the immediate walking-jump path.
@@ -1612,8 +1654,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
-            if (Physics.UseOriginalWalkingResumeTiming && Standing && walkingResumeFrames > 0)
-                walkingResumeFrames--;
+            if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
+                WalkingResumeUpdatesRemaining--;
 
             if (Velocity.X != 0)
                 lastMovingFrame = frameCounter;
@@ -1687,13 +1729,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
                     bool oldFacingBlocked = lastDirection == Direction.LEFT ? BlockedLeft : BlockedRight;
-                    if (Keys.HasLeft()) Direction = Direction.LEFT;
-                    else if (Keys.HasRight()) Direction = Direction.RIGHT;
+                    if (Keys.HasLeft())
+                        Direction = Direction.LEFT;
+                    else if (Keys.HasRight())
+                        Direction = Direction.RIGHT;
                     // $08:D60C tests the preceding sprite orientation, whereas
                     // B96A has already selected the requested/gun direction.
                     if (Direction != lastDirection && oldFacingBlocked && !PressedJump && !PressedDash)
                         idleWallTurnPending = true;
-                    if (Direction != lastDirection) RefreshAnimation();
+                    if (Direction != lastDirection)
+                        RefreshAnimation();
                 }
 
                 if (baseHSpeed == Physics.PreWalkingSpeed)
@@ -1724,7 +1769,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     {
                         // $08:99AA..99B0 completes landing before reading Jump or
                         // walking input. Its idle request retains incoming speed.
-                        walkingResumeFrames = 0;
+                        WalkingResumeUpdatesRemaining = 0;
                         SetStandState(0, false);
                         skipIdleTransitionMotion = true;
                         // The buffered idle input must still request walking on
@@ -1755,7 +1800,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (Standing || PostDashing || WalkingRight || DashingRight || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
-                                        ? walkingResumeFrames == 0
+                                        ? WalkingResumeUpdatesRemaining == 0
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
@@ -1763,7 +1808,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
-                                        if (PreWalking) CurrentAnimation?.Stop();
+                                        if (PreWalking)
+                                            CurrentAnimation?.Stop();
                                     }
                                 }
                                 else if (WalkingLeftOnly && Landed)
@@ -1807,7 +1853,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (Standing || PostDashing || WalkingLeft || DashingLeft || Physics.UseOriginalLandingTiming && Landing)
                                 {
                                     baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
-                                        ? walkingResumeFrames == 0
+                                        ? WalkingResumeUpdatesRemaining == 0
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
@@ -1815,7 +1861,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
-                                        if (PreWalking) CurrentAnimation?.Stop();
+                                        if (PreWalking)
+                                            CurrentAnimation?.Stop();
                                     }
                                 }
                                 else if (WalkingRightOnly && Landed)
@@ -1853,7 +1900,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     {
                                         bool originalWalkingStop = Physics.UseOriginalWalkingStopTiming && Walking;
                                         if (Physics.UseOriginalWalkingResumeTiming && (WalkingLeftOnly || WalkingRightOnly))
-                                            walkingResumeFrames = Physics.WalkingSpeedPreservationFrames;
+                                            WalkingResumeUpdatesRemaining = Physics.WalkingSpeedPreservationFrames;
                                         // $08:99AB's landing animation retains both
                                         // incoming speeds until idle initialization.
                                         if (!WallJumping && !originalWalkingStop && !(Physics.UseOriginalLandingTiming && Landing))
@@ -2103,7 +2150,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // retained wall-facing direction. A slide that reaches
                                 // the floor can return to idle with that byte intact.
                                 if (Physics.UseOriginalWalkingResumeTiming)
-                                    walkingResumeFrames = wallJumpDir == Direction.RIGHT ? 0x40 : 0;
+                                    WalkingResumeUpdatesRemaining = wallJumpDir == Direction.RIGHT ? 0x40 : 0;
                                 baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
 
                                 jumping = true;
@@ -2390,7 +2437,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 (originalIdleLadderControl || jumpController && jumping) &&
                 !InputLocked && Keys.HasFlag(Keys.UP) && TryGetLadderMountOrigin(out Vector mount))
             {
-                if (originalIdleLadderControl) Velocity = Vector.NULL_VECTOR;
+                if (originalIdleLadderControl)
+                    Velocity = Vector.NULL_VECTOR;
                 RequestOriginalLadderMount(mount, true);
             }
         }
@@ -2410,7 +2458,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ladderMountPhase = LadderMountPhase.INITIALIZE;
         CurrentAnimation = previousAnimation ?? CurrentAnimation;
         CurrentAnimation?.Stop();
-        if (beforeMotion) skipLadderMountMotion = true;
+        if (beforeMotion)
+            skipLadderMountMotion = true;
     }
 
     private bool UpdateOriginalLadderMount()
@@ -2445,7 +2494,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (ladderMountPhase == LadderMountPhase.ANIMATING)
         {
-            if (--ladderMountFrames == 0) ladderMountPhase = LadderMountPhase.FINISH;
+            if (--ladderMountFrames == 0)
+                ladderMountPhase = LadderMountPhase.FINISH;
         }
         else if (ladderMountPhase == LadderMountPhase.FINISH)
         {
@@ -2474,7 +2524,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     continue;
                 FixedSingle x = placement.ObstableBox.Left + MAP_SIZE * FixedSingle.HALF;
                 if (Physics.UseOriginalLadderTiming)
-                    x += FixedSingle.FromRawValue((int)Origin.X.RawFracPart);
+                    x += FixedSingle.FromRawValue((int) Origin.X.RawFracPart);
                 mountOrigin = (x, Origin.Y);
                 return true;
             }
@@ -2505,7 +2555,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         WallJumping = false;
         baseHSpeed = Physics.WalkingSpeed;
-        if (!retainLadderSpeed) Velocity = Vector.NULL_VECTOR;
+        if (!retainLadderSpeed)
+            Velocity = Vector.NULL_VECTOR;
         SetState(PlayerState.FALL, 0);
         if (Physics.UseOriginalLadderTiming)
         {
@@ -2526,7 +2577,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             // X2 $08:B288..B2A3 aligns integer Y, retains its fraction,
             // then moves upward two pixels on each of four controller updates.
-            Origin = (Origin.X, (Origin.Y.Floor() & ~(MAP_SIZE - 1)) - 7 + FixedSingle.FromRawValue((int)Origin.Y.RawFracPart));
+            Origin = (Origin.X, (Origin.Y.Floor() & ~(MAP_SIZE - 1)) - 7 + FixedSingle.FromRawValue((int) Origin.Y.RawFracPart));
             Velocity = (0, -2);
             topLadderClimbMoveFrames = 4;
             CurrentAnimation = GetAnimation(PlayerState.TOP_LADDER_CLIMB, false);
@@ -2570,7 +2621,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 shotFrameCounter = 0;
                 // $08:B2C7..B2D1 writes only integer X, preserving the fractional byte.
                 int cellLeft = Origin.X.Floor() & ~(MAP_SIZE - 1);
-                Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int)Origin.X.RawFracPart), Origin.Y);
+                Origin = (cellLeft + MAP_SIZE / 2 + FixedSingle.FromRawValue((int) Origin.X.RawFracPart), Origin.Y);
                 CurrentAnimation = GetAnimation(PlayerState.TOP_LADDER_DESCEND, false);
                 CurrentAnimation.Start(0);
                 CurrentAnimation.Stop();
@@ -2592,7 +2643,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private Vector GetShotOrigin()
     {
-        if (ArmorAirDashUsesDashPose) return new Vector(24, 1);
+        if (ArmorAirDashUsesDashPose)
+            return new Vector(24, 1);
         return state switch
         {
             PlayerState.STAND or PlayerState.LAND => new Vector(7, 9),
@@ -2610,8 +2662,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Releases a shot owned by an optional gameplay module.</summary>
     public void NotifyShotEnded(bool charged)
     {
-        if (shots > 0) shots--;
-        if (charged) shootingCharged = false;
+        if (shots > 0)
+            shots--;
+        if (charged)
+            shootingCharged = false;
     }
 
     public void ShootLemon()
@@ -2668,7 +2722,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // X1 $84:99A0..99AC admits3C headroom when helmet01 is present;
             // the head controller is allowed to break it after kick admission.
             if (Engine.PlayerArmorEquipment.Helmet?.Game == XSharp.Engine.Content.OriginalGame.X1 &&
-                Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData == CollisionData.BREAKABLE) return false;
+                Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData == CollisionData.BREAKABLE)
+                return false;
             return Engine.World.GetCollisionFlags(new Box(point, 1, 1), CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE,
                 true, false, this).CanBlockTheMove(Direction.UP);
         }
@@ -2974,7 +3029,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void StartTeleporting(bool withVictoryPose)
     {
-        if (MountedVehicle != null) DismountVehicle(Vector.NULL_VECTOR);
+        if (MountedVehicle != null)
+            DismountVehicle(Vector.NULL_VECTOR);
         CanGoOutOfCameraBounds = true;
         teleporting = true;
 
@@ -3145,8 +3201,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public override FixedSingle GetGravity()
     {
-        if (armorHeadMotionStopped) return 0;
-        if (armorAirDashControl?.Active == true) return 0;
+        if (armorHeadMotionStopped)
+            return 0;
+        if (armorAirDashControl?.Active == true)
+            return 0;
         return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
     }
 
@@ -3201,7 +3259,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (dashFrameCounter >= 8)
         {
-            walkingResumeFrames = 0;
+            WalkingResumeUpdatesRemaining = 0;
             SetStandState(0, false);
             skipDashTransitionMotion = true;
         }
@@ -3217,9 +3275,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
-        if(gigaMotionPrepared){PlaceWithoutCollision(GigaCrush.Origin);return;}
-        if (IsCaptured) return;
-        if (MountedVehicle != null) return;
+        if (gigaMotionPrepared)
+        {
+            PlaceWithoutCollision(GigaCrush.Origin);
+            return;
+        }
+        if (IsCaptured)
+            return;
+        if (MountedVehicle != null)
+            return;
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
@@ -3315,17 +3379,24 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         WasBlockedUp = true;
     }
 
-    protected override bool DeferUpwardCollisionResolution(SpriteCollider collider) =>
-        UsesDeferredWorldCeilingContact && collider == worldCollider;
+    protected override bool DeferUpwardCollisionResolution(SpriteCollider collider)
+    {
+        return UsesDeferredWorldCeilingContact && collider == worldCollider;
+    }
 
-    protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) =>
-        Physics.UseOriginalWallSlideTiming && WallSliding && collider == worldCollider;
+    protected override bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider)
+    {
+        return Physics.UseOriginalWallSlideTiming && WallSliding && collider == worldCollider;
+    }
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
-        if (armorHeadMotionStopped) return Vector.NULL_VECTOR;
-        if(nativeArmMotionPrepared)return nativeArmMotion;
-        if (armorAirDashMotionPrepared) return ArmorAirDash.Motion;
+        if (armorHeadMotionStopped)
+            return Vector.NULL_VECTOR;
+        if (nativeArmMotionPrepared)
+            return nativeArmMotion;
+        if (armorAirDashMotionPrepared)
+            return ArmorAirDash.Motion;
         bool finishDashMotion = completeDashMotion;
         completeDashMotion = false;
         if (skipGroundSupportLossMotion)
@@ -3378,7 +3449,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     public void DoHurtAnimation(Direction direction, bool knockback = true)
-        => DoHurtAnimationCore(direction,knockback,null);
+    {
+        DoHurtAnimationCore(direction, knockback, null);
+    }
 
     public void DoHurtAnimation(bool knockback = true)
     {
@@ -3392,15 +3465,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
-        byte? hyperCue=null;
+        byte? hyperCue = null;
         if (damage > 0)
         {
             Engine.AbsorbGigaCrushProjectile(attacker);
-            hyperCue=Engine.AbsorbHyperChargeDamage(damage.Floor());
+            hyperCue = Engine.AbsorbHyperChargeDamage(damage.Floor());
             damage = ApplyArmorDamage(damage);
-            if (damage == 0) return false;
+            if (damage == 0)
+                return false;
         }
-        DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true,hyperCue);
+        DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true, hyperCue);
 
         if (Health > 0 && Health - damage <= 0)
             Velocity = Vector.NULL_VECTOR;
@@ -3422,8 +3496,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Velocity = Vector.NULL_VECTOR;
         Freezed = true;
         nativeChargeControl?.Cancel();
-        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
-        nativeArmFallRemainder = false;
+        nativeArmFiring?.Cancel();
+        nativeArmMotionPrepared = false;
+        NativeArmFallRemainder = false;
         charging = false;
 
         ChargingEffect effect = ChargingEffect;
@@ -3455,20 +3530,25 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             PaletteName = Engine.NormalPlayerPalette;
     }
 
-    public void ReloadAmmo(int amount) => Engine.StartWeaponEnergyRecovery(amount);
+    public void ReloadAmmo(int amount)
+    {
+        Engine.StartWeaponEnergyRecovery(amount);
+    }
 
     private void CancelBusterCharge()
     {
         CancelHyperCharge();
         nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
-        nativeArmFiring?.Cancel();nativeArmMotionPrepared=false;
-        nativeArmFallRemainder = false;
-        if (NativeChargeSoundGame is {} chargeGame)
+        nativeArmFiring?.Cancel();
+        nativeArmMotionPrepared = false;
+        NativeArmFallRemainder = false;
+        if (NativeChargeSoundGame is { } chargeGame)
             Engine.StopNativeChargeSound(chargeGame);
         // A stored second shot has phase zero, so charging is already false.
         // Its blink and particle entity still need to be cleared on cancellation.
-        if (!charging && NativeChargeSoundGame == null) return;
+        if (!charging && NativeChargeSoundGame == null)
+            return;
         charging = false;
         chargingFrameCounter = chargingFrameCounter2 = 0;
         PaletteName = Engine.NormalPlayerPalette;
@@ -3522,12 +3602,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool MountVehicle(Sprite vehicle)
     {
         if (vehicle is not IPlayerVehicle || !vehicle.Alive || MountedVehicle != null || IsCaptured || !Alive ||
-            Dying || PlayerSpawning || teleporting || InputLocked || NoClip) return false;
+            Dying || PlayerSpawning || teleporting || InputLocked || NoClip)
+            return false;
         mountedVehicle = Engine.Entities.GetReferenceTo(vehicle);
-        vehicleVisible = Visible; vehicleWorldCollision = CheckCollisionWithWorld;
-        vehicleSpriteCollision = CheckCollisionWithSolidSprites; vehicleTouching = CheckTouchingEntities;
-        StopMoving(); CancelBusterCharge(); ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
-        InputLocked = true; MakeInvincible(); Visible = false;
+        vehicleVisible = Visible;
+        vehicleWorldCollision = CheckCollisionWithWorld;
+        vehicleSpriteCollision = CheckCollisionWithSolidSprites;
+        vehicleTouching = CheckTouchingEntities;
+        StopMoving();
+        CancelBusterCharge();
+        ChargingEffect?.KillOnNextFrame();
+        chargingEffect = null;
+        InputLocked = true;
+        MakeInvincible();
+        Visible = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         return true;
     }
@@ -3535,14 +3623,21 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public void DismountVehicle(Vector launchVelocity)
     {
         Sprite vehicle = mountedVehicle;
-        if (vehicle == null) return;
+        if (vehicle == null)
+            return;
         mountedVehicle = null;
-        Visible = vehicleVisible; CheckCollisionWithWorld = vehicleWorldCollision;
-        CheckCollisionWithSolidSprites = vehicleSpriteCollision; CheckTouchingEntities = vehicleTouching;
-        InputLocked = false; CancelBusterCharge(); jumping = false; WallJumping = false;
+        Visible = vehicleVisible;
+        CheckCollisionWithWorld = vehicleWorldCollision;
+        CheckCollisionWithSolidSprites = vehicleSpriteCollision;
+        CheckTouchingEntities = vehicleTouching;
+        InputLocked = false;
+        CancelBusterCharge();
+        jumping = false;
+        WallJumping = false;
         if (!Dying && !teleporting)
         {
-            SetState(PlayerState.JUMP, 0); Velocity = launchVelocity;
+            SetState(PlayerState.JUMP, 0);
+            Velocity = launchVelocity;
             // The vehicle supplies an already launched impulse ($83:8670..86B5
             // in X1). Resume variable-height ascent without preparing/relaunching
             // a ground jump on the next player update.
@@ -3552,7 +3647,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             baseHSpeed = launchVelocity.X != 0 ? launchVelocity.X.Abs : Physics.WalkingSpeed;
             MakeInvincible(64);
         }
-        ((IPlayerVehicle)vehicle).RiderDetached(this);
+        ((IPlayerVehicle) vehicle).RiderDetached(this);
     }
 
     // Capture is entity-owned simulation control, independent of any enemy module or backend.
@@ -3575,14 +3670,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (owner == null || owner == this || !owner.Alive || owner.MarkedToRemove || IsCaptured ||
             !Alive || Health <= 0 || Dying || spawning || teleporting || CrossingBossDoor || VictoryPosing ||
-            InputLocked || NoClip || MountedVehicle != null) return false;
+            InputLocked || NoClip || MountedVehicle != null)
+            return false;
         captureOwner = Engine.Entities.GetReferenceTo(owner);
-        captureVisible = Visible; captureStatic = Static; captureAnimating = Animating;
-        captureWorld = CheckCollisionWithWorld; captureSolids = CheckCollisionWithSolidSprites; captureTouching = CheckTouchingEntities;
-        captureVelocity = Velocity; captureState = state; captureDirection = stateDirection;
+        captureVisible = Visible;
+        captureStatic = Static;
+        captureAnimating = Animating;
+        captureWorld = CheckCollisionWithWorld;
+        captureSolids = CheckCollisionWithSolidSprites;
+        captureTouching = CheckTouchingEntities;
+        captureVelocity = Velocity;
+        captureState = state;
+        captureDirection = stateDirection;
         captureAnimationFrame = CurrentAnimation?.CurrentFrame ?? 0;
         captureHidden = captureAllowWeapons = false;
-        Static = true; Animating = false; Velocity = Vector.NULL_VECTOR;
+        Static = true;
+        Animating = false;
+        Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         UpdateCaptureEffectVisibility();
         return true;
@@ -3591,9 +3695,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Only the current live captor may place/hide the player or enable weapon input.</summary>
     public bool SetCapturedPose(Entity owner, Vector origin, bool hidden, bool allowWeapons)
     {
-        if (owner == null || CaptureOwner != owner || !owner.Alive || owner.MarkedToRemove) return false;
-        Origin = origin; Velocity = Vector.NULL_VECTOR;
-        captureHidden = hidden; captureAllowWeapons = allowWeapons;
+        if (owner == null || CaptureOwner != owner || !owner.Alive || owner.MarkedToRemove)
+            return false;
+        Origin = origin;
+        Velocity = Vector.NULL_VECTOR;
+        captureHidden = hidden;
+        captureAllowWeapons = allowWeapons;
         Visible = captureVisible && !hidden;
         UpdateCaptureEffectVisibility();
         return true;
@@ -3603,18 +3710,26 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// the saved velocity. Missing/removed owners are also released automatically on player update.</summary>
     public bool ReleaseCapture(Entity owner, Vector? releaseVelocity = null)
     {
-        if (owner == null || CaptureOwner != owner) return false;
-        ReleaseCaptureCore(true, releaseVelocity); return true;
+        if (owner == null || CaptureOwner != owner)
+            return false;
+        ReleaseCaptureCore(true, releaseVelocity);
+        return true;
     }
 
     private void ReleaseCaptureCore(bool restoreState, Vector? releaseVelocity = null)
     {
-        if (captureOwner is null) return;
+        if (captureOwner is null)
+            return;
         captureOwner = null;
-        Visible = captureVisible; Static = captureStatic; Animating = captureAnimating;
-        CheckCollisionWithWorld = captureWorld; CheckCollisionWithSolidSprites = captureSolids; CheckTouchingEntities = captureTouching;
+        Visible = captureVisible;
+        Static = captureStatic;
+        Animating = captureAnimating;
+        CheckCollisionWithWorld = captureWorld;
+        CheckCollisionWithSolidSprites = captureSolids;
+        CheckTouchingEntities = captureTouching;
         captureHidden = captureAllowWeapons = false;
-        if (ChargingEffect is {} effect && ReferenceEquals(captureChargeEffect?.Target, effect)) effect.Visible = captureChargeVisible;
+        if (ChargingEffect is { } effect && ReferenceEquals(captureChargeEffect?.Target, effect))
+            effect.Visible = captureChargeVisible;
         captureChargeEffect = null;
         if (restoreState && !Dying && !teleporting && !spawning)
         {
@@ -3625,17 +3740,27 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool UpdateCapturedControl()
     {
-        if (captureOwner is null) return false;
+        if (captureOwner is null)
+            return false;
         if (CaptureOwner is not { Alive: true, MarkedToRemove: false } || NoClip || Dying)
-        { ReleaseCaptureCore(!Dying); return false; }
+        {
+            ReleaseCaptureCore(!Dying);
+            return false;
+        }
         if (Engine.Paused)
         {
-            if (PressedStart) Engine.ContinueGame();
+            if (PressedStart)
+                Engine.ContinueGame();
         }
         else
         {
-            if (captureAllowWeapons) { UpdateWeaponInput(); UpdateBusterChargeEffects(); }
-            if (PressedStart) Engine.PauseGame();
+            if (captureAllowWeapons)
+            {
+                UpdateWeaponInput();
+                UpdateBusterChargeEffects();
+            }
+            if (PressedStart)
+                Engine.PauseGame();
         }
         UpdateCaptureEffectVisibility();
         return true;
@@ -3643,9 +3768,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateCaptureEffectVisibility()
     {
-        if (ChargingEffect is not {} effect) return;
+        if (ChargingEffect is not { } effect)
+            return;
         if (!ReferenceEquals(captureChargeEffect?.Target, effect))
-        { captureChargeEffect = Engine.Entities.GetReferenceTo(effect); captureChargeVisible = effect.Visible; }
+        {
+            captureChargeEffect = Engine.Entities.GetReferenceTo(effect);
+            captureChargeVisible = effect.Visible;
+        }
         effect.Visible = captureChargeVisible && captureVisible && !captureHidden;
     }
 
@@ -3655,7 +3784,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
             Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
 
-        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeInput();return;}
+        if (Engine.NativeHyperChargeSelected)
+        {
+            UpdateHyperChargeInput();
+            return;
+        }
         if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateX1BusterInput();
@@ -3667,7 +3800,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
 
-        if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon is {} selectedWeapon)
+        if (!TakingDamage && !InputLocked && Engine.SelectedSpecialWeapon is { } selectedWeapon)
         {
             CancelBusterCharge();
             if (PressedShot && !spawning && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending &&
@@ -3675,8 +3808,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             {
                 Shooting = selectedWeapon.UsesFiringPose;
                 shotFrameCounter = 0;
-                if (Standing || PreWalking) RefreshStandingShotAnimation();
-                else RefreshAnimation();
+                if (Standing || PreWalking)
+                    RefreshStandingShotAnimation();
+                else
+                    RefreshAnimation();
             }
         }
         else if (!TakingDamage && !InputLocked)
@@ -3785,7 +3920,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
-        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeEffects();return;}
+        if (Engine.NativeHyperChargeSelected)
+        {
+            UpdateHyperChargeEffects();
+            return;
+        }
         if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateX1ChargeEffects();

@@ -9,7 +9,8 @@ public sealed class OriginalWallContactRomTests
     public void NativeContactMaskProbesAndFallEntryMatchThePinnedOriginalRom()
     {
         byte[] rom = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
-        if (rom.Length % 0x8000 == 512) rom = rom[512..];
+        if (rom.Length % 0x8000 == 512)
+            rom = rom[512..];
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(rom)));
         void Check(int address, string hex)
         {
@@ -32,7 +33,8 @@ public sealed class OriginalWallContactRomTests
     public void NativeWallKickTestsHeadroomBeforeTheSideProbe()
     {
         byte[] rom = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
-        if (rom.Length % 0x8000 == 512) rom = rom[512..];
+        if (rom.Length % 0x8000 == 512)
+            rom = rom[512..];
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(rom)));
         // Falling: JSL headroom, BCS rejects, then JSL wall probe. Carry from
         // the center/right/left checks prevents preparation under a ceiling.

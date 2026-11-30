@@ -1,7 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,9 +11,18 @@ namespace XSharp.Objects.Common;
 /// This contract has no dependency on any enemy or boss assembly.</summary>
 public sealed class OriginalObjectArt
 {
-    public string RomSha1 { get; set; }
-    public string SourcePacket { get; set; }
-    public string Fidelity { get; set; }
+    public string RomSha1
+    {
+        get; set;
+    }
+    public string SourcePacket
+    {
+        get; set;
+    }
+    public string Fidelity
+    {
+        get; set;
+    }
     public int[][] Palette { get; set; } = [];
     public OriginalObjectFrame[] Frames { get; set; } = [];
     public int[] Hitbox { get; set; } = [];
@@ -23,9 +31,15 @@ public sealed record OriginalObjectFrame(int Left, int Top, int Width, int Heigh
 
 public sealed class OriginalObjectDefinition
 {
-    public Type ActorType { get; }
+    public Type ActorType
+    {
+        get;
+    }
     public string Key => ActorType.FullName;
-    public OriginalObjectArt Art { get; }
+    public OriginalObjectArt Art
+    {
+        get;
+    }
     public Box Hitbox => new(Art.Hitbox[0], Art.Hitbox[1], Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);
     public OriginalObjectDefinition(Type actorType)
     {
@@ -47,7 +61,8 @@ public sealed class OriginalObjectDefinition
         sheet.CurrentPalette = palette;
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(definition.ActorType.Assembly,
             $"Objects.{definition.ActorType.Name}.png");
-        var sequence = sheet.AddFrameSquence("Original"); sequence.Hitbox = definition.Hitbox;
+        var sequence = sheet.AddFrameSquence("Original");
+        sequence.Hitbox = definition.Hitbox;
         foreach (var frame in definition.Art.Frames)
             sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height, 1, sequence.Count == 0);
         sheet.ReleaseCurrentTexture();
@@ -58,19 +73,40 @@ public sealed class OriginalObjectDefinition
 /// remain in game-specific controllers; loading an enemy module is never required.</summary>
 public abstract class OriginalObjectSprite : Sprite
 {
-    public abstract OriginalObjectDefinition Definition { get; }
-    public ushort Subtype { get; set; }
+    public abstract OriginalObjectDefinition Definition
+    {
+        get;
+    }
+    public ushort Subtype
+    {
+        get; set;
+    }
     protected override void OnCreate()
     {
-        base.OnCreate(); SpriteSheetName = PaletteName = Definition.Key;
-        SetAnimationNames("Original"); InitialAnimationName = "Original";
+        base.OnCreate();
+        SpriteSheetName = PaletteName = Definition.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); Animating = false; Invincible = true;
+        base.OnSpawn();
+        Animating = false;
+        Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
     }
-    public override FixedSingle GetGravity() => 0;
-    protected override Box GetHitbox() => Definition.Hitbox;
-    protected override Box GetCollisionBox() => Definition.Hitbox;
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
+
+    protected override Box GetHitbox()
+    {
+        return Definition.Hitbox;
+    }
+
+    protected override Box GetCollisionBox()
+    {
+        return Definition.Hitbox;
+    }
 }

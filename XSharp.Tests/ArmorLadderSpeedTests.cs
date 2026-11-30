@@ -5,7 +5,6 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Util;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -15,10 +14,10 @@ public sealed partial class LadderGapPhysicsTests
     public static IEnumerable<object[]> LadderEquipmentCases()
     {
         foreach (string profile in new[] { "custom", "x1", "x2", "x3" })
-        foreach (OriginalGame arms in Enum.GetValues<OriginalGame>())
-        foreach (OriginalGame legs in Enum.GetValues<OriginalGame>())
-        foreach (bool up in new[] { false, true })
-            yield return new object[] { profile, arms, legs, up };
+            foreach (OriginalGame arms in Enum.GetValues<OriginalGame>())
+                foreach (OriginalGame legs in Enum.GetValues<OriginalGame>())
+                    foreach (bool up in new[] { false, true })
+                        yield return new object[] { profile, arms, legs, up };
     }
 
     [Theory]
@@ -73,6 +72,9 @@ public sealed partial class LadderGapPhysicsTests
     {
         var enhanced = new ArmorLoadout { Arms = new(OriginalGame.X3, true), Legs = new(OriginalGame.X3, true) };
         Assert.Equal(FixedSingle.FromSubpixels(752), ArmorProfile.X3.LadderSpeed(enhanced, FixedSingle.FromSubpixels(376)));
-        Assert.Equal(FixedSingle.FromSubpixels(376), ArmorProfile.X3.LadderSpeed(enhanced with { Legs = null }, FixedSingle.FromSubpixels(376)));
+        Assert.Equal(FixedSingle.FromSubpixels(376), ArmorProfile.X3.LadderSpeed(enhanced with
+        {
+            Legs = null
+        }, FixedSingle.FromSubpixels(376)));
     }
 }

@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X2;
 
@@ -9,5 +9,9 @@ public sealed class MechaArm : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(MechaArm), new(EnemyMotion.Extend, EnemyAttack.None, EnemyDefense.Armored, Health: 32, Damage: 0, Speed: 2, Range: 160, Period: 160, Active: 64, JumpSpeed: 4, ShotSpeed: 3, Grab: true));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

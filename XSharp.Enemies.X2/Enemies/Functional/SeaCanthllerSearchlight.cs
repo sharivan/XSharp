@@ -17,13 +17,34 @@ internal sealed class SeaCanthllerSearchlightControl
     ];
 
     internal readonly record struct Update(byte Sound = 0, bool Hit = false, byte? Command = null);
-    internal byte Phase { get; private set; }
-    internal int Heading { get; private set; }
-    internal int Turn { get; private set; }
-    internal int Reversals { get; private set; }
-    internal bool Visible { get; private set; }
-    internal bool Narrow { get; private set; }
-    internal int DrawHeading { get; private set; }
+    internal byte Phase
+    {
+        get; private set;
+    }
+    internal int Heading
+    {
+        get; private set;
+    }
+    internal int Turn
+    {
+        get; private set;
+    }
+    internal int Reversals
+    {
+        get; private set;
+    }
+    internal bool Visible
+    {
+        get; private set;
+    }
+    internal bool Narrow
+    {
+        get; private set;
+    }
+    internal int DrawHeading
+    {
+        get; private set;
+    }
 
     internal Update Advance(Vector origin, Vector player, Vector camera, Vector placementOffset, byte tick,
         bool inhibited, bool playerAlive, bool playerHurt, Func<ushort> draw)
@@ -40,7 +61,8 @@ internal sealed class SeaCanthllerSearchlightControl
         }
         if (Phase == 6)
         {
-            if (outsideExclusions && inRange) Phase = 0;
+            if (outsideExclusions && inRange)
+                Phase = 0;
             return default;
         }
         if (!outsideExclusions || inhibited || (Phase == 2 ? !inRange : !playerAlive))
@@ -66,16 +88,18 @@ internal sealed class SeaCanthllerSearchlightControl
         {
             draw(); // $03:9301 selects the native fixed-color entry each active update.
             bool hit = !playerHurt && WithinAim(aim, 4);
-            byte sound = (tick & 7) == 0 ? (byte)0x2D : (byte)0;
-            if (Reversals < 2) return new(sound, hit);
+            byte sound = (tick & 7) == 0 ? (byte) 0x2D : (byte) 0;
+            if (Reversals < 2)
+                return new(sound, hit);
             ResetSweep();
             return new(sound, hit, Command: 0);
         }
 
         int screenX = origin.X.Floor() - camera.X.Floor(), screenY = origin.Y.Floor() - camera.Y.Floor();
         byte sweepSound = screenX is > 0 and <= 256 && screenY is > 0 and <= 224 && (tick & 127) == 0
-            ? (byte)0x73 : (byte)0;
-        if (!WithinAim(aim, 16)) return new(sweepSound);
+            ? (byte) 0x73 : (byte) 0;
+        if (!WithinAim(aim, 16))
+            return new(sweepSound);
 
         Phase = 4;
         Heading = x >= origin.X.Floor() ? 32 : 224;
@@ -84,7 +108,10 @@ internal sealed class SeaCanthllerSearchlightControl
         return new(sweepSound, Command: 0x40);
     }
 
-    private bool WithinAim(int aim, int halfWidth) => aim > Heading - halfWidth && aim <= Heading + halfWidth;
+    private bool WithinAim(int aim, int halfWidth)
+    {
+        return aim > Heading - halfWidth && aim <= Heading + halfWidth;
+    }
 
     private void ResetSweep()
     {
@@ -112,7 +139,8 @@ internal sealed class SeaCanthllerSearchlight : Sprite
 
     internal void Advance(SeaCanthllerPart part, SeaCanthllerEncounter encounter)
     {
-        if (Engine.Player is not { } player || Engine.Camera is not { } camera) return;
+        if (Engine.Player is not { } player || Engine.Camera is not { } camera)
+            return;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var update = control.Advance(part.PixelOrigin, player.Origin, (camera.Left, camera.Top),
             encounter.Route.PlacementOffset, dispatcher.CurrentLogicCounter, encounter.Route.SearchlightInhibited ||
@@ -122,8 +150,10 @@ internal sealed class SeaCanthllerSearchlight : Sprite
         if (update.Sound != 0)
             Engine.PlayNativeSound(OriginalGame.X2, update.Sound, update.Sound == 0x73
                 ? "Sea Canthller searchlight sweep" : "Sea Canthller searchlight capture", typeof(SeaCanthllerSearchlight).FullName, "Song-15");
-        if (update.Hit && !player.NoClip) part.Hurt(player, 1);
-        if (update.Command is { } command) encounter.Route.Attack = command;
+        if (update.Hit && !player.NoClip)
+            part.Hurt(player, 1);
+        if (update.Command is { } command)
+            encounter.Route.Attack = command;
     }
 
     internal void Stop()
@@ -134,16 +164,24 @@ internal sealed class SeaCanthllerSearchlight : Sprite
 
     protected override void OnThink()
     {
-        if (Part.Target is not { Alive: true, MarkedToRemove: false }) Stop();
+        if (Part.Target is not { Alive: true, MarkedToRemove: false })
+            Stop();
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
-    protected override void DoPhysics() { }
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
 
     public override void Render(IRenderTarget target)
     {
         var camera = Engine.Camera;
-        if (camera == null) return;
+        if (camera == null)
+            return;
         int left = camera.Left.Floor(), top = camera.Top.Floor();
         int sourceX = Origin.X.Floor() - left, sourceY = Origin.Y.Floor() - top;
         int angle = control.DrawHeading - 128;
@@ -157,13 +195,15 @@ internal sealed class SeaCanthllerSearchlight : Sprite
         {
             int distance = row - sourceY;
             int nextStart = distance < 0 ? Consts.SCREEN_WIDTH
-                : System.Math.Clamp(sourceX + (int)System.Math.Floor(distance * slope1), 0, Consts.SCREEN_WIDTH);
+                : System.Math.Clamp(sourceX + (int) System.Math.Floor(distance * slope1), 0, Consts.SCREEN_WIDTH);
             int nextEnd = distance < 0 ? Consts.SCREEN_WIDTH
-                : System.Math.Clamp(sourceX + (int)System.Math.Floor(distance * slope2) + edgeWidth, nextStart, Consts.SCREEN_WIDTH);
-            if (row < Consts.SCREEN_HEIGHT && nextStart == start && nextEnd == end) continue;
+                : System.Math.Clamp(sourceX + (int) System.Math.Floor(distance * slope2) + edgeWidth, nextStart, Consts.SCREEN_WIDTH);
+            if (row < Consts.SCREEN_HEIGHT && nextStart == start && nextEnd == end)
+                continue;
             if (row > first)
             {
-                if (start > 0) Engine.FillRectangle(new Box(left, top + first, start, row - first), dim);
+                if (start > 0)
+                    Engine.FillRectangle(new Box(left, top + first, start, row - first), dim);
                 if (end < Consts.SCREEN_WIDTH)
                     Engine.FillRectangle(new Box(left + end, top + first, Consts.SCREEN_WIDTH - end, row - first), dim);
             }

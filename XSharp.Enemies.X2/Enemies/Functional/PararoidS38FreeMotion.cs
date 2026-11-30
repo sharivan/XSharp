@@ -1,6 +1,6 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -15,19 +15,39 @@ internal sealed class PararoidS38FreeMotion
     private static readonly int[] Delays = [32, 64, 64, 128];
     private static readonly int[] ExitSpeeds = [224, 304, 480, 480];
     private static readonly int[] ExitProbes = [48, 64, 96, 96];
-    private readonly NativeSpriteAnimation animation = new();
     private int horizontal;
     private int upward;
     private int timer;
-    internal Vector Origin { get; private set; }
+    internal Vector Origin
+    {
+        get; private set;
+    }
     internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
-    internal Direction Facing { get; private set; }
-    internal int Action { get; private set; }
-    internal int Step { get; private set; }
-    internal int Gate { get; private set; }
-    internal int Script { get; private set; }
-    internal int Cursor { get; private set; }
-    internal NativeSpriteAnimation Animation => animation;
+    internal Direction Facing
+    {
+        get; private set;
+    }
+    internal int Action
+    {
+        get; private set;
+    }
+    internal int Step
+    {
+        get; private set;
+    }
+    internal int Gate
+    {
+        get; private set;
+    }
+    internal int Script
+    {
+        get; private set;
+    }
+    internal int Cursor
+    {
+        get; private set;
+    }
+    internal NativeSpriteAnimation Animation { get; } = new();
     internal bool Rebuild => Action == 8 && Step == 6;
 
     internal PararoidS38FreeMotion(Vector origin, Direction facing, int script)
@@ -49,7 +69,8 @@ internal sealed class PararoidS38FreeMotion
     internal void Advance(int playerX, Vector camera, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
         Func<Vector, bool>? spawnDebris = null)
     {
-        if (Rebuild) return;
+        if (Rebuild)
+            return;
         switch (Action)
         {
             case 0:
@@ -76,14 +97,15 @@ internal sealed class PararoidS38FreeMotion
                 }
                 else
                 {
-                    if ((contact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
+                    if ((contact & (Direction.LEFT | Direction.RIGHT)) != 0)
+                        horizontal = 0;
                     upward = System.Math.Max(upward, -2048);
                     Animate();
                 }
                 break;
             case 2 or 4:
                 Animate();
-                if ((animation.Flags & 128) != 0)
+                if ((Animation.Flags & 128) != 0)
                 {
                     Face(playerX);
                     Next();
@@ -103,7 +125,8 @@ internal sealed class PararoidS38FreeMotion
                     timer = 40;
                     Step = 2;
                 }
-                if (--timer == 0) Next();
+                if (--timer == 0)
+                    Next();
                 break;
         }
         Animate();
@@ -122,13 +145,15 @@ internal sealed class PararoidS38FreeMotion
         }
         if (Gate == 2)
         {
-            if ((animation.Flags & 64) != 0) Gate = 4;
+            if ((Animation.Flags & 64) != 0)
+                Gate = 4;
             return;
         }
         var contact = Move(collisionAt);
         if ((contact & (Direction.UP | Direction.LEFT | Direction.RIGHT)) != 0 || upward < 0)
         {
-            if ((contact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
+            if ((contact & (Direction.LEFT | Direction.RIGHT)) != 0)
+                horizontal = 0;
             upward = 0;
             Step = 4;
             Gate = 0;
@@ -145,11 +170,13 @@ internal sealed class PararoidS38FreeMotion
         }
         if (Gate == 2 && --timer == 0)
         {
-            if (Outside(camera, 96)) Facing = Facing.Oposite();
+            if (Outside(camera, 96))
+                Facing = Facing.Oposite();
             int choice = draw() & 3;
             horizontal = ExitSpeeds[choice] * Facing.GetHorizontalSignal();
             upward = -512;
-            if (Outside(camera, ExitProbes[choice])) timer = 10;
+            if (Outside(camera, ExitProbes[choice]))
+                timer = 10;
             else
             {
                 Set(0x0B);
@@ -157,9 +184,11 @@ internal sealed class PararoidS38FreeMotion
             }
             return;
         }
-        if (Gate != 4) return;
+        if (Gate != 4)
+            return;
         Origin += Velocity;
-        if (Origin.Y.Floor() > camera.Y + 192) Next();
+        if (Origin.Y.Floor() > camera.Y + 192)
+            Next();
     }
 
     private void Descend(Vector camera, Func<ushort> draw, Func<Vector, bool>? spawnDebris)
@@ -170,7 +199,8 @@ internal sealed class PararoidS38FreeMotion
             {
                 // $C9D9 allocates before drawing. Failed attempts still advance the action.
                 // Standalone trace replay assumes success when no content factory is supplied.
-                if (spawnDebris != null) spawnDebris(Origin);
+                if (spawnDebris != null)
+                    spawnDebris(Origin);
                 else
                 {
                     _ = draw();
@@ -189,7 +219,8 @@ internal sealed class PararoidS38FreeMotion
                 Step = 4;
             }
         }
-        else if (Step == 4 && --timer == 0) Step = 6;
+        else if (Step == 4 && --timer == 0)
+            Step = 6;
     }
 
     private bool Outside(Vector camera, int distance)
@@ -233,8 +264,16 @@ internal sealed class PararoidS38FreeMotion
         bool Solid(int px, int py) => collisionAt((px, py)).IsSolidBlock();
     }
 
-    private static int Boundary(int point, int sign) => (point & ~15) + (sign < 0 ? 16 : -1);
-    private void Face(int playerX) => Facing = playerX >= Origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
+    private static int Boundary(int point, int sign)
+    {
+        return (point & ~15) + (sign < 0 ? 16 : -1);
+    }
+
+    private void Face(int playerX)
+    {
+        Facing = playerX >= Origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
+    }
+
     private void Next()
     {
         Action = Program[Script + ++Cursor];
@@ -243,11 +282,11 @@ internal sealed class PararoidS38FreeMotion
     private void Set(int selector)
     {
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
-        animation.Set(scripts.Table, selector, scripts.Read);
+        Animation.Set(scripts.Table, selector, scripts.Read);
     }
     private void Animate()
     {
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
-        animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
+        Animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
     }
 }

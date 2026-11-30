@@ -114,10 +114,13 @@ public class EngineBinarySerializer : BinarySerializer
             base.WriteValue(type, value, acceptNonSerializable, ignoreItems, nullable);
     }
 
-    public override Type ResolveTypeName(string name) => Type.GetType(name,
+    public override Type ResolveTypeName(string name)
+    {
+        return Type.GetType(name,
         assemblyName => Assembly.Load(assemblyName),
         (assembly, typeName, ignoreCase) => BaseEngine.Engine?.Content.ResolveLegacyType(assembly?.GetName().Name, typeName)
             ?? (assembly != null ? assembly.GetType(typeName, false, ignoreCase) : Type.GetType(typeName, false, ignoreCase)), true);
+    }
 }
 #pragma warning restore CA2263 // Preferir sobrecarga genérica quando o tipo for conhecido
 #pragma warning restore IDE0079 // Remover a supressão desnecessária

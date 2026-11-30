@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Moq;
+using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
@@ -12,8 +12,10 @@ namespace XSharp.Tests;
 public sealed class X3ArmorCapsuleOverlayTests
 {
     private static readonly ArmorParts[] Parts = [ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs];
-    public static IEnumerable<object[]> Cases => from part in Parts from enhanced in new[] { false, true }
-        from outbound in new[] { false, true } select new object[] { part, enhanced, outbound };
+    public static IEnumerable<object[]> Cases => from part in Parts
+                                                 from enhanced in new[] { false, true }
+                                                 from outbound in new[] { false, true }
+                                                 select new object[] { part, enhanced, outbound };
 
     [Theory, MemberData(nameof(Cases))]
     public void SourceTimelinesPreserveEveryImageDurationRewardAndRemovalBoundary(ArmorParts part, bool enhanced, bool outbound)
@@ -32,22 +34,39 @@ public sealed class X3ArmorCapsuleOverlayTests
         Assert.Equal(sheet.GetProperty("graphics").GetProperty("request").GetInt32(), control.GraphicsRequest);
         Assert.Equal((0x60 + partIndex) * 2, control.GraphicsRequest);
         int start = outbound ? 2 : 7, entryIndex = 0, age = 0;
-        var rewards = new List<int>(); var sounds = new List<int>(); var terminal = new List<int>();
+        var rewards = new List<int>();
+        var sounds = new List<int>();
+        var terminal = new List<int>();
         for (int tick = 1; tick <= (outbound ? 15 : 75); tick++)
         {
             var step = control.Advance();
             Assert.Equal(!outbound && tick == 1, step.RequestGraphics);
             Assert.Equal(tick == start - 1, step.InitializePresentation);
-            if (step.SoundCommand != null) { Assert.Equal((byte)0x2B, step.SoundCommand); sounds.Add(tick); }
-            if (tick < start) { Assert.False(step.Draw); Assert.False(step.RequestReward); continue; }
+            if (step.SoundCommand != null)
+            {
+                Assert.Equal((byte) 0x2B, step.SoundCommand);
+                sounds.Add(tick);
+            }
+            if (tick < start)
+            {
+                Assert.False(step.Draw);
+                Assert.False(step.RequestReward);
+                continue;
+            }
             if (tick == (outbound ? 15 : 75))
             {
-                Assert.True(step.Remove); Assert.False(step.Draw); Assert.Equal((ushort)0xA0, step.PaletteResource);
-                Assert.False(control.Active); continue;
+                Assert.True(step.Remove);
+                Assert.False(step.Draw);
+                Assert.Equal((ushort) 0xA0, step.PaletteResource);
+                Assert.False(control.Active);
+                continue;
             }
             // Oracle uses the extracted receipt, not the generated runtime array.
             while (age >= entries[entryIndex].GetProperty("duration").GetInt32())
-            { age -= entries[entryIndex].GetProperty("duration").GetInt32(); entryIndex++; }
+            {
+                age -= entries[entryIndex].GetProperty("duration").GetInt32();
+                entryIndex++;
+            }
             var entry = entries[entryIndex];
             byte flags = entry.GetProperty("flags").GetByte();
             Assert.True(step.Draw);
@@ -55,8 +74,13 @@ public sealed class X3ArmorCapsuleOverlayTests
             Assert.Equal(flags, step.AnimationFlags);
             Assert.Equal((flags & 0x40) != 0, step.RequestReward);
             Assert.Equal((flags & 0x80) == 0, control.IsAcquisitionAnimation);
-            if (step.RequestReward) { rewards.Add(tick); Assert.Equal((ushort)0xA0, step.PaletteResource); }
-            if ((flags & 0x80) != 0) terminal.Add(tick);
+            if (step.RequestReward)
+            {
+                rewards.Add(tick);
+                Assert.Equal((ushort) 0xA0, step.PaletteResource);
+            }
+            if ((flags & 0x80) != 0)
+                terminal.Add(tick);
             age++;
         }
         Assert.Equal(outbound ? Array.Empty<int>() : new[] { 7 }, sounds);
@@ -79,23 +103,34 @@ public sealed class X3ArmorCapsuleOverlayTests
     }
 
     [Theory]
-    [InlineData(ArmorParts.Helmet, false)] [InlineData(ArmorParts.Arms, false)]
-    [InlineData(ArmorParts.Body, false)] [InlineData(ArmorParts.Legs, false)]
-    [InlineData(ArmorParts.Helmet, true)] [InlineData(ArmorParts.Arms, true)]
-    [InlineData(ArmorParts.Body, true)] [InlineData(ArmorParts.Legs, true)]
+    [InlineData(ArmorParts.Helmet, false)]
+    [InlineData(ArmorParts.Arms, false)]
+    [InlineData(ArmorParts.Body, false)]
+    [InlineData(ArmorParts.Legs, false)]
+    [InlineData(ArmorParts.Helmet, true)]
+    [InlineData(ArmorParts.Arms, true)]
+    [InlineData(ArmorParts.Body, true)]
+    [InlineData(ArmorParts.Legs, true)]
     public void HeldRewardFlagAcquiresOnceAtTheNativeMarkerAndPreservesMixedParts(ArmorParts part, bool enhanced)
     {
         var engine = new Mock<BaseEngine>().Object;
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
             new DemoGameManager("overlay", new LevelDefinition("stage", () => new MemoryStream())));
-        var equipment = new ArmorLoadout { Helmet = new(OriginalGame.X1), Arms = new(OriginalGame.X2),
-            Body = new(OriginalGame.X1), Legs = new(OriginalGame.X2) }.With(part, enhanced ? new(OriginalGame.X3) : null);
+        var equipment = new ArmorLoadout
+        {
+            Helmet = new(OriginalGame.X1),
+            Arms = new(OriginalGame.X2),
+            Body = new(OriginalGame.X1),
+            Legs = new(OriginalGame.X2)
+        }.With(part, enhanced ? new(OriginalGame.X3) : null);
         engine.EquipArmor(equipment);
-        var control = new X3ArmorCapsuleOverlayControl(part, enhanced); int acquired = 0;
+        var control = new X3ArmorCapsuleOverlayControl(part, enhanced);
+        int acquired = 0;
         for (int tick = 1; tick <= 75; tick++)
         {
             var update = control.Advance();
-            if (update.RequestReward && engine.TryAcquireX3ArmorCapsule(part, enhanced)) acquired++;
+            if (update.RequestReward && engine.TryAcquireX3ArmorCapsule(part, enhanced))
+                acquired++;
             Assert.Equal(tick < 70 ? equipment : equipment.With(part, new(OriginalGame.X3, enhanced)), engine.PlayerArmorEquipment);
         }
         Assert.Equal(1, acquired);

@@ -23,26 +23,35 @@ public abstract class Enemy : Sprite
     private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
     public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());
 
-    internal static OriginalGame GetDefaultSoundGame(Type type) => defaultSoundGames.GetOrAdd(type, static contentType =>
+    internal static OriginalGame GetDefaultSoundGame(Type type)
     {
-        if (contentType.GetCustomAttribute<NativeSoundGameAttribute>() is { } identity) return identity.Game;
+        return defaultSoundGames.GetOrAdd(type, static contentType =>
+    {
+        if (contentType.GetCustomAttribute<NativeSoundGameAttribute>() is { } identity)
+            return identity.Game;
         string assembly = contentType.Assembly.GetName().Name;
         return assembly.EndsWith(".X2", StringComparison.Ordinal) ? OriginalGame.X2
             : assembly.EndsWith(".X3", StringComparison.Ordinal) ? OriginalGame.X3 : OriginalGame.X1;
     });
+    }
 
     protected bool PlayNativeSound(byte command, string action, string context = "Common", bool deduplicate = false)
-        => Engine.PlayNativeSound(SoundGame, command, action, GetType().FullName, context, deduplicate);
+    {
+        return Engine.PlayNativeSound(SoundGame, command, action, GetType().FullName, context, deduplicate);
+    }
 
-    protected virtual byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte)0x11 : (byte)0x20;
+    protected virtual byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte) 0x11 : (byte) 0x20;
 
     public bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage)
     {
         var action = this is Bosses.Boss ? XSharp.Engine.Players.CommonAudioAction.BossDamage : XSharp.Engine.Players.CommonAudioAction.EnemyDamage;
-        if (damage <= 0 || Invincible) return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
+        if (damage <= 0 || Invincible)
+            return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
         bool punch = attacker is INativeWeaponAttack attack && attack.NativeWeaponIndex is 0x19 or 0x1A;
-        if (!punch && Health <= damage) return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
-        if (punch) action = XSharp.Engine.Players.CommonAudioAction.RideArmorPunch;
+        if (!punch && Health <= damage)
+            return Engine.HasCommonSound(action, SoundGame, NativeDamageCommand);
+        if (punch)
+            action = XSharp.Engine.Players.CommonAudioAction.RideArmorPunch;
         return Engine.PlayCommonSound(action, SoundGame, punch ? "Ride Armor punch impact" : "Nonlethal weapon damage", GetType().FullName,
             punch ? null : NativeDamageCommand);
     }
@@ -267,7 +276,8 @@ public abstract class Enemy : Sprite
         // attempting the visual allocation. A deferred effect spawn must neither
         // delay the cue nor repeat it, and a full visual pool must not suppress it.
         bool nativePlayed = Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, SoundGame, "Enemy explosion", GetType().FullName);
-        if (Engine.Entities.Count >= MAX_ENTITIES) return;
+        if (Engine.Entities.Count >= MAX_ENTITIES)
+            return;
         var effect = Engine.CreateExplosionEffect(Origin,
             nativePlayed ? Effects.ExplosionEffectSound.NONE : Effects.ExplosionEffectSound.ENEMY_DIE_1,
             nativeGame: SoundGame);

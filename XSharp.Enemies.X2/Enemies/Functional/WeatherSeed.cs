@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X2;
 
@@ -9,20 +9,29 @@ public sealed class WeatherSeed : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(WeatherSeed), new(EnemyMotion.Patrol, Health: 3, Damage: 1, Speed: 0));
     public override EnemyDefinition Definition => Data;
-    public bool Rainy { get; set; }
+    public bool Rainy
+    {
+        get; set;
+    }
     private bool hatched;
-    [Precache] internal static void Precache()
+    [Precache]
+    internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         // The weather branch selects Type values at runtime rather than Create<T> calls.
         Engine.PrecacheEntityAssets<Rightod>();
         Engine.PrecacheEntityAssets<Sabottein>();
     }
-    protected override void OnSpawn() { base.OnSpawn(); hatched = false; }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        hatched = false;
+    }
     protected override void OnThink()
     {
         base.OnThink();
-        if (UsesGenericController) return; // Hatching awaits its native controller review.
+        if (UsesGenericController)
+            return; // Hatching awaits its native controller review.
         if (!hatched && Landed)
         {
             hatched = true;

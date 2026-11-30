@@ -1,12 +1,12 @@
 using XSharp.Engine;
-using XSharp.Engine.Content;
-using XSharp.Serialization;
-using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Math.Fixed.Physics;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.Common;
 
@@ -14,21 +14,38 @@ namespace XSharp.Enemies.Common;
 /// Extracted actors stay idle until an actor-specific controller explicitly takes over.</summary>
 public abstract class ContentEnemy : Enemy
 {
-    public abstract EnemyDefinition Definition { get; }
+    public abstract EnemyDefinition Definition
+    {
+        get;
+    }
     /// <summary>Unreviewed extracted actors stay idle until an actor-specific controller opts in.
     /// This is not a claim of complete native parity for controllers that opt in.</summary>
     public virtual bool UsesGenericController => true;
     public override XSharp.Engine.Content.OriginalGame SoundGame => Enum.Parse<XSharp.Engine.Content.OriginalGame>(Definition.Art.Game, true);
-    public ushort Subtype { get; set; }
+    public ushort Subtype
+    {
+        get; set;
+    }
     private EnemyBrain brain = new();
     private EntityReference<Player> captured;
     private int captureAge;
     private bool capturedInputLock;
     [NotSerializable] private EnemyProfile activeProfile;
     private List<EntityReference<ContentEnemy>> children = [];
-    public Vector LaunchVelocity { get; set; }
-    protected virtual EnemyProfile SelectProfile() => Definition.Profile;
-    protected void RefreshProfile() => activeProfile = SelectProfile();
+    public Vector LaunchVelocity
+    {
+        get; set;
+    }
+    protected virtual EnemyProfile SelectProfile()
+    {
+        return Definition.Profile;
+    }
+
+    protected void RefreshProfile()
+    {
+        activeProfile = SelectProfile();
+    }
+
     protected EnemyProfile SimulationProfile => activeProfile ??= SelectProfile();
     public virtual int ControllerAge => brain.Age;
 
@@ -58,13 +75,30 @@ public abstract class ContentEnemy : Enemy
         brain.Reset(Origin, Direction.GetHorizontalSignal());
         captured = null;
         // A conservative engine drop distribution; native weapon/drop table parity is separate.
-        SmallHealthDropOdd = 5; SmallAmmoDropOdd = 5; NothingDropOdd = 90;
+        SmallHealthDropOdd = 5;
+        SmallAmmoDropOdd = 5;
+        NothingDropOdd = 90;
     }
 
-    public override FixedSingle GetGravity() => !UsesGenericController && EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
-    protected override Box GetHitbox() => Definition.Hitbox;
-    protected override Box GetCollisionBox() => Definition.Hitbox;
-    protected override FixedSingle GetCollisionBoxLegsHeight() => 4;
+    public override FixedSingle GetGravity()
+    {
+        return !UsesGenericController && EnemyBrain.UsesGravity(SimulationProfile.Motion) ? SimulationProfile.Gravity : 0;
+    }
+
+    protected override Box GetHitbox()
+    {
+        return Definition.Hitbox;
+    }
+
+    protected override Box GetCollisionBox()
+    {
+        return Definition.Hitbox;
+    }
+
+    protected override FixedSingle GetCollisionBoxLegsHeight()
+    {
+        return 4;
+    }
 
     protected override void OnThink()
     {
@@ -78,8 +112,13 @@ public abstract class ContentEnemy : Enemy
         if (captured is not null)
         {
             Player victim = captured;
-            if (victim is not { Alive: true } || ++captureAge >= 40) ReleasePlayer();
-            else { victim.Origin = Origin + (0, 18); victim.Velocity = Vector.NULL_VECTOR; }
+            if (victim is not { Alive: true } || ++captureAge >= 40)
+                ReleasePlayer();
+            else
+            {
+                victim.Origin = Origin + (0, 18);
+                victim.Velocity = Vector.NULL_VECTOR;
+            }
         }
     }
 
@@ -94,7 +133,8 @@ public abstract class ContentEnemy : Enemy
     {
         brain.AdvanceIdle();
         Velocity = Vector.NULL_VECTOR;
-        if (CurrentAnimationName != "Idle") CurrentAnimationName = "Idle";
+        if (CurrentAnimationName != "Idle")
+            CurrentAnimationName = "Idle";
         ReleasePlayer();
     }
 
@@ -110,7 +150,11 @@ public abstract class ContentEnemy : Enemy
 
     protected override void DoPhysics()
     {
-        if (UsesGenericController) { Velocity = Vector.NULL_VECTOR; return; }
+        if (UsesGenericController)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
         base.DoPhysics();
     }
 
@@ -120,7 +164,7 @@ public abstract class ContentEnemy : Enemy
         Vector muzzle = Origin + (Direction.GetHorizontalSignal() * 10, -4);
         if (p.ChildType is not null)
         {
-            var child = SpawnChild(p.ChildType, p.Attack == EnemyAttack.Lob ? muzzle : Origin + (0,12));
+            var child = SpawnChild(p.ChildType, p.Attack == EnemyAttack.Lob ? muzzle : Origin + (0, 12));
             if (child is not null && p.Attack == EnemyAttack.Lob)
             {
                 MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, p.Gravity, out Vector launch);
@@ -134,8 +178,12 @@ public abstract class ContentEnemy : Enemy
         FixedSingle gravity = 0;
         switch (p.Attack)
         {
-            case EnemyAttack.Horizontal: velocity = (Direction.GetHorizontalSignal() * p.ShotSpeed, 0); break;
-            case EnemyAttack.Drop: velocity = (0, p.ShotSpeed); break;
+            case EnemyAttack.Horizontal:
+                velocity = (Direction.GetHorizontalSignal() * p.ShotSpeed, 0);
+                break;
+            case EnemyAttack.Drop:
+                velocity = (0, p.ShotSpeed);
+                break;
             case EnemyAttack.Lob:
                 gravity = p.Gravity;
                 MovementUtil.GetObliqueLaunchVelocity(muzzle, target, p.ShotSpeed, gravity, out velocity);
@@ -151,8 +199,12 @@ public abstract class ContentEnemy : Enemy
     protected ContentEnemy SpawnChild(Type type, Vector origin)
     {
         children.RemoveAll(reference => reference.Target is not { Alive: true } || reference.Target.MarkedToRemove);
-        if (children.Count >= 4 || Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return null;
-        var child = (ContentEnemy)Engine.Entities.Create(type, new { Origin = origin }).Target;
+        if (children.Count >= 4 || Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8)
+            return null;
+        var child = (ContentEnemy) Engine.Entities.Create(type, new
+        {
+            Origin = origin
+        }).Target;
         child.Spawn();
         children.Add(Engine.Entities.GetReferenceTo(child));
         return child;
@@ -160,17 +212,22 @@ public abstract class ContentEnemy : Enemy
 
     protected override void OnBroke()
     {
-        if (!UsesGenericController && SimulationProfile.DeathChildType is {} type) SpawnChild(type, Origin);
+        if (!UsesGenericController && SimulationProfile.DeathChildType is { } type)
+            SpawnChild(type, Origin);
         base.OnBroke();
     }
 
     protected void Emit(Vector origin, Vector velocity, FixedSingle gravity)
     {
-        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8) return;
+        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8)
+            return;
         EnemyShot shot = Engine.Entities.Create<EnemyShot>(new
         {
-            Origin = origin, LaunchVelocity = velocity, Source = Engine.Entities.GetReferenceTo(this),
-            Acceleration = gravity, Returning = Definition.Profile.Attack == EnemyAttack.Returning,
+            Origin = origin,
+            LaunchVelocity = velocity,
+            Source = Engine.Entities.GetReferenceTo(this),
+            Acceleration = gravity,
+            Returning = Definition.Profile.Attack == EnemyAttack.Returning,
             Beam = Definition.Profile.Attack == EnemyAttack.Beam
         });
         shot.Configure(this);
@@ -180,7 +237,9 @@ public abstract class ContentEnemy : Enemy
 
     /// <summary>Per-actor cues for successfully created generic projectiles. Body/child controllers
     /// that queue a cue before allocation retain their own explicit call sites.</summary>
-    protected virtual void OnProjectileCreated(EnemyShot projectile) { }
+    protected virtual void OnProjectileCreated(EnemyShot projectile)
+    {
+    }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
@@ -189,7 +248,10 @@ public abstract class ContentEnemy : Enemy
         bool front = Direction == Direction.LEFT ? attacker.Origin.X <= Origin.X : attacker.Origin.X >= Origin.X;
         HitResponse previous = HitResponse;
         HitResponse = front ? HitResponse.REFLECT : HitResponse.ACCEPT;
-        try { return base.OnTakeDamage(attacker, ref damage); }
+        try
+        {
+            return base.OnTakeDamage(attacker, ref damage);
+        }
         finally { HitResponse = previous; }
     }
 
@@ -200,7 +262,8 @@ public abstract class ContentEnemy : Enemy
             captured is null && !player.InputLocked)
         {
             captured = Engine.Entities.GetReferenceTo(player);
-            capturedInputLock = player.InputLocked; captureAge = 0;
+            capturedInputLock = player.InputLocked;
+            captureAge = 0;
             player.InputLocked = true;
         }
     }
@@ -208,7 +271,8 @@ public abstract class ContentEnemy : Enemy
     private void ReleasePlayer()
     {
         Player victim = captured;
-        if (victim is not null) victim.InputLocked = capturedInputLock;
+        if (victim is not null)
+            victim.InputLocked = capturedInputLock;
         captured = null;
     }
 
@@ -222,14 +286,32 @@ public abstract class ContentEnemy : Enemy
 /// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
 public sealed class EnemyShot : Enemy
 {
-    public OriginalGame ProjectileSoundGame { get; set; }
+    public OriginalGame ProjectileSoundGame
+    {
+        get; set;
+    }
     public override OriginalGame SoundGame => ProjectileSoundGame;
-    public EntityReference<ContentEnemy> Source { get; set; }
-    public FixedSingle Acceleration { get; set; }
-    public bool Returning { get; set; }
-    public bool Beam { get; set; }
+    public EntityReference<ContentEnemy> Source
+    {
+        get; set;
+    }
+    public FixedSingle Acceleration
+    {
+        get; set;
+    }
+    public bool Returning
+    {
+        get; set;
+    }
+    public bool Beam
+    {
+        get; set;
+    }
     private int age;
-    public Vector LaunchVelocity { get; set; }
+    public Vector LaunchVelocity
+    {
+        get; set;
+    }
     private Box hitbox;
 
     public void Configure(ContentEnemy source)
@@ -241,7 +323,8 @@ public sealed class EnemyShot : Enemy
             throw new InvalidOperationException($"{source.Definition.Key} has no projectile frames; use an explicit child actor instead of its body sprite.");
         SpriteSheetName = source.Definition.Key;
         PaletteName = source.Definition.Key;
-        SetAnimationNames("Shot"); InitialAnimationName = "Shot";
+        SetAnimationNames("Shot");
+        InitialAnimationName = "Shot";
         var frame = art.Frames[art.Shot[0]];
         int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
         hitbox = new Box(-width / 2, -height / 2, width, height);
@@ -258,14 +341,25 @@ public sealed class EnemyShot : Enemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        age = 0; Velocity = LaunchVelocity;
-        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
-        Invincible = true; HitResponse = HitResponse.IGNORE;
+        age = 0;
+        Velocity = LaunchVelocity;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+        Invincible = true;
+        HitResponse = HitResponse.IGNORE;
         CurrentAnimationName = "Shot";
         Direction = Velocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
     }
-    public override FixedSingle GetGravity() => Acceleration;
-    protected override Box GetHitbox() => hitbox;
+    public override FixedSingle GetGravity()
+    {
+        return Acceleration;
+    }
+
+    protected override Box GetHitbox()
+    {
+        return hitbox;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -273,16 +367,26 @@ public sealed class EnemyShot : Enemy
         if (Returning && age > 24)
         {
             ContentEnemy owner = Source;
-            if (owner is not { Alive: true }) { Kill(); return; }
+            if (owner is not { Alive: true })
+            {
+                Kill();
+                return;
+            }
             Vector delta = owner.Origin - Origin;
-            if (delta.Length <= LaunchVelocity.Length) { Kill(); return; }
+            if (delta.Length <= LaunchVelocity.Length)
+            {
+                Kill();
+                return;
+            }
             Velocity = delta.Versor() * LaunchVelocity.Length;
         }
-        if (age >= (Beam ? 45 : 180)) Kill();
+        if (age >= (Beam ? 45 : 180))
+            Kill();
     }
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player);
-        if (!Beam) Kill();
+        if (!Beam)
+            Kill();
     }
 }

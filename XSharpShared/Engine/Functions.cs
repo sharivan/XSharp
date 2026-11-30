@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using XSharp.Engine.World;
+﻿using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 

@@ -7,19 +7,19 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private NativeSoundPlayback nativeSoundPlayback;
-    private float nativeSoundGain = 2.75f;
 
     /// <summary>Playback-only gain for extracted native effects. Set to 1 for the original capture level.
     /// Legacy effects and native music retain their existing mix levels.</summary>
     public float NativeSoundGain
     {
-        get => nativeSoundGain;
+        get;
         set
         {
-            if (!float.IsFinite(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value));
-            nativeSoundGain = value;
+            if (!float.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(value));
+            field = value;
         }
-    }
+    } = 2.75f;
 
     internal float GetSoundPlaybackGain(string relativePath)
     {
@@ -32,13 +32,16 @@ public abstract partial class BaseEngine
     public event Action<NativeSoundRequest> NativeSoundRequested;
 
     public bool HasNativeSoundAssets(OriginalGame game, string context = "Common")
-        => nativeSoundPlayback?.HasContext(game, context) == true;
+    {
+        return nativeSoundPlayback?.HasContext(game, context) == true;
+    }
 
     /// <summary>Loads and validates a native bank during level loading. Missing optional banks are
     /// remembered without probing the disk again during gameplay. Contexts must be single directory names.</summary>
     public bool PrecacheNativeSoundContext(OriginalGame game, string context = "Common")
     {
-        if (WaveStreamUtil == null) return false;
+        if (WaveStreamUtil == null)
+            return false;
         nativeSoundPlayback ??= new(this);
         return nativeSoundPlayback.Precache(game, context);
     }
@@ -52,7 +55,8 @@ public abstract partial class BaseEngine
             throw new ArgumentOutOfRangeException(nameof(channelIndex));
         var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate) { ChannelIndex = channelIndex };
         NativeSoundRequested?.Invoke(request);
-        if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count < 8) return false;
+        if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count < 8)
+            return false;
         return nativeSoundPlayback?.Play(request) == true;
     }
 

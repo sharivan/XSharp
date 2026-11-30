@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace XSharp.Engine.Entities.Logical;
+﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalSwitchEvent(LogicalSwitch source);
 

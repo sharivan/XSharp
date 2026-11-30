@@ -31,7 +31,11 @@ public sealed class Mmx2RuntimeResearchTests
     }
 
     [Theory]
-    [InlineData("")] [InlineData("mmx2-us-1.0")] [InlineData("BDF02761180720AB88DEEB5AD0DE162019FDBF54D87DFDAEF569337B9CBD415A")]
-    public void RejectsUnverifiedRevisions(string hash) =>
+    [InlineData("")]
+    [InlineData("mmx2-us-1.0")]
+    [InlineData("BDF02761180720AB88DEEB5AD0DE162019FDBF54D87DFDAEF569337B9CBD415A")]
+    public void RejectsUnverifiedRevisions(string hash)
+    {
         Assert.Throws<ArgumentException>(() => Mmx2RuntimeResearch.GetSymbols(hash));
+    }
 }

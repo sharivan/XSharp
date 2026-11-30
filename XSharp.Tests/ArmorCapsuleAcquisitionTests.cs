@@ -22,9 +22,9 @@ public sealed class ArmorCapsuleAcquisitionTests
     public static IEnumerable<object[]> Cases()
     {
         foreach (OriginalGame game in Enum.GetValues<OriginalGame>())
-        foreach (string profile in new[] { "custom", "x1", "x2", "x3" })
-        foreach (ArmorParts slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
-            yield return new object[] { game, profile, slot };
+            foreach (string profile in new[] { "custom", "x1", "x2", "x3" })
+                foreach (ArmorParts slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+                    yield return new object[] { game, profile, slot };
     }
 
     [Theory]
@@ -46,7 +46,10 @@ public sealed class ArmorCapsuleAcquisitionTests
     public void X2AcquisitionFillsItsNativeResourceOnceWithoutChangingItsSelection(ArmorParts slot, string id, int capacity)
     {
         var engine = Host("custom");
-        engine.RegisterSpecialWeapon(new(id, "Native capsule reward", capacity, 0) { InitialEnergy = 0 }, _ => false);
+        engine.RegisterSpecialWeapon(new(id, "Native capsule reward", capacity, 0)
+        {
+            InitialEnergy = 0
+        }, _ => false);
         Assert.True(engine.TryAcquireArmorCapsule(OriginalGame.X2, slot));
         Assert.Equal(capacity, engine.GetWeaponEnergy(id));
         Assert.Null(engine.SelectedSpecialWeapon);
@@ -56,10 +59,12 @@ public sealed class ArmorCapsuleAcquisitionTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
     public void ChipRequestsAreRejectedForOtherGamesWithoutMutatingEquipment(OriginalGame game)
     {
-        var engine = Host("x3"); var before = engine.PlayerArmorEquipment;
+        var engine = Host("x3");
+        var before = engine.PlayerArmorEquipment;
         Assert.Throws<ArgumentException>(() => engine.TryAcquireArmorCapsule(game, ArmorParts.Arms, true));
         Assert.Equal(before, engine.PlayerArmorEquipment);
     }

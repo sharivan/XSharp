@@ -7,15 +7,42 @@ namespace XSharp.Engine.IO;
 /// assets; the engine has no reference to the ROM decoder or its implementation.</summary>
 public interface IRomLevelRuntime : IDisposable
 {
-    byte Type { get; }
-    ushort Level { get; }
-    ushort Point { get; }
-    int ObjLoad { get; }
-    int TileLoad { get; }
-    int PalLoad { get; }
-    Vector CharacterPos { get; }
-    Vector CameraPos { get; }
-    byte TeleportCollisionDelay { get; }
+    byte Type
+    {
+        get;
+    }
+    ushort Level
+    {
+        get;
+    }
+    ushort Point
+    {
+        get;
+    }
+    int ObjLoad
+    {
+        get;
+    }
+    int TileLoad
+    {
+        get;
+    }
+    int PalLoad
+    {
+        get;
+    }
+    Vector CharacterPos
+    {
+        get;
+    }
+    Vector CameraPos
+    {
+        get;
+    }
+    byte TeleportCollisionDelay
+    {
+        get;
+    }
     bool LoadNewRom(string path);
     void Init();
     byte CheckROM();

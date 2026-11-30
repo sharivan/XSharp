@@ -1,12 +1,15 @@
-using XSharp.Engine.Collision;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-internal enum PararoidS38OpeningPhase { Waiting, Assembling, Rising, Falling, Settling, Handoff }
+internal enum PararoidS38OpeningPhase
+{
+    Waiting, Assembling, Rising, Falling, Settling, Handoff
+}
 
 /// <summary>The subtype-0 opening before control passes to the linked junk actor.</summary>
 [XSharp.Serialization.Serializable]
@@ -15,17 +18,18 @@ internal sealed class PararoidS38Opening(Vector placement)
     private const int FlightSpeed = 0x140;
     private const int Gravity = 0x30;
     private static readonly OriginalAnimationMetadata Scripts = PararoidS38.Data.Art.OriginalAnimation;
-    private readonly Vector placement = placement;
-    private readonly NativeSpriteAnimation animation = new();
     private int upwardSpeed;
     private int settlingUpdates;
 
-    internal PararoidS38OpeningPhase Phase { get; private set; }
-    internal Vector Placement => placement;
+    internal PararoidS38OpeningPhase Phase
+    {
+        get; private set;
+    }
+    internal Vector Placement { get; } = placement;
     internal Vector Origin { get; private set; } = placement;
     internal Vector Velocity => Phase == PararoidS38OpeningPhase.Waiting ? Vector.NULL_VECTOR :
         (FixedSingle.FromSubpixels(FlightSpeed), FixedSingle.FromSubpixels(-upwardSpeed));
-    internal NativeSpriteAnimation Animation => animation;
+    internal NativeSpriteAnimation Animation { get; } = new();
 
     internal byte Advance(FixedSingle? playerX, FixedSingle cameraX, Func<Vector, CollisionData> collisionAt)
     {
@@ -33,19 +37,20 @@ internal sealed class PararoidS38Opening(Vector placement)
         switch (Phase)
         {
             case PararoidS38OpeningPhase.Waiting:
-                if (playerX is not { } x || x <= placement.X - 128 || cameraX < placement.X - 160)
+                if (playerX is not { } x || x <= Placement.X - 128 || cameraX < Placement.X - 160)
                     return 0;
                 // $01:C834 initializes motion, then advances the animation twice.
                 Phase = PararoidS38OpeningPhase.Assembling;
-                Origin = placement - (32, 0);
+                Origin = Placement - (32, 0);
                 upwardSpeed = 0x400;
                 Set(0x13);
                 cue = 0x75;
                 AdvanceAnimation();
                 break;
             case PararoidS38OpeningPhase.Assembling:
-                if ((animation.Flags & 0x40) != 0) cue = 0x75;
-                if ((animation.Flags & 0x80) != 0)
+                if ((Animation.Flags & 0x40) != 0)
+                    cue = 0x75;
+                if ((Animation.Flags & 0x80) != 0)
                 {
                     Phase = PararoidS38OpeningPhase.Rising;
                     Set(0x0D);
@@ -71,7 +76,8 @@ internal sealed class PararoidS38Opening(Vector placement)
                 }
                 break;
             case PararoidS38OpeningPhase.Settling:
-                if (--settlingUpdates == 0) Phase = PararoidS38OpeningPhase.Handoff;
+                if (--settlingUpdates == 0)
+                    Phase = PararoidS38OpeningPhase.Handoff;
                 break;
             case PararoidS38OpeningPhase.Handoff:
                 return 0;
@@ -86,6 +92,13 @@ internal sealed class PararoidS38Opening(Vector placement)
         Origin += Velocity;
     }
 
-    private void Set(int selector) => animation.Set(Scripts.Table, selector, Scripts.Read);
-    private void AdvanceAnimation() => animation.Advance(Scripts.Table & 0xFF0000, Scripts.Read);
+    private void Set(int selector)
+    {
+        Animation.Set(Scripts.Table, selector, Scripts.Read);
+    }
+
+    private void AdvanceAnimation()
+    {
+        Animation.Advance(Scripts.Table & 0xFF0000, Scripts.Read);
+    }
 }

@@ -13,30 +13,43 @@ public sealed class X2BusterControl
 {
     private NativeAnimation animation = new();
     private byte id, routine, state, substate, pose;
-    private bool right, alive, canDamage, initializedAnimation;
+    private bool right, canDamage, initializedAnimation;
     private int x, y;
     private short vx;
-    private Vector impact;
-    public bool Alive => alive;
-    public bool CanDamage => alive && canDamage;
+
+    public bool Alive
+    {
+        get; private set;
+    }
+    public bool CanDamage => Alive && canDamage;
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
-        (id is 0 or 6) && !canDamage && routine==2 ? impact.Y : 0);
-    public Vector ImpactPoint => impact;
+        (id is 0 or 6) && !canDamage && routine == 2 ? ImpactPoint.Y : 0);
+    public Vector ImpactPoint { get; private set;
+    }
     public X2BusterState OriginalState => new(id, routine, state, substate, pose, CanDamage,
-        initializedAnimation ? animation.Remaining : (byte)0, initializedAnimation ? animation.Flags : (byte)0,
-        initializedAnimation ? animation.Frame : (byte)0, initializedAnimation ? animation.Address : (ushort)0);
+        initializedAnimation ? animation.Remaining : (byte) 0, initializedAnimation ? animation.Flags : (byte) 0,
+        initializedAnimation ? animation.Frame : (byte) 0, initializedAnimation ? animation.Address : (ushort) 0);
 
     public void Initialize(byte weaponId, byte poseIndex, bool facingRight, Vector position)
     {
-        if (weaponId is not (0 or 1 or 3 or 6)) throw new ArgumentOutOfRangeException(nameof(weaponId));
-        if (poseIndex > 126 || (poseIndex & 1) != 0) throw new ArgumentOutOfRangeException(nameof(poseIndex));
-        id = weaponId; pose = poseIndex; right = facingRight;
-        x = position.X.RawValue >> 8; y = position.Y.RawValue >> 8;
-        routine = 2; state = substate = 0; alive = true; canDamage = id != 3;
-        vx = (short)((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
+        if (weaponId is not (0 or 1 or 3 or 6))
+            throw new ArgumentOutOfRangeException(nameof(weaponId));
+        if (poseIndex > 126 || (poseIndex & 1) != 0)
+            throw new ArgumentOutOfRangeException(nameof(poseIndex));
+        id = weaponId;
+        pose = poseIndex;
+        right = facingRight;
+        x = position.X.RawValue >> 8;
+        y = position.Y.RawValue >> 8;
+        routine = 2;
+        state = substate = 0;
+        Alive = true;
+        canDamage = id != 3;
+        vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
         initializedAnimation = id != 3;
-        if (initializedAnimation) animation.Set(id == 1 ? (byte)14 : (byte)8, id == 1 ? (byte)0 : (byte)4);
+        if (initializedAnimation)
+            animation.Set(id == 1 ? (byte) 14 : (byte) 8, id == 1 ? (byte) 0 : (byte) 4);
     }
     public static Vector GunOrigin(Vector player, byte poseIndex, bool facingRight)
     {
@@ -52,13 +65,19 @@ public sealed class X2BusterControl
             {
                 int index = state == 0 ? animation.Flags & 127 : 16;
                 var data = BusterAnimationData.SemiHitboxes;
-                dx = (sbyte)data[index]; dy = (sbyte)data[index + 1]; halfX = data[index + 2]; halfY = data[index + 3];
+                dx = (sbyte) data[index];
+                dy = (sbyte) data[index + 1];
+                halfX = data[index + 2];
+                halfY = data[index + 3];
             }
             else if (id == 3 && initializedAnimation)
             {
                 int index = (animation.Flags & 15) * 4;
                 var data = BusterAnimationData.ChargedHitboxes;
-                dx = (sbyte)data[index]; dy = (sbyte)data[index + 1]; halfX = data[index + 2]; halfY = data[index + 3];
+                dx = (sbyte) data[index];
+                dy = (sbyte) data[index + 1];
+                halfX = data[index + 2];
+                halfY = data[index + 3];
             }
             return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
         }
@@ -66,114 +85,184 @@ public sealed class X2BusterControl
     /// <summary>$08:D865 uses inclusive integer hitbox edges after applying native offsets.</summary>
     public static bool Intersects(Box first, Box second)
     {
-        first = first.RoundOriginToFloor(); second = second.RoundOriginToFloor();
+        first = first.RoundOriginToFloor();
+        second = second.RoundOriginToFloor();
         return first.Left <= second.Right && first.Right >= second.Left && first.Top <= second.Bottom && first.Bottom >= second.Top;
     }
     /// <summary>$08:E191 places the contact at half the inclusive overlap, measured from the enemy's nearest edge.</summary>
     public static Vector ContactPoint(Box enemy, Box weapon, Vector weaponOrigin)
     {
-        enemy = enemy.RoundOriginToFloor(); weapon = weapon.RoundOriginToFloor();
+        enemy = enemy.RoundOriginToFloor();
+        weapon = weapon.RoundOriginToFloor();
         int Axis(int ownCenter, int ownHalf, int otherCenter, int otherHalf, int fallback)
         {
             int overlap = ownHalf + otherHalf - System.Math.Abs(ownCenter - otherCenter) + 1;
-            if (otherHalf < overlap) return fallback;
+            if (otherHalf < overlap)
+                return fallback;
             int halfOverlap = overlap >> 1;
             return ownCenter < otherCenter ? ownCenter + ownHalf - halfOverlap : ownCenter - ownHalf + halfOverlap;
         }
-        return new Vector(Axis(enemy.Center.X.Floor(), enemy.Width.Floor()/2, weapon.Center.X.Floor(), weapon.Width.Floor()/2, weaponOrigin.X.Floor()),
-            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor()/2, weapon.Center.Y.Floor(), weapon.Height.Floor()/2, weaponOrigin.Y.Floor()));
+        return new Vector(Axis(enemy.Center.X.Floor(), enemy.Width.Floor() / 2, weapon.Center.X.Floor(), weapon.Width.Floor() / 2, weaponOrigin.X.Floor()),
+            Axis(enemy.Center.Y.Floor(), enemy.Height.Floor() / 2, weapon.Center.Y.Floor(), weapon.Height.Floor() / 2, weaponOrigin.Y.Floor()));
     }
     public void Hit(bool lethal, Vector contact)
     {
-        if (!CanDamage) return;
-        routine = lethal ? (byte)6 : (byte)8;
-        if (!lethal) state = substate = 0; // The native nonlethal hit path restarts the impact dispatcher.
+        if (!CanDamage)
+            return;
+        routine = lethal ? (byte) 6 : (byte) 8;
+        if (!lethal)
+            state = substate = 0; // The native nonlethal hit path restarts the impact dispatcher.
         canDamage = false;
-        impact = contact;
+        ImpactPoint = contact;
     }
     /// <summary>Reflection enters native routine4. Lemons bounce; semi/full
     /// charges use their stationary selector3 burst at the overlap contact.</summary>
-    public bool Reflect() => Reflect(Origin);
+    public bool Reflect()
+    {
+        return Reflect(Origin);
+    }
+
     public bool Reflect(Vector contact)
     {
-        if(!CanDamage)return false;
-        canDamage=false;routine=4;state=substate=0;impact=contact;return true;
+        if (!CanDamage)
+            return false;
+        canDamage = false;
+        routine = 4;
+        state = substate = 0;
+        ImpactPoint = contact;
+        return true;
     }
     public void Step(Vector player, int cameraX, int cameraY)
     {
-        if (!alive) return;
+        if (!Alive)
+            return;
         if (id is 0 or 6)
         {
-            if (routine is 6 or 8) { alive = false; return; }
-            if(routine==4)
+            if (routine is 6 or 8)
             {
-                vx=unchecked((short)-vx);impact=(0,-3);routine=2;return;
+                Alive = false;
+                return;
             }
-            short movingVx = unchecked((short)(vx + (id == 0 && canDamage ? (right ? 64 : -64) : 0)));
+            if (routine == 4)
+            {
+                vx = unchecked((short) -vx);
+                ImpactPoint = (0, -3);
+                routine = 2;
+                return;
+            }
+            short movingVx = unchecked((short) (vx + (id == 0 && canDamage ? (right ? 64 : -64) : 0)));
             Move(movingVx);
-            if(!canDamage)y=Wrap(y+(impact.Y.RawValue>>8));
-            vx = (short)System.Math.Clamp((int)movingVx, -1536, 1536);
-            if (!InBounds(cameraX, cameraY)) { alive = false; return; }
-            animation.Advance(); return;
+            if (!canDamage)
+                y = Wrap(y + (ImpactPoint.Y.RawValue >> 8));
+            vx = (short) System.Math.Clamp((int) movingVx, -1536, 1536);
+            if (!InBounds(cameraX, cameraY))
+            {
+                Alive = false;
+                return;
+            }
+            animation.Advance();
+            return;
         }
-        if (routine == 6) { routine = 2; canDamage = true; }
+        if (routine == 6)
+        {
+            routine = 2;
+            canDamage = true;
+        }
         if (routine == 4)
         {
-            if(state == 0)
+            if (state == 0)
             {
-                x=(impact.X.Floor()<<8)|(x&255);y=(impact.Y.Floor()<<8)|(y&255);
-                state=2;canDamage=false;
-                animation.Set(id == 1 ? (byte)14 : (byte)158,3);initializedAnimation=true;
+                x = (ImpactPoint.X.Floor() << 8) | (x & 255);
+                y = (ImpactPoint.Y.Floor() << 8) | (y & 255);
+                state = 2;
+                canDamage = false;
+                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 3);
+                initializedAnimation = true;
             }
-            else if(animation.Marker) { routine=8;state=4; }
-            else animation.Advance();
+            else if (animation.Marker)
+            {
+                routine = 8;
+                state = 4;
+            }
+            else
+                animation.Advance();
             return;
         }
         if (routine == 8)
         {
             if (state == 0)
             {
-                x = (impact.X.Floor() << 8) | (x & 255); y = (impact.Y.Floor() << 8) | (y & 255);
-                state = 2; canDamage = false;
-                animation.Set(id == 1 ? (byte)14 : (byte)158, 2); initializedAnimation = true;
+                x = (ImpactPoint.X.Floor() << 8) | (x & 255);
+                y = (ImpactPoint.Y.Floor() << 8) | (y & 255);
+                state = 2;
+                canDamage = false;
+                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 2);
+                initializedAnimation = true;
             }
             else if (state == 2)
             {
-                if (animation.Marker) state = 4;
+                if (animation.Marker)
+                    state = 4;
                 animation.Advance();
             }
-            else alive = false;
+            else
+                Alive = false;
             return;
         }
         if (state == 0)
         {
             if (substate == 0)
             {
-                substate = 1; canDamage = true;
-                animation.Set(id == 1 ? (byte)14 : (byte)158, 0); initializedAnimation = true;
+                substate = 1;
+                canDamage = true;
+                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 0);
+                initializedAnimation = true;
             }
-            if (animation.Marker) { state = 2; substate = 0; }
+            if (animation.Marker)
+            {
+                state = 2;
+                substate = 0;
+            }
             animation.Advance();
             var origin = GunOrigin(player, pose, right);
             x = (origin.X.Floor() << 8) | (x & 255);
             // $01:88ED skips the Y write for id01 only. Full id03 preparation
             // follows the player's integer Y too, retaining the slot fraction.
-            if (id == 3) y = (origin.Y.Floor() << 8) | (y & 255);
+            if (id == 3)
+                y = (origin.Y.Floor() << 8) | (y & 255);
         }
         else
         {
             if (substate == 0)
             {
-                substate = 1; canDamage = true;
-                vx = (short)((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
-                animation.Set(id == 1 ? (byte)14 : (byte)158, 1);
-                if (id == 3) return;
+                substate = 1;
+                canDamage = true;
+                vx = (short) ((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
+                animation.Set(id == 1 ? (byte) 14 : (byte) 158, 1);
+                if (id == 3)
+                    return;
             }
-            Move(vx); animation.Advance();
+            Move(vx);
+            animation.Advance();
         }
-        if (!InBounds(cameraX, cameraY)) { routine = 8; state = 4; canDamage = false; }
+        if (!InBounds(cameraX, cameraY))
+        {
+            routine = 8;
+            state = 4;
+            canDamage = false;
+        }
     }
-    private void Move(short speed) { x = Wrap(x + speed); }
-    private bool InBounds(int cameraX, int cameraY) => unchecked((ushort)((x >> 8) - cameraX + 32)) < 320 && unchecked((ushort)((y >> 8) - cameraY + 16)) < 256;
-    private static int Wrap(int value) => (value << 8) >> 8;
+    private void Move(short speed)
+    {
+        x = Wrap(x + speed);
+    }
+    private bool InBounds(int cameraX, int cameraY)
+    {
+        return unchecked((ushort) ((x >> 8) - cameraX + 32)) < 320 && unchecked((ushort) ((y >> 8) - cameraY + 16)) < 256;
+    }
+
+    private static int Wrap(int value)
+    {
+        return (value << 8) >> 8;
+    }
 }

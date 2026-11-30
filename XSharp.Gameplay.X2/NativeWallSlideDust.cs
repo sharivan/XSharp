@@ -1,4 +1,3 @@
-using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Parity;
@@ -25,22 +24,38 @@ public class NativeWallSlideDust : SpriteEffect
     public NativeWallSlideDust() : this(0) { }
     protected NativeWallSlideDust(byte animationId) : this(23, animationId) { }
     protected NativeWallSlideDust(byte sheet, byte animationId) => animation = new(sheet, animationId);
-    public bool FacingRight { get; set; }
+    public bool FacingRight
+    {
+        get; set;
+    }
     public ushort NativeSlotAddress => slot.Address;
     public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
-    internal void AssignSlot(SnesObjectSlot value) => slot = value;
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Effects"; SetAnimationNames(VisualAnimation); }
+    internal void AssignSlot(SnesObjectSlot value)
+    {
+        slot = value;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X Effects";
+        SetAnimationNames(VisualAnimation);
+    }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); KillOnOffscreen = false;
+        base.OnSpawn();
+        KillOnOffscreen = false;
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
-        animation.Set(AnimationSheet,AnimationId);
-        if(AdvanceAnimationOnSpawn) animation.Advance();
-        SetCurrentAnimationByName(VisualAnimation, VisualFrame); Animating = false;
+        animation.Set(AnimationSheet, AnimationId);
+        if (AdvanceAnimationOnSpawn)
+            animation.Advance();
+        SetCurrentAnimationByName(VisualAnimation, VisualFrame);
+        Animating = false;
     }
     protected override void OnPostSpawn()
     {
-        base.OnPostSpawn(); Origin = slot.ApplyFractions(Origin);
+        base.OnPostSpawn();
+        Origin = slot.ApplyFractions(Origin);
         // Generic dust/spark initialization only selects animation. Impact flashes
         // continue into their controller and D859 during that same initialization.
         Visible = AdvanceAnimationOnSpawn && InsideDrawWindow();
@@ -48,20 +63,38 @@ public class NativeWallSlideDust : SpriteEffect
     protected override void OnThink()
     {
         base.OnThink();
-        if (EndsBeforeAnimationAdvance && animation.Marker) { Kill(); return; }
+        if (EndsBeforeAnimationAdvance && animation.Marker)
+        {
+            Kill();
+            return;
+        }
         animation.Advance();
-        if(!EndsBeforeAnimationAdvance && animation.Marker && animation.Remaining==1) { Kill(); return; }
+        if (!EndsBeforeAnimationAdvance && animation.Marker && animation.Remaining == 1)
+        {
+            Kill();
+            return;
+        }
         SetCurrentAnimationByName(VisualAnimation, VisualFrame);
         Animating = false;
         SyncVisibility();
     }
-    protected void SyncVisibility() => Visible = InsideDrawWindow();
-    private bool InsideDrawWindow() => unchecked((ushort)(Origin.X.Floor()-Engine.Camera.Left.Floor()+32))<320 &&
-        unchecked((ushort)(Origin.Y.Floor()-Engine.Camera.Top.Floor()+16))<256;
-    protected override void DoPhysics() { }
+    protected void SyncVisibility()
+    {
+        Visible = InsideDrawWindow();
+    }
+
+    private bool InsideDrawWindow()
+    {
+        return unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 32)) < 320 &&
+            unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16)) < 256;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
     protected override void OnDeath()
     {
-        SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool.Release(Index,Origin);
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool.Release(Index, Origin);
         base.OnDeath();
     }
 }

@@ -31,5 +31,8 @@ public interface ICameraConstraintRequestObserver
     void OnCameraConstraintsRequested(Box bounds);
 
     /// <summary>Unchanged edges may still be interpolating; policies retain their previous requested destinations.</summary>
-    void OnCameraConstraintsRequested(CameraConstraintRequest request) => OnCameraConstraintsRequested(request.Bounds);
+    void OnCameraConstraintsRequested(CameraConstraintRequest request)
+    {
+        OnCameraConstraintsRequested(request.Bounds);
+    }
 }

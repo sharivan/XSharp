@@ -1,5 +1,4 @@
 ﻿using System;
-using XSharp.Math.Fixed;
 
 namespace XSharp.Math.Fixed.Geometry;
 

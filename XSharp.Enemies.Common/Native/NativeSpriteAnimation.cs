@@ -5,39 +5,53 @@ namespace XSharp.Enemies.Common.Native;
 [XSharp.Serialization.Serializable]
 public sealed class NativeSpriteAnimation
 {
-    public ushort ScriptAddress { get; private set; }
-    public byte Remaining { get; private set; }
-    public byte Flags { get; private set; }
-    public byte Frame { get; private set; }
+    public ushort ScriptAddress
+    {
+        get; private set;
+    }
+    public byte Remaining
+    {
+        get; private set;
+    }
+    public byte Flags
+    {
+        get; private set;
+    }
+    public byte Frame
+    {
+        get; private set;
+    }
 
     /// <summary>Consume controller-owned event bits without clearing the script loop/end marker.</summary>
     public byte ConsumeEventFlags(byte mask = 0x7F)
     {
-        byte consumed = (byte)(Flags & mask & 0x7F);
-        Flags = (byte)(Flags & ~consumed);
+        byte consumed = (byte) (Flags & mask & 0x7F);
+        Flags = (byte) (Flags & ~consumed);
         return consumed;
     }
 
     public void Set(int tableAddress, int selector, Func<int, bool, int> read)
     {
-        ushort pointer = (ushort)(tableAddress + read(tableAddress + selector * 2, false));
+        ushort pointer = (ushort) (tableAddress + read(tableAddress + selector * 2, false));
         ReadFrame(tableAddress & 0xFF0000, pointer, read);
     }
 
     public void Advance(int bank, Func<int, bool, int> read)
     {
         Remaining--;
-        if (Remaining != 0) return;
-        ushort pointer = (ushort)(ScriptAddress + 3);
-        if ((Flags & 128) != 0) pointer = (ushort)(pointer + (short)read(bank | pointer, false));
+        if (Remaining != 0)
+            return;
+        ushort pointer = (ushort) (ScriptAddress + 3);
+        if ((Flags & 128) != 0)
+            pointer = (ushort) (pointer + (short) read(bank | pointer, false));
         ReadFrame(bank, pointer, read);
     }
 
     private void ReadFrame(int bank, ushort pointer, Func<int, bool, int> read)
     {
         ScriptAddress = pointer;
-        Remaining = (byte)read(bank | pointer, true);
-        Flags = (byte)read(bank | (ushort)(pointer + 1), true);
-        Frame = (byte)(read(bank | (ushort)(pointer + 2), true) & 127);
+        Remaining = (byte) read(bank | pointer, true);
+        Flags = (byte) read(bank | (ushort) (pointer + 1), true);
+        Frame = (byte) (read(bank | (ushort) (pointer + 2), true) & 127);
     }
 }

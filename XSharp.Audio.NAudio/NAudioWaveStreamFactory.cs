@@ -12,7 +12,8 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
         string temporary = Path.Combine(Path.GetTempPath(), "XSharp.Audio-" + Guid.NewGuid().ToString("N") + ".encoded");
         try
         {
-            using (var file = File.Create(temporary)) stream.CopyTo(file);
+            using (var file = File.Create(temporary))
+                stream.CopyTo(file);
             return FromFile(temporary);
         }
         finally { File.Delete(temporary); }
@@ -22,7 +23,8 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
     {
         using var header = File.OpenRead(path);
         Span<byte> magic = stackalloc byte[4];
-        if (header.Read(magic) != 4) throw new InvalidDataException("Truncated audio file.");
+        if (header.Read(magic) != 4)
+            throw new InvalidDataException("Truncated audio file.");
         using var cache = new PcmCache();
         WaveFormat format;
         if (magic.SequenceEqual("RIFF"u8))
@@ -58,22 +60,24 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
             int count;
             while (remaining > 0 && (count = reader.ReadSamples(buffer, 0, buffer.Length)) > 0)
             {
-                int offset = (int)System.Math.Min(skip, count);
+                int offset = (int) System.Math.Min(skip, count);
                 skip -= offset;
-                int take = (int)System.Math.Min(count - offset, remaining);
+                int take = (int) System.Math.Min(count - offset, remaining);
                 int samples = take / sizeof(float);
                 for (int i = 0; i < samples; i++)
                 {
                     float sample = BitConverter.ToSingle(buffer, offset + i * sizeof(float));
-                    int value = (int)System.Math.Clamp(System.Math.Round(sample * 32768.0), short.MinValue, short.MaxValue);
-                    System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(pcm16.AsSpan(i * 2, 2), (short)value);
+                    int value = (int) System.Math.Clamp(System.Math.Round(sample * 32768.0), short.MinValue, short.MaxValue);
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(pcm16.AsSpan(i * 2, 2), (short) value);
                 }
                 cache.Write(pcm16, samples * sizeof(short));
                 remaining -= take;
             }
-            if (gapless != null && remaining != 0) throw new InvalidDataException("Truncated gapless MP3.");
+            if (gapless != null && remaining != 0)
+                throw new InvalidDataException("Truncated gapless MP3.");
         }
-        else throw new NotSupportedException("Supported audio files are PCM WAV, FLAC and MP3.");
+        else
+            throw new NotSupportedException("Supported audio files are PCM WAV, FLAC and MP3.");
         return new NAudioWaveStream(new RawSourceWaveStream(cache.Detach(format.BlockAlign), format));
     }
 
@@ -81,13 +85,15 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
     {
         byte[] buffer = new byte[65536 - 65536 % reader.WaveFormat.BlockAlign];
         int count;
-        while ((count = reader.Read(buffer, 0, buffer.Length)) > 0) cache.Write(buffer, count);
+        while ((count = reader.Read(buffer, 0, buffer.Length)) > 0)
+            cache.Write(buffer, count);
     }
 
     public override long TimeToBytePosition(IWaveStream stream, double time)
     {
-        if (!double.IsFinite(time) || time < 0) throw new ArgumentOutOfRangeException(nameof(time));
-        long frames = checked((long)(time * stream.SampleRate));
+        if (!double.IsFinite(time) || time < 0)
+            throw new ArgumentOutOfRangeException(nameof(time));
+        long frames = checked((long) (time * stream.SampleRate));
         return checked(frames * stream.BlockAlign);
     }
 
@@ -104,7 +110,11 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
                 string file = Path.Combine(Path.GetTempPath(), "XSharp.Audio-" + Guid.NewGuid().ToString("N") + ".pcm");
                 var disk = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read,
                     65536, FileOptions.DeleteOnClose | FileOptions.RandomAccess);
-                try { stream.Position = 0; stream.CopyTo(disk); }
+                try
+                {
+                    stream.Position = 0;
+                    stream.CopyTo(disk);
+                }
                 catch { disk.Dispose(); throw; }
                 stream.Dispose();
                 stream = disk;
@@ -120,6 +130,9 @@ public class NAudioWaveStreamFactory : WaveStreamFactory
             stream = null;
             return result;
         }
-        public void Dispose() => stream?.Dispose();
+        public void Dispose()
+        {
+            stream?.Dispose();
+        }
     }
 }

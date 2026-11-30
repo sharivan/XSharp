@@ -10,10 +10,12 @@ foreach (string path in args.SelectMany(a => Directory.Exists(a) ? Directory.Enu
     foreach (var state in resourceStates)
     {
         var snapshot = level.ForResources(state);
-        if (checkedSnapshots.Add(snapshot)) snapshot.ValidateForRuntime();
+        if (checkedSnapshots.Add(snapshot))
+            snapshot.ValidateForRuntime();
         states++;
     }
-    levels++; Console.WriteLine($"Validated {level.Game}/{level.Stage:D2}: {resourceStates.Length} resource states - {path}");
+    levels++;
+    Console.WriteLine($"Validated {level.Game}/{level.Stage:D2}: {resourceStates.Length} resource states - {path}");
 }
 Console.WriteLine($"Validated {levels} standalone levels / {states} graphics states without ROMs, rendering or audio.");
 return 0;

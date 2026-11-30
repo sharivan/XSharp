@@ -21,7 +21,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     {
         get; set;
     }
-    
+
     [Property]
     public int Backward
     {

@@ -1,4 +1,3 @@
-using System;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
@@ -37,13 +36,16 @@ public sealed class X2GraphicsDecodeCpuTask
     public X2GraphicsDecodeCpuTask(ReadOnlySpan<byte> bytes, int size, int sourceLoRomAddress,
         ushort destinationBase = 0, ushort validationWord = 0)
     {
-        if (size is <= 0 or > 0x8000) throw new ArgumentOutOfRangeException(nameof(size));
-        if (destinationBase + size > 0x8000) throw new ArgumentOutOfRangeException(nameof(destinationBase));
+        if (size is <= 0 or > 0x8000)
+            throw new ArgumentOutOfRangeException(nameof(size));
+        if (destinationBase + size > 0x8000)
+            throw new ArgumentOutOfRangeException(nameof(destinationBase));
         // The pinned X2 resources use low slow-ROM banks. Fast-ROM or different
         // bus mappings need their own cost model, rather than a guessed scale.
         if (sourceLoRomAddress < 0 || sourceLoRomAddress > 0x3FFFFF || (sourceLoRomAddress & 0xFFFF) < 0x8000)
             throw new ArgumentOutOfRangeException(nameof(sourceLoRomAddress));
-        decoder = new(bytes, size); sourceAddress = sourceLoRomAddress;
+        decoder = new(bytes, size);
+        sourceAddress = sourceLoRomAddress;
         matchingValidationWord = validationWord == size;
     }
 
@@ -67,8 +69,13 @@ public sealed class X2GraphicsDecodeCpuTask
         {
             // Includes the normal 112-clock checkpoint return. Group setup adds
             // 226 clocks; continuing a partial group after a copy adds 116.
-            if (before == X2GraphicsYieldPoint.BeforeGroup) { tokensRemaining = 8; cycles = 338; }
-            else cycles = 228;
+            if (before == X2GraphicsYieldPoint.BeforeGroup)
+            {
+                tokensRemaining = 8;
+                cycles = 338;
+            }
+            else
+                cycles = 228;
             tokensRemaining -= work.LiteralBytes;
             // ASL/BCC, literal read/write, counters and continuation: 410 clocks.
             cycles += work.LiteralBytes * 410;
@@ -76,8 +83,10 @@ public sealed class X2GraphicsDecodeCpuTask
             {
                 // Setup 558; copy loop 164*N-6; normal post-copy tail 638.
                 cycles += 1190 + work.CopiedBytes * 164;
-                if (matchingValidationWord) cycles -= 8; // Taken B2FB skips NOP.
-                if (decoder.Completed) cycles -= 52; // B301 branches to B33A, without another checkpoint.
+                if (matchingValidationWord)
+                    cycles -= 8; // Taken B2FB skips NOP.
+                if (decoder.Completed)
+                    cycles -= 52; // B301 branches to B33A, without another checkpoint.
             }
             else if (decoder.Completed)
             {
@@ -91,7 +100,8 @@ public sealed class X2GraphicsDecodeCpuTask
         // Every consumed source byte increments Y. Crossing FFFF replaces the
         // ordinary taken BNE with LDY #8000 / INC F8, adding 56 clocks.
         cycles += (SourceBankCrossings(decoder.ConsumedBytes) - SourceBankCrossings(oldSource)) * 56;
-        if (returningFromScheduler) cycles -= UninterruptedCheckpointPollMasterCycles;
+        if (returningFromScheduler)
+            cycles -= UninterruptedCheckpointPollMasterCycles;
         IntrinsicMasterCycles += cycles;
         return new(work, cycles);
     }

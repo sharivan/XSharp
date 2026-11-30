@@ -16,12 +16,18 @@ public static class Bk2MovieFile
     private const string CanonicalLogKey = "LogKey:#Reset|Power|#P1 Up|P1 Down|P1 Left|P1 Right|P1 Select|P1 Start|P1 Y|P1 B|P1 X|P1 A|P1 L|P1 R|";
     private static readonly Dictionary<string, (Keys Key, char Mnemonic)> Buttons = new(StringComparer.Ordinal)
     {
-        ["P1 Up"] = (Keys.UP, 'U'), ["P1 Down"] = (Keys.DOWN, 'D'),
-        ["P1 Left"] = (Keys.LEFT, 'L'), ["P1 Right"] = (Keys.RIGHT, 'R'),
-        ["P1 Select"] = (Keys.SELECT, 's'), ["P1 Start"] = (Keys.START, 'S'),
-        ["P1 Y"] = (Keys.SHOT, 'Y'), ["P1 B"] = (Keys.JUMP, 'B'),
-        ["P1 X"] = (Keys.WEAPON, 'X'), ["P1 A"] = (Keys.DASH, 'A'),
-        ["P1 L"] = (Keys.LWS, 'l'), ["P1 R"] = (Keys.RWS, 'r')
+        ["P1 Up"] = (Keys.UP, 'U'),
+        ["P1 Down"] = (Keys.DOWN, 'D'),
+        ["P1 Left"] = (Keys.LEFT, 'L'),
+        ["P1 Right"] = (Keys.RIGHT, 'R'),
+        ["P1 Select"] = (Keys.SELECT, 's'),
+        ["P1 Start"] = (Keys.START, 'S'),
+        ["P1 Y"] = (Keys.SHOT, 'Y'),
+        ["P1 B"] = (Keys.JUMP, 'B'),
+        ["P1 X"] = (Keys.WEAPON, 'X'),
+        ["P1 A"] = (Keys.DASH, 'A'),
+        ["P1 L"] = (Keys.LWS, 'l'),
+        ["P1 R"] = (Keys.RWS, 'r')
     };
 
     private sealed record StateManifest(int Version, Guid EngineBuild, long InitialFrame, string StateSha256, string ConsoleSha256 = null);
@@ -191,11 +197,18 @@ public static class Bk2MovieFile
             string json = ReadText(commandEntry);
             if (manifest.ConsoleSha256 == null || Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))) != manifest.ConsoleSha256)
                 throw new InvalidDataException("The demo console timeline failed its integrity check.");
-            try { commands = JsonSerializer.Deserialize<DemoConsoleCommand[]>(json) ?? throw new JsonException(); }
+            try
+            {
+                commands = JsonSerializer.Deserialize<DemoConsoleCommand[]>(json) ?? throw new JsonException();
+            }
             catch (JsonException ex) { throw new InvalidDataException("Invalid demo console timeline.", ex); }
         }
-        else if (manifest.ConsoleSha256 != null) throw new InvalidDataException("The demo console timeline is missing.");
-        try { return new DemoMovie(frames, headers, state, manifest.EngineBuild, manifest.InitialFrame, commands); }
+        else if (manifest.ConsoleSha256 != null)
+            throw new InvalidDataException("The demo console timeline is missing.");
+        try
+        {
+            return new DemoMovie(frames, headers, state, manifest.EngineBuild, manifest.InitialFrame, commands);
+        }
         catch (ArgumentException ex) { throw new InvalidDataException("Invalid demo console timeline.", ex); }
     }
 
@@ -259,7 +272,8 @@ public static class Bk2MovieFile
             string consoleJson = movie.ConsoleCommands.Count == 0 ? null : JsonSerializer.Serialize(movie.ConsoleCommands);
             var metadata = new StateManifest(1, movie.EngineBuild.Value, movie.InitialFrame, Convert.ToHexString(SHA256.HashData(movie.InitialState.Span)),
                 consoleJson == null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(consoleJson))));
-            if (consoleJson != null) WriteText(archive, "XSharp.Console.json", writer => writer.Write(consoleJson));
+            if (consoleJson != null)
+                WriteText(archive, "XSharp.Console.json", writer => writer.Write(consoleJson));
             WriteText(archive, "XSharp.Movie.json", writer => writer.Write(JsonSerializer.Serialize(metadata)));
             using var state = archive.CreateEntry("XSharp.State").Open();
             state.Write(movie.InitialState.Span);
@@ -269,7 +283,8 @@ public static class Bk2MovieFile
     /// <summary>Uses the original core configuration and starting state from a matching BizHawk movie.</summary>
     public static void ExportForBizHawk(Stream output, DemoMovie movie, Stream template)
     {
-        if (movie.ConsoleCommands.Count != 0) throw new InvalidDataException("Engine console commands cannot be represented by an original BizHawk input-only movie.");
+        if (movie.ConsoleCommands.Count != 0)
+            throw new InvalidDataException("Engine console commands cannot be represented by an original BizHawk input-only movie.");
         using var source = new ZipArchive(template, ZipArchiveMode.Read, true);
         var entries = Entries(source);
         var headers = ReadHeaders(entries);
@@ -293,7 +308,10 @@ public static class Bk2MovieFile
     }
 
     /// <summary>Atomically replaces the destination after a complete archive has been written.</summary>
-    public static void Save(string path, DemoMovie movie) => WriteAtomically(path, output => Write(output, movie));
+    public static void Save(string path, DemoMovie movie)
+    {
+        WriteAtomically(path, output => Write(output, movie));
+    }
 
     public static void ExportForBizHawk(string path, DemoMovie movie, string templatePath)
     {

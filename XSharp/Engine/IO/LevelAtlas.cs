@@ -12,8 +12,14 @@ public sealed class LevelAtlas
     public const int Width = 512;
     public const int Height = 512;
     public byte[] Pixels { get; } = new byte[Width * Height];
-    public IReadOnlyDictionary<string, int> MapOffsets { get; }
-    public string PaletteName { get; }
+    public IReadOnlyDictionary<string, int> MapOffsets
+    {
+        get;
+    }
+    public string PaletteName
+    {
+        get;
+    }
 
     public LevelAtlas(LevelPackage package, IEnumerable<string> tilemapNames)
     {
@@ -58,10 +64,12 @@ public sealed class LevelAtlas
         foreach (var cell in LevelPackage.Matrix(cells, SIDE_TILES_PER_MAP, SIDE_TILES_PER_MAP))
         {
             int tile = cell.GetProperty("tile").GetInt32();
-            if (tile < 0) continue;
+            if (tile < 0)
+                continue;
             int bank = cell.GetProperty("palette").GetInt32() * 16;
             foreach (var pixel in LevelPackage.Matrix(tiles[tile].GetProperty("data"), TILE_SIZE, TILE_SIZE))
-                if (colors[bank + pixel.GetByte()].GetString().Substring(1, 2) != "00") return false;
+                if (colors[bank + pixel.GetByte()].GetString().Substring(1, 2) != "00")
+                    return false;
         }
         return true;
     }
@@ -82,7 +90,7 @@ public sealed class LevelAtlas
             {
                 int sourceRow = flipped ? TILE_SIZE - row - 1 : row;
                 int sourceCol = mirrored ? TILE_SIZE - col - 1 : col;
-                Pixels[(y + row) * Width + x + col] = (byte)(palette | data[sourceRow][sourceCol].GetByte());
+                Pixels[(y + row) * Width + x + col] = (byte) (palette | data[sourceRow][sourceCol].GetByte());
             }
     }
 }

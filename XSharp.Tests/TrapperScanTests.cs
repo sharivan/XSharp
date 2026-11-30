@@ -1,7 +1,7 @@
-using XSharp.Engine.Content;
-using XSharp.Engine.Sound;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
+using XSharp.Engine.Content;
+using XSharp.Engine.Sound;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -22,8 +22,8 @@ public partial class CommonEnemyIntegrationTests
         Prepare(typeof(Trapper));
         Floor();
         var player = Target();
-        var trapper = (Trapper)Spawn(typeof(Trapper));
-        trapper.Subtype = (ushort)subtype;
+        var trapper = (Trapper) Spawn(typeof(Trapper));
+        trapper.Subtype = (ushort) subtype;
         player.Origin = trapper.Origin + (dx, dy);
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
@@ -53,7 +53,7 @@ public partial class CommonEnemyIntegrationTests
         Prepare(typeof(Trapper));
         Floor();
         var player = Target();
-        var trapper = (Trapper)Spawn(typeof(Trapper));
+        var trapper = (Trapper) Spawn(typeof(Trapper));
         player.Origin = trapper.Origin + (20, 80); // Native selector returns 0F.
 
         for (int i = 0; i < 120 && trapper.ScanAngle != 15; i++)

@@ -198,9 +198,15 @@ public class Bosspider : Boss, IFSMEntity<BosspiderState>
         State = BosspiderState.INTRODUCING;
     }
 
-    public override FixedSingle GetGravity() => 0;
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
 
-    protected override Box GetHitbox() => State == BosspiderState.VULNERABLE ? OPEN_HITBOX : HITBOX;
+    protected override Box GetHitbox()
+    {
+        return State == BosspiderState.VULNERABLE ? OPEN_HITBOX : HITBOX;
+    }
 
     private void OnIntroducing(EntityState state, long frame)
     {

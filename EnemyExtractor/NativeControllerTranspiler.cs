@@ -32,9 +32,10 @@ public static class NativeControllerTranspiler
             rom.Offset(span.Address, span.Length);
         }
         bool Contains(NativeCodeSpan[] spans, int address, int size) =>
-            spans.Any(s => address >= s.Address && (long)address + size <= (long)s.Address + s.Length);
+            spans.Any(s => address >= s.Address && (long) address + size <= (long) s.Address + s.Length);
         var pending = new Queue<(int Address, bool M8, bool X8)>();
-        foreach (var entry in recipe.Entries) pending.Enqueue((entry.Address, true, true));
+        foreach (var entry in recipe.Entries)
+            pending.Enqueue((entry.Address, true, true));
         var instructions = new Dictionary<int, DecodedInstruction>();
         while (pending.TryDequeue(out var location))
         {
@@ -47,7 +48,8 @@ public static class NativeControllerTranspiler
             if (!Contains(recipe.Code, location.Address, 1))
                 throw new InvalidDataException($"Flow escaped reviewed code at ${location.Address:X6}.");
             var ins = Cpu65816.Decode(rom, location.Address, location.M8, location.X8);
-            if (!Contains(recipe.Code, ins.Address, ins.Length)) throw new InvalidDataException("Instruction crosses reviewed code.");
+            if (!Contains(recipe.Code, ins.Address, ins.Length))
+                throw new InvalidDataException("Instruction crosses reviewed code.");
             if (instructions.Values.Any(previous => ins.Address < previous.Address + previous.Length && previous.Address < ins.Address + ins.Length))
                 throw new InvalidDataException($"Overlapping instruction boundaries at ${ins.Address:X6}.");
             // Emit once now to validate the entire graph before returning any source.
@@ -56,18 +58,25 @@ public static class NativeControllerTranspiler
             bool m8 = ins.M8, x8 = ins.X8;
             if (ins.Mnemonic is "REP" or "SEP")
             {
-                if ((ins.Value & ~0x30) != 0) throw new InvalidDataException("Only explicit M/X changes are supported.");
-                if ((ins.Value & 0x20) != 0) m8 = ins.Mnemonic == "SEP";
-                if ((ins.Value & 0x10) != 0) x8 = ins.Mnemonic == "SEP";
+                if ((ins.Value & ~0x30) != 0)
+                    throw new InvalidDataException("Only explicit M/X changes are supported.");
+                if ((ins.Value & 0x20) != 0)
+                    m8 = ins.Mnemonic == "SEP";
+                if ((ins.Value & 0x10) != 0)
+                    x8 = ins.Mnemonic == "SEP";
             }
             if (ins.Mnemonic == "RTS")
             {
-                if (!m8 || !x8) throw new InvalidDataException("Procedure returns with changed M/X.");
+                if (!m8 || !x8)
+                    throw new InvalidDataException("Procedure returns with changed M/X.");
                 continue;
             }
-            if (ins.Mode == "r") pending.Enqueue((ins.Value, m8, x8));
-            if (ins.Mnemonic != "BRA") pending.Enqueue((ins.Address + ins.Length, m8, x8));
-            if (instructions.Count > 4096) throw new InvalidDataException("Reviewed controller exceeds the instruction budget.");
+            if (ins.Mode == "r")
+                pending.Enqueue((ins.Value, m8, x8));
+            if (ins.Mnemonic != "BRA")
+                pending.Enqueue((ins.Address + ins.Length, m8, x8));
+            if (instructions.Count > 4096)
+                throw new InvalidDataException("Reviewed controller exceeds the instruction budget.");
         }
         var bytes = instructions.Values.OrderBy(i => i.Address).SelectMany(i => Convert.FromHexString(i.Bytes.Replace(" ", ""))).ToArray();
         var source = new StringBuilder();
@@ -77,38 +86,52 @@ public static class NativeControllerTranspiler
         source.AppendLine("using System;");
         source.AppendLine("using XSharp.Enemies.Common.Native;");
         source.AppendLine($"namespace {recipe.Namespace};");
-        source.AppendLine($"public static class {recipe.ClassName}"); source.AppendLine("{");
+        source.AppendLine($"public static class {recipe.ClassName}");
+        source.AppendLine("{");
         source.AppendLine($"    public const string RomSha1 = \"{rom.Sha1}\";");
         foreach (var entry in recipe.Entries)
             source.AppendLine($"    public static void {entry.Name}(NativeObjectCpu s, INativeObjectHost host) => Execute(s, host, 0x{entry.Address:X6});");
         source.AppendLine("    public static int ReadData(INativeObjectHost host, int address, bool byteWidth)");
         source.AppendLine("    {");
-        source.AppendLine("        int ReadByte(int at) => at switch"); source.AppendLine("        {");
+        source.AppendLine("        int ReadByte(int at) => at switch");
+        source.AppendLine("        {");
         var data = new SortedDictionary<int, byte>();
         foreach (var span in recipe.Data)
-            for (int i = 0; i < span.Length; i++) data[span.Address + i] = (byte)rom.Number(span.Address + i);
-        foreach (var (address, value) in data) source.AppendLine($"            0x{address:X6} => 0x{value:X2},");
-        source.AppendLine("            _ => host.ReadData(at, true)"); source.AppendLine("        };");
+            for (int i = 0; i < span.Length; i++)
+                data[span.Address + i] = (byte) rom.Number(span.Address + i);
+        foreach (var (address, value) in data)
+            source.AppendLine($"            0x{address:X6} => 0x{value:X2},");
+        source.AppendLine("            _ => host.ReadData(at, true)");
+        source.AppendLine("        };");
         source.AppendLine("        return ReadByte(address) | (byteWidth ? 0 : ReadByte(address + 1) << 8);");
         source.AppendLine("    }");
-        source.AppendLine("    private static void Execute(NativeObjectCpu s, INativeObjectHost host, int entry)"); source.AppendLine("    {");
+        source.AppendLine("    private static void Execute(NativeObjectCpu s, INativeObjectHost host, int entry)");
+        source.AppendLine("    {");
         source.AppendLine("        s.Begin();");
         source.AppendLine("        int budget = 4096;");
-        source.AppendLine("        switch (entry)"); source.AppendLine("        {");
-        foreach (var entry in recipe.Entries) source.AppendLine($"            case 0x{entry.Address:X6}: goto L{entry.Address:X6};");
-        source.AppendLine("            default: throw new InvalidOperationException(\"Unreviewed native entry.\");"); source.AppendLine("        }");
+        source.AppendLine("        switch (entry)");
+        source.AppendLine("        {");
+        foreach (var entry in recipe.Entries)
+            source.AppendLine($"            case 0x{entry.Address:X6}: goto L{entry.Address:X6};");
+        source.AppendLine("            default: throw new InvalidOperationException(\"Unreviewed native entry.\");");
+        source.AppendLine("        }");
         foreach (var ins in instructions.Values.OrderBy(i => i.Address))
         {
             source.AppendLine($"    L{ins.Address:X6}: // {ins.Bytes}  {ins.Mnemonic} {ins.Operand}".TrimEnd());
             source.AppendLine("        if (--budget == 0) throw new InvalidOperationException(\"Native controller instruction budget exceeded.\");");
             source.AppendLine("        " + Emit(ins, recipe));
-            if (ins.Mnemonic is not ("RTS" or "BRA")) source.AppendLine($"        goto L{ins.Address + ins.Length:X6};");
+            if (ins.Mnemonic is not ("RTS" or "BRA"))
+                source.AppendLine($"        goto L{ins.Address + ins.Length:X6};");
         }
-        source.AppendLine("    }"); source.AppendLine("}");
+        source.AppendLine("    }");
+        source.AppendLine("}");
         return source.ToString().Replace("\r\n", "\n");
     }
 
-    private static bool ValidName(string? text) => text is not null && Regex.IsMatch(text, "^[A-Za-z_][A-Za-z0-9_]*$");
+    private static bool ValidName(string? text)
+    {
+        return text is not null && Regex.IsMatch(text, "^[A-Za-z_][A-Za-z0-9_]*$");
+    }
 
     private static string Emit(DecodedInstruction i, NativeControllerRecipe recipe)
     {

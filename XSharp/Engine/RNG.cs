@@ -7,9 +7,10 @@ public class RNG : ISerializable
 {
     public const ushort INITIAL_SEED = 0x0D37; // Initial seed used by SNES MMX games.
 
-    private ushort seed;
-
-    public ushort Value => seed;
+    public ushort Value
+    {
+        get; private set;
+    }
 
     /// <summary>Optional diagnostics for actual generator steps: previous seed and committed new seed. Reads and seed restoration do not notify.</summary>
     public event Action<ushort, ushort> Advanced;
@@ -21,28 +22,28 @@ public class RNG : ISerializable
 
     public void Deserialize(ISerializer reader)
     {
-        seed = reader.ReadUShort();
+        Value = reader.ReadUShort();
     }
 
     public void Serialize(ISerializer writer)
     {
-        writer.WriteUShort(seed);
+        writer.WriteUShort(Value);
     }
 
     public void UpdateSeed(ushort seed)
     {
-        this.seed = seed;
+        Value = seed;
     }
 
     public ushort NextValue()
     {
-        ushort previous = seed;
+        ushort previous = Value;
         // Verified against X2 USA $08:CB42..CB5B. Call scheduling belongs to the game/actors, not this generator.
-        byte next_rng_H = (byte) (((3 * seed) >> 8) & 0xff);
-        byte next_rng_L = (byte) ((next_rng_H + seed) & 0xff);
-        seed = (ushort) ((next_rng_H << 8) | next_rng_L);
-        Advanced?.Invoke(previous, seed);
-        return seed;
+        byte next_rng_H = (byte) (((3 * Value) >> 8) & 0xff);
+        byte next_rng_L = (byte) ((next_rng_H + Value) & 0xff);
+        Value = (ushort) ((next_rng_H << 8) | next_rng_L);
+        Advanced?.Invoke(previous, Value);
+        return Value;
     }
 
     public ushort NextValue(ushort count)

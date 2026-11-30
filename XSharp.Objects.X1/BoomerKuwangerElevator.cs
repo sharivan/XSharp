@@ -1,4 +1,3 @@
-using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
@@ -20,17 +19,28 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
     private byte motorDelay, motorInterval;
     private bool arrivalCuePlayed;
     public bool Arrived => phase == 4;
-    [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        OriginalObjectDefinition.Precache(Data);
+    }
+
     protected override void OnSpawn()
     {
-        base.OnSpawn(); phase = delay = 0; Origin = RouteOrigin;
-        motorDelay = motorInterval = 64; arrivalCuePlayed = false;
-        CollisionData = CollisionData.SOLID; KillOnOffscreen = false;
-        MirrorAnimationFromDirection = false; Velocity = Vector.NULL_VECTOR;
+        base.OnSpawn();
+        phase = delay = 0;
+        Origin = RouteOrigin;
+        motorDelay = motorInterval = 64;
+        arrivalCuePlayed = false;
+        CollisionData = CollisionData.SOLID;
+        KillOnOffscreen = false;
+        MirrorAnimationFromDirection = false;
+        Velocity = Vector.NULL_VECTOR;
     }
     protected override void OnPostSpawn()
     {
-        base.OnPostSpawn(); Origin = RouteOrigin;
+        base.OnPostSpawn();
+        Origin = RouteOrigin;
     }
     protected override void OnThink()
     {
@@ -40,12 +50,15 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
             case 0:
                 if (HasRider())
                 {
-                    phase = 2; delay = 60; motorDelay = motorInterval = 64;
+                    phase = 2;
+                    delay = 60;
+                    motorDelay = motorInterval = 64;
                     Engine.PlayNativeSound(OriginalGame.X1, 0x5E, "Kuwanger elevator boarding", GetType().FullName); // $87:AE31
                 }
                 break;
             case 2:
-                if (--delay == 0) phase = 3;
+                if (--delay == 0)
+                    phase = 3;
                 break;
             case 3:
                 // $87:AE80 decrements 34 before reloading it from 35. The first pulse
@@ -59,8 +72,14 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
                 int y = Origin.Y.Floor();
                 int raw = y >= 0x1040 ? 0x100 : y >= 0xF80 ? 0x180 : y >= 0xC80 ? 0x200 : Origin.Y >= DestinationY ? 0x100 : 0;
                 motorInterval = 16;
-                if (raw == 0) { phase = 4; Origin = (Origin.X, DestinationY); Velocity = Vector.NULL_VECTOR; }
-                else Velocity = (0, FixedSingle.FromSubpixels(-raw));
+                if (raw == 0)
+                {
+                    phase = 4;
+                    Origin = (Origin.X, DestinationY);
+                    Velocity = Vector.NULL_VECTOR;
+                }
+                else
+                    Velocity = (0, FixedSingle.FromSubpixels(-raw));
                 break;
             case 4:
                 if (!arrivalCuePlayed)
@@ -73,7 +92,8 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
     }
     private bool HasRider()
     {
-        if (Engine.Player is not { Alive: true } player || player.Dying || player.Velocity.Y < 0) return false;
+        if (Engine.Player is not { Alive: true } player || player.Dying || player.Velocity.Y < 0)
+            return false;
         Box box = player.Hitbox;
         FixedSingle top = Origin.Y - 19;
         return box.Right > Origin.X - 80 && box.Left < Origin.X + 80 && (box.Bottom - top).Abs <= 1;

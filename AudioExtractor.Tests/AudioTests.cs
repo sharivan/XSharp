@@ -5,7 +5,11 @@ namespace AudioExtractor.Tests;
 
 public class AudioTests
 {
-    static byte[] Routine() => Convert.FromHexString("DA5A08E210A000E231AEA30B9D720B989D730BE8E88A291E8DA30B287AFA6B");
+    static byte[] Routine()
+    {
+        return Convert.FromHexString("DA5A08E210A000E231AEA30B9D720B989D730BE8E88A291E8DA30B287AFA6B");
+    }
+
     [Fact]
     public void QueueSignatureMustBeCompleteUniqueAndConsistent()
     {
@@ -25,7 +29,7 @@ public class AudioTests
         Convert.FromHexString("8402C23029FF0085000A6500AA").CopyTo(image, 0x200);
         Convert.FromHexString("E230A8B9").CopyTo(image, 0x300);
         Convert.FromHexString("DA5A08C220E210A90201").CopyTo(image, 0x400);
-        var source = (byte[])image.Clone();
+        var source = (byte[]) image.Clone();
         var rom = new AudioRom("x1", "test", image, 0, 0, 0, 0);
         var patched = rom.HarnessImage(30);
         Assert.Equal(source, image);
@@ -34,7 +38,12 @@ public class AudioTests
         Assert.Throws<ArgumentOutOfRangeException>(() => rom.HarnessImage(49));
         Assert.Throws<InvalidDataException>(() => rom.HarnessImage(null, new byte[] { 255 }));
     }
-    [Fact] public void UnknownRomsAreRejectedBeforeAnyPatching() => Assert.Throws<InvalidDataException>(() => AudioRom.Read(new byte[32768]));
+    [Fact]
+    public void UnknownRomsAreRejectedBeforeAnyPatching()
+    {
+        Assert.Throws<InvalidDataException>(() => AudioRom.Read(new byte[32768]));
+    }
+
     static AudioRom CatalogFixture(byte directoryBank)
     {
         byte[] image = new byte[0x50000];
@@ -46,10 +55,10 @@ public class AudioTests
         image[0x30301] = 255;
         void Bank(int id, int at, int target, byte[] payload)
         {
-            BitConverter.GetBytes((ushort)(at & 0x7FFF)).CopyTo(image, 0x48000 + id * 3);
+            BitConverter.GetBytes((ushort) (at & 0x7FFF)).CopyTo(image, 0x48000 + id * 3);
             image[0x48002 + id * 3] = 0;
-            BitConverter.GetBytes((ushort)payload.Length).CopyTo(image, at);
-            BitConverter.GetBytes((ushort)target).CopyTo(image, at + 2);
+            BitConverter.GetBytes((ushort) payload.Length).CopyTo(image, at);
+            BitConverter.GetBytes((ushort) target).CopyTo(image, at + 2);
             payload.CopyTo(image, at + 4);
         }
         Bank(0, 0x49000, 0x2C0, new byte[] { 0x6F });

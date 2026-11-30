@@ -23,24 +23,28 @@ public static class NativeSoundRepeatProbe
     {
         ArgumentNullException.ThrowIfNull(rom);
         if (repeatEvery < 1 || repeatCount is < 2 or > 256 || renderFrames is < 2 or > 3600 ||
-            (long)(repeatCount - 1) * repeatEvery >= renderFrames)
+            (long) (repeatCount - 1) * repeatEvery >= renderFrames)
             throw new ArgumentOutOfRangeException(nameof(repeatEvery), "All requested repeats must fit in the capture.");
         var selected = rom.Catalog().EffectContexts.SingleOrDefault(c => c.Name.Equals(context, StringComparison.OrdinalIgnoreCase) ||
                 c.Aliases.Contains(context, StringComparer.OrdinalIgnoreCase))
             ?? throw new ArgumentException("Unknown canonical effect context; consult --catalog.", nameof(context));
-        if (!selected.Ids.Contains(command)) throw new ArgumentException("The context has no program for this command.", nameof(command));
+        if (!selected.Ids.Contains(command))
+            throw new ArgumentException("The context has no program for this command.", nameof(command));
         using var core = new SnesCore(corePath, rom.HarnessImage(null));
-        for (int i = 0; i < 240; i++) core.Run();
+        for (int i = 0; i < 240; i++)
+            core.Run();
         int peak = 0;
-        core.Audio = data => { foreach (short sample in data) peak = Math.Max(peak, Math.Abs((int)sample)); };
-        for (int i = 0; i < 60; i++) core.Run();
+        core.Audio = data => { foreach (short sample in data) peak = Math.Max(peak, Math.Abs((int) sample)); };
+        for (int i = 0; i < 60; i++)
+            core.Run();
         core.Audio = null;
-        if (peak > 8) throw new InvalidDataException("The native audio baseline is not quiet.");
+        if (peak > 8)
+            throw new InvalidDataException("The native audio baseline is not quiet.");
         byte[] baseline = core.Save();
         var common = rom.ReadBank(1).Concat(rom.ReadBank(2));
-        int resourceStart = rom.ReadBank((byte)(rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
+        int resourceStart = rom.ReadBank((byte) (rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
         byte[] state = SnesAudioState.WithResources(baseline, common,
-            selected.Banks.SelectMany(bank => rom.ReadBank(checked((byte)bank))), resourceStart);
+            selected.Banks.SelectMany(bank => rom.ReadBank(checked((byte) bank))), resourceStart);
 
         var single = Capture(false);
         var repeated = Capture(true);
@@ -62,7 +66,8 @@ public static class NativeSoundRepeatProbe
             {
                 for (int frame = 0; frame < renderFrames; frame++)
                 {
-                    if (frame == repeatEvery) repeatStart = samples.Count;
+                    if (frame == repeatEvery)
+                        repeatStart = samples.Count;
                     if (frame == 0 || repeat && frame % repeatEvery == 0 && frame / repeatEvery < repeatCount)
                         rom.Enqueue(core, command);
                     core.Run();
@@ -76,13 +81,16 @@ public static class NativeSoundRepeatProbe
     /// <summary>Compares untrimmed interleaved PCM16 stereo and reports evidence, not an inferred driver policy.</summary>
     public static NativeSoundRepeatMetrics Analyze(short[] single, short[] repeated, short[] control, int repeatStartPcmFrame)
     {
-        ArgumentNullException.ThrowIfNull(single); ArgumentNullException.ThrowIfNull(repeated); ArgumentNullException.ThrowIfNull(control);
+        ArgumentNullException.ThrowIfNull(single);
+        ArgumentNullException.ThrowIfNull(repeated);
+        ArgumentNullException.ThrowIfNull(control);
         if (single.Length % 2 != 0 || repeated.Length % 2 != 0 || control.Length % 2 != 0 ||
             repeatStartPcmFrame < 0 || repeatStartPcmFrame > single.Length / 2)
             throw new ArgumentException("Expected stereo PCM and an in-range repeat point.");
         bool stable = single.AsSpan().SequenceEqual(control);
         int offset = 0, shared = Math.Min(single.Length, repeated.Length);
-        while (offset < shared && single[offset] == repeated[offset]) offset++;
+        while (offset < shared && single[offset] == repeated[offset])
+            offset++;
         int? first = offset < shared || single.Length != repeated.Length ? offset / 2 : null;
         var audible = WaveFile.AudibleRange(single);
         int start = audible.Length == 0 ? 0 : audible.Start;
@@ -95,5 +103,8 @@ public static class NativeSoundRepeatProbe
             start, end, audible.Length, observation, Hash(single), Hash(repeated), Hash(control));
     }
 
-    private static string Hash(short[] pcm) => Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pcm.AsSpan())));
+    private static string Hash(short[] pcm)
+    {
+        return Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pcm.AsSpan())));
+    }
 }

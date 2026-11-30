@@ -1,6 +1,6 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -9,7 +9,10 @@ namespace XSharp.Enemies.X1;
 /// retain separate assemblies, animation scripts and closed/flight collision definitions.</summary>
 public abstract class BattonControl : OriginalAnimatedEnemy
 {
-    protected abstract bool Bone { get; }
+    protected abstract bool Bone
+    {
+        get;
+    }
     private byte mode, phase, flapTimer, flapPeriod;
     private ushort timer;
     private short vx, vy;
@@ -18,8 +21,14 @@ public abstract class BattonControl : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
-        home = Origin; mode = 2; phase = 0; unfolding = outsideHome = clearOfTerrain = false;
-        vx = vy = 0; timer = 1; ResetFlapClock(); SetOriginalAnimation(0);
+        home = Origin;
+        mode = 2;
+        phase = 0;
+        unfolding = outsideHome = clearOfTerrain = false;
+        vx = vy = 0;
+        timer = 1;
+        ResetFlapClock();
+        SetOriginalAnimation(0);
         Invincible = !Bone;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
     }
@@ -27,44 +36,70 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     {
         flapTimer = 1;
         // Original uses (direct-page slot >> 5) + global frame. Engine slots are not SNES slots.
-        flapPeriod = (byte)(20 + ((Index * 2 + Engine.FrameCounter) & 3));
+        flapPeriod = (byte) (20 + ((Index * 2 + Engine.FrameCounter) & 3));
     }
     protected override void ThinkOriginalControl()
     {
         switch (mode)
         {
             case 2:
-                if (Engine.Player is {} target && (target.Origin.X - Origin.X).Abs < 128)
+                if (Engine.Player is { } target && (target.Origin.X - Origin.X).Abs < 128)
                 {
-                    mode = 4; phase = 0;
-                    if (!Bone) SetOriginalAnimation(1);
+                    mode = 4;
+                    phase = 0;
+                    if (!Bone)
+                        SetOriginalAnimation(1);
                 }
-                else AdvanceOriginalAnimation();
+                else
+                    AdvanceOriginalAnimation();
                 return;
             case 4 when phase == 0:
-                if ((OriginalAnimation.Flags & 128) == 0) { AdvanceOriginalAnimation(); return; }
-                if (Bone && !unfolding) { unfolding = true; SetOriginalAnimation(1); return; }
-                phase = 2; Invincible = false; timer = 600; vx = vy = 0; SetOriginalAnimation(2); return;
+                if ((OriginalAnimation.Flags & 128) == 0)
+                {
+                    AdvanceOriginalAnimation();
+                    return;
+                }
+                if (Bone && !unfolding)
+                {
+                    unfolding = true;
+                    SetOriginalAnimation(1);
+                    return;
+                }
+                phase = 2;
+                Invincible = false;
+                timer = 600;
+                vx = vy = 0;
+                SetOriginalAnimation(2);
+                return;
             case 4:
                 PlayWingbeat();
                 if ((Origin.X - home.X).Abs >= 296 || (Subtype & 128) != 0 && (Origin.Y - home.Y).Abs >= 192)
-                { BeginReturn(true); return; }
-                if (--timer == 0) { BeginReturn(false); return; }
+                {
+                    BeginReturn(true);
+                    return;
+                }
+                if (--timer == 0)
+                {
+                    BeginReturn(false);
+                    return;
+                }
                 if (--flapTimer == 0)
                 {
                     flapTimer = flapPeriod;
-                    if (Engine.Player is {} player)
+                    if (Engine.Player is { } player)
                     {
                         Vector delta = player.Origin - Origin;
                         // Native 32-sector direction table; exact integer angle tie rules remain unverified.
-                        int angle = (int)System.Math.Round(System.Math.Atan2((double)delta.X, -(double)delta.Y) * 16 / System.Math.PI) & 31;
+                        int angle = (int) System.Math.Round(System.Math.Atan2((double) delta.X, -(double) delta.Y) * 16 / System.Math.PI) & 31;
                         var data = Definition.Art.OriginalAnimation;
-                        vx = (short)((short)data.Read(0x86EE37 + angle * 4, false) >> 1);
-                        vy = (short)((short)data.Read(0x86EE39 + angle * 4, false) >> 1);
+                        vx = (short) ((short) data.Read(0x86EE37 + angle * 4, false) >> 1);
+                        vy = (short) ((short) data.Read(0x86EE39 + angle * 4, false) >> 1);
                         Direction = angle < 16 ? Direction.RIGHT : Direction.LEFT;
                     }
                 }
-                MoveOriginal(vx, vy); AdvanceOriginalAnimation(); return;
+                MoveOriginal(vx, vy);
+                AdvanceOriginalAnimation();
+                return;
             case 6 when phase == 0:
                 PlayWingbeat();
                 CheckCollisionWithWorld = clearOfTerrain && !outsideHome;
@@ -72,54 +107,79 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 if (!outsideHome)
                 {
                     if (!clearOfTerrain && CollisionAt(Origin + (-16, 0)) == 0 && CollisionAt(Origin + (16, 0)) == 0 &&
-                        CollisionAt(Origin + (0, -16)) == 0 && CollisionAt(Origin + (0, 16)) == 0) clearOfTerrain = true;
+                        CollisionAt(Origin + (0, -16)) == 0 && CollisionAt(Origin + (0, 16)) == 0)
+                        clearOfTerrain = true;
                     if (clearOfTerrain && BlockedUp)
                     {
-                        phase = 2; Invincible = !Bone; CheckCollisionWithWorld = false;
-                        SetOriginalAnimation(Bone ? 1 : 3); return;
+                        phase = 2;
+                        Invincible = !Bone;
+                        CheckCollisionWithWorld = false;
+                        SetOriginalAnimation(Bone ? 1 : 3);
+                        return;
                     }
                 }
-                AdvanceOriginalAnimation(); return;
+                AdvanceOriginalAnimation();
+                return;
             case 6 when phase == 2:
                 if ((OriginalAnimation.Flags & 128) != 0)
                 {
-                    phase = 4; timer = 60;
-                    if (Bone) SetOriginalAnimation(0);
+                    phase = 4;
+                    timer = 60;
+                    if (Bone)
+                        SetOriginalAnimation(0);
                 }
-                AdvanceOriginalAnimation(); return;
+                AdvanceOriginalAnimation();
+                return;
             case 6:
                 if (--timer == 0)
                 {
-                    mode = 2; phase = 0; unfolding = false; SetOriginalAnimation(0); ResetFlapClock();
+                    mode = 2;
+                    phase = 0;
+                    unfolding = false;
+                    SetOriginalAnimation(0);
+                    ResetFlapClock();
                 }
-                else AdvanceOriginalAnimation();
+                else
+                    AdvanceOriginalAnimation();
                 return;
         }
     }
     private void BeginReturn(bool outside)
     {
-        mode = 6; phase = 0; outsideHome = outside; clearOfTerrain = false;
-        vx = 0; vy = 0x280; flapTimer = 1;
+        mode = 6;
+        phase = 0;
+        outsideHome = outside;
+        clearOfTerrain = false;
+        vx = 0;
+        vy = 0x280;
+        flapTimer = 1;
     }
     protected override void OnContactDamage(Player player)
     {
-        base.OnContactDamage(player); BeginReturn(false);
+        base.OnContactDamage(player);
+        BeginReturn(false);
     }
     private void PlayWingbeat()
     {
         // $87A207/$87A2CA gate $87A452 on native subtype bit 0 clear: M-501, not Bone.
-        if (!Bone && OriginalAnimation.Flags == 1) PlayNativeSound(0x43, "Batton M-501 wingbeat");
+        if (!Bone && OriginalAnimation.Flags == 1)
+            PlayNativeSound(0x43, "Batton M-501 wingbeat");
     }
     protected override Box GetHitbox()
     {
         var data = Definition.Art.OriginalAnimation;
-        if (data is null) return base.GetHitbox();
+        if (data is null)
+            return base.GetHitbox();
         bool flight = mode == 4 && phase == 2 || mode == 6 && phase < 4;
         int pointer = (Bone ? 0x86CF0F : 0x86CEFB) + (flight ? 10 : 0);
-        int x = (sbyte)data.Read(pointer, true), y = (sbyte)data.Read(pointer + 1, true);
+        int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
-        if (Direction == Direction.RIGHT) x = -x;
+        if (Direction == Direction.RIGHT)
+            x = -x;
         return new Box(x - width, y - height, width * 2, height * 2);
     }
-    protected override Box GetCollisionBox() => GetHitbox();
+    protected override Box GetCollisionBox()
+    {
+        return GetHitbox();
+    }
 }

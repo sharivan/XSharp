@@ -26,7 +26,7 @@ public class NativeAim32Tests
     public void OriginalIntegerOctantBoundariesAndCoincidentPositionArePreserved(ushort x, ushort y, byte expected)
     {
         var data = XSharp.Enemies.X1.CragMan.Data.Art.OriginalAnimation;
-        Assert.Equal(expected, NativeAim32.Select(100, 100, x, y, index => (byte)data.Read(0x86BB5A + index, true)));
+        Assert.Equal(expected, NativeAim32.Select(100, 100, x, y, index => (byte) data.Read(0x86BB5A + index, true)));
     }
 
     [Theory]
@@ -37,6 +37,6 @@ public class NativeAim32Tests
     public void CoordinateDifferencesKeepNativeWordWrap(ushort x, ushort y, ushort targetX, ushort targetY, byte expected)
     {
         var data = XSharp.Enemies.X1.CragMan.Data.Art.OriginalAnimation;
-        Assert.Equal(expected, NativeAim32.Select(x, y, targetX, targetY, index => (byte)data.Read(0x86BB5A + index, true)));
+        Assert.Equal(expected, NativeAim32.Select(x, y, targetX, targetY, index => (byte) data.Read(0x86BB5A + index, true)));
     }
 }

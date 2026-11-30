@@ -1,7 +1,5 @@
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
-using System.Reflection;
-using System.Windows.Forms;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Graphics;
@@ -28,8 +26,15 @@ public class RenderTests
             Engine = this;
         }
 
-        internal void Detach() => Engine = previous;
-        internal void ReadColor(ITexture texture,int[] pixels)=>ReadSnesColorPixels(texture,pixels);
+        internal void Detach()
+        {
+            Engine = previous;
+        }
+
+        internal void ReadColor(ITexture texture, int[] pixels)
+        {
+            ReadSnesColorPixels(texture, pixels);
+        }
     }
 
     private static void WithDevice(string driver, Action<SdlRenderDevice> action)
@@ -55,52 +60,71 @@ public class RenderTests
             ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
-    private static SDL_Vertex[] Quad(Color color, bool mirrored = false) =>
-    [
+    private static SDL_Vertex[] Quad(Color color, bool mirrored = false)
+    {
+        return [
         SdlRenderDevice.Vertex(0,0, mirrored ? 1 : 0,0,color), SdlRenderDevice.Vertex(32,0, mirrored ? 0 : 1,0,color), SdlRenderDevice.Vertex(32,32, mirrored ? 0 : 1,1,color),
         SdlRenderDevice.Vertex(0,0, mirrored ? 1 : 0,0,color), SdlRenderDevice.Vertex(32,32, mirrored ? 0 : 1,1,color), SdlRenderDevice.Vertex(0,32, mirrored ? 1 : 0,1,color)
     ];
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void NativeDriversRenderGeometryAndReadBackExactColors(string driver) => WithDevice(driver, device =>
+    public void NativeDriversRenderGeometryAndReadBackExactColors(string driver)
+    {
+        WithDevice(driver, device =>
     {
         device.Clear(Color.Black);
         device.Draw(null, Quad(Color.Red));
-        Assert.All(device.ReadPixels(32,32), pixel => Assert.Equal(Color.Red.ToBgra(), pixel));
+        Assert.All(device.ReadPixels(32, 32), pixel => Assert.Equal(Color.Red.ToBgra(), pixel));
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void SnesColorReadbackRetainsItsTargetAndWindowArithmetic(string driver)=>WithDevice(driver,device=>
+    public void SnesColorReadbackRetainsItsTargetAndWindowArithmetic(string driver)
     {
-        using var source=device.CreateTexture(32,32,target:true);
-        using var destination=device.CreateTexture(32,32,target:true);
-        device.SetTarget(source);device.Clear(new Color(8,33,16));
-        device.SetTarget(destination);device.Clear(Color.Red);
-        var engine=new FrameEngine(device);
+        WithDevice(driver, device =>
+    {
+        using var source = device.CreateTexture(32, 32, target: true);
+        using var destination = device.CreateTexture(32, 32, target: true);
+        device.SetTarget(source);
+        device.Clear(new Color(8, 33, 16));
+        device.SetTarget(destination);
+        device.Clear(Color.Red);
+        var engine = new FrameEngine(device);
         try
         {
-            int[] pixels=new int[32*32];engine.ReadColor(source,pixels);
-            Assert.All(pixels,p=>Assert.Equal(unchecked((int)0xFF082110),p));
-            Assert.All(device.ReadPixels(32,32),p=>Assert.Equal(Color.Red.ToBgra(),p));
-            byte[] bounds=new byte[448];for(int y=0;y<224;y++){bounds[y*2]=120;bounds[y*2+1]=130;}
-            var math=new XSharp.Graphics.Snes.SnesWindowColorFrame();
-            math.Configure(0x13,0x13,0,0,0x20,0,0,0x12,0x7F,8,16,31,bounds,bounds);
-            math.Apply(pixels,32,32,XSharp.Graphics.Snes.SnesColorLayer.Bg1);
-            Assert.Equal(unchecked((int)0xFF4AA5FF),pixels[8]);Assert.Equal(unchecked((int)0xFF082110),pixels[7]);
+            int[] pixels = new int[32 * 32];
+            engine.ReadColor(source, pixels);
+            Assert.All(pixels, p => Assert.Equal(unchecked((int) 0xFF082110), p));
+            Assert.All(device.ReadPixels(32, 32), p => Assert.Equal(Color.Red.ToBgra(), p));
+            byte[] bounds = new byte[448];
+            for (int y = 0; y < 224; y++)
+            {
+                bounds[y * 2] = 120;
+                bounds[y * 2 + 1] = 130;
+            }
+            var math = new XSharp.Graphics.Snes.SnesWindowColorFrame();
+            math.Configure(0x13, 0x13, 0, 0, 0x20, 0, 0, 0x12, 0x7F, 8, 16, 31, bounds, bounds);
+            math.Apply(pixels, 32, 32, XSharp.Graphics.Snes.SnesColorLayer.Bg1);
+            Assert.Equal(unchecked((int) 0xFF4AA5FF), pixels[8]);
+            Assert.Equal(unchecked((int) 0xFF082110), pixels[7]);
         }
-        finally{engine.Detach();device.SetTarget(null);}
+        finally { engine.Detach(); device.SetTarget(null); }
     });
+    }
 
     [Theory]
     [InlineData("direct3d11", false)]
     [InlineData("direct3d11", true)]
     [InlineData("opengl", false)]
     [InlineData("opengl", true)]
-    public void IndexedTextureUsesPaletteAndSupportsMirroring(string driver, bool mirrored) => WithDevice(driver, device =>
+    public void IndexedTextureUsesPaletteAndSupportsMirroring(string driver, bool mirrored)
+    {
+        WithDevice(driver, device =>
     {
         using var texture = device.CreateTexture(2, 1, Format.L8);
         var data = texture.LockRectangle();
@@ -112,55 +136,64 @@ public class RenderTests
         palette.SetColor(paletteTexture, 2, Color.Blue);
         device.Clear(Color.Black);
         device.Draw(texture, Quad(Color.White, mirrored), palette);
-        int[] result = device.ReadPixels(32,32);
+        int[] result = device.ReadPixels(32, 32);
         Assert.Equal((mirrored ? Color.Blue : Color.Red).ToBgra(), result[8 * 32 + 4]);
         Assert.Equal((mirrored ? Color.Red : Color.Blue).ToBgra(), result[8 * 32 + 28]);
         palette.SetColor(paletteTexture, 1, Color.Green);
         device.Draw(texture, Quad(Color.White), palette);
-        Assert.Equal(Color.Green.ToBgra(), device.ReadPixels(32,32)[8 * 32 + 4]);
+        Assert.Equal(Color.Green.ToBgra(), device.ReadPixels(32, 32)[8 * 32 + 4]);
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void FadingPreservesSourceAlphaAndUpdatesCachedTextures(string driver) => WithDevice(driver, device =>
+    public void FadingPreservesSourceAlphaAndUpdatesCachedTextures(string driver)
+    {
+        WithDevice(driver, device =>
     {
         using var texture = device.CreateTexture(1, 1);
         var rectangle = texture.LockRectangle();
         Marshal.WriteInt32(rectangle.DataPointer, Color.Red.ToBgra());
         texture.UnlockRectangle();
         device.Clear(Color.Black);
-        var fade = new FadingControl { FadingColor = Color.White, FadingLevel = new Vector4(1,1,1,0) };
+        var fade = new FadingControl { FadingColor = Color.White, FadingLevel = new Vector4(1, 1, 1, 0) };
         device.Draw(texture, Quad(Color.White), null, fade);
-        Assert.Equal(Color.White.ToBgra(), device.ReadPixels(32,32)[0]);
+        Assert.Equal(Color.White.ToBgra(), device.ReadPixels(32, 32)[0]);
         fade.FadingLevel = Vector4.Zero;
         device.Draw(texture, Quad(Color.White), null, fade);
-        Assert.Equal(Color.Red.ToBgra(), device.ReadPixels(32,32)[0]);
+        Assert.Equal(Color.Red.ToBgra(), device.ReadPixels(32, 32)[0]);
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void RenderTargetCanBeSampledAndReadBack(string driver) => WithDevice(driver, device =>
+    public void RenderTargetCanBeSampledAndReadBack(string driver)
     {
-        using var first = device.CreateTexture(32, 32, target:true);
-        using var second = device.CreateTexture(32, 32, target:true);
+        WithDevice(driver, device =>
+    {
+        using var first = device.CreateTexture(32, 32, target: true);
+        using var second = device.CreateTexture(32, 32, target: true);
         device.SetTarget(first);
         device.Clear(Color.Blue);
         device.SetTarget(second);
         device.Clear(Color.Black);
         device.Draw(first, Quad(Color.White));
-        Assert.Equal(Color.Blue.ToBgra(), device.ReadPixels(32,32)[0]);
+        Assert.Equal(Color.Blue.ToBgra(), device.ReadPixels(32, 32)[0]);
         var data = second.LockRectangle();
         Assert.Equal(Color.Blue.ToBgra(), Marshal.ReadInt32(data.DataPointer));
         second.UnlockRectangle();
         device.SetTarget(null);
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void TextureLocksEnforceOwnershipAndBounds(string driver) => WithDevice(driver, device =>
+    public void TextureLocksEnforceOwnershipAndBounds(string driver)
+    {
+        WithDevice(driver, device =>
     {
         using var texture = device.CreateTexture(3, 2);
         Assert.Throws<InvalidOperationException>(() => texture.UnlockRectangle());
@@ -172,13 +205,16 @@ public class RenderTests
         texture.Dispose();
         texture.Dispose();
         Assert.Throws<ObjectDisposedException>(() => texture.LockRectangle());
-        Assert.Throws<NotSupportedException>(() => device.CreateTexture(1,1,Format.R8G8B8));
+        Assert.Throws<NotSupportedException>(() => device.CreateTexture(1, 1, Format.R8G8B8));
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void SpriteFramesCropPitchedColorImagesAndSurviveSourceRelease(string driver) => WithDevice(driver, device =>
+    public void SpriteFramesCropPitchedColorImagesAndSurviveSourceRelease(string driver)
+    {
+        WithDevice(driver, device =>
     {
         var engine = new FrameEngine(device);
         try
@@ -200,7 +236,7 @@ public class RenderTests
             Assert.Equal(2, frame.Texture.Width);
             Assert.Equal(2, frame.Texture.Height);
             device.Clear(Color.Black);
-            device.Draw((SdlTexture)frame.Texture, Quad(Color.White), palette);
+            device.Draw((SdlTexture) frame.Texture, Quad(Color.White), palette);
             int[] pixels = device.ReadPixels(32, 32);
             Assert.Equal(Color.Red.ToBgra(), pixels[4 * 32 + 4]);
             Assert.Equal(Color.Blue.ToBgra(), pixels[4 * 32 + 28]);
@@ -212,11 +248,14 @@ public class RenderTests
             engine.Detach();
         }
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void EmbeddedPlayerImagePreservesPaletteColorsThroughFrameCroppingAndNativeRendering(string driver) => WithDevice(driver, device =>
+    public void EmbeddedPlayerImagePreservesPaletteColorsThroughFrameCroppingAndNativeRendering(string driver)
+    {
+        WithDevice(driver, device =>
     {
         var engine = new FrameEngine(device);
         try
@@ -231,7 +270,7 @@ public class RenderTests
             var frame = sheet.AddFrame(226, 29, 30, 34);
             sheet.ReleaseCurrentTexture();
             device.Clear(Color.Blue);
-            device.Draw((SdlTexture)frame.Texture, Quad(Color.White), palette);
+            device.Draw((SdlTexture) frame.Texture, Quad(Color.White), palette);
             int[] rendered = device.ReadPixels(32, 32);
             using var stream = engine.OpenAssetForPrecache(resource);
             using var original = new System.Drawing.Bitmap(stream);
@@ -239,8 +278,8 @@ public class RenderTests
             {
                 for (int col = 0; col < 32; col++)
                 {
-                    int x = 226 + (int)((col + 0.5) * 30 / 32);
-                    int y = 29 + (int)((row + 0.5) * 34 / 32);
+                    int x = 226 + (int) ((col + 0.5) * 30 / 32);
+                    int y = 29 + (int) ((row + 0.5) * 34 / 32);
                     var pixel = original.GetPixel(x, y);
                     int expected = pixel.A == 0 ? Color.Blue.ToBgra() : pixel.ToArgb();
                     Assert.Equal(expected, rendered[row * 32 + col]);
@@ -252,11 +291,14 @@ public class RenderTests
             engine.Detach();
         }
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void TransparentTexelsKeepUnderlyingPixels(string driver) => WithDevice(driver, device =>
+    public void TransparentTexelsKeepUnderlyingPixels(string driver)
+    {
+        WithDevice(driver, device =>
     {
         using var texture = device.CreateTexture(2, 1);
         var rectangle = texture.LockRectangle();
@@ -268,11 +310,14 @@ public class RenderTests
         Assert.Equal(Color.Blue.ToBgra(), pixels[4]);
         Assert.Equal(Color.Red.ToBgra(), pixels[28]);
     });
+    }
 
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
-    public void ForeignTexturesAreRejectedBeforeNativeDrawingAndDeviceDisposalIsIdempotent(string driver) => WithDevice(driver, first =>
+    public void ForeignTexturesAreRejectedBeforeNativeDrawingAndDeviceDisposalIsIdempotent(string driver)
+    {
+        WithDevice(driver, first =>
     {
         using var form = new Form { ClientSize = new System.Drawing.Size(32, 32), ShowInTaskbar = false };
         using var second = new SdlRenderDevice(form.Handle, driver, false);
@@ -284,6 +329,7 @@ public class RenderTests
         Assert.Equal(Color.Green.ToBgra(), first.ReadPixels(32, 32)[0]);
         Assert.Throws<ObjectDisposedException>(() => second.Draw(null, Quad(Color.White)));
     });
+    }
 
     [Fact]
     public void NativeStreamUsesAccessFlagsAndDoesNotOwnCallerMemory()
@@ -291,17 +337,17 @@ public class RenderTests
         IntPtr pointer = Marshal.AllocHGlobal(16);
         try
         {
-            using (var stream = new NativeDataStream(pointer,16,false,true))
+            using (var stream = new NativeDataStream(pointer, 16, false, true))
             {
                 Assert.False(stream.CanRead);
                 Assert.True(stream.CanWrite);
-                stream.WriteRange(new[] { 10,20,30,40 });
+                stream.WriteRange(new[] { 10, 20, 30, 40 });
                 Assert.Throws<NotSupportedException>(() => stream.Read<int>());
                 Assert.Throws<NotSupportedException>(() => stream.Write(99));
             }
-            using (var stream = new NativeDataStream(pointer,16,true,false))
+            using (var stream = new NativeDataStream(pointer, 16, true, false))
             {
-                Assert.Equal(new[] { 10,20,30,40 }, stream.ReadRange<int>(4));
+                Assert.Equal(new[] { 10, 20, 30, 40 }, stream.ReadRange<int>(4));
                 Assert.Throws<EndOfStreamException>(() => stream.Read<int>());
                 Assert.Throws<NotSupportedException>(() => stream.Write(99));
             }

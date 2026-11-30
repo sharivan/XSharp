@@ -20,15 +20,15 @@ public static class X2WeatherSelection
         ArgumentNullException.ThrowIfNull(drawRandom);
         candidate = 0;
         region = byte.MaxValue;
-        if (unchecked((short)(integerY - 0x400)) >= 0)
+        if (unchecked((short) (integerY - 0x400)) >= 0)
             return true; // Indoor/below-stage path does not draw or define a new region register.
 
         byte weight = Weights[0];
         for (int index = 0; index < Thresholds.Length; index++)
         {
-            if (unchecked((short)(Thresholds[index] - integerX)) >= 0)
+            if (unchecked((short) (Thresholds[index] - integerX)) >= 0)
             {
-                region = (byte)(index * 3);
+                region = (byte) (index * 3);
                 candidate = Choices[weight + (drawRandom() & 3)];
                 return true;
             }

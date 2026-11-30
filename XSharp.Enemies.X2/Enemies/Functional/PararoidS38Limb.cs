@@ -53,11 +53,18 @@ internal sealed class PararoidS38Limb : Enemy
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Components.Target.Alive || Components.Target.MarkedToRemove) Kill();
+        if (!Components.Target.Alive || Components.Target.MarkedToRemove)
+            Kill();
     }
 
     // $06:C411 and C407 are native center/half-size contact records.
-    protected override Box GetHitbox() => Motion == null || ContactDamage <= 0 ? Box.EMPTY_BOX : Motion.Subtype == 6
+    protected override Box GetHitbox()
+    {
+        return Motion == null || ContactDamage <= 0 ? Box.EMPTY_BOX : Motion.Subtype == 6
         ? new(15, -3, 14, 18) : new(-26, -11, 42, 50);
-    protected override void DoPhysics() { }
+    }
+
+    protected override void DoPhysics()
+    {
+    }
 }

@@ -1,11 +1,11 @@
+using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
-using XSharp.Enemies.Common;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -15,15 +15,24 @@ namespace XSharp.Enemies.X2;
 /// other, then retract and release their linked field effects.</summary>
 internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 {
-    private enum Phase { Outward, Waiting, Inward, Finished, Dismantling, Ruined }
+    private enum Phase
+    {
+        Outward, Waiting, Inward, Finished, Dismantling, Ruined
+    }
     private const int PauseUpdates = 40;
     private const int TrailInterval = 4;
     private const int RetractInterval = 16;
     private const int TrailCapacity = 40;
     private const int FieldCapacity = 16;
 
-    public EntityReference<Slidame> Body { get; set; }
-    public bool Right { get; set; }
+    public EntityReference<Slidame> Body
+    {
+        get; set;
+    }
+    public bool Right
+    {
+        get; set;
+    }
     public override EnemyDefinition Definition => Slidame.Data;
     public override int ControllerPriority => (Body?.Target?.ControllerPriority ?? 0) + 1;
 
@@ -36,18 +45,30 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     private bool fieldStopRequested;
     private List<EntityReference<SlidameField>> fields = [];
 
-    internal int Generation { get; private set; }
+    internal int Generation
+    {
+        get; private set;
+    }
     internal bool Waiting => phase == Phase.Waiting;
     internal bool Returning => phase == Phase.Inward;
     internal bool Finished => phase == Phase.Finished;
     internal bool Ruined => phase == Phase.Ruined;
     internal bool Dismantling => phase is Phase.Dismantling or Phase.Ruined;
-    internal int DestructionGeneration { get; private set; }
+    internal int DestructionGeneration
+    {
+        get; private set;
+    }
     internal bool TrailCanAdvanceDuringDestruction => destructionTimer == 0;
-    internal bool FieldStopped { get; private set; }
-    internal short ReturnSpeed => (short)(Right ? -0x80 : 0x80);
+    internal bool FieldStopped
+    {
+        get; private set;
+    }
+    internal short ReturnSpeed => (short) (Right ? -0x80 : 0x80);
 
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
 
     protected override void InitializeOriginalControl()
     {
@@ -74,15 +95,18 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         var body = Body?.Target is { Alive: true, MarkedToRemove: false } active ? active : null;
         if (Ruined || Finished && !Visible)
         {
-            if (fieldStopRequested) FieldStopped = true;
-            if (body == null || body.RestoringTerrain) Kill();
+            if (fieldStopRequested)
+                FieldStopped = true;
+            if (body == null || body.RestoringTerrain)
+                Kill();
             return;
         }
         if (phase == Phase.Dismantling)
         {
             // The side stays in phase 0A until the trail generations are
             // exhausted, even after the owner's slot has been released.
-            if (fieldStopRequested) FieldStopped = true;
+            if (fieldStopRequested)
+                FieldStopped = true;
             Dismantle();
             return;
         }
@@ -129,7 +153,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
                     timer = initialReturnTimer;
                     SetOriginalAnimation(7);
                     Velocity = (FixedSingle.FromSubpixels(ReturnSpeed), 0);
-                    if (!allocationStopped) ReleaseFields(body);
+                    if (!allocationStopped)
+                        ReleaseFields(body);
                 }
                 break;
             case Phase.Inward:
@@ -142,11 +167,14 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     private void Dismantle()
     {
-        if (phase == Phase.Dismantling) AdvanceOriginalAnimation();
+        if (phase == Phase.Dismantling)
+            AdvanceOriginalAnimation();
         phase = Phase.Dismantling;
-        destructionTimer = unchecked((byte)(destructionTimer + 1));
-        if ((destructionTimer & 3) != 0) return;
-        if (++DestructionGeneration <= Generation) return;
+        destructionTimer = unchecked((byte) (destructionTimer + 1));
+        if ((destructionTimer & 3) != 0)
+            return;
+        if (++DestructionGeneration <= Generation)
+            return;
 
         // $01:B1AA fires when the counter advances past the last trail generation.
         destructionTimer |= 0x80;
@@ -157,8 +185,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     private void SlideOutward()
     {
-        short speed = (short)(Right ? 0x200 : -0x200);
-        bool solid = CollisionAt(PixelOrigin) == (byte)CollisionData.SOLID;
+        short speed = (short) (Right ? 0x200 : -0x200);
+        bool solid = CollisionAt(PixelOrigin) == (byte) CollisionData.SOLID;
         if (!solid && ++timer == TrailInterval)
         {
             if (SpawnTrail())
@@ -181,9 +209,11 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 
     private bool SpawnTrail()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) return false;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+            return false;
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 0x20, TrailCapacity).Pool;
-        if (!pool.HasFree) return false;
+        if (!pool.HasFree)
+            return false;
         SlidameTrail trail = Engine.Entities.Create<SlidameTrail>();
         if (!pool.TryAllocate(trail.Index, out var slot))
             throw new InvalidOperationException("The checked Slidame trail slot became unavailable.");
@@ -197,11 +227,11 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
     private void SlideInward()
     {
         byte update = Engine.Entities.OfType<X2ActorDispatcher>().FirstOrDefault()?.CurrentLogicCounter
-            ?? unchecked((byte)Engine.FrameCounter);
+            ?? unchecked((byte) Engine.FrameCounter);
         if (!FieldStopped && !allocationStopped && (update & 15) == 0)
         {
             bool intro = Engine.CurrentStage == 0;
-            PlayNativeSound(intro ? (byte)0x71 : (byte)0x72, "Slidame field movement",
+            PlayNativeSound(intro ? (byte) 0x71 : (byte) 0x72, "Slidame field movement",
                 context: intro ? "Song-19" : "Song-29");
         }
 
@@ -243,9 +273,11 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         int targetX = body.Origin.X.Floor() + TargetOffsets[index] + halfTile;
         foreach ((int type, int x, int y) in FieldOffsets[index])
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1) break;
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+                break;
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 0x30, FieldCapacity).Pool;
-            if (!pool.HasFree) break;
+            if (!pool.HasFree)
+                break;
             var field = Engine.Entities.Create<SlidameField>();
             if (!pool.TryAllocate(field.Target.Index, out var slot))
                 throw new InvalidOperationException("The checked Slidame field slot became unavailable.");
@@ -265,7 +297,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         bool signaled = false;
         foreach (var reference in fields)
         {
-            if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
+            if (reference.Target is not { Alive: true, MarkedToRemove: false } field)
+                continue;
             if (field.Step(FieldStopped, ReturnSpeed, player, ref contacts) || FieldStopped)
             {
                 FieldStopped = true;
@@ -282,7 +315,8 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         // 7 of its stop flags. The subsequent device update wraps FF to zero.
         foreach (var reference in fields)
         {
-            if (reference.Target is not { Alive: true, MarkedToRemove: false } field) continue;
+            if (reference.Target is not { Alive: true, MarkedToRemove: false } field)
+                continue;
             bool advance = !FieldStopped && (destructionTimer == 0 || (destructionTimer & 0x80) != 0 || fieldStopRequested);
             if (destructionTimer != 0 && field.IsNearDeviceTarget)
             {
@@ -303,7 +337,10 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
         }
     }
 
-    internal void ClearFieldStop() => FieldStopped = false;
+    internal void ClearFieldStop()
+    {
+        FieldStopped = false;
+    }
 
     internal void RemoveFields()
     {
@@ -316,15 +353,24 @@ internal sealed class SlidameSideDevice : OriginalAnimatedEnemy
 /// <summary>Small object 07. Only the segment with the current generation moves.</summary>
 internal sealed class SlidameTrail : OriginalAnimatedEnemy
 {
-    public EntityReference<SlidameSideDevice> Owner { get; set; }
-    public int Generation { get; set; }
+    public EntityReference<SlidameSideDevice> Owner
+    {
+        get; set;
+    }
+    public int Generation
+    {
+        get; set;
+    }
     public override EnemyDefinition Definition => Slidame.Data;
     public override bool UpdateAfterCamera => true;
     private bool waiting;
     private bool returning;
     private bool breaking;
 
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
 
     protected override void InitializeOriginalControl()
     {
@@ -337,7 +383,7 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         var owner = Owner.Target;
         Direction = owner.Direction;
         SetOriginalAnimation(8);
-        MoveOriginal((short)(owner.Right ? 0x200 : -0x200), 0);
+        MoveOriginal((short) (owner.Right ? 0x200 : -0x200), 0);
     }
 
     protected override void ThinkOriginalControl()
@@ -359,7 +405,8 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
             Kill();
             return;
         }
-        if (owner.Waiting) waiting = true;
+        if (owner.Waiting)
+            waiting = true;
         if (owner.Returning && !returning)
         {
             waiting = true;
@@ -369,11 +416,16 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         }
         if (returning)
         {
-            if (owner.Generation < Generation) { Kill(); return; }
-            if (owner.Generation == Generation) MoveOriginal(owner.ReturnSpeed, 0);
+            if (owner.Generation < Generation)
+            {
+                Kill();
+                return;
+            }
+            if (owner.Generation == Generation)
+                MoveOriginal(owner.ReturnSpeed, 0);
         }
         else if (!waiting && owner.Generation == Generation)
-            MoveOriginal((short)(owner.Right ? 0x200 : -0x200), 0);
+            MoveOriginal((short) (owner.Right ? 0x200 : -0x200), 0);
         else
             waiting = true;
         AdvanceOriginalAnimation();
@@ -394,7 +446,8 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
         if (breaking)
         {
             AdvanceOriginalAnimation();
-            if ((OriginalAnimation.Flags & 0x80) != 0) Kill();
+            if ((OriginalAnimation.Flags & 0x80) != 0)
+                Kill();
         }
     }
 
@@ -409,10 +462,22 @@ internal sealed class SlidameTrail : OriginalAnimatedEnemy
 /// placed terrain and reporting an arrival at its stopping line.</summary>
 internal sealed class SlidameField : Entity
 {
-    public EntityReference<SlidameSideDevice> Owner { get; set; }
-    public int StartOffset { get; set; }
-    public int EndX { get; set; }
-    public int FieldType { get; set; }
+    public EntityReference<SlidameSideDevice> Owner
+    {
+        get; set;
+    }
+    public int StartOffset
+    {
+        get; set;
+    }
+    public int EndX
+    {
+        get; set;
+    }
+    public int FieldType
+    {
+        get; set;
+    }
     private bool initialized;
     private bool stopped;
     private bool usesOriginalMaps;
@@ -422,12 +487,15 @@ internal sealed class SlidameField : Entity
         get
         {
             int deviceTarget = EndX - StartOffset;
-            int distance = unchecked((short)(deviceTarget - PixelOrigin.X.Floor()));
+            int distance = unchecked((short) (deviceTarget - PixelOrigin.X.Floor()));
             return System.Math.Abs(distance) < 24;
         }
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     protected override void OnSpawn()
     {
@@ -438,7 +506,8 @@ internal sealed class SlidameField : Entity
 
     protected override void OnThink()
     {
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false }) Kill();
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
+            Kill();
     }
 
     internal bool Step(bool sideStopped, short returnSpeed, Player? player, ref Direction contacts)
@@ -453,15 +522,17 @@ internal sealed class SlidameField : Entity
         if (usesOriginalMaps && contactVisible && player != null && player.Health > 0)
         {
             contacts |= SlidameFieldContact.Resolve(FieldType, StartOffset > 0, Origin, player.Origin, player.Hitbox, out var offset);
-            if (offset != Vector.NULL_VECTOR) player.Origin += offset;
+            if (offset != Vector.NULL_VECTOR)
+                player.Origin += offset;
         }
         if (!stopped && !sideStopped)
         {
             Origin += (FixedSingle.FromSubpixels(returnSpeed), 0);
-            if ((Origin.X.Floor() & 15) == 8) PlaceTerrain();
+            if ((Origin.X.Floor() & 15) == 8)
+                PlaceTerrain();
         }
         stopped |= Origin.X.Floor() == EndX;
-        if (Engine.Camera is {} camera)
+        if (Engine.Camera is { } camera)
         {
             Vector relative = PixelOrigin - camera.LeftTop.RoundToFloor();
             contactVisible = relative.X >= -96 && relative.X < 352 && relative.Y >= -80 && relative.Y < 304;
@@ -471,7 +542,8 @@ internal sealed class SlidameField : Entity
 
     private void PlaceTerrain()
     {
-        if (usesOriginalMaps) SlidameTerrain.PlaceColumn(Engine, FieldType, PixelOrigin);
+        if (usesOriginalMaps)
+            SlidameTerrain.PlaceColumn(Engine, FieldType, PixelOrigin);
     }
 
     protected override void OnDeath()

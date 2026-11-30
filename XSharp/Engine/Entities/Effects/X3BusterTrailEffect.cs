@@ -1,6 +1,5 @@
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
-using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
 
@@ -14,50 +13,78 @@ public sealed class X3BusterTrailEffect : SpriteEffect
         var sheet = Engine.CreateSpriteSheet("X3 Native Buster Trail", true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X3BusterTrail.png");
         var sequence = sheet.AddFrameSquence("Trail");
-        for (int image = 0; image < 4; image++) sequence.AddFrame(31, 31, image * 64, 0, 64, 64);
+        for (int image = 0; image < 4; image++)
+            sequence.AddFrame(31, 31, image * 64, 0, 64, 64);
         sheet.ReleaseCurrentTexture();
     }
     private X3BusterTrailControl control = new();
     private EntityReference<Sprite> emitter;
     private long initializedFrame;
     private int lastParentX;
-    public Sprite Emitter { get => emitter; set => emitter = Engine.Entities.GetReferenceTo(value); }
-    public byte Ordinal { get; set; }
-    public bool Compound { get; set; }
+    public Sprite Emitter
+    {
+        get => emitter; set => emitter = Engine.Entities.GetReferenceTo(value);
+    }
+    public byte Ordinal
+    {
+        get; set;
+    }
+    public bool Compound
+    {
+        get; set;
+    }
     public override bool InitializeInCurrentUpdate => true;
     public override int ControllerPriority => 1000;
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X3 Native Buster Trail"; }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X3 Native Buster Trail";
+    }
     protected override void OnSpawn()
     {
         initializedFrame = Engine.FrameCounter;
-        base.OnSpawn(); Direction = Emitter.Direction; DefaultDirection = Direction.RIGHT;
-        Layer = Emitter.Layer; lastParentX = Emitter.Origin.X.Floor();
-        CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
+        base.OnSpawn();
+        Direction = Emitter.Direction;
+        DefaultDirection = Direction.RIGHT;
+        Layer = Emitter.Layer;
+        lastParentX = Emitter.Origin.X.Floor();
+        CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
         Engine.RNG?.NextValue(); // $01:87DD calls $04:BE35 even though its result is unused.
         control.Initialize(Ordinal, Compound, Direction == Direction.RIGHT, Origin);
-        control.Step(lastParentX); Sync();
+        control.Step(lastParentX);
+        Sync();
     }
     protected override void OnPostSpawn()
     {
-        base.OnPostSpawn(); Sync();
+        base.OnPostSpawn();
+        Sync();
         // PostSpawn marks actors alive and reapplies init parameters. A source
         // particle retired during initialization must be removed after that phase.
-        if (!control.Alive) Kill();
+        if (!control.Alive)
+            Kill();
     }
     protected override void OnThink()
     {
         base.OnThink();
         if (Engine.FrameCounter != initializedFrame)
         {
-            if (Emitter != null) lastParentX = Emitter.Origin.X.Floor();
+            if (Emitter != null)
+                lastParentX = Emitter.Origin.X.Floor();
             control.Step(lastParentX);
         }
-        Sync(); if (!control.Alive) Kill();
+        Sync();
+        if (!control.Alive)
+            Kill();
     }
     private void Sync()
     {
-        Origin = control.Origin; Velocity = control.Velocity;
-        SetCurrentAnimationByName("Trail", control.Image - 12); Animating = false;
+        Origin = control.Origin;
+        Velocity = control.Velocity;
+        SetCurrentAnimationByName("Trail", control.Image - 12);
+        Animating = false;
     }
-    protected override void DoPhysics() { }
+    protected override void DoPhysics()
+    {
+    }
 }

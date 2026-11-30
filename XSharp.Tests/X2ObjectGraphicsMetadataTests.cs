@@ -11,9 +11,12 @@ public sealed class X2ObjectGraphicsMetadataTests
     public void StageTablesNeedNotFollowStageNumberOrderAndListsCanBeEmpty()
     {
         byte[] bank = new byte[0x8000];
-        WriteWord(bank, 0xB2D4, 6); WriteWord(bank, 0xB2D6, 12); WriteWord(bank, 0xB2D8, 8);
+        WriteWord(bank, 0xB2D4, 6);
+        WriteWord(bank, 0xB2D6, 12);
+        WriteWord(bank, 0xB2D8, 8);
         WriteWord(bank, 0xB2DA, 14); // Stage 0: one list.
-        WriteWord(bank, 0xB2DC, 15); WriteWord(bank, 0xB2DE, 15); // Stage 2: two aliases.
+        WriteWord(bank, 0xB2DC, 15);
+        WriteWord(bank, 0xB2DE, 15); // Stage 2: two aliases.
         WriteWord(bank, 0xB2E0, 14); // Stage 1: one list.
         bank[0xB2E2 - 0x8000] = 255;
         byte[] list = [25, 0x34, 0x12, 0x78, 0x56, 0x40, 255];
@@ -35,12 +38,14 @@ public sealed class X2ObjectGraphicsMetadataTests
     {
         byte[] bank06 = new byte[0x8000], bank2A = new byte[0x8000];
         int resource = 25, pointer = 0xFA01 + resource * 5;
-        WriteWord(bank06, pointer, 0xC7C9); bank06[pointer + 2 - 0x8000] = 0x1D;
+        WriteWord(bank06, pointer, 0xC7C9);
+        bank06[pointer + 2 - 0x8000] = 0x1D;
         WriteWord(bank06, pointer + 3, 0x160);
         Assert.Equal(new X2CompressedGraphicsResource(0x1DC7C9, 352), X2ObjectGraphicsMetadata.ReadResource(bank06, 25));
         Assert.Throws<InvalidDataException>(() => X2ObjectGraphicsMetadata.ReadResource(bank2A, 25));
         WriteWord(bank2A, 0xFB02 + resource * 2, 0x100);
-        byte[] script = [64, 96, 255, 22, 224]; script.CopyTo(bank2A, 0xFC02 - 0x8000);
+        byte[] script = [64, 96, 255, 22, 224];
+        script.CopyTo(bank2A, 0xFC02 - 0x8000);
         Assert.Equal(script, X2ObjectGraphicsMetadata.ReadTransferScript(bank2A, 25));
         bank2A[0xFC02 - 0x8000] = 0;
         Assert.Equal(new byte[] { 0 }, X2ObjectGraphicsMetadata.ReadTransferScript(bank2A, 25));
@@ -54,11 +59,14 @@ public sealed class X2ObjectGraphicsMetadataTests
         Assert.Throws<InvalidDataException>(() => X2ObjectGraphicsMetadata.GetStageCount(bank));
         Assert.Throws<ArgumentOutOfRangeException>(() => X2ObjectGraphicsMetadata.ReadResource(bank, 255));
         Assert.Throws<ArgumentOutOfRangeException>(() => X2ObjectGraphicsMetadata.ReadTransferScript(bank, 255));
-        WriteWord(bank, 0xFB02, 0x4FD); bank[^1] = 64;
+        WriteWord(bank, 0xFB02, 0x4FD);
+        bank[^1] = 64;
         Assert.Throws<InvalidDataException>(() => X2ObjectGraphicsMetadata.ReadTransferScript(bank, 0));
-        WriteWord(bank, 0xFB02, 0x100); bank[0xFC02 - 0x8000] = 255;
+        WriteWord(bank, 0xFB02, 0x100);
+        bank[0xFC02 - 0x8000] = 255;
         Assert.Throws<InvalidDataException>(() => X2ObjectGraphicsMetadata.ReadTransferScript(bank, 0));
-        WriteWord(bank, 0xB2D4, 2); WriteWord(bank, 0xB2D6, 0xFFFF);
+        WriteWord(bank, 0xB2D4, 2);
+        WriteWord(bank, 0xB2D6, 0xFFFF);
         Assert.Throws<InvalidDataException>(() => X2ObjectGraphicsMetadata.ReadLoadSet(bank, 0, 0));
     }
 
@@ -66,7 +74,8 @@ public sealed class X2ObjectGraphicsMetadataTests
     public void OriginalStageBoundsListsAndSevenResourceScriptsMatchThePinnedSource()
     {
         byte[] rom = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
-        if (rom.Length % 0x8000 == 512) rom = rom[512..];
+        if (rom.Length % 0x8000 == 512)
+            rom = rom[512..];
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(rom)));
         var bank2A = rom.AsSpan(0x2A * 0x8000, 0x8000);
         var bank06 = rom.AsSpan(6 * 0x8000, 0x8000);
@@ -101,7 +110,8 @@ public sealed class X2ObjectGraphicsMetadataTests
 
     private static void WriteWord(byte[] bank, int address, int value)
     {
-        bank[address - 0x8000] = (byte)value; bank[address + 1 - 0x8000] = (byte)(value >> 8);
+        bank[address - 0x8000] = (byte) value;
+        bank[address + 1 - 0x8000] = (byte) (value >> 8);
     }
 
     private sealed class SourceRomFactAttribute : FactAttribute

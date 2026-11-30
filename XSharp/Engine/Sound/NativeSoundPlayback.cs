@@ -12,7 +12,10 @@ public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string 
     string Context, string Source, long Frame, bool Deduplicate = false)
 {
     /// <summary>Optional host-owned channel for a sustained effect; null uses the shared enemy pool.</summary>
-    public int? ChannelIndex { get; init; }
+    public int? ChannelIndex
+    {
+        get; init;
+    }
 }
 
 /// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>
@@ -38,12 +41,15 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
 
     internal void InvalidateMissingContexts()
     {
-        foreach(string key in contexts.Where(pair=>pair.Value==null).Select(pair=>pair.Key).ToArray()) contexts.Remove(key);
+        foreach (string key in contexts.Where(pair => pair.Value == null).Select(pair => pair.Key).ToArray())
+            contexts.Remove(key);
         contextAliases.Clear();
     }
 
     internal bool HasContext(OriginalGame game, string context)
-        => contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
+    {
+        return contexts.TryGetValue($"{game}/{context}", out var commands) && commands != null;
+    }
 
     internal bool TryGetCommandName(OriginalGame game, string context, int command, out string name)
     {
@@ -56,18 +62,20 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         if (!ValidContextName(context))
             throw new ArgumentException("A native sound context must be one directory name.", nameof(context));
         string key = $"{game}/{context}";
-        if (contexts.TryGetValue(key, out var cached)) return cached != null;
+        if (contexts.TryGetValue(key, out var cached))
+            return cached != null;
         engine.RequireAssetPrecache($"Native/{game}/Sfx/{context}");
         if (!contextAliases.TryGetValue(game, out var aliases))
         {
             string aliasPath = Path.Combine(engine.SoundAssetsDirectory, "Native", game.ToString(), "Sfx", "context-aliases.json");
-            string aliasRelative=Path.GetRelativePath(engine.SoundAssetsDirectory,aliasPath);
-            if(engine.SoundAssetExists(aliasRelative))
+            string aliasRelative = Path.GetRelativePath(engine.SoundAssetsDirectory, aliasPath);
+            if (engine.SoundAssetExists(aliasRelative))
             {
-                using var input=engine.OpenSoundAssetFile(aliasPath);
-                aliases=ReadAliases(input);
+                using var input = engine.OpenSoundAssetFile(aliasPath);
+                aliases = ReadAliases(input);
             }
-            else aliases=new(StringComparer.OrdinalIgnoreCase);
+            else
+                aliases = new(StringComparer.OrdinalIgnoreCase);
             contextAliases.Add(game, aliases);
         }
         if (aliases.TryGetValue(context, out string canonical))
@@ -78,8 +86,12 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         string relative = Path.Combine("Native", game.ToString(), "Sfx", context, "manifest.json");
         string path = Path.GetFullPath(Path.Combine(engine.SoundAssetsDirectory, relative));
-        if (!engine.SoundAssetExists(relative)) { contexts.Add(key, null); return false; }
-        var manifest = AudioAssetManifest.Load(path,engine.OpenSoundAssetFile);
+        if (!engine.SoundAssetExists(relative))
+        {
+            contexts.Add(key, null);
+            return false;
+        }
+        var manifest = AudioAssetManifest.Load(path, engine.OpenSoundAssetFile);
         var commands = new Dictionary<int, string>();
         foreach (var (id, metadata) in manifest.Entries)
         {
@@ -91,9 +103,12 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         return true;
     }
 
-    private static bool ValidContextName(string name) => !string.IsNullOrWhiteSpace(name) && name is not ("." or "..") &&
+    private static bool ValidContextName(string name)
+    {
+        return !string.IsNullOrWhiteSpace(name) && name is not ("." or "..") &&
         !name.EndsWith('.') && !name.EndsWith(' ') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
         name.IndexOfAny(new[] { '/', '\\', ':' }) < 0;
+    }
 
     private static Dictionary<string, string> ReadAliases(Stream input)
     {
@@ -111,7 +126,8 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
                 throw new InvalidDataException("Context aliases must contain unique directory names and canonical targets.");
         }
         foreach (string target in result.Values)
-            if (result.ContainsKey(target)) throw new InvalidDataException("Context aliases must refer directly to canonical contexts, without chains or cycles.");
+            if (result.ContainsKey(target))
+                throw new InvalidDataException("Context aliases must refer directly to canonical contexts, without chains or cycles.");
         return result;
     }
 
@@ -122,9 +138,11 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
             engine.RequireAssetPrecache($"Native/{request.Game}/Sfx/{request.Context}");
             return false;
         }
-        if (commands == null || !commands.TryGetValue(request.Command, out string name)) return false;
+        if (commands == null || !commands.TryGetValue(request.Command, out string name))
+            return false;
         string key = $"{request.Game}:{request.Context}:{request.Command}:{request.ChannelIndex?.ToString() ?? "shared"}";
-        if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame) return true;
+        if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame)
+            return true;
         // Existing enemy/spare channels preserve the save-state channel count.
         // Reuse drained outputs first, protecting queued finite tails.
         int chosen = request.ChannelIndex ?? -1;
@@ -133,12 +151,19 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
             foreach (int index in new[] { 4, 6, 7 })
             {
                 var channel = engine.GetSoundChannelByIndex(index);
-                if (channel == null) continue;
-                if (!channel.OutputPending) { chosen = index; break; }
-                if (chosen < 0 || channelAges.GetValueOrDefault(index) < channelAges.GetValueOrDefault(chosen)) chosen = index;
+                if (channel == null)
+                    continue;
+                if (!channel.OutputPending)
+                {
+                    chosen = index;
+                    break;
+                }
+                if (chosen < 0 || channelAges.GetValueOrDefault(index) < channelAges.GetValueOrDefault(chosen))
+                    chosen = index;
             }
         }
-        if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null) return false;
+        if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null)
+            return false;
         engine.PlaySound(chosen, name);
         channelAges[chosen] = ++age;
         lastCommands[key] = request.Frame;

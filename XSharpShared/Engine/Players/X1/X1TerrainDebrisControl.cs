@@ -11,53 +11,88 @@ public readonly record struct X1TerrainDebrisEmission(int Stage, byte Variant, V
 [Serializable]
 public sealed class X1TerrainDebrisControl
 {
-    private byte stage, variant, parity, tick, remaining;
-    private int x,y;
-    private short vx,vy;
-    public bool Alive { get; private set; }
-    public bool Visible { get; private set; }
-    public byte Variant => variant;
-    public byte Parity => parity;
-    public byte Tick => tick;
-    public byte Sheet => X1TerrainDebrisData.Get(variant).Sheet;
-    private X1TerrainDebrisData.Animation Animation => X1TerrainDebrisData.Script(Sheet,X1TerrainDebrisData.Get(variant).Selector);
+    private byte stage;
+    private int x, y;
+    private short vx, vy;
+    public bool Alive
+    {
+        get; private set;
+    }
+    public bool Visible
+    {
+        get; private set;
+    }
+    public byte Variant
+    {
+        get; private set;
+    }
+    public byte Parity { get; private set;
+    }
+    public byte Tick { get; private set;
+    }
+    public byte Sheet => X1TerrainDebrisData.Get(Variant).Sheet;
+    private X1TerrainDebrisData.Animation Animation => X1TerrainDebrisData.Script(Sheet, X1TerrainDebrisData.Get(Variant).Selector);
     public byte Image => Animation.Image;
-    public byte Remaining => remaining;
+    public byte Remaining { get; private set;
+    }
     public ushort Script => Animation.Address;
     public byte Flags => Animation.Flags;
-    public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
-    public Vector Velocity => new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
-    public int AtlasCell => variant==0?0:stage==2?1+variant-0x2E:5+(stage-3)*4+variant-0x32;
+    public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+    public Vector Velocity => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
+    public int AtlasCell => Variant == 0 ? 0 : stage == 2 ? 1 + Variant - 0x2E : 5 + (stage - 3) * 4 + Variant - 0x32;
 
     /// <summary>Call only after reserving a free slot. Failed allocation consumes no RNG.</summary>
-    public static X1TerrainDebrisEmission Emit(int stage,bool boots,bool right,Vector player,Func<ushort> random)
+    public static X1TerrainDebrisEmission Emit(int stage, bool boots, bool right, Vector player, Func<ushort> random)
     {
         ArgumentNullException.ThrowIfNull(random);
-        if(stage<0||stage>=13)throw new ArgumentOutOfRangeException(nameof(stage));
-        byte sub=X1TerrainDebrisData.Variants[stage*4+(random()&3)];
-        short sx=X1TerrainDebrisData.Vx[(random()&12)>>2],sy=X1TerrainDebrisData.Vy[(random()&12)>>2];
-        return new(stage,sub,new Vector(player.X.Floor()+(right?1:-1)*(boots?16:8),player.Y.Floor()+(boots?8:-19)),sx,sy);
+        if (stage < 0 || stage >= 13)
+            throw new ArgumentOutOfRangeException(nameof(stage));
+        byte sub = X1TerrainDebrisData.Variants[stage * 4 + (random() & 3)];
+        short sx = X1TerrainDebrisData.Vx[(random() & 12) >> 2], sy = X1TerrainDebrisData.Vy[(random() & 12) >> 2];
+        return new(stage, sub, new Vector(player.X.Floor() + (right ? 1 : -1) * (boots ? 16 : 8), player.Y.Floor() + (boots ? 8 : -19)), sx, sy);
     }
 
     /// <param name="origin">Complete native position, including any explicitly retained slot fractions.</param>
-    public void Initialize(int sourceStage,byte sub,int slot,Vector origin,short velocityX,short velocityY)
+    public void Initialize(int sourceStage, byte sub, int slot, Vector origin, short velocityX, short velocityY)
     {
-        if(slot<0||slot>=31)throw new ArgumentOutOfRangeException(nameof(slot));
-        if(sourceStage<0||sourceStage>=13||!X1TerrainDebrisData.Variants.AsSpan(sourceStage*4,4).Contains(sub))
+        if (slot < 0 || slot >= 31)
+            throw new ArgumentOutOfRangeException(nameof(slot));
+        if (sourceStage < 0 || sourceStage >= 13 || !X1TerrainDebrisData.Variants.AsSpan(sourceStage * 4, 4).Contains(sub))
             throw new ArgumentException("Fragment variant does not belong to the source stage.");
-        _=X1TerrainDebrisData.Get(sub);stage=(byte)sourceStage;variant=sub;parity=(byte)((slot&1)*32);
-        x=Wrap(origin.X.RawValue>>8);y=Wrap(origin.Y.RawValue>>8);vx=velocityX;vy=velocityY;
-        tick=0;remaining=Animation.Duration;Alive=true;Visible=false;
+        _ = X1TerrainDebrisData.Get(sub);
+        stage = (byte) sourceStage;
+        Variant = sub;
+        Parity = (byte) ((slot & 1) * 32);
+        x = Wrap(origin.X.RawValue >> 8);
+        y = Wrap(origin.Y.RawValue >> 8);
+        vx = velocityX;
+        vy = velocityY;
+        Tick = 0;
+        Remaining = Animation.Duration;
+        Alive = true;
+        Visible = false;
     }
-    public void Advance(int cameraX,int cameraY)
+    public void Advance(int cameraX, int cameraY)
     {
-        Visible=false;if(!Alive)return;tick=unchecked((byte)(tick+1));
+        Visible = false;
+        if (!Alive)
+            return;
+        Tick = unchecked((byte) (Tick + 1));
         // Native bounds are tested before movement, with unsigned 16-bit wrap.
-        if(unchecked((ushort)((x>>8)-cameraX+64))>=384||unchecked((ushort)((y>>8)-cameraY+64))>=352)
-        {Alive=false;return;}
-        vy=unchecked((short)(vy-0x30));x=Wrap(x+vx);y=Wrap(y-vy);
-        if(--remaining==0)remaining=Animation.Duration;
-        Visible=(tick&1)!=(parity>>5)&&unchecked((ushort)((x>>8)-cameraX+32))<320&&unchecked((ushort)((y>>8)-cameraY+16))<256;
+        if (unchecked((ushort) ((x >> 8) - cameraX + 64)) >= 384 || unchecked((ushort) ((y >> 8) - cameraY + 64)) >= 352)
+        {
+            Alive = false;
+            return;
+        }
+        vy = unchecked((short) (vy - 0x30));
+        x = Wrap(x + vx);
+        y = Wrap(y - vy);
+        if (--Remaining == 0)
+            Remaining = Animation.Duration;
+        Visible = (Tick & 1) != (Parity >> 5) && unchecked((ushort) ((x >> 8) - cameraX + 32)) < 320 && unchecked((ushort) ((y >> 8) - cameraY + 16)) < 256;
     }
-    private static int Wrap(int value)=>(value<<8)>>8;
+    private static int Wrap(int value)
+    {
+        return (value << 8) >> 8;
+    }
 }

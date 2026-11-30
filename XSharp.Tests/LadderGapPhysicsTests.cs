@@ -1,7 +1,7 @@
-using System.Reflection;
-using System.Text.Json;
 using Moq;
 using Moq.Protected;
+using System.Reflection;
+using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
@@ -9,11 +9,9 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
-using XSharp.Graphics;
-using XSharp.MegaEDX;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Util;
+using XSharp.MegaEDX;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -25,8 +23,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
 
     public sealed class Probe : Player
     {
-        internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false) { }
-        internal void EnableDamage() => breakable = true;
+        internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
+        {
+        }
+        internal void EnableDamage()
+        {
+            breakable = true;
+        }
+
         internal void Prepare(PlayerPhysicsProfile profile)
         {
             OnCreateResources();
@@ -36,15 +40,31 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Animating = true;
             SetStandState();
         }
-        internal void Fall() => SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        internal void Fall()
+        {
+            SetState(PlayerState.FALL, Direction.RIGHT, 0);
+        }
+
         internal void BeginTeleport(byte delay)
         {
             SpawnCollisionDelay = delay;
             OnSpawn();
         }
-        internal void ClingToLadder() => SetState(PlayerState.LADDER, Direction.LEFT, 0);
-        internal void Slide(Direction direction) => SetState(PlayerState.WALL_SLIDE, direction, 0);
-        internal void StartLadderMount() => SetState(PlayerState.PRE_LADDER_CLIMB, Direction.LEFT, 0);
+        internal void ClingToLadder()
+        {
+            SetState(PlayerState.LADDER, Direction.LEFT, 0);
+        }
+
+        internal void Slide(Direction direction)
+        {
+            SetState(PlayerState.WALL_SLIDE, direction, 0);
+        }
+
+        internal void StartLadderMount()
+        {
+            SetState(PlayerState.PRE_LADDER_CLIMB, Direction.LEFT, 0);
+        }
+
         internal void Walk(Direction direction, bool preparing = false)
         {
             Direction = direction;
@@ -61,19 +81,31 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             typeof(Player).GetField("dashFrameCounter", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, age);
             typeof(Player).GetField("dashReleased", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, false);
         }
-        internal void SetAirSpeed(FixedSingle speed) => typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
-        internal int LandingUpdatesRemaining => (int)typeof(Player).GetField("landingFramesRemaining", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
-        internal FixedSingle AirSpeed => (FixedSingle)typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
-        internal void ClearFloorContact() => WasLanded = false;
-        internal void ConfirmFloorContact() => WasLanded = true;
+        internal void SetAirSpeed(FixedSingle speed)
+        {
+            typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, speed);
+        }
+
+        internal int LandingUpdatesRemaining => (int) typeof(Player).GetField("landingFramesRemaining", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
+        internal FixedSingle AirSpeed => (FixedSingle) typeof(Player).GetField("baseHSpeed", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
+        internal void ClearFloorContact()
+        {
+            WasLanded = false;
+        }
+
+        internal void ConfirmFloorContact()
+        {
+            WasLanded = true;
+        }
+
         internal Direction ResolvedWallContact
         {
-            get => (Direction)typeof(Player).GetField("originalWallContact", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
+            get => (Direction) typeof(Player).GetField("originalWallContact", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
             set => typeof(Player).GetField("originalWallContact", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, value);
         }
         internal int WalkingResumeUpdates
         {
-            get => (int)typeof(Player).GetField("walkingResumeFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
+            get => (int) typeof(Player).GetField("walkingResumeFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
             set => typeof(Player).GetField("walkingResumeFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, value);
         }
         internal void AscendingJump(int age)
@@ -93,7 +125,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         {
             PushKeys(input);
             OnThink();
-            if (animate) OnPostRender();
+            if (animate)
+                OnPostRender();
             DoPhysics();
         }
     }
@@ -137,14 +170,21 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             [typeof(DashSmokeEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(DashSmokeEffect)) { Called = true },
             [typeof(WallKickEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(WallKickEffect)) { Called = true }
         });
-        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)512, Height = (FixedSingle)512 });
+        Camera camera = engine.Entities.Create<Camera>(new
+        {
+            Width = (FixedSingle) 512,
+            Height = (FixedSingle) 512
+        });
         camera.NoConstraints = true;
         camera.SetOrigin(new Vector(256, 384), false);
         Set("camera", engine.Entities.GetReferenceTo(camera));
         engine.NoCameraConstraints = true;
     }
 
-    private void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    private void Set(string name, object value)
+    {
+        typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    }
 
     [Theory]
     [InlineData(6, 32, 160, true)]
@@ -156,22 +196,27 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         using var data = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X1", "checkpoint-spawn.json")));
         var stage = data.RootElement.GetProperty("stages").EnumerateArray().Single(s => s.GetProperty("level").GetInt32() == level);
         foreach (var cell in stage.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX;
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, 0)
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX);
         player.Origin = (128, 0);
-        player.BeginTeleport(applyDelay ? (byte)stage.GetProperty("delay").GetInt32() : (byte)0);
+        player.BeginTeleport(applyDelay ? (byte) stage.GetProperty("delay").GetInt32() : (byte) 0);
         for (int frame = 0; frame < 40 && player.PlayerSpawning; frame++)
         {
             player.Tick(Keys.NONE);
-            if (applyDelay && frame < 8) Assert.False(player.CheckCollisionWithWorld);
+            if (applyDelay && frame < 8)
+                Assert.False(player.CheckCollisionWithWorld);
         }
         Assert.False(player.PlayerSpawning);
         Assert.True(player.Landed);
         // The existing collider keeps one pixel of separation from flat world cells.
-        Assert.Equal((FixedSingle)((applyDelay ? lower : upper) - 1), player.CollisionBox.Bottom);
-        if (applyDelay) Assert.True(player.Hitbox.Top > upper);
+        Assert.Equal((FixedSingle) ((applyDelay ? lower : upper) - 1), player.CollisionBox.Bottom);
+        if (applyDelay)
+            Assert.True(player.Hitbox.Top > upper);
     }
 
     [Theory]
@@ -184,12 +229,15 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         using var data = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X1", "checkpoint-spawn.json")));
         var stage = data.RootElement.GetProperty("stages").EnumerateArray().Single(s => s.GetProperty("level").GetInt32() == 0);
         foreach (var cell in stage.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         engine.PlayerPhysics = PlayerPhysicsProfile.FromName(profile);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, 0)
+        });
         player.Prepare(engine.PlayerPhysics);
         player.Origin = (128, 0);
-        player.BeginTeleport((byte)stage.GetProperty("delay").GetInt32());
+        player.BeginTeleport((byte) stage.GetProperty("delay").GetInt32());
         var trace = new List<string>();
         for (int frame = 0; frame < 40 && player.PlayerSpawning; frame++)
         {
@@ -198,13 +246,16 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
         Assert.True(!player.PlayerSpawning, string.Join(Environment.NewLine, trace));
         Assert.True(player.Landed);
-        Assert.Equal((FixedSingle)127, player.CollisionBox.Bottom);
+        Assert.Equal((FixedSingle) 127, player.CollisionBox.Bottom);
     }
 
     [Fact]
     public void TeleportWithoutSupportDiesAtTheOrdinaryAbyssBoundary()
     {
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, 0)
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX);
         player.Origin = (128, 0);
         player.BeginTeleport(14);
@@ -212,25 +263,31 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             player.Tick(Keys.NONE);
         Assert.True(player.DeadByAbiss);
         Assert.True(player.Dying);
-        Assert.Equal((FixedSingle)0, player.Health);
+        Assert.Equal((FixedSingle) 0, player.Health);
     }
 
     [Fact]
     public void ZeroTeleportDelayRetainsImmediateFloorCollision()
     {
         engine.World.ForegroundLayout.AddMap((128, 64), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
-        player.Prepare(PlayerPhysicsProfile.Legacy); player.Origin = (128, 0); player.BeginTeleport(0);
-        for (int frame = 0; frame < 16 && player.PlayerSpawning; frame++) player.Tick(Keys.NONE);
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, 0)
+        });
+        player.Prepare(PlayerPhysicsProfile.Legacy);
+        player.Origin = (128, 0);
+        player.BeginTeleport(0);
+        for (int frame = 0; frame < 16 && player.PlayerSpawning; frame++)
+            player.Tick(Keys.NONE);
         Assert.False(player.PlayerSpawning);
-        Assert.Equal((FixedSingle)63, player.CollisionBox.Bottom);
+        Assert.Equal((FixedSingle) 63, player.CollisionBox.Bottom);
     }
 
     private JsonDocument LoadGeometry()
     {
         var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-jumps.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         return fixture;
     }
 
@@ -245,14 +302,18 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
 
     private Probe FallingPlayer(JsonElement initial, PlayerPhysicsProfile profile)
     {
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(
-            FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32())) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(
+            FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32()))
+        });
         player.Prepare(profile);
         // Preparation briefly uses standing support rules. An airborne source snapshot must retain its exact origin.
         player.Origin = (FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()),
             FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32()));
         player.Fall();
-        if (initial.GetProperty("vy").GetInt32() != 0) player.ClearFloorContact();
+        if (initial.GetProperty("vy").GetInt32() != 0)
+            player.ClearFloorContact();
         player.Velocity = (FixedSingle.FromSubpixels(initial.GetProperty("vx").GetInt32()), -FixedSingle.FromSubpixels(initial.GetProperty("vy").GetInt32()));
         if (initial.TryGetProperty("wall_contact", out var contact))
             player.ResolvedWallContact = WallContact(contact.GetInt32());
@@ -263,11 +324,15 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         return player;
     }
 
-    private static Direction WallContact(int mask) =>
-        ((mask & 1) != 0 ? Direction.RIGHT : Direction.NONE) | ((mask & 2) != 0 ? Direction.LEFT : Direction.NONE);
+    private static Direction WallContact(int mask)
+    {
+        return ((mask & 1) != 0 ? Direction.RIGHT : Direction.NONE) | ((mask & 2) != 0 ? Direction.LEFT : Direction.NONE);
+    }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
     public void X2GapWallKickMatchesRecordedVerticalPositionAndSpeed(int caseIndex)
     {
         using var fixture = LoadGeometry();
@@ -299,7 +364,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         {
             var row = trace[index];
             // This focused case ends before the recorded dash input starts another effect.
-            if (row.GetProperty("frame").GetInt32() > 106) break;
+            if (row.GetProperty("frame").GetInt32() > 106)
+                break;
             player.Tick(Input(row));
             Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()), player.Origin.X);
             Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()), player.Origin.Y);
@@ -314,7 +380,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.SetAirSpeed(player.Physics.DashSpeed);
@@ -323,7 +389,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         {
             var row = trace[index];
             // Stop before the next dash creates effects; this case isolates floor acquisition.
-            if (row.GetProperty("frame").GetInt32() > 137) break;
+            if (row.GetProperty("frame").GetInt32() > 137)
+                break;
             player.Tick(Input(row));
             string frame = $"Stag movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
@@ -339,7 +406,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("dash_jump_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.LEFT);
@@ -360,7 +427,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.AscendingJump(20);
@@ -382,21 +449,24 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("blocked_landing_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.SetAirSpeed(player.Physics.DashSpeed);
         player.AscendingJump(11);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
-            if (frame == 363) Assert.False(player.Standing);
-            if (frame == 364) Assert.True(player.Standing);
+            if (frame == 363)
+                Assert.False(player.Standing);
+            if (frame == 364)
+                Assert.True(player.Standing);
         }
     }
 
@@ -405,13 +475,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("dash_edge_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Dash(Direction.LEFT, 1);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
@@ -425,14 +496,15 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("vertical_overlap_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.SetAirSpeed(player.Physics.DashSpeed);
         player.AscendingJump(11);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
@@ -448,21 +520,24 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty(traceName);
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.SetAirSpeed(player.Physics.DashSpeed);
         player.AscendingJump(jumpAge);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y expected {row.GetProperty("y").GetInt32()}, actual {player.Origin.Y.RawValue >> 8}; state {player.State}, landed {player.Landed}, worldFloor {player.WorldCollider.Landed}");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
-            if (frame == slideFrame) Assert.True(player.WallSliding);
-            if (frame > slideFrame && row.GetProperty("state").GetInt32() == 0) Assert.True(player.Standing);
+            if (frame == slideFrame)
+                Assert.True(player.WallSliding);
+            if (frame > slideFrame && row.GetProperty("state").GetInt32() == 0)
+                Assert.True(player.Standing);
             Assert.Equal(row.GetProperty("walking_resume").GetInt32(), player.WalkingResumeUpdates);
         }
     }
@@ -472,13 +547,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("landing_speed_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row), animate: true);
+            var row = trace[index];
+            player.Tick(Input(row), animate: true);
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
@@ -493,19 +569,24 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-platform-contact.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("landing_completion_trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = false
+        });
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row), animate: true);
+            var row = trace[index];
+            player.Tick(Input(row), animate: true);
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, $"Stag {frame} VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, $"Stag {frame} VY");
             Assert.Equal(row.GetProperty("state").GetInt32() == 10, player.Landing);
-            if (player.Landing) Assert.Equal(row.GetProperty("landing_timer").GetInt32(), player.LandingUpdatesRemaining);
+            if (player.Landing)
+                Assert.Equal(row.GetProperty("landing_timer").GetInt32(), player.LandingUpdatesRemaining);
         }
     }
 
@@ -514,13 +595,17 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-upper-wall-kick.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = false
+        });
         player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             int frame = row.GetProperty("frame").GetInt32();
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, $"Stag {frame} X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, $"Stag {frame} Y");
@@ -532,7 +617,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     private List<PlayerWeaponKind> ObserveWeaponRequestsWithoutAllocatingEntities()
     {
         var core = new MMXCoreLoader();
-        typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte)OriginalGame.X2);
+        typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte) OriginalGame.X2);
         Set("mmx", core);
         var requests = new List<PlayerWeaponKind>();
         foreach (var kind in Enum.GetValues<PlayerWeaponKind>())
@@ -550,7 +635,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         var requests = ObserveWeaponRequestsWithoutAllocatingEntities();
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("shot_walking_stop_trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.LEFT);
@@ -569,9 +654,12 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, 0)] [InlineData(true, 0)]
-    [InlineData(false, 4)] [InlineData(true, 4)]
-    [InlineData(false, 60)] [InlineData(true, 60)]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 4)]
+    [InlineData(true, 4)]
+    [InlineData(false, 60)]
+    [InlineData(true, 60)]
     public void ShotPoseChangesPreserveBothWalkingReleaseDirectionsAndChargeKinds(bool left, int chargeFrames)
     {
         var requests = ObserveWeaponRequestsWithoutAllocatingEntities();
@@ -579,13 +667,15 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         var direction = left ? Direction.LEFT : Direction.RIGHT;
         player.Walk(direction);
         var previousInput = (left ? Keys.LEFT : Keys.RIGHT) | (chargeFrames == 0 ? Keys.NONE : Keys.SHOT);
-        player.PushKeys(previousInput); player.PushKeys(previousInput);
+        player.PushKeys(previousInput);
+        player.PushKeys(previousInput);
         if (chargeFrames > 0)
         {
             typeof(Player).GetField("charging", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, true);
             typeof(Player).GetField("chargingFrameCounter", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, chargeFrames);
         }
-        var origin = player.Origin; var speed = player.Velocity;
+        var origin = player.Origin;
+        var speed = player.Velocity;
         player.Tick(chargeFrames == 0 ? Keys.SHOT : Keys.NONE);
         Assert.True(player.Standing);
         Assert.True(player.Shooting);
@@ -603,15 +693,19 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-right-floor-probe.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("blocked_dash_jump_trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = false });
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = false
+        });
         player.SetStandState(0, false);
         player.SetAirSpeed(player.Physics.WalkingSpeed);
         Assert.True(player.BlockedRight);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             // +5C is the native air-control speed; the engine reuses its base speed for ground control too.
             if (row.GetProperty("state").GetInt32() == 6)
                 Assert.Equal(FixedSingle.FromSubpixels(row.GetProperty("air_speed").GetInt32()), player.AirSpeed);
@@ -624,13 +718,20 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false, false)] [InlineData(true, false, false)]
-    [InlineData(false, true, false)] [InlineData(true, true, false)]
-    [InlineData(false, false, true)] [InlineData(true, false, true)]
-    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
     public void PreparedGroundJumpRespectsDashAdmissionUnlessTheExtensionIsEnabled(bool left, bool blocked, bool enabled)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = enabled
+        });
         if (blocked)
             for (int y = 256; y <= 304; y += 16)
                 engine.World.ForegroundLayout.AddMap((left ? 48 : 80, y), CollisionData.SOLID);
@@ -651,19 +752,28 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false, false)] [InlineData(true, false, false)]
-    [InlineData(false, true, false)] [InlineData(true, true, false)]
-    [InlineData(false, false, true)] [InlineData(true, false, true)]
-    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
     public void HeldDashGroundJumpExtensionIsIndependentOfNativeJumpTiming(bool left, bool enabled, bool walking)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = enabled
+        });
         player.Direction = left ? Direction.LEFT : Direction.RIGHT;
-        if (walking) player.Walk(player.Direction);
+        if (walking)
+            player.Walk(player.Direction);
         // Holding Dash on previous updates represents a completed earlier dash;
         // it must not become a new dash request when Jump is pressed.
         var input = (left ? Keys.LEFT : Keys.RIGHT) | Keys.DASH;
-        player.PushKeys(input); player.PushKeys(input);
+        player.PushKeys(input);
+        player.PushKeys(input);
         var origin = player.Origin;
         var speed = enabled ? player.Physics.DashSpeed : player.Physics.WalkingSpeed;
         player.Tick(input | Keys.JUMP);
@@ -679,7 +789,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void FirstSlideWallKickRetainsInitializedContactSpeedsInBothDirections(bool left)
     {
         for (int y = 208; y <= 320; y += 16)
@@ -689,10 +800,12 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Origin = (left ? 214 : 233, 250);
-        player.Slide(direction); player.ClearFloorContact();
+        player.Slide(direction);
+        player.ClearFloorContact();
         player.ResolvedWallContact = direction;
         player.Velocity = (left ? -player.Physics.DashSpeed : player.Physics.DashSpeed, FixedSingle.FromSubpixels(320));
-        player.PushKeys(input & ~Keys.JUMP); player.PushKeys(input & ~Keys.JUMP);
+        player.PushKeys(input & ~Keys.JUMP);
+        player.PushKeys(input & ~Keys.JUMP);
         var origin = player.Origin;
         var contactSpeed = new Vector(left ? -player.Physics.PreWalkingSpeed : player.Physics.PreWalkingSpeed, player.Physics.WallSlideSpeed);
         for (int update = 1; update <= 5; update++)
@@ -708,7 +821,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void X2WallKickDirectionIsRetainedByTheSharedIdleResumeCounter(bool left)
     {
         for (int y = 208; y <= 320; y += 16)
@@ -717,7 +831,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Origin = (left ? 214 : 233, 250);
-        player.Fall(); player.ClearFloorContact();
+        player.Fall();
+        player.ClearFloorContact();
         player.ResolvedWallContact = direction;
         player.PushKeys(left ? Keys.LEFT : Keys.RIGHT);
         player.PushKeys(left ? Keys.LEFT : Keys.RIGHT);
@@ -727,8 +842,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false)] [InlineData(true, false)]
-    [InlineData(false, true)] [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
     public void IdleReversalAtAWallSeparatesBothWalkingRequestsFromTheirFirstMovement(bool leftWall, bool fastResume)
     {
         for (int y = 256; y <= 304; y += 16)
@@ -741,7 +858,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.ConfirmFloorContact();
         player.Direction = leftWall ? Direction.LEFT : Direction.RIGHT;
         player.WalkingResumeUpdates = fastResume ? 10 : 0;
-        player.PushKeys(Keys.NONE); player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
         var input = leftWall ? Keys.RIGHT : Keys.LEFT;
         var origin = player.Origin;
         player.Tick(input);
@@ -758,9 +876,12 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, 1, true)] [InlineData(true, 1, true)]
-    [InlineData(false, 6, true)] [InlineData(true, 6, true)]
-    [InlineData(false, 7, false)] [InlineData(true, 7, false)]
+    [InlineData(false, 1, true)]
+    [InlineData(true, 1, true)]
+    [InlineData(false, 6, true)]
+    [InlineData(true, 6, true)]
+    [InlineData(false, 7, false)]
+    [InlineData(true, 7, false)]
     public void WallSlideFloorSnapIncludesSixPixelsButDoesNotReachTheSeventh(bool left, int gap, bool snaps)
     {
         for (int y = 208; y <= 256; y += 16)
@@ -771,17 +892,21 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Origin = (left ? 214 : 233, 255 - gap);
-        player.Slide(direction); player.ClearFloorContact();
+        player.Slide(direction);
+        player.ClearFloorContact();
         player.ResolvedWallContact = direction;
         player.Tick(left ? Keys.LEFT : Keys.RIGHT);
         Assert.True(player.WallSliding);
-        Assert.Equal((FixedSingle)(snaps ? 255 : 255 - gap), player.Origin.Y);
+        Assert.Equal((FixedSingle) (snaps ? 255 : 255 - gap), player.Origin.Y);
         Assert.Equal(snaps, player.Landed);
     }
 
     [Theory]
-    [InlineData("legacy", 0)] [InlineData("common", 0)] [InlineData("x1", 0)]
-    [InlineData("x2", 1)] [InlineData("x3", 0)]
+    [InlineData("legacy", 0)]
+    [InlineData("common", 0)]
+    [InlineData("x1", 0)]
+    [InlineData("x2", 1)]
+    [InlineData("x3", 0)]
     public void NativeFloorPixelOnlyExtendsTheSelectedWorldDownProbe(string profile, int extension)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
@@ -792,13 +917,20 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false, false)] [InlineData(true, false, false)]
-    [InlineData(false, true, false)] [InlineData(true, true, false)]
-    [InlineData(false, false, true)] [InlineData(true, false, true)]
-    [InlineData(false, true, true)] [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
     public void WalkingJumpOnlyUsesDashPreparationForANewDashPress(bool left, bool alreadyHeld, bool enabled)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = enabled });
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with
+        {
+            AllowHeldDashGroundJumps = enabled
+        });
         Direction facing = left ? Direction.LEFT : Direction.RIGHT;
         Keys direction = left ? Keys.LEFT : Keys.RIGHT;
         player.Walk(facing);
@@ -840,21 +972,27 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
-            if (index == 1) Assert.True(player.WallSliding);
+            if (index == 1)
+                Assert.True(player.WallSliding);
         }
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void X2WallSlideHangsForEightUpdatesThenDescendsAndPausesOnRelease(bool left)
     {
         for (int y = 128; y < 448; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 119 : 217, 300) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(left ? 119 : 217, 300)
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Fall();
         var toward = left ? Keys.LEFT : Keys.RIGHT;
-        player.PushKeys(toward); player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.PushKeys(toward);
         player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1);
         player.Tick(toward);
         Assert.False(player.WallSliding);
@@ -886,7 +1024,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-second-wall-slide.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         engine.Camera.SetOrigin((384, 256), false);
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
@@ -911,7 +1049,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-left-wall-slide.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         engine.Camera.SetOrigin((384, 256), false);
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
@@ -938,12 +1076,16 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void AdjacentWallWithoutHorizontalMotionDoesNotSupplySlideContact(bool left)
     {
         for (int y = 128; y < 448; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(left ? 118 : 217, 300) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(left ? 118 : 217, 300)
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Fall();
         player.Velocity = (0, 1);
@@ -969,7 +1111,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -979,7 +1122,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void LadderMountMatchesOriginalRequestInitializationAndMovementOrder(bool rising)
     {
         using var geometry = LoadGeometry();
@@ -987,7 +1131,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         engine.Camera.SetOrigin((256, 512), false);
         if (rising)
             foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-                engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+                engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         if (rising)
@@ -995,7 +1139,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             player.AscendingJump(13);
             player.SetAirSpeed(player.Physics.WalkingSpeed);
         }
-        else player.SetAirSpeed(player.Physics.DashSpeed);
+        else
+            player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
@@ -1025,7 +1170,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -1049,7 +1195,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32()));
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row), animate: true);
+            var row = trace[index];
+            player.Tick(Input(row), animate: true);
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -1070,7 +1217,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.AscendingJump(18);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,
                 frame + $" X: expected {row.GetProperty("x").GetInt32()}, got {player.Origin.X.RawValue >> 8}.");
@@ -1090,7 +1238,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.AscendingJump(12);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             if (row.GetProperty("frame").GetInt32() == 2002)
                 Assert.Equal(FixedSingle.FromSubpixels(57629), player.RequestedPhysicsOrigin.Y);
@@ -1107,13 +1256,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-support-loss.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
-        var player = FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.LEFT);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -1125,85 +1275,94 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Fact]
     public void StandingTurnDoesNotAddASecondWalkingEntryPause()
     {
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","gap-standing-turn.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-standing-turn.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
-        var player = FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.LEFT);
-        for (int index=1; index<trace.GetArrayLength(); index++)
+        for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
-            Assert.Equal(row.GetProperty("facing_right").GetBoolean() ? Direction.RIGHT : Direction.LEFT,player.Direction);
+            var row = trace[index];
+            player.Tick(Input(row));
+            Assert.Equal(row.GetProperty("facing_right").GetBoolean() ? Direction.RIGHT : Direction.LEFT, player.Direction);
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X,frame + " X");
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y,frame + " Y");
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X,frame + " VX");
-            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y,frame + " VY");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
         }
     }
 
     [Fact]
     public void TopLadderDescentClearsTheOldShootingPoseBeforeOrdinaryLadderMotion()
     {
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2","gap-shooting-ladder-descent.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-shooting-ladder-descent.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
-        var player = FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
-        player.SetStandState(Direction.LEFT,0,false);
-        typeof(Player).GetProperty("Shooting")!.SetValue(player,true);
-        typeof(Player).GetField("shotFrameCounter",BindingFlags.NonPublic|BindingFlags.Instance)!.SetValue(player,4);
-        for (int index=1;index<trace.GetArrayLength();index++)
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        player.SetStandState(Direction.LEFT, 0, false);
+        typeof(Player).GetProperty("Shooting")!.SetValue(player, true);
+        typeof(Player).GetField("shotFrameCounter", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(player, 4);
+        for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row=trace[index];player.Tick(Input(row) | Keys.DOWN,animate:true);
-            string frame=$"Movie frame {row.GetProperty("frame").GetInt32()}";
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32())==player.Origin.X,frame+" X");
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32())==player.Origin.Y,frame+" Y");
-            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32())==player.Velocity.Y,frame+" VY");
-            if(row.GetProperty("frame").GetInt32()>=2683) Assert.False(player.Shooting);
+            var row = trace[index];
+            player.Tick(Input(row) | Keys.DOWN, animate: true);
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
+            if (row.GetProperty("frame").GetInt32() >= 2683)
+                Assert.False(player.Shooting);
         }
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void WalkingJumpDispatchDistinguishesFullWalkingFromPreWalking(bool preparing)
     {
-        using var fixture=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","X2",preparing ? "gap-prewalking-jump.json" : "gap-walking-jump.json")));
-        foreach(var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
-        var trace=fixture.RootElement.GetProperty("trace");
-        var player=FallingPlayer(trace[0],PlayerPhysicsProfile.MegaManX2);
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", preparing ? "gap-prewalking-jump.json" : "gap-walking-jump.json")));
+        foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
+        var trace = fixture.RootElement.GetProperty("trace");
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.Walk(Direction.RIGHT, preparing);
         engine.Camera.SetOrigin(new Vector(256, 512), false);
         Assert.True(player.Alive);
-        Assert.True(player.Landed,$"Initial source contact: floor {player.WorldCollider.Landed}, latch {player.Landed}");
-        Assert.False(player.BlockedUp,"Initial source ceiling contact");
-        for(int index=1;index<trace.GetArrayLength();index++)
+        Assert.True(player.Landed, $"Initial source contact: floor {player.WorldCollider.Landed}, latch {player.Landed}");
+        Assert.False(player.BlockedUp, "Initial source ceiling contact");
+        for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row=trace[index];player.Tick(Input(row));
-            string frame=$"Movie frame {row.GetProperty("frame").GetInt32()}";
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32())==player.Origin.X,frame+" X");
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32())==player.Origin.Y,frame+$" Y expected {row.GetProperty("y").GetInt32()}, actual {player.Origin.Y.RawValue >> 8}; VY {player.Velocity.Y.RawValue >> 8}, requested {player.RequestedPhysicsOrigin.Y.RawValue >> 8}; state {player.State}, landed {player.Landed}, up {player.BlockedUp}, jump {player.PressingJump}, pressed {player.PressedJump}");
-            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32())==player.Velocity.X,frame+" VX");
-            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32())==player.Velocity.Y,frame+" VY");
+            var row = trace[index];
+            player.Tick(Input(row));
+            string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + $" Y expected {row.GetProperty("y").GetInt32()}, actual {player.Origin.Y.RawValue >> 8}; VY {player.Velocity.Y.RawValue >> 8}, requested {player.RequestedPhysicsOrigin.Y.RawValue >> 8}; state {player.State}, landed {player.Landed}, up {player.BlockedUp}, jump {player.PressingJump}, pressed {player.PressedJump}");
+            Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
+            Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
         }
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
     public void WalkingResumeWindowMatchesGroundReleaseAndLandingInsteadOfRecentAirborneSpeed(int caseIndex)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-after-landing.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("cases")[caseIndex].GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
-        if (trace[0].GetProperty("state").GetInt32() == 4) player.Walk(trace[0].GetProperty("vx").GetInt32() < 0 ? Direction.LEFT : Direction.RIGHT);
+        if (trace[0].GetProperty("state").GetInt32() == 4)
+            player.Walk(trace[0].GetProperty("vx").GetInt32() < 0 ? Direction.LEFT : Direction.RIGHT);
         engine.Camera.SetOrigin(new Vector(256, 512), false);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row), animate: true);
+            var row = trace[index];
+            player.Tick(Input(row), animate: true);
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + $" X ({player.State})");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -1213,12 +1372,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void LadderExitMatchesOriginalAnchorPixelsAndControllerPhases(bool top)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", top ? "gap-ladder-top-climb.json" : "gap-ladder-bottom-exit.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
         player.ClingToLadder();
@@ -1245,7 +1405,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.AscendingJump(20);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
-            var row = trace[index]; player.Tick(Input(row));
+            var row = trace[index];
+            player.Tick(Input(row));
             string frame = $"Movie frame {row.GetProperty("frame").GetInt32()}";
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()) == player.Origin.X, frame + " X");
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()) == player.Origin.Y, frame + " Y");
@@ -1275,7 +1436,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("legacy")] [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    [InlineData("legacy")]
+    [InlineData("x1")]
+    [InlineData("x2")]
+    [InlineData("x3")]
     public void UpAfterRecordedGapJumpDoesNotMountTheLadderTopBelowThePlayer(string profile)
     {
         using var geometry = LoadGeometry();
@@ -1289,7 +1453,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             FixedSingle.FromRawValue(source.GetProperty("vy").GetInt32()));
         player.AscendingJump(source.GetProperty("jumping_frames").GetInt32());
         player.ClearFloorContact();
-        player.PushKeys(Keys.UP | Keys.JUMP); player.PushKeys(Keys.UP | Keys.JUMP);
+        player.PushKeys(Keys.UP | Keys.JUMP);
+        player.PushKeys(Keys.UP | Keys.JUMP);
         Assert.True(engine.World.GetCollisionFlags(player.Hitbox.ClipTop(15)).IsTopLadder());
         player.Tick(Keys.UP | Keys.JUMP);
         Assert.False(player.OnLadder);
@@ -1301,43 +1466,56 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("legacy", 185)] [InlineData("legacy", 200)] [InlineData("legacy", 212)]
-    [InlineData("x2", 185)] [InlineData("x2", 200)] [InlineData("x2", 212)]
+    [InlineData("legacy", 185)]
+    [InlineData("legacy", 200)]
+    [InlineData("legacy", 212)]
+    [InlineData("x2", 185)]
+    [InlineData("x2", 200)]
+    [InlineData("x2", 212)]
     public void UpAcquiresTheRealLadderAtCenterOrEitherEightPixelSideProbe(string profile, int x)
     {
         using var geometry = LoadGeometry();
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(PlayerPhysicsProfile.FromName(profile));
         player.Origin = (x, 355);
-        player.Fall(); player.ClearFloorContact();
-        player.PushKeys(Keys.UP); player.PushKeys(Keys.UP);
+        player.Fall();
+        player.ClearFloorContact();
+        player.PushKeys(Keys.UP);
+        player.PushKeys(Keys.UP);
         player.Tick(Keys.UP);
         Assert.True(player.PreLadderClimbing);
         if (profile == "x2")
         {
             // Native falling control moves before requesting the mount; the
             // following mount initializer aligns X while retaining the new Y.
-            Assert.Equal((FixedSingle)x, player.Origin.X);
-            Assert.Equal((FixedSingle)355 + player.Physics.Gravity, player.Origin.Y);
+            Assert.Equal((FixedSingle) x, player.Origin.X);
+            Assert.Equal((FixedSingle) 355 + player.Physics.Gravity, player.Origin.Y);
             player.Tick(Keys.UP);
         }
-        Assert.Equal((FixedSingle)200, player.Origin.X);
-        Assert.Equal((FixedSingle)355 + (profile == "x2" ? player.Physics.Gravity : 0), player.Origin.Y);
+        Assert.Equal((FixedSingle) 200, player.Origin.X);
+        Assert.Equal((FixedSingle) 355 + (profile == "x2" ? player.Physics.Gravity : 0), player.Origin.Y);
     }
 
     [Theory]
-    [InlineData("legacy", true, false)] [InlineData("legacy", false, false)]
-    [InlineData("x2", true, false)] [InlineData("x2", false, false)]
-    [InlineData("legacy", true, true)] [InlineData("legacy", false, true)]
-    [InlineData("x2", true, true)] [InlineData("x2", false, true)]
+    [InlineData("legacy", true, false)]
+    [InlineData("legacy", false, false)]
+    [InlineData("x2", true, false)]
+    [InlineData("x2", false, false)]
+    [InlineData("legacy", true, true)]
+    [InlineData("legacy", false, true)]
+    [InlineData("x2", true, true)]
+    [InlineData("x2", false, true)]
     public void LadderStateWithoutGeometryReleasesInsteadOfClimbingOrHangingInAir(string profile, bool up, bool mounting)
     {
         Probe player = engine.Entities.Create<Probe>();
         player.Prepare(PlayerPhysicsProfile.FromName(profile));
         player.Origin = (200, 256);
-        if (mounting) player.StartLadderMount();
-        else player.ClingToLadder();
-        player.PushKeys(up ? Keys.UP : Keys.NONE); player.PushKeys(up ? Keys.UP : Keys.NONE);
+        if (mounting)
+            player.StartLadderMount();
+        else
+            player.ClingToLadder();
+        player.PushKeys(up ? Keys.UP : Keys.NONE);
+        player.PushKeys(up ? Keys.UP : Keys.NONE);
         player.Tick(up ? Keys.UP : Keys.NONE);
         Assert.False(player.OnLadder);
         Assert.True(player.Velocity.Y >= 0);
@@ -1348,7 +1526,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-camera-vertical.json")));
         var trace = fixture.RootElement.GetProperty("trace");
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32())) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32()))
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         engine.NoCameraConstraints = false;
         engine.Camera.NoConstraints = false;
@@ -1363,12 +1544,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             // Isolated camera test: the recorded player trajectory is the controller's input, not a replay correction.
             player.Origin = (128, FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()));
             engine.Camera.PostThink();
-            Assert.Equal((FixedSingle)row.GetProperty("camera_y").GetInt32(), engine.Camera.Top);
+            Assert.Equal((FixedSingle) row.GetProperty("camera_y").GetInt32(), engine.Camera.Top);
         }
     }
 
     [Theory]
-    [InlineData("legacy")] [InlineData("x1")] [InlineData("x3")]
+    [InlineData("legacy")]
+    [InlineData("x1")]
+    [InlineData("x3")]
     public void OtherProfilesRetainAdjacentFloorLandingTiming(string name)
     {
         using var geometry = LoadGeometry();
@@ -1385,15 +1568,26 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     private Probe AdjacentFallingPlayer(PlayerPhysicsProfile profile, int fraction)
     {
         engine.Camera.SetOrigin((256, 512), false);
-        for (int x = 0; x < 256; x += 16) engine.World.ForegroundLayout.AddMap((x, 448), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, FixedSingle.FromSubpixels(431 * 256 + fraction)) });
-        player.Prepare(profile); player.Fall(); player.ClearFloorContact();
+        for (int x = 0; x < 256; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 448), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(128, FixedSingle.FromSubpixels(431 * 256 + fraction))
+        });
+        player.Prepare(profile);
+        player.Fall();
+        player.ClearFloorContact();
         player.Velocity = (0, 4);
         return player;
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(31)] [InlineData(127)] [InlineData(128)] [InlineData(223)] [InlineData(255)]
+    [InlineData(0)]
+    [InlineData(31)]
+    [InlineData(127)]
+    [InlineData(128)]
+    [InlineData(223)]
+    [InlineData(255)]
     public void FloorPushoutRetainsTheNewMovementFractionIncludingCarry(int fraction)
     {
         var player = AdjacentFallingPlayer(PlayerPhysicsProfile.MegaManX2, fraction);
@@ -1408,7 +1602,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("x2", false)] [InlineData("legacy", true)]
+    [InlineData("x2", false)]
+    [InlineData("legacy", true)]
     public void FloorAdjacencyDoesNotAcceptAnEarlyGroundJumpInX2(string profile, bool launches)
     {
         var player = AdjacentFallingPlayer(PlayerPhysicsProfile.FromName(profile), 223);
@@ -1448,7 +1643,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
         player.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < initialY);
-        for (int age = 8; age <= player.Physics.WallJumpDuration; age++) player.Tick(Keys.JUMP);
+        for (int age = 8; age <= player.Physics.WallJumpDuration; age++)
+            player.Tick(Keys.JUMP);
         Assert.True(player.WallJumping);
         var previousY = player.Origin.Y;
         player.Tick(Keys.JUMP);
@@ -1458,47 +1654,66 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(72)] [InlineData(74)] [InlineData(76)] [InlineData(78)]
+    [InlineData(72)]
+    [InlineData(74)]
+    [InlineData(76)]
+    [InlineData(78)]
     public void GroundJumpCanRiseThroughTopLadder(int x)
     {
         var layout = engine.World.ForegroundLayout;
-        for (int column = 2; column < 10; column++) layout.AddMap((column * 16, 320), CollisionData.SOLID);
+        for (int column = 2; column < 10; column++)
+            layout.AddMap((column * 16, 320), CollisionData.SOLID);
         layout.AddMap((64, 256), CollisionData.LADDER);
         layout.AddMap((64, 240), CollisionData.LADDER);
         layout.AddMap((64, 224), CollisionData.TOP_LADDER);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(x, 304) });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(x, 304)
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
-        for (int frame = 0; frame < 8; frame++) player.Tick(Keys.JUMP);
+        for (int frame = 0; frame < 8; frame++)
+            player.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < 300);
     }
 
     private Probe StandingPlayer(PlayerPhysicsProfile profile)
     {
-        for (int column = 2; column < 10; column++) engine.World.ForegroundLayout.AddMap((column * 16, 320), CollisionData.SOLID);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(72, 303) });
+        for (int column = 2; column < 10; column++)
+            engine.World.ForegroundLayout.AddMap((column * 16, 320), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(72, 303)
+        });
         player.Prepare(profile);
-        player.PushKeys(Keys.RIGHT); player.PushKeys(Keys.RIGHT);
+        player.PushKeys(Keys.RIGHT);
+        player.PushKeys(Keys.RIGHT);
         return player;
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
     public void WalkingReleaseAndFollowingIdleMatchOriginalSpongeMotion(int caseIndex)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-walking-stop.json")));
         var testCase = fixture.RootElement.GetProperty("cases")[caseIndex];
         foreach (var cell in testCase.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = testCase.GetProperty("trace");
         var first = trace[0];
         Vector initial = (FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()), FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
         engine.Camera.SetOrigin((384, initial.Y + 64), false);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = initial });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = initial
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
         player.Walk(first.GetProperty("vx").GetInt32() < 0 ? Direction.LEFT : Direction.RIGHT);
         player.Origin = initial;
         player.Velocity = (FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()), -FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
-        player.PushKeys(Input(first)); player.PushKeys(Input(first));
+        player.PushKeys(Input(first));
+        player.PushKeys(Input(first));
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
@@ -1513,13 +1728,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void LandingAnimationAndItsIdleOrWalkingTransitionMatchOriginalMotion(bool resumeWalking)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-landing-hold.json")));
         var testCase = resumeWalking ? fixture.RootElement.GetProperty("direction_case") : fixture.RootElement;
         foreach (var cell in testCase.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = testCase.GetProperty("trace");
         engine.Camera.SetOrigin((384, FixedSingle.FromSubpixels(trace[0].GetProperty("y").GetInt32()) + 64), false);
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
@@ -1539,12 +1755,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void DownWaitsForLandingOrWalkingAndTopLadderDescentMatchesOriginalMotion(bool walking)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", walking ? "gap-walking-ladder-descent.json" : "gap-landing-ladder-descent.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         engine.Camera.SetOrigin((384, walking ? 512 : 320), false);
         var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
@@ -1579,22 +1796,34 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     private Probe BeginLanding(PlayerPhysicsProfile profile, Action<Player>? onLanded = null)
     {
         var player = StandingPlayer(profile);
-        player.PushKeys(Keys.NONE); player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
         player.Fall();
         player.Velocity = (0, player.Physics.MaximumFallSpeed);
-        if (onLanded != null) player.LandedEvent += sprite => onLanded((Player)sprite);
+        if (onLanded != null)
+            player.LandedEvent += sprite => onLanded((Player) sprite);
         player.Tick(Keys.NONE, animate: true);
         Assert.True(player.Landing);
         return player;
     }
 
     [Theory]
-    [InlineData(1, false)] [InlineData(2, false)] [InlineData(4, false)] [InlineData(6, false)]
-    [InlineData(1, true)] [InlineData(2, true)] [InlineData(4, true)] [InlineData(6, true)]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(4, false)]
+    [InlineData(6, false)]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(4, true)]
+    [InlineData(6, true)]
     public void NativeLandingCountdownDoesNotDependOnVisualAnimationLength(int duration, bool animate)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { LandingDuration = duration });
-        player.PushKeys(Keys.NONE); player.PushKeys(Keys.NONE);
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with
+        {
+            LandingDuration = duration
+        });
+        player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
         player.Fall();
         player.Velocity = (0, player.Physics.MaximumFallSpeed);
         var origin = player.Origin;
@@ -1612,11 +1841,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(Keys.LEFT)] [InlineData(Keys.RIGHT)] [InlineData(Keys.JUMP)]
+    [InlineData(Keys.LEFT)]
+    [InlineData(Keys.RIGHT)]
+    [InlineData(Keys.JUMP)]
     public void LandingCompletionTakesPriorityOverMovementAndJumpRequests(Keys input)
     {
         var player = BeginLanding(PlayerPhysicsProfile.MegaManX2);
-        for (int i = 0; i < 2; i++) player.Tick(Keys.NONE, animate: true);
+        for (int i = 0; i < 2; i++)
+            player.Tick(Keys.NONE, animate: true);
         Assert.True(player.Landing);
         var origin = player.Origin;
         player.Tick(input, animate: true);
@@ -1650,7 +1882,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Fact]
     public void DisablingLandingPolicyRetainsThePreviousImmediateVelocityClear()
     {
-        var player = BeginLanding(PlayerPhysicsProfile.MegaManX2 with { UseOriginalLandingTiming = false });
+        var player = BeginLanding(PlayerPhysicsProfile.MegaManX2 with
+        {
+            UseOriginalLandingTiming = false
+        });
         Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
     }
 
@@ -1668,7 +1903,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void OppositeDirectionDuringLandingImmediatelyResumesWalking(bool left)
     {
         var player = BeginLanding(PlayerPhysicsProfile.MegaManX2);
@@ -1683,7 +1919,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void VerticalLadderInputWaitsUntilTheLandingAnimationHasCompleted(bool down)
     {
         var player = BeginLanding(PlayerPhysicsProfile.MegaManX2);
@@ -1733,7 +1970,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Assert.True(player.LandedOnTopLadder);
         player.Tick(Keys.DOWN, animate: true);
         Assert.Equal(entersLadder, player.TopLadderDescending);
-        for (int tick = 0; tick < 20; tick++) player.Tick(Keys.DOWN, animate: true);
+        for (int tick = 0; tick < 20; tick++)
+            player.Tick(Keys.DOWN, animate: true);
 
         if (entersLadder)
         {
@@ -1749,15 +1987,18 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false)] [InlineData(true, false)]
-    [InlineData(false, true)] [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
     public void X2WalkingReleaseStopsOnItsInputFrameAndRetainsSpeedUntilTheNextIdleUpdate(bool left, bool preparing)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
         var direction = left ? Direction.LEFT : Direction.RIGHT;
         var input = left ? Keys.LEFT : Keys.RIGHT;
         player.Walk(direction, preparing);
-        player.PushKeys(input); player.PushKeys(input);
+        player.PushKeys(input);
+        player.PushKeys(input);
         Vector origin = player.Origin, speed = player.Velocity;
         player.Tick(Keys.NONE);
         Assert.Equal(PlayerState.STAND, player.State);
@@ -1769,7 +2010,9 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("legacy")] [InlineData("x1")] [InlineData("x3")]
+    [InlineData("legacy")]
+    [InlineData("x1")]
+    [InlineData("x3")]
     public void OtherPresetsRetainTheirDelayedWalkingRelease(string profile)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
@@ -1786,7 +2029,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Fact]
     public void WalkingStopPolicyDoesNotRequireTheDashStopPolicy()
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with { UseOriginalDashStopTiming = false });
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2 with
+        {
+            UseOriginalDashStopTiming = false
+        });
         player.Walk(Direction.RIGHT);
         Vector origin = player.Origin, speed = player.Velocity;
         player.Tick(Keys.NONE);
@@ -1798,16 +2044,23 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, true)] [InlineData(true, true)] [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
     public void DashExpiryAndFollowingGroundContactMatchOriginalControllerPhases(bool holdAgainstWall, bool wallSlideTiming)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-dash-expiry.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = (holdAgainstWall ? fixture.RootElement.GetProperty("wall_hold_control") : fixture.RootElement).GetProperty("trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with { UseOriginalWallSlideTiming = wallSlideTiming });
-        if (holdAgainstWall) player.Walk(Direction.LEFT);
-        else player.Dash(Direction.LEFT, 28);
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2 with
+        {
+            UseOriginalWallSlideTiming = wallSlideTiming
+        });
+        if (holdAgainstWall)
+            player.Walk(Direction.LEFT);
+        else
+            player.Dash(Direction.LEFT, 28);
         engine.Camera.SetOrigin(new Vector(256, 384), false);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
@@ -1835,7 +2088,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Assert.Equal(PlayerState.JUMP, player.State);
         // $08:97DB..97EA dispatches the jump on this update. The jump's
         // ordinary air control still clears VX when no horizontal input is held.
-        Assert.Equal(origin + new Vector(0,-player.Physics.JumpSpeed + player.Physics.Gravity), player.Origin);
+        Assert.Equal(origin + new Vector(0, -player.Physics.JumpSpeed + player.Physics.Gravity), player.Origin);
         Assert.Equal(FixedSingle.ZERO, player.Velocity.X);
         Assert.Equal(-player.Physics.JumpSpeed + player.Physics.Gravity, player.Velocity.Y);
         player.Tick(Keys.JUMP);
@@ -1843,7 +2096,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void X2GroundJumpPreparationStopsHorizontalMotionAndStoredSpeed(bool dash)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
@@ -1860,7 +2114,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("x2", true)] [InlineData("legacy", false)]
+    [InlineData("x2", true)]
+    [InlineData("legacy", false)]
     public void WalkingTransitionPausesMotionAndPreservesSpeedOnlyForX2(string profile, bool preserve)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
@@ -1873,34 +2128,42 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
     public void NativeCornerRecordingRejectsCeilingBlockedKicksAndRetainsValidOnes(int caseIndex)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "walljump-corner-native.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var testCase = fixture.RootElement.GetProperty("cases")[caseIndex];
         var trace = testCase.GetProperty("trace");
         const int offset = 5120 << 16;
         var initial = trace[0];
         Vector position = (FixedSingle.FromRawValue(initial.GetProperty("x").GetInt32() - offset),
             FixedSingle.FromRawValue(initial.GetProperty("y").GetInt32()));
-        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = position
+        });
         player.Prepare(PlayerPhysicsProfile.Legacy);
         player.Origin = position;
-        player.Fall(); player.ClearFloorContact();
+        player.Fall();
+        player.ClearFloorContact();
         player.SetAirSpeed(player.Physics.WalkingSpeed);
         player.Velocity = (FixedSingle.FromRawValue(initial.GetProperty("vx").GetInt32()),
             FixedSingle.FromRawValue(initial.GetProperty("vy").GetInt32()));
-        player.PushKeys((Keys)initial.GetProperty("input").GetInt32());
-        player.PushKeys((Keys)initial.GetProperty("input").GetInt32());
+        player.PushKeys((Keys) initial.GetProperty("input").GetInt32());
+        player.PushKeys((Keys) initial.GetProperty("input").GetInt32());
         bool valid = testCase.GetProperty("expected_wall_jump").GetBoolean();
         Assert.NotEqual(Direction.NONE, player.GetWallJumpDir()); // Geometry alone also finds the ledge in the bad cases.
         Assert.Equal(valid, player.CanWallJump);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
-            player.Tick((Keys)row.GetProperty("input").GetInt32());
+            player.Tick((Keys) row.GetProperty("input").GetInt32());
             Assert.Equal(valid, player.WallJumping);
             if (valid)
             {
@@ -1918,22 +2181,31 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("legacy", false)] [InlineData("legacy", true)]
-    [InlineData("x1", false)] [InlineData("x1", true)]
-    [InlineData("x2", false)] [InlineData("x2", true)]
-    [InlineData("x3", false)] [InlineData("x3", true)]
+    [InlineData("legacy", false)]
+    [InlineData("legacy", true)]
+    [InlineData("x1", false)]
+    [InlineData("x1", true)]
+    [InlineData("x2", false)]
+    [InlineData("x2", true)]
+    [InlineData("x3", false)]
+    [InlineData("x3", true)]
     public void WallKickClearanceUsesImmediateGeometryOnBothSides(string profile, bool left)
     {
         // A wall ends at Y=368. The body is below it, but a head corner remains underneath it.
         for (int y = 320; y <= 352; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 208 : 240, y), CollisionData.SOLID);
         Vector position = (left ? 225.125 : 238.875, 384.1328125);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = position
+        });
         player.Prepare(PlayerPhysicsProfile.FromName(profile));
         player.Origin = position;
-        player.Fall(); player.ClearFloorContact();
+        player.Fall();
+        player.ClearFloorContact();
         var input = left ? Keys.LEFT : Keys.RIGHT;
-        player.PushKeys(input); player.PushKeys(input);
+        player.PushKeys(input);
+        player.PushKeys(input);
         player.Velocity = (left ? -player.Physics.WalkingSpeed : player.Physics.WalkingSpeed, 1.75);
         Assert.NotEqual(Direction.NONE, player.GetWallJumpDir());
         Assert.False(player.CanWallJump);
@@ -1944,7 +2216,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void WallKickClearanceIncludesTheNativeSecondPixelWithoutAdjacentCeilingContact(bool left)
     {
         // At Y=387 the ordinary adjacent ceiling query is clear. The native
@@ -1952,9 +2225,14 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         engine.World.ForegroundLayout.AddMap((left ? 208 : 240, 352), CollisionData.SOLID);
         engine.World.ForegroundLayout.AddMap((left ? 192 : 256, 384), CollisionData.SOLID);
         Vector position = (left ? 214 : 250, 387);
-        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = position
+        });
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
-        player.Origin = position; player.Fall(); player.ClearFloorContact();
+        player.Origin = position;
+        player.Fall();
+        player.ClearFloorContact();
         Assert.False(player.WorldCollider.BlockedUp);
         Assert.NotEqual(Direction.NONE, player.GetWallJumpDir());
         Assert.Equal(CollisionData.SOLID, engine.World.ForegroundLayout.GetMapFrom((player.Origin.X, 366))?.CollisionData);
@@ -1962,21 +2240,31 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void JumpWhileDescendingALadderRetainsSpeedOnTheRequestThenInitializesFalling(bool useWallSlideTiming)
     {
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-held-ladder-release.json")));
         foreach (var cell in fixture.RootElement.GetProperty("cells").EnumerateArray())
-            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)cell[2].GetInt32());
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData) cell[2].GetInt32());
         var trace = fixture.RootElement.GetProperty("trace");
         var initial = trace[0];
         Vector position = (FixedSingle.FromSubpixels(initial.GetProperty("x").GetInt32()),
             FixedSingle.FromSubpixels(initial.GetProperty("y").GetInt32()));
-        Probe player = engine.Entities.Create<Probe>(new { Origin = position });
-        player.Prepare(PlayerPhysicsProfile.MegaManX2 with { UseOriginalWallSlideTiming = useWallSlideTiming });
-        player.Origin = position; player.ClingToLadder(); player.ClearFloorContact();
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = position
+        });
+        player.Prepare(PlayerPhysicsProfile.MegaManX2 with
+        {
+            UseOriginalWallSlideTiming = useWallSlideTiming
+        });
+        player.Origin = position;
+        player.ClingToLadder();
+        player.ClearFloorContact();
         player.Velocity = (0, -FixedSingle.FromSubpixels(initial.GetProperty("vy").GetInt32()));
-        player.PushKeys(Keys.DOWN); player.PushKeys(Keys.DOWN);
+        player.PushKeys(Keys.DOWN);
+        player.PushKeys(Keys.DOWN);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
@@ -1990,5 +2278,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    public void Dispose()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    }
 }

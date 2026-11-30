@@ -15,12 +15,12 @@ public static class WaveFile
         writer.Write(checked(36 + bytes + (loop == null ? 0 : 68)));
         writer.Write("WAVEfmt "u8);
         writer.Write(16);
-        writer.Write((short)1);
-        writer.Write((short)2);
+        writer.Write((short) 1);
+        writer.Write((short) 2);
         writer.Write(sampleRate);
         writer.Write(checked(sampleRate * 4));
-        writer.Write((short)4);
-        writer.Write((short)16);
+        writer.Write((short) 4);
+        writer.Write((short) 16);
         writer.Write("data"u8);
         writer.Write(bytes);
         foreach (short sample in samples)
@@ -31,7 +31,7 @@ public static class WaveFile
             writer.Write(60);
             writer.Write(0);
             writer.Write(0);
-            writer.Write((int)Math.Round(1e9 / sampleRate));
+            writer.Write((int) Math.Round(1e9 / sampleRate));
             writer.Write(60);
             writer.Write(0);
             writer.Write(0);
@@ -40,8 +40,8 @@ public static class WaveFile
             writer.Write(0);
             writer.Write(0);
             writer.Write(0);
-            writer.Write(checked((int)loop.StartFrame));
-            writer.Write(checked((int)loop.EndFrameExclusive - 1));
+            writer.Write(checked((int) loop.StartFrame));
+            writer.Write(checked((int) loop.EndFrameExclusive - 1));
             writer.Write(0);
             writer.Write(0);
         }
@@ -51,9 +51,9 @@ public static class WaveFile
         if (samples.Length % 2 != 0 || threshold is < 0 or > 32767)
             throw new ArgumentException("Invalid audio/threshold.");
         int first = 0, last = samples.Length / 2;
-        while (first < last && Math.Abs((int)samples[first * 2]) <= threshold && Math.Abs((int)samples[first * 2 + 1]) <= threshold)
+        while (first < last && Math.Abs((int) samples[first * 2]) <= threshold && Math.Abs((int) samples[first * 2 + 1]) <= threshold)
             first++;
-        while (last > first && Math.Abs((int)samples[(last - 1) * 2]) <= threshold && Math.Abs((int)samples[(last - 1) * 2 + 1]) <= threshold)
+        while (last > first && Math.Abs((int) samples[(last - 1) * 2]) <= threshold && Math.Abs((int) samples[(last - 1) * 2 + 1]) <= threshold)
             last--;
         return (first, last - first);
     }

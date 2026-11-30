@@ -17,28 +17,42 @@ internal sealed class JoystickConnectionMonitor : IDisposable
     private readonly HashSet<string> reportedErrors = new(StringComparer.Ordinal);
     private long nextDiscovery;
     private bool disposed;
-    internal IJoystick Current { get; private set; }
-    internal JoystickDevice ActiveDevice { get; private set; }
+    internal IJoystick Current
+    {
+        get; private set;
+    }
+    internal JoystickDevice ActiveDevice
+    {
+        get; private set;
+    }
 
     internal JoystickConnectionMonitor(IJoystickProvider provider, Func<IJoystick> legacyFactory,
         Action<JoystickDevice, bool> changed, Action<string> fault)
     {
-        this.provider = provider; this.legacyFactory = legacyFactory;
-        this.changed = changed; this.fault = fault;
+        this.provider = provider;
+        this.legacyFactory = legacyFactory;
+        this.changed = changed;
+        this.fault = fault;
     }
 
     internal void Update(long now, bool force = false, bool openDevice = true)
     {
-        if (disposed || !force && now < nextDiscovery) return;
+        if (disposed || !force && now < nextDiscovery)
+            return;
         nextDiscovery = now + DiscoveryIntervalMilliseconds;
         if (provider == null)
         {
             // Compatibility for custom hosts that only implement CreateJoystick.
-            if (Current != null) return;
+            if (Current != null)
+                return;
             try
             {
                 Current = legacyFactory();
-                if (Current != null) { ActiveDevice = new("legacy", "Game controller"); changed(ActiveDevice, true); }
+                if (Current != null)
+                {
+                    ActiveDevice = new("legacy", "Game controller");
+                    changed(ActiveDevice, true);
+                }
             }
             catch (Exception error) { ReportFault("Controller discovery failed: " + error.Message); }
             return;
@@ -56,13 +70,16 @@ internal sealed class JoystickConnectionMonitor : IDisposable
         foreach (var device in known.Values)
             if (!attached.ContainsKey(device.Id))
             {
-                if (ActiveDevice?.Id == device.Id) ReleaseCurrent();
+                if (ActiveDevice?.Id == device.Id)
+                    ReleaseCurrent();
                 changed(device, false);
             }
         foreach (var device in devices)
-            if (!known.ContainsKey(device.Id)) changed(device, true);
+            if (!known.ContainsKey(device.Id))
+                changed(device, true);
         known = attached;
-        if (!openDevice) return;
+        if (!openDevice)
+            return;
         if (Current != null)
         {
             ActiveDevice = attached[ActiveDevice.Id];
@@ -72,15 +89,19 @@ internal sealed class JoystickConnectionMonitor : IDisposable
             try
             {
                 var opened = provider.Open(device);
-                if (opened == null) continue;
-                Current = opened; ActiveDevice = device; return;
+                if (opened == null)
+                    continue;
+                Current = opened;
+                ActiveDevice = device;
+                return;
             }
             catch (Exception error) { ReportFault($"Cannot open controller '{device.Name}': {error.Message}"); }
     }
 
     internal void PollFailed(Exception error, long now)
     {
-        if (disposed || Current == null) return;
+        if (disposed || Current == null)
+            return;
         var previous = ActiveDevice;
         ReleaseCurrent();
         if (provider == null)
@@ -94,22 +115,32 @@ internal sealed class JoystickConnectionMonitor : IDisposable
         // Leave a failed handle released until the next discovery interval. A
         // continuously failing driver must not cause enumeration/acquisition at FPS rate.
         Update(now, force: true, openDevice: false);
-        if (known.ContainsKey(previous.Id)) ReportFault("Controller input unavailable: " + error.Message);
+        if (known.ContainsKey(previous.Id))
+            ReportFault("Controller input unavailable: " + error.Message);
     }
 
     private void ReportFault(string message)
     {
-        if (reportedErrors.Add(message)) fault(message);
+        if (reportedErrors.Add(message))
+            fault(message);
     }
     private void ReleaseCurrent()
     {
-        var current = Current; Current = null; ActiveDevice = null;
-        try { current?.Dispose(); }
+        var current = Current;
+        Current = null;
+        ActiveDevice = null;
+        try
+        {
+            current?.Dispose();
+        }
         catch (Exception error) { ReportFault("Controller cleanup failed: " + error.Message); }
     }
     public void Dispose()
     {
-        if (disposed) return;
-        disposed = true; ReleaseCurrent(); known.Clear();
+        if (disposed)
+            return;
+        disposed = true;
+        ReleaseCurrent();
+        known.Clear();
     }
 }

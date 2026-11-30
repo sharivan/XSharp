@@ -27,7 +27,9 @@ public sealed class SlidameExitMapsTests
 
     [Fact]
     public void DecoderRejectsAnUnknownRevision()
-        => Assert.Throws<ArgumentException>(() => Mmx2SlidameExitMaps.Read(new byte[0x8000]));
+    {
+        Assert.Throws<ArgumentException>(() => Mmx2SlidameExitMaps.Read(new byte[0x8000]));
+    }
 
     [X2RomFact]
     public void RomReaderDecodesAllFiveProgramsWithOrWithoutTheCopierHeader()

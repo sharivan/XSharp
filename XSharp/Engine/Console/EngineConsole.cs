@@ -6,11 +6,11 @@ using System.Linq;
 using XSharp.CommandConsole;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
-using XSharp.Engine.Input;
-using XSharp.Math.Fixed.Geometry;
-using XSharp.Scripting;
 using XSharp.Engine.Games;
+using XSharp.Engine.Input;
+using XSharp.Engine.IO;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -19,6 +19,7 @@ public abstract partial class BaseEngine
     private DeveloperConsole developerConsole;
     private readonly Dictionary<Keys, HashSet<string>> consoleButtons = new();
     private Keys consolePressedButtons;
+    // Retained only to read delayed inputs from old console snapshots.
     private sealed record DelayedConsoleInput(long Frame, string Target, string Input, string Value);
     private sealed record ConsoleSnapshot(string Registry, DelayedConsoleInput[] DelayedInputs);
     private readonly List<DelayedConsoleInput> delayedConsoleInputs = new();
@@ -33,8 +34,12 @@ public abstract partial class BaseEngine
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
             Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
-            { Getter = get, Setter = set, EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
-                AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal) });
+            {
+                Getter = get,
+                Setter = set,
+                EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
+                AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal)
+            });
         void Cmd(string name, string help, Action<CommandArguments> action, bool cheat = false, bool mutation = true,
             Func<string, IEnumerable<string>> completion = null)
             => c.Register(new ConCommand(name, help, action, cheat ? ConFlags.Cheat : ConFlags.None, completion, mutation));
@@ -57,10 +62,10 @@ public abstract partial class BaseEngine
             get: () => Player?.NoClip == true ? "1" : "0", set: s => { if (Player != null) Player.NoClip = B(s); });
         Var("sv_god", "0", "Make the player invincible.", flags: ConFlags.Cheat,
             set: s => { if (Player != null) Player.Invincible = B(s); });
-        Var("sv_gravity", F((double)PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
-            get: () => F((double)PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
+        Var("sv_gravity", F((double) PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
+            get: () => F((double) PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
-        Var("snd_mute", "0", "Mute physical output without stopping playback.", flags: ConFlags.Archive);
+        Var("snd_mute", "0", "Mute physical output without stopping playback.", ConVarType.Boolean, ConFlags.Archive);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
         foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Body, ArmorParts.Arms, ArmorParts.Legs })
@@ -73,7 +78,7 @@ public abstract partial class BaseEngine
         Cmd("version", "Print the engine build.", _ => c.Print("XSharp " + typeof(BaseEngine).Assembly.GetName().Version + " / " + typeof(BaseEngine).Module.ModuleVersionId), mutation: false);
         Cmd("status", "Print level, session, entities, checkpoint, player, camera and RNG.", _ =>
             c.Print($"map: {CurrentLevelDefinition?.Id ?? ROMPath}\nframe: {FrameCounter}  RNG: {RNG?.Value:X4}  entities: {Entities?.Count}\ncheckpoint: {CurrentCheckpoint?.Point}\nplayer: {Player?.Origin}  velocity: {Player?.Velocity}  HP: {Player?.Health}\ncamera: {Camera?.LeftTop}\npaused: {Paused}  demo: {Demo.Mode}"), mutation: false);
-        Cmd("getpos", "Print the current player position/velocity.", _ => c.Print($"setpos {F((double)RequirePlayer().Origin.X)} {F((double)Player.Origin.Y)}\nvelocity: {Player.Velocity}"), mutation: false);
+        Cmd("getpos", "Print the current player position/velocity.", _ => c.Print($"setpos {F((double) RequirePlayer().Origin.X)} {F((double) Player.Origin.Y)}\nvelocity: {Player.Velocity}"), mutation: false);
         Cmd("setpos", "setpos <x> <y>", a => { a.Require(3, 3, "setpos <x> <y>"); RequirePlayer().Origin = Position(a[1], a[2]); }, true);
         Cmd("setvel", "setvel <x> <y>", a => { a.Require(3, 3, "setvel <x> <y>"); RequirePlayer().Velocity = Position(a[1], a[2]); }, true);
         Cmd("noclip", "Toggle player noclip.", _ => c.Enqueue("toggle sv_noclip", true), true, mutation: false);
@@ -84,53 +89,75 @@ public abstract partial class BaseEngine
         Cmd("restart", "Reload the current level/checkpoint.", _ => LoadLevel());
         Cmd("weapon_select", "weapon_select <id|buster>: select an owned weapon.", a =>
         {
-            a.Require(2,2,"weapon_select <id|buster>");
-            if(!TrySelectWeapon(a[1]=="buster"?null:a[1]))throw new ConsoleCommandException("Unknown or unowned weapon.");
+            a.Require(2, 2, "weapon_select <id|buster>");
+            if (!TrySelectWeapon(a[1] == "buster" ? null : a[1]))
+                throw new ConsoleCommandException("Unknown or unowned weapon.");
         });
         Cmd("weapon_energy", "weapon_energy <id> [points]: query or set an owned weapon's energy.", a =>
         {
-            a.Require(2,3,"weapon_energy <id> [points]");
-            if(!specialWeapons.TryGetValue(a[1],out var weapon)||GameManager?.Context.WeaponEnergy.ContainsKey(a[1])!=true)
+            a.Require(2, 3, "weapon_energy <id> [points]");
+            if (!specialWeapons.TryGetValue(a[1], out var weapon) || GameManager?.Context.WeaponEnergy.ContainsKey(a[1]) != true)
                 throw new ConsoleCommandException("Unknown or unowned weapon.");
-            int units=weapon.Definition.EnergyUnitsPerPoint;
-            if(a.Count==3)
+            int units = weapon.Definition.EnergyUnitsPerPoint;
+            if (a.Count == 3)
             {
-                double raw=DeveloperConsole.Number(a[2])*units;
-                if(raw<0||raw>weapon.Definition.EnergyCapacity)throw new ConsoleCommandException("Weapon energy is outside its capacity.");
-                TrySetWeaponEnergy(a[1],checked((int)System.Math.Round(raw)));
+                double raw = DeveloperConsole.Number(a[2]) * units;
+                if (raw < 0 || raw > weapon.Definition.EnergyCapacity)
+                    throw new ConsoleCommandException("Weapon energy is outside its capacity.");
+                TrySetWeaponEnergy(a[1], checked((int) System.Math.Round(raw)));
             }
-            c.Print($"{a[1]}: {(double)GetWeaponEnergy(a[1])/units:0.##}/{(double)weapon.Definition.EnergyCapacity/units:0.##}");
-        },true);
+            c.Print($"{a[1]}: {(double) GetWeaponEnergy(a[1]) / units:0.##}/{(double) weapon.Definition.EnergyCapacity:0.##}");
+        }, true);
         Cmd("checkpoint", "checkpoint [id]: query or reload a checkpoint.", a =>
         {
             a.Require(1, 2, "checkpoint [id]");
-            if (a.Count == 1) { c.Print($"checkpoint: {CurrentCheckpoint?.Point}; available: {checkpoints.Count}"); return; }
-            int index = checked((int)DeveloperConsole.Number(a[1]));
-            if (index < 0 || index >= checkpoints.Count) throw new ConsoleCommandException("Unknown checkpoint.");
-            LoadLevel(CurrentLevelDefinition, (ushort)index);
+            if (a.Count == 1)
+            {
+                c.Print($"checkpoint: {CurrentCheckpoint?.Point}; available: {checkpoints.Count}");
+                return;
+            }
+            int index = checked((int) DeveloperConsole.Number(a[1]));
+            if (index < 0 || index >= checkpoints.Count)
+                throw new ConsoleCommandException("Unknown checkpoint.");
+            LoadLevel(CurrentLevelDefinition, (ushort) index);
         });
         Cmd("map", "map <path.xlevel> [checkpoint]", a =>
-        { a.Require(2, 3, "map <path.xlevel> [checkpoint]"); LoadLevelPackage(a[1], a.Count == 3 ? checked((ushort)DeveloperConsole.Number(a[2])) : (ushort)0); });
+        {
+            a.Require(2, 3, "map <path.xlevel> [checkpoint]");
+            LoadLevelPackage(a[1], a.Count == 3 ? checked((ushort) DeveloperConsole.Number(a[2])) : (ushort) 0);
+        });
         Cmd("ent_list", "ent_list [name/class filter]", a =>
-        { foreach (var e in Entities.Where(e => (e.TargetName + " " + e.GetType().Name).Contains(a.Rest(), StringComparison.OrdinalIgnoreCase))) c.Print($"{e.Index}: {e.GetType().Name} name={e.TargetName} pos={e.Origin} alive={e.Alive}"); }, mutation: false);
-        Cmd("ent_info", "ent_info <targetname or #index>", a =>
-        { a.Require(2, 2, "ent_info <target>"); foreach (var e in ConsoleTargets(a[1])) c.Print($"{e.Index}: {e.GetType().FullName}\nname={e.TargetName} pos={e.Origin} direction={e.Direction} alive={e.Alive}" + (e is Sprite s ? $"\nvisible={s.Visible} velocity={s.Velocity} health={s.Health}" : "")); }, mutation: false, completion: CompleteTarget);
+        {
+            foreach (var e in Entities.Where(e => (e.TargetName + " " + e.GetType().Name).Contains(a.Rest(), StringComparison.OrdinalIgnoreCase)))
+                c.Print($"{e.Index}: {e.GetType().Name} name={e.TargetName} pos={e.Origin} alive={e.Alive}");
+        }, mutation: false);
+        Cmd("ent_info", "ent_info <selector>", a =>
+        {
+            a.Require(2, 2, "ent_info <target>");
+            foreach (var e in ConsoleTargets(a[1]))
+                c.Print($"{e.Index}: {e.GetType().FullName}\nname={e.TargetName} pos={e.Origin} direction={e.Direction} alive={e.Alive}" + (e is Sprite s ? $"\nvisible={s.Visible} velocity={s.Velocity} health={s.Health}" : ""));
+        }, mutation: false, completion: CompleteTarget);
         Cmd("ent_fire", "ent_fire <target> <input> [value] [delay in seconds]", a =>
         {
             a.Require(3, 5, "ent_fire <target> <input> [value] [delay]");
             if (a.Count == 5)
             {
                 double delay = DeveloperConsole.Number(a[4]);
-                if (delay < 0 || delay > 86400 || delayedConsoleInputs.Count >= 1024) throw new ConsoleCommandException("Invalid or excessive delayed entity inputs.");
-                delayedConsoleInputs.Add(new(FrameCounter + checked((long)(delay * 60)), a[1], a[2], a[3]));
+                if (!double.IsFinite(delay) || delay < 0 || delay > 86400)
+                    throw new ConsoleCommandException("Invalid delayed entity input.");
+                EntityOutputs.EnqueueInput(a[1], a[2], EntityIOValue.FromText(a[3]), delay, ConsoleIOContext());
             }
-            else FireConsoleInput(a[1], a[2], a.Count == 4 ? a[3] : null);
+            else
+                FireConsoleInput(a[1], a[2], a.Count == 4 ? a[3] : null);
         }, true, completion: CompleteTarget);
-        Cmd("ent_remove", "ent_remove <targetname or #index>", a => { a.Require(2, 2, "ent_remove <target>"); foreach (var e in ConsoleTargets(a[1]).ToArray()) e.Kill(); }, true, completion: CompleteTarget);
+        Cmd("ent_remove", "ent_remove <selector>", a => { a.Require(2, 2, "ent_remove <target>"); foreach (var e in ConsoleTargets(a[1]).ToArray()) e.Kill(); }, true, completion: CompleteTarget);
         Cmd("script", "script <Lua code>: run in the selected LogicScript scope.", a =>
         {
-            a.Require(2, 64, "script <code>"); var scope = ConsoleScriptScope(); scope.RunScriptCode(a.Count == 2 && a.ArgString.StartsWith('"') ? a[1] : a.ArgString);
-            if (scope.LastError != null) throw new ConsoleCommandException(scope.LastError);
+            a.Require(2, 64, "script <code>");
+            var scope = ConsoleScriptScope();
+            scope.RunScriptCode(a.Count == 2 && a.ArgString.StartsWith('"') ? a[1] : a.ArgString);
+            if (scope.LastError != null)
+                throw new ConsoleCommandException(scope.LastError);
         }, true);
         Var("script_scope", "", "LogicScript target name used by script/script_execute/script_call.", ConVarType.String);
         Cmd("script_execute", "script_execute <precached script ID/path>", a => { a.Require(2, 2, "script_execute <id>"); var s = ConsoleScriptScope(); s.RunScriptFile(a[1]); if (s.LastError != null) throw new ConsoleCommandException(s.LastError); }, true);
@@ -138,26 +165,34 @@ public abstract partial class BaseEngine
         Cmd("record", "record [movie.bk2]", a => { a.Require(1, 2, "record [path]"); Demo.StartRecording(a.Count == 2 ? a[1] : DemoPath); }, mutation: false);
         Cmd("stop", "Stop recording or playing a demo.", _ => { if (Demo.Mode == Demos.DemoMode.Recording) Demo.StopRecording(); else Demo.StopPlayback(); }, mutation: false);
         Cmd("playdemo", "playdemo [movie.bk2]", a => { a.Require(1, 2, "playdemo [path]"); Demo.StartPlayback(a.Count == 2 ? a[1] : DemoPath); }, mutation: false);
-        Cmd("save", "save [slot]", a => { a.Require(1, 2, "save [slot]"); SaveState(a.Count == 2 ? checked((int)DeveloperConsole.Number(a[1])) : -1); }, mutation: false);
-        Cmd("load", "load [slot]", a => { a.Require(1, 2, "load [slot]"); LoadState(a.Count == 2 ? checked((int)DeveloperConsole.Number(a[1])) : -1); });
+        Cmd("save", "save [slot]", a => { a.Require(1, 2, "save [slot]"); SaveState(a.Count == 2 ? checked((int) DeveloperConsole.Number(a[1])) : -1); }, mutation: false);
+        Cmd("load", "load [slot]", a => { a.Require(1, 2, "load [slot]"); LoadState(a.Count == 2 ? checked((int) DeveloperConsole.Number(a[1])) : -1); });
         foreach (var (name, button) in new[] { ("left", Keys.LEFT), ("right", Keys.RIGHT), ("up", Keys.UP), ("down", Keys.DOWN), ("moveleft", Keys.LEFT), ("moveright", Keys.RIGHT), ("forward", Keys.UP), ("back", Keys.DOWN), ("attack", Keys.SHOT), ("attack2", Keys.WEAPON), ("jump", Keys.JUMP), ("dash", Keys.DASH), ("weapon", Keys.WEAPON), ("prevweapon", Keys.LWS), ("nextweapon", Keys.RWS), ("start", Keys.START), ("select", Keys.SELECT) })
         {
-            if (!consoleButtons.TryGetValue(button, out var held)) consoleButtons[button] = held = new(StringComparer.OrdinalIgnoreCase);
+            if (!consoleButtons.TryGetValue(button, out var held))
+                consoleButtons[button] = held = new(StringComparer.OrdinalIgnoreCase);
             Cmd("+" + name, "Hold " + name + ".", a => { held.Add(a.Count > 1 ? a[1] : "manual"); consolePressedButtons |= button; }, mutation: false);
             Cmd("-" + name, "Release " + name + ".", a => held.Remove(a.Count > 1 ? a[1] : "manual"), mutation: false);
         }
-        foreach (var (key, action) in new[] { ("left", "left"), ("right", "right"), ("up", "up"), ("down", "down"), ("v", "attack"), ("c", "jump"), ("x", "dash"), ("d", "weapon"), ("l", "prevweapon"), ("r", "nextweapon"), ("return", "start"), ("escape", "select") }) c.SetBinding(key, "+" + action);
+        foreach (var (key, action) in new[] { ("left", "left"), ("right", "right"), ("up", "up"), ("down", "down"), ("v", "attack"), ("c", "jump"), ("x", "dash"), ("d", "weapon"), ("l", "prevweapon"), ("r", "nextweapon"), ("return", "start"), ("escape", "select") })
+            c.SetBinding(key, "+" + action);
         c.ReadConfig = file =>
         {
             string path = ConsoleConfigPath(file);
-            if (new FileInfo(path).Length > 262144) throw new ConsoleCommandException("Configuration file is too large.");
+            if (new FileInfo(path).Length > 262144)
+                throw new ConsoleCommandException("Configuration file is too large.");
             return File.ReadAllText(path);
         };
         c.WriteConfig = (file, text) =>
         {
-            string path = ConsoleConfigPath(file); Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string path = ConsoleConfigPath(file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try { File.WriteAllText(temporary, text); File.Move(temporary, path, overwrite: true); }
+            try
+            {
+                File.WriteAllText(temporary, text);
+                File.Move(temporary, path, overwrite: true);
+            }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         };
         c.InputReset += ResetConsoleInput;
@@ -165,20 +200,25 @@ public abstract partial class BaseEngine
             ? "Stop demo playback before changing the simulation." : null;
         c.CommandExecuted += (command, mutation) =>
         {
-            if (mutation && Demo.Mode == Demos.DemoMode.Recording) Demo.RecordConsoleCommand(command);
-            if (c.Variables["developer"].Int >= 2) c.Print("Executed: " + command);
+            if (mutation && Demo.Mode == Demos.DemoMode.Recording)
+                Demo.RecordConsoleCommand(command);
+            if (c.Variables["developer"].Int >= 2)
+                c.Print("Executed: " + command);
         };
         c.Print("XSharp developer console. Type help <name>, find <text>, or cmdlist.");
         return c;
 
-        IEnumerable<string> CompleteTarget(string prefix) => Entities?.Where(e => !string.IsNullOrEmpty(e.TargetName)).Select(e => e.TargetName).Distinct().Where(n => n.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).Order() ?? Enumerable.Empty<string>();
+        IEnumerable<string> CompleteTarget(string prefix) => (Entities?.Where(e => !string.IsNullOrEmpty(e.TargetName)).Select(e => e.TargetName) ?? Enumerable.Empty<string>())
+            .Concat(EntitySelector.ProceduralNames).Concat(Entities?.Select(e => EntitySelector.ClassName(e.GetType())) ?? Enumerable.Empty<string>())
+            .Distinct(StringComparer.OrdinalIgnoreCase).Where(n => n.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).Order();
     }
 
     private string ConsoleConfigPath(string file)
     {
         if (Path.IsPathRooted(file) || file.Split(['/', '\\']).Any(p => p.EndsWith(' ') || p.EndsWith('.') || p.Contains(':')))
             throw new ConsoleCommandException("Invalid configuration file name.");
-        if (Path.GetExtension(file).Length == 0) file += ".cfg";
+        if (Path.GetExtension(file).Length == 0)
+            file += ".cfg";
         string root = Path.GetFullPath(ConsoleConfigDirectory), path = Path.GetFullPath(Path.Combine(root, file));
         if (!path.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             || !Path.GetExtension(path).Equals(".cfg", StringComparison.OrdinalIgnoreCase))
@@ -187,52 +227,85 @@ public abstract partial class BaseEngine
     }
     private void InitializeDeveloperConsole()
     {
-        if (consoleInitialized) return;
+        if (consoleInitialized)
+            return;
         consoleInitialized = true;
-        if (ConsoleAutoConfig) foreach (string file in new[] { "config.cfg", "autoexec.cfg" })
-            try { if (File.Exists(ConsoleConfigPath(file))) Console.Enqueue(Console.ReadConfig(file)); }
-            catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
+        if (ConsoleAutoConfig)
+            foreach (string file in new[] { "config.cfg", "autoexec.cfg" })
+                try
+                {
+                    if (File.Exists(ConsoleConfigPath(file)))
+                        Console.Enqueue(Console.ReadConfig(file));
+                }
+                catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
     }
     private void ShutdownDeveloperConsole()
     {
         DrainEngineLogs();
         if (developerConsole != null && ConsoleAutoConfig)
-            try { Console.WriteConfig("config.cfg", Console.ExportConfig()); } catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
+            try
+            {
+                Console.WriteConfig("config.cfg", Console.ExportConfig());
+            }
+            catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
     }
-    private Player RequirePlayer() => Player ?? throw new ConsoleCommandException("No player is loaded.");
+    private Player RequirePlayer()
+    {
+        return Player ?? throw new ConsoleCommandException("No player is loaded.");
+    }
+
     private static Vector Position(string x, string y)
     {
         double px = DeveloperConsole.Number(x), py = DeveloperConsole.Number(y);
-        if (System.Math.Abs(px) > 1000000 || System.Math.Abs(py) > 1000000) throw new ConsoleCommandException("Coordinate out of range.");
+        if (System.Math.Abs(px) > 1000000 || System.Math.Abs(py) > 1000000)
+            throw new ConsoleCommandException("Coordinate out of range.");
         return new(px, py);
     }
-    private IEnumerable<Entity> ConsoleTargets(string target) => target switch
+    // Like a local player's ent_fire, console commands use the local player as their origin.
+    // Without a local player, procedural event references have no entity context.
+    private EntityIOContext ConsoleIOContext()
     {
-        "!player" or "!self" => Player == null ? [] : [Player],
-        _ when target.StartsWith('#') && int.TryParse(target.AsSpan(1), out int id) => Entities.Where(e => e.Index == id),
-        _ when target.Contains('*') || target.Contains('?') => Entities.Where(e =>
-            System.Text.RegularExpressions.Regex.IsMatch(e.TargetName ?? "", "^" + System.Text.RegularExpressions.Regex.Escape(target).Replace("\\*", ".*").Replace("\\?", ".") + "$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.NonBacktracking)),
-        _ => Entities.GetEntitiesByTargetName(target) ?? Entities.Where(e => e.GetType().Name.Equals(target, StringComparison.OrdinalIgnoreCase))
-    };
+        return new(Player, Player, Player);
+    }
+
+    private IEnumerable<Entity> ConsoleTargets(string target)
+    {
+        return EntityOutputs.Selector.FindAll(target, ConsoleIOContext(), classFallback: true);
+    }
+
     private LogicScript ConsoleScriptScope()
     {
         string name = Console.Variables["script_scope"].String;
         var scopes = Entities.OfType<LogicScript>().Where(s => name.Length == 0 || s.TargetName == name).ToArray();
-        if (scopes.Length != 1) throw new ConsoleCommandException("Set script_scope to exactly one LogicScript target name.");
+        if (scopes.Length != 1)
+            throw new ConsoleCommandException("Set script_scope to exactly one LogicScript target name.");
         return scopes[0];
     }
     private void FireConsoleInput(string target, string input, string value)
     {
-        EntityOutputs.FireTextInput(target, input, value);
+        EntityOutputs.FireTextInput(ConsoleIOContext(), target, input, value);
     }
     private void AdvanceConsole()
     {
-        InitializeDeveloperConsole(); Console.AdvanceFrame();
+        InitializeDeveloperConsole();
+        Console.AdvanceFrame();
         DrainEngineLogs();
-        if (soundChannels != null) foreach (var channel in soundChannels)
-        { channel.MasterVolume = (float)Console.Variables["volume"].Float; channel.ConsoleMuted = Console.Variables["snd_mute"].Bool; }
+        if (soundChannels != null)
+            foreach (var channel in soundChannels)
+            {
+                channel.MasterVolume = (float) Console.Variables["volume"].Float;
+                channel.ConsoleMuted = Console.Variables["snd_mute"].Bool;
+            }
+        // Deliver old-format delayed console events loaded from a previous snapshot.
         foreach (var call in delayedConsoleInputs.Where(c => c.Frame <= FrameCounter).ToArray())
-        { delayedConsoleInputs.Remove(call); try { FireConsoleInput(call.Target, call.Input, call.Value); } catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); } }
+        {
+            delayedConsoleInputs.Remove(call);
+            try
+            {
+                FireConsoleInput(call.Target, call.Input, call.Value);
+            }
+            catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
+        }
     }
     private bool consoleStep;
     private double consoleTimeAccumulator;
@@ -241,52 +314,80 @@ public abstract partial class BaseEngine
     {
         double scale = developerConsole?.Variables["host_timescale"].Float ?? 1;
         consoleTimeAccumulator += scale;
-        int ticks = (int)consoleTimeAccumulator;
+        int ticks = (int) consoleTimeAccumulator;
         consoleTimeAccumulator -= ticks;
         consoleSkipSimulation = ticks == 0;
-        try { for (int i = 0; i < System.Math.Max(1, ticks); i++) RenderSingleFrame(); }
+        try
+        {
+            for (int i = 0; i < System.Math.Max(1, ticks); i++)
+                RenderSingleFrame();
+        }
         finally { consoleSkipSimulation = false; }
     }
     private bool replayingConsole;
-    private string CaptureConsoleSnapshot() => System.Text.Json.JsonSerializer.Serialize(new ConsoleSnapshot(Console.CaptureState(), delayedConsoleInputs.ToArray()));
+    private string CaptureConsoleSnapshot()
+    {
+        return System.Text.Json.JsonSerializer.Serialize(new ConsoleSnapshot(Console.CaptureState(), delayedConsoleInputs.ToArray()));
+    }
+
     private void RestoreConsoleSnapshot(string json)
     {
         var state = System.Text.Json.JsonSerializer.Deserialize<ConsoleSnapshot>(json) ?? throw new InvalidDataException("Invalid console snapshot.");
         Console.RestoreState(state.Registry);
-        delayedConsoleInputs.Clear(); delayedConsoleInputs.AddRange(state.DelayedInputs);
-        if (Demo.RestoringState) Console.ClearCommandBuffer();
+        delayedConsoleInputs.Clear();
+        delayedConsoleInputs.AddRange(state.DelayedInputs ?? []);
+        if (Demo.RestoringState)
+            Console.ClearCommandBuffer();
     }
     private void ReplayConsoleCommands()
     {
         replayingConsole = true;
-        try { foreach (string command in Demo.TakeConsoleCommands()) Console.ExecuteRecorded(command); }
+        try
+        {
+            foreach (string command in Demo.TakeConsoleCommands())
+                Console.ExecuteRecorded(command);
+        }
         finally { replayingConsole = false; }
     }
     private Keys ConsoleButtonState => consoleButtons.Where(p => p.Value.Count != 0).Aggregate(consolePressedButtons, (result, p) => result | p.Key);
     private void ResetConsoleInput()
     {
-        foreach (var held in consoleButtons.Values) held.Clear();
+        foreach (var held in consoleButtons.Values)
+            held.Clear();
         consolePressedButtons = Keys.NONE;
     }
     private void ApplyPlayerConsoleSettings()
     {
-        if (developerConsole == null || !Console.Cheats || Player == null) return;
-        if (Console.Variables["sv_god"].Bool) Player.MakeInvincible();
-        if (Console.Variables["sv_noclip"].StoredValue == "1") Player.NoClip = true;
+        if (developerConsole == null || !Console.Cheats || Player == null)
+            return;
+        if (Console.Variables["sv_god"].Bool)
+            Player.MakeInvincible();
+        if (Console.Variables["sv_noclip"].StoredValue == "1")
+            Player.NoClip = true;
         var gravity = Console.Variables["sv_gravity"];
         if (gravity.StoredValue != gravity.DefaultValue)
-        { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(gravity.StoredValue) }; Player.ApplyConsolePhysics(PlayerPhysics); }
+        {
+            PlayerPhysics = PlayerPhysics with
+            {
+                Gravity = DeveloperConsole.Number(gravity.StoredValue)
+            };
+            Player.ApplyConsolePhysics(PlayerPhysics);
+        }
     }
     private Keys PollConsoleBindings(IKeyboardState state)
     {
         foreach (string name in Console.Bindings.Keys.ToArray())
-            if (name != "grave" && Enum.TryParse<Key>(name, true, out var key)) Console.KeyState(name, state.IsPressed(key));
+            if (name != "grave" && Enum.TryParse<Key>(name, true, out var key))
+                Console.KeyState(name, state.IsPressed(key));
         Console.Flush();
         return ConsoleButtonState;
     }
     private sealed class ConsoleShortcutState(IKeyboardState physical, IReadOnlyDictionary<string, string> bindings) : IKeyboardState
     {
         // An explicit bind/unbind overrides that key's legacy debug shortcut as well.
-        public bool IsPressed(Key key) => !bindings.ContainsKey(DeveloperConsole.NormalizeKey(key.ToString())) && physical.IsPressed(key);
+        public bool IsPressed(Key key)
+        {
+            return !bindings.ContainsKey(DeveloperConsole.NormalizeKey(key.ToString())) && physical.IsPressed(key);
+        }
     }
 }

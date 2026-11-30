@@ -9,14 +9,26 @@ public sealed class LuaScriptLanguage : IScriptLanguage
     public string Id => "lua";
     public string CompatibilityId => "moonsharp-2.0-xsharp-1";
     public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits)
-        => new Runtime(callApi, limits, []);
+    {
+        return new Runtime(callApi, limits, []);
+    }
+
     public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits, IReadOnlyCollection<string> functions)
-        => new Runtime(callApi, limits, functions);
+    {
+        return new Runtime(callApi, limits, functions);
+    }
 
     private sealed class NoLoader : ScriptLoaderBase
     {
-        public override object LoadFile(string file, Table globalContext) => throw new ScriptRuntimeException("Script file loading is disabled.");
-        public override bool ScriptFileExists(string name) => false;
+        public override object LoadFile(string file, Table globalContext)
+        {
+            throw new ScriptRuntimeException("Script file loading is disabled.");
+        }
+
+        public override bool ScriptFileExists(string name)
+        {
+            return false;
+        }
     }
 
     private sealed class Runtime : IScriptRuntime
@@ -37,35 +49,59 @@ public sealed class LuaScriptLanguage : IScriptLanguage
             var engine = new Table(script);
             engine.Set("call", DynValue.NewCallback((_, args) =>
             {
-                if (args.Count < 1 || args[0].Type != DataType.String) throw new ScriptRuntimeException("engine.call requires an API name.");
+                if (args.Count < 1 || args[0].Type != DataType.String)
+                    throw new ScriptRuntimeException("engine.call requires an API name.");
                 var values = new ScriptValue[args.Count - 1];
-                for (int i = 0; i < values.Length; i++) values[i] = FromLua(args[i + 1]);
-                try { return ToLua(callApi(args[0].String, values)); }
+                for (int i = 0; i < values.Length; i++)
+                    values[i] = FromLua(args[i + 1]);
+                try
+                {
+                    return ToLua(callApi(args[0].String, values));
+                }
                 catch (Exception ex) { throw new ScriptRuntimeException(ex.Message); }
             }));
             foreach (string name in functions)
             {
-                if (name == "call") continue; // Preserve the existing dispatcher, including an API literally named call.
+                if (name == "call")
+                    continue; // Preserve the existing dispatcher, including an API literally named call.
                 var method = DynValue.NewCallback((_, args) =>
                 {
                     var values = new ScriptValue[args.Count];
-                    for (int i = 0; i < values.Length; i++) values[i] = FromLua(args[i]);
-                    try { return ToLua(callApi(name, values)); }
+                    for (int i = 0; i < values.Length; i++)
+                        values[i] = FromLua(args[i]);
+                    try
+                    {
+                        return ToLua(callApi(name, values));
+                    }
                     catch (Exception error) { throw new ScriptRuntimeException(error.Message); }
                 });
                 engine.Set(name, method);
                 string alias = string.Concat(name.Split('_').Select(part => part.Length == 0 ? "" : char.ToUpperInvariant(part[0]) + part[1..]));
-                if (alias != "Call" && engine.Get(alias).IsNil() && !functions.Contains(alias)) engine.Set(alias, method);
+                if (alias != "Call" && engine.Get(alias).IsNil() && !functions.Contains(alias))
+                    engine.Set(alias, method);
             }
             script.Globals.Set("engine", DynValue.NewTable(engine));
         }
 
-        public void ValidateSource(string source, string name) => script.LoadString(source, null, name);
-        public void Execute(string source, string name) => Run(script.LoadString(source, null, name), []);
-        public bool HasFunction(string name) => script.Globals.Get(name).Type == DataType.Function;
+        public void ValidateSource(string source, string name)
+        {
+            script.LoadString(source, null, name);
+        }
+
+        public void Execute(string source, string name)
+        {
+            Run(script.LoadString(source, null, name), []);
+        }
+
+        public bool HasFunction(string name)
+        {
+            return script.Globals.Get(name).Type == DataType.Function;
+        }
+
         public ScriptValue Call(string name, IReadOnlyList<ScriptValue> arguments)
         {
-            if (!HasFunction(name)) throw new ScriptException($"Lua function '{name}' is missing.");
+            if (!HasFunction(name))
+                throw new ScriptException($"Lua function '{name}' is missing.");
             return FromLua(Run(script.Globals.Get(name), arguments.Select(ToLua).ToArray()));
         }
         private DynValue Run(DynValue function, DynValue[] args)
@@ -73,25 +109,36 @@ public sealed class LuaScriptLanguage : IScriptLanguage
             var coroutine = script.CreateCoroutine(function).Coroutine;
             coroutine.AutoYieldCounter = limits.InstructionsPerCall;
             var result = coroutine.Resume(args);
-            if (coroutine.State != CoroutineState.Dead) throw new ScriptException("Lua instruction limit exceeded; callback was terminated.");
+            if (coroutine.State != CoroutineState.Dead)
+                throw new ScriptException("Lua instruction limit exceeded; callback was terminated.");
             return result;
         }
-        private static ScriptValue FromLua(DynValue value) => value.Type switch
+        private static ScriptValue FromLua(DynValue value)
         {
-            DataType.Nil or DataType.Void => ScriptValue.Nil,
-            DataType.Number => ScriptValue.From(value.Number),
-            DataType.String => ScriptValue.From(value.String),
-            DataType.Boolean => ScriptValue.From(value.Boolean),
-            _ => throw new ScriptException("Only nil, numbers, strings and booleans may cross the script API.")
-        };
-        private static DynValue ToLua(ScriptValue value) => value.Kind switch
+            return value.Type switch
+            {
+                DataType.Nil or DataType.Void => ScriptValue.Nil,
+                DataType.Number => ScriptValue.From(value.Number),
+                DataType.String => ScriptValue.From(value.String),
+                DataType.Boolean => ScriptValue.From(value.Boolean),
+                _ => throw new ScriptException("Only nil, numbers, strings and booleans may cross the script API.")
+            };
+        }
+
+        private static DynValue ToLua(ScriptValue value)
         {
-            ScriptValueKind.Nil => DynValue.Nil,
-            ScriptValueKind.Number => DynValue.NewNumber(value.Number),
-            ScriptValueKind.String => DynValue.NewString(value.Text),
-            ScriptValueKind.Boolean => DynValue.NewBoolean(value.Boolean),
-            _ => throw new ScriptException("Invalid script value.")
-        };
-        public void Dispose() { }
+            return value.Kind switch
+            {
+                ScriptValueKind.Nil => DynValue.Nil,
+                ScriptValueKind.Number => DynValue.NewNumber(value.Number),
+                ScriptValueKind.String => DynValue.NewString(value.Text),
+                ScriptValueKind.Boolean => DynValue.NewBoolean(value.Boolean),
+                _ => throw new ScriptException("Invalid script value.")
+            };
+        }
+
+        public void Dispose()
+        {
+        }
     }
 }

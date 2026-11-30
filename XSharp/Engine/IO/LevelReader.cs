@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Reflection.PortableExecutable;
-using System.Xml.Linq;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;

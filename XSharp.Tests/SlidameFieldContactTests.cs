@@ -1,6 +1,6 @@
 using System.Globalization;
-using XSharp.Engine;
 using XSharp.Enemies.X2;
+using XSharp.Engine;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -24,7 +24,8 @@ public sealed class SlidameFieldContactTests
             var contacts = SlidameFieldContact.Resolve(1, right, field, player, player + Consts.HITBOX, out var offset);
             Assert.True(player + offset == new Vector(v[6] + 0.5, v[7] + 0.25), $"Native displacement differs: {row}");
             var expectedContacts = (v[8] & 1) != 0 ? Direction.LEFT : Direction.NONE;
-            if ((v[8] & 2) != 0) expectedContacts |= Direction.RIGHT;
+            if ((v[8] & 2) != 0)
+                expectedContacts |= Direction.RIGHT;
             Assert.Equal(expectedContacts, contacts);
         }
     }
@@ -40,5 +41,7 @@ public sealed class SlidameFieldContactTests
     [InlineData(Direction.RIGHT, true, true, true, false)]
     public void SlidameCrushGateUsesLadderContactAndThePairedStopBits(Direction contacts,
         bool onLadder, bool leftStopped, bool rightStopped, bool expected)
-        => Assert.Equal(expected, SlidameFieldContact.Crushes(contacts, onLadder, leftStopped, rightStopped));
+    {
+        Assert.Equal(expected, SlidameFieldContact.Crushes(contacts, onLadder, leftStopped, rightStopped));
+    }
 }

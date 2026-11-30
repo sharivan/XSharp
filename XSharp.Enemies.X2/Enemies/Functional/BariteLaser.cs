@@ -1,8 +1,8 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -13,40 +13,75 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(BariteLaser), new(EnemyMotion.Stationary, EnemyAttack.Beam, Health: 4, Damage: 2, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
-    public EntityReference<ContentEnemy> Carrier { get; set; }
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
+    public EntityReference<ContentEnemy> Carrier
+    {
+        get; set;
+    }
     public byte CarrierInitialDelay { get; set; } = 120;
     private byte phase, timer;
     private bool attaching, carrierFiring;
     private short vy;
     protected override void InitializeOriginalControl()
     {
-        attaching = (Subtype & 128) == 0; carrierFiring = false; phase = 0; timer = 0; vy = 0;
+        attaching = (Subtype & 128) == 0;
+        carrierFiring = false;
+        phase = 0;
+        timer = 0;
+        vy = 0;
         Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
-        if (attaching) SetOriginalAnimation(1);
-        else { phase = 10; timer = CarrierInitialDelay; SetOriginalAnimation(2); }
+        if (attaching)
+            SetOriginalAnimation(1);
+        else
+        {
+            phase = 10;
+            timer = CarrierInitialDelay;
+            SetOriginalAnimation(2);
+        }
     }
     protected override void ThinkOriginalControl()
     {
         if (attaching)
         {
-            MoveOriginal(Direction == Direction.RIGHT ? (short)-0x100 : (short)0x100, 0);
-            if (BlockedLeft || BlockedRight) { attaching = false; Restart(); }
+            MoveOriginal(Direction == Direction.RIGHT ? (short) -0x100 : (short) 0x100, 0);
+            if (BlockedLeft || BlockedRight)
+            {
+                attaching = false;
+                Restart();
+            }
             return;
         }
         if (phase == 10)
         {
             ContentEnemy carrier = Carrier;
-            if (carrier is not { Alive: true } || carrier.MarkedToRemove) { Kill(); return; }
+            if (carrier is not { Alive: true } || carrier.MarkedToRemove)
+            {
+                Kill();
+                return;
+            }
             Origin = (Origin.X, carrier.Origin.Y);
             if (!carrierFiring)
             {
-                if (--timer == 0) { carrierFiring = true; SetOriginalAnimation(8); }
+                if (--timer == 0)
+                {
+                    carrierFiring = true;
+                    SetOriginalAnimation(8);
+                }
             }
             else
             {
-                if ((OriginalAnimation.Flags & 64) != 0) FireLasers();
-                if ((OriginalAnimation.Flags & 128) != 0) { carrierFiring = false; timer = 120; }
+                if ((OriginalAnimation.Flags & 64) != 0)
+                    FireLasers();
+                if ((OriginalAnimation.Flags & 128) != 0)
+                {
+                    carrierFiring = false;
+                    timer = 120;
+                }
                 AdvanceOriginalAnimation();
             }
             return;
@@ -54,47 +89,81 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
         switch (phase)
         {
             case 0:
-                vy = Engine.Player is {} player && player.Origin.Y >= Origin.Y ? (short)-0x100 : (short)0x100;
-                phase = 2; timer = 24; SetOriginalAnimation(1); return;
+                vy = Engine.Player is { } player && player.Origin.Y >= Origin.Y ? (short) -0x100 : (short) 0x100;
+                phase = 2;
+                timer = 24;
+                SetOriginalAnimation(1);
+                return;
             case 2:
                 int x = (Subtype & 64) != 0 ? -16 : 16, y = vy < 0 ? 20 : -20;
                 if (CollisionAt(Origin + (x, y)) < 0x33 || --timer == 0)
-                { phase = 4; timer = 10; return; }
-                AdvanceOriginalAnimation(); MoveOriginal(0, vy); return;
+                {
+                    phase = 4;
+                    timer = 10;
+                    return;
+                }
+                AdvanceOriginalAnimation();
+                MoveOriginal(0, vy);
+                return;
             case 4:
-                if (--timer == 0) { phase = 6; SetOriginalAnimation(3); }
+                if (--timer == 0)
+                {
+                    phase = 6;
+                    SetOriginalAnimation(3);
+                }
                 return;
             case 6:
-                if ((OriginalAnimation.Flags & 64) != 0) FireLasers();
-                if ((OriginalAnimation.Flags & 128) != 0) { phase = 8; timer = 60; }
-                AdvanceOriginalAnimation(); return;
+                if ((OriginalAnimation.Flags & 64) != 0)
+                    FireLasers();
+                if ((OriginalAnimation.Flags & 128) != 0)
+                {
+                    phase = 8;
+                    timer = 60;
+                }
+                AdvanceOriginalAnimation();
+                return;
             case 8:
-                if (--timer == 0) Restart();
+                if (--timer == 0)
+                    Restart();
                 return;
         }
     }
     private void Restart()
     {
         phase = 0;
-        if ((Subtype & 1) != 0) { phase = 4; timer = 60; }
+        if ((Subtype & 1) != 0)
+        {
+            phase = 4;
+            timer = 60;
+        }
     }
     private void FireLasers()
     {
         for (byte kind = 2; ; kind--)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+                return;
             BariteLaserBeam beam = Engine.Entities.Create<BariteLaserBeam>();
-            beam.Origin = Origin; beam.Kind = kind; beam.Facing = Direction; beam.Spawn();
-            if (kind == 0) return;
+            beam.Origin = Origin;
+            beam.Kind = kind;
+            beam.Facing = Direction;
+            beam.Spawn();
+            if (kind == 0)
+                return;
         }
     }
-    protected override Box GetHitbox() => Shape(Definition, 0x06CD8A, Direction);
+    protected override Box GetHitbox()
+    {
+        return Shape(Definition, 0x06CD8A, Direction);
+    }
+
     internal static Box Shape(EnemyDefinition definition, int pointer, Direction facing)
     {
         var data = definition.Art.OriginalAnimation;
-        int x = (sbyte)data.Read(pointer, true), y = (sbyte)data.Read(pointer + 1, true);
+        int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
-        if (facing == Direction.RIGHT) x = -x;
+        if (facing == Direction.RIGHT)
+            x = -x;
         return new Box(x - width, y - height, width * 2, height * 2);
     }
 }
@@ -102,18 +171,34 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
 /// <summary>X2 enemy-projectile 11, $02:DE81..DF4E: growth, three native directions and sixty active ticks.</summary>
 internal sealed class BariteLaserBeam : OriginalAnimatedEnemy
 {
-    public BariteLaserBeam() { }
+    public BariteLaserBeam()
+    {
+    }
     public override EnemyDefinition Definition => BariteLaser.Data;
-    public byte Kind { get; set; }
-    public Direction Facing { get; set; }
+    public byte Kind
+    {
+        get; set;
+    }
+    public Direction Facing
+    {
+        get; set;
+    }
     private short vx, vy;
     private byte remaining;
     private bool active;
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
     protected override void InitializeOriginalControl()
     {
-        Direction = Facing; Health = 2; ContactDamage = 0; Invincible = true;
-        active = false; remaining = 60; vx = vy = 0;
+        Direction = Facing;
+        Health = 2;
+        ContactDamage = 0;
+        Invincible = true;
+        active = false;
+        remaining = 60;
+        vx = vy = 0;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(4);
     }
@@ -121,18 +206,33 @@ internal sealed class BariteLaserBeam : OriginalAnimatedEnemy
     {
         if (!active)
         {
-            if ((OriginalAnimation.Flags & 128) == 0) { AdvanceOriginalAnimation(); return; }
-            active = true; Invincible = false; ContactDamage = 2;
+            if ((OriginalAnimation.Flags & 128) == 0)
+            {
+                AdvanceOriginalAnimation();
+                return;
+            }
+            active = true;
+            Invincible = false;
+            ContactDamage = 2;
             var data = Definition.Art.OriginalAnimation;
-            int x = (sbyte)data.Read(0x06DFFC + Kind * 2, true), y = (sbyte)data.Read(0x06DFFD + Kind * 2, true);
+            int x = (sbyte) data.Read(0x06DFFC + Kind * 2, true), y = (sbyte) data.Read(0x06DFFD + Kind * 2, true);
             Origin += new Vector(Direction == Direction.RIGHT ? -x : x, y);
             int angle = data.Read((Direction == Direction.RIGHT ? 0x06E005 : 0x06E002) + Kind, true);
-            vx = (short)data.Read(0x06F324 + angle * 4, false); vy = (short)data.Read(0x06F326 + angle * 4, false);
-            SetOriginalAnimation(Kind + 9); return;
+            vx = (short) data.Read(0x06F324 + angle * 4, false);
+            vy = (short) data.Read(0x06F326 + angle * 4, false);
+            SetOriginalAnimation(Kind + 9);
+            return;
         }
-        if (--remaining == 0) { Kill(); return; }
+        if (--remaining == 0)
+        {
+            Kill();
+            return;
+        }
         MoveOriginal(vx, vy);
         Visible = remaining >= 20 || (remaining & 1) != 0;
     }
-    protected override Box GetHitbox() => BariteLaser.Shape(Definition, 0x06DFF8, Direction);
+    protected override Box GetHitbox()
+    {
+        return BariteLaser.Shape(Definition, 0x06DFF8, Direction);
+    }
 }

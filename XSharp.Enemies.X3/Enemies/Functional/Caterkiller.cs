@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X3;
 
@@ -9,5 +9,9 @@ public sealed class Caterkiller : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Caterkiller), new(EnemyMotion.Crawl, EnemyAttack.Spread, EnemyDefense.ShieldWhenIdle, Health: 5, Damage: 2, Speed: 0.5, Range: 176, Period: 100, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

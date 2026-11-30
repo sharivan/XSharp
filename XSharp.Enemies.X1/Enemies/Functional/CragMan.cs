@@ -1,10 +1,10 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -13,7 +13,10 @@ namespace XSharp.Enemies.X1;
 /// <summary>Crag Man drops when approached, then catches a falling rock before throwing it.</summary>
 public sealed class CragMan : ContentEnemy
 {
-    private enum Arrival { Waiting, Triggered, Falling, Rebound, Ready, WaitingForRock, Throwing }
+    private enum Arrival
+    {
+        Waiting, Triggered, Falling, Rebound, Ready, WaitingForRock, Throwing
+    }
 
     private const int ReloadUpdates = 30;
     private static readonly FixedSingle FallingGravity = FixedSingle.FromSubpixels(0x40);
@@ -30,7 +33,8 @@ public sealed class CragMan : ContentEnemy
     private NativeSpriteAnimation attackAnimation = new();
     private bool released;
 
-    [Precache] internal static void Precache()
+    [Precache]
+    internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<CragManRock>();
@@ -55,8 +59,10 @@ public sealed class CragMan : ContentEnemy
         CheckCollisionWithSolidSprites = false;
     }
 
-    public override FixedSingle GetGravity() =>
-        arrival is Arrival.Falling or Arrival.Rebound ? FallingGravity : 0;
+    public override FixedSingle GetGravity()
+    {
+        return arrival is Arrival.Falling or Arrival.Rebound ? FallingGravity : 0;
+    }
 
     protected override void UpdateController()
     {
@@ -105,7 +111,8 @@ public sealed class CragMan : ContentEnemy
     {
         var incomingSpeed = FixedSingle.Min(Velocity.Y + FallingGravity, TerminalDownwardSpeed);
         base.DoPhysics();
-        if (!Landed || MarkedToRemove) return;
+        if (!Landed || MarkedToRemove)
+            return;
 
         if (arrival == Arrival.Falling)
         {
@@ -132,7 +139,8 @@ public sealed class CragMan : ContentEnemy
 
     private void RequestFallingRock()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
         fallingRock = Engine.Entities.Create<CragManRock>();
         var rock = fallingRock.Target;
         rock.Origin = (Origin.X.Floor(), Engine.Camera.Top.Floor() + 8);
@@ -184,10 +192,14 @@ public sealed class CragMan : ContentEnemy
 
     protected override void Fire(Vector target)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
         CragManRock rock = Engine.Entities.Create<CragManRock>();
         rock.Origin = Origin + (Direction.GetHorizontalSignal() * 22, -8);
-        rock.Subtype = 0x17; rock.AimTarget = target; rock.Facing = Direction; rock.Spawn();
+        rock.Subtype = 0x17;
+        rock.AimTarget = target;
+        rock.Facing = Direction;
+        rock.Spawn();
     }
 }
 
@@ -195,31 +207,51 @@ public sealed class CragMan : ContentEnemy
 /// variant keeps its clamped aim. Both share the existing rock frame.</summary>
 internal sealed class CragManRock : OriginalAnimatedEnemy
 {
-    public CragManRock() { }
+    public CragManRock()
+    {
+    }
     public override EnemyDefinition Definition => CragMan.Data;
-    public Vector AimTarget { get; set; }
-    public Direction Facing { get; set; }
-    public EntityReference<CragMan> Receiver { get; set; }
-    public byte AimCode { get; private set; }
+    public Vector AimTarget
+    {
+        get; set;
+    }
+    public Direction Facing
+    {
+        get; set;
+    }
+    public EntityReference<CragMan> Receiver
+    {
+        get; set;
+    }
+    public byte AimCode
+    {
+        get; private set;
+    }
     private short vx, vy;
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
     protected override void InitializeOriginalControl()
     {
-        Health = ContactDamage = 2; HitResponse = HitResponse.ACCEPT; Direction = Facing;
+        Health = ContactDamage = 2;
+        HitResponse = HitResponse.ACCEPT;
+        Direction = Facing;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         vx = vy = 0;
         SetOriginalAnimation(12);
-        if (Subtype == 0) return;
+        if (Subtype == 0)
+            return;
 
         var data = Definition.Art.OriginalAnimation;
-        int code = NativeAim32.Select(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()),
-            unchecked((ushort)AimTarget.X.Floor()), unchecked((ushort)AimTarget.Y.Floor()),
-            index => (byte)data.Read(0x86BB5A + index, true));
+        int code = NativeAim32.Select(unchecked((ushort) Origin.X.Floor()), unchecked((ushort) Origin.Y.Floor()),
+            unchecked((ushort) AimTarget.X.Floor()), unchecked((ushort) AimTarget.Y.Floor()),
+            index => (byte) data.Read(0x86BB5A + index, true));
         // $83:A76E..A792: constrain the shot to the owner's forward +/-45-degree arc.
         code = Direction == Direction.RIGHT ? System.Math.Clamp(code, 4, 12) : System.Math.Clamp(code, 20, 28);
-        AimCode = (byte)code;
-        vx = unchecked((short)(data.Read(0x86EE37 + code * 4, false) << 1));
-        vy = unchecked((short)(data.Read(0x86EE39 + code * 4, false) << 1));
+        AimCode = (byte) code;
+        vx = unchecked((short) (data.Read(0x86EE37 + code * 4, false) << 1));
+        vy = unchecked((short) (data.Read(0x86EE39 + code * 4, false) << 1));
         Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     }
     protected override void ThinkOriginalControl()
@@ -230,25 +262,32 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
         if (Subtype == 0 && Receiver?.Target is { Alive: true, MarkedToRemove: false } receiver && receiver.TryCatchRock(this))
             Kill();
     }
-    protected override Box GetHitbox() => new(-8, -8, 16, 16); // $86:C2D5.
+    protected override Box GetHitbox()
+    {
+        return new(-8, -8, 16, 16); // $86:C2D5.
+    }
 
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player);
-        if (Subtype != 0) BreakIntoFragments();
-        else Kill();
+        if (Subtype != 0)
+            BreakIntoFragments();
+        else
+            Kill();
     }
 
     protected override bool OnBreak()
     {
-        if (Subtype == 0) return base.OnBreak();
+        if (Subtype == 0)
+            return base.OnBreak();
         BreakIntoFragments();
         return false;
     }
 
     private void BreakIntoFragments()
     {
-        if (MarkedToRemove) return;
+        if (MarkedToRemove)
+            return;
         Kill();
 
         // $83:A81C..A8BC draws both velocities before each allocation.
@@ -256,7 +295,8 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
         {
             int horizontal = 0x100 + (Engine.RNG.NextValue() & 0x3FF);
             int vertical = (Engine.RNG.NextValue() & 0x1FF) + (i < 2 ? 0x300 : 0);
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) continue;
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+                continue;
             var fragment = Engine.Entities.Create<CragManRockFragment>().Target;
             fragment.Origin = (Origin.X.Floor(), Origin.Y.Floor());
             fragment.Frame = 0x18 + (i + 1) / 2;
@@ -270,12 +310,26 @@ internal sealed class CragManRock : OriginalAnimatedEnemy
 
 internal sealed class CragManRockFragment : SpriteEffect
 {
-    public CragManRockFragment() { }
-    public int Frame { get; set; }
-    public Direction Facing { get; set; }
-    public Vector InitialVelocity { get; set; }
+    public CragManRockFragment()
+    {
+    }
+    public int Frame
+    {
+        get; set;
+    }
+    public Direction Facing
+    {
+        get; set;
+    }
+    public Vector InitialVelocity
+    {
+        get; set;
+    }
 
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
 
     protected override void OnCreate()
     {
@@ -297,5 +351,8 @@ internal sealed class CragManRockFragment : SpriteEffect
         Animating = false;
     }
 
-    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(0x40);
+    public override FixedSingle GetGravity()
+    {
+        return FixedSingle.FromSubpixels(0x40);
+    }
 }

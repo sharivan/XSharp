@@ -201,7 +201,8 @@ public class MegaTortoise : Enemy, IFSMEntity<MegaTortoiseState>
         bomb.Spawn();
         bomb.SendToBack();
 
-        if (!PlayNativeSound(0x1E, "Mega Tortoise bomb launch")) Engine.PlaySound(4, "Torpedo"); // $87ED6A.
+        if (!PlayNativeSound(0x1E, "Mega Tortoise bomb launch"))
+            Engine.PlaySound(4, "Torpedo"); // $87ED6A.
 
         return bomb;
     }

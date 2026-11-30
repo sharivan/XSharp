@@ -1,5 +1,4 @@
-﻿using System;
-using System.Dynamic;
+﻿using System.Dynamic;
 using XSharp.Engine.Collision;
 using XSharp.Exporter.Map;
 using XSharp.Graphics;
@@ -113,7 +112,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
             if (Type == 0 && !background && colisionByte == 0x3C && i + 1 < 0x400)
                 map.BrokenReplacementID = i + 1;
 
-            uint tileData = ReadWord(pMap);           
+            uint tileData = ReadWord(pMap);
             byte palette = (byte) ((tileData >> 10) & 7);
             bool flipped = (tileData & 0x8000) != 0;
             bool mirrored = (tileData & 0x4000) != 0;
@@ -229,9 +228,9 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
                 ReadByte(info.scroll),
-                Type is 0 or 2 ? ReadByte(info.telDwn) : (byte)0,
+                Type is 0 or 2 ? ReadByte(info.telDwn) : (byte) 0,
                 ReadByte(info.objLoad), ReadByte(info.tileLoad), ReadByte(info.palLoad),
-                Convert.ToHexString(rom.AsSpan((int)info.objLoad, Type == 0 ? 29 : Type == 1 ? 31 : 32))
+                Convert.ToHexString(rom.AsSpan((int) info.objLoad, Type == 0 ? 29 : Type == 1 ? 31 : 32))
             );
         }
 
@@ -288,10 +287,10 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                     }
 
                     case 0x01:
-                        if(Type==1&&info.eventId==0x3B)
+                        if (Type == 1 && info.eventId == 0x3B)
                         {
-                            props.origin=new Vector(info.xpos,info.ypos);
-                            writer.AddEntity("info_item_tracer_target",props);
+                            props.origin = new Vector(info.xpos, info.ypos);
+                            writer.AddEntity("info_item_tracer_target", props);
                         }
                         break;
 
@@ -483,7 +482,8 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity("enemy_aclanda", props);
                             break;
                         }
-                        props.id = info.eventId; props.subid = info.eventSubId;
+                        props.id = info.eventId;
+                        props.subid = info.eventSubId;
                         writer.AddEntity("original_object", props);
                         break;
                 }

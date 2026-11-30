@@ -24,7 +24,8 @@ public static class NativeSoundNames
         foreach (string game in new[] { "X1", "X2", "X3" })
         {
             string sfx = Path.Combine(root, game, "Sfx");
-            if (!Directory.Exists(sfx)) continue;
+            if (!Directory.Exists(sfx))
+                continue;
             var documents = Directory.EnumerateFiles(sfx, "manifest.json", SearchOption.AllDirectories)
                 .Select(p => (Path: p, Json: JsonNode.Parse(File.ReadAllText(p))!)).ToArray();
             var moves = new Dictionary<string, (string Target, string Name)>(StringComparer.OrdinalIgnoreCase);
@@ -33,11 +34,13 @@ public static class NativeSoundNames
                 string context = Path.GetFileName(Path.GetDirectoryName(doc.Path))!;
                 foreach (var node in doc.Json["entries"]!.AsArray())
                 {
-                    if (node?["file"] == null) continue;
+                    if (node?["file"] == null)
+                        continue;
                     int id = node["id"]!.GetValue<int>();
                     var definition = definitions.FirstOrDefault(d => d.Game.Equals(game, StringComparison.OrdinalIgnoreCase) &&
                         d.Context == context && d.Command == id);
-                    if (definition == null) continue;
+                    if (definition == null)
+                        continue;
                     node["displayName"] = definition.Name;
                     node["nameEvidence"] = definition.Evidence;
                     string source = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(doc.Path)!, node["file"]!.GetValue<string>()));
@@ -52,8 +55,10 @@ public static class NativeSoundNames
             }
             foreach (var (source, move) in moves)
             {
-                if (source.Equals(move.Target, StringComparison.OrdinalIgnoreCase)) continue;
-                if (File.Exists(move.Target)) throw new IOException("Semantic audio name collision: " + move.Target);
+                if (source.Equals(move.Target, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (File.Exists(move.Target))
+                    throw new IOException("Semantic audio name collision: " + move.Target);
                 File.Move(source, move.Target);
                 renamed++;
             }
@@ -61,7 +66,8 @@ public static class NativeSoundNames
             {
                 foreach (var node in doc.Json["entries"]!.AsArray())
                 {
-                    if (node?["file"] == null) continue;
+                    if (node?["file"] == null)
+                        continue;
                     string source = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(doc.Path)!, node["file"]!.GetValue<string>()));
                     if (moves.TryGetValue(source, out var move))
                         node["file"] = Path.GetRelativePath(Path.GetDirectoryName(doc.Path)!, move.Target).Replace('\\', '/');
@@ -76,16 +82,19 @@ public static class NativeSoundNames
                 string encoded = node["StoredFileName"] is { } stored
                     ? Path.Combine(Path.GetDirectoryName(sidecar)!, stored.GetValue<string>())
                     : sidecar[..^".clip.json".Length];
-                if (!moves.TryGetValue(encoded, out var move)) continue;
+                if (!moves.TryGetValue(encoded, out var move))
+                    continue;
                 node["OriginalFileName"] ??= node["DeduplicationKey"]!.GetValue<string>() + Path.GetExtension(move.Target);
                 node["OriginalManifestFileName"] ??= node["OriginalFileName"]!.GetValue<string>() + ".clip.json";
                 node["StoredFileName"] = Path.GetFileName(move.Target);
-                if (node["File"] != null) node["File"] = "../Clips/" + Path.GetFileName(move.Target);
+                if (node["File"] != null)
+                    node["File"] = "../Clips/" + Path.GetFileName(move.Target);
                 string target = move.Target + ".clip.json";
                 if (!sidecar.Equals(target, StringComparison.OrdinalIgnoreCase) && File.Exists(target))
                     throw new IOException("Semantic manifest name collision: " + target);
                 File.WriteAllText(sidecar, node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-                if (!sidecar.Equals(target, StringComparison.OrdinalIgnoreCase)) File.Move(sidecar, target);
+                if (!sidecar.Equals(target, StringComparison.OrdinalIgnoreCase))
+                    File.Move(sidecar, target);
             }
             string clips = Path.Combine(sfx, "Clips");
             if (Directory.Exists(clips))
@@ -94,7 +103,7 @@ public static class NativeSoundNames
                 foreach (string path in Directory.EnumerateFiles(clips, "*.clip.json"))
                 {
                     var node = JsonNode.Parse(File.ReadAllText(path))!;
-                    if (node["OriginalFileName"] is {} original)
+                    if (node["OriginalFileName"] is { } original)
                         index.Add(original.GetValue<string>(), Path.GetFileName(path));
                 }
                 File.WriteAllText(Path.Combine(clips, ".clip-index.json"),
@@ -115,13 +124,16 @@ public static class NativeSoundNames
         foreach (string game in new[] { "X1", "X2", "X3" })
         {
             string sfx = Path.Combine(root, game, "Sfx");
-            if (!Directory.Exists(sfx)) continue;
+            if (!Directory.Exists(sfx))
+                continue;
             foreach (string sidecar in Directory.EnumerateFiles(sfx, "*.clip.json", SearchOption.AllDirectories).Order())
             {
                 var node = JsonNode.Parse(File.ReadAllText(sidecar))!;
-                if (node["StoredFileName"] is not { } stored) continue;
+                if (node["StoredFileName"] is not { } stored)
+                    continue;
                 string filename = stored.GetValue<string>();
-                if (filename != Path.GetFileName(filename)) throw new InvalidDataException("Invalid named cache filename.");
+                if (filename != Path.GetFileName(filename))
+                    throw new InvalidDataException("Invalid named cache filename.");
                 string originalName = node["OriginalFileName"]?.GetValue<string>()
                     ?? node["DeduplicationKey"]!.GetValue<string>() + Path.GetExtension(filename);
                 string original = Path.Combine(Path.GetDirectoryName(sidecar)!, originalName);

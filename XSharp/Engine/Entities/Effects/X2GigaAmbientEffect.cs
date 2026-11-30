@@ -14,40 +14,71 @@ public sealed class X2GigaAmbientEffect : SpriteEffect
         var sheet = Engine.CreateSpriteSheet("X2 Giga Ambient", true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.X.X2GigaAmbient.png");
         var sequence = sheet.AddFrameSquence("Ambient");
-        for (int image = 0; image < 9; image++) sequence.AddFrame(128, 128, image * 256, 0, 256, 256);
+        for (int image = 0; image < 9; image++)
+            sequence.AddFrame(128, 128, image * 256, 0, 256, 256);
         sheet.ReleaseCurrentTexture();
     }
-    private X2GigaAmbientControl control = new();
+
     private long initializedFrame;
-    public byte Subtype { get; set; }
-    public SnesObjectSlot NativeSlot { get; set; }
-    public X2GigaAmbientControl OriginalControl => control;
+    public byte Subtype
+    {
+        get; set;
+    }
+    public SnesObjectSlot NativeSlot
+    {
+        get; set;
+    }
+    public X2GigaAmbientControl OriginalControl { get; } = new();
     public override bool InitializeInCurrentUpdate => true;
     public override int ControllerPriority => 1000 + (NativeSlot.Address == 0 ? 0 : (NativeSlot.Address - 0xB48) / 32);
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X2 Giga Ambient"; }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X2 Giga Ambient";
+    }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); initializedFrame = Engine.FrameCounter;
-        CheckCollisionWithSolidSprites = CheckTouchingEntities = false; KillOnOffscreen = false; Direction = DefaultDirection = Direction.RIGHT;
-        control.Initialize(Subtype, NativeSlot.ApplyFractions(Origin), Engine.Player?.Origin ?? Origin,
+        base.OnSpawn();
+        initializedFrame = Engine.FrameCounter;
+        CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+        Direction = DefaultDirection = Direction.RIGHT;
+        OriginalControl.Initialize(Subtype, NativeSlot.ApplyFractions(Origin), Engine.Player?.Origin ?? Origin,
             Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Engine.RNG.NextValue);
         Sync();
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Sync();
+    }
     protected override void OnThink()
     {
-        base.OnThink(); if (Engine.Paused) return;
+        base.OnThink();
+        if (Engine.Paused)
+            return;
         if (Engine.FrameCounter != initializedFrame)
-            control.Step(Engine.Player?.Origin ?? Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), unchecked((byte)Engine.FrameCounter));
-        Sync(); if (!control.Alive) Kill();
+            OriginalControl.Step(Engine.Player?.Origin ?? Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), unchecked((byte) Engine.FrameCounter));
+        Sync();
+        if (!OriginalControl.Alive)
+            Kill();
     }
     private void Sync()
     {
-        Origin = control.Origin; Velocity = control.Velocity; Visible = control.Visible;
-        SetCurrentAnimationByName("Ambient", control.Image); Animating = false;
-        CurrentAnimation.Mirrored = (control.Attributes & 64) != 0;
-        CurrentAnimation.Flipped = (control.Attributes & 128) != 0;
+        Origin = OriginalControl.Origin;
+        Velocity = OriginalControl.Velocity;
+        Visible = OriginalControl.Visible;
+        SetCurrentAnimationByName("Ambient", OriginalControl.Image);
+        Animating = false;
+        CurrentAnimation.Mirrored = (OriginalControl.Attributes & 64) != 0;
+        CurrentAnimation.Flipped = (OriginalControl.Attributes & 128) != 0;
     }
-    protected override void OnDeath() { Engine.ReleaseGigaAmbient(this); base.OnDeath(); }
-    protected override void DoPhysics() { }
+    protected override void OnDeath()
+    {
+        Engine.ReleaseGigaAmbient(this);
+        base.OnDeath();
+    }
+    protected override void DoPhysics()
+    {
+    }
 }

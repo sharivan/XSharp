@@ -1,6 +1,6 @@
+using Moq;
 using System.Reflection;
 using System.Text.Json.Nodes;
-using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Sound;
 using XSharp.Serialization;
@@ -114,12 +114,24 @@ public sealed partial class ManifestIntegrationTests : IDisposable
         var entries = json["entries"]!.AsArray();
         switch (fault)
         {
-            case "schema": json["schema"] = 2; break;
-            case "loop": entries[0]!["loop"]!["startFrame"] = 16020; break;
-            case "rate": entries[0]!["sampleRate"] = 0; break;
-            case "frames": entries[0]!["audioFrames"] = -1; break;
-            case "alias": entries[1]!["file"] = "tone.wav"; break;
-            case "id": entries[1]!["id"] = 0; break;
+            case "schema":
+                json["schema"] = 2;
+                break;
+            case "loop":
+                entries[0]!["loop"]!["startFrame"] = 16020;
+                break;
+            case "rate":
+                entries[0]!["sampleRate"] = 0;
+                break;
+            case "frames":
+                entries[0]!["audioFrames"] = -1;
+                break;
+            case "alias":
+                entries[1]!["file"] = "tone.wav";
+                break;
+            case "id":
+                entries[1]!["id"] = 0;
+                break;
         }
         string temporary = Path.GetTempFileName();
         try
@@ -130,24 +142,42 @@ public sealed partial class ManifestIntegrationTests : IDisposable
         finally { File.Delete(temporary); }
     }
 
-    private void Set(string name, object value) => typeof(BaseEngine)
+    private void Set(string name, object value)
+    {
+        typeof(BaseEngine)
         .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    }
 
     public void Dispose()
     {
         channel.Dispose();
-        var sounds = (List<PrecachedSound>)typeof(BaseEngine).GetField("precachedSounds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
-        foreach (var sound in sounds) sound.Dispose();
+        var sounds = (List<PrecachedSound>) typeof(BaseEngine).GetField("precachedSounds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        foreach (var sound in sounds)
+            sound.Dispose();
         typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previous);
     }
 
     private sealed class SilentChannel : SoundChannel
     {
-        public int Stops { get; private set; }
+        public int Stops
+        {
+            get; private set;
+        }
         public override float Volume { get; set; } = 1;
-        protected override ISoundStream CreateSoundStream() => new NAudioSoundStream();
-        protected override void Init(ISoundStream stream) { }
-        protected override void Play() { }
-        public override void StopPlayer() => Stops++;
+        protected override ISoundStream CreateSoundStream()
+        {
+            return new NAudioSoundStream();
+        }
+
+        protected override void Init(ISoundStream stream)
+        {
+        }
+        protected override void Play()
+        {
+        }
+        public override void StopPlayer()
+        {
+            Stops++;
+        }
     }
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using XSharp.Engine.Content;
-using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -54,7 +53,8 @@ public abstract partial class BaseEngine
     internal bool TryGetGigaCrushPlayerLayers(byte image, ArmorLoadout equipment, out ArmorRenderLayers layers)
     {
         layers = default;
-        if (!gigaPlayerFrames.TryGetValue((image, ArmorParts.None), out var blue)) return false;
+        if (!gigaPlayerFrames.TryGetValue((image, ArmorParts.None), out var blue))
+            return false;
         // These are native X2-only actions. Other games have no Giga assemblies;
         // do not splice unrelated ordinary/double-shot atlas cells into the pose.
         var helmet = equipment.Helmet?.Game == OriginalGame.X2 ? gigaPlayerFrames[(image, ArmorParts.Helmet)] : blue;
@@ -65,11 +65,15 @@ public abstract partial class BaseEngine
 
     internal bool RenderGigaCrushPlayer(Animation animation, IRenderTarget target, byte image)
     {
-        if (!TryGetGigaCrushPlayerLayers(image, PlayerArmorEquipment, out var layers)) return false;
+        if (!TryGetGigaCrushPlayerLayers(image, PlayerArmorEquipment, out var layers))
+            return false;
         animation.Render(target, layers.Base);
-        if (layers.Arms != null) animation.Render(target, layers.Arms);
-        if (layers.Legs != null) animation.Render(target, layers.Legs);
-        if (layers.Body != null) animation.Render(target, layers.Body);
+        if (layers.Arms != null)
+            animation.Render(target, layers.Arms);
+        if (layers.Legs != null)
+            animation.Render(target, layers.Legs);
+        if (layers.Body != null)
+            animation.Render(target, layers.Body);
         return true;
     }
 
@@ -85,7 +89,11 @@ public abstract partial class BaseEngine
             {
                 // Each family's same semantic image has its own packing and
                 // pivot. A coordinate translation between panels is insufficient.
-                if (!NativeArmorPoseAtlas.Poses.TryGetValue(pose with { Game = game }, out var source)) continue;
+                if (!NativeArmorPoseAtlas.Poses.TryGetValue(pose with
+                {
+                    Game = game
+                }, out var source))
+                    continue;
                 foreach (var part in PlayerArmorSlots)
                     if (ArmorSpriteAtlas.TrySource(source, part, game, out var crop, source))
                     {
@@ -108,7 +116,8 @@ public abstract partial class BaseEngine
             {
                 if (entry.Part == ArmorParts.None)
                 {
-                    if (pose.Game == game) nativePlayerBlueFrames[pose] = frame;
+                    if (pose.Game == game)
+                        nativePlayerBlueFrames[pose] = frame;
                 }
                 else if (nativePlayerArmorFrames.TryGetValue(pose, out var layers))
                     layers[(entry.Part, game)] = frame;
@@ -120,24 +129,29 @@ public abstract partial class BaseEngine
     {
         result = default;
         if (!nativePlayerBlueFrames.TryGetValue(pose, out var blue) ||
-            !nativePlayerArmorFrames.TryGetValue(pose, out var frames)) return false;
+            !nativePlayerArmorFrames.TryGetValue(pose, out var frames))
+            return false;
         foreach (var slot in PlayerArmorSlots)
-            if (equipment.Get(slot) is {} part && !frames.ContainsKey((slot, part.Game)))
+            if (equipment.Get(slot) is { } part && !frames.ContainsKey((slot, part.Game)))
                 // X1 has no corresponding double-arm/upward action. Retain the
                 // existing mixed-armor presentation until its adaptation is defined.
                 return false;
-        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is {} part ? frames[(slot, part.Game)] : null;
+        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is { } part ? frames[(slot, part.Game)] : null;
         result = new(Layer(ArmorParts.Helmet) ?? blue, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
         return true;
     }
 
     internal bool RenderNativePlayerArmor(Animation animation, IRenderTarget target, NativeArmorPose pose)
     {
-        if (!TryGetNativePlayerArmorLayers(pose, PlayerArmorEquipment, out var layers)) return false;
+        if (!TryGetNativePlayerArmorLayers(pose, PlayerArmorEquipment, out var layers))
+            return false;
         animation.Render(target, layers.Base);
-        if (layers.Arms != null) animation.Render(target, layers.Arms);
-        if (layers.Legs != null) animation.Render(target, layers.Legs);
-        if (layers.Body != null) animation.Render(target, layers.Body);
+        if (layers.Arms != null)
+            animation.Render(target, layers.Arms);
+        if (layers.Legs != null)
+            animation.Render(target, layers.Legs);
+        if (layers.Body != null)
+            animation.Render(target, layers.Body);
         return true;
     }
 
@@ -151,7 +165,8 @@ public abstract partial class BaseEngine
         for (int i = 0; i < source.FrameCount; i++)
         {
             var frame = source.GetFrame(i);
-            if (excluded.Contains(frame)) continue;
+            if (excluded.Contains(frame))
+                continue;
             var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
             var cell = ArmorSpriteAtlas.PoseCell(frame.SourceBox, poses);
             foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
@@ -162,30 +177,38 @@ public abstract partial class BaseEngine
                         image.SourceBox = box;
                         layers.Add((part, game), image);
                     }
-            if (layers.Count != 0) playerArmorFrames[frame] = layers;
+            if (layers.Count != 0)
+                playerArmorFrames[frame] = layers;
         }
     }
 
     internal bool RenderPlayerArmor(Animation animation, IRenderTarget target)
     {
         var equipment = PlayerArmorEquipment;
-        if (equipment.Parts == ArmorParts.None) return false;
+        if (equipment.Parts == ArmorParts.None)
+            return false;
         var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
-        if (animation.CurrentFrame < 0 || animation.CurrentFrame >= sequence.Count) return false;
+        if (animation.CurrentFrame < 0 || animation.CurrentFrame >= sequence.Count)
+            return false;
         var frame = sequence[animation.CurrentFrame];
-        if (!TryGetPlayerArmorLayers(frame, equipment, out var layers)) return false;
+        if (!TryGetPlayerArmorLayers(frame, equipment, out var layers))
+            return false;
         animation.Render(target, layers.Base);
-        if (layers.Arms != null) animation.Render(target, layers.Arms);
-        if (layers.Legs != null) animation.Render(target, layers.Legs);
-        if (layers.Body != null) animation.Render(target, layers.Body);
+        if (layers.Arms != null)
+            animation.Render(target, layers.Arms);
+        if (layers.Legs != null)
+            animation.Render(target, layers.Legs);
+        if (layers.Body != null)
+            animation.Render(target, layers.Body);
         return true;
     }
 
     internal bool TryGetPlayerArmorLayers(SpriteSheet.Frame frame, ArmorLoadout equipment, out ArmorRenderLayers result)
     {
         result = default;
-        if (equipment.Parts == ArmorParts.None || !playerArmorFrames.TryGetValue(frame, out var layers)) return false;
-        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is {} part &&
+        if (equipment.Parts == ArmorParts.None || !playerArmorFrames.TryGetValue(frame, out var layers))
+            return false;
+        SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is { } part &&
             layers.TryGetValue((slot, part.Game), out var image) ? image : null;
         result = new(Layer(ArmorParts.Helmet) ?? frame, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
         return true;

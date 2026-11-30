@@ -1,5 +1,5 @@
-using XSharp.Engine.Collision;
 using XSharp.Enemies.X2;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -35,7 +35,10 @@ public sealed class PararoidS38OpeningTests
         Assert.Equal(PararoidS38OpeningPhase.Handoff, opening.Phase);
     }
 
-    private static int ToSubpixels(FixedSingle value) => value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    private static int ToSubpixels(FixedSingle value)
+    {
+        return value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    }
 
     [Fact]
     public void PlayerThresholdAndCameraBothGateAssembly()
@@ -56,8 +59,9 @@ public sealed class PararoidS38OpeningTests
         static ushort UnexpectedDraw() => throw new InvalidOperationException("An off-gate update consumed RNG.");
         for (int tick = 0; tick < 256; tick++)
         {
-            if ((tick & 15) == 0) continue;
-            var update = PararoidS38Arena.DefeatEffect((3000, 440), (byte)tick, UnexpectedDraw);
+            if ((tick & 15) == 0)
+                continue;
+            var update = PararoidS38Arena.DefeatEffect((3000, 440), (byte) tick, UnexpectedDraw);
             Assert.Equal(0, update.Sound);
             Assert.Null(update.Flash);
         }

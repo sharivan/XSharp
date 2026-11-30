@@ -1,14 +1,13 @@
-using System.Reflection;
 using Moq;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
-using XSharp.Math.Fixed.Geometry;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.MegaEDX;
-using XSharp.Util;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -45,12 +44,19 @@ public class SineFallerIntegrationTests : IDisposable
             [typeof(XSharp.Enemies.X1.GroundSineFaller).AssemblyQualifiedName!] = new PrecacheAction(typeof(XSharp.Enemies.X1.GroundSineFaller)) { Called = true },
             [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true }
         });
-        Camera camera = engine.Entities.Create<Camera>(new { Width = (XSharp.Math.Fixed.FixedSingle)256, Height = (XSharp.Math.Fixed.FixedSingle)224 });
+        Camera camera = engine.Entities.Create<Camera>(new
+        {
+            Width = (XSharp.Math.Fixed.FixedSingle) 256,
+            Height = (XSharp.Math.Fixed.FixedSingle) 224
+        });
         SetField("camera", engine.Entities.GetReferenceTo(camera));
     }
 
-    private void SetField(string name, object value) => typeof(BaseEngine)
+    private void SetField(string name, object value)
+    {
+        typeof(BaseEngine)
         .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    }
 
     private SineFaller Spawn(Vector origin)
     {
@@ -74,10 +80,10 @@ public class SineFallerIntegrationTests : IDisposable
         foreach (var frame in Enumerable.Range(0, sequence.Count).Select(index => sequence[index]))
         {
             Assert.Equal(SineFaller.HITBOX, frame.Hitbox);
-            Assert.InRange((int)frame.BoundingBox.Left, 0, 232);
-            Assert.InRange((int)frame.BoundingBox.Top, 0, 4);
-            Assert.Equal(24, (int)frame.BoundingBox.Width);
-            Assert.Equal(28, (int)frame.BoundingBox.Height);
+            Assert.InRange((int) frame.BoundingBox.Left, 0, 232);
+            Assert.InRange((int) frame.BoundingBox.Top, 0, 4);
+            Assert.Equal(24, (int) frame.BoundingBox.Width);
+            Assert.Equal(28, (int) frame.BoundingBox.Height);
         }
     }
 
@@ -85,7 +91,7 @@ public class SineFallerIntegrationTests : IDisposable
     public void OriginalObjectEventDispatchesAirborneVariant()
     {
         var romLoader = new MMXCoreLoader();
-        typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte)0);
+        typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte) 0);
         SetField("mmx", romLoader);
         var result = engine.AddObjectEvent(0x10, 0, (40, 33));
         Assert.IsType<SineFaller>(result);
@@ -94,24 +100,35 @@ public class SineFallerIntegrationTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1)] [InlineData(2)] [InlineData(128)] [InlineData(255)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(128)]
+    [InlineData(255)]
     public void EveryNonzeroNativeSubtypeSelectsTheGroundVariant(ushort subtype)
     {
         var romLoader = new MMXCoreLoader();
-        typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte)0);
+        typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte) 0);
         SetField("mmx", romLoader);
         var actor = Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(engine.AddObjectEvent(0x10, subtype, (40, 33)));
-        Assert.Equal(subtype, actor.Subtype); Assert.Equal(new Vector(40, 33), actor.Origin);
+        Assert.Equal(subtype, actor.Subtype);
+        Assert.Equal(new Vector(40, 33), actor.Origin);
     }
 
     [Fact]
     public void AirAndGroundVariantsShareTheOriginalObjectTenInstanceLimit()
     {
-        var ground = engine.Entities.Create<XSharp.Enemies.X1.GroundSineFaller>(new { Origin = new Vector(40, 33) }).Target;
-        ground.Spawn(); ground.NotifySpawn(); ground.PostSpawn();
+        var ground = engine.Entities.Create<XSharp.Enemies.X1.GroundSineFaller>(new
+        {
+            Origin = new Vector(40, 33)
+        }).Target;
+        ground.Spawn();
+        ground.NotifySpawn();
+        ground.PostSpawn();
         var firstAir = Spawn((80, 33));
         var secondAir = Spawn((120, 33));
-        Assert.False(ground.MarkedToRemove); Assert.False(firstAir.MarkedToRemove); Assert.True(secondAir.MarkedToRemove);
+        Assert.False(ground.MarkedToRemove);
+        Assert.False(firstAir.MarkedToRemove);
+        Assert.True(secondAir.MarkedToRemove);
     }
 
     [Fact]
@@ -195,7 +212,10 @@ public class SineFallerIntegrationTests : IDisposable
         Assert.Equal(motion.Velocity, enemy.Velocity);
     }
 
-    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    public void Dispose()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    }
 
     private sealed class TestSpriteSheet : SpriteSheet
     {

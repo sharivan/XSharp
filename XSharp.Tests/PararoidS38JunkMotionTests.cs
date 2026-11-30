@@ -1,9 +1,8 @@
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
-using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
-using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -23,11 +22,11 @@ public sealed class PararoidS38JunkMotionTests
         foreach (var row in rows)
         {
             for (int update = 0; update < row[14]; update++)
-                chassis.Advance(row[2], 1792, (byte)row[1], () => (ushort)row[12], point =>
+                chassis.Advance(row[2], 1792, (byte) row[1], () => (ushort) row[12], point =>
             {
                 int col = (point.X.Floor() - 3808) >> 4;
                 int line = (point.Y.Floor() - 1776) >> 4;
-                return (CollisionData)map[line][col];
+                return (CollisionData) map[line][col];
             }, () => true, gravity: row[13]);
             int[] actual =
             [
@@ -35,7 +34,8 @@ public sealed class PararoidS38JunkMotionTests
                 Raw(chassis.Velocity.X), unchecked((ushort)-Raw(chassis.Velocity.Y)), chassis.NativeState,
                 chassis.NativeAction, chassis.NativeStep, chassis.Pose, chassis.Facing == Direction.RIGHT ? 1 : 0, row[12], row[13], row[14]
             ];
-            if (chassis.NativeState < 6 || chassis.NativeAction == 0) row[9] = 0;
+            if (chassis.NativeState < 6 || chassis.NativeAction == 0)
+                row[9] = 0;
             Assert.True(row.SequenceEqual(actual),
                 $"Frame {row[0]} expected [{string.Join(", ", row)}], actual [{string.Join(", ", actual)}]");
         }
@@ -54,11 +54,11 @@ public sealed class PararoidS38JunkMotionTests
         foreach (var row in rows)
         {
             int frame = row[0];
-            byte cue = chassis.Advance(row[2], 256, (byte)row[1], () => (ushort)row[12], point =>
+            byte cue = chassis.Advance(row[2], 256, (byte) row[1], () => (ushort) row[12], point =>
             {
                 int col = (point.X.Floor() - 2784) >> 4;
                 int line = (point.Y.Floor() - 240) >> 4;
-                return (CollisionData)map[line][col];
+                return (CollisionData) map[line][col];
             }, () => throw new InvalidOperationException("Unexpected projectile in the passive trace."));
             int[] actual =
             [
@@ -73,7 +73,10 @@ public sealed class PararoidS38JunkMotionTests
         }
     }
 
-    private static int Raw(FixedSingle value) => value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    private static int Raw(FixedSingle value)
+    {
+        return value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    }
 
     [Theory]
     [InlineData(true, 60, 0x13)]
@@ -87,14 +90,16 @@ public sealed class PararoidS38JunkMotionTests
             attempts++;
             return available;
         });
-        for (int i = 0; i < 200 && !chassis.Fighting; i++) Step();
+        for (int i = 0; i < 200 && !chassis.Fighting; i++)
+            Step();
         Assert.True(chassis.Fighting);
         Assert.Equal(0, Step());
         Assert.Equal(12, chassis.NativeAction);
         Assert.Equal(expectedCue, Step());
         Assert.Equal(1, attempts);
         Assert.Equal(2, chassis.NativeStep);
-        for (int i = 0; i < delay - 1; i++) Assert.Equal(0, Step());
+        for (int i = 0; i < delay - 1; i++)
+            Assert.Equal(0, Step());
         Assert.Equal(2, chassis.NativeStep);
         Assert.Equal(0, Step());
         Assert.Equal(4, chassis.NativeStep);
@@ -114,7 +119,10 @@ public sealed partial class CommonEnemyIntegrationTests
         var actions = Get<Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>>("precacheActions");
         foreach (var type in new[] { typeof(X2ActorDispatcher), typeof(PararoidS38Scrap),
                                     typeof(SnesObjectPoolController) })
-            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+            actions[type.AssemblyQualifiedName!] = new(type)
+            {
+                Called = true
+            };
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.NotifySpawn();
         dispatcher.PostSpawn();
@@ -123,15 +131,15 @@ public sealed partial class CommonEnemyIntegrationTests
         CompleteSpawns();
         var shot = engine.Entities.OfType<PararoidS38Scrap>().Single();
         Assert.InRange(shot.CurrentAnimation.CurrentFrame, 54, 61);
-        Assert.Equal((FixedSingle)8, shot.Hitbox.Width);
-        Assert.Equal((FixedSingle)3.5, shot.Velocity.X);
+        Assert.Equal((FixedSingle) 8, shot.Hitbox.Width);
+        Assert.Equal((FixedSingle) 3.5, shot.Velocity.X);
         for (int i = 0; i < 3; i++)
         {
             shot.PreThink();
             shot.DoFrame();
             shot.PostThink();
         }
-        Assert.Equal((FixedSingle)(-1.75), shot.Velocity.X);
-        Assert.Equal((FixedSingle)0, shot.ContactDamage);
+        Assert.Equal((FixedSingle) (-1.75), shot.Velocity.X);
+        Assert.Equal((FixedSingle) 0, shot.ContactDamage);
     }
 }

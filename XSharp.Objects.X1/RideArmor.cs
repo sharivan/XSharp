@@ -17,10 +17,13 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     public override OriginalObjectDefinition Definition => Data;
     public static OriginalObjectAnimationData AnimationData { get; } = OriginalObjectAnimationData.Load(typeof(RideArmor));
     public RideArmorControl Control { get; private set; } = new();
-    public bool NativeEventPlacement { get; set; }
+    public bool NativeEventPlacement
+    {
+        get; set;
+    }
     public Player Rider => rider;
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;
-    public byte NativeWeaponIndex => (byte)Control.PunchKind;
+    public byte NativeWeaponIndex => (byte) Control.PunchKind;
     private EntityReference<Player> rider;
     private EntityReference<RideArmorRider> riderSprite;
     private Keys held, pressed;
@@ -28,7 +31,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     // Retained for old XSharp save-state field compatibility; hits now use the victim's immunity.
     private List<EntityReference<Enemy>> struck = [];
 
-    [Precache] internal static void Precache()
+    [Precache]
+    internal static void Precache()
     {
         OriginalObjectDefinition.Precache(Data);
         Engine.CallPrecacheAction<RideArmorRider>();
@@ -37,7 +41,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     }
     protected override void OnCreate()
     {
-        base.OnCreate(); DefaultDirection = Direction.LEFT;
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
     }
     protected override void OnSpawn()
     {
@@ -47,47 +52,77 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
             Direction = Engine.Player != null && Engine.Player.Origin.X >= Origin.X ? Direction.LEFT : Direction.RIGHT;
             Origin += (Engine.Player != null && Engine.Player.Origin.X >= Origin.X ? -32 : 32, -16);
         }
-        Control = new(); Control.Reset(Direction.GetHorizontalSignal()); Health = 16;
-        held = pressed = Keys.NONE; rider = null; riderSprite = null; struck.Clear();
-        CheckCollisionWithWorld = true; CheckCollisionWithSolidSprites = true;
-        KillOnOffscreen = false; Respawnable = false;
-        if (Engine.CurrentStage == 8) PaletteName = Data.Key + ".Green";
+        Control = new();
+        Control.Reset(Direction.GetHorizontalSignal());
+        Health = 16;
+        held = pressed = Keys.NONE;
+        rider = null;
+        riderSprite = null;
+        struck.Clear();
+        CheckCollisionWithWorld = true;
+        CheckCollisionWithSolidSprites = true;
+        KillOnOffscreen = false;
+        Respawnable = false;
+        if (Engine.CurrentStage == 8)
+            PaletteName = Data.Key + ".Green";
     }
     protected override void OnPostSpawn()
     {
         // Entity restores authored init parameters after OnSpawn; retain the native event displacement.
-        Vector origin = Origin; Direction facing = Direction;
-        base.OnPostSpawn(); Origin = origin; Direction = facing;
+        Vector origin = Origin;
+        Direction facing = Direction;
+        base.OnPostSpawn();
+        Origin = origin;
+        Direction = facing;
     }
     public bool TryMount(Player player)
     {
-        if (Rider != null || Control.Overheating || Control.Destroyed || !player.MountVehicle(this)) return false;
-        rider = Engine.Entities.GetReferenceTo(player); Control.Mount();
-        RideArmorRider head = Engine.Entities.Create<RideArmorRider>(new { Owner = this });
-        riderSprite = head; head.Spawn(); SynchronizeRider(); return true;
+        if (Rider != null || Control.Overheating || Control.Destroyed || !player.MountVehicle(this))
+            return false;
+        rider = Engine.Entities.GetReferenceTo(player);
+        Control.Mount();
+        RideArmorRider head = Engine.Entities.Create<RideArmorRider>(new
+        {
+            Owner = this
+        });
+        riderSprite = head;
+        head.Spawn();
+        SynchronizeRider();
+        return true;
     }
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
-        if (Rider != player) return;
-        held = input; pressed = edge;
+        if (Rider != player)
+            return;
+        held = input;
+        pressed = edge;
     }
     public void RiderDetached(Player player)
     {
-        if (Rider != player) return;
-        rider = null; Control.Detach(); held = pressed = Keys.NONE;
-        RideArmorRider head = riderSprite; head?.Kill(); riderSprite = null;
+        if (Rider != player)
+            return;
+        rider = null;
+        Control.Detach();
+        held = pressed = Keys.NONE;
+        RideArmorRider head = riderSprite;
+        head?.Kill();
+        riderSprite = null;
         Invincible = true;
     }
     /// <summary>Transfers the neutral vehicle to the original occupied-enemy controller.</summary>
     public bool ConsumeForEnemy()
     {
-        if (Rider != null || Control.Overheating || MarkedToRemove || !Alive) return false;
-        Kill(); return true;
+        if (Rider != null || Control.Overheating || MarkedToRemove || !Alive)
+            return false;
+        Kill();
+        return true;
     }
     protected override void OnThink()
     {
-        base.OnThink(); if (Engine.Paused) return;
-        if (Engine.Camera is {} camera)
+        base.OnThink();
+        if (Engine.Paused)
+            return;
+        if (Engine.Camera is { } camera)
         {
             // $838948 rejects the fixed slot outside the camera's 128-pixel margin.
             Vector delta = Origin - camera.LeftTop;
@@ -95,7 +130,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
             // Detachment in OnDeath lets normal player abyss/death control resume.
             if (delta.X < -128 || delta.X >= 384 || delta.Y < -128 || delta.Y >= 256)
             {
-                Kill(); return;
+                Kill();
+                return;
             }
         }
         if (Rider == null && Landed && Control.State == RideArmorState.Empty && Engine.Player is { Alive: true } player && player.Velocity.Y >= 0)
@@ -106,16 +142,19 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
                 TryMount(player);
         }
         previousState = Control.State;
-        Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight); pressed = Keys.NONE;
+        Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight);
+        pressed = Keys.NONE;
         foreach (byte command in Control.SoundCommands)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, command, "Ride Armor " + Control.State,
                 GetType().FullName, deduplicate: false);
         // $80:D229 updates the fixed vehicle before the player at $80:D22C.
         // The rider consumes a selector written by THIS update's vehicle entry.
         RideArmorRider head = riderSprite;
-        if (Rider != null && head is { Alive: true }) head.Advance(Control.RiderSelector);
-        if (Control.State != previousState) struck.Clear();
-        if (Control.EjectThisFrame && Rider is {} exiting)
+        if (Rider != null && head is { Alive: true })
+            head.Advance(Control.RiderSelector);
+        if (Control.State != previousState)
+            struck.Clear();
+        if (Control.EjectThisFrame && Rider is { } exiting)
         {
             exiting.Origin = Origin;
             exiting.DismountVehicle((FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
@@ -123,14 +162,18 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         }
         if (Control.Destroyed)
         {
-            Engine.SpawnExplosion(Origin); Kill(); return;
+            Engine.SpawnExplosion(Origin);
+            Kill();
+            return;
         }
         Direction = Control.Facing < 0 ? Direction.LEFT : Direction.RIGHT;
-        SetCurrentAnimationByName("Original", Control.Animation.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", Control.Animation.Frame);
+        Animating = false;
         Invincible = Rider == null || Control.DamageCooldown > 0 || Control.Overheating;
         InvisibleOnNextFrame = Control.OverheatPulse || Control.DamageCooldown > 0 && (Control.DamageCooldown & 1) != 0;
         Velocity = (FixedSingle.FromSubpixels(Control.VelocityX), FixedSingle.FromSubpixels(-Control.VelocityY));
-        if (Rider != null && Control.PunchActive) Punch();
+        if (Rider != null && Control.PunchActive)
+            Punch();
     }
     private void Punch()
     {
@@ -138,7 +181,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         var box = NativeRideArmorData.PlayerPunchBox(index, Origin, Control.Facing);
         foreach (var enemy in Engine.Entities.OfType<Enemy>().ToArray())
         {
-            if (!enemy.Alive || enemy.MarkedToRemove || !box.IsOverlaping(enemy.Hitbox)) continue;
+            if (!enemy.Alive || enemy.MarkedToRemove || !box.IsOverlaping(enemy.Hitbox))
+                continue;
             Hurt(enemy, Control.PunchKind == 0x1A ? NativeRideArmorData.DashPunchDamage : NativeRideArmorData.PunchDamage);
         }
         var layout = Engine.World.ForegroundLayout;
@@ -150,32 +194,70 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
-        if (Rider != null && entity is Enemy enemy && enemy.ContactDamage > 0) enemy.Hurt(this, enemy.ContactDamage);
+        if (Rider != null && entity is Enemy enemy && enemy.ContactDamage > 0)
+            enemy.Hurt(this, enemy.ContactDamage);
     }
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
-        => Rider != null && Control.DamageCooldown == 0 && !Control.Overheating && base.OnTakeDamage(attacker, ref damage);
+    {
+        return Rider != null && Control.DamageCooldown == 0 && !Control.Overheating && base.OnTakeDamage(attacker, ref damage);
+    }
+
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 9, "Ride Armor damage", GetType().FullName, deduplicate: false);
-        Control.TakeDamage(damage.Ceil(), attacker.Origin.X < Origin.X ? 1 : -1); base.OnTakeDamagePost(attacker, damage);
+        Control.TakeDamage(damage.Ceil(), attacker.Origin.X < Origin.X ? 1 : -1);
+        base.OnTakeDamagePost(attacker, damage);
     }
-    protected override bool OnBreak() => false; // Zero HP starts the native overheat timer; it is not immediate death.
-    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(RideArmorControl.Gravity);
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
-    protected override void DoPhysics() { if (Control.MoveThisFrame) base.DoPhysics(); }
+    protected override bool OnBreak()
+    {
+        return false; // Zero HP starts the native overheat timer; it is not immediate death.
+    }
+
+    public override FixedSingle GetGravity()
+    {
+        return FixedSingle.FromSubpixels(RideArmorControl.Gravity);
+    }
+
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        return Velocity;
+    }
+
+    protected override void DoPhysics()
+    {
+        if (Control.MoveThisFrame)
+            base.DoPhysics();
+    }
     protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
-    protected override Box GetHitbox() => new((0, 3), (-15, -32), (15, 32)); // $86:BB42.
+    protected override Box GetHitbox()
+    {
+        return new((0, 3), (-15, -32), (15, 32)); // $86:BB42.
+    }
+
     // $86:BB42 +5..+9: probe center (0,1), half extents (15,32), side inset 10.
-    protected override Box GetCollisionBox() => new((0, 1), (-15, -32), (15, 32));
-    protected override FixedSingle GetCollisionBoxHeadHeight() => 10;
-    protected override FixedSingle GetCollisionBoxLegsHeight() => 10;
+    protected override Box GetCollisionBox()
+    {
+        return new((0, 1), (-15, -32), (15, 32));
+    }
+
+    protected override FixedSingle GetCollisionBoxHeadHeight()
+    {
+        return 10;
+    }
+
+    protected override FixedSingle GetCollisionBoxLegsHeight()
+    {
+        return 10;
+    }
+
     protected override void OnPostThink()
     {
-        base.OnPostThink(); SynchronizeRider();
+        base.OnPostThink();
+        SynchronizeRider();
     }
     private void SynchronizeRider()
     {
-        if (Rider is {} player)
+        if (Rider is { } player)
         {
             // $838747 copies only integer coordinates. X retains his previous subpixels and stored velocities.
             player.Origin = (Origin.X.Floor() + (player.Origin.X - player.Origin.X.Floor()),
@@ -183,7 +265,12 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
             player.Direction = Direction;
         }
         RideArmorRider head = riderSprite;
-        if (head != null) { head.Origin = Origin; head.Direction = Direction; head.InvisibleOnNextFrame = InvisibleOnNextFrame; }
+        if (head != null)
+        {
+            head.Origin = Origin;
+            head.Direction = Direction;
+            head.InvisibleOnNextFrame = InvisibleOnNextFrame;
+        }
     }
     protected override void OnDeath()
     {
@@ -194,21 +281,41 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
 
 internal sealed class RideArmorRider : OriginalObjectSprite
 {
-    public RideArmorRider() { }
+    public RideArmorRider()
+    {
+    }
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmorRider));
     public override OriginalObjectDefinition Definition => Data;
     private static readonly OriginalObjectAnimationData animations = OriginalObjectAnimationData.Load(typeof(RideArmorRider));
     private OriginalObjectAnimation clock = new();
     private byte selector = 255;
     private EntityReference<RideArmor> owner;
-    public RideArmor Owner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
-    [Precache] internal static void Precache() => OriginalObjectDefinition.Precache(Data);
-    protected override void OnCreate() { base.OnCreate(); DefaultDirection = Direction.LEFT; CheckTouchingEntities = false; }
-    protected override void OnSpawn() { base.OnSpawn(); selector = 255; Advance(Owner?.Control.RiderSelector ?? 0); }
+    public RideArmor Owner
+    {
+        get => owner; set => owner = Engine.Entities.GetReferenceTo(value);
+    }
+    [Precache]
+    internal static void Precache()
+    {
+        OriginalObjectDefinition.Precache(Data);
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        CheckTouchingEntities = false;
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        selector = 255;
+        Advance(Owner?.Control.RiderSelector ?? 0);
+    }
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        if (Owner is {} body)
+        if (Owner is { } body)
         {
             // Native player OAM is behind the fixed vehicle's parts. Draw the
             // complete rider first so the cockpit also masks elbows/fist windup.
@@ -218,10 +325,19 @@ internal sealed class RideArmorRider : OriginalObjectSprite
     }
     public void Advance(byte next)
     {
-        if (next != selector) { selector = next; clock.Set(next, animations); }
+        if (next != selector)
+        {
+            selector = next;
+            clock.Set(next, animations);
+        }
         // $81:8E75 sets the animation if needed, then ALWAYS advances it.
         clock.Advance(animations);
-        SetCurrentAnimationByName("Original", clock.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", clock.Frame);
+        Animating = false;
     }
-    protected override void OnThink() { if (Owner is not { Alive: true }) Kill(); }
+    protected override void OnThink()
+    {
+        if (Owner is not { Alive: true })
+            Kill();
+    }
 }

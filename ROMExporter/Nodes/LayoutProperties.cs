@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
+﻿using System.Text.Json.Serialization;
 using XSharp.Engine.World;
 using XSharp.Exporter.JSON;
 using XSharp.Exporter.Util;
 using XSharp.Math.Fixed.Geometry;
-using static XSharp.Engine.Consts;
 using static XSharp.Engine.Functions;
 
 namespace XSharp.Exporter.Map;

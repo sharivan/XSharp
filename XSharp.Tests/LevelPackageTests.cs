@@ -11,10 +11,14 @@ public class LevelPackageTests
     internal static Dictionary<string, JsonNode> Fixture(bool flipped = false, bool mirrored = false)
     {
         JsonArray Matrix(int rows, int cols, Func<int, int, JsonNode> cell) => new(Enumerable.Range(0, rows)
-            .Select(row => (JsonNode)new JsonArray(Enumerable.Range(0, cols).Select(col => cell(row, col)).ToArray())).ToArray());
+            .Select(row => (JsonNode) new JsonArray(Enumerable.Range(0, cols).Select(col => cell(row, col)).ToArray())).ToArray());
         var cells = Matrix(2, 2, (_, _) => new JsonObject
         {
-            ["tile"] = 0, ["palette"] = 1, ["flipped"] = flipped, ["mirrored"] = mirrored, ["upLayer"] = true
+            ["tile"] = 0,
+            ["palette"] = 1,
+            ["flipped"] = flipped,
+            ["mirrored"] = mirrored,
+            ["upLayer"] = true
         });
         return new()
         {

@@ -9,7 +9,11 @@ namespace XSharp.LevelEditing;
 /// <summary>Deterministic source-to-runtime compilation, reusable without an editor window or engine devices.</summary>
 public static class ProjectCompiler
 {
-    internal static byte[] Bytes(JsonNode node) => Encoding.UTF8.GetBytes(node.ToJsonString(LevelProject.JsonOptions));
+    internal static byte[] Bytes(JsonNode node)
+    {
+        return Encoding.UTF8.GetBytes(node.ToJsonString(LevelProject.JsonOptions));
+    }
+
     public static void Build(LevelProject project, string projectFile, string outputFile)
     {
         project.Validate();
@@ -24,13 +28,17 @@ public static class ProjectCompiler
         project.Validate();
         foreach (var file in assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)))
         {
-            var definitions = TileDefinitions.Read(file.Value); definitions.Validate(new TilemapPreview(assets, definitions.Tilemap).Count);
+            var definitions = TileDefinitions.Read(file.Value);
+            definitions.Validate(new TilemapPreview(assets, definitions.Tilemap).Count);
             if (definitions.Notices.Any(n => !assets.ContainsKey(n)) || definitions.SourceImage != null && !assets.ContainsKey(definitions.SourceImage))
                 throw new InvalidDataException("Tile definitions reference a missing notice or source image.");
         }
         var entries = assets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
-        var blocks = new JsonArray(); var scenes = new JsonArray(); var layouts = new JsonArray();
-        var blockIds = new Dictionary<string, int>(StringComparer.Ordinal); var sceneIds = new Dictionary<string, int>(StringComparer.Ordinal);
+        var blocks = new JsonArray();
+        var scenes = new JsonArray();
+        var layouts = new JsonArray();
+        var blockIds = new Dictionary<string, int>(StringComparer.Ordinal);
+        var sceneIds = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var layer in project.Layers)
         {
             int width = layer.Width == 0 ? project.Width : layer.Width, height = layer.Height == 0 ? project.Height : layer.Height;
@@ -38,22 +46,33 @@ public static class ProjectCompiler
             var sceneRows = new JsonArray();
             for (int sy = 0; sy < sh; sy++)
             {
-                var sceneRow = new JsonArray(); sceneRows.Add(sceneRow);
+                var sceneRow = new JsonArray();
+                sceneRows.Add(sceneRow);
                 for (int sx = 0; sx < sw; sx++)
                 {
                     var sceneBlocks = new JsonArray();
                     for (int by = 0; by < 8; by++)
                     {
-                        var blockRow = new JsonArray(); sceneBlocks.Add(blockRow);
+                        var blockRow = new JsonArray();
+                        sceneBlocks.Add(blockRow);
                         for (int bx = 0; bx < 8; bx++)
                         {
-                            int Tile(int mx, int my) { int x = sx * 16 + bx * 2 + mx, y = sy * 16 + by * 2 + my; return x < width && y < height ? layer.Cells[y * width + x] : -1; }
+                            int Tile(int mx, int my)
+                            {
+                                int x = sx * 16 + bx * 2 + mx, y = sy * 16 + by * 2 + my;
+                                return x < width && y < height ? layer.Cells[y * width + x] : -1;
+                            }
                             int[] values = [Tile(0, 0), Tile(1, 0), Tile(0, 1), Tile(1, 1)];
-                            if (values.All(v => v < 0)) { blockRow.Add(-1); continue; }
+                            if (values.All(v => v < 0))
+                            {
+                                blockRow.Add(-1);
+                                continue;
+                            }
                             string key = layer.Tilemap + ":" + string.Join(',', values);
                             if (!blockIds.TryGetValue(key, out int id))
                             {
-                                id = blocks.Count; blockIds.Add(key, id);
+                                id = blocks.Count;
+                                blockIds.Add(key, id);
                                 blocks.Add(new JsonObject { ["id"] = id, ["tilemap"] = layer.Tilemap, ["maps"] = new JsonArray(new JsonArray(values[0], values[1]), new JsonArray(values[2], values[3])) });
                             }
                             blockRow.Add(id);
@@ -61,42 +80,70 @@ public static class ProjectCompiler
                     }
                     string sceneKey = sceneBlocks.ToJsonString();
                     if (!sceneIds.TryGetValue(sceneKey, out int sceneId))
-                    { sceneId = scenes.Count; sceneIds.Add(sceneKey, sceneId); scenes.Add(new JsonObject { ["id"] = sceneId, ["blocks"] = sceneBlocks }); }
+                    {
+                        sceneId = scenes.Count;
+                        sceneIds.Add(sceneKey, sceneId);
+                        scenes.Add(new JsonObject { ["id"] = sceneId, ["blocks"] = sceneBlocks });
+                    }
                     sceneRow.Add(sceneId);
                 }
             }
             layouts.Add(new JsonObject { ["name"] = layer.Name, ["width"] = sw, ["height"] = sh, ["scenes"] = sceneRows });
         }
-        var metadata = project.Metadata.DeepClone().AsObject(); metadata["version"] = 1; metadata["name"] = project.Name; metadata["authoring"] = "XSharp.LevelEditor";
+        var metadata = project.Metadata.DeepClone().AsObject();
+        metadata["version"] = 1;
+        metadata["name"] = project.Name;
+        metadata["authoring"] = "XSharp.LevelEditor";
         var entities = new JsonArray();
         foreach (var entity in project.Entities)
         {
             var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName);
             var properties = EntityClassKeyValues.RuntimeProperties(entity, definition);
             if (properties["boundingBox"] is JsonObject bounds || properties["boudingBox"] is JsonObject)
-                ((JsonObject)(properties["boundingBox"] ?? properties["boudingBox"])!)["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
+                ((JsonObject) (properties["boundingBox"] ?? properties["boudingBox"])!)["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
             else if (properties.ContainsKey("origin") || entity.X != 0 || entity.Y != 0 || entity.ClassName is not ("logic_script" or "point_console" or "ambient_generic"))
                 properties["origin"] = ProjectTemplate.Position(entity.X, entity.Y);
-            entities.Add(new JsonObject { ["ClassName"] = definition?.RuntimeClass ?? entity.ClassName, ["EditorClassName"] = entity.ClassName,
-                ["EditorProperties"] = entity.Properties.DeepClone(), ["EditorRuntimeProperties"] = entity.RuntimeProperties.DeepClone(),
-                ["Properties"] = properties, ["EditorId"] = entity.Id.ToString(), ["Outputs"] = JsonSerializer.SerializeToNode(entity.Outputs, LevelProject.JsonOptions) });
+            entities.Add(new JsonObject
+            {
+                ["ClassName"] = definition?.RuntimeClass ?? entity.ClassName,
+                ["EditorClassName"] = entity.ClassName,
+                ["EditorProperties"] = entity.Properties.DeepClone(),
+                ["EditorRuntimeProperties"] = entity.RuntimeProperties.DeepClone(),
+                ["Properties"] = properties,
+                ["EditorId"] = entity.Id.ToString(),
+                ["Outputs"] = JsonSerializer.SerializeToNode(entity.Outputs, LevelProject.JsonOptions)
+            });
         }
-        if (project.EntityClasses.Count != 0) entries["authoring/entities/classes.json"] = JsonSerializer.SerializeToUtf8Bytes(project.EntityClasses, LevelProject.JsonOptions);
-        else entries.Remove("authoring/entities/classes.json");
-        entries["level.json"] = Bytes(metadata); entries["blocks/blocks.json"] = Bytes(blocks); entries["scenes/scenes.json"] = Bytes(scenes); entries["layouts/layouts.json"] = Bytes(layouts);
+        if (project.EntityClasses.Count != 0)
+            entries["authoring/entities/classes.json"] = JsonSerializer.SerializeToUtf8Bytes(project.EntityClasses, LevelProject.JsonOptions);
+        else
+            entries.Remove("authoring/entities/classes.json");
+        entries["level.json"] = Bytes(metadata);
+        entries["blocks/blocks.json"] = Bytes(blocks);
+        entries["scenes/scenes.json"] = Bytes(scenes);
+        entries["layouts/layouts.json"] = Bytes(layouts);
         entries["entities/entities.json"] = Bytes(entities);
-        if (project.Checkpoints.Count != 0) entries["checkpoints/checkpoints.json"] = Bytes(project.Checkpoints); else entries.Remove("checkpoints/checkpoints.json");
-        using var check = new MemoryStream(); WriteArchive(entries, check); check.Position = 0;
-        LevelPackage.Read(check).ValidateForRuntime(); return entries;
+        if (project.Checkpoints.Count != 0)
+            entries["checkpoints/checkpoints.json"] = Bytes(project.Checkpoints);
+        else
+            entries.Remove("checkpoints/checkpoints.json");
+        using var check = new MemoryStream();
+        WriteArchive(entries, check);
+        check.Position = 0;
+        LevelPackage.Read(check).ValidateForRuntime();
+        return entries;
     }
     public static void WriteArchive(IReadOnlyDictionary<string, byte[]> entries, Stream stream)
     {
         using var zip = new ZipArchive(stream, ZipArchiveMode.Create, true);
         foreach (var entry in entries.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
-            if (!LevelProject.IsEntryName(entry.Key)) throw new InvalidDataException("Invalid runtime asset entry.");
-            var member = zip.CreateEntry(entry.Key, CompressionLevel.Optimal); member.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
-            using var output = member.Open(); output.Write(entry.Value);
+            if (!LevelProject.IsEntryName(entry.Key))
+                throw new InvalidDataException("Invalid runtime asset entry.");
+            var member = zip.CreateEntry(entry.Key, CompressionLevel.Optimal);
+            member.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            using var output = member.Open();
+            output.Write(entry.Value);
         }
     }
 }

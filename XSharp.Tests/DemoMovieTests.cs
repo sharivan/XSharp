@@ -34,7 +34,7 @@ public class DemoMovieTests
     public void EveryControllerCombinationRoundTripsWithNativeState()
     {
         var build = Guid.NewGuid();
-        var movie = new DemoMovie(Enumerable.Range(0, 4096).Select(value => (Keys)value), initialState: [2, 4, 6], engineBuild: build, initialFrame: 1234);
+        var movie = new DemoMovie(Enumerable.Range(0, 4096).Select(value => (Keys) value), initialState: [2, 4, 6], engineBuild: build, initialFrame: 1234);
         using var stream = new MemoryStream();
         Bk2MovieFile.Write(stream, movie);
         stream.Position = 0;
@@ -64,13 +64,13 @@ public class DemoMovieTests
     public void ReplayIgnoresDifferentLiveButtons(int button)
     {
         var session = new DemoSession();
-        session.BeginPlayback(new DemoMovie([(Keys)button, Keys.NONE]));
-        Assert.True(session.TryResolveInput((Keys)4095, out var input));
-        Assert.Equal((Keys)button, input);
-        Assert.True(session.TryResolveInput((Keys)4095, out input));
+        session.BeginPlayback(new DemoMovie([(Keys) button, Keys.NONE]));
+        Assert.True(session.TryResolveInput((Keys) 4095, out var input));
+        Assert.Equal((Keys) button, input);
+        Assert.True(session.TryResolveInput((Keys) 4095, out input));
         Assert.Equal(Keys.NONE, input);
         Assert.Equal(DemoMode.Completed, session.Mode);
-        Assert.False(session.TryResolveInput((Keys)4095, out _));
+        Assert.False(session.TryResolveInput((Keys) 4095, out _));
         Assert.Equal(2, session.Position);
     }
 
@@ -170,7 +170,7 @@ public class DemoMovieTests
         {
             archive.GetEntry("XSharp.State")!.Delete();
             using var writer = new BinaryWriter(archive.CreateEntry("XSharp.State").Open());
-            writer.Write((byte)2);
+            writer.Write((byte) 2);
         }
         stream.Position = 0;
         Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
@@ -217,6 +217,6 @@ public class DemoMovieTests
     [InlineData(4096)]
     public void UnknownInputBitsAreRejected(int keys)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DemoMovie([(Keys)keys]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DemoMovie([(Keys) keys]));
     }
 }

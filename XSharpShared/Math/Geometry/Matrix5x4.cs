@@ -170,11 +170,26 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
         float M41, float M42, float M43, float M44,
         float M51, float M52, float M53, float M54)
     {
-        this.M11 = M11; this.M12 = M12; this.M13 = M13; this.M14 = M14;
-        this.M21 = M21; this.M22 = M22; this.M23 = M23; this.M24 = M24;
-        this.M31 = M31; this.M32 = M32; this.M33 = M33; this.M34 = M34;
-        this.M41 = M41; this.M42 = M42; this.M43 = M43; this.M44 = M44;
-        this.M51 = M51; this.M52 = M52; this.M53 = M53; this.M54 = M54;
+        this.M11 = M11;
+        this.M12 = M12;
+        this.M13 = M13;
+        this.M14 = M14;
+        this.M21 = M21;
+        this.M22 = M22;
+        this.M23 = M23;
+        this.M24 = M24;
+        this.M31 = M31;
+        this.M32 = M32;
+        this.M33 = M33;
+        this.M34 = M34;
+        this.M41 = M41;
+        this.M42 = M42;
+        this.M43 = M43;
+        this.M44 = M44;
+        this.M51 = M51;
+        this.M52 = M52;
+        this.M53 = M53;
+        this.M54 = M54;
     }
 
     /// <summary>
@@ -222,7 +237,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 Row1
     {
         get => new(M11, M12, M13, M14);
-        set { M11 = value.X; M12 = value.Y; M13 = value.Z; M14 = value.W; }
+        set
+        {
+            M11 = value.X;
+            M12 = value.Y;
+            M13 = value.Z;
+            M14 = value.W;
+        }
     }
 
     /// <summary>
@@ -231,7 +252,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 Row2
     {
         get => new(M21, M22, M23, M24);
-        set { M21 = value.X; M22 = value.Y; M23 = value.Z; M24 = value.W; }
+        set
+        {
+            M21 = value.X;
+            M22 = value.Y;
+            M23 = value.Z;
+            M24 = value.W;
+        }
     }
 
     /// <summary>
@@ -240,7 +267,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 Row3
     {
         get => new(M31, M32, M33, M34);
-        set { M31 = value.X; M32 = value.Y; M33 = value.Z; M34 = value.W; }
+        set
+        {
+            M31 = value.X;
+            M32 = value.Y;
+            M33 = value.Z;
+            M34 = value.W;
+        }
     }
 
     /// <summary>
@@ -249,7 +282,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 Row4
     {
         get => new(M41, M42, M43, M44);
-        set { M41 = value.X; M42 = value.Y; M43 = value.Z; M44 = value.W; }
+        set
+        {
+            M41 = value.X;
+            M42 = value.Y;
+            M43 = value.Z;
+            M44 = value.W;
+        }
     }
 
     /// <summary>
@@ -258,7 +297,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 Row5
     {
         get => new(M51, M52, M53, M54);
-        set { M51 = value.X; M52 = value.Y; M53 = value.Z; M54 = value.W; }
+        set
+        {
+            M51 = value.X;
+            M52 = value.Y;
+            M53 = value.Z;
+            M54 = value.W;
+        }
     }
 
     /// <summary>
@@ -267,7 +312,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 TranslationVector
     {
         get => new(M51, M52, M53, M54);
-        set { M51 = value.X; M52 = value.Y; M53 = value.Z; M54 = value.W; }
+        set
+        {
+            M51 = value.X;
+            M52 = value.Y;
+            M53 = value.Z;
+            M54 = value.W;
+        }
     }
 
     /// <summary>
@@ -276,7 +327,13 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     public Vector4 ScaleVector
     {
         get => new(M11, M22, M33, M44);
-        set { M11 = value.X; M22 = value.Y; M33 = value.Z; M44 = value.W; }
+        set
+        {
+            M11 = value.X;
+            M22 = value.Y;
+            M33 = value.Z;
+            M44 = value.W;
+        }
     }
 
     /// <summary>
@@ -287,7 +344,10 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
     /// </value>
     public bool IsIdentity
     {
-        get { return this.Equals(Identity); }
+        get
+        {
+            return this.Equals(Identity);
+        }
     }
 
     /// <summary>
@@ -328,27 +388,68 @@ public struct Matrix5x4 : IEquatable<Matrix5x4>, IFormattable
         {
             switch (index)
             {
-                case 0: M11 = value; break;
-                case 1: M12 = value; break;
-                case 2: M13 = value; break;
-                case 3: M14 = value; break;
-                case 4: M21 = value; break;
-                case 5: M22 = value; break;
-                case 6: M23 = value; break;
-                case 7: M24 = value; break;
-                case 8: M31 = value; break;
-                case 9: M32 = value; break;
-                case 10: M33 = value; break;
-                case 11: M34 = value; break;
-                case 12: M41 = value; break;
-                case 13: M42 = value; break;
-                case 14: M43 = value; break;
-                case 15: M44 = value; break;
-                case 16: M51 = value; break;
-                case 17: M52 = value; break;
-                case 18: M53 = value; break;
-                case 19: M54 = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix5x4 run from 0 to 19, inclusive.");
+                case 0:
+                    M11 = value;
+                    break;
+                case 1:
+                    M12 = value;
+                    break;
+                case 2:
+                    M13 = value;
+                    break;
+                case 3:
+                    M14 = value;
+                    break;
+                case 4:
+                    M21 = value;
+                    break;
+                case 5:
+                    M22 = value;
+                    break;
+                case 6:
+                    M23 = value;
+                    break;
+                case 7:
+                    M24 = value;
+                    break;
+                case 8:
+                    M31 = value;
+                    break;
+                case 9:
+                    M32 = value;
+                    break;
+                case 10:
+                    M33 = value;
+                    break;
+                case 11:
+                    M34 = value;
+                    break;
+                case 12:
+                    M41 = value;
+                    break;
+                case 13:
+                    M42 = value;
+                    break;
+                case 14:
+                    M43 = value;
+                    break;
+                case 15:
+                    M44 = value;
+                    break;
+                case 16:
+                    M51 = value;
+                    break;
+                case 17:
+                    M52 = value;
+                    break;
+                case 18:
+                    M53 = value;
+                    break;
+                case 19:
+                    M54 = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix5x4 run from 0 to 19, inclusive.");
             }
         }
     }

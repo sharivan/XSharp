@@ -1,5 +1,5 @@
-using System.Reflection;
 using Moq;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -17,16 +17,18 @@ public class BosspiderTests
 
     private sealed class DetachedState : EntityState
     {
-        protected override void OnStart(EntityState lastState, bool resetFrameCounter = true) { }
+        protected override void OnStart(EntityState lastState, bool resetFrameCounter = true)
+        {
+        }
     }
 
     private static Bosspider CreateBoss(int lane, int speed, int[] bridges)
     {
         var boss = new Bosspider { Origin = (Bosspider.GetLaneX(lane), 224) };
-        var states = Enumerable.Range(0, Enum.GetNames<BosspiderState>().Length).Select(_ => (EntityState)new DetachedState()).ToArray();
+        var states = Enumerable.Range(0, Enum.GetNames<BosspiderState>().Length).Select(_ => (EntityState) new DetachedState()).ToArray();
         typeof(Entity).GetField("stateArray", PrivateInstance)!.SetValue(boss, states);
         typeof(Bosspider).GetField("bridges", PrivateInstance)!.SetValue(boss, bridges);
-        typeof(Bosspider).GetField("travelSpeed", PrivateInstance)!.SetValue(boss, (FixedSingle)speed);
+        typeof(Bosspider).GetField("travelSpeed", PrivateInstance)!.SetValue(boss, (FixedSingle) speed);
         boss.State = BosspiderState.DESCENDING;
         return boss;
     }
@@ -47,7 +49,7 @@ public class BosspiderTests
     [InlineData(0, 6)]
     public void SpeedChangesAtOriginalHealthThresholds(int health, int expected)
     {
-        Assert.Equal((FixedSingle)expected, Bosspider.GetTravelSpeed(health));
+        Assert.Equal((FixedSingle) expected, Bosspider.GetTravelSpeed(health));
     }
 
     [Theory]
@@ -81,12 +83,18 @@ public class BosspiderTests
     [Theory]
     [InlineData(-1)]
     [InlineData(4)]
-    public void LaneOutsideArenaIsRejected(int lane) => Assert.Throws<ArgumentOutOfRangeException>(() => Bosspider.GetLaneX(lane));
+    public void LaneOutsideArenaIsRejected(int lane)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Bosspider.GetLaneX(lane));
+    }
 
     [Theory]
     [InlineData(-1)]
     [InlineData(8)]
-    public void BridgeRowOutsideArenaIsRejected(int row) => Assert.Throws<ArgumentOutOfRangeException>(() => Bosspider.GetBridgeY(row));
+    public void BridgeRowOutsideArenaIsRejected(int row)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Bosspider.GetBridgeY(row));
+    }
 
     [Fact]
     public void AssetIsAvailableAtTheNormalEmbeddedResourcePath()
@@ -136,7 +144,7 @@ public class BosspiderTests
                             Tick(boss, "OnRetreating");
                         }
                         Assert.Equal(BosspiderState.WAITING, boss.State);
-                        Assert.Equal((FixedSingle)224, boss.Origin.Y);
+                        Assert.Equal((FixedSingle) 224, boss.Origin.Y);
                         Assert.Equal(Vector.NULL_VECTOR, boss.Velocity);
                     }
         }
@@ -181,7 +189,7 @@ public class BosspiderTests
     [InlineData(1, 3)]
     public void PetitpiderVariantsUseOriginalWalkingSpeeds(int variant, int expected)
     {
-        Assert.Equal((FixedSingle)expected, Petitpider.GetWalkingSpeed(variant));
+        Assert.Equal((FixedSingle) expected, Petitpider.GetWalkingSpeed(variant));
     }
 
     [Theory]
@@ -202,17 +210,17 @@ public class BosspiderTests
     public void PetitpiderGravityOnlyAppliesDuringTheLaunch(PetitpiderState state, double expected)
     {
         var enemy = new Petitpider();
-        var states = Enumerable.Range(0, 4).Select(_ => (EntityState)new DetachedState()).ToArray();
+        var states = Enumerable.Range(0, 4).Select(_ => (EntityState) new DetachedState()).ToArray();
         typeof(Entity).GetField("stateArray", PrivateInstance)!.SetValue(enemy, states);
         enemy.State = state;
-        Assert.Equal((FixedSingle)expected, enemy.GetGravity());
+        Assert.Equal((FixedSingle) expected, enemy.GetGravity());
     }
 
     [Fact]
     public void PetitpiderLandingStopsItsLaunchAndWaitsForTheLandingAnimation()
     {
         var enemy = new Petitpider { Velocity = (3, 2) };
-        var states = Enumerable.Range(0, 4).Select(_ => (EntityState)new DetachedState()).ToArray();
+        var states = Enumerable.Range(0, 4).Select(_ => (EntityState) new DetachedState()).ToArray();
         typeof(Entity).GetField("stateArray", PrivateInstance)!.SetValue(enemy, states);
         enemy.State = PetitpiderState.FLYING;
         typeof(Petitpider).GetMethod("OnLanded", PrivateInstance)!.Invoke(enemy, null);

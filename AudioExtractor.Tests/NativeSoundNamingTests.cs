@@ -21,10 +21,11 @@ public sealed class NativeSoundNamingTests
         string common = Path.Combine(root, game, "Sfx", "Common"), other = Path.Combine(root, game, "Sfx", "Song-11");
         string clips = Path.Combine(root, game, "Sfx", "Clips");
         string filename = $"{game.ToLowerInvariant()}-{command:X2}-{slug}.wav";
-        Directory.CreateDirectory(common); Directory.CreateDirectory(other);
+        Directory.CreateDirectory(common);
+        Directory.CreateDirectory(other);
         try
         {
-            short[] pcm = Enumerable.Range(0, 512).Select(i => (short)(i * 17)).ToArray();
+            short[] pcm = Enumerable.Range(0, 512).Select(i => (short) (i * 17)).ToArray();
             var audio = AudioExport.Write(common, "original", pcm, 32040, "wav", null, 2, null, clips);
             foreach (string directory in new[] { common, other })
                 File.WriteAllText(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(new
@@ -51,7 +52,8 @@ public sealed class NativeSoundNamingTests
             Assert.False(File.Exists(Path.Combine(root, documented["originalManifest"]!.GetValue<string>())));
             Assert.Contains(filename, File.ReadAllText(Path.ChangeExtension(map, ".md")));
             string before = File.ReadAllText(map);
-            NativeSoundNames.Apply(root); NativeSoundNames.WriteRenameMap(root, map);
+            NativeSoundNames.Apply(root);
+            NativeSoundNames.WriteRenameMap(root, map);
             Assert.Equal(before, File.ReadAllText(map));
             var resumed = AudioExport.Write(other, "ignored", pcm, 32040, "wav", null, 2, null, clips);
             Assert.Equal(relative, resumed.File);

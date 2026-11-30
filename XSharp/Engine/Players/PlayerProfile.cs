@@ -14,9 +14,15 @@ public abstract record PlayerProfile
     public static PlayerProfile X2 { get; } = new MegaManX2PlayerProfile();
     public static PlayerProfile X3 { get; } = new MegaManX3PlayerProfile();
     public string Name { get; init; } = "custom";
-    public OriginalGame? SourceGame { get; init; }
+    public OriginalGame? SourceGame
+    {
+        get; init;
+    }
     /// <summary>Null retains the host's explicit or stage-default physics selection.</summary>
-    public PlayerPhysicsProfile Physics { get; init; }
+    public PlayerPhysicsProfile Physics
+    {
+        get; init;
+    }
     public BusterProfile Buster { get; init; } = BusterProfile.Custom;
     public CommonAudioProfile Audio { get; init; } = CommonAudioProfile.Custom;
     public string SpriteSheetName { get; init; } = "X";
@@ -33,28 +39,62 @@ public abstract record PlayerProfile
     {
         if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(SpriteSheetName) ||
             string.IsNullOrWhiteSpace(NormalPaletteName) || Buster == null || Audio == null ||
-            SourceGame.HasValue && !Enum.IsDefined(SourceGame.Value)) throw new ArgumentException("Invalid player profile.");
-        Physics?.Validate(); Buster.Validate(); Audio.Validate(); Armor.Validate();
+            SourceGame.HasValue && !Enum.IsDefined(SourceGame.Value))
+            throw new ArgumentException("Invalid player profile.");
+        Physics?.Validate();
+        Buster.Validate();
+        Audio.Validate();
+        Armor.Validate();
     }
-    public static PlayerProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
+    public static PlayerProfile FromName(string name)
     {
-        null or "" or "custom" => Custom, "x1" => X1, "x2" => X2, "x3" => X3,
-        _ => throw new ArgumentException($"Unknown player profile '{name}'.", nameof(name))
-    };
+        return name?.Trim().ToLowerInvariant() switch
+        {
+            null or "" or "custom" => Custom,
+            "x1" => X1,
+            "x2" => X2,
+            "x3" => X3,
+            _ => throw new ArgumentException($"Unknown player profile '{name}'.", nameof(name))
+        };
+    }
 }
 [Serializable] public record CustomPlayerProfile : PlayerProfile;
-[Serializable] public sealed record MegaManXPlayerProfile : PlayerProfile
+[Serializable]
+public sealed record MegaManXPlayerProfile : PlayerProfile
 {
     public override PauseMenuProfile PauseMenu => PauseMenuProfile.X1;
-    public MegaManXPlayerProfile() { Name = "x1"; SourceGame = OriginalGame.X1; Physics = PlayerPhysicsProfile.MegaManX; Buster = BusterProfile.X1; Audio = CommonAudioProfile.X1; }
+    public MegaManXPlayerProfile()
+    {
+        Name = "x1";
+        SourceGame = OriginalGame.X1;
+        Physics = PlayerPhysicsProfile.MegaManX;
+        Buster = BusterProfile.X1;
+        Audio = CommonAudioProfile.X1;
+    }
 }
-[Serializable] public sealed record MegaManX2PlayerProfile : PlayerProfile
+[Serializable]
+public sealed record MegaManX2PlayerProfile : PlayerProfile
 {
     public override PauseMenuProfile PauseMenu => PauseMenuProfile.X2;
-    public MegaManX2PlayerProfile() { Name = "x2"; SourceGame = OriginalGame.X2; Physics = PlayerPhysicsProfile.MegaManX2; Buster = BusterProfile.X2; Audio = CommonAudioProfile.X2; }
+    public MegaManX2PlayerProfile()
+    {
+        Name = "x2";
+        SourceGame = OriginalGame.X2;
+        Physics = PlayerPhysicsProfile.MegaManX2;
+        Buster = BusterProfile.X2;
+        Audio = CommonAudioProfile.X2;
+    }
 }
-[Serializable] public sealed record MegaManX3PlayerProfile : PlayerProfile
+[Serializable]
+public sealed record MegaManX3PlayerProfile : PlayerProfile
 {
     public override PauseMenuProfile PauseMenu => PauseMenuProfile.X3;
-    public MegaManX3PlayerProfile() { Name = "x3"; SourceGame = OriginalGame.X3; Physics = PlayerPhysicsProfile.MegaManX3; Buster = BusterProfile.X3; Audio = CommonAudioProfile.X3; }
+    public MegaManX3PlayerProfile()
+    {
+        Name = "x3";
+        SourceGame = OriginalGame.X3;
+        Physics = PlayerPhysicsProfile.MegaManX3;
+        Buster = BusterProfile.X3;
+        Audio = CommonAudioProfile.X3;
+    }
 }

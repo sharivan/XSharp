@@ -81,18 +81,25 @@ internal sealed class PararoidS38Components : Entity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Chassis.Target.Alive || Chassis.Target.MarkedToRemove) Kill();
+        if (!Chassis.Target.Alive || Chassis.Target.MarkedToRemove)
+            Kill();
     }
 
     protected override void OnDeath()
     {
-        foreach (var piece in pieces) piece.Target.Kill();
+        foreach (var piece in pieces)
+            piece.Target.Kill();
         foreach (var limb in Engine.Entities.OfType<PararoidS38Limb>()
-            .Where(actor => actor.Components.Target == this).ToArray()) limb.Kill();
+            .Where(actor => actor.Components.Target == this).ToArray())
+            limb.Kill();
         foreach (var center in Engine.Entities.OfType<PararoidS38CenterVisual>()
-            .Where(actor => actor.Components.Target == this).ToArray()) center.Kill();
+            .Where(actor => actor.Components.Target == this).ToArray())
+            center.Kill();
         base.OnDeath();
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

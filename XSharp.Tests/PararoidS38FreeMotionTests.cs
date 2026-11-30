@@ -1,6 +1,6 @@
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
-using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -55,7 +55,7 @@ public sealed class PararoidS38FreeMotionTests
             {
                 int x = (point.X.Floor() - 3808) >> 4;
                 int y = (point.Y.Floor() - 1776) >> 4;
-                return (CollisionData)map[y][x];
+                return (CollisionData) map[y][x];
             });
             int[] expected = [Get(1), Get(2), Get(4), Get(5), Get(7), Get(9), Get(10), Get(11), Get(12), Get(13) & 127, Get(14), Get(16) & 64, Get(22), Get(23)];
             int[] actual = [Raw(motion.Origin.X), Raw(motion.Origin.Y), motion.Action, motion.Step, motion.Gate,
@@ -74,5 +74,8 @@ public sealed class PararoidS38FreeMotionTests
         Assert.Equal(1, motion.Cursor);
     }
 
-    private static int Raw(FixedSingle value) => value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    private static int Raw(FixedSingle value)
+    {
+        return value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    }
 }

@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X3;
 
@@ -9,5 +9,9 @@ public sealed class Hotareeca : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Hotareeca), new(EnemyMotion.Swim, EnemyAttack.Aimed, EnemyDefense.Normal, Health: 32, Damage: 2, Speed: 0.5, Range: 176, Period: 120, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

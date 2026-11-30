@@ -8,9 +8,18 @@ namespace XSharp.Enemies.X2;
 [Serializable]
 internal sealed class SeaCanthllerRoute
 {
-    private enum Operation { Waypoint, MoveGate, Skip, Branch, Jump, Park }
-    private enum Phase { Traveling, Sinking, RestoringGate, Finished, FinalGate }
-    private enum StepPhase { Prepare, Active, FinishAction }
+    private enum Operation
+    {
+        Waypoint, MoveGate, Skip, Branch, Jump, Park
+    }
+    private enum Phase
+    {
+        Traveling, Sinking, RestoringGate, Finished, FinalGate
+    }
+    private enum StepPhase
+    {
+        Prepare, Active, FinishAction
+    }
     private readonly record struct Command(int Next, Operation Operation, int First = 0, int Second = 0);
     internal readonly record struct GateMove(int Selector, int X, int Y);
     internal readonly record struct HealthDrop(Vector Origin, bool Large);
@@ -83,37 +92,52 @@ internal sealed class SeaCanthllerRoute
     private StepPhase step;
     private Operation operation;
     private Vector target;
-    private Vector offset;
-    private int heading;
-    private int magnitude;
     private int timer;
     private int gateSelector;
     private int gateCursor;
-    private int attackCooldown;
-    internal Vector Origin { get; private set; }
-    internal Vector Velocity { get; private set; }
-    internal int Cursor { get; private set; }
-    internal int Heading => heading;
-    internal int NextMagnitude => magnitude;
-    internal int AttackCooldown => attackCooldown;
-    internal byte Attack { get; set; }
+
+    internal Vector Origin
+    {
+        get; private set;
+    }
+    internal Vector Velocity
+    {
+        get; private set;
+    }
+    internal int Cursor
+    {
+        get; private set;
+    }
+    internal int Heading
+    {
+        get; private set;
+    }
+    internal int NextMagnitude { get; private set;
+    }
+    internal int AttackCooldown { get; private set;
+    }
+    internal byte Attack
+    {
+        get; set;
+    }
     internal bool PastLastFork => Cursor >= 0xB8;
     internal bool SearchlightInhibited => PastLastFork || phase != Phase.Traveling;
-    internal Vector PlacementOffset => offset;
+    internal Vector PlacementOffset { get; private set;
+    }
     internal bool Removed => phase == Phase.Finished;
 
     internal void Reset(Vector placement)
     {
         phase = Phase.Traveling;
         step = StepPhase.Prepare;
-        offset = placement - Placement;
-        Origin = offset + (128, 1200);
+        PlacementOffset = placement - Placement;
+        Origin = PlacementOffset + (128, 1200);
         target = Origin;
         Velocity = Vector.NULL_VECTOR;
         Cursor = 0;
         operation = Operation.Waypoint;
-        magnitude = 0x200;
-        heading = timer = gateSelector = gateCursor = attackCooldown = 0;
+        NextMagnitude = 0x200;
+        Heading = timer = gateSelector = gateCursor = AttackCooldown = 0;
         Attack = 0;
     }
 
@@ -126,7 +150,8 @@ internal sealed class SeaCanthllerRoute
 
     internal Update Advance(int playerX, int logicCounter, Func<ushort> draw, bool broken)
     {
-        if (phase != Phase.Traveling) return AdvanceExit(logicCounter, draw);
+        if (phase != Phase.Traveling)
+            return AdvanceExit(logicCounter, draw);
         if (broken)
         {
             // $07:D833 transitions without displacement. Exit setup begins on the next update.
@@ -160,7 +185,7 @@ internal sealed class SeaCanthllerRoute
         }
         // $07:DB87 selects the magnitude for the next geometry call before
         // $00:D9AF integrates this update's already calculated velocity.
-        magnitude = Magnitude(Origin.X.Floor() - playerX);
+        NextMagnitude = Magnitude(Origin.X.Floor() - playerX);
         Origin += Velocity;
         return result;
     }
@@ -169,10 +194,10 @@ internal sealed class SeaCanthllerRoute
     {
         if (step == StepPhase.Prepare)
         {
-            target = offset + (command.First, command.Second);
+            target = PlacementOffset + (command.First, command.Second);
             Cursor = command.Next;
             step = StepPhase.Active;
-            Velocity = X2Cx4Geometry.Velocity(heading, magnitude);
+            Velocity = X2Cx4Geometry.Velocity(Heading, NextMagnitude);
             return default;
         }
 
@@ -182,8 +207,8 @@ internal sealed class SeaCanthllerRoute
             PrepareAt(Cursor);
         else
         {
-            heading += 4 * System.Math.Sign(X2Cx4Geometry.Heading(dx, up) - heading);
-            Velocity = X2Cx4Geometry.Velocity(heading, magnitude);
+            Heading += 4 * System.Math.Sign(X2Cx4Geometry.Heading(dx, up) - Heading);
+            Velocity = X2Cx4Geometry.Velocity(Heading, NextMagnitude);
         }
         return onSoundTick ? new(Sound: 0x70) : default;
     }
@@ -201,7 +226,8 @@ internal sealed class SeaCanthllerRoute
             step = StepPhase.Active;
             return default;
         }
-        if (--timer != 0) return default;
+        if (--timer != 0)
+            return default;
         if (step == StepPhase.FinishAction)
         {
             Velocity = Vector.NULL_VECTOR;
@@ -210,7 +236,8 @@ internal sealed class SeaCanthllerRoute
                 operation = Operation.Park;
                 step = StepPhase.Prepare;
             }
-            else PrepareAt(Cursor);
+            else
+                PrepareAt(Cursor);
             return default;
         }
 
@@ -233,7 +260,8 @@ internal sealed class SeaCanthllerRoute
 
     private Update AdvanceExit(int logicCounter, Func<ushort> draw)
     {
-        if (phase == Phase.Finished) return default;
+        if (phase == Phase.Finished)
+            return default;
         if (phase == Phase.FinalGate)
         {
             // $07:DAFC issues a final silent write before releasing the body slot.
@@ -242,10 +270,12 @@ internal sealed class SeaCanthllerRoute
         }
         if (phase == Phase.RestoringGate)
         {
-            if (--timer != 0) return default;
+            if (--timer != 0)
+                return default;
             var write = Gate(1, gateCursor--);
             timer = 4;
-            if (gateCursor < 0) phase = Phase.FinalGate;
+            if (gateCursor < 0)
+                phase = Phase.FinalGate;
             return new(Sound: 0x5D, Gate: write);
         }
         if (step == StepPhase.Prepare)
@@ -263,7 +293,7 @@ internal sealed class SeaCanthllerRoute
             // $08:E10B selects a cue before the independent two-draw effect.
             byte sound = 0;
             if ((logicCounter & 15) == 0)
-                sound = (draw() & 1) == 0 ? (byte)0x23 : (byte)0x26;
+                sound = (draw() & 1) == 0 ? (byte) 0x23 : (byte) 0x26;
             Vector? trail = (logicCounter & 7) == 0
                 ? Origin.RoundToFloor() + new Vector(draw() & 0x3C, draw() & 0x0C)
                 : null;
@@ -275,7 +305,8 @@ internal sealed class SeaCanthllerRoute
             timer = 60;
             gateCursor = 13;
         }
-        else phase = Phase.FinalGate;
+        else
+            phase = Phase.FinalGate;
         // $07:DC0B selects four potential drops with table group 5.
         // Each attempt draws both coordinates before the selection, even for a miss.
         var drops = new List<HealthDrop>(4);
@@ -296,26 +327,31 @@ internal sealed class SeaCanthllerRoute
         return selector == 0 ? new(0, 0, pixels) : new(selector * 2, pixels, 0);
     }
 
-    private int Magnitude(int relativeX) => PastLastFork ? 0x100 : relativeX switch
+    private int Magnitude(int relativeX)
     {
-        >= 512 or < -256 => 0x300,
-        >= 256 => 0x20,
-        >= 32 => 0x80,
-        < -32 => 0x180,
-        _ => 0x100
-    };
+        return PastLastFork ? 0x100 : relativeX switch
+        {
+            >= 512 or < -256 => 0x300,
+            >= 256 => 0x20,
+            >= 32 => 0x80,
+            < -32 => 0x180,
+            _ => 0x100
+        };
+    }
 
     private void UpdateAttack(int playerX, Func<ushort> draw)
     {
-        if (Attack != 0) return;
-        if (attackCooldown > 0)
+        if (Attack != 0)
+            return;
+        if (AttackCooldown > 0)
         {
-            attackCooldown--;
+            AttackCooldown--;
             return;
         }
         int playerDistance = playerX - Origin.X.Floor();
         int region = playerDistance < -64 ? 0 : playerDistance >= 64 ? 2 : 1;
         Attack = Attacks[region][draw() & 15];
-        if (Attack == 0) attackCooldown = 40;
+        if (Attack == 0)
+            AttackCooldown = 40;
     }
 }

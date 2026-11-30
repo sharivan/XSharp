@@ -15,9 +15,12 @@ public sealed class X1BusterChargeControl
     public readonly record struct State(byte Countdown, byte Phase, byte PaletteLevel,
         byte PaletteTimer, byte PaletteIndex, bool SoundActive);
     public readonly record struct Result(byte WeaponRequest, bool StartSound, bool StopSound, bool RestorePalette);
-    private State state;
-    public State Snapshot => state;
-    public bool Charging => state.Phase != 0;
+
+    public State Snapshot
+    {
+        get; private set;
+    }
+    public bool Charging => Snapshot.Phase != 0;
 
     public void Restore(State value)
     {
@@ -25,10 +28,13 @@ public sealed class X1BusterChargeControl
             value.PaletteTimer > 3 || value.PaletteLevel != 0 && value.PaletteTimer == 0 ||
             value.PaletteIndex is not (0 or 2 or 4 or 6))
             throw new ArgumentException("Invalid X1 buster charge state.", nameof(value));
-        state = value;
+        Snapshot = value;
     }
 
-    public void Cancel() => state = default;
+    public void Cancel()
+    {
+        Snapshot = default;
+    }
 
     /// <param name="held">Current Shot input ($37 bit40), not an edge.</param>
     /// <param name="canEmit">The host's pose/allocation admission for a released charge.</param>
@@ -39,56 +45,92 @@ public sealed class X1BusterChargeControl
     public Result Step(bool held, bool arms, bool canEmit = true, bool frozen = false,
         bool cancelled = false, bool controlLocked = false, bool visible = true)
     {
-        if (frozen) return default;
-        byte countdown = state.Countdown, phase = state.Phase, level = state.PaletteLevel,
-            timer = state.PaletteTimer, palette = state.PaletteIndex;
-        bool sound = state.SoundActive, startSound = false, stopSound = false, restore = false;
+        if (frozen)
+            return default;
+        byte countdown = Snapshot.Countdown, phase = Snapshot.Phase, level = Snapshot.PaletteLevel,
+            timer = Snapshot.PaletteTimer, palette = Snapshot.PaletteIndex;
+        bool sound = Snapshot.SoundActive, startSound = false, stopSound = false, restore = false;
         byte request = 0;
         if (cancelled)
         {
             stopSound = sound;
-            state = new(countdown, 0, 0, 0, palette, false);
+            Snapshot = new(countdown, 0, 0, 0, palette, false);
             return new(0, false, stopSound, false);
         }
         if (level != 0 && visible)
         {
-            timer = unchecked((byte)(timer - 1));
-            if (timer == 0) { timer = 2; palette ^= 2; }
+            timer = unchecked((byte) (timer - 1));
+            if (timer == 0)
+            {
+                timer = 2;
+                palette ^= 2;
+            }
         }
         if (!controlLocked)
         {
             switch (phase)
             {
                 case 0:
-                    if (held) { phase = 2; countdown = 0xB4; }
+                    if (held)
+                    {
+                        phase = 2;
+                        countdown = 0xB4;
+                    }
                     break;
                 case 2:
-                    if (!held) { phase = level = timer = 0; restore = true; break; }
-                    countdown = unchecked((byte)(countdown - 1));
-                    if (countdown != 0x96) break;
-                    phase = 4; sound = startSound = true;
-                    level = timer = 3; palette = 0;
+                    if (!held)
+                    {
+                        phase = level = timer = 0;
+                        restore = true;
+                        break;
+                    }
+                    countdown = unchecked((byte) (countdown - 1));
+                    if (countdown != 0x96)
+                        break;
+                    phase = 4;
+                    sound = startSound = true;
+                    level = timer = 3;
+                    palette = 0;
                     // $81:987D falls through into the held branch, decrementing
                     // the countdown a second time on this one transition update.
                     goto case 4;
                 case 4:
                     if (!held)
                     {
-                        stopSound = true; sound = false; restore = true;
+                        stopSound = true;
+                        sound = false;
+                        restore = true;
                         // DB06:BA71, indexed by +5B. The weapon index is not an
                         // X2 weapon kind: semi=02, ordinary full=08, arm full=04.
-                        if (canEmit) request = level switch { 1 => 4, 2 => 8, 3 => 2, 4 => 1, _ => 0 };
+                        if (canEmit)
+                            request = level switch
+                            {
+                                1 => 4,
+                                2 => 8,
+                                3 => 2,
+                                4 => 1,
+                                _ => 0
+                            };
                         phase = level = timer = 0;
                         break;
                     }
-                    if (countdown == 0) break;
+                    if (countdown == 0)
+                        break;
                     byte before = countdown--;
-                    if (before == 0x50) { level = timer = 2; palette = 0; }
-                    else if (arms && countdown == 1) { level = timer = 1; palette = 4; }
+                    if (before == 0x50)
+                    {
+                        level = timer = 2;
+                        palette = 0;
+                    }
+                    else if (arms && countdown == 1)
+                    {
+                        level = timer = 1;
+                        palette = 4;
+                    }
                     break;
             }
         }
-        state = new(countdown, phase, level, timer, palette, sound);
+        Snapshot = new(countdown, phase, level, timer, palette, sound);
         return new(request, startSound, stopSound, restore);
     }
 }

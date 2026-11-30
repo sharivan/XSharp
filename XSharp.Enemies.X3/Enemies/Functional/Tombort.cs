@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X3;
 
@@ -9,5 +9,9 @@ public sealed class Tombort : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Tombort), new(EnemyMotion.Wave, EnemyAttack.Lob, EnemyDefense.Normal, Health: 18, Damage: 6, Speed: 1, Range: 192, Period: 112, Active: 48, JumpSpeed: 4, ShotSpeed: 4));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

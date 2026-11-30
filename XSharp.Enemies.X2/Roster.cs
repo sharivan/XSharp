@@ -1,11 +1,14 @@
-using XSharp.Engine.Content;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Content;
 
 namespace XSharp.Enemies.X2;
 
 public static class X2EnemyRoster
 {
-    public static IReadOnlyList<EnemyDefinition> Definitions { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<EnemyDefinition> Definitions
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         Slidame.Data,
         MechaArm.Data,

@@ -24,15 +24,15 @@ public class SnesAudioStateTests
     [Fact]
     public void ResourceOverlaysPreserveCpuTimersDspStateAndOriginalBaseline()
     {
-        var sound = Enumerable.Repeat((byte)0xA5, 65536 + 512).ToArray();
-        byte[] baseline = Snapshot(sound), original = (byte[])baseline.Clone();
+        var sound = Enumerable.Repeat((byte) 0xA5, 65536 + 512).ToArray();
+        byte[] baseline = Snapshot(sound), original = (byte[]) baseline.Clone();
         var common = new AudioBankBlock(0x4700, 0, [0xA5, 0xA5]);
         var overlay = new AudioBankBlock(0x4701, 0, [1, 2]);
         byte[] result = SnesAudioState.WithResources(baseline, [common], [overlay], 0x1C00);
         int ram = SnesAudioState.FindSoundBlock(baseline);
         Assert.Equal(original, baseline);
-        Assert.Equal((byte)1, result[ram + 0x4701]);
-        Assert.Equal((byte)2, result[ram + 0x4702]);
+        Assert.Equal((byte) 1, result[ram + 0x4701]);
+        Assert.Equal((byte) 2, result[ram + 0x4702]);
         result[ram + 0x4701] = 0xA5;
         result[ram + 0x4702] = 0xA5;
         Assert.Equal(baseline, result); // Every other serialized byte is unchanged.

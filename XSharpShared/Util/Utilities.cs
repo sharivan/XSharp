@@ -165,7 +165,8 @@ public static class Utilities
     /// <returns>Converted byte array.</returns>
     public static byte[] ToByteArray<T>(T[] source) where T : struct
     {
-        if (source == null) return null;
+        if (source == null)
+            return null;
 
         var buffer = new byte[SizeOf<T>() * source.Length];
 
@@ -376,7 +377,8 @@ public static class Utilities
             return true;
 
         Type baseType = givenType.GetTypeInfo().BaseType;
-        if (baseType == null) return false;
+        if (baseType == null)
+            return false;
 
         return IsAssignableToGenericType(baseType, genericType);
     }
@@ -436,7 +438,8 @@ public static class Utilities
     /// </remarks>
     public unsafe static void FreeMemory(IntPtr alignedBuffer)
     {
-        if (alignedBuffer == IntPtr.Zero) return;
+        if (alignedBuffer == IntPtr.Zero)
+            return;
         Marshal.FreeHGlobal(((IntPtr*) alignedBuffer)[-1]);
     }
 
@@ -536,7 +539,8 @@ public static class Utilities
         {
             for (int i = 0; i < array.Length; i++)
             {
-                if (i > 0) text.Append(separator);
+                if (i > 0)
+                    text.Append(separator);
                 text.Append(array[i]);
             }
         }
@@ -559,7 +563,8 @@ public static class Utilities
         for (int i = 0; i < elementList.Count; i++)
         {
             var element = elementList[i];
-            if (i > 0) text.Append(separator);
+            if (i > 0)
+                text.Append(separator);
             text.Append(element);
         }
         return text.ToString();
@@ -581,7 +586,8 @@ public static class Utilities
         for (int i = 0; i < elementList.Count; i++)
         {
             var element = elementList[i];
-            if (i > 0) text.Append(separator);
+            if (i > 0)
+                text.Append(separator);
             text.Append(element);
         }
         return text.ToString();

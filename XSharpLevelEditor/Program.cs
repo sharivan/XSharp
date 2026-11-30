@@ -1,6 +1,3 @@
-using System;
-using System.Windows.Forms;
-
 namespace XSharp.Editor;
 
 internal static class Program
@@ -17,16 +14,25 @@ internal static class Program
         if (args.FirstOrDefault() == "--self-test-music")
         {
             string log = Path.Combine(Path.GetTempPath(), "xsharp-editor-music-smoke.log");
-            try { File.WriteAllText(log, MusicPickerForm.RunSmoke(args.Contains("--device"))); }
+            try
+            {
+                File.WriteAllText(log, MusicPickerForm.RunSmoke(args.Contains("--device")));
+            }
             catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
             return;
         }
         if (args.FirstOrDefault() == "--build-dev-library")
-        { DevTileLibrary.Build(args[1], args[2]); return; }
+        {
+            DevTileLibrary.Build(args[1], args[2]);
+            return;
+        }
         if (args.FirstOrDefault() == "--self-test")
         {
             string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-smoke.log");
-            try { File.WriteAllText(log, LevelEditorForm.RunSmoke()); }
+            try
+            {
+                File.WriteAllText(log, LevelEditorForm.RunSmoke());
+            }
             catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
             return;
         }

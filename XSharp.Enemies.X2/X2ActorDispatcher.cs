@@ -1,7 +1,7 @@
-using XSharp.Engine.Parity;
-using XSharp.Engine.Entities;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
@@ -31,177 +31,255 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     private List<FragmentRequest> pendingFragments = [];
     public override int ControllerPriority => 199;
     public override bool UpdateAfterCamera => true;
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = false; CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
         scanner = new();
-        if(!poolsPreparedBeforeSpawn)
+        if (!poolsPreparedBeforeSpawn)
         {
             enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
             projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
         }
-        poolsPreparedBeforeSpawn=false;
-        initialLogicCounter = 0; initialLogicFrame = Engine.FrameCounter;
+        poolsPreparedBeforeSpawn = false;
+        initialLogicCounter = 0;
+        initialLogicFrame = Engine.FrameCounter;
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
     }
 
     /// <summary>One-time source-state import for paired replay; no subsequent frame corrections are accepted.</summary>
     public void ImportInitialEnemyPool(ReadOnlySpan<byte> lowWram)
     {
-        enemySlots.ImportInitialState(lowWram); projectileSlots.ImportInitialState(lowWram);
-        initialLogicCounter = lowWram[0x9CC]; initialLogicFrame = Engine.FrameCounter;
+        enemySlots.ImportInitialState(lowWram);
+        projectileSlots.ImportInitialState(lowWram);
+        initialLogicCounter = lowWram[0x9CC];
+        initialLogicFrame = Engine.FrameCounter;
     }
-    internal byte CurrentLogicCounter => unchecked((byte)(initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
+    internal byte CurrentLogicCounter => unchecked((byte) (initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
 
     internal bool AllocateEnemySlot(IX2PlacedEnemy actor)
     {
-        if (!enemySlots.TryAllocate(actor.Actor.Index, out var slot)) return false;
-        actor.AssignNativeSlot(slot); return true;
+        if (!enemySlots.TryAllocate(actor.Actor.Index, out var slot))
+            return false;
+        actor.AssignNativeSlot(slot);
+        return true;
     }
 
-    internal void ReleaseEnemySlot(Sprite actor) => enemySlots.Release(actor.Index, actor.Origin);
-    internal byte ReadCannonDriverRetainedHealth(Sprite actor)=>enemySlots.ReadRetainedByte(actor.Index,0x27);
-    internal void StoreCannonDriverRetainedHealth(Sprite actor,byte health)=>enemySlots.WriteRetainedByte(actor.Index,0x27,health);
+    internal void ReleaseEnemySlot(Sprite actor)
+    {
+        enemySlots.Release(actor.Index, actor.Origin);
+    }
+
+    internal byte ReadCannonDriverRetainedHealth(Sprite actor)
+    {
+        return enemySlots.ReadRetainedByte(actor.Index, 0x27);
+    }
+
+    internal void StoreCannonDriverRetainedHealth(Sprite actor, byte health)
+    {
+        enemySlots.WriteRetainedByte(actor.Index, 0x27, health);
+    }
+
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     private void PrepareEarlyPools()
     {
-        if(enemySlots!=null)return;
-        enemySlots=new(0xD18,64,15,Engine.UseOriginalObjectSlots);
-        projectileSlots=new(0x1318,64,8,Engine.UseOriginalObjectSlots);
-        poolsPreparedBeforeSpawn=true;
+        if (enemySlots != null)
+            return;
+        enemySlots = new(0xD18, 64, 15, Engine.UseOriginalObjectSlots);
+        projectileSlots = new(0x1318, 64, 8, Engine.UseOriginalObjectSlots);
+        poolsPreparedBeforeSpawn = true;
     }
-    internal bool AllocateLinkedEnemy(Sprite actor,out SnesObjectSlot slot)
-    {PrepareEarlyPools();return enemySlots.TryAllocate(actor.Index,out slot);}
-    internal bool SpawnCannonDriverFragment(Vector origin,Direction facing,byte subtype)
+    internal bool AllocateLinkedEnemy(Sprite actor, out SnesObjectSlot slot)
     {
-        if(subtype is <0x8B or >0x92)throw new ArgumentOutOfRangeException(nameof(subtype));
-        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
-        if(!small.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
-        var fragment=Engine.Entities.Create<CannonDriverFragment>().Target;
-        if(!small.TryAllocate(fragment.Index,out var slot))throw new InvalidOperationException("Cannon Driver piece allocation changed.");
-        fragment.Initialize(origin,facing,subtype,slot);fragment.Spawn();return true;
+        PrepareEarlyPools();
+        return enemySlots.TryAllocate(actor.Index, out slot);
     }
-    internal bool SpawnCannonDriverTrail(Vector origin,Direction facing)
+    internal bool SpawnCannonDriverFragment(Vector origin, Direction facing, byte subtype)
     {
-        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
-        if(!small.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
-        var effect=Engine.Entities.Create<CannonDriverTrail>().Target;
-        if(!small.TryAllocate(effect.Index,out var slot))throw new InvalidOperationException("Cannon Driver firing effect allocation changed.");
-        effect.Initialize(origin,facing,slot);effect.Spawn();return true;
+        if (subtype is < 0x8B or > 0x92)
+            throw new ArgumentOutOfRangeException(nameof(subtype));
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        var fragment = Engine.Entities.Create<CannonDriverFragment>().Target;
+        if (!small.TryAllocate(fragment.Index, out var slot))
+            throw new InvalidOperationException("Cannon Driver piece allocation changed.");
+        fragment.Initialize(origin, facing, subtype, slot);
+        fragment.Spawn();
+        return true;
+    }
+    internal bool SpawnCannonDriverTrail(Vector origin, Direction facing)
+    {
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        var effect = Engine.Entities.Create<CannonDriverTrail>().Target;
+        if (!small.TryAllocate(effect.Index, out var slot))
+            throw new InvalidOperationException("Cannon Driver firing effect allocation changed.");
+        effect.Initialize(origin, facing, slot);
+        effect.Spawn();
+        return true;
     }
     /// <summary>B5C4 reserves before its caller draws RNG/configures position.</summary>
     internal CannonDriverAmbient? ReserveCannonDriverAmbient()
     {
-        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
-        if(!small.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return null;
-        var effect=Engine.Entities.Create<CannonDriverAmbient>().Target;
-        if(!small.TryAllocate(effect.Index,out var slot))throw new InvalidOperationException("Cannon Driver ambient allocation changed.");
-        effect.Reserve(slot);return effect;
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
+        var effect = Engine.Entities.Create<CannonDriverAmbient>().Target;
+        if (!small.TryAllocate(effect.Index, out var slot))
+            throw new InvalidOperationException("Cannon Driver ambient allocation changed.");
+        effect.Reserve(slot);
+        return effect;
     }
-    internal void ReleaseProjectileSlot(Sprite actor) => projectileSlots.Release(actor.Index, actor.Origin);
-    internal bool SpawnCannonDriverHeavy(CannonDriverLaunch launch,Direction facing,ICannonDriverProjectileOwner? owner)
+    internal void ReleaseProjectileSlot(Sprite actor)
     {
-        if(launch.Id!=1)throw new ArgumentOutOfRangeException(nameof(launch));
+        projectileSlots.Release(actor.Index, actor.Origin);
+    }
+
+    internal bool SpawnCannonDriverHeavy(CannonDriverLaunch launch, Direction facing, ICannonDriverProjectileOwner? owner)
+    {
+        if (launch.Id != 1)
+            throw new ArgumentOutOfRangeException(nameof(launch));
         PrepareEarlyPools();
-        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
-        var shot=Engine.Entities.Create<CannonDriverHeavyProjectile>().Target;
-        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Cannon Driver heavy allocation changed.");
-        byte timer=0;sbyte x=0,y=0;
-        if(projectileSlots.UsesNativeSlots)
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        var shot = Engine.Entities.Create<CannonDriverHeavyProjectile>().Target;
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("Cannon Driver heavy allocation changed.");
+        byte timer = 0;
+        sbyte x = 0, y = 0;
+        if (projectileSlots.UsesNativeSlots)
         {
-            timer=projectileSlots.ReadRetainedByte(shot.Index,0x39);
-            x=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x29));
-            y=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x2A));
+            timer = projectileSlots.ReadRetainedByte(shot.Index, 0x39);
+            x = unchecked((sbyte) projectileSlots.ReadRetainedByte(shot.Index, 0x29));
+            y = unchecked((sbyte) projectileSlots.ReadRetainedByte(shot.Index, 0x2A));
         }
-        shot.Initialize(launch,facing,slot,owner,timer,x,y);shot.Spawn();return true;
+        shot.Initialize(launch, facing, slot, owner, timer, x, y);
+        shot.Spawn();
+        return true;
     }
-    internal void StoreCannonDriverHeavyRetained(Sprite actor,CannonDriverHeavyMotion motion)
+    internal void StoreCannonDriverHeavyRetained(Sprite actor, CannonDriverHeavyMotion motion)
     {
-        projectileSlots.WriteRetainedByte(actor.Index,0x39,motion.Timer);
-        projectileSlots.WriteRetainedWord(actor.Index,0x1A,unchecked((ushort)motion.Horizontal));
+        projectileSlots.WriteRetainedByte(actor.Index, 0x39, motion.Timer);
+        projectileSlots.WriteRetainedWord(actor.Index, 0x1A, unchecked((ushort) motion.Horizontal));
     }
-    internal bool SpawnCannonDriverLight(CannonDriverLaunch launch,Direction facing,ICannonDriverProjectileOwner? owner)
+    internal bool SpawnCannonDriverLight(CannonDriverLaunch launch, Direction facing, ICannonDriverProjectileOwner? owner)
     {
-        if(launch.Id!=2)throw new ArgumentOutOfRangeException(nameof(launch));
+        if (launch.Id != 2)
+            throw new ArgumentOutOfRangeException(nameof(launch));
         PrepareEarlyPools();
-        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
-        var shot=Engine.Entities.Create<CannonDriverLightProjectile>().Target;
-        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Cannon Driver light allocation changed.");
-        short vx=0,up=0;sbyte x=0,y=0;
-        if(projectileSlots.UsesNativeSlots)
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        var shot = Engine.Entities.Create<CannonDriverLightProjectile>().Target;
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("Cannon Driver light allocation changed.");
+        short vx = 0, up = 0;
+        sbyte x = 0, y = 0;
+        if (projectileSlots.UsesNativeSlots)
         {
-            vx=unchecked((short)projectileSlots.ReadRetainedWord(shot.Index,0x1A));
-            up=unchecked((short)projectileSlots.ReadRetainedWord(shot.Index,0x1C));
-            x=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x29));
-            y=unchecked((sbyte)projectileSlots.ReadRetainedByte(shot.Index,0x2A));
+            vx = unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1A));
+            up = unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1C));
+            x = unchecked((sbyte) projectileSlots.ReadRetainedByte(shot.Index, 0x29));
+            y = unchecked((sbyte) projectileSlots.ReadRetainedByte(shot.Index, 0x2A));
         }
-        shot.Initialize(launch,facing,slot,owner,vx,up,x,y);shot.Spawn();return true;
+        shot.Initialize(launch, facing, slot, owner, vx, up, x, y);
+        shot.Spawn();
+        return true;
     }
-    internal void StoreCannonDriverLightRetained(Sprite actor,CannonDriverLightMotion motion)
+    internal void StoreCannonDriverLightRetained(Sprite actor, CannonDriverLightMotion motion)
     {
-        projectileSlots.WriteRetainedWord(actor.Index,0x1A,unchecked((ushort)(motion.Velocity.X.RawValue>>8)));
-        projectileSlots.WriteRetainedWord(actor.Index,0x1C,unchecked((ushort)-(motion.Velocity.Y.RawValue>>8)));
-        projectileSlots.WriteRetainedWord(actor.Index,0x39,motion.Heading);
-        projectileSlots.WriteRetainedByte(actor.Index,0x3D,motion.Counter);
+        projectileSlots.WriteRetainedWord(actor.Index, 0x1A, unchecked((ushort) (motion.Velocity.X.RawValue >> 8)));
+        projectileSlots.WriteRetainedWord(actor.Index, 0x1C, unchecked((ushort) -(motion.Velocity.Y.RawValue >> 8)));
+        projectileSlots.WriteRetainedWord(actor.Index, 0x39, motion.Heading);
+        projectileSlots.WriteRetainedByte(actor.Index, 0x3D, motion.Counter);
     }
     internal DiskBoyShield? SpawnDiskBoyShield(DiskBoyControl owner)
     {
-        if(!enemySlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return null;
-        var shield=Engine.Entities.Create<DiskBoyShield>().Target;
-        if(!enemySlots.TryAllocate(shield.Index,out var slot))throw new InvalidOperationException("Disk Boy shield allocation changed.");
-        shield.Initialize(owner,slot);shield.Spawn();return shield;
+        if (!enemySlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return null;
+        var shield = Engine.Entities.Create<DiskBoyShield>().Target;
+        if (!enemySlots.TryAllocate(shield.Index, out var slot))
+            throw new InvalidOperationException("Disk Boy shield allocation changed.");
+        shield.Initialize(owner, slot);
+        shield.Spawn();
+        return shield;
     }
     internal bool SpawnDiskBoyProjectile(DiskBoy08 body)
     {
-        if(!projectileSlots.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES-8)return false;
-        var shot=Engine.Entities.Create<DiskBoyProjectile>().Target;
-        if(!projectileSlots.TryAllocate(shot.Index,out var slot))throw new InvalidOperationException("Disk Boy disk allocation changed.");
-        shot.Initialize(body.NativeControl,slot);shot.Spawn();return true;
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return false;
+        var shot = Engine.Entities.Create<DiskBoyProjectile>().Target;
+        if (!projectileSlots.TryAllocate(shot.Index, out var slot))
+            throw new InvalidOperationException("Disk Boy disk allocation changed.");
+        shot.Initialize(body.NativeControl, slot);
+        shot.Spawn();
+        return true;
     }
-    internal void SpawnDiskBoyFragments(Vector origin,Direction facing)
+    internal void SpawnDiskBoyFragments(Vector origin, Direction facing)
     {
         // $05:8CA4 walks D5F0 backwards. Each successful allocation draws its
         // flip now; the small-object phase later consumes two velocity draws.
-        byte[] parts=[0x7E,0x7E,0x7D,0x7D,0x7C,0x7C,0x7B,0x7B,0x7A];
-        var pool=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
-        foreach(byte subtype in parts)
+        byte[] parts = [0x7E, 0x7E, 0x7D, 0x7D, 0x7C, 0x7C, 0x7B, 0x7B, 0x7A];
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        foreach (byte subtype in parts)
         {
-            if(!pool.HasFree||Engine.Entities.Count>=Consts.MAX_ENTITIES)continue;
-            var fragment=Engine.Entities.Create<DiskBoyFragment>().Target;
-            if(!pool.TryAllocate(fragment.Index,out var slot))throw new InvalidOperationException("Disk Boy fragment allocation changed.");
-            Direction flip=(Engine.RNG.NextValue()&64)!=0?facing.Oposite():facing;
-            fragment.Initialize(origin,flip,subtype,slot);fragment.Spawn();
+            if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+                continue;
+            var fragment = Engine.Entities.Create<DiskBoyFragment>().Target;
+            if (!pool.TryAllocate(fragment.Index, out var slot))
+                throw new InvalidOperationException("Disk Boy fragment allocation changed.");
+            Direction flip = (Engine.RNG.NextValue() & 64) != 0 ? facing.Oposite() : facing;
+            fragment.Initialize(origin, flip, subtype, slot);
+            fragment.Spawn();
         }
     }
 
-    internal bool SpawnGarakutaPiece(GarakutaRobot owner,GarakutaRobotControl control,byte subtype)
+    internal bool SpawnGarakutaPiece(GarakutaRobot owner, GarakutaRobotControl control, byte subtype)
     {
-        if(!projectileSlots.HasFree || Engine.Entities.Count>=Consts.MAX_ENTITIES)return false;
-        var piece=Engine.Entities.Create<GarakutaPiece>().Target;
-        if(!projectileSlots.TryAllocate(piece.Index,out var slot))
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
+        var piece = Engine.Entities.Create<GarakutaPiece>().Target;
+        if (!projectileSlots.TryAllocate(piece.Index, out var slot))
             throw new InvalidOperationException("The checked Garakuta projectile slot became unavailable.");
-        piece.Initialize(owner,subtype,slot);control.SetPiece(subtype,piece);piece.Spawn();return true;
+        piece.Initialize(owner, subtype, slot);
+        control.SetPiece(subtype, piece);
+        piece.Spawn();
+        return true;
     }
 
     internal bool SpawnHangedReploidProjectile(Vector origin, Direction facing)
     {
-        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
         var shot = Engine.Entities.Create<HangedReploidProjectile>().Target;
         if (!projectileSlots.TryAllocate(shot.Index, out var slot))
             throw new InvalidOperationException("The checked Hanged Reploid projectile slot became unavailable.");
-        shot.Initialize(origin, facing, slot); shot.Spawn(); return true;
+        shot.Initialize(origin, facing, slot);
+        shot.Spawn();
+        return true;
     }
 
     internal void QueueHangedReploidFragments(Vector origin, Direction direction)
-        => pendingFragments.Add(new() { Origin = origin.RoundToFloor(), Direction = direction,
-            Subtypes = [0x98, 0x97, 0x96, 0x95, 0x94] });
+    {
+        pendingFragments.Add(new()
+        {
+            Origin = origin.RoundToFloor(),
+            Direction = direction,
+            Subtypes = [0x98, 0x97, 0x96, 0x95, 0x94]
+        });
+    }
 
     internal bool SpawnPararoidScrap(Vector origin, Direction facing)
     {
-        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
         PararoidS38Scrap shot = Engine.Entities.Create<PararoidS38Scrap>();
         if (!projectileSlots.TryAllocate(shot.Index, out var slot))
             throw new InvalidOperationException("The checked Pararoid projectile slot became unavailable.");
@@ -215,7 +293,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
     internal bool SpawnPararoidDebris(Vector origin)
     {
         var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
         var fragment = Engine.Entities.Create<PararoidS38Debris>().Target;
         if (!small.TryAllocate(fragment.Index, out var slot))
             throw new InvalidOperationException("Small object allocation changed during Pararoid debris creation.");
@@ -230,15 +309,20 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal bool SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
     {
-        if (!projectileSlots.HasFree) return false;
+        if (!projectileSlots.HasFree)
+            return false;
         AclandaProjectile shot = Engine.Entities.Create<AclandaProjectile>(new
         {
-            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Owner = owner, Subtype = subtype,
-            FacingRight = owner.Direction == Direction.RIGHT, LaunchVelocity = velocity
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()),
+            Owner = owner,
+            Subtype = subtype,
+            FacingRight = owner.Direction == Direction.RIGHT,
+            LaunchVelocity = velocity
         });
         if (projectileSlots.TryAllocate(shot.Index, out var slot))
         {
-            shot.AssignNativeSlot(slot); shot.Spawn();
+            shot.AssignNativeSlot(slot);
+            shot.Spawn();
             return true;
         }
         return false;
@@ -246,7 +330,8 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal bool SpawnSeaCanthllerProjectile(SeaCanthllerEncounter encounter, bool volley, int subtype, Vector origin, Vector velocity)
     {
-        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        if (!projectileSlots.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return false;
         var shot = Engine.Entities.Create<SeaCanthllerProjectile>().Target;
         if (!projectileSlots.TryAllocate(shot.Index, out var slot))
             throw new InvalidOperationException("Projectile allocation changed during Sea Canthller's attack.");
@@ -262,24 +347,37 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     internal void QueueScriverFragments(Vector origin, Direction direction)
     {
-        pendingFragments.Add(new() { Origin = origin, Direction = direction, Subtypes = [8, 8, 8, 9, 10] });
+        pendingFragments.Add(new()
+        {
+            Origin = origin,
+            Direction = direction,
+            Subtypes = [8, 8, 8, 9, 10]
+        });
     }
 
     internal void QueueGarakutaFragments(Vector origin, Direction direction, byte layer)
     {
-        if (layer is < 1 or > 2) throw new ArgumentOutOfRangeException(nameof(layer));
+        if (layer is < 1 or > 2)
+            throw new ArgumentOutOfRangeException(nameof(layer));
         // $07:A617 decrements the index before allocation: part 1 precedes part 0.
         // The terminal third break skips this helper entirely ($07:A482).
-        pendingFragments.Add(new() { Origin=origin.RoundToFloor(), Direction=direction,
-            Subtypes=[(byte)(layer*2+0x26),(byte)(layer*2+0x25)] });
+        pendingFragments.Add(new()
+        {
+            Origin = origin.RoundToFloor(),
+            Direction = direction,
+            Subtypes = [(byte) (layer * 2 + 0x26), (byte) (layer * 2 + 0x25)]
+        });
     }
 
     internal void QueueSlidameFragments(Vector origin, Direction direction, bool device, bool anchored = false)
-        => pendingFragments.Add(new()
+    {
+        pendingFragments.Add(new()
         {
-            Origin = origin.RoundToFloor(), Direction = direction,
+            Origin = origin.RoundToFloor(),
+            Direction = direction,
             Subtypes = device ? [7] : anchored ? [6, 6, 6] : [6, 6, 6, 7, 7]
         });
+    }
 
     internal void SpawnExplosion(Vector origin)
     {
@@ -289,24 +387,37 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
         SpawnExplosionEffect(origin, nativePlayed);
     }
 
-    internal void SpawnSilentExplosion(Vector origin) => SpawnExplosionEffect(origin, soundHandled: true);
+    internal void SpawnSilentExplosion(Vector origin)
+    {
+        SpawnExplosionEffect(origin, soundHandled: true);
+    }
 
     private void SpawnExplosionEffect(Vector origin, bool soundHandled)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
-        var small=SnesObjectPoolController.GetOrCreate(Engine,0x1818,32,40).Pool;
-        if(!small.HasFree) return;
-        X2EnemyExplosion effect=Engine.Entities.Create<X2EnemyExplosion>(new { Origin=new Vector(origin.X.Floor(),origin.Y.Floor()) });
-        if(!small.TryAllocate(effect.Index,out var slot)) throw new InvalidOperationException("Small object allocation changed during death explosion.");
-        effect.AssignSlot(slot); effect.SetPreparedSound(soundHandled); effect.Spawn();
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!small.HasFree)
+            return;
+        X2EnemyExplosion effect = Engine.Entities.Create<X2EnemyExplosion>(new
+        {
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor())
+        });
+        if (!small.TryAllocate(effect.Index, out var slot))
+            throw new InvalidOperationException("Small object allocation changed during death explosion.");
+        effect.AssignSlot(slot);
+        effect.SetPreparedSound(soundHandled);
+        effect.Spawn();
     }
 
     internal void QueueAclandaFragments(Vector origin, Direction direction, bool head)
     {
-        if (head) origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
+        if (head)
+            origin += new Vector(direction == Direction.RIGHT ? -16 : 16, -29);
         pendingFragments.Add(new()
         {
-            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()), Direction = direction,
+            Origin = new Vector(origin.X.Floor(), origin.Y.Floor()),
+            Direction = direction,
             Subtypes = head ? [22, 22, 22, 22, 23] : [24, 24, 25, 25, 26, 26, 27, 27, 28, 28]
         });
     }
@@ -318,12 +429,16 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
             foreach (byte subtype in request.Subtypes)
             {
                 var small = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-                if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) break;
+                if (!small.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+                    break;
                 X2EnemyDebris fragment = Engine.Entities.Create<X2EnemyDebris>(new
                 {
-                    request.Origin, request.Direction, FragmentSubtype = subtype
+                    request.Origin,
+                    request.Direction,
+                    FragmentSubtype = subtype
                 });
-                if (!small.TryAllocate(fragment.Index, out var slot)) throw new InvalidOperationException("Small object allocation changed during fragment creation.");
+                if (!small.TryAllocate(fragment.Index, out var slot))
+                    throw new InvalidOperationException("Small object allocation changed during fragment creation.");
                 fragment.AssignNativeSlot(slot);
                 fragment.InitializeNative(subtype);
                 fragment.Spawn();
@@ -333,11 +448,12 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver
 
     public void OnCameraUpdated()
     {
-        var bands = scanner.Step((ushort)Engine.Camera.Left.Floor(), (ushort)Engine.Camera.Top.Floor());
+        var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
         foreach (var placement in Engine.Entities.OfType<IX2PlacedEnemy>().Where(placement => placement.UsesNativeStreaming))
         {
             var actor = placement.Actor;
-            if (actor.Dead && !actor.Respawnable && !actor.KilledOnOffscreen) continue;
+            if (actor.Dead && !actor.Respawnable && !actor.KilledOnOffscreen)
+                continue;
             if (actor.Alive || actor.Spawning)
                 continue;
             if (bands.Any(band => band.Contains(placement.PlacementX, placement.PlacementY)) && AllocateEnemySlot(placement))

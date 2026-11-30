@@ -1,7 +1,6 @@
 using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
-using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
@@ -19,27 +18,46 @@ public partial class Player
         commandDashActive, commandDashUpward, commandDashStarted, commandDashWasHeld, commandWallDashRemaining);
 
     private bool HoldingCommandDash => HoldsCommandDash(Keys);
-    private bool HoldsCommandDash(Keys keys) => commandDashActive && (commandDashUpward
+    private bool HoldsCommandDash(Keys keys)
+    {
+        return commandDashActive && (commandDashUpward
         ? keys.HasFlag(Keys.UP) : keys.HasFlag(Direction == Direction.RIGHT ? Keys.RIGHT : Keys.LEFT));
+    }
 
     internal void RestoreCommandDash(CommandDashState value)
     {
-        var control = new CommandDashControl(); control.Restore(value.Parser);
+        var control = new CommandDashControl();
+        control.Restore(value.Parser);
         if (value.WallRemaining > 10 || value.Upward && !value.Active || value.Started && !value.Active)
             throw new ArgumentException("Invalid player command dash state.");
-        commandDashControl = control; commandDashActive = value.Active; commandDashUpward = value.Upward;
-        commandDashStarted = value.Started; commandDashWasHeld = value.WasHeld; commandWallDashRemaining = value.WallRemaining;
+        commandDashControl = control;
+        commandDashActive = value.Active;
+        commandDashUpward = value.Upward;
+        commandDashStarted = value.Started;
+        commandDashWasHeld = value.WasHeld;
+        commandWallDashRemaining = value.WallRemaining;
     }
 
     private void AdvanceCommandDash()
     {
-        if (Engine.Paused) return;
+        if (Engine.Paused)
+            return;
         commandDashWasHeld = HoldsCommandDash(LastKeys);
         commandDashStarted = false;
-        if (NoClip) { commandDashActive = false; commandDashUpward = false; return; }
-        if (!Dashing && !AirDashing) { commandDashActive = false; commandDashUpward = false; }
+        if (NoClip)
+        {
+            commandDashActive = false;
+            commandDashUpward = false;
+            return;
+        }
+        if (!Dashing && !AirDashing)
+        {
+            commandDashActive = false;
+            commandDashUpward = false;
+        }
         bool enabled = !InputLocked && !NoClip && Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts);
-        if (enabled && commandWallDashRemaining != 0) commandWallDashRemaining--;
+        if (enabled && commandWallDashRemaining != 0)
+            commandWallDashRemaining--;
         bool allowUp = Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3;
         (commandDashControl ??= new()).Advance(Keys & ~LastKeys, enabled, allowUp, TryStartCommandDash);
     }
@@ -61,9 +79,12 @@ public partial class Player
         bool upward = request == Keys.UP;
         if (Landed && (Standing || Walking || Landing))
         {
-            if (upward || blocked) return false;
+            if (upward || blocked)
+                return false;
             Direction = facing;
-            baseHSpeed = Physics.DashSpeed; dashFrameCounter = 0; dashReleased = false;
+            baseHSpeed = Physics.DashSpeed;
+            dashFrameCounter = 0;
+            dashReleased = false;
             Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed, Velocity.Y);
             SetState(PlayerState.PRE_DASH, 0);
             PlaySound("X Dash");
@@ -74,9 +95,14 @@ public partial class Player
                 upward && Engine.PlayerArmorEquipment.Legs?.Game != OriginalGame.X3 ||
                 !ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, facing == Direction.RIGHT, Velocity, upward, blocked))
                 return false;
-            Direction = facing; jumping = false; WallJumping = false; baseHSpeed = ArmorAirDashControl.Speed;
+            Direction = facing;
+            jumping = false;
+            WallJumping = false;
+            baseHSpeed = ArmorAirDashControl.Speed;
         }
-        commandDashActive = true; commandDashUpward = upward; commandDashStarted = true;
+        commandDashActive = true;
+        commandDashUpward = upward;
+        commandDashStarted = true;
         return true;
     }
 }

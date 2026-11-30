@@ -13,43 +13,66 @@ internal static class PlayerCaptureSmoke
     internal static int Run(BaseEngine engine, Action<Keys> input)
     {
         foreach (var enemy in engine.Entities.OfType<Enemy>().Where(e => e.Alive).ToArray())
-        { enemy.Respawnable = false; enemy.Kill(); }
-        input(Keys.NONE); BaseEngine.RunSingleFrame();
-        var player = engine.Player; player.MakeInvincible();
+        {
+            enemy.Respawnable = false;
+            enemy.Kill();
+        }
+        input(Keys.NONE);
+        BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.MakeInvincible();
         // A standard simulation entity owns control; no enemy module or backend-specific captor is required.
-        var owner = engine.Entities.Create<Camera>(new { Width = (FixedSingle)16, Height = (FixedSingle)16 }).Target;
-        owner.NoConstraints = true; owner.Spawn(); BaseEngine.RunSingleFrame();
+        var owner = engine.Entities.Create<Camera>(new
+        {
+            Width = (FixedSingle) 16,
+            Height = (FixedSingle) 16
+        }).Target;
+        owner.NoConstraints = true;
+        owner.Spawn();
+        BaseEngine.RunSingleFrame();
         Require(player.TryCapture(owner), "A live independent entity could not acquire player control.");
         var point = player.Origin + (4, -2);
         Require(player.SetCapturedPose(owner, point, hidden: true, allowWeapons: true), "Captor could not set its held pose.");
-        input(Keys.START); BaseEngine.RunSingleFrame();
+        input(Keys.START);
+        BaseEngine.RunSingleFrame();
         Require(engine.Paused, "Capture suppressed pause input.");
-        input(Keys.NONE); BaseEngine.RunSingleFrame(); input(Keys.START); BaseEngine.RunSingleFrame();
+        input(Keys.NONE);
+        BaseEngine.RunSingleFrame();
+        input(Keys.START);
+        BaseEngine.RunSingleFrame();
         Require(!engine.Paused && player.IsCaptured && player.Origin == point, "Pause/resume lost captured control.");
-        input(Keys.NONE); BaseEngine.RunSingleFrame();
+        input(Keys.NONE);
+        BaseEngine.RunSingleFrame();
         int ownerIndex = owner.Index;
         var cache = typeof(BaseEngine).GetField("precachedSounds", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        int cached = ((System.Collections.ICollection)cache.GetValue(engine)!).Count;
+        int cached = ((System.Collections.ICollection) cache.GetValue(engine)!).Count;
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, Encoding.UTF8, true)) engine.Serialize(writer);
-        string[] first = Observe(); saved.Position = 0;
-        using (var reader = new BinaryReader(saved, Encoding.UTF8, true)) engine.Deserialize(reader);
+        using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
+            engine.Serialize(writer);
+        string[] first = Observe();
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, Encoding.UTF8, true))
+            engine.Deserialize(reader);
         player = engine.Player;
         Require(player.IsCaptured && player.CaptureOwner?.Index == ownerIndex, "Save restore lost the capture owner.");
         Require(first.SequenceEqual(Observe()), "Captured buster/charge/pose/RNG continuation diverged after save restore.");
-        owner = (Camera)player.CaptureOwner!;
+        owner = (Camera) player.CaptureOwner!;
         Require(player.ReleaseCapture(owner, (0, -4)), "Captor could not release the player.");
         Require(!player.IsCaptured && player.Visible && !player.Static && player.Velocity == new Vector(0, -4), "Explicit release lost player flags or impulse.");
         Require(player.TryCapture(owner), "A released player could not be captured again.");
-        player.SetCapturedPose(owner, point, true, false); owner.Kill(); input(Keys.NONE); BaseEngine.RunSingleFrame();
+        player.SetCapturedPose(owner, point, true, false);
+        owner.Kill();
+        input(Keys.NONE);
+        BaseEngine.RunSingleFrame();
         Require(!player.IsCaptured && player.Visible && !player.Static, "Removed captor stranded the player.");
-        Require(((System.Collections.ICollection)cache.GetValue(engine)!).Count == cached, "Capture gameplay loaded an unprepared sound.");
+        Require(((System.Collections.ICollection) cache.GetValue(engine)!).Count == cached, "Capture gameplay loaded an unprepared sound.");
         Console.WriteLine($"Player capture: owned pose/hidden input, pause/resume, stationary normal and charged buster, full save/RNG continuation, release impulse, owner-loss cleanup and prepared audio passed ({engine.PlayerBuster.Name}).");
         return 0;
 
         string[] Observe()
         {
-            var rows = new List<string>(); bool normalShot = false, chargedShot = false;
+            var rows = new List<string>();
+            bool normalShot = false, chargedShot = false;
             int held = engine.PlayerBuster.FullChargeFrames + engine.PlayerBuster.MinimumChargeFrames + 24;
             for (int frame = 0; frame < held + 8; frame++)
             {
@@ -67,5 +90,9 @@ internal static class PlayerCaptureSmoke
             return rows.ToArray();
         }
     }
-    private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
 }

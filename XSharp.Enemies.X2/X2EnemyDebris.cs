@@ -1,6 +1,6 @@
-using XSharp.Engine.Parity;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -19,7 +19,11 @@ public sealed class X2EnemyDebris : Sprite
     public ushort NativeSlotAddress => nativeSlot.Address;
     public X2DebrisOriginalState OriginalState => new(motion.Counter, motion.Animation.Remaining,
         motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress);
-    internal void AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
+    internal void AssignNativeSlot(SnesObjectSlot slot)
+    {
+        nativeSlot = slot;
+    }
+
     private byte fragmentSubtype;
     public byte FragmentSubtype
     {
@@ -38,25 +42,37 @@ public sealed class X2EnemyDebris : Sprite
         }
     }
     public override int ControllerPriority => 200 + (nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0x1818) / 32);
-    internal void InitializeNative(byte subtype) => motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
+    internal void InitializeNative(byte subtype)
+    {
+        motion.Initialize(nativeSlot.ApplyFractions(Origin), subtype, Engine.RNG.NextValue);
+    }
 
     protected override void OnCreate()
     {
         base.OnCreate();
         // The producing actor has already precached its content sheet.
-        SpriteSheetName = "Scriver"; PaletteName = "scriverPalette";
+        SpriteSheetName = "Scriver";
+        PaletteName = "scriverPalette";
         SetAnimationNames("Original");
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false;
-        KillOnOffscreen = false; DefaultDirection = Direction.LEFT;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+        DefaultDirection = Direction.LEFT;
         SyncMotion();
     }
 
-    protected override void OnPostSpawn() { base.OnPostSpawn(); SyncMotion(); Visible = false; }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        SyncMotion();
+        Visible = false;
+    }
     protected override void OnDeath()
     {
         SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool.Release(Index, Origin);
@@ -66,17 +82,24 @@ public sealed class X2EnemyDebris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { Kill(); return; }
+        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            Kill();
+            return;
+        }
         SyncMotion();
-        Visible = motion.RequestsDraw(nativeSlot.Address,Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor());
+        Visible = motion.RequestsDraw(nativeSlot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
     }
 
     private void SyncMotion()
     {
         Origin = motion.Origin;
         Velocity = new Vector(FixedSingle.FromSubpixels(motion.VelocityX), FixedSingle.FromSubpixels(-motion.VelocityY));
-        SetCurrentAnimationByName("Original", motion.Animation.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", motion.Animation.Frame);
+        Animating = false;
     }
 
-    protected override void DoPhysics() { } // Motion belongs to the native controller, once per update.
+    protected override void DoPhysics()
+    {
+    } // Motion belongs to the native controller, once per update.
 }

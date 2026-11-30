@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X2;
 
@@ -9,5 +9,9 @@ public sealed class Fishern : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Fishern), new(EnemyMotion.Swim, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 1.5, Range: 176, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

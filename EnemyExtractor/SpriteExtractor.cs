@@ -20,17 +20,20 @@ public static class SpriteExtractor
         for (int position = 0; position < ordered.Length - 1; position++)
         {
             int count = (ordered[position + 1] - ordered[position]) / 2;
-            if (count > 128) throw new InvalidDataException("Unbounded resource pointer array.");
+            if (count > 128)
+                throw new InvalidDataException("Unbounded resource pointer array.");
             candidates.AddRange(Enumerable.Range(0, count).Select(index => rom.Number(resource + ordered[position] + index * 2, 2)));
         }
         int boundary = candidates.Where(value => value > last).Min();
         while (true)
         {
             int count = (boundary - last) / 2;
-            if (count > 128) throw new InvalidDataException("Unbounded final resource pointer array.");
+            if (count > 128)
+                throw new InvalidDataException("Unbounded final resource pointer array.");
             int updated = Enumerable.Range(0, count).Select(index => rom.Number(resource + last + index * 2, 2))
                 .Where(value => value > last).Append(boundary).Min();
-            if (updated == boundary) break;
+            if (updated == boundary)
+                break;
             boundary = updated;
         }
         return offsets.Select(offset => (resource + offset, (ordered.Where(value => value > offset).DefaultIfEmpty(boundary).Min() - offset) / 2)).ToArray();
@@ -53,21 +56,27 @@ public static class SpriteExtractor
                     for (recordCount = 0; recordCount < 256; recordCount++, address += 6)
                     {
                         int gfx = rom.Number(address);
-                        if (gfx == 255) break;
+                        if (gfx == 255)
+                            break;
                         // Zero is a valid original graphics ID; validate its source pointer like any other record.
                         int palette = rom.Number(address + 3, 2);
                         bool valid = true;
-                        try { ReadPalette(rom, palette); }
+                        try
+                        {
+                            ReadPalette(rom, palette);
+                        }
                         catch (InvalidDataException) { valid = false; }
                         rom.Offset(rom.Number(rom.Profile.Graphics + gfx * 5 + 2, 3));
                         records.Add(new(gfx, palette, address, valid, table, count, rom.Number(address + 1, 2), level, load));
                     }
-                    if (recordCount == 256) throw new InvalidDataException("Unterminated graphics list.");
+                    if (recordCount == 256)
+                        throw new InvalidDataException("Unterminated graphics list.");
                 }
                 catch (InvalidDataException) { continue; }
                 foreach (var record in records)
                 {
-                    if (!result.TryGetValue(record.GraphicsId, out var list)) result.Add(record.GraphicsId, list = []);
+                    if (!result.TryGetValue(record.GraphicsId, out var list))
+                        result.Add(record.GraphicsId, list = []);
                     list.Add(record);
                 }
             }
@@ -90,10 +99,12 @@ public static class SpriteExtractor
             try
             {
                 int position = rom.Offset(rom.Number(0x8D8000 + index * 3, 3));
-                if (position > start) candidates.Add(position);
+                if (position > start)
+                    candidates.Add(position);
             }
             catch (InvalidDataException) { }
-        if (candidates.Count == 0) throw new InvalidDataException("No following assembly table bounds this frame list.");
+        if (candidates.Count == 0)
+            throw new InvalidDataException("No following assembly table bounds this frame list.");
         int distance = candidates.Min() - start;
         if (distance <= 0 || distance % 3 != 0 || distance > 3 * 256)
             throw new InvalidDataException("Frame-table extent requires a contextual override.");
@@ -101,7 +112,8 @@ public static class SpriteExtractor
         for (int index = 0; index < distance / 3; index++)
         {
             int address = rom.Number(table + index * 3, 3), count = rom.Number(address);
-            if (count is 0 or > 128) throw new InvalidDataException("Invalid sprite assembly count.");
+            if (count is 0 or > 128)
+                throw new InvalidDataException("Invalid sprite assembly count.");
             var parts = new List<SpritePart>();
             for (int part = 0; part < count; part++)
             {
@@ -117,7 +129,10 @@ public static class SpriteExtractor
 
     private static void SetPixel(byte[] pixels, int offset, Rgba color)
     {
-        pixels[offset] = color.R; pixels[offset + 1] = color.G; pixels[offset + 2] = color.B; pixels[offset + 3] = color.A;
+        pixels[offset] = color.R;
+        pixels[offset + 1] = color.G;
+        pixels[offset + 2] = color.B;
+        pixels[offset + 3] = color.A;
     }
 
     public static RgbaCanvas Atlas(byte[][] tiles, Rgba[] colors)
@@ -135,7 +150,8 @@ public static class SpriteExtractor
     {
         int left = frame.Parts.Min(part => part.X), top = frame.Parts.Min(part => part.Y);
         int width = frame.Parts.Max(part => part.X + part.Size) - left, height = frame.Parts.Max(part => part.Y + part.Size) - top;
-        if (width > 512 || height > 512) throw new InvalidDataException("Sprite bounds exceed the supported canvas.");
+        if (width > 512 || height > 512)
+            throw new InvalidDataException("Sprite bounds exceed the supported canvas.");
         var pixels = new byte[width * height * 4];
         var missing = new SortedSet<int>();
         foreach (var part in frame.Parts.Reverse())
@@ -145,9 +161,14 @@ public static class SpriteExtractor
                     int sx = (part.Flags & 0x40) != 0 ? part.Size - 1 - x : x;
                     int sy = (part.Flags & 0x80) != 0 ? part.Size - 1 - y : y;
                     int tile = part.Tile - tileBias + sx / 8 + (sy / 8) * 16;
-                    if (tile < 0 || tile >= tiles.Length) { missing.Add(tile); continue; }
+                    if (tile < 0 || tile >= tiles.Length)
+                    {
+                        missing.Add(tile);
+                        continue;
+                    }
                     int color = tiles[tile][(sy % 8) * 8 + sx % 8];
-                    if (color != 0) SetPixel(pixels, ((part.Y - top + y) * width + part.X - left + x) * 4, colors[color]);
+                    if (color != 0)
+                        SetPixel(pixels, ((part.Y - top + y) * width + part.X - left + x) * 4, colors[color]);
                 }
         return new(width, height, pixels, [-left, -top], missing.ToArray());
     }
@@ -172,7 +193,8 @@ public static class SpriteExtractor
         var rendered = frames.Select(frame => Compose(frame, tilesForFrame(frame.Index), colors, tileBias)).ToArray();
         int cw = rendered.Max(row => row.Width), ch = rendered.Max(row => row.Height), columns = System.Math.Min(8, rendered.Length);
         int width = columns * cw, height = ((rendered.Length + columns - 1) / columns) * ch;
-        if ((long)width * height > 16_000_000) throw new InvalidDataException("Sprite sheet exceeds the supported pixel budget.");
+        if ((long) width * height > 16_000_000)
+            throw new InvalidDataException("Sprite sheet exceeds the supported pixel budget.");
         var pixels = new byte[width * height * 4];
         var metadata = new List<SheetFrame>();
         for (int index = 0; index < rendered.Length; index++)

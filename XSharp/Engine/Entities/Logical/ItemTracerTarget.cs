@@ -7,10 +7,33 @@ namespace XSharp.Engine.Entities.Logical;
 [Entity("info_item_tracer_target")]
 public sealed class ItemTracerTarget : Entity, IEnableDisable
 {
-    [Property] public bool Enabled{get;set;}=true;
-    protected override Box GetHitbox()=>new(-1,-1,2,2);
-    protected override void OnSpawn(){base.OnSpawn();CheckTouchingEntities=false;KillOnOffscreen=true;}
-    [Input] public void Enable()=>Enabled=true;
-    [Input] public void Disable()=>Enabled=false;
-    [Input] public void Toggle()=>Enabled=!Enabled;
+    [Property] public bool Enabled { get; set; } = true;
+    protected override Box GetHitbox()
+    {
+        return new(-1, -1, 2, 2);
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = true;
+    }
+    [Input]
+    public void Enable()
+    {
+        Enabled = true;
+    }
+
+    [Input]
+    public void Disable()
+    {
+        Enabled = false;
+    }
+
+    [Input]
+    public void Toggle()
+    {
+        Enabled = !Enabled;
+    }
 }

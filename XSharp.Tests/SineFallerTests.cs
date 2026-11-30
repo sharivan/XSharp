@@ -38,12 +38,12 @@ public class SineFallerTests
         motion.Reset(origin);
         Tick(motion, ref origin, player, cameraTop);
         Assert.Equal(SineFallerState.FALLING, motion.State);
-        Assert.Equal((FixedSingle)(cameraTop + 30), origin.Y);
+        Assert.Equal((FixedSingle) (cameraTop + 30), origin.Y);
         Tick(motion, ref origin, player, cameraTop);
         Assert.Equal(SineFallerState.FALLING, motion.State);
         Tick(motion, ref origin, player, cameraTop);
         Assert.Equal(SineFallerState.CHASING, motion.State);
-        Assert.Equal((FixedSingle)(cameraTop + 34), origin.Y);
+        Assert.Equal((FixedSingle) (cameraTop + 34), origin.Y);
     }
 
     [Theory]
@@ -148,7 +148,7 @@ public class SineFallerTests
         using var serializer = new BinarySerializer(stream);
         serializer.WriteObject(motion);
         stream.Position = 0;
-        var restored = (SineFallerMotion)serializer.ReadObject();
+        var restored = (SineFallerMotion) serializer.ReadObject();
         var restoredOrigin = origin;
         for (int frame = 0; frame < 600; frame++)
         {
@@ -165,8 +165,8 @@ public class SineFallerTests
     public void OriginalInitializationUsesOneHpTwoDamageAndNoGravity()
     {
         Assert.Equal(1, SineFaller.HEALTH);
-        Assert.Equal((FixedSingle)2, SineFaller.CONTACT_DAMAGE);
-        Assert.Equal((FixedSingle)0, new SineFaller().GetGravity());
+        Assert.Equal((FixedSingle) 2, SineFaller.CONTACT_DAMAGE);
+        Assert.Equal((FixedSingle) 0, new SineFaller().GetGravity());
         Assert.Equal(new Box(new Vector(0, -2), new Vector(-11, -11), new Vector(11, 11)), SineFaller.HITBOX);
     }
 }

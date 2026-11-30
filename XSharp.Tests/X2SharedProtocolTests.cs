@@ -23,7 +23,8 @@ public sealed class X2SharedProtocolTests
     {
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x2-neon-jump.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(row => row[0] == "neon-jump" && int.Parse(row[1]) >= 224 && int.Parse(row[5]) == 0x4E);
-        var firing = new X2ArmFiringControl(); firing.Begin(false, false);
+        var firing = new X2ArmFiringControl();
+        firing.Begin(false, false);
         int count = 0, emitted = 0;
         foreach (var row in rows)
         {
@@ -31,13 +32,20 @@ public sealed class X2SharedProtocolTests
             var result = firing.Step(false, count == 0, false);
             Assert.Equal(count == 0, result.JumpImpulse);
             Assert.Equal(count == 0, result.DeferredMotion);
-            Assert.Equal((ushort)N(15), firing.Snapshot.Script);
-            Assert.Equal((byte)N(16), firing.Snapshot.Remaining);
+            Assert.Equal((ushort) N(15), firing.Snapshot.Script);
+            Assert.Equal((byte) N(16), firing.Snapshot.Remaining);
             Assert.Equal(N(14) & 127, firing.Image & 127);
-            if (result.Emit != 0) { Assert.Equal(232, N(1)); emitted++; }
-            var restored = new X2ArmFiringControl(); restored.Restore(firing.Snapshot); firing = restored;
+            if (result.Emit != 0)
+            {
+                Assert.Equal(232, N(1));
+                emitted++;
+            }
+            var restored = new X2ArmFiringControl();
+            restored.Restore(firing.Snapshot);
+            firing = restored;
             count++;
         }
-        Assert.Equal(22, count); Assert.Equal(1, emitted);
+        Assert.Equal(22, count);
+        Assert.Equal(1, emitted);
     }
 }

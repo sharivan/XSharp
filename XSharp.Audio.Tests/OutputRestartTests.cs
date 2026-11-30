@@ -16,7 +16,8 @@ public sealed partial class OutputRestartTests
         using var second = Sound("teleport");
         using var channel = new NAudioSoundChannel(() => output, 0);
         channel.Play(first);
-        if (naturalEnd) output.ReportStoppedBeforeWorkerExit();
+        if (naturalEnd)
+            output.ReportStoppedBeforeWorkerExit();
         var restart = Task.Factory.StartNew(() => channel.Play(second), CancellationToken.None,
             TaskCreationOptions.LongRunning, TaskScheduler.Default);
         Assert.True(output.StopRequested.Wait(TimeSpan.FromSeconds(2)));
@@ -112,38 +113,80 @@ public sealed partial class OutputRestartTests
         Assert.Equal(0.25f, channel.Volume);
     }
 
-    private static PrecachedSound Sound(string name) => new(name, name,
+    private static PrecachedSound Sound(string name)
+    {
+        return new(name, name,
         new NAudioWaveStream(new RawSourceWaveStream(new MemoryStream(new byte[44100 * 4]), new WaveFormat(44100, 16, 2))));
+    }
 
     private sealed class DeferredOutput : IWavePlayer
     {
         private bool workerActive;
         public ManualResetEventSlim StopRequested { get; } = new();
-        public bool FinishStopsImmediately { get; set; }
-        public int Starts { get; private set; }
-        public bool Disposed { get; private set; }
-        public PlaybackState PlaybackState { get; private set; }
+        public bool FinishStopsImmediately
+        {
+            get; set;
+        }
+        public int Starts
+        {
+            get; private set;
+        }
+        public bool Disposed
+        {
+            get; private set;
+        }
+        public PlaybackState PlaybackState
+        {
+            get; private set;
+        }
         public WaveFormat OutputWaveFormat { get; private set; } = null!;
-        public float Volume { get; set; }
+        public float Volume
+        {
+            get; set;
+        }
         public IWaveProvider Provider { get; private set; } = null!;
         public event EventHandler<StoppedEventArgs>? PlaybackStopped;
-        public void Init(IWaveProvider provider) { Provider = provider; OutputWaveFormat = provider.WaveFormat; }
-        public void Play() { Starts++; workerActive = true; PlaybackState = PlaybackState.Playing; }
-        public void Pause() => PlaybackState = PlaybackState.Paused;
+        public void Init(IWaveProvider provider)
+        {
+            Provider = provider;
+            OutputWaveFormat = provider.WaveFormat;
+        }
+        public void Play()
+        {
+            Starts++;
+            workerActive = true;
+            PlaybackState = PlaybackState.Playing;
+        }
+        public void Pause()
+        {
+            PlaybackState = PlaybackState.Paused;
+        }
+
         public void Stop()
         {
             PlaybackState = PlaybackState.Stopped;
-            if (!workerActive) return;
+            if (!workerActive)
+                return;
             StopRequested.Set();
-            if (FinishStopsImmediately) FinishWorker();
+            if (FinishStopsImmediately)
+                FinishWorker();
         }
-        public void ReportStoppedBeforeWorkerExit() => PlaybackState = PlaybackState.Stopped;
+        public void ReportStoppedBeforeWorkerExit()
+        {
+            PlaybackState = PlaybackState.Stopped;
+        }
+
         public void FinishWorker()
         {
             workerActive = false;
             PlaybackState = PlaybackState.Stopped;
             PlaybackStopped?.Invoke(this, new StoppedEventArgs(null));
         }
-        public void Dispose() { Stop(); Disposed = true; StopRequested.Dispose(); }
+        public void Dispose()
+        {
+            Stop();
+            Disposed = true;
+            StopRequested.Dispose();
+        }
     }
 }

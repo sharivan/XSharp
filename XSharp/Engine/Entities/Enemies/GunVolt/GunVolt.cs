@@ -36,8 +36,8 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     {
         base.OnThink();
         if (KillOnOffscreen &&
-            (unchecked((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
-             unchecked((ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352))
+            (unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
+             unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352))
             RetireForProximity();
     }
     #region StaticFields
@@ -276,7 +276,8 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     {
         ShootMissile(Origin + ((missileShotCounter % 2 == 0 ? MISSILE1_SPAWN_OFFSET_X : MISSILE2_SPAWN_OFFSET_X) * Direction.GetHorizontalSignal(), MISSILE_SPAWN_OFFSET_Y));
 
-        if (!PlayNativeSound(0x1E, "Gun Volt missile launch")) Engine.PlaySound(4, "Torpedo"); // $82DABD.
+        if (!PlayNativeSound(0x1E, "Gun Volt missile launch"))
+            Engine.PlaySound(4, "Torpedo"); // $82DABD.
     }
 
     private void ShootSparks()
@@ -284,7 +285,8 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         ShootSpark(Origin + (SPARK1_SPAWN_OFFSET_X * Direction.GetHorizontalSignal(), SPARK_SPAWN_OFFSET_Y));
         ShootSpark(Origin + (SPARK2_SPAWN_OFFSET_X * Direction.GetHorizontalSignal(), SPARK_SPAWN_OFFSET_Y));
 
-        if (!PlayNativeSound(0x44, "Gun Volt electric discharge")) Engine.PlaySound(4, "Electric Bolt"); // $82DAEC.
+        if (!PlayNativeSound(0x44, "Gun Volt electric discharge"))
+            Engine.PlaySound(4, "Electric Bolt"); // $82DAEC.
     }
 
     private void ShootSpark(Vector origin)

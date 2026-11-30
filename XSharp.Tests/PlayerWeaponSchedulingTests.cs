@@ -1,5 +1,5 @@
-using System.Reflection;
 using Moq;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
@@ -14,56 +14,149 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
 {
     public sealed class Pilot : Player
     {
-        public Action? Update { get; set; }
-        public Action? Complete { get; set; }
-        public int Updates { get; private set; }
-        protected override void OnCreate() { }
-        protected override void OnFrame() { Update?.Invoke(); Updates++; }
-        protected override void OnPostThink() => Complete?.Invoke();
-        protected override Box GetHitbox() => (0, 0, 2, 2);
+        public Action? Update
+        {
+            get; set;
+        }
+        public Action? Complete
+        {
+            get; set;
+        }
+        public int Updates
+        {
+            get; private set;
+        }
+        protected override void OnCreate()
+        {
+        }
+        protected override void OnFrame()
+        {
+            Update?.Invoke();
+            Updates++;
+        }
+        protected override void OnPostThink()
+        {
+            Complete?.Invoke();
+        }
+
+        protected override Box GetHitbox()
+        {
+            return (0, 0, 2, 2);
+        }
     }
 
     public sealed class Shot : Weapon
     {
-        public Action? Update { get; set; }
-        public Action? Complete { get; set; }
-        public int Updates { get; private set; }
-        public void SetShooter(Player player) => Shooter = player;
-        protected override void OnCreate() => base.OnCreate();
-        protected override void OnCreateResources() { }
-        protected override Box GetHitbox() => (0, 0, 2, 2);
+        public Action? Update
+        {
+            get; set;
+        }
+        public Action? Complete
+        {
+            get; set;
+        }
+        public int Updates
+        {
+            get; private set;
+        }
+        public void SetShooter(Player player)
+        {
+            Shooter = player;
+        }
+
+        protected override void OnCreate()
+        {
+            base.OnCreate();
+        }
+
+        protected override void OnCreateResources()
+        {
+        }
+        protected override Box GetHitbox()
+        {
+            return (0, 0, 2, 2);
+        }
+
         protected override void OnSpawn()
         {
             base.OnSpawn();
             CheckCollisionWithWorld = false;
             CheckCollisionWithSolidSprites = false;
         }
-        protected override void OnFrame() { if (Alive) { Update?.Invoke(); Updates++; } }
-        protected override void OnPostThink() => Complete?.Invoke();
+        protected override void OnFrame()
+        {
+            if (Alive)
+            {
+                Update?.Invoke();
+                Updates++;
+            }
+        }
+        protected override void OnPostThink()
+        {
+            Complete?.Invoke();
+        }
     }
 
     public sealed class Observer : Entity
     {
-        public Action? Update { get; set; }
-        public int Priority { get; set; }
-        public bool Late { get; set; }
+        public Action? Update
+        {
+            get; set;
+        }
+        public int Priority
+        {
+            get; set;
+        }
+        public bool Late
+        {
+            get; set;
+        }
         public override bool UpdateAfterCamera => Late;
         public override int ControllerPriority => Priority;
-        protected override Box GetHitbox() => (0, 0, 2, 2);
-        protected override void OnFrame() => Update?.Invoke();
+        protected override Box GetHitbox()
+        {
+            return (0, 0, 2, 2);
+        }
+
+        protected override void OnFrame()
+        {
+            Update?.Invoke();
+        }
     }
 
     public sealed class LateEffect : Sprite
     {
         public override bool InitializeInCurrentUpdate => true;
-        public bool Late { get; set; }
+        public bool Late
+        {
+            get; set;
+        }
         public override bool UpdateAfterCamera => Late;
-        public Action? SpawnAction { get; set; }
-        public int Initializations { get; private set; }
-        public int Updates { get; private set; }
-        protected override void OnCreate() => base.OnCreate();
-        protected override void OnCreateResources() { }
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        public Action? SpawnAction
+        {
+            get; set;
+        }
+        public int Initializations
+        {
+            get; private set;
+        }
+        public int Updates
+        {
+            get; private set;
+        }
+        protected override void OnCreate()
+        {
+            base.OnCreate();
+        }
+
+        protected override void OnCreateResources()
+        {
+        }
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
+
         protected override void OnSpawn()
         {
             base.OnSpawn();
@@ -72,18 +165,45 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
             Initializations++;
             SpawnAction?.Invoke();
         }
-        protected override void OnFrame() => Updates++;
+        protected override void OnFrame()
+        {
+            Updates++;
+        }
     }
 
     public sealed class CameraObserver : Entity, ICameraUpdateObserver, IPlayerUpdateObserver
     {
-        public Action? Update { get; set; }
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
-        public void OnCameraUpdated() => Update?.Invoke();
-        public Action? Before { get; set; }
-        public Action? After { get; set; }
-        public void BeforePlayerUpdate(Player player) => Before?.Invoke();
-        public void AfterPlayerMotion(Player player) => After?.Invoke();
+        public Action? Update
+        {
+            get; set;
+        }
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
+
+        public void OnCameraUpdated()
+        {
+            Update?.Invoke();
+        }
+
+        public Action? Before
+        {
+            get; set;
+        }
+        public Action? After
+        {
+            get; set;
+        }
+        public void BeforePlayerUpdate(Player player)
+        {
+            Before?.Invoke();
+        }
+
+        public void AfterPlayerMotion(Player player)
+        {
+            After?.Invoke();
+        }
     }
 
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
@@ -108,15 +228,18 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         enemy = engine.Entities.Create<Observer>();
         player = engine.Entities.Create<Pilot>();
         player.Alive = true;
-        alive.Add(enemy); alive.Add(player);
+        alive.Add(enemy);
+        alive.Add(player);
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         player.Update = () => order.Add("player");
         enemy.Update = () => order.Add("enemy");
     }
 
     [Theory]
-    [InlineData(false, false)] [InlineData(false, true)]
-    [InlineData(true, false)] [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
     public void SelectedPhaseUpdatesOwnedShotsExactlyOnceBeforeOtherControllers(bool selected, bool existing)
     {
         engine.UpdatePlayerWeaponsAfterPlayer = selected;
@@ -130,7 +253,9 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         }
         if (existing)
         {
-            shot = Create(); shot.Alive = true; alive.Add(shot);
+            shot = Create();
+            shot.Alive = true;
+            alive.Add(shot);
         }
         else
             player.Update = () => { order.Add("player"); shot = Create(); shot.Spawn(); };
@@ -154,16 +279,21 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     {
         engine.UpdatePlayerWeaponsAfterPlayer = true;
         Pilot other = engine.Entities.Create<Pilot>();
-        Shot shot = engine.Entities.Create<Shot>(); shot.SetShooter(other); shot.Spawn();
-        Observer effect = engine.Entities.Create<Observer>(); effect.Spawn();
+        Shot shot = engine.Entities.Create<Shot>();
+        shot.SetShooter(other);
+        shot.Spawn();
+        Observer effect = engine.Entities.Create<Observer>();
+        effect.Spawn();
         engine.AdvanceEntityControllers(spritesFrozen: false);
         Assert.Equal(new[] { "player", "enemy" }, order);
-        Assert.True(shot.Spawning); Assert.True(effect.Spawning);
+        Assert.True(shot.Spawning);
+        Assert.True(effect.Spawning);
         Assert.Equal(2, engine.spawnedEntities.Count);
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void OptedInEffectsInitializeAfterControllersWithoutRunningAnExtraUpdate(bool playerFirst)
     {
         engine.UpdatePlayerWeaponsAfterPlayer = playerFirst;
@@ -171,7 +301,8 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         enemy.Update = () =>
         {
             order.Add("enemy");
-            if (effect != null) return;
+            if (effect != null)
+                return;
             effect = engine.Entities.Create<LateEffect>();
             effect.SpawnAction = () => order.Add("initialize");
             effect.Spawn();
@@ -179,22 +310,28 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         engine.AdvanceEntityControllers(false);
         Assert.Equal(playerFirst ? new[] { "player", "enemy", "initialize" } : new[] { "enemy", "player", "initialize" }, order);
         Assert.NotNull(effect);
-        Assert.True(effect.Alive); Assert.False(effect.Spawning);
-        Assert.DoesNotContain(effect, (IEnumerable<Entity>)engine.spawnedEntities);
+        Assert.True(effect.Alive);
+        Assert.False(effect.Spawning);
+        Assert.DoesNotContain(effect, (IEnumerable<Entity>) engine.spawnedEntities);
         Assert.Contains(effect, engine.GetSprites(effect.Layer));
         Assert.Equal(0, effect.Updates);
         engine.AdvanceEntityControllers(false);
-        Assert.Equal(1, effect.Initializations); Assert.Equal(1, effect.Updates);
+        Assert.Equal(1, effect.Initializations);
+        Assert.Equal(1, effect.Updates);
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void LateEffectInitializationRespectsFrozenSpriteExceptions(bool exempt)
     {
-        LateEffect effect = engine.Entities.Create<LateEffect>(); effect.Spawn();
-        if (exempt) ((EntitySet<Sprite>)typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Add(effect);
+        LateEffect effect = engine.Entities.Create<LateEffect>();
+        effect.Spawn();
+        if (exempt)
+            ((EntitySet<Sprite>) typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Add(effect);
         engine.AdvanceEntityControllers(true);
-        Assert.Equal(exempt, effect.Alive); Assert.Equal(!exempt, effect.Spawning);
+        Assert.Equal(exempt, effect.Alive);
+        Assert.Equal(!exempt, effect.Spawning);
         Assert.Equal(exempt ? 1 : 0, effect.Initializations);
         Assert.Equal(0, effect.Updates);
     }
@@ -207,63 +344,94 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         parent.SpawnAction = () => { child = engine.Entities.Create<LateEffect>(); child.Spawn(); };
         parent.Spawn();
         engine.AdvanceEntityControllers(false);
-        Assert.NotNull(child); Assert.True(child.Spawning); Assert.False(child.Alive);
+        Assert.NotNull(child);
+        Assert.True(child.Spawning);
+        Assert.False(child.Alive);
         Assert.Equal(1, parent.Initializations);
         engine.AdvanceEntityControllers(false);
-        Assert.False(child.Spawning); Assert.True(child.Alive);
-        Assert.Equal(1, parent.Initializations); Assert.Equal(1, child.Initializations);
+        Assert.False(child.Spawning);
+        Assert.True(child.Alive);
+        Assert.Equal(1, parent.Initializations);
+        Assert.Equal(1, child.Initializations);
         Assert.Equal(0, child.Updates);
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void CameraDependentControllersRunOnceAfterTheCameraInBothSchedulingModes(bool playerFirst)
     {
-        engine.UpdatePlayerWeaponsAfterPlayer=playerFirst;
-        bool cameraUpdated=false; int updates=0;
-        enemy.Late=true;
-        enemy.Update=()=>{Assert.True(cameraUpdated);order.Add("late");updates++;};
+        engine.UpdatePlayerWeaponsAfterPlayer = playerFirst;
+        bool cameraUpdated = false;
+        int updates = 0;
+        enemy.Late = true;
+        enemy.Update = () => { Assert.True(cameraUpdated); order.Add("late"); updates++; };
         engine.AdvanceEntityControllers(false);
-        Assert.Equal(new[]{"player"},order);
-        cameraUpdated=true;order.Add("camera");
+        Assert.Equal(new[] { "player" }, order);
+        cameraUpdated = true;
+        order.Add("camera");
         engine.AdvanceAfterCameraControllers(false);
-        Assert.Equal(new[]{"player","camera","late"},order);Assert.Equal(1,updates);
+        Assert.Equal(new[] { "player", "camera", "late" }, order);
+        Assert.Equal(1, updates);
     }
 
     [Fact]
     public void CameraDependentEffectsWaitForTheirOwnInitializationPhase()
     {
-        LateEffect effect=engine.Entities.Create<LateEffect>(new { Late=true });
-        effect.SpawnAction=()=>order.Add("initialize-after-camera");effect.Spawn();
+        LateEffect effect = engine.Entities.Create<LateEffect>(new
+        {
+            Late = true
+        });
+        effect.SpawnAction = () => order.Add("initialize-after-camera");
+        effect.Spawn();
         engine.AdvanceEntityControllers(false);
-        Assert.False(effect.Alive);Assert.True(effect.Spawning);
-        order.Add("camera");engine.AdvanceAfterCameraControllers(false);
-        Assert.True(effect.Alive);Assert.False(effect.Spawning);Assert.Equal(0,effect.Updates);
-        Assert.Equal(new[]{"enemy","player","camera","initialize-after-camera"},order);
-        engine.AdvanceEntityControllers(false);Assert.Equal(0,effect.Updates);
-        engine.AdvanceAfterCameraControllers(false);Assert.Equal(1,effect.Updates);Assert.Equal(1,effect.Initializations);
+        Assert.False(effect.Alive);
+        Assert.True(effect.Spawning);
+        order.Add("camera");
+        engine.AdvanceAfterCameraControllers(false);
+        Assert.True(effect.Alive);
+        Assert.False(effect.Spawning);
+        Assert.Equal(0, effect.Updates);
+        Assert.Equal(new[] { "enemy", "player", "camera", "initialize-after-camera" }, order);
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(0, effect.Updates);
+        engine.AdvanceAfterCameraControllers(false);
+        Assert.Equal(1, effect.Updates);
+        Assert.Equal(1, effect.Initializations);
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void CameraDependentSpriteInitializationRespectsFrozenExceptions(bool exempt)
     {
-        LateEffect effect=engine.Entities.Create<LateEffect>(new { Late=true });effect.Spawn();
-        if(exempt) ((EntitySet<Sprite>)typeof(BaseEngine).GetField("freezingSpriteExceptions",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(engine)!).Add(effect);
-        engine.AdvanceEntityControllers(true);engine.AdvanceAfterCameraControllers(true);
-        Assert.Equal(exempt,effect.Alive);Assert.Equal(!exempt,effect.Spawning);
-        Assert.Equal(exempt ? 1 : 0,effect.Initializations);Assert.Equal(0,effect.Updates);
+        LateEffect effect = engine.Entities.Create<LateEffect>(new
+        {
+            Late = true
+        });
+        effect.Spawn();
+        if (exempt)
+            ((EntitySet<Sprite>) typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!).Add(effect);
+        engine.AdvanceEntityControllers(true);
+        engine.AdvanceAfterCameraControllers(true);
+        Assert.Equal(exempt, effect.Alive);
+        Assert.Equal(!exempt, effect.Spawning);
+        Assert.Equal(exempt ? 1 : 0, effect.Initializations);
+        Assert.Equal(0, effect.Updates);
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void FrozenSpritesRetainTheExceptionFilter(bool playerExempt)
     {
         engine.UpdatePlayerWeaponsAfterPlayer = true;
         if (playerExempt)
-            ((EntitySet<Sprite>)typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.Instance | BindingFlags.NonPublic)!
+            ((EntitySet<Sprite>) typeof(BaseEngine).GetField("freezingSpriteExceptions", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .GetValue(engine)!).Add(player);
-        Shot shot = engine.Entities.Create<Shot>(); shot.SetShooter(player); shot.Spawn();
+        Shot shot = engine.Entities.Create<Shot>();
+        shot.SetShooter(player);
+        shot.Spawn();
         engine.AdvanceEntityControllers(spritesFrozen: true);
         Assert.Equal(playerExempt ? new[] { "player", "enemy" } : new[] { "enemy" }, order);
         Assert.True(shot.Spawning);
@@ -271,17 +439,22 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)] [InlineData(false)]
+    [InlineData(true)]
+    [InlineData(false)]
     public void PlayerFreezeTransitionsAffectTheFollowingWeaponOnTheSameUpdate(bool freezing)
     {
-        engine.UpdatePlayerWeaponsAfterPlayer=true;
-        Shot shot=engine.Entities.Create<Shot>();shot.SetShooter(player);shot.Alive=true;alive.Add(shot);
-        shot.Update=()=>order.Add("shot");
-        if(!freezing)engine.FreezeSprites(player);
-        player.Update=()=>{order.Add("player");if(freezing)engine.FreezeSprites(player);else engine.UnfreezeSprites();};
-        engine.AdvanceEntityControllers(spritesFrozen:!freezing);
-        Assert.Equal(freezing?0:1,shot.Updates);
-        Assert.Equal(freezing,engine.FreezingSprites);
+        engine.UpdatePlayerWeaponsAfterPlayer = true;
+        Shot shot = engine.Entities.Create<Shot>();
+        shot.SetShooter(player);
+        shot.Alive = true;
+        alive.Add(shot);
+        shot.Update = () => order.Add("shot");
+        if (!freezing)
+            engine.FreezeSprites(player);
+        player.Update = () => { order.Add("player"); if (freezing) engine.FreezeSprites(player); else engine.UnfreezeSprites(); };
+        engine.AdvanceEntityControllers(spritesFrozen: !freezing);
+        Assert.Equal(freezing ? 0 : 1, shot.Updates);
+        Assert.Equal(freezing, engine.FreezingSprites);
     }
 
     [Fact]
@@ -297,7 +470,9 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
         {
             order.Add("player");
             Shot shot = engine.Entities.Create<Shot>();
-            shot.SetShooter(player); shot.Update = () => order.Add("shot"); shot.Spawn();
+            shot.SetShooter(player);
+            shot.Update = () => order.Add("shot");
+            shot.Spawn();
         };
         engine.AdvanceEntityControllers(false);
         Assert.Equal(new[] { "before", "player", "motion", "after", "shot", "enemy" }, order);
@@ -308,33 +483,40 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     {
         var first = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
         var second = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
-        Assert.Same(first, second); Assert.Same(first.Pool, second.Pool);
+        Assert.Same(first, second);
+        Assert.Same(first.Pool, second.Pool);
         Assert.Single(engine.Entities.OfType<SnesObjectPoolController>());
         Assert.Single(engine.spawnedEntities);
         Assert.Throws<InvalidOperationException>(() => SnesObjectPoolController.GetOrCreate(engine, 0x1838, 32, 2));
         Assert.Throws<ArgumentOutOfRangeException>(() => SnesObjectPoolController.GetOrCreate(engine, -1, 32, 40));
     }
 
-    private void Set(string field, object value) => typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    private void Set(string field, object value)
+    {
+        typeof(BaseEngine).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    }
 
     [Fact]
     public void SparseEntitySetCopyPreservesDistinctEntitiesAndDestinationBounds()
     {
-        engine.Entities.Create<Observer>(); engine.Entities.Create<Observer>();
+        engine.Entities.Create<Observer>();
+        engine.Entities.Create<Observer>();
         Observer last = engine.Entities.Create<Observer>();
         alive.Add(last);
         Assert.Equal(new Entity[] { enemy, player, last }, alive.ToArray());
         var target = new Entity[5];
-        ((ICollection<Entity>)alive).CopyTo(target, 1);
-        Assert.Null(target[0]); Assert.Null(target[4]);
+        ((ICollection<Entity>) alive).CopyTo(target, 1);
+        Assert.Null(target[0]);
+        Assert.Null(target[4]);
         Assert.Equal(new Entity[] { enemy, player, last }, target[1..4]);
-        Assert.Throws<ArgumentNullException>(() => ((ICollection<Entity>)alive).CopyTo(null!, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ((ICollection<Entity>)alive).CopyTo(target, -1));
-        Assert.Throws<ArgumentException>(() => ((ICollection<Entity>)alive).CopyTo(new Entity[2], 0));
+        Assert.Throws<ArgumentNullException>(() => ((ICollection<Entity>) alive).CopyTo(null!, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ((ICollection<Entity>) alive).CopyTo(target, -1));
+        Assert.Throws<ArgumentException>(() => ((ICollection<Entity>) alive).CopyTo(new Entity[2], 0));
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void LateStageControllerRunsAfterPlayerAndActorsRegardlessOfAllocation(bool explicitWeaponPhase)
     {
         // The earlier-allocated entity represents a small-pool stage controller.
@@ -366,13 +548,21 @@ public sealed class PlayerWeaponSchedulingTests : IDisposable
     public void ActorAiSeesCompletedPlayerAndWeaponMotionWithoutADuplicateLateUpdate()
     {
         engine.UpdatePlayerPhysicsBeforeActors = true;
-        Shot shot = engine.Entities.Create<Shot>(); shot.SetShooter(player); shot.Alive = true; alive.Add(shot);
+        Shot shot = engine.Entities.Create<Shot>();
+        shot.SetShooter(player);
+        shot.Alive = true;
+        alive.Add(shot);
         player.Complete = () => order.Add("player-motion");
-        shot.Update = () => order.Add("shot"); shot.Complete = () => order.Add("shot-motion");
+        shot.Update = () => order.Add("shot");
+        shot.Complete = () => order.Add("shot-motion");
         engine.AdvanceEntityControllers(spritesFrozen: false);
         Assert.Equal(new[] { "player", "player-motion", "shot", "shot-motion", "enemy" }, order);
-        engine.CompleteEntityPostThink(player); engine.CompleteEntityPostThink(shot);
+        engine.CompleteEntityPostThink(player);
+        engine.CompleteEntityPostThink(shot);
         Assert.Equal(5, order.Count);
     }
-    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    public void Dispose()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    }
 }

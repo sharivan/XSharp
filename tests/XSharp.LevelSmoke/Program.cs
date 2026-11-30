@@ -15,9 +15,10 @@ internal static class Program
     {
         try
         {
-            if (args.Any(arg => arg.StartsWith("--native-sdl="))) return SdlNativePauseMenuSmoke.Run(args);
+            if (args.Any(arg => arg.StartsWith("--native-sdl=")))
+                return SdlNativePauseMenuSmoke.Run(args);
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
-            ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort)0;
+            ushort point = args.Length > 1 ? ushort.Parse(args[1]) : (ushort) 0;
             string? capturePath = args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture
                 ? Path.GetFullPath(capture[10..]) : null;
             const string sandboxOption = "--sandbox-level-selector=";
@@ -43,28 +44,38 @@ internal static class Program
             bool campaign = args.Contains("--campaign") || nativeMenuSmoke && !args.Contains("--session-inventory");
             GameManager manager = args.Contains("--native-stage-exit") ? new NativePauseMenuSmoke.ExitCampaign(level) : campaign ? new CampaignGameManager("XSharp.CampaignSmoke", new[] { level }, level.Id) { InitialCheckpoint = point } : file == null ? new DemoGameManager("XSharp.PenguinDemo", level) { InitialCheckpoint = point } : new LevelTestGameManager(level) { InitialCheckpoint = point };
             using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
-            if (args.Contains("--native-responsive")) form.ClientSize = new System.Drawing.Size(1280, 720);
-            dynamic init = new ExpandoObject(); init.control = form;
-            string[] assetAssemblies=args.Where(a=>a.StartsWith("--asset-package=")).Select(a=>Path.GetFullPath(a[16..])).ToArray();
+            if (args.Contains("--native-responsive"))
+                form.ClientSize = new System.Drawing.Size(1280, 720);
+            dynamic init = new ExpandoObject();
+            init.control = form;
+            string[] assetAssemblies = args.Where(a => a.StartsWith("--asset-package=")).Select(a => Path.GetFullPath(a[16..])).ToArray();
             const string profileOption = "--player-profile-asset=";
             string? profileAsset = args.FirstOrDefault(a => a.StartsWith(profileOption))?[profileOption.Length..];
             bool pauseEquipment = args.Contains("--pause-equipment");
             bool packagedEquipment = pauseEquipment && profileAsset != null;
-            Action<BaseEngine> configure=host=>
+            Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if(args.Contains("--scripting")) ScriptingSmoke.Configure(host);
-                if(args.Contains("--original-object-slots"))host.UseOriginalObjectSlots=true;
-                foreach (string path in assetAssemblies) host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
+                if (args.Contains("--scripting"))
+                    ScriptingSmoke.Configure(host);
+                if (args.Contains("--original-object-slots"))
+                    host.UseOriginalObjectSlots = true;
+                foreach (string path in assetAssemblies)
+                    host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
                 if (args.Contains("--demo-native-menu") || args.Contains("--demo-native-music"))
                 {
-                    var player = host.PlayerProfile; var physics = host.PlayerPhysics; var buster = host.PlayerBuster; var audio = host.CommonAudio;
+                    var player = host.PlayerProfile;
+                    var physics = host.PlayerPhysics;
+                    var buster = host.PlayerBuster;
+                    var audio = host.CommonAudio;
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePauseMenu(host);
                     if (host.PlayerProfile != player || host.PlayerPhysics != physics || host.PlayerBuster != buster || host.CommonAudio != audio)
                         throw new InvalidOperationException("The demo menu changed gameplay profiles.");
                 }
-                if (nativeMenuSmoke) NativePauseMenuSmoke.Configure(host, nativeMenuGame);
-                if (nativeMenuSmoke && args.Contains("--native-zero-parts")) NativePauseMenuSmoke.ConfigureZeroParts(host);
+                if (nativeMenuSmoke)
+                    NativePauseMenuSmoke.Configure(host, nativeMenuGame);
+                if (nativeMenuSmoke && args.Contains("--native-zero-parts"))
+                    NativePauseMenuSmoke.ConfigureZeroParts(host);
                 if (packagedEquipment)
                 {
                     host.ApplyPlayerProfileAsset(profileAsset!, weapon => weapon.Id == "fixture" ? new(
@@ -75,14 +86,16 @@ internal static class Program
                 else if (profileAsset != null)
                     host.ApplyPlayerProfileAsset(profileAsset);
 
-                if (level.PrepareSubTanks) host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
+                if (level.PrepareSubTanks)
+                    host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
                 if (pauseEquipment && !packagedEquipment)
                 {
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
                     host.RegisterSpecialWeapon(new("spark", "Spark", 5, 2), _ => true);
                 }
             };
-            if (args.Contains("--controller-hotplug")) controllerSmokeProvider = new();
+            if (args.Contains("--controller-hotplug"))
+                controllerSmokeProvider = new();
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
             {
                 new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
@@ -93,110 +106,185 @@ internal static class Program
             var engine = BaseEngine.Engine;
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
-            for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
-            if (args.Contains("--hornet-spawn")) return HornetSpawnSmoke.Run(engine, capturePath);
-            if (args.Contains("--sea-canthller")) return SeaCanthllerSmoke.Run(engine);
-            for (int tick = 0; tick < 420; tick++) BaseEngine.RunSingleFrame();
-            if (!engine.Player.Alive) throw new InvalidOperationException("The player did not survive normal level startup.");
-            if (args.Contains("--lift-thrusters")) return LiftPlatformThrusterSmoke.Run(engine);
-            if (controllerSmokeProvider != null) return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
-            if (args.Contains("--native-event-activation")) return NativeEventActivationSmoke.Run(engine);
-            if (args.Contains("--persistent-collectibles")) return PersistentCollectiblesSmoke.Run(engine);
-            if (args.Contains("--x2-giga-crush")) return X2GigaCrushSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys,capturePath);
-            if (args.Contains("--x3-hyper-charge")) return X3HyperChargeSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
-            if (args.Contains("--x3-buster-trails")) return X3BusterTrailSmoke.Run(engine, capturePath);
-            if (args.Contains("--x3-helmet-recovery")) return X3HelmetRecoverySmoke.Run(engine, capturePath);
-            if (args.Contains("--x1-armor-terrain")) return X1ArmorTerrainSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
-            if (args.Contains("--demo-native-music")) return NativePauseMenuSmoke.RunMusic(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
-            if (args.Contains("--demo-native-menu")) return NativePauseMenuSmoke.RunDemoDefault(engine,
-                keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
-            if (nativeMenuSmoke && args.Contains("--native-zero-parts")) return NativePauseMenuSmoke.RunZeroParts(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
-            if (nativeMenuSmoke && args.Contains("--native-responsive")) return NativePauseMenuSmoke.RunResponsive(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,capturePath,
-                callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
-            if (nativeMenuSmoke && args.Contains("--native-scene-brightness")) return NativePauseMenuSmoke.RunSceneBrightness(engine,
-                keys=>((ScriptedLevelEngine)engine).Input=keys,callback=>((ScriptedLevelEngine)engine).BeforePresent=callback);
-            if (nativeMenuSmoke && args.Contains("--native-resource-timing")) return NativePauseMenuSmoke.RunResourceTiming(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
-            if (nativeMenuSmoke && args.Contains("--native-brightness")) return NativePauseMenuSmoke.RunBrightness(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
-            if (nativeMenuSmoke && args.Contains("--native-opening-input")) return NativePauseMenuSmoke.RunOpeningInput(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,nativeMenuGame);
-            if (nativeMenuSmoke && args.Contains("--native-stage-exit")) return NativePauseMenuSmoke.RunStageExit(engine,keys => ((ScriptedLevelEngine)engine).Input=keys,nativeMenuGame);
-            if (nativeMenuSmoke && args.Contains("--native-empty-reserve")) return NativePauseMenuSmoke.RunEmptyReserve(engine,keys => ((ScriptedLevelEngine)engine).Input=keys);
-            if (nativeMenuSmoke) return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath, nativeMenuGame);
-            if (args.Contains("--console") || args.Contains("--console-interactive")) return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
-            if (args.Contains("--scripting")) return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--player-capture")) return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--command-dash")) return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--x1-arm-muzzle")) return X1ArmMuzzleSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--x2-item-tracer")) return X2ItemTracerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--flamer")) return FlamerSmoke.Run(engine);
-            if (args.Contains("--ground-sine-faller")) return GroundSineFallerSmoke.Run(engine);
-            if (args.Contains("--entity-io")) return EntityOutputSmoke.Run(engine);
+            for (int channel = 0; channel < 8; channel++)
+                engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--hornet-spawn"))
+                return HornetSpawnSmoke.Run(engine, capturePath);
+            if (args.Contains("--sea-canthller"))
+                return SeaCanthllerSmoke.Run(engine);
+            for (int tick = 0; tick < 420; tick++)
+                BaseEngine.RunSingleFrame();
+            if (!engine.Player.Alive)
+                throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--lift-thrusters"))
+                return LiftPlatformThrusterSmoke.Run(engine);
+            if (controllerSmokeProvider != null)
+                return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
+            if (args.Contains("--native-event-activation"))
+                return NativeEventActivationSmoke.Run(engine);
+            if (args.Contains("--persistent-collectibles"))
+                return PersistentCollectiblesSmoke.Run(engine);
+            if (args.Contains("--x2-giga-crush"))
+                return X2GigaCrushSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath);
+            if (args.Contains("--x3-hyper-charge"))
+                return X3HyperChargeSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--x3-buster-trails"))
+                return X3BusterTrailSmoke.Run(engine, capturePath);
+            if (args.Contains("--x3-helmet-recovery"))
+                return X3HelmetRecoverySmoke.Run(engine, capturePath);
+            if (args.Contains("--x1-armor-terrain"))
+                return X1ArmorTerrainSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--demo-native-music"))
+                return NativePauseMenuSmoke.RunMusic(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--demo-native-menu"))
+                return NativePauseMenuSmoke.RunDemoDefault(engine,
+                keys => ((ScriptedLevelEngine) engine).Input = keys, callback => ((ScriptedLevelEngine) engine).BeforePresent = callback);
+            if (nativeMenuSmoke && args.Contains("--native-zero-parts"))
+                return NativePauseMenuSmoke.RunZeroParts(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (nativeMenuSmoke && args.Contains("--native-responsive"))
+                return NativePauseMenuSmoke.RunResponsive(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath,
+                callback => ((ScriptedLevelEngine) engine).BeforePresent = callback);
+            if (nativeMenuSmoke && args.Contains("--native-scene-brightness"))
+                return NativePauseMenuSmoke.RunSceneBrightness(engine,
+                keys => ((ScriptedLevelEngine) engine).Input = keys, callback => ((ScriptedLevelEngine) engine).BeforePresent = callback);
+            if (nativeMenuSmoke && args.Contains("--native-resource-timing"))
+                return NativePauseMenuSmoke.RunResourceTiming(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (nativeMenuSmoke && args.Contains("--native-brightness"))
+                return NativePauseMenuSmoke.RunBrightness(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (nativeMenuSmoke && args.Contains("--native-opening-input"))
+                return NativePauseMenuSmoke.RunOpeningInput(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, nativeMenuGame);
+            if (nativeMenuSmoke && args.Contains("--native-stage-exit"))
+                return NativePauseMenuSmoke.RunStageExit(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, nativeMenuGame);
+            if (nativeMenuSmoke && args.Contains("--native-empty-reserve"))
+                return NativePauseMenuSmoke.RunEmptyReserve(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (nativeMenuSmoke)
+                return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath, nativeMenuGame);
+            if (args.Contains("--console") || args.Contains("--console-interactive"))
+                return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
+            if (args.Contains("--scripting"))
+                return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--player-capture"))
+                return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--command-dash"))
+                return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--x1-arm-muzzle"))
+                return X1ArmMuzzleSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--x2-item-tracer"))
+                return X2ItemTracerSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--flamer"))
+                return FlamerSmoke.Run(engine);
+            if (args.Contains("--ground-sine-faller"))
+                return GroundSineFallerSmoke.Run(engine);
+            if (args.Contains("--entity-io"))
+                return EntityOutputSmoke.Run(engine);
             if (args.Contains("--authoring"))
             {
                 var timer = engine.Entities.OfType<XSharp.Engine.Entities.Logical.LogicalTimer>().Single(t => t.TargetName == "training_timer");
                 if (timer.Enabled || engine.EntityOutputs.PendingCount != 0 || engine.Console.Lines.Count(l => l.Text.Contains("Snow Training: authored entity outputs are running.")) != 1)
                     throw new InvalidOperationException("The authored timer/console/once/disable chain did not execute exactly once.");
-                for (int channel = 0; channel < 8; channel++) if (engine.GetSoundChannelByIndex(channel) is not XSharp.Engine.Sound.NAudioSoundChannel { Muted: true, OutputVolume: 0 })
-                    throw new InvalidOperationException("The authoring smoke became audible.");
+                for (int channel = 0; channel < 8; channel++)
+                    if (engine.GetSoundChannelByIndex(channel) is not XSharp.Engine.Sound.NAudioSoundChannel { Muted: true, OutputVolume: 0 })
+                        throw new InvalidOperationException("The authoring smoke became audible.");
                 Console.WriteLine("Authored Snow Training: native startup, exactly one console output, self-disable and empty pending queue passed after 420 muted frames.");
                 return 0;
             }
-            if (args.Contains("--armor-capsule-acquisition")) return ArmorCapsuleAcquisitionSmoke.Run(engine);
+            if (args.Contains("--armor-capsule-acquisition"))
+                return ArmorCapsuleAcquisitionSmoke.Run(engine);
             if (args.Contains("--spawn-landing"))
             {
                 if (engine.Player.PlayerSpawning || !engine.Player.Standing || !engine.Player.Landed || engine.Player.Velocity.Y != 0)
                     throw new InvalidOperationException($"Level startup did not complete teleport landing: origin={engine.Player.Origin}, velocity={engine.Player.Velocity}, spawning={engine.Player.PlayerSpawning}, landed={engine.Player.Landed}.");
-                Console.WriteLine(JsonSerializer.Serialize(new { spawnLanding = true, standalone = engine.ROMPath == null,
-                    checkpoint = engine.CurrentCheckpoint.Point, x = (double)engine.Player.Origin.X, y = (double)engine.Player.Origin.Y,
-                    feet = (double)engine.Player.CollisionBox.Bottom, profile = engine.Player.Physics.Name }));
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    spawnLanding = true,
+                    standalone = engine.ROMPath == null,
+                    checkpoint = engine.CurrentCheckpoint.Point,
+                    x = (double) engine.Player.Origin.X,
+                    y = (double) engine.Player.Origin.Y,
+                    feet = (double) engine.Player.CollisionBox.Bottom,
+                    profile = engine.Player.Physics.Name
+                }));
                 return 0;
             }
-            if (sandboxAssets != null) return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
-            if (args.Contains("--pararoid-s38")) return PararoidS38Smoke.Run(engine, capturePath);
-            if (args.Contains("--hanged-reploid")) return HangedReploidSmoke.Run(engine, capturePath);
-            if (args.Contains("--hanged-head")) return HangedReploidHeadSmoke.Run(engine, capturePath);
-            if (args.Contains("--disk-boy")) return DiskBoySmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-fragments")) return CannonDriverFragmentSmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-trail")) return CannonDriverTrailSmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-heavy")) return CannonDriverHeavySmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-light")) return CannonDriverLightSmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-body")) return CannonDriverBodySmoke.Run(engine,capturePath);
-            if (args.Contains("--cannon-driver-ambient")) return CannonDriverAmbientSmoke.Run(engine,capturePath);
-            if (args.Contains("--amenhopper-splash")) return AmenhopperSplashSmoke.Run(engine,capturePath);
-            if (args.Contains("--amenhopper-body")) return AmenhopperBodySmoke.Run(engine);
-            if (args.Contains("--amenhopper-terrain")) return AmenhopperTerrainSmoke.Run(engine);
-            if (args.Contains("--pararoid-v1")) return PararoidV1Smoke.Run(engine, capturePath);
-            if (args.Contains("--pararoid-r5")) return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
-            if (args.Contains("--garakuta")) return GarakutaRobotSmoke.Run(engine, capturePath);
-            if (args.Contains("--idle-unreviewed")) return UnreviewedIdleSmoke.Run(engine);
+            if (sandboxAssets != null)
+                return SandboxSelectionSmoke.Run(form, engine, sandboxAssets);
+            if (args.Contains("--pararoid-s38"))
+                return PararoidS38Smoke.Run(engine, capturePath);
+            if (args.Contains("--hanged-reploid"))
+                return HangedReploidSmoke.Run(engine, capturePath);
+            if (args.Contains("--hanged-head"))
+                return HangedReploidHeadSmoke.Run(engine, capturePath);
+            if (args.Contains("--disk-boy"))
+                return DiskBoySmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-fragments"))
+                return CannonDriverFragmentSmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-trail"))
+                return CannonDriverTrailSmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-heavy"))
+                return CannonDriverHeavySmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-light"))
+                return CannonDriverLightSmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-body"))
+                return CannonDriverBodySmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-ambient"))
+                return CannonDriverAmbientSmoke.Run(engine, capturePath);
+            if (args.Contains("--amenhopper-splash"))
+                return AmenhopperSplashSmoke.Run(engine, capturePath);
+            if (args.Contains("--amenhopper-body"))
+                return AmenhopperBodySmoke.Run(engine);
+            if (args.Contains("--amenhopper-terrain"))
+                return AmenhopperTerrainSmoke.Run(engine);
+            if (args.Contains("--pararoid-v1"))
+                return PararoidV1Smoke.Run(engine, capturePath);
+            if (args.Contains("--pararoid-r5"))
+                return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath);
+            if (args.Contains("--garakuta"))
+                return GarakutaRobotSmoke.Run(engine, capturePath);
+            if (args.Contains("--idle-unreviewed"))
+                return UnreviewedIdleSmoke.Run(engine);
             if (level.PrepareSubTanks)
-                return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--player-jump-audio")) return CheckPlayerJumpAudio((ScriptedLevelEngine)engine, args.Contains("--jump-boots"));
-            if (pauseEquipment) return CheckPauseEquipment((ScriptedLevelEngine)engine, capturePath, packagedEquipment);
-            if (args.Contains("--buster-profile")) return BusterProfileSmoke.Run(engine);
-            if (args.Contains("--flame-pillar-native-audio")) return FlamePillarAudioSmoke.Run(engine);
-            if (args.Contains("--slidame-encounter")) return SlidameEncounterSmoke.Run(engine);
-            if (args.Contains("--jelly-seeker-native-audio")) return JellySeekerAudioSmoke.Run(engine);
-            if (args.Contains("--trapper-native-audio")) return CheckTrapperAudio(engine);
-            if (args.Contains("--local-map-state")) return CheckLocalMapState((ScriptedLevelEngine)engine);
-            if (args.Contains("--mixed-content-audio")) return CheckMixedContentAudio((ScriptedLevelEngine)engine);
-            if (args.Contains("--penguin-native-audio")) return CheckPenguinNativeAudio((ScriptedLevelEngine)engine);
-            if (args.Contains("--asset-precache")) return CheckAssetPrecache((ScriptedLevelEngine)engine);
-            if (args.Contains("--ride-armor")) return CheckRideArmor((ScriptedLevelEngine)engine, capturePath);
+                return SubTankSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--player-jump-audio"))
+                return CheckPlayerJumpAudio((ScriptedLevelEngine) engine, args.Contains("--jump-boots"));
+            if (pauseEquipment)
+                return CheckPauseEquipment((ScriptedLevelEngine) engine, capturePath, packagedEquipment);
+            if (args.Contains("--buster-profile"))
+                return BusterProfileSmoke.Run(engine);
+            if (args.Contains("--flame-pillar-native-audio"))
+                return FlamePillarAudioSmoke.Run(engine);
+            if (args.Contains("--slidame-encounter"))
+                return SlidameEncounterSmoke.Run(engine);
+            if (args.Contains("--jelly-seeker-native-audio"))
+                return JellySeekerAudioSmoke.Run(engine);
+            if (args.Contains("--trapper-native-audio"))
+                return CheckTrapperAudio(engine);
+            if (args.Contains("--local-map-state"))
+                return CheckLocalMapState((ScriptedLevelEngine) engine);
+            if (args.Contains("--mixed-content-audio"))
+                return CheckMixedContentAudio((ScriptedLevelEngine) engine);
+            if (args.Contains("--penguin-native-audio"))
+                return CheckPenguinNativeAudio((ScriptedLevelEngine) engine);
+            if (args.Contains("--asset-precache"))
+                return CheckAssetPrecache((ScriptedLevelEngine) engine);
+            if (args.Contains("--ride-armor"))
+                return CheckRideArmor((ScriptedLevelEngine) engine, capturePath);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
-                return CheckBossRoom((ScriptedLevelEngine)engine, capturePath, args.Contains("--boss-victory"));
+                return CheckBossRoom((ScriptedLevelEngine) engine, capturePath, args.Contains("--boss-victory"));
             if (capturePath != null)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
-                using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                using var surface = ((DX9Engine) engine).Device.GetRenderTarget(0);
                 SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
             }
             if (file == null)
             {
                 engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
                 var doorScene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                if (doorScene.GetMapFrom((240, 112)).ID != 0x176) throw new InvalidOperationException("Penguin door-open logic did not use the native map IDs.");
+                if (doorScene.GetMapFrom((240, 112)).ID != 0x176)
+                    throw new InvalidOperationException("Penguin door-open logic did not use the native map IDs.");
                 engine.DispatchLevelScriptEvent("OnBossDoorClosed", XSharp.Scripting.ScriptValue.From(true));
-                if (doorScene.GetMapFrom((240, 112)).ID != 0x172) throw new InvalidOperationException("Penguin door-close logic did not restore its authored map.");
+                if (doorScene.GetMapFrom((240, 112)).ID != 0x172)
+                    throw new InvalidOperationException("Penguin door-close logic did not restore its authored map.");
             }
             var alternatives = engine.CurrentLevelPackage.AvailableResourceStates.Where(s => s != engine.CurrentResourceState).ToArray();
             if (alternatives.Length > 0)
@@ -206,8 +294,11 @@ internal static class Program
                 var originalCollision = terrain.CollisionData;
                 terrain.CollisionData = originalCollision == XSharp.Engine.Collision.CollisionData.NONE
                     ? XSharp.Engine.Collision.CollisionData.SOLID : XSharp.Engine.Collision.CollisionData.NONE;
-                var expectedCollision = terrain.CollisionData; var origin = engine.Player.Origin;
-                engine.ObjectTile = alternate.ObjectTile; engine.BackgroundTile = alternate.BackgroundTile; engine.Palette = alternate.Palette;
+                var expectedCollision = terrain.CollisionData;
+                var origin = engine.Player.Origin;
+                engine.ObjectTile = alternate.ObjectTile;
+                engine.BackgroundTile = alternate.BackgroundTile;
+                engine.Palette = alternate.Palette;
                 if (engine.CurrentResourceState != alternate || engine.Player.Origin != origin || terrain.CollisionData != expectedCollision ||
                     !ReferenceEquals(terrain, engine.World.ForegroundLayout.GetMapByID(1)))
                     throw new InvalidOperationException("Changing imported resources reset live geometry or entities.");
@@ -218,42 +309,67 @@ internal static class Program
                 var heartOrigin = engine.Player.Origin + (0, -16);
                 var initialCapacity = engine.HealthCapacity;
                 engine.AddHeartTank(heartOrigin);
-                for (int tick = 0; tick < 180; tick++) BaseEngine.RunSingleFrame();
+                for (int tick = 0; tick < 180; tick++)
+                    BaseEngine.RunSingleFrame();
                 if (campaignManager.Context.HeartTanks.Count != 1 || engine.HealthCapacity != initialCapacity + 2)
                     throw new InvalidOperationException("Heart collection did not update campaign progress and player capacity.");
                 engine.AddSubTank(engine.Player.Origin + (3, -16));
-                for (int tick = 0; tick < 120; tick++) BaseEngine.RunSingleFrame();
+                for (int tick = 0; tick < 120; tick++)
+                    BaseEngine.RunSingleFrame();
                 if (campaignManager.Context.SubTanks.Count != 1 || campaignManager.Context.SubTankEnergy.Count != 1)
                     throw new InvalidOperationException("Sub-tank collection did not update campaign inventory.");
                 var repeated = engine.AddHeartTank(heartOrigin);
-                for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+                for (int tick = 0; tick < 2; tick++)
+                    BaseEngine.RunSingleFrame();
                 if (engine.HealthCapacity != initialCapacity + 2 || campaignManager.Context.HeartTanks.Count != 1)
                     throw new InvalidOperationException("A previously collected heart was granted twice.");
                 campaignManager.Context.Armor = ArmorParts.Legs;
                 campaignManager.CompleteStage("previous-stage");
                 int previousLives = campaignManager.Context.Lives;
                 campaignManager.OnPlayerDeath(engine, engine.Player);
-                if (campaignManager.Context.Lives != previousLives - 1) throw new InvalidOperationException("Campaign death did not consume a contextual life.");
+                if (campaignManager.Context.Lives != previousLives - 1)
+                    throw new InvalidOperationException("Campaign death did not consume a contextual life.");
             }
             manager.Context.Lives = 5;
             using var saved = new MemoryStream();
-            using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
-            var before = engine.Player.Origin; var resources = (engine.ObjectTile, engine.BackgroundTile, engine.Palette);
-            manager.Context.Lives = 1; saved.Position = 0;
-            using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+            using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+                engine.Serialize(writer);
+            var before = engine.Player.Origin;
+            var resources = (engine.ObjectTile, engine.BackgroundTile, engine.Palette);
+            manager.Context.Lives = 1;
+            saved.Position = 0;
+            using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+                engine.Deserialize(reader);
             if (manager.Context.Lives != 5 || engine.Player.Origin != before || resources != (engine.ObjectTile, engine.BackgroundTile, engine.Palette))
                 throw new InvalidOperationException("Level/session save-state continuation changed context, position or resources.");
             if (manager is CampaignGameManager restoredCampaign &&
                 (restoredCampaign.Context.HeartTanks.Count != 1 || restoredCampaign.Context.SubTanks.Count != 1 ||
                  restoredCampaign.Context.Armor != ArmorParts.Legs || !restoredCampaign.Context.CompletedStages.Contains("previous-stage")))
                 throw new InvalidOperationException("Campaign inventory/progression did not survive state restoration.");
-            if (level.Loaded != 2 || level.Unloaded != 1) throw new InvalidOperationException("Authored level lifecycle was not restored consistently.");
-            for (int tick = 0; tick < 5; tick++) BaseEngine.RunSingleFrame();
-            string report = JsonSerializer.Serialize(new { game = engine.CurrentGame.ToString(), level = level.Id,
-                checkpoint = point, campaign, engine.FrameCounter, playerAlive = engine.Player.Alive, playerX = (double)engine.Player.Origin.X,
-                playerY = (double)engine.Player.Origin.Y, lives = manager.Context.Lives, standalone = engine.ROMPath == null, stateRoundTrip = true, resourceSwitch = true, authoredLifecycle = true, authoredDoorLogic = file == null });
+            if (level.Loaded != 2 || level.Unloaded != 1)
+                throw new InvalidOperationException("Authored level lifecycle was not restored consistently.");
+            for (int tick = 0; tick < 5; tick++)
+                BaseEngine.RunSingleFrame();
+            string report = JsonSerializer.Serialize(new
+            {
+                game = engine.CurrentGame.ToString(),
+                level = level.Id,
+                checkpoint = point,
+                campaign,
+                engine.FrameCounter,
+                playerAlive = engine.Player.Alive,
+                playerX = (double) engine.Player.Origin.X,
+                playerY = (double) engine.Player.Origin.Y,
+                lives = manager.Context.Lives,
+                standalone = engine.ROMPath == null,
+                stateRoundTrip = true,
+                resourceSwitch = true,
+                authoredLifecycle = true,
+                authoredDoorLogic = file == null
+            });
             BaseEngine.DisposeEngine();
-            if (level.Unloaded != 2) throw new InvalidOperationException("Authored level was not unloaded on engine disposal.");
+            if (level.Unloaded != 2)
+                throw new InvalidOperationException("Authored level was not unloaded on engine disposal.");
             Console.WriteLine(report);
             return 0;
         }
@@ -263,24 +379,30 @@ internal static class Program
     private static int CheckLocalMapState(ScriptedLevelEngine engine)
     {
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        var sounds = (System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         var probes = new List<(bool Background, Vector Point, int Original, int Replacement, Vector[] Aliases)>();
         foreach (bool background in new[] { false, true })
         {
-            var layout = background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
-            var cells = new List<Vector>(); XSharp.Engine.World.Map? original = null;
+            var layout = background ? (XSharp.Engine.World.Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var cells = new List<Vector>();
+            XSharp.Engine.World.Map? original = null;
             for (int row = 0; row < layout.MapRowCount && cells.Count < 4; row++)
                 for (int col = 0; col < layout.MapColCount && cells.Count < 4; col++)
                 {
-                    Vector point = (col * 16, row * 16); var map = layout.GetMapFrom(point);
-                    if (map == null) continue;
+                    Vector point = (col * 16, row * 16);
+                    var map = layout.GetMapFrom(point);
+                    if (map == null)
+                        continue;
                     original ??= map;
-                    if (ReferenceEquals(original, map)) cells.Add(point);
+                    if (ReferenceEquals(original, map))
+                        cells.Add(point);
                 }
-            if (original == null || cells.Count < 2) throw new InvalidOperationException("The smoke stage lacks repeated prepared maps.");
+            if (original == null || cells.Count < 2)
+                throw new InvalidOperationException("The smoke stage lacks repeated prepared maps.");
             var replacement = layout.GetMapByID(original.ID == 0 ? 1 : 0);
-            if (replacement == null) throw new InvalidOperationException("Missing prepared replacement map.");
+            if (replacement == null)
+                throw new InvalidOperationException("Missing prepared replacement map.");
             layout.SetMapLocal(cells[0], replacement);
             if (!ReferenceEquals(layout.GetMapFrom(cells[0]), replacement) || cells.Skip(1).Any(p => !ReferenceEquals(layout.GetMapFrom(p), original)))
                 throw new InvalidOperationException("A local map patch changed another placed cell.");
@@ -288,18 +410,21 @@ internal static class Program
         }
         using var saved = new MemoryStream();
         bool authoredDoor = engine.CurrentLevelDefinition.Id == "X1/Penguin";
-        if (authoredDoor) engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
-        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        if (authoredDoor)
+            engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
         foreach (var p in probes)
         {
-            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var layout = p.Background ? (XSharp.Engine.World.Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
             layout.SetMapLocal(p.Point, layout.GetMapByID(p.Original));
         }
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+            engine.Deserialize(reader);
         foreach (var p in probes)
         {
-            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var layout = p.Background ? (XSharp.Engine.World.Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
             if (layout.GetMapFrom(p.Point)?.ID != p.Replacement || p.Aliases.Any(point => layout.GetMapFrom(point)?.ID != p.Original))
                 throw new InvalidOperationException("Full state restoration lost or spread a placed-map patch.");
         }
@@ -307,23 +432,39 @@ internal static class Program
             engine.ResolveLevelMap("ForegroundTilemap", 0x176).ID)
             throw new InvalidOperationException("State restoration lost the authored open Penguin door.");
         // Strip only the new terrain envelope to exercise the existing session-v3 reader.
-        byte[] bytes = saved.ToArray(); int legacyOffset;
+        byte[] bytes = saved.ToArray();
+        int legacyOffset;
         using (var input = new MemoryStream(bytes))
         using (var serializer = new EngineBinarySerializer(input))
         {
-            if (serializer.ReadString(false) != "xsharp-state:terrain-v4") throw new InvalidOperationException("Missing terrain state header.");
-            serializer.ReadString(false); serializer.ReadString(false); legacyOffset = checked((int)input.Position);
+            if (serializer.ReadString(false) != "xsharp-state:terrain-v4")
+                throw new InvalidOperationException("Missing terrain state header.");
+            serializer.ReadString(false);
+            serializer.ReadString(false);
+            legacyOffset = checked((int) input.Position);
         }
         using (var legacy = new MemoryStream(bytes[legacyOffset..]))
-        using (var reader = new BinaryReader(legacy)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(legacy))
+            engine.Deserialize(reader);
         foreach (var p in probes)
         {
-            var layout = p.Background ? (XSharp.Engine.World.Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
-            if (layout.GetMapFrom(p.Point)?.ID != p.Original) throw new InvalidOperationException("Legacy session restoration retained a later terrain mutation.");
+            var layout = p.Background ? (XSharp.Engine.World.Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            if (layout.GetMapFrom(p.Point)?.ID != p.Original)
+                throw new InvalidOperationException("Legacy session restoration retained a later terrain mutation.");
         }
-        if (sounds.Count != soundCount || !engine.LevelAssetsPrecached) throw new InvalidOperationException("Terrain changes grew the audio cache or unsealed precache.");
-        Console.WriteLine(JsonSerializer.Serialize(new { localMapState = true, layouts = 2, isolatedAliases = true,
-            fullStateRoundTrip = true, authoredDoorState = authoredDoor, legacyV3Envelope = true, runtimeAudioCacheGrowth = false, soundCount }));
+        if (sounds.Count != soundCount || !engine.LevelAssetsPrecached)
+            throw new InvalidOperationException("Terrain changes grew the audio cache or unsealed precache.");
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            localMapState = true,
+            layouts = 2,
+            isolatedAliases = true,
+            fullStateRoundTrip = true,
+            authoredDoorState = authoredDoor,
+            legacyV3Envelope = true,
+            runtimeAudioCacheGrowth = false,
+            soundCount
+        }));
         return 0;
     }
 
@@ -332,11 +473,13 @@ internal static class Program
         if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(OriginalGame.X1) || !engine.HasNativeSoundAssets(OriginalGame.X2) || !engine.HasNativeSoundAssets(OriginalGame.X3)
             || !engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B"))
             throw new InvalidOperationException("Declared cross-game content lost its native audio bank during final level precache.");
-        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         engine.Player.MakeInvincible();
         engine.Player.Health = engine.HealthCapacity - 3;
         engine.Player.Heal(3);
-        for (int tick = 0; engine.Player.Health < engine.HealthCapacity && tick < 40; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 0; engine.Player.Health < engine.HealthCapacity && tick < 40; tick++)
+            BaseEngine.RunSingleFrame();
         var recovery = requests.Where(r => r.Action == "Health recovery tick").ToArray();
         if (engine.Player.Health != engine.HealthCapacity || recovery.Length != 3 ||
             recovery.Any(r => r.Game != engine.CurrentGame || r.Command != 0x15 || r.ChannelIndex != 0))
@@ -344,11 +487,16 @@ internal static class Program
         // These legacy actors are declared in OnLoaded, not placed by the stage loader.
         foreach (var type in new[] { typeof(XSharp.Engine.Entities.Enemies.GunVolt.GunVolt), typeof(XSharp.Engine.Entities.Enemies.BattonBoneG) })
         {
-            var legacy = (XSharp.Engine.Entities.Enemies.Enemy)engine.Entities.Create(type, new { Origin = engine.Player.Origin + (80, -24) }).Target;
-            legacy.Spawn(); BaseEngine.RunSingleFrame();
+            var legacy = (XSharp.Engine.Entities.Enemies.Enemy) engine.Entities.Create(type, new
+            {
+                Origin = engine.Player.Origin + (80, -24)
+            }).Target;
+            legacy.Spawn();
+            BaseEngine.RunSingleFrame();
             if (!legacy.Alive || legacy.CurrentAnimation == null || !engine.HasNativeSoundAssets(legacy.SoundGame))
                 throw new InvalidOperationException("A declared legacy actor reached its first spawn without prepared source-game assets.");
-            legacy.Kill(); BaseEngine.RunSingleFrame();
+            legacy.Kill();
+            BaseEngine.RunSingleFrame();
         }
         foreach (var (type, command, width, height, bullets) in new[] {
             (typeof(XSharp.Enemies.X2.SoleSolar), 0x5E, 24, 8, 1),
@@ -357,8 +505,12 @@ internal static class Program
             (typeof(XSharp.Enemies.X1.SlideCannon), 0x33, 16, 8, 1),
             (typeof(XSharp.Enemies.X3.EarthCommander), 0x13, 32, 8, 1) })
         {
-            var actor = (XSharp.Enemies.Common.ContentEnemy)engine.Entities.Create(type, new { Origin = engine.Player.Origin + (80, -16) }).Target;
-            actor.Spawn(); BaseEngine.RunSingleFrame();
+            var actor = (XSharp.Enemies.Common.ContentEnemy) engine.Entities.Create(type, new
+            {
+                Origin = engine.Player.Origin + (80, -16)
+            }).Target;
+            actor.Spawn();
+            BaseEngine.RunSingleFrame();
             int previous = requests.Count(r => r.Source == type.FullName && r.Command == command);
             typeof(XSharp.Enemies.Common.ContentEnemy).GetMethod("Fire", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .Invoke(actor, new object[] { engine.Player.Origin });
@@ -367,7 +519,8 @@ internal static class Program
             if (requests.Count(r => r.Source == type.FullName && r.Command == command) != previous + 1 || emitted.Length != bullets ||
                 emitted.Any(shot => shot.CurrentAnimation.CurrentFrameBoundingBox.Width != width || shot.CurrentAnimation.CurrentFrameBoundingBox.Height != height))
                 throw new InvalidOperationException("Primary actor sound/flight art did not match its reviewed native role.");
-            actor.Kill(); BaseEngine.RunSingleFrame();
+            actor.Kill();
+            BaseEngine.RunSingleFrame();
         }
         MoleBorerAudioSmoke.Check(engine);
         AxeMaxAudioSmoke.Check(engine);
@@ -375,8 +528,10 @@ internal static class Program
         foreach (bool rainy in new[] { false, true })
         {
             int impacts = requests.Count(request => request.Action == "Weather capsule impact");
-            XSharp.Enemies.X2.WeatherSeed seed = engine.Entities.Create<XSharp.Enemies.X2.WeatherSeed>(new {
-                Origin = engine.Player.Origin + (32, -80), Rainy = rainy
+            XSharp.Enemies.X2.WeatherSeed seed = engine.Entities.Create<XSharp.Enemies.X2.WeatherSeed>(new
+            {
+                Origin = engine.Player.Origin + (32, -80),
+                Rainy = rainy
             });
             seed.Spawn();
             for (int tick = 0; tick < 180 && requests.Count(request => request.Action == "Weather capsule impact") == impacts; tick++)
@@ -387,116 +542,182 @@ internal static class Program
             if (!engine.Entities.Any(entity => entity.GetType() == childType))
                 throw new InvalidOperationException("Mixed-content weather branch did not create its declared child type.");
         }
-        XSharp.Enemies.X3.WallCancer crab = engine.Entities.Create<XSharp.Enemies.X3.WallCancer>(new { Origin = engine.Player.Origin + (80, -8) });
-        crab.Spawn(); for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        XSharp.Enemies.X3.WallCancer crab = engine.Entities.Create<XSharp.Enemies.X3.WallCancer>(new
+        {
+            Origin = engine.Player.Origin + (80, -8)
+        });
+        crab.Spawn();
+        for (int tick = 0; tick < 2; tick++)
+            BaseEngine.RunSingleFrame();
         typeof(XSharp.Enemies.Common.ContentEnemy).GetMethod("Fire", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .Invoke(crab, new object[] { engine.Player.Origin });
-        for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 0; tick < 2; tick++)
+            BaseEngine.RunSingleFrame();
         if (requests.Count(request => request.Action == "Weather capsule impact") != 2 ||
             !requests.Any(request => request.Game == OriginalGame.X3 && request.Command == 0x47))
             throw new InvalidOperationException("Mixed-game content failed to request its original impact/volley cues.");
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+            engine.Deserialize(reader);
         if (!engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5B") ||
             !engine.PlayNativeSound(OriginalGame.X2, 0x7C, "mixed overlay restore", "LevelSmoke", "Overlay-5B"))
             throw new InvalidOperationException("Restoring a state discarded a declared non-Common audio bank.");
         if (!engine.HasNativeSoundAssets(OriginalGame.X2, "Overlay-5A") ||
             !engine.PlayNativeSound(OriginalGame.X2, 0x75, "mixed alias restore", "LevelSmoke", "Overlay-5A"))
             throw new InvalidOperationException("Restoring a state lost a prepared alias to its canonical native bank.");
-        Console.WriteLine(JsonSerializer.Serialize(new { mixedContentAudio = true, stageGame = engine.CurrentGame.ToString(),
-            weatherBranches = 2, wallCancerVolley = true, declaredLegacyActors = 2, reviewedPrimaryAttacks = 6,
-            immediateExplosionGames = 3, pendingX2ExplosionStateRoundTrip = true, overlayStateRoundTrip = true,
-            nativeContextAliasStateRoundTrip = true, moleBorerWalkingStateRoundTrip = true, engine.LevelAssetsPrecached }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            mixedContentAudio = true,
+            stageGame = engine.CurrentGame.ToString(),
+            weatherBranches = 2,
+            wallCancerVolley = true,
+            declaredLegacyActors = 2,
+            reviewedPrimaryAttacks = 6,
+            immediateExplosionGames = 3,
+            pendingX2ExplosionStateRoundTrip = true,
+            overlayStateRoundTrip = true,
+            nativeContextAliasStateRoundTrip = true,
+            moleBorerWalkingStateRoundTrip = true,
+            engine.LevelAssetsPrecached
+        }));
         return 0;
     }
 
     private static int CheckPenguinNativeAudio(ScriptedLevelEngine engine)
     {
-        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        var sounds = (System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         engine.Player.MakeInvincible();
-        XSharp.Engine.Entities.Enemies.Snowball.Snowball snow = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Snowball.Snowball>(new { Origin = engine.Player.Origin + (64, -40) });
-        snow.Spawn(); BaseEngine.RunSingleFrame();
-        snow.Break(); snow.Break();
+        XSharp.Engine.Entities.Enemies.Snowball.Snowball snow = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Snowball.Snowball>(new
+        {
+            Origin = engine.Player.Origin + (64, -40)
+        });
+        snow.Spawn();
+        BaseEngine.RunSingleFrame();
+        snow.Break();
+        snow.Break();
         if (requests.Count(r => r.Action == "Snowball breakup" && r.Command == 0x57 && r.Game == OriginalGame.X1) != 1 ||
             engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Snowball.SnowballDebrisEffect>().Count() != 10 ||
             !new[] { 4, 6, 7 }.Any(i => engine.GetSoundChannelByIndex(i).Stream.Source?.Names.Contains("Native/X1/Common/57") == true))
             throw new InvalidOperationException("Snowball breakup did not prepare its ten debris actors and native sound exactly once.");
         BaseEngine.RunSingleFrame();
-        var boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
-        boss.Origin = engine.Player.Origin + (96, -32); boss.Spawn();
-        for (int i = 0; i < 2; i++) BaseEngine.RunSingleFrame();
-        boss.Health = 32; boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.IDLE;
-        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce ice = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>(new { Shooter = boss });
-        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture sculpture = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture>(new { Shooter = boss, Origin = boss.Origin + (32, 0) });
-        ice.Spawn(); sculpture.Spawn(); BaseEngine.RunSingleFrame();
-        ice.Explode(); ice.Explode(); sculpture.Explode(); sculpture.Explode();
-        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock block = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock>(new { Attacker = boss });
-        block.Spawn(); BaseEngine.RunSingleFrame(); block.Explode(); block.Explode();
+        var boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
+        boss.Origin = engine.Player.Origin + (96, -32);
+        boss.Spawn();
+        for (int i = 0; i < 2; i++)
+            BaseEngine.RunSingleFrame();
+        boss.Health = 32;
+        boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.IDLE;
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce ice = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>(new
+        {
+            Shooter = boss
+        });
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture sculpture = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinSculpture>(new
+        {
+            Shooter = boss,
+            Origin = boss.Origin + (32, 0)
+        });
+        ice.Spawn();
+        sculpture.Spawn();
+        BaseEngine.RunSingleFrame();
+        ice.Explode();
+        ice.Explode();
+        sculpture.Explode();
+        sculpture.Explode();
+        XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock block = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinFrozenBlock>(new
+        {
+            Attacker = boss
+        });
+        block.Spawn();
+        BaseEngine.RunSingleFrame();
+        block.Explode();
+        block.Explode();
         foreach (var (action, command) in new[] { ("Penguin ice projectile break", 0x78), ("Penguin ice sculpture break", 0x4C), ("Penguin frozen block break", 0x4C) })
             if (requests.Count(r => r.Action == action && r.Command == command) != 1)
                 throw new InvalidOperationException($"{action} did not queue exactly once.");
         boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.SLIDING;
-        for (int i = 0; i < 35; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 35; i++)
+            BaseEngine.RunSingleFrame();
         if (requests.Count(r => r.Action == "Chill Penguin slide" && r.Command == 0x49) != 1)
             throw new InvalidOperationException("Penguin slide did not emit its own cue once at launch.");
         var mistProperty = boss.GetType().GetProperty("Mist", flags)!;
         object mist = mistProperty.GetValue(boss)!;
         var playMist = mist.GetType().GetMethod("Play")!;
         var stopMist = mist.GetType().GetMethod("Stop")!;
-        playMist.Invoke(mist, null); playMist.Invoke(mist, null);
+        playMist.Invoke(mist, null);
+        playMist.Invoke(mist, null);
         var storm = requests.Single(r => r.Action == "Chill Penguin snowstorm");
         var stormChannel = engine.GetSoundChannelByIndex(5);
         if (storm.Command != 0x73 || storm.ChannelIndex != 5 || !stormChannel.Playing || stormChannel.Stream.LoopPoint >= 0)
             throw new InvalidOperationException("Penguin snowstorm must request one finite clip per activation.");
         using (var stormState = new MemoryStream())
         {
-            using (var writer = new BinaryWriter(stormState, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+            using (var writer = new BinaryWriter(stormState, System.Text.Encoding.UTF8, true))
+                engine.Serialize(writer);
             stormState.Position = 0;
-            using (var reader = new BinaryReader(stormState, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(stormState, System.Text.Encoding.UTF8, true))
+                engine.Deserialize(reader);
         }
-        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
+        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
         mist = mistProperty.GetValue(boss)!;
         if (!stormChannel.Playing || !stormChannel.Stream.Source.Names.Contains("Native/X1/Common/73"))
             throw new InvalidOperationException("Restoring an active snowstorm lost its native source.");
-        stopMist.Invoke(mist, null); stopMist.Invoke(mist, null);
+        stopMist.Invoke(mist, null);
+        stopMist.Invoke(mist, null);
         if (!stormChannel.Playing || stormChannel.Stream.LoopPoint >= 0)
             throw new InvalidOperationException("Ending the snowstorm must let the finite native tail drain.");
-        playMist.Invoke(mist, null); stopMist.Invoke(mist, null);
+        playMist.Invoke(mist, null);
+        stopMist.Invoke(mist, null);
         if (requests.Count(r => r.Action == "Chill Penguin snowstorm") != 2)
             throw new InvalidOperationException("Reactivating snowstorm must queue one new cue.");
         boss.Velocity = Vector.NULL_VECTOR;
         boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.BLOWING;
-        for (int i = 0; i <= XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin.PENGUIN_SHOT_START_FRAME; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i <= XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin.PENGUIN_SHOT_START_FRAME; i++)
+            BaseEngine.RunSingleFrame();
         var breath = requests.Single(r => r.Action == "Chill Penguin freezing breath");
         var channel = engine.GetSoundChannelByIndex(5);
         if (breath.Command != 0x72 || breath.ChannelIndex != 5 || !channel.Playing || channel.Stream.LoopPoint >= 0)
             throw new InvalidOperationException("Native Penguin breath must use a finite prepared clip on its sustained channel.");
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
-        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin)engine.Boss;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+            engine.Deserialize(reader);
+        boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
         if (!channel.Playing || !channel.Stream.Source.Names.Contains("Native/X1/Common/72"))
             throw new InvalidOperationException("Save-state restoration lost the native breath.");
         boss.Die();
         if (channel.Playing || sounds.Count != soundCount)
             throw new InvalidOperationException("Boss death failed to stop its restored breath or gameplay grew the audio cache.");
-        Console.WriteLine(JsonSerializer.Serialize(new { penguinNativeAudio = true, destructionTypes = 3, snowballBreakup = true, slide = true,
-            finiteSnowstorm = true, snowstormStateRoundTrip = true, finiteBreath = true, sustainedChannel = 5,
-            activeBreathStateRoundTrip = true, stoppedOnDeath = true, soundCount }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            penguinNativeAudio = true,
+            destructionTypes = 3,
+            snowballBreakup = true,
+            slide = true,
+            finiteSnowstorm = true,
+            snowstormStateRoundTrip = true,
+            finiteBreath = true,
+            sustainedChannel = 5,
+            activeBreathStateRoundTrip = true,
+            stoppedOnDeath = true,
+            soundCount
+        }));
         return 0;
     }
 
     private static int CheckAssetPrecache(ScriptedLevelEngine engine)
     {
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
-        var actions = (Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        var sounds = (System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
+        var actions = (Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>) typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         int actionCount = actions.Count;
         if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(engine.CurrentGame))
@@ -505,11 +726,13 @@ internal static class Program
         engine.Player.MakeInvincible();
         engine.Input = XSharp.Engine.Keys.SHOT;
         var firstShotTime = System.Diagnostics.Stopwatch.StartNew();
-        for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 0; tick < 2; tick++)
+            BaseEngine.RunSingleFrame();
         firstShotTime.Stop();
         if (!engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterLemon>().Any(shot => shot.Alive))
             throw new InvalidOperationException($"First buster input did not create a projectile: locked={engine.Player.InputLocked}, state={engine.Player.CurrentStateID}.");
-        for (int tick = 2; tick < 180; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 2; tick < 180; tick++)
+            BaseEngine.RunSingleFrame();
         engine.Input = XSharp.Engine.Keys.NONE;
         bool chargedShot = false;
         for (int tick = 0; tick < 8; tick++)
@@ -518,10 +741,12 @@ internal static class Program
             chargedShot |= engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterSemiCharged>().Any(shot => shot.Alive)
                 || engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterCharged>().Any(shot => shot.Alive);
         }
-        if (!chargedShot) throw new InvalidOperationException("Charged shot was not exercised.");
+        if (!chargedShot)
+            throw new InvalidOperationException("Charged shot was not exercised.");
         engine.SpawnExplosion(engine.Player.Origin + (24, 0));
         engine.PlayNativeSound(engine.CurrentGame, 0x23, "precache smoke", "LevelSmoke");
-        for (int tick = 0; tick < 60; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 0; tick < 60; tick++)
+            BaseEngine.RunSingleFrame();
         CheckWeaponImpactAudio(engine);
         CheckEnemyDropPrecache(engine);
         if (sounds.Count != soundCount)
@@ -529,20 +754,36 @@ internal static class Program
         if (actions.Count != actionCount)
             throw new InvalidOperationException("Gameplay discovered an entity dependency after level precache.");
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+            engine.Deserialize(reader);
         engine.Input = XSharp.Engine.Keys.SHOT;
         BaseEngine.RunSingleFrame();
         engine.Input = XSharp.Engine.Keys.NONE;
-        for (int tick = 0; tick < 5; tick++) BaseEngine.RunSingleFrame();
+        for (int tick = 0; tick < 5; tick++)
+            BaseEngine.RunSingleFrame();
         if (!engine.LevelAssetsPrecached || !engine.PlayNativeSound(engine.CurrentGame, 0x23, "restored smoke", "LevelSmoke"))
             throw new InvalidOperationException("Restoring a state did not rebuild prepared native bank aliases.");
         CheckEnemyDropPrecache(engine);
         if (sounds.Count != soundCount || actions.Count != actionCount)
             throw new InvalidOperationException("Enemy drops after state restoration grew the asset cache.");
-        Console.WriteLine(JsonSerializer.Serialize(new { assetPrecache = true, soundCount, actionCount, firstShot = true, firstShotMs = firstShotTime.Elapsed.TotalMilliseconds,
-            chargeRelease = true, explosion = true, weaponImpactVariants = 3, enemyDropTypes = 5, enemyDropsAfterState = true, stateRoundTrip = true, engine.FrameCounter }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            assetPrecache = true,
+            soundCount,
+            actionCount,
+            firstShot = true,
+            firstShotMs = firstShotTime.Elapsed.TotalMilliseconds,
+            chargeRelease = true,
+            explosion = true,
+            weaponImpactVariants = 3,
+            enemyDropTypes = 5,
+            enemyDropsAfterState = true,
+            stateRoundTrip = true,
+            engine.FrameCounter
+        }));
         return 0;
     }
 
@@ -555,25 +796,39 @@ internal static class Program
             foreach (var type in new[] { typeof(XSharp.Engine.Entities.Weapons.BusterLemon),
                 typeof(XSharp.Engine.Entities.Weapons.BusterSemiCharged), typeof(XSharp.Engine.Entities.Weapons.BusterCharged) })
             {
-                XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter enemy = engine.Entities.Create<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>(new { Origin = engine.Player.Origin + (64, -32) });
-                var weapon = (XSharp.Engine.Entities.Weapons.Weapon)engine.Entities.Create(type, new {
-                    Shooter = engine.Player, Origin = engine.Player.Origin + (-64, -64), CheckTouchingEntities = false
+                XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter enemy = engine.Entities.Create<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>(new
+                {
+                    Origin = engine.Player.Origin + (64, -32)
+                });
+                var weapon = (XSharp.Engine.Entities.Weapons.Weapon) engine.Entities.Create(type, new
+                {
+                    Shooter = engine.Player,
+                    Origin = engine.Player.Origin + (-64, -64),
+                    CheckTouchingEntities = false
                 }).Target;
-                enemy.Spawn(); weapon.Spawn(); BaseEngine.RunSingleFrame();
-                enemy.Health = 10; enemy.Invincible = false;
+                enemy.Spawn();
+                weapon.Spawn();
+                BaseEngine.RunSingleFrame();
+                enemy.Health = 10;
+                enemy.Invincible = false;
                 int previous = requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage");
-                var damage = weapon.Damage; weapon.Hit(enemy);
+                var damage = weapon.Damage;
+                weapon.Hit(enemy);
                 if (enemy.Health != 10 - damage ||
                     requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage") != previous + 1)
                     throw new InvalidOperationException($"{type.Name} did not produce one native impact for one accepted hit.");
-                bool transitioned = weapon switch {
+                bool transitioned = weapon switch
+                {
                     XSharp.Engine.Entities.Weapons.BusterLemon lemon => lemon.State == XSharp.Engine.Entities.Weapons.LemonState.EXPLODING,
                     XSharp.Engine.Entities.Weapons.BusterSemiCharged semi => semi.Hitting,
                     XSharp.Engine.Entities.Weapons.BusterCharged charged => charged.Hitting,
                     _ => false
                 };
-                if (!transitioned) throw new InvalidOperationException($"{type.Name} lost its impact animation.");
-                weapon.Kill(); enemy.Kill(); BaseEngine.RunSingleFrame();
+                if (!transitioned)
+                    throw new InvalidOperationException($"{type.Name} lost its impact animation.");
+                weapon.Kill();
+                enemy.Kill();
+                BaseEngine.RunSingleFrame();
             }
         }
         finally { engine.NativeSoundRequested -= requests.Add; }
@@ -592,8 +847,10 @@ internal static class Program
                 Origin = engine.Player.Origin + (64, -32)
             });
             enemy.Spawn();
-            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
-            if (!enemy.Alive) throw new InvalidOperationException("Drop test enemy did not spawn.");
+            for (int tick = 0; tick < 2; tick++)
+                BaseEngine.RunSingleFrame();
+            if (!enemy.Alive)
+                throw new InvalidOperationException("Drop test enemy did not spawn.");
             enemy.SmallAmmoDropOdd = type == typeof(XSharp.Engine.Entities.Items.SmallAmmoRecover) ? 1UL : 0UL;
             enemy.BigAmmoDropOdd = type == typeof(XSharp.Engine.Entities.Items.BigAmmoRecover) ? 1UL : 0UL;
             enemy.SmallHealthDropOdd = type == typeof(XSharp.Engine.Entities.Items.SmallHealthRecover) ? 1UL : 0UL;
@@ -603,27 +860,40 @@ internal static class Program
             var previous = engine.Entities.ToHashSet();
             engine.RNG.UpdateSeed(1);
             enemy.Break();
-            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+            for (int tick = 0; tick < 2; tick++)
+                BaseEngine.RunSingleFrame();
             var drop = engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>()
                 .SingleOrDefault(item => item.GetType() == type && !previous.Contains(item) && item.Alive);
-            if (drop?.CurrentAnimation == null) throw new InvalidOperationException($"Enemy did not produce an initialized {type.Name} drop.");
+            if (drop?.CurrentAnimation == null)
+                throw new InvalidOperationException($"Enemy did not produce an initialized {type.Name} drop.");
             drop.Kill();
-            for (int tick = 0; tick < 2; tick++) BaseEngine.RunSingleFrame();
+            for (int tick = 0; tick < 2; tick++)
+                BaseEngine.RunSingleFrame();
         }
     }
 
     private static int CheckRideArmor(ScriptedLevelEngine engine, string? capturePath)
     {
-        void Tick(int count) { for (int i = 0; i < count; i++) BaseEngine.RunSingleFrame(); }
-        void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+        void Tick(int count)
+        {
+            for (int i = 0; i < count; i++)
+                BaseEngine.RunSingleFrame();
+        }
+        void Require(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidOperationException(message);
+        }
         engine.Player.MakeInvincible();
         XSharp.Objects.X1.RideArmor armor = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new
         {
             Origin = engine.Player.Origin + (0, -19)
         });
-        armor.Spawn(); Tick(60);
+        armor.Spawn();
+        Tick(60);
         Require(armor.Alive && armor.Landed, $"Neutral armor did not settle: {armor.Origin}, {armor.Control.State}, {armor.Velocity}");
-        engine.Player.Origin = armor.Origin + (16, -12); engine.Player.Velocity = (0, 1);
+        engine.Player.Origin = armor.Origin + (16, -12);
+        engine.Player.Velocity = (0, 1);
         Tick(20);
         Require(engine.Player.MountedVehicle == armor && armor.Rider == engine.Player && !engine.Player.Visible,
             $"Automatic mount failed: X={engine.Player.Origin}, armor={armor.Origin}, state={armor.Control.State}");
@@ -635,26 +905,39 @@ internal static class Program
             Require(rider.Layer == armor.Layer && rider.Priority < armor.Priority, "Ride Armor no longer occludes its rider's elbows and punch windup.");
         }
         CheckRiderDrawOrder();
-        engine.Input = XSharp.Engine.Keys.RIGHT; Tick(12);
+        engine.Input = XSharp.Engine.Keys.RIGHT;
+        Tick(12);
         Require(armor.Control.VelocityX == 0x178, "Mounted walk ignored the rider's raw input.");
-        engine.Input = XSharp.Engine.Keys.NONE; Tick(3);
-        engine.Input = XSharp.Engine.Keys.SHOT; Tick(1);
+        engine.Input = XSharp.Engine.Keys.NONE;
+        Tick(3);
+        engine.Input = XSharp.Engine.Keys.SHOT;
+        Tick(1);
         engine.Input = XSharp.Engine.Keys.NONE;
         bool punch = false;
-        for (int i = 0; i < 50; i++) { Tick(1); punch |= armor.Control.PunchActive; }
+        for (int i = 0; i < 50; i++)
+        {
+            Tick(1);
+            punch |= armor.Control.PunchActive;
+        }
         Require(punch, "Mounted punch never opened its native hit window.");
-        engine.Input = XSharp.Engine.Keys.RIGHT | XSharp.Engine.Keys.DASH; Tick(5);
+        engine.Input = XSharp.Engine.Keys.RIGHT | XSharp.Engine.Keys.DASH;
+        Tick(5);
         Require(armor.Control.VelocityX == 0x400, "Mounted dash did not reach 4 pixels per update.");
         var beforeJump = armor.Origin;
-        engine.Input |= XSharp.Engine.Keys.JUMP; Tick(5);
+        engine.Input |= XSharp.Engine.Keys.JUMP;
+        Tick(5);
         Require(armor.Origin.Y < beforeJump.Y && armor.Control.VelocityX == 0x400, "Dash jump lost its impulse or dash speed.");
-        engine.Input = XSharp.Engine.Keys.NONE; Tick(90);
+        engine.Input = XSharp.Engine.Keys.NONE;
+        Tick(90);
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
-        var position = armor.Origin; var state = armor.Control.State;
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
+        var position = armor.Origin;
+        var state = armor.Control.State;
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
-        armor = (XSharp.Objects.X1.RideArmor)engine.Player.MountedVehicle;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
+            engine.Deserialize(reader);
+        armor = (XSharp.Objects.X1.RideArmor) engine.Player.MountedVehicle;
         Require(armor != null && armor.Origin == position && armor.Control.State == state && armor.Rider == engine.Player,
             "Mounted save-state did not restore the reciprocal rider/vehicle references.");
         CheckRiderDrawOrder();
@@ -665,37 +948,51 @@ internal static class Program
             using var surface = engine.Device.GetRenderTarget(0);
             SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
         }
-        engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP; Tick(2);
+        engine.Input = XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP;
+        Tick(2);
         Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && engine.Player.Velocity.Y < 0,
             "Up + fresh jump did not restore the visible, controllable player with an upward ejection.");
-        engine.Input = XSharp.Engine.Keys.JUMP; Tick(2);
+        engine.Input = XSharp.Engine.Keys.JUMP;
+        Tick(2);
         Require(engine.Player.Velocity.Y < 0, "Holding jump lost the vehicle ejection impulse.");
-        engine.Input = XSharp.Engine.Keys.NONE; Tick(1);
+        engine.Input = XSharp.Engine.Keys.NONE;
+        Tick(1);
         Require(engine.Player.Velocity.Y >= 0, "Releasing jump did not cut the ejection's ascent.");
         Tick(87);
-        Require(armor.TryMount(engine.Player), "Explicit remount failed after ejection."); Tick(80);
+        Require(armor.TryMount(engine.Player), "Explicit remount failed after ejection.");
+        Tick(80);
         int playerHealth = engine.Player.Health.Floor();
-        engine.Player.Hurt(armor, 16); Tick(1);
+        engine.Player.Hurt(armor, 16);
+        Tick(1);
         Require(armor.Control.Overheating && engine.Player.Health.Floor() == playerHealth, "Armor damage was not isolated from rider health.");
         Tick(540);
         Require(engine.Player.MountedVehicle == null && engine.Player.Visible && !engine.Player.InputLocked && !armor.Alive,
             "Overheat destruction left a hidden or locked rider.");
         engine.Player.MakeInvincible();
         XSharp.Enemies.X1.ArmorSoldier soldier = engine.Entities.Create<XSharp.Enemies.X1.ArmorSoldier>(new
-        { Origin = engine.Player.Origin + (72, -4) });
-        soldier.Spawn(); Tick(1);
+        {
+            Origin = engine.Player.Origin + (72, -4)
+        });
+        soldier.Spawn();
+        Tick(1);
         Require(!soldier.Armored && soldier.Health == 3, "Foot soldier did not start with native health.");
         int boardTicks = 0;
-        while (!soldier.Armored && boardTicks++ < 200) Tick(1);
+        while (!soldier.Armored && boardTicks++ < 200)
+            Tick(1);
         Require(soldier.Armored && soldier.Health == 16, $"Soldier did not board: state={soldier.NativeState}, origin={soldier.Origin}, v={soldier.Velocity}, landed={soldier.Landed}");
-        engine.Player.Hurt(soldier, 16); Tick(31);
+        engine.Player.Hurt(soldier, 16);
+        Tick(31);
         Require(!soldier.Alive && !engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierPilot>().Any(p => p.Alive),
             "Destroyed occupied armor released an incorrect extra pilot.");
         XSharp.Enemies.X1.ArmorSoldier gunner = engine.Entities.Create<XSharp.Enemies.X1.ArmorSoldier>(new
-        { Origin = engine.Player.Origin + (-64, -4) });
-        gunner.Spawn(); Tick(5);
+        {
+            Origin = engine.Player.Origin + (-64, -4)
+        });
+        gunner.Spawn();
+        Tick(5);
         var stolen = engine.Entities.OfType<XSharp.Objects.X1.RideArmor>().Single(a => a.Alive);
-        Require(stolen.TryMount(engine.Player), "X could not steal the waiting soldier's vehicle."); Tick(1);
+        Require(stolen.TryMount(engine.Player), "X could not steal the waiting soldier's vehicle.");
+        Tick(1);
         Require(gunner.NativeState == 0x14 && !gunner.Armored, "Stolen vehicle did not switch soldier to native gunner control.");
         Tick(80);
         stolen.Origin = (stolen.Origin.X, engine.Camera.LeftTop.Y + 264);
@@ -704,10 +1001,18 @@ internal static class Program
             "Ride Armor crossing the bottom camera boundary stranded its rider.");
         // Exercise the actual death scheduler and the imported stage's static map rewrite.
         var iglooOrigin = new Vector(4816, 880);
-        XSharp.Engine.Entities.Enemies.Igloo igloo = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Igloo>(new { Origin = iglooOrigin });
-        igloo.Spawn(); Tick(1);
-        XSharp.Objects.X1.RideArmor fist = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new { Origin = engine.Player.Origin });
-        fist.Spawn(); Tick(1);
+        XSharp.Engine.Entities.Enemies.Igloo igloo = engine.Entities.Create<XSharp.Engine.Entities.Enemies.Igloo>(new
+        {
+            Origin = iglooOrigin
+        });
+        igloo.Spawn();
+        Tick(1);
+        XSharp.Objects.X1.RideArmor fist = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new
+        {
+            Origin = engine.Player.Origin
+        });
+        fist.Spawn();
+        Tick(1);
         foreach (int expected in new[] { 11, 6, 1, 0 })
         {
             fist.Hurt(igloo, 5);
@@ -724,8 +1029,24 @@ internal static class Program
                 Require(layout.GetMapFrom(iglooOrigin + (-48 + 16 * col, -32 + 16 * row)) == layout.GetMapByID(map),
                     $"Broken igloo map patch differs at row {row}, column {col}.");
             }
-        Console.WriteLine(JsonSerializer.Serialize(new { rideArmor = true, nativeMount = true, walk = true, punch = true,
-            dashJump = true, stateRoundTrip = true, ejection = true, overheat = true, npcBoarding = true, npcDestruction = true, stolenArmorGunner = true, abyssDetach = true, iglooRepeatedDamage = true, iglooMapPatch = true, standalone = engine.ROMPath == null }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            rideArmor = true,
+            nativeMount = true,
+            walk = true,
+            punch = true,
+            dashJump = true,
+            stateRoundTrip = true,
+            ejection = true,
+            overheat = true,
+            npcBoarding = true,
+            npcDestruction = true,
+            stolenArmorGunner = true,
+            abyssDetach = true,
+            iglooRepeatedDamage = true,
+            iglooMapPatch = true,
+            standalone = engine.ROMPath == null
+        }));
         return 0;
     }
     private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)
@@ -737,7 +1058,8 @@ internal static class Program
         var fillSounds = new List<(int Tick, int Health)>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Source == typeof(XSharp.Engine.Entities.Objects.BossDoor).FullName) doorSounds.Add(request);
+            if (request.Source == typeof(XSharp.Engine.Entities.Objects.BossDoor).FullName)
+                doorSounds.Add(request);
             if (request.Source == boss.GetType().FullName && request.Action == "Boss health fill tick")
             {
                 if (request.Game != XSharp.Engine.Content.OriginalGame.X1 || request.Command != 0x0C || request.ChannelIndex != 0)
@@ -746,12 +1068,16 @@ internal static class Program
             }
         };
         bool opened = false, crossed = false, closing = false, closed = false;
-        door.OpeningEvent += _ => opened = true; door.PlayerCrossingEvent += _ => crossed = true;
-        door.ClosingEvent += _ => closing = true; door.ClosedEvent += _ => closed = true;
-        if (boss.Alive) throw new InvalidOperationException("Boss spawned before room entry.");
+        door.OpeningEvent += _ => opened = true;
+        door.PlayerCrossingEvent += _ => crossed = true;
+        door.ClosingEvent += _ => closing = true;
+        door.ClosedEvent += _ => closed = true;
+        if (boss.Alive)
+            throw new InvalidOperationException("Boss spawned before room entry.");
         engine.Input = XSharp.Engine.Keys.RIGHT;
         int entryFrames = 0;
-        while (!engine.BossBattle && entryFrames++ < 420) BaseEngine.RunSingleFrame();
+        while (!engine.BossBattle && entryFrames++ < 420)
+            BaseEngine.RunSingleFrame();
         engine.Input = XSharp.Engine.Keys.NONE;
         if (!engine.BossBattle || !opened || !crossed || !closing)
             throw new InvalidOperationException($"Room entry failed: opened={opened}, crossed={crossed}, closing={closing}, closed={closed}, battle={engine.BossBattle}, player={engine.Player.Origin}, door={door.State}.");
@@ -777,17 +1103,20 @@ internal static class Program
         while (!engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive) && attackFrames++ < 120)
             BaseEngine.RunSingleFrame();
         bool firstProjectile = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive);
-        if (!firstProjectile) throw new InvalidOperationException("Penguin never performed its first attack after the health fill.");
+        if (!firstProjectile)
+            throw new InvalidOperationException("Penguin never performed its first attack after the health fill.");
         if (defeatBoss)
         {
-            var previousPlayer = engine.Player; int lives = previousPlayer.Lives;
+            var previousPlayer = engine.Player;
+            int lives = previousPlayer.Lives;
             ushort checkpoint = engine.CurrentCheckpoint.Point;
             string stageId = engine.CurrentLevelDefinition.Id;
             bool victoryMusic = false, teleported = false;
             // Apply lethal damage through the production damage/defeat path;
             // the explosion, victory delay, pose, teleport and fade run normally.
             previousPlayer.Hurt(boss, boss.Health);
-            if (boss.Health != 0) throw new InvalidOperationException("Controlled lethal hit was not accepted.");
+            if (boss.Health != 0)
+                throw new InvalidOperationException("Controlled lethal hit was not accepted.");
             int victoryFrames = 0;
             while (victoryFrames++ < 1800)
             {
@@ -797,17 +1126,28 @@ internal static class Program
                 if (!ReferenceEquals(previousPlayer, engine.Player) && engine.Player.Alive && engine.Player.Standing && !engine.Player.InputLocked)
                     break;
             }
-            ushort expectedCheckpoint = engine.GameManager is DemoGameManager ? (ushort)0 : checkpoint;
+            ushort expectedCheckpoint = engine.GameManager is DemoGameManager ? (ushort) 0 : checkpoint;
             if (victoryFrames >= 1800 || !victoryMusic || !teleported || engine.CurrentCheckpoint.Point != expectedCheckpoint ||
                 engine.Player.Lives != lives || engine.BossBattle || engine.BossIntroducing || engine.Boss.Alive ||
                 ReferenceEquals(boss, engine.Boss) || engine.Player.Origin.X != engine.CurrentCheckpoint.CharacterPos.X)
                 throw new InvalidOperationException($"Victory restart failed: frames={victoryFrames}, checkpoint={engine.CurrentCheckpoint.Point}, expected={expectedCheckpoint}, victory={victoryMusic}, teleport={teleported}, lives={engine.Player.Lives}, battle={engine.BossBattle}, introducing={engine.BossIntroducing}.");
             if (engine.GameManager is CampaignGameManager campaign && !campaign.Context.CompletedStages.Contains(stageId))
                 throw new InvalidOperationException("Campaign stage completion was lost during the post-victory reload.");
-            Console.WriteLine(JsonSerializer.Serialize(new { victoryFrames, victoryMusic, teleported, checkpoint = engine.CurrentCheckpoint.Point,
-                lives = engine.Player.Lives, playerX = (double)engine.Player.Origin.X, playerY = (double)engine.Player.Origin.Y,
-                cameraX = (double)engine.Camera.LeftTop.X, cameraY = (double)engine.Camera.LeftTop.Y,
-                engine.BossBattle, engine.BossIntroducing, manager = engine.GameManager.GetType().Name }));
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                victoryFrames,
+                victoryMusic,
+                teleported,
+                checkpoint = engine.CurrentCheckpoint.Point,
+                lives = engine.Player.Lives,
+                playerX = (double) engine.Player.Origin.X,
+                playerY = (double) engine.Player.Origin.Y,
+                cameraX = (double) engine.Camera.LeftTop.X,
+                cameraY = (double) engine.Camera.LeftTop.Y,
+                engine.BossBattle,
+                engine.BossIntroducing,
+                manager = engine.GameManager.GetType().Name
+            }));
         }
         if (capturePath != null)
         {
@@ -816,9 +1156,24 @@ internal static class Program
             SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
         }
         if (!defeatBoss)
-            Console.WriteLine(JsonSerializer.Serialize(new { standalone = engine.ROMPath == null, entryFrames, introductionFrames, attackFrames, firstProjectile,
-                opened, crossed, closing, closed, bossAlive = boss.Alive, bossVisible = boss.Visible,
-                bossHealth = (double)boss.Health, playerInputLocked = engine.Player.InputLocked, introTrack, battleTrack }));
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                standalone = engine.ROMPath == null,
+                entryFrames,
+                introductionFrames,
+                attackFrames,
+                firstProjectile,
+                opened,
+                crossed,
+                closing,
+                closed,
+                bossAlive = boss.Alive,
+                bossVisible = boss.Visible,
+                bossHealth = (double) boss.Health,
+                playerInputLocked = engine.Player.InputLocked,
+                introTrack,
+                battleTrack
+            }));
         return 0;
     }
 
@@ -827,45 +1182,62 @@ internal static class Program
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Action == "Trapper alarm") requests.Add(request);
+            if (request.Action == "Trapper alarm")
+                requests.Add(request);
         };
         XSharp.Enemies.X3.Trapper trapper = engine.Entities.Create<XSharp.Enemies.X3.Trapper>();
         trapper.Origin = engine.Player.Origin - (0, 48);
         trapper.Spawn();
-        for (int i = 0; i < 10; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 10; i++)
+            BaseEngine.RunSingleFrame();
         if (!trapper.AlarmTriggered || requests.Count != 1 ||
             requests[0].Game != OriginalGame.X3 || requests[0].Command != 0x2E ||
             !new[] { 4, 6, 7 }.Any(index => engine.GetSoundChannelByIndex(index).Stream.Source?.Names
                 .Contains("Native/X3/Common/2E") == true))
             throw new InvalidOperationException("Trapper did not play its precached X3 alarm on an enemy channel.");
-        Console.WriteLine(JsonSerializer.Serialize(new { trapper.AlarmTriggered, stage = engine.CurrentGame.ToString(),
-            source = "X3", command = "2E", requests = requests.Count }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            trapper.AlarmTriggered,
+            stage = engine.CurrentGame.ToString(),
+            source = "X3",
+            command = "2E",
+            requests = requests.Count
+        }));
         return 0;
     }
 
     private static int CheckPlayerJumpAudio(ScriptedLevelEngine engine, bool boots)
     {
         var game = engine.PlayerProfile.SourceGame;
-        if (boots) engine.EquipArmor(ArmorParts.Legs, new(game ?? OriginalGame.X1));
+        if (boots)
+            engine.EquipArmor(ArmorParts.Legs, new(game ?? OriginalGame.X1));
         if (!engine.Player.Landed || engine.Player.InputLocked)
             throw new InvalidOperationException("Jump audio requires an active grounded player.");
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Action == "Player ground jump") requests.Add(request);
+            if (request.Action == "Player ground jump")
+                requests.Add(request);
         };
         engine.Input = XSharp.Engine.Keys.JUMP;
-        for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 8; i++)
+            BaseEngine.RunSingleFrame();
         if (engine.Player.Velocity.Y >= 0)
             throw new InvalidOperationException("Jump input failed to move the player up.");
-        byte command = game == OriginalGame.X1 ? (byte)0x06 : (byte)0x08;
+        byte command = game == OriginalGame.X1 ? (byte) 0x06 : (byte) 0x08;
         string alias = game is { } sourceGame ? $"Native/{sourceGame}/Common/{command:X2}" : "X Jump";
         if (!engine.GetSoundChannelByIndex(0).Stream.Source.Names.Contains(alias) ||
             requests.Count != (game.HasValue ? 1 : 0) ||
             requests.Any(request => request.Game != game || request.Command != command || request.ChannelIndex != 0))
             throw new InvalidOperationException("Jump cue did not use the selected profile or was requested more than once.");
-        Console.WriteLine(JsonSerializer.Serialize(new { profile = engine.PlayerProfile.Name,
-            stage = engine.CurrentGame.ToString(), alias, boots, requests = requests.Count }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            profile = engine.PlayerProfile.Name,
+            stage = engine.CurrentGame.ToString(),
+            alias,
+            boots,
+            requests = requests.Count
+        }));
         return 0;
     }
 
@@ -879,10 +1251,12 @@ internal static class Program
              engine.PlayerArmor.CanDash(engine.PlayerArmorParts) || !engine.TryGrantArmor(ArmorParts.Legs) ||
              !engine.PlayerArmor.CanDash(engine.PlayerArmorParts)))
             throw new InvalidOperationException("Packaged armor rules or menu presentation were not applied.");
-        if (!engine.TryUnlockWeapon(weaponId)) throw new InvalidOperationException("Weapon was not unlocked.");
+        if (!engine.TryUnlockWeapon(weaponId))
+            throw new InvalidOperationException("Weapon was not unlocked.");
         engine.Input = XSharp.Engine.Keys.START;
         BaseEngine.RunSingleFrame();
-        if (!engine.Paused) throw new InvalidOperationException("Start did not open equipment.");
+        if (!engine.Paused)
+            throw new InvalidOperationException("Start did not open equipment.");
         long frame = engine.FrameCounter;
         var rng = engine.RNG.Value;
         var position = engine.Player.Origin;
@@ -900,7 +1274,8 @@ internal static class Program
 
         engine.Input = XSharp.Engine.Keys.START;
         BaseEngine.RunSingleFrame();
-        if (engine.Paused) throw new InvalidOperationException("Start did not resume play.");
+        if (engine.Paused)
+            throw new InvalidOperationException("Start did not resume play.");
         engine.Input = XSharp.Engine.Keys.SHOT;
         BaseEngine.RunSingleFrame();
         if (engine.GetWeaponEnergy(weaponId) != afterShot ||
@@ -910,7 +1285,8 @@ internal static class Program
         using var state = new MemoryStream();
         using (var writer = new BinaryWriter(state, System.Text.Encoding.UTF8, leaveOpen: true))
             engine.Serialize(writer);
-        for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 30; i++)
+            BaseEngine.RunSingleFrame();
         if (engine.GetWeaponEnergy(weaponId) != capacity || engine.Freezing)
             throw new InvalidOperationException("Ammo recovery did not finish at the weapon capacity.");
 
@@ -921,54 +1297,124 @@ internal static class Program
             engine.GetWeaponEnergy(weaponId) != afterShot ||
             (packaged && engine.PlayerArmorParts != ArmorParts.Legs))
             throw new InvalidOperationException("Save state failed to restore the active refill.");
-        for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 30; i++)
+            BaseEngine.RunSingleFrame();
         if (engine.Freezing || engine.GetWeaponEnergy(weaponId) != capacity)
             throw new InvalidOperationException("Restored refill diverged from the original update sequence.");
-        Console.WriteLine(JsonSerializer.Serialize(new { pauseEquipment = true, packaged, simulationFrozen = true, pressedEdgeOnly = true,
-            weapon = engine.SelectedSpecialWeapon?.Id, ammo = engine.GetWeaponEnergy(weaponId), refillStateRoundTrip = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            pauseEquipment = true,
+            packaged,
+            simulationFrozen = true,
+            pressedEdgeOnly = true,
+            weapon = engine.SelectedSpecialWeapon?.Id,
+            ammo = engine.GetWeaponEnergy(weaponId),
+            refillStateRoundTrip = true
+        }));
         return 0;
     }
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
         protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()
-            => controllerSmokeProvider ?? base.CreateJoystickProvider();
-        public Action? BeforePresent { get; set; }
-        protected override void Present() { BeforePresent?.Invoke(); base.Present(); }
+        {
+            return controllerSmokeProvider ?? base.CreateJoystickProvider();
+        }
+
+        public Action? BeforePresent
+        {
+            get; set;
+        }
+        protected override void Present()
+        {
+            BeforePresent?.Invoke();
+            base.Present();
+        }
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
-            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
-        public XSharp.Engine.Keys Input { get; set; }
-        protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
+        {
+            return new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+        }
+
+        public XSharp.Engine.Keys Input
+        {
+            get; set;
+        }
+        protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame)
+        {
+            nextFrame = true;
+            return Input;
+        }
     }
 
     private sealed class ProbeLevel(LevelDefinition inner) : LevelDefinition(inner.Id, inner.OpenPackage)
     {
-        public bool PrepareMixedAudio { get; init; }
-        public bool PrepareSubTanks { get; init; }
-        public bool PrepareLiftThrusters { get; init; }
-        public bool PrepareJellyAudio { get; init; }
-        public bool PrepareTrapperAudio { get; init; }
-        public bool PrepareAmenhopper { get; init; }
-        public bool PrepareFlamer { get; init; }
-        public bool PrepareGroundSineFaller { get; init; }
-        public bool PrepareScripts { get; init; }
-        public int Loaded { get; private set; }
-        public int Unloaded { get; private set; }
+        public bool PrepareMixedAudio
+        {
+            get; init;
+        }
+        public bool PrepareSubTanks
+        {
+            get; init;
+        }
+        public bool PrepareLiftThrusters
+        {
+            get; init;
+        }
+        public bool PrepareJellyAudio
+        {
+            get; init;
+        }
+        public bool PrepareTrapperAudio
+        {
+            get; init;
+        }
+        public bool PrepareAmenhopper
+        {
+            get; init;
+        }
+        public bool PrepareFlamer
+        {
+            get; init;
+        }
+        public bool PrepareGroundSineFaller
+        {
+            get; init;
+        }
+        public bool PrepareScripts
+        {
+            get; init;
+        }
+        public int Loaded
+        {
+            get; private set;
+        }
+        public int Unloaded
+        {
+            get; private set;
+        }
         public override void OnLoaded(BaseEngine engine)
         {
-            Loaded++; inner.OnLoaded(engine);
-            if (PrepareLiftThrusters) engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
-            if(PrepareScripts) ScriptingSmoke.Prepare(engine);
-            if(PrepareAmenhopper)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
-            if(PrepareFlamer)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
-            if(PrepareGroundSineFaller)engine.PrecacheEntityAssets<XSharp.Enemies.X1.GroundSineFaller>();
+            Loaded++;
+            inner.OnLoaded(engine);
+            if (PrepareLiftThrusters)
+                engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
+            if (PrepareScripts)
+                ScriptingSmoke.Prepare(engine);
+            if (PrepareAmenhopper)
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
+            if (PrepareFlamer)
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
+            if (PrepareGroundSineFaller)
+                engine.PrecacheEntityAssets<XSharp.Enemies.X1.GroundSineFaller>();
             if (PrepareSubTanks)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.SmallHealthRecover>();
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Items.BigHealthRecover>();
             }
-            if (PrepareJellyAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X2.JellySeeker>();
-            if (PrepareTrapperAudio) engine.PrecacheEntityAssets<XSharp.Enemies.X3.Trapper>();
+            if (PrepareJellyAudio)
+                engine.PrecacheEntityAssets<XSharp.Enemies.X2.JellySeeker>();
+            if (PrepareTrapperAudio)
+                engine.PrecacheEntityAssets<XSharp.Enemies.X3.Trapper>();
             if (PrepareMixedAudio)
             {
                 engine.PrecacheEntityAssets<XSharp.Enemies.X2.WeatherSeed>();
@@ -988,11 +1434,30 @@ internal static class Program
                 engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X2, "Overlay-5A");
             }
         }
-        public override void OnUnloaded(BaseEngine engine) { Unloaded++; inner.OnUnloaded(engine); }
-        public override void OnReady(BaseEngine engine) => inner.OnReady(engine);
-        public override void OnPlayerSpawned(BaseEngine engine) => inner.OnPlayerSpawned(engine);
-        public override void OnBossDoorOpening(BaseEngine engine, bool secondDoor) => inner.OnBossDoorOpening(engine, secondDoor);
-        public override void OnBossDoorClosed(BaseEngine engine, bool secondDoor) => inner.OnBossDoorClosed(engine, secondDoor);
+        public override void OnUnloaded(BaseEngine engine)
+        {
+            Unloaded++;
+            inner.OnUnloaded(engine);
+        }
+        public override void OnReady(BaseEngine engine)
+        {
+            inner.OnReady(engine);
+        }
+
+        public override void OnPlayerSpawned(BaseEngine engine)
+        {
+            inner.OnPlayerSpawned(engine);
+        }
+
+        public override void OnBossDoorOpening(BaseEngine engine, bool secondDoor)
+        {
+            inner.OnBossDoorOpening(engine, secondDoor);
+        }
+
+        public override void OnBossDoorClosed(BaseEngine engine, bool secondDoor)
+        {
+            inner.OnBossDoorClosed(engine, secondDoor);
+        }
     }
 
 }

@@ -21,14 +21,17 @@ public sealed partial class ManifestIntegrationTests
                 File.Copy(Path.Combine(fixtures, file), Path.Combine(context, file));
             engine.SoundAssetsDirectory = root;
             Set("soundChannels", channels.Cast<SoundChannel>().ToList());
-            var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+            var requests = new List<NativeSoundRequest>();
+            engine.NativeSoundRequested += requests.Add;
             Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2));
             Assert.False(engine.PrecacheNativeSoundContext(OriginalGame.X1));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "first", "test"));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 1, "second", "test"));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "third", "test"));
-            foreach (int index in new[] { 4, 6, 7 }) Assert.True(channels[index].Playing);
-            foreach (int index in new[] { 0, 1, 2, 3, 5 }) Assert.False(channels[index].Playing);
+            foreach (int index in new[] { 4, 6, 7 })
+                Assert.True(channels[index].Playing);
+            foreach (int index in new[] { 0, 1, 2, 3, 5 })
+                Assert.False(channels[index].Playing);
             Assert.Equal(3, requests.Count);
             // Deduplication is an optional host policy, not a property of the ROM's spatial helper.
             int stops = channels.Sum(c => c.Stops);
@@ -39,24 +42,29 @@ public sealed partial class ManifestIntegrationTests
             Assert.False(engine.PlayNativeSound(OriginalGame.X1, 0, "missing game", "test"));
             Assert.False(engine.PlayNativeSound(OriginalGame.X2, 99, "missing command", "test"));
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "sustained", "test", channelIndex: 5));
-            Assert.Equal(5, requests.Last().ChannelIndex); Assert.True(channels[5].Playing);
+            Assert.Equal(5, requests.Last().ChannelIndex);
+            Assert.True(channels[5].Playing);
             Assert.Throws<ArgumentOutOfRangeException>(() => engine.PlayNativeSound(OriginalGame.X2, 0, "invalid", "test", channelIndex: 8));
             int sustainedStops = channels[5].Stops;
-            Assert.True(engine.StopNativeSound(5, OriginalGame.X2, 0)); Assert.False(channels[5].Playing);
+            Assert.True(engine.StopNativeSound(5, OriginalGame.X2, 0));
+            Assert.False(channels[5].Playing);
             Assert.Equal(sustainedStops + 1, channels[5].Stops);
             engine.PlaySound(5, "Native/X2/Common/01");
             sustainedStops = channels[5].Stops;
-            Assert.False(engine.StopNativeSound(5, OriginalGame.X2, 0)); Assert.True(channels[5].Playing);
+            Assert.False(engine.StopNativeSound(5, OriginalGame.X2, 0));
+            Assert.True(channels[5].Playing);
             Assert.Equal(sustainedStops, channels[5].Stops);
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "dedicated same frame", "test", deduplicate: true, channelIndex: 5));
             Assert.Contains("Native/X2/Common/02", channels[5].Stream.Source.Names);
             var sustained = channels[5].Stream.Source;
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "short effect during sustained", "test"));
-            Assert.Same(sustained, channels[5].Stream.Source); Assert.True(channels[5].Playing);
+            Assert.Same(sustained, channels[5].Stream.Source);
+            Assert.True(channels[5].Playing);
         }
         finally
         {
-            foreach (var c in channels) c.Dispose();
+            foreach (var c in channels)
+                c.Dispose();
             Directory.Delete(root, true);
         }
     }
@@ -84,7 +92,7 @@ public sealed partial class ManifestIntegrationTests
             Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X2, "common"));
             for (int id = 0; id < 3; id++)
             {
-                Assert.True(engine.PlayNativeSound(OriginalGame.X2, (byte)id, "first play", "test"));
+                Assert.True(engine.PlayNativeSound(OriginalGame.X2, (byte) id, "first play", "test"));
                 var pcm = channels[new[] { 4, 6, 7 }[id]].Stream;
                 Assert.Equal(64, pcm.Read(new byte[64], 0, 64));
             }
@@ -99,8 +107,10 @@ public sealed partial class ManifestIntegrationTests
         }
         finally
         {
-            foreach (var c in channels) c.Dispose();
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            foreach (var c in channels)
+                c.Dispose();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 
@@ -120,7 +130,7 @@ public sealed partial class ManifestIntegrationTests
             Assert.False(engine.PrecacheNativeSoundContext(OriginalGame.X3, "Optional"));
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             object playback = typeof(BaseEngine).GetField("nativeSoundPlayback", flags)!.GetValue(engine)!;
-            var contexts = ((OriginalGame Game, string Context)[])playback.GetType()
+            var contexts = ((OriginalGame Game, string Context)[]) playback.GetType()
                 .GetMethod("GetKnownContexts", flags)!.Invoke(playback, null)!;
             Assert.Equal(2, contexts.Length);
             Assert.Contains((OriginalGame.X2, "Overlay-5B"), contexts);
@@ -149,7 +159,8 @@ public sealed partial class ManifestIntegrationTests
             Assert.True(engine.PrecacheNativeSoundContext(OriginalGame.X1));
             var boss = new DamageFeedbackBoss { Health = 10 };
             var attacker = new XSharp.Engine.Entities.Weapons.BusterLemon();
-            var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+            var requests = new List<NativeSoundRequest>();
+            engine.NativeSoundRequested += requests.Add;
             Assert.True(boss.PlayNativeDamageSound(attacker, 1));
             boss.Health = 9;
             int stops = channels.Sum(c => c.Stops);
@@ -157,18 +168,24 @@ public sealed partial class ManifestIntegrationTests
             boss.Damaged(attacker);
             Assert.True(boss.Invincible);
             Assert.Equal(0x13, Assert.Single(requests).Command);
-            Assert.Equal(stops, channels.Sum(c => c.Stops)); Assert.True(channels[4].Playing);
+            Assert.Equal(stops, channels.Sum(c => c.Stops));
+            Assert.True(channels[4].Playing);
         }
         finally
         {
-            foreach (var c in channels) c.Dispose();
-            if (Directory.Exists(root)) Directory.Delete(root, true);
+            foreach (var c in channels)
+                c.Dispose();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
         }
     }
 
     private sealed class DamageFeedbackBoss : XSharp.Engine.Entities.Enemies.Bosses.Boss
     {
-        public void Damaged(XSharp.Engine.Entities.Sprite attacker) => OnDamaged(attacker, 1);
+        public void Damaged(XSharp.Engine.Entities.Sprite attacker)
+        {
+            OnDamaged(attacker, 1);
+        }
     }
 
     [Theory]
@@ -176,17 +193,22 @@ public sealed partial class ManifestIntegrationTests
     [InlineData("..")]
     [InlineData("C:\\Other")]
     public void NativeContextCannotEscapeItsBank(string context)
-        => Assert.Throws<ArgumentException>(() => engine.PrecacheNativeSoundContext(OriginalGame.X1, context));
+    {
+        Assert.Throws<ArgumentException>(() => engine.PrecacheNativeSoundContext(OriginalGame.X1, context));
+    }
 
     [Fact]
     public void HeadlessSoundRequestsRemainObservableWithoutLoadingAssets()
     {
         typeof(BaseEngine).GetProperty("WaveStreamUtil")!.SetValue(engine, null);
-        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         Assert.False(engine.PlayNativeSound(OriginalGame.X3, 0x44, "Blade deployment", "Blady"));
         var request = Assert.Single(requests);
-        Assert.Equal(OriginalGame.X3, request.Game); Assert.Equal(0x44, request.Command);
-        Assert.Equal("Blade deployment", request.Action); Assert.Equal("Common", request.Context);
+        Assert.Equal(OriginalGame.X3, request.Game);
+        Assert.Equal(0x44, request.Command);
+        Assert.Equal("Blade deployment", request.Action);
+        Assert.Equal("Common", request.Context);
         Assert.Equal("Blady", request.Source);
     }
 }

@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 
 namespace XSharp.Engine.Entities;
@@ -26,8 +26,11 @@ public partial class Player
     {
         // Presentation reads the accepted simulation pose. Render calls never
         // advance the native controller or replace the player's hitbox/animation.
-        if (GigaCrushInvulnerable && Engine.RenderGigaCrushPlayer(animation, target, GigaCrush.Image)) return;
-        if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose)) return;
-        if (!Engine.RenderPlayerArmor(animation,target)) base.RenderAnimation(target,animation);
+        if (GigaCrushInvulnerable && Engine.RenderGigaCrushPlayer(animation, target, GigaCrush.Image))
+            return;
+        if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))
+            return;
+        if (!Engine.RenderPlayerArmor(animation, target))
+            base.RenderAnimation(target, animation);
     }
 }

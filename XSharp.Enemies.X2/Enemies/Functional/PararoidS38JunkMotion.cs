@@ -10,8 +10,14 @@ namespace XSharp.Enemies.X2;
 [Serializable]
 internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Direction.LEFT)
 {
-    private enum Phase : byte { Parked, Waking = 2, Emerging = 4, Fighting = 6 }
-    private enum Action : byte { Select = 2, ShortJump = 4, LongJump = 6, TrackJump = 8, BackJump = 10, Shoot = 12, Wait = 14 }
+    private enum Phase : byte
+    {
+        Parked, Waking = 2, Emerging = 4, Fighting = 6
+    }
+    private enum Action : byte
+    {
+        Select = 2, ShortJump = 4, LongJump = 6, TrackJump = 8, BackJump = 10, Shoot = 12, Wait = 14
+    }
 
     // $06:C3D2 and $06:C3EA. The first table selects a script start,
     // and the final Select entry in each script chooses the next script.
@@ -31,7 +37,6 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
 
     private Phase phase;
     private Action action;
-    private int step;
     private int timer;
     private int script;
     private int scriptStep;
@@ -44,9 +49,12 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
     internal Vector Velocity => (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
     internal Direction Facing { get; private set; } = facing;
     internal int Pose { get; private set; } = 2;
-    internal int NativeState => (int)phase;
-    internal int NativeAction => phase == Phase.Emerging ? emergence : (int)action;
-    internal int NativeStep => step;
+    internal int NativeState => (int) phase;
+    internal int NativeAction => phase == Phase.Emerging ? emergence : (int) action;
+    internal int NativeStep
+    {
+        get; private set;
+    }
     internal bool Fighting => phase == Phase.Fighting;
 
     internal byte Advance(int playerX, int cameraY, byte tick, Func<ushort> draw, Func<Vector, CollisionData> collisionAt,
@@ -59,7 +67,8 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
                 timer = 60;
                 return 0;
             case Phase.Waking:
-                if (--timer == 0) phase = Phase.Emerging;
+                if (--timer == 0)
+                    phase = Phase.Emerging;
                 return 0;
             case Phase.Emerging:
                 Emerge(cameraY, tick, collisionAt);
@@ -93,11 +102,13 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
         switch (emergence)
         {
             case 2:
-                if (--timer == 0) emergence = 4;
+                if (--timer == 0)
+                    emergence = 4;
                 break;
             case 4:
                 Origin += Velocity;
-                if (Origin.Y.Floor() + 1 - cameraY < 226) emergence = 6;
+                if (Origin.Y.Floor() + 1 - cameraY < 226)
+                    emergence = 6;
                 break;
             case 6:
                 Origin += Velocity;
@@ -108,7 +119,8 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
                 }
                 break;
         }
-        if ((tick & 4) != 0) return;
+        if ((tick & 4) != 0)
+            return;
         Origin += (shake, 0);
         shake = -shake;
     }
@@ -117,7 +129,7 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
     {
         bool longJump = action == Action.LongJump;
         int fall = longJump ? 8 : 6;
-        switch (step)
+        switch (NativeStep)
         {
             case 0:
                 PrepareJump(playerX);
@@ -126,18 +138,20 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
                 Pose = 4;
                 if (--timer == 0)
                 {
-                    step = 4;
+                    NativeStep = 4;
                     return 0x31;
                 }
                 break;
             case 4:
                 Pose = 6;
                 Direction risingContact = Move(collisionAt, gravity);
-                if ((risingContact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
-                if ((risingContact & Direction.UP) != 0) upward = 0;
+                if ((risingContact & (Direction.LEFT | Direction.RIGHT)) != 0)
+                    horizontal = 0;
+                if ((risingContact & Direction.UP) != 0)
+                    upward = 0;
                 if (upward < 0 || (risingContact & Direction.UP) != 0)
                 {
-                    step = 6;
+                    NativeStep = 6;
                     timer = 16;
                 }
                 break;
@@ -147,28 +161,31 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
                 {
                     upward = gravity;
                     horizontal = gravity * Facing.GetHorizontalSignal();
-                    step = fall;
+                    NativeStep = fall;
                 }
                 break;
             case var value when value == fall:
                 Pose = 8;
-                if (longJump) horizontal += gravity * Facing.GetHorizontalSignal();
+                if (longJump)
+                    horizontal += gravity * Facing.GetHorizontalSignal();
                 Direction fallingContact = Move(collisionAt, gravity);
                 if ((fallingContact & Direction.DOWN) != 0)
                 {
-                    step = fall + 2;
+                    NativeStep = fall + 2;
                     timer = 64;
                     return 0x32;
                 }
-                if ((fallingContact & (Direction.LEFT | Direction.RIGHT)) != 0) horizontal = 0;
+                if ((fallingContact & (Direction.LEFT | Direction.RIGHT)) != 0)
+                    horizontal = 0;
                 break;
             case 10 when longJump:
                 _ = draw(); // $04:8821 selects a linked scrap-part reaction independently of the jump.
-                step = 12;
+                NativeStep = 12;
                 break;
             case var value when value == fall + 2 + (longJump ? 2 : 0):
                 Pose = 10;
-                if (--timer == 0) step += 2;
+                if (--timer == 0)
+                    NativeStep += 2;
                 break;
             default:
                 NextAction();
@@ -188,8 +205,9 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
             Action.BackJump => (-320 * direction, 1312),
             _ => (140 * direction, 1312)
         };
-        if (action == Action.ShortJump) Pose = 2;
-        step = 2;
+        if (action == Action.ShortJump)
+            Pose = 2;
+        NativeStep = 2;
         timer = 16;
     }
 
@@ -239,35 +257,43 @@ internal sealed class PararoidS38JunkMotion(Vector origin, Direction facing = Di
         bool EnteredSolid(int previousX, int nextX, int py) => !Solid(previousX, py) && Solid(nextX, py);
     }
 
-    private static int BeforeBoundary(int point, int sign) => (point & ~15) + (sign < 0 ? 16 : -1);
+    private static int BeforeBoundary(int point, int sign)
+    {
+        return (point & ~15) + (sign < 0 ? 16 : -1);
+    }
 
     private byte WaitOrFire(Func<bool> fire)
     {
-        if (step == 0)
+        if (NativeStep == 0)
         {
-            step = 2;
+            NativeStep = 2;
             if (action == Action.Shoot)
             {
                 bool launched = fire();
                 timer = launched ? 60 : 1;
-                return launched ? (byte)0x13 : (byte)0;
+                return launched ? (byte) 0x13 : (byte) 0;
             }
             Pose = 2;
             timer = 39; // The initial update advances the native 40-update timer.
         }
-        else if (step == 2)
+        else if (NativeStep == 2)
         {
-            if (--timer == 0) step = 4;
+            if (--timer == 0)
+                NativeStep = 4;
         }
-        else NextAction();
+        else
+            NextAction();
         return 0;
     }
 
     private void NextAction()
     {
         action = Actions[script + ++scriptStep];
-        step = 0;
+        NativeStep = 0;
     }
 
-    private void Face(int distance) => Facing = distance >= 0 ? Direction.RIGHT : Direction.LEFT;
+    private void Face(int distance)
+    {
+        Facing = distance >= 0 ? Direction.RIGHT : Direction.LEFT;
+    }
 }

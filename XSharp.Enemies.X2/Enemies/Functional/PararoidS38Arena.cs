@@ -1,7 +1,7 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -22,7 +22,10 @@ internal sealed class PararoidS38Arena : Entity
     internal bool CombatReady => CombatReadyFrame >= 0;
     internal bool Defeating => defeatRemaining != 0;
 
-    internal void Initialize(PararoidS38 body) => Body = Engine.Entities.GetReferenceTo(body);
+    internal void Initialize(PararoidS38 body)
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+    }
 
     protected override void OnSpawn()
     {
@@ -31,7 +34,10 @@ internal sealed class PararoidS38Arena : Entity
         CheckTouchingEntities = false;
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     internal void RequestLock(Player player, Vector placement)
     {
@@ -50,7 +56,8 @@ internal sealed class PararoidS38Arena : Entity
 
     internal void ReleasePlayer()
     {
-        if (lockedPlayer?.Target is { } player) player.InputLocked = false;
+        if (lockedPlayer?.Target is { } player)
+            player.InputLocked = false;
         lockedPlayer = null;
     }
 
@@ -91,7 +98,8 @@ internal sealed class PararoidS38Arena : Entity
     {
         // Damage is checked after the native actor tick. A hit dispatched
         // before this controller in XSharp must still begin on the next tick.
-        if (Engine.FrameCounter == defeatStartedFrame) return;
+        if (Engine.FrameCounter == defeatStartedFrame)
+            return;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var (sound, flash) = DefeatEffect(body.Origin, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue);
         if (sound == 0x23 &&
@@ -99,18 +107,21 @@ internal sealed class PararoidS38Arena : Entity
             Engine.PlaySound(2, "Enemy Die (1)");
         if (sound == 0x26)
             Engine.PlayNativeSound(body.SoundGame, sound, "Heavy Blast B", typeof(PararoidS38).FullName);
-        if (flash is { } point) dispatcher.SpawnSilentExplosion(point);
+        if (flash is { } point)
+            dispatcher.SpawnSilentExplosion(point);
 
-        if (--defeatRemaining != 0) return;
+        if (--defeatRemaining != 0)
+            return;
         RestoreBounds(cleared: true);
         body.Kill();
     }
 
     internal static (byte Sound, Vector? Flash) DefeatEffect(Vector origin, byte tick, Func<ushort> draw)
     {
-        if ((tick & 15) != 0) return default;
+        if ((tick & 15) != 0)
+            return default;
         // $01:C994 passes offset (-4,0) and mask 0x10 for both axes to $08:E10B.
-        byte sound = (draw() & 1) == 0 ? (byte)0x23 : (byte)0x26;
+        byte sound = (draw() & 1) == 0 ? (byte) 0x23 : (byte) 0x26;
         return (sound, origin.RoundToFloor() + ((draw() & 16) - 4, draw() & 16));
     }
 
@@ -136,5 +147,8 @@ internal sealed class PararoidS38Arena : Entity
         return [(-halfWidth, 0), (halfWidth, 0), (0, -halfHeight), (0, halfHeight)];
     }
 
-    private static void RequestBounds(Box bounds) => Engine.SetCameraConstraints(bounds.Center, Extensions(bounds));
+    private static void RequestBounds(Box bounds)
+    {
+        Engine.SetCameraConstraints(bounds.Center, Extensions(bounds));
+    }
 }

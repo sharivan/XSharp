@@ -10,11 +10,21 @@ namespace XSharp.Gameplay.X2;
 public sealed class WeatherSelectionController : Entity
 {
     public override bool UpdateAfterCamera => true;
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
     public override int ControllerPriority => 100;
-    public byte Candidate { get; private set; }
+    public byte Candidate
+    {
+        get; private set;
+    }
     public byte Region { get; private set; } = byte.MaxValue;
-    public bool CandidateDefined { get; private set; }
+    public bool CandidateDefined
+    {
+        get; private set;
+    }
 
     protected override void OnSpawn()
     {

@@ -13,9 +13,15 @@ public abstract partial class BaseEngine
     internal EntityReference<X3BusterTrailEffect> EmitX3BusterTrail(BusterWeapon source, byte ordinal, bool compound, Vector origin)
     {
         if (Entities.Count >= Consts.MAX_ENTITIES || UseOriginalObjectSlots &&
-            Entities.OfType<X3BusterTrailEffect>().Count(effect => !effect.MarkedToRemove && (effect.Alive || effect.Spawning)) >= 16) return null;
+            Entities.OfType<X3BusterTrailEffect>().Count(effect => !effect.MarkedToRemove && (effect.Alive || effect.Spawning)) >= 16)
+            return null;
         X3BusterTrailEffect trail = Entities.Create<X3BusterTrailEffect>(new
-        { Emitter = source, Ordinal = ordinal, Compound = compound, Origin = origin.RoundToFloor() });
+        {
+            Emitter = source,
+            Ordinal = ordinal,
+            Compound = compound,
+            Origin = origin.RoundToFloor()
+        });
         trail.Spawn();
         return Entities.GetReferenceTo<X3BusterTrailEffect>(trail);
     }
@@ -34,6 +40,7 @@ public abstract partial class BaseEngine
             JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<int, byte>>(json) ?? throw new InvalidDataException("Missing buster trail state.");
         if (state.Keys.Any(index => !shots.TryGetValue(index, out var shot) || shot.WeaponId != 3 || shot.MarkedToRemove))
             throw new InvalidDataException("Buster trail counter references an incompatible projectile.");
-        foreach (var shot in shots.Values) shot.TrailSequence = state.TryGetValue(shot.Index, out byte sequence) ? sequence : (byte)0;
+        foreach (var shot in shots.Values)
+            shot.TrailSequence = state.TryGetValue(shot.Index, out byte sequence) ? sequence : (byte) 0;
     }
 }

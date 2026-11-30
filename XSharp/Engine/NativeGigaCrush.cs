@@ -1,75 +1,90 @@
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
-using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Gameplay.X2;
 
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    public const string GigaCrushWeaponId="giga_crush";
+    public const string GigaCrushWeaponId = "giga_crush";
     private bool nativeGigaCrushRegistered;
     internal void PrepareNativeArmorWeapons()
     {
         PrepareNativeHyperCharge();
         PrepareNativeItemTracer();
-        if(!specialWeapons.ContainsKey(GigaCrushWeaponId))
+        if (!specialWeapons.ContainsKey(GigaCrushWeaponId))
         {
             RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x2-giga-crush.json"),
-                player=>player.TryBeginGigaCrush(),engine=>
+                player => player.TryBeginGigaCrush(), engine =>
                 {
                     engine.PrecacheEntityAssets<X2GigaCrushWeapon>();
                     engine.PrecacheEntityAssets<X2GigaAmbientEffect>();
                     engine.PrecacheEntityAssets<SnesObjectPoolController>();
                 });
-            nativeGigaCrushRegistered=true;
+            nativeGigaCrushRegistered = true;
         }
         SynchronizeArmorWeapons();
     }
-    private bool UsesX2Body => PlayerArmorEquipment.Body?.Game==OriginalGame.X2 &&
-        (GameManager?.Context.ArmorEquipment!=null||PlayerArmor.SourceGame==OriginalGame.X2||PlayerProfile.SourceGame==OriginalGame.X2);
-    internal bool CanUseNativeGigaCrush=>nativeGigaCrushRegistered&&UsesX2Body;
+    private bool UsesX2Body => PlayerArmorEquipment.Body?.Game == OriginalGame.X2 &&
+        (GameManager?.Context.ArmorEquipment != null || PlayerArmor.SourceGame == OriginalGame.X2 || PlayerProfile.SourceGame == OriginalGame.X2);
+    internal bool CanUseNativeGigaCrush => nativeGigaCrushRegistered && UsesX2Body;
     internal void SynchronizeArmorWeapons()
     {
         SynchronizeHyperCharge();
         SynchronizeItemTracer();
-        if(nativeGigaCrushRegistered&&UsesX2Body)TryUnlockWeapon(GigaCrushWeaponId);
+        if (nativeGigaCrushRegistered && UsesX2Body)
+            TryUnlockWeapon(GigaCrushWeaponId);
     }
-    internal bool CanAllocateGigaWeapon => Entities.Count<Consts.MAX_ENTITIES &&
-        (!UseOriginalObjectSlots||Entities.OfType<Weapon>().Count(weapon=>(weapon.Alive||weapon.Spawning)&&!weapon.MarkedToRemove&&weapon.Shooter==Player)<9);
+    internal bool CanAllocateGigaWeapon => Entities.Count < Consts.MAX_ENTITIES &&
+        (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon => (weapon.Alive || weapon.Spawning) && !weapon.MarkedToRemove && weapon.Shooter == Player) < 9);
     internal X2GigaCrushWeapon SpawnGigaBlast(Player owner)
     {
-        if(!CanAllocateGigaWeapon)return null;
-        X2GigaCrushWeapon blast=Entities.Create<X2GigaCrushWeapon>(new {PlayerOwner=owner});
-        blast.Spawn();return blast;
+        if (!CanAllocateGigaWeapon)
+            return null;
+        X2GigaCrushWeapon blast = Entities.Create<X2GigaCrushWeapon>(new
+        {
+            PlayerOwner = owner
+        });
+        blast.Spawn();
+        return blast;
     }
     internal void AbsorbGigaCrushProjectile(Sprite attacker)
     {
-        if(!nativeGigaCrushRegistered||!UsesX2Body||GameManager?.Context is not {} session||
-            !session.WeaponEnergy.ContainsKey(GigaCrushWeaponId)||attacker is not INativeProjectileContact
-            {ProjectileGame:OriginalGame.X2} projectile)return;
-        var energy=new X2GigaCrushEnergy();energy.Restore((ushort)GetWeaponEnergy(GigaCrushWeaponId));
-        energy.Absorb(projectile.NativeProjectileId,true);session.WeaponEnergy[GigaCrushWeaponId]=energy.Energy;
-        if(energy.FullSoundRequested)PlayNativeSound(OriginalGame.X2,0x18,"Giga Crush fully charged","Player");
+        if (!nativeGigaCrushRegistered || !UsesX2Body || GameManager?.Context is not { } session ||
+            !session.WeaponEnergy.ContainsKey(GigaCrushWeaponId) || attacker is not INativeProjectileContact
+            { ProjectileGame: OriginalGame.X2 } projectile)
+            return;
+        var energy = new X2GigaCrushEnergy();
+        energy.Restore((ushort) GetWeaponEnergy(GigaCrushWeaponId));
+        energy.Absorb(projectile.NativeProjectileId, true);
+        session.WeaponEnergy[GigaCrushWeaponId] = energy.Energy;
+        if (energy.FullSoundRequested)
+            PlayNativeSound(OriginalGame.X2, 0x18, "Giga Crush fully charged", "Player");
     }
 
     internal void EmitGigaAmbient(Player player, bool initial)
     {
-        if (Entities.Count >= Consts.MAX_ENTITIES) return;
+        if (Entities.Count >= Consts.MAX_ENTITIES)
+            return;
         var pool = SnesObjectPoolController.GetOrCreate(this, 0xB48, 32, 12).Pool;
         for (int i = initial ? 3 : 1; i >= 0; i--)
         {
-            if (!pool.HasFree || Entities.Count >= Consts.MAX_ENTITIES) return;
+            if (!pool.HasFree || Entities.Count >= Consts.MAX_ENTITIES)
+                return;
             X2GigaAmbientEffect effect = Entities.Create<X2GigaAmbientEffect>();
-            if (!pool.TryAllocate(effect.Index, out var slot)) throw new System.InvalidOperationException("Giga small allocation changed during emission.");
+            if (!pool.TryAllocate(effect.Index, out var slot))
+                throw new System.InvalidOperationException("Giga small allocation changed during emission.");
             effect.NativeSlot = slot;
             // Original A1E2 draws the type only after successful allocation.
             // The small dispatcher later initializes each star's XY in slot order.
-            effect.Subtype = initial ? (byte)i : X2GigaAmbientControl.RandomSubtype(RNG.NextValue());
-            effect.Layer = player.Layer; effect.Spawn();
-            if (FreezingSprites) freezingSpriteExceptions.Add(effect);
+            effect.Subtype = initial ? (byte) i : X2GigaAmbientControl.RandomSubtype(RNG.NextValue());
+            effect.Layer = player.Layer;
+            effect.Spawn();
+            if (FreezingSprites)
+                freezingSpriteExceptions.Add(effect);
         }
     }
 
@@ -77,10 +92,13 @@ public abstract partial class BaseEngine
     {
         var exceptions = Entities.OfType<X2GigaAmbientEffect>().Where(effect => effect.Alive || effect.Spawning).Cast<Sprite>()
             .Append(player);
-        if (blast != null) exceptions = exceptions.Append(blast);
+        if (blast != null)
+            exceptions = exceptions.Append(blast);
         FreezeSprites(exceptions.ToArray());
     }
 
-    internal void ReleaseGigaAmbient(X2GigaAmbientEffect effect) =>
+    internal void ReleaseGigaAmbient(X2GigaAmbientEffect effect)
+    {
         Entities.OfType<SnesObjectPoolController>().FirstOrDefault(pool => pool.StartAddress == 0xB48)?.Pool.Release(effect.Index, effect.Origin);
+    }
 }

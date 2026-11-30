@@ -18,10 +18,12 @@ public sealed class ScriverSpriteFramesTests
         using var stream = assembly.GetManifestResourceStream(name)!;
         Assert.Equal(root.GetProperty("sprite_sheet_sha256").GetString(), Convert.ToHexString(SHA256.HashData(stream)));
         var frames = root.GetProperty("frames").EnumerateArray().ToArray();
-        Assert.Equal(20, frames.Length); Assert.Equal(20, ScriverSpriteFrames.Frames.Length);
+        Assert.Equal(20, frames.Length);
+        Assert.Equal(20, ScriverSpriteFrames.Frames.Length);
         for (int index = 0; index < frames.Length; index++)
         {
-            var frame = frames[index]; var expected = ScriverSpriteFrames.Frames[index];
+            var frame = frames[index];
+            var expected = ScriverSpriteFrames.Frames[index];
             Assert.Equal((frame.GetProperty("left").GetInt32(), frame.GetProperty("top").GetInt32(),
                 frame.GetProperty("width").GetInt32(), frame.GetProperty("height").GetInt32(),
                 frame.GetProperty("origin")[0].GetInt32(), frame.GetProperty("origin")[1].GetInt32()), expected);

@@ -192,11 +192,20 @@ public partial struct ColorBGRA : IEquatable<ColorBGRA>, IFormattable
         {
             switch (index)
             {
-                case 0: B = value; break;
-                case 1: G = value; break;
-                case 2: R = value; break;
-                case 3: A = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for ColorBGRA run from 0 to 3, inclusive.");
+                case 0:
+                    B = value;
+                    break;
+                case 1:
+                    G = value;
+                    break;
+                case 2:
+                    R = value;
+                    break;
+                case 3:
+                    A = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for ColorBGRA run from 0 to 3, inclusive.");
             }
         }
     }
@@ -277,13 +286,18 @@ public partial struct ColorBGRA : IEquatable<ColorBGRA>, IFormattable
 
         float max, min;
 
-        max = r; min = r;
+        max = r;
+        min = r;
 
-        if (g > max) max = g;
-        if (b > max) max = b;
+        if (g > max)
+            max = g;
+        if (b > max)
+            max = b;
 
-        if (g < min) min = g;
-        if (b < min) min = b;
+        if (g < min)
+            min = g;
+        if (b < min)
+            min = b;
 
         return (max + min) / 2;
     }
@@ -305,13 +319,18 @@ public partial struct ColorBGRA : IEquatable<ColorBGRA>, IFormattable
         float delta;
         float hue = 0.0f;
 
-        max = r; min = r;
+        max = r;
+        min = r;
 
-        if (g > max) max = g;
-        if (b > max) max = b;
+        if (g > max)
+            max = g;
+        if (b > max)
+            max = b;
 
-        if (g < min) min = g;
-        if (b < min) min = b;
+        if (g < min)
+            min = g;
+        if (b < min)
+            min = b;
 
         delta = max - min;
 
@@ -349,13 +368,18 @@ public partial struct ColorBGRA : IEquatable<ColorBGRA>, IFormattable
         float max, min;
         float l, s = 0;
 
-        max = r; min = r;
+        max = r;
+        min = r;
 
-        if (g > max) max = g;
-        if (b > max) max = b;
+        if (g > max)
+            max = g;
+        if (b > max)
+            max = b;
 
-        if (g < min) min = g;
-        if (b < min) min = b;
+        if (g < min)
+            min = g;
+        if (b < min)
+            min = b;
 
         // if max == min, then there is no color and
         // the saturation is zero.

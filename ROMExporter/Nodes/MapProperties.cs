@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
+﻿using System.Text.Json.Serialization;
 using XSharp.Engine.Collision;
 using XSharp.Exporter.JSON;
 using static XSharp.Engine.Consts;
@@ -32,11 +27,17 @@ internal class MapProperties(TilemapProperties tilemap, int id)
     } = new MapCellProperties[SIDE_TILES_PER_MAP, SIDE_TILES_PER_MAP];
 
     [JsonPropertyName("collision")]
-    public CollisionData CollisionData { get; internal set; }
+    public CollisionData CollisionData
+    {
+        get; internal set;
+    }
 
     [JsonPropertyName("breaksTo")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public int? BrokenReplacementID { get; internal set; }
+    public int? BrokenReplacementID
+    {
+        get; internal set;
+    }
 
     public bool IsEmpty()
     {

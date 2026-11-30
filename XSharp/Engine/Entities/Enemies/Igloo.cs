@@ -1,5 +1,5 @@
-﻿using XSharp.Engine.Graphics;
-using XSharp.Engine.Content;
+﻿using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -56,7 +56,9 @@ public class Igloo : Enemy
         Health = HP;
         SpawnFacedToPlayer = false;
 
-        firstSpawn = true; destructionPending = false; destructionFrame = -1;
+        firstSpawn = true;
+        destructionPending = false;
+        destructionFrame = -1;
     }
 
     protected override void OnThink()
@@ -64,7 +66,11 @@ public class Igloo : Enemy
         base.OnThink();
         if (destructionPending)
         {
-            if (Engine.FrameCounter > destructionFrame) { OnBroke(); Kill(); }
+            if (Engine.FrameCounter > destructionFrame)
+            {
+                OnBroke();
+                Kill();
+            }
             return;
         }
 
@@ -102,9 +108,13 @@ public class Igloo : Enemy
         {
             // Class 11 reflects buster fire, but accepts fist columns 19/1A as 5/10 damage.
             // There is no per-swing immunity: the movie's frames 368..371 apply four successive 5-HP hits.
-            HitResponse previous = HitResponse; HitResponse = HitResponse.ACCEPT;
+            HitResponse previous = HitResponse;
+            HitResponse = HitResponse.ACCEPT;
             damage = attack.NativeWeaponIndex == 0x1A ? 10 : 5;
-            try { return base.OnTakeDamage(attacker, ref damage); }
+            try
+            {
+                return base.OnTakeDamage(attacker, ref damage);
+            }
             finally { HitResponse = previous; }
         }
         return base.OnTakeDamage(attacker, ref damage);
@@ -113,7 +123,8 @@ public class Igloo : Enemy
     protected override bool OnBreak()
     {
         // $87:E36D requests death state 08; map destruction runs on the next update.
-        destructionPending = true; destructionFrame = Engine.FrameCounter;
+        destructionPending = true;
+        destructionFrame = Engine.FrameCounter;
         return false;
     }
 
@@ -131,7 +142,8 @@ public class Igloo : Enemy
                 {
                     int map = row == 3 ? 0x29A + col : 0;
                     var position = Origin + (-48 + col * 16, -32 + row * 16);
-                    if (layout.GetSceneFrom(position) != null) layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", map));
+                    if (layout.GetSceneFrom(position) != null)
+                        layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", map));
                 }
         }
         // Cosmetic ice fragments are a separate presentation adapter.

@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
 using XSharp.Gameplay.X3;
-using XSharp.Engine.Players;
-using XSharp.Engine.Content;
 
 namespace XSharp.Engine;
 
@@ -26,16 +26,27 @@ public abstract partial class BaseEngine
             return x1 == default ? null : JsonSerializer.Serialize(new BusterRuntimeState(0, 0, 0, 0, 0,
                 SourceGame: OriginalGame.X1, X1Charge: x1));
         }
-        if (Player?.UsesNativeCharge != true) return null;
-        var charge = Player.NativeBusterChargeState; var firing = Player.NativeArmFiringState;
-        if (charge == default && firing == default && !Player.NativeArmFallRemainder) return null;
+        if (Player?.UsesNativeCharge != true)
+            return null;
+        var charge = Player.NativeBusterChargeState;
+        var firing = Player.NativeArmFiringState;
+        if (charge == default && firing == default && !Player.NativeArmFallRemainder)
+            return null;
         return JsonSerializer.Serialize(new BusterRuntimeState(charge.Counter, charge.Phase, charge.PaletteLevel,
-            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder,Hyper:Player.HyperChargeState));
+            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState));
     }
 
     private void RestorePlayerBusterRuntime(string json)
     {
-        if (json == null) { Player?.RestoreX1BusterCharge(default); Player?.RestoreNativeBusterCharge(default); Player?.RestoreNativeArmFiring(default); Player?.RestoreNativeArmFallRemainder(false); Player?.RestoreHyperCharge(default); return; }
+        if (json == null)
+        {
+            Player?.RestoreX1BusterCharge(default);
+            Player?.RestoreNativeBusterCharge(default);
+            Player?.RestoreNativeArmFiring(default);
+            Player?.RestoreNativeArmFallRemainder(false);
+            Player?.RestoreHyperCharge(default);
+            return;
+        }
         if (Player?.UsesNativeCharge != true && Player?.UsesX1Charge != true)
             throw new InvalidDataException("Native buster runtime state requires a compatible equipped player/buster.");
         try
@@ -44,7 +55,7 @@ public abstract partial class BaseEngine
             var state = document.RootElement.Deserialize<BusterRuntimeState>() ?? throw new InvalidDataException("Missing buster runtime state.");
             if (state.SourceGame == OriginalGame.X1 || state.X1Charge.HasValue || Player.UsesX1Charge)
             {
-                if (state.SourceGame != OriginalGame.X1 || !Player.UsesX1Charge || state.X1Charge is not {} x1 ||
+                if (state.SourceGame != OriginalGame.X1 || !Player.UsesX1Charge || state.X1Charge is not { } x1 ||
                     state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
                     state.Firing != default || state.ArmFallRemainder || state.Hyper != default)
@@ -57,11 +68,12 @@ public abstract partial class BaseEngine
             // Before X2 arms were connected, an X3 base buster with an X2 arm
             // loadout could save only the shared basic charge, without a family tag.
             // Migrate that common subset; never reinterpret stored/firing scripts.
-            if (!document.RootElement.TryGetProperty(nameof(BusterRuntimeState.SourceGame),out _) &&
+            if (!document.RootElement.TryGetProperty(nameof(BusterRuntimeState.SourceGame), out _) &&
                 Player.NativeChargeGame == OriginalGame.X2 && state.Phase <= 6 &&
                 state.FirstStored == 0 && state.SecondStored == 0 && state.Firing == default && !state.ArmFallRemainder)
                 game = OriginalGame.X2;
-            if(game != Player.NativeChargeGame) throw new InvalidDataException("Buster state belongs to a different source-game controller.");
+            if (game != Player.NativeChargeGame)
+                throw new InvalidDataException("Buster state belongs to a different source-game controller.");
             if (state.ArmFallRemainder && !Player.HasNativeArmUpgrade)
                 throw new InvalidDataException("Arm fall state requires an equipped native arm upgrade.");
             var charge = new SnesBusterChargeControl.State(state.Counter, state.Phase, state.PaletteLevel, state.PaletteTimer,
@@ -69,9 +81,10 @@ public abstract partial class BaseEngine
             // Validate the whole optional extension before mutating the live player.
             SnesBusterChargeControl chargeControl = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
             SnesArmFiringControl firingControl = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
-            chargeControl.Restore(charge); firingControl.Restore(state.Firing);
+            chargeControl.Restore(charge);
+            firingControl.Restore(state.Firing);
             new X3HyperChargeControl().Restore(state.Hyper);
-            if(state.Hyper!=default&&(game!=OriginalGame.X3||!UsesX3ArmChip||!NativeHyperChargeSelected))
+            if (state.Hyper != default && (game != OriginalGame.X3 || !UsesX3ArmChip || !NativeHyperChargeSelected))
                 throw new ArgumentException("Hyper Charge state requires the equipped X3 arm chip and selected weapon.");
             Player.RestoreNativeBusterCharge(charge);
             Player.RestoreNativeArmFiring(state.Firing);

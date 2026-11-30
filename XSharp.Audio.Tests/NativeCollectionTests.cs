@@ -29,11 +29,16 @@ public sealed class NativeCollectionTests
             {
                 foreach (var entry in AudioAssetManifest.Load(manifest).Entries.Values)
                 {
-                    if (!files.Add(entry.FilePath)) continue;
+                    if (!files.Add(entry.FilePath))
+                        continue;
                     using var pcm = factory.FromFile(entry.FilePath);
                     entry.ValidateContent(pcm);
-                    if (Path.GetFileName(Path.GetDirectoryName(manifest)) == "Music") music++; else effects++;
-                    if (entry.Loop == null) continue;
+                    if (Path.GetFileName(Path.GetDirectoryName(manifest)) == "Music")
+                        music++;
+                    else
+                        effects++;
+                    if (entry.Loop == null)
+                        continue;
                     loops++;
                     var range = entry.GetByteRange(pcm);
                     int count = 256 * pcm.BlockAlign;
@@ -51,15 +56,23 @@ public sealed class NativeCollectionTests
                 }
             }
             Assert.True(music > 0 && effects > 0 && loops > 0);
-            summaries.Add(new { game, music, effects, loopFiles = loops, decodedFiles = files.Count });
+            summaries.Add(new
+            {
+                game,
+                music,
+                effects,
+                loopFiles = loops,
+                decodedFiles = files.Count
+            });
         }
         string? report = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO_REPORT");
-        if (!string.IsNullOrEmpty(report)) File.WriteAllText(report, JsonSerializer.Serialize(new
-        {
-            decoder = "XSharp.Audio.NAudio: PCM WAV / Windows FLAC / NLayer 3.0.0 MP3",
-            scope = "Complete encoded checksums, actual decoded rates/lengths, lossless PCM hashes and PCM loop boundary reads; no audio device or acoustic comparison",
-            games = summaries
-        }, new JsonSerializerOptions { WriteIndented = true }));
+        if (!string.IsNullOrEmpty(report))
+            File.WriteAllText(report, JsonSerializer.Serialize(new
+            {
+                decoder = "XSharp.Audio.NAudio: PCM WAV / Windows FLAC / NLayer 3.0.0 MP3",
+                scope = "Complete encoded checksums, actual decoded rates/lengths, lossless PCM hashes and PCM loop boundary reads; no audio device or acoustic comparison",
+                games = summaries
+            }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     [LocalAssets]

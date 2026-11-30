@@ -1,6 +1,6 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -10,26 +10,44 @@ namespace XSharp.Enemies.X3;
 /// blade/dust helpers, native combat tables and destruction map edits remain pending.</summary>
 public sealed class WindTurbine : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(WindTurbine),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(WindTurbine),
         new(EnemyMotion.Stationary, Health: 32, Damage: 1, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    private bool active;
-    public bool WindActive => active;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+
+    public bool WindActive
+    {
+        get; private set;
+    }
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
     protected override void InitializeOriginalControl()
     {
-        active = false; Visible = false; Invincible = true;
+        WindActive = false;
+        Visible = false;
+        Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         SetOriginalAnimation(0);
     }
     protected override void ThinkOriginalControl()
     {
         var player = Engine.Player;
-        if (player is not { Alive: true }) return;
-        if (!active)
+        if (player is not { Alive: true })
+            return;
+        if (!WindActive)
         {
-            if ((player.Origin.X - Origin.X).Abs >= 160) return;
-            active = true; Visible = true; Invincible = false; CheckTouchingEntities = true;
+            if ((player.Origin.X - Origin.X).Abs >= 160)
+                return;
+            WindActive = true;
+            Visible = true;
+            Invincible = false;
+            CheckTouchingEntities = true;
             return; // Initialization does not execute the running updraft controller.
         }
         // $07:E2D4..E308 directly subtracts six integer Y pixels. It leaves

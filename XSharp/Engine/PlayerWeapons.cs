@@ -44,7 +44,7 @@ public abstract partial class BaseEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         return specialWeapons.TryGetValue(id, out var weapon) && GameManager?.Context.WeaponEnergy
-            .TryAdd(id, weapon.Definition.InitialEnergy??weapon.Definition.EnergyCapacity) == true;
+            .TryAdd(id, weapon.Definition.InitialEnergy ?? weapon.Definition.EnergyCapacity) == true;
     }
 
     public bool TrySelectWeapon(string id)
@@ -54,7 +54,8 @@ public abstract partial class BaseEngine
         if (id != null && (!specialWeapons.ContainsKey(id) || !session.WeaponEnergy.ContainsKey(id)))
             return false;
 
-        if(session.SelectedWeaponId!=id&&(NativeHyperChargeSelected||nativeHyperChargeRegistered&&id==HyperChargeWeaponId))Player?.ResetHyperCharge();
+        if (session.SelectedWeaponId != id && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
+            Player?.ResetHyperCharge();
         session.SelectedWeaponId = id;
         return true;
     }
@@ -69,12 +70,15 @@ public abstract partial class BaseEngine
 
     /// <summary>Sets an owned resource in its definition's units; fractional
     /// weapons expose their scale through EnergyUnitsPerPoint.</summary>
-    public bool TrySetWeaponEnergy(string id,int energy)
+    public bool TrySetWeaponEnergy(string id, int energy)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        if(!specialWeapons.TryGetValue(id,out var weapon)||GameManager?.Context is not {} session||!session.WeaponEnergy.ContainsKey(id))return false;
-        if(energy<0||energy>weapon.Definition.EnergyCapacity)throw new ArgumentOutOfRangeException(nameof(energy));
-        session.WeaponEnergy[id]=energy;return true;
+        if (!specialWeapons.TryGetValue(id, out var weapon) || GameManager?.Context is not { } session || !session.WeaponEnergy.ContainsKey(id))
+            return false;
+        if (energy < 0 || energy > weapon.Definition.EnergyCapacity)
+            throw new ArgumentOutOfRangeException(nameof(energy));
+        session.WeaponEnergy[id] = energy;
+        return true;
     }
 
     internal void CycleSpecialWeapon(int direction)
@@ -97,7 +101,7 @@ public abstract partial class BaseEngine
 
     internal void StartWeaponEnergyRecovery(int amount)
     {
-        if (amount <= 0 || SelectedSpecialWeapon is not {AcceptEnergyDrops:true} weapon || GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
+        if (amount <= 0 || SelectedSpecialWeapon is not { AcceptEnergyDrops: true } weapon || GetWeaponEnergy(weapon.Id) >= weapon.EnergyCapacity)
             return;
         string id = weapon.Id;
         Freeze(4, () => RecoverWeaponEnergyStep(id, amount));
@@ -110,9 +114,10 @@ public abstract partial class BaseEngine
             !specialWeapons.TryGetValue(id, out var weapon) || !weapon.Definition.AcceptEnergyDrops)
             return;
         int energy = GetWeaponEnergy(id);
-        if (energy >= weapon.Definition.EnergyCapacity) return;
+        if (energy >= weapon.Definition.EnergyCapacity)
+            return;
 
-        session.WeaponEnergy[id] = energy = (int)System.Math.Min(weapon.Definition.EnergyCapacity,(long)energy+weapon.Definition.EnergyUnitsPerPoint);
+        session.WeaponEnergy[id] = energy = (int) System.Math.Min(weapon.Definition.EnergyCapacity, (long) energy + weapon.Definition.EnergyUnitsPerPoint);
         PlayCollectionSound(CollectionAudioAction.WeaponEnergyFill);
         if (amount > 1 && energy < weapon.Definition.EnergyCapacity)
             Freeze(4, () => RecoverWeaponEnergyStep(id, amount - 1));

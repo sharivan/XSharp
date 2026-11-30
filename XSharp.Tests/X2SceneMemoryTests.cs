@@ -14,7 +14,9 @@ public sealed class X2SceneMemoryTests
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x1E5D), 5289);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x1E60), 280);
         bytes[0x09CC] = 255;
-        bytes[0x9DC] = 0xFE; bytes[0x9DD] = 0x12; bytes[0x9DE] = 0x34;
+        bytes[0x9DC] = 0xFE;
+        bytes[0x9DD] = 0x12;
+        bytes[0x9DE] = 0x34;
         var scene = X2SceneMemory.Decode(bytes);
         Assert.Equal(0x5F81, scene.RngSeed);
         Assert.Equal((5289, 280), (scene.CameraX, scene.CameraY));
@@ -41,9 +43,13 @@ public sealed class X2SceneMemoryTests
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(8191)] [InlineData(8193)]
-    public void RejectsTruncatedOrOversizedRecords(int length) =>
+    [InlineData(0)]
+    [InlineData(8191)]
+    [InlineData(8193)]
+    public void RejectsTruncatedOrOversizedRecords(int length)
+    {
         Assert.Throws<ArgumentException>(() => X2SceneMemory.Decode(new byte[length]));
+    }
 
     [Theory]
     [InlineData(1042, 2560, 1024, 1536)] // Stag Final Climb, source frame 0.
@@ -54,15 +60,19 @@ public sealed class X2SceneMemoryTests
         var memory = new byte[X2SceneMemory.BytesPerFrame];
         int[] values = [x0, x1, y0, y1];
         for (int i = 0; i < values.Length; i++)
-            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(0x1E66 + 2 * i), (ushort)values[i]);
+            BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(0x1E66 + 2 * i), (ushort) values[i]);
         memory[0x1E6E] = 255; // A requested bound must not replace an effective bound.
         Assert.Equal(new X2CameraLimits(x0, x1, y0, y1), X2SceneMemory.DecodeCameraLimits(memory));
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(8191)] [InlineData(8193)]
-    public void CameraLimitsRequireOneCompleteSourceRecord(int length) =>
+    [InlineData(0)]
+    [InlineData(8191)]
+    [InlineData(8193)]
+    public void CameraLimitsRequireOneCompleteSourceRecord(int length)
+    {
         Assert.Throws<ArgumentException>(() => X2SceneMemory.DecodeCameraLimits(new byte[length]));
+    }
 
     [Fact]
     public void RequestedCameraLimitsUseTheirNoncontiguousNativeWords()
@@ -77,7 +87,8 @@ public sealed class X2SceneMemoryTests
     }
 
     [Theory]
-    [InlineData(0x1E66)] [InlineData(0x1E6A)]
+    [InlineData(0x1E66)]
+    [InlineData(0x1E6A)]
     public void InvertedCameraLimitsAreRejectedBeforeHostInitialization(int address)
     {
         var memory = new byte[X2SceneMemory.BytesPerFrame];

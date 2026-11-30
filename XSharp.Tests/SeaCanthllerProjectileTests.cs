@@ -29,7 +29,8 @@ public sealed class SeaCanthllerProjectileTests
             {
                 var shot = projectiles[track];
                 Assert.True(shot.TickLifetime());
-                if (volley) shot.MoveVolley((row[16], row[17]));
+                if (volley)
+                    shot.MoveVolley((row[16], row[17]));
                 else
                 {
                     shot.MoveBubble();
@@ -41,8 +42,8 @@ public sealed class SeaCanthllerProjectileTests
             var motion = projectiles[track];
             var expected = (Subpixels(row[5], row[6]), Subpixels(row[7], row[8]),
                 row[9], row[10], row[11], row[12]);
-            var actual = (motion.Origin, motion.Velocity, (int)motion.Animation.Frame,
-                (int)motion.Animation.ScriptAddress, (int)motion.Animation.Remaining, (int)motion.Animation.Flags);
+            var actual = (motion.Origin, motion.Velocity, (int) motion.Animation.Frame,
+                (int) motion.Animation.ScriptAddress, (int) motion.Animation.Remaining, (int) motion.Animation.Flags);
             Assert.True(expected == actual, $"Track {track}, frame {frame}: expected {expected}, observed {actual}.");
             if (volley)
             {
@@ -62,5 +63,8 @@ public sealed class SeaCanthllerProjectileTests
         Assert.Contains(projectiles.Values, shot => !shot.IsVolley);
     }
 
-    private static Vector Subpixels(int x, int y) => (FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+    private static Vector Subpixels(int x, int y)
+    {
+        return (FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+    }
 }

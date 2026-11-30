@@ -12,7 +12,7 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
     };
     public static AudioRom Read(byte[] file)
     {
-        byte[] image = file.Length % 32768 == 512 ? file[512..] : (byte[])file.Clone();
+        byte[] image = file.Length % 32768 == 512 ? file[512..] : (byte[]) file.Clone();
         string hash = Convert.ToHexString(SHA1.HashData(image));
         if (!Revisions.TryGetValue(hash, out var game))
             throw new InvalidDataException($"Unsupported ROM SHA1 {hash}.");
@@ -44,7 +44,7 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
     public byte[] HarnessImage(byte? song, byte[]? extraBanks = null)
     {
 
-        var result = (byte[])Image.Clone();
+        var result = (byte[]) Image.Clone();
         int Find(string hex)
         {
             int at = Image.AsSpan(0, 0x8000).IndexOf(Convert.FromHexString(hex));
@@ -59,7 +59,7 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
             throw new InvalidDataException("Unexpected bootstrap bounds.");
         var code = new List<byte>();
         void Emit(params byte[] b) => code.AddRange(b);
-        void Call(int offset) => Emit(0x20, (byte)offset, (byte)((offset >> 8) | 0x80));
+        void Call(int offset) => Emit(0x20, (byte) offset, (byte) ((offset >> 8) | 0x80));
         Emit(0xE2, 0x30, 0xA9, 0, 0xA0, 0);
         Call(upload);
         Emit(0xA9, 1, 0xA0, 0xF9);
@@ -86,7 +86,10 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
         code.ToArray().CopyTo(result, task);
         return result;
     }
-    void ValidateBank(byte bank, int upload) => ReadBank(bank, upload);
+    void ValidateBank(byte bank, int upload)
+    {
+        ReadBank(bank, upload);
+    }
 
     public IReadOnlyList<AudioBankBlock> ReadBank(byte bank, int? uploadOffset = null)
     {
@@ -124,7 +127,7 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
         int index = core.ReadRam(WriteIndex) & 0x1E;
         core.WriteRam(Queue + index, command);
         core.WriteRam(Queue + index + 1, 0);
-        core.WriteRam(WriteIndex, (byte)((index + 2) & 0x1E));
+        core.WriteRam(WriteIndex, (byte) ((index + 2) & 0x1E));
     }
 }
 

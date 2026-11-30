@@ -146,7 +146,10 @@ public struct Quaternion : IEquatable<Quaternion>, IFormattable
     /// </value>
     public bool IsIdentity
     {
-        get { return this.Equals(Identity); }
+        get
+        {
+            return this.Equals(Identity);
+        }
     }
 
     /// <summary>
@@ -154,7 +157,10 @@ public struct Quaternion : IEquatable<Quaternion>, IFormattable
     /// </summary>
     public bool IsNormalized
     {
-        get { return MathUtil.IsOne((X * X) + (Y * Y) + (Z * Z) + (W * W)); }
+        get
+        {
+            return MathUtil.IsOne((X * X) + (Y * Y) + (Z * Z) + (W * W));
+        }
     }
 
     /// <summary>
@@ -212,11 +218,20 @@ public struct Quaternion : IEquatable<Quaternion>, IFormattable
         {
             switch (index)
             {
-                case 0: X = value; break;
-                case 1: Y = value; break;
-                case 2: Z = value; break;
-                case 3: W = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Quaternion run from 0 to 3, inclusive.");
+                case 0:
+                    X = value;
+                    break;
+                case 1:
+                    Y = value;
+                    break;
+                case 2:
+                    Z = value;
+                    break;
+                case 3:
+                    W = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Quaternion run from 0 to 3, inclusive.");
             }
         }
     }

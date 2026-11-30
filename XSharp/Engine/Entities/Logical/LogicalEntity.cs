@@ -47,17 +47,20 @@ public abstract class LogicalEntity : Entity, IEnableDisable
             OnDisabled?.Invoke(this);
     }
 
-    [Input] public void Enable()
+    [Input]
+    public void Enable()
     {
         SetEnabled(true);
     }
 
-    [Input] public void Disable()
+    [Input]
+    public void Disable()
     {
         SetEnabled(false);
     }
 
-    [Input] public void Toggle()
+    [Input]
+    public void Toggle()
     {
         SetEnabled(!enabled);
     }

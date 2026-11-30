@@ -21,24 +21,59 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
-            case "--sound-calls": soundCalls = true; break;
-            case "--x1-terrain-art": x1TerrainArt = true; break;
-            case "--x3-capsule-art": x3CapsuleArt = true; break;
-            case "--sound-pool": soundPool = Next(); break;
-            case "--packets": packets = Next(); break;
-            case "--recipe": recipe = Next(); break;
-            case "--transpile": transpile = Next(); break;
-            case "--animation-assembly": animationAssembly = int.Parse(Next(), NumberStyles.HexNumber, CultureInfo.InvariantCulture); break;
-            case "--animation-count": animationCount = int.Parse(Next(), CultureInfo.InvariantCulture); break;
-            case "--rom": roms.Add(Next()); break;
-            case "--output": output = Next(); break;
-            case "--source-root": source = Next(); break;
-            case "--ids": ids = Next().Split(',').Select(value => int.Parse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToArray(); break;
-            case "--instruction-limit": limit = int.Parse(Next(), CultureInfo.InvariantCulture); break;
-            case "--call-depth": depth = int.Parse(Next(), CultureInfo.InvariantCulture); break;
-            case "--all-palettes": allPalettes = true; break;
-            case "--help" or "-h": Help(); return 0;
-            default: throw new ArgumentException($"Unknown option {args[index]}.");
+            case "--sound-calls":
+                soundCalls = true;
+                break;
+            case "--x1-terrain-art":
+                x1TerrainArt = true;
+                break;
+            case "--x3-capsule-art":
+                x3CapsuleArt = true;
+                break;
+            case "--sound-pool":
+                soundPool = Next();
+                break;
+            case "--packets":
+                packets = Next();
+                break;
+            case "--recipe":
+                recipe = Next();
+                break;
+            case "--transpile":
+                transpile = Next();
+                break;
+            case "--animation-assembly":
+                animationAssembly = int.Parse(Next(), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                break;
+            case "--animation-count":
+                animationCount = int.Parse(Next(), CultureInfo.InvariantCulture);
+                break;
+            case "--rom":
+                roms.Add(Next());
+                break;
+            case "--output":
+                output = Next();
+                break;
+            case "--source-root":
+                source = Next();
+                break;
+            case "--ids":
+                ids = Next().Split(',').Select(value => int.Parse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToArray();
+                break;
+            case "--instruction-limit":
+                limit = int.Parse(Next(), CultureInfo.InvariantCulture);
+                break;
+            case "--call-depth":
+                depth = int.Parse(Next(), CultureInfo.InvariantCulture);
+                break;
+            case "--all-palettes":
+                allPalettes = true;
+                break;
+            case "--help" or "-h":
+                Help();
+                return 0;
+            default:
+                throw new ArgumentException($"Unknown option {args[index]}.");
         }
     }
     if (x3CapsuleArt)
@@ -49,16 +84,18 @@ try
         Console.WriteLine($"Extracted {X3CapsuleArtExporter.Export(RomImage.Load(roms[0]), output)} native X3 capsule presentation sheets.");
         return 0;
     }
-    if(x1TerrainArt)
+    if (x1TerrainArt)
     {
-        if(roms.Count!=1||output==null||soundCalls||animationAssembly.HasValue||packets!=null||recipe!=null||transpile!=null||ids!=null)
+        if (roms.Count != 1 || output == null || soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
             throw new ArgumentException("Terrain art requires one --rom and --output directory.");
-        X1TerrainArtExporter.Export(RomImage.Load(roms[0]),output);
-        Console.WriteLine("Extracted seventeen native X1 terrain fragment images and palette provenance.");return 0;
+        X1TerrainArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted seventeen native X1 terrain fragment images and palette provenance.");
+        return 0;
     }
     if (soundCalls)
     {
-        if (soundPool is not ("enemy" or "enemy-projectile")) throw new ArgumentException("Sound pool must be enemy or enemy-projectile.");
+        if (soundPool is not ("enemy" or "enemy-projectile"))
+            throw new ArgumentException("Sound pool must be enemy or enemy-projectile.");
         if (roms.Count != 1 || output == null || animationAssembly.HasValue || packets != null || recipe != null || transpile != null)
             throw new ArgumentException("Sound-call inspection needs one --rom, --sound-calls and --output <json>.");
         if (limit is < 16 or > 100000 || depth is < 0 or > 4)
@@ -70,13 +107,21 @@ try
         var entries = (ids ?? Enumerable.Range(1, soundPool == "enemy" ? 0x6A : 0x32).ToArray()).Select(id => soundPool == "enemy"
             ? NativeSoundInspector.InspectObject(rom, id, limit, auditDepth)
             : NativeSoundInspector.InspectEnemyProjectile(rom, id, limit, auditDepth)).ToArray();
-        File.WriteAllText(output, JsonSerializer.Serialize(new { schema = 1, game = rom.Profile.Game, romSha1 = rom.Sha1, pool = soundPool,
-            method = "Bounded native code/queue inspection; adjacent constants are hints, not dataflow/context/timing or silence proofs.", entries },
+        File.WriteAllText(output, JsonSerializer.Serialize(new
+        {
+            schema = 1,
+            game = rom.Profile.Game,
+            romSha1 = rom.Sha1,
+            pool = soundPool,
+            method = "Bounded native code/queue inspection; adjacent constants are hints, not dataflow/context/timing or silence proofs.",
+            entries
+        },
             new JsonSerializerOptions { WriteIndented = true }), new System.Text.UTF8Encoding(false));
         Console.WriteLine($"Inspected {entries.Length} object entries; recovered {entries.Sum(entry => entry.Code?.Calls.Count ?? 0)} queue-call references.");
         return 0;
     }
-    if (args.Contains("--sound-pool")) throw new ArgumentException("--sound-pool requires --sound-calls.");
+    if (args.Contains("--sound-pool"))
+        throw new ArgumentException("--sound-pool requires --sound-calls.");
     if (animationAssembly.HasValue)
     {
         if (roms.Count != 1 || output == null || packets != null || recipe != null || transpile != null)
@@ -104,7 +149,11 @@ try
         Console.WriteLine($"Exported {RuntimeArtExporter.Export(packets, recipe, output, roms.Count == 1 ? RomImage.Load(roms[0]) : null)} reviewed enemy art resources.");
         return 0;
     }
-    if (roms.Count == 0 || output == null) { Help(); return 2; }
+    if (roms.Count == 0 || output == null)
+    {
+        Help();
+        return 2;
+    }
     using var cancellation = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
     var result = new EnemyExtractorService().Extract(new(roms, output, ids, limit, depth, allPalettes, source), Console.Error.WriteLine, cancellation.Token);

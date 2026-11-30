@@ -16,7 +16,10 @@ public abstract partial class BaseEngine
     private readonly HashSet<Type> preparedEntityAssets = new();
 
     /// <summary>True after the level's assets are ready. Gameplay must only use cached assets.</summary>
-    public bool LevelAssetsPrecached { get; private set; }
+    public bool LevelAssetsPrecached
+    {
+        get; private set;
+    }
 
     protected internal void RequireAssetPrecache(string asset)
     {
@@ -33,19 +36,26 @@ public abstract partial class BaseEngine
 
     private sealed class AssetPrecacheScope(BaseEngine engine) : IDisposable
     {
-        public void Dispose() => engine.assetPrecacheScopes--;
+        public void Dispose()
+        {
+            engine.assetPrecacheScopes--;
+        }
     }
 
     /// <summary>Prepares an entity and statically referenced projectiles, effects and drops without
     /// creating entities or running their simulation. Declare data-driven factory types here explicitly.</summary>
-    public void PrecacheEntityAssets<T>() where T : Entity => PrecacheEntityAssets(typeof(T));
+    public void PrecacheEntityAssets<T>() where T : Entity
+    {
+        PrecacheEntityAssets(typeof(T));
+    }
 
     public void PrecacheEntityAssets(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
         if (!typeof(Entity).IsAssignableFrom(type) || type.ContainsGenericParameters)
             throw new ArgumentException("A closed entity type is required.", nameof(type));
-        if (!preparedEntityAssets.Add(type)) return;
+        if (!preparedEntityAssets.Add(type))
+            return;
         try
         {
             CallPrecacheAction(type);
@@ -79,12 +89,17 @@ public abstract partial class BaseEngine
         var roots = Entities.Select(entity => entity.GetType()).Concat(preparedEntityAssets)
             .Append(typeof(ReadyHUD)).Distinct().ToArray();
         preparedEntityAssets.Clear();
-        foreach (var type in roots) PrecacheEntityAssets(type);
+        foreach (var type in roots)
+            PrecacheEntityAssets(type);
         PrecacheNativeSoundContext(CurrentGame);
-        if (PlayerProfile.SourceGame is { } playerGame) PrecacheNativeSoundContext(playerGame);
-        if (PlayerBuster.SourceGame is {} busterGame) PrecacheNativeSoundContext(busterGame);
-        if (PlayerArmorEquipment.Legs is { } boots) PrecacheNativeSoundContext(boots.Game);
-        foreach (var cue in CommonAudio.DeclaredCues()) PrecacheNativeSoundContext(cue.Game, cue.Context);
+        if (PlayerProfile.SourceGame is { } playerGame)
+            PrecacheNativeSoundContext(playerGame);
+        if (PlayerBuster.SourceGame is { } busterGame)
+            PrecacheNativeSoundContext(busterGame);
+        if (PlayerArmorEquipment.Legs is { } boots)
+            PrecacheNativeSoundContext(boots.Game);
+        foreach (var cue in CommonAudio.DeclaredCues())
+            PrecacheNativeSoundContext(cue.Game, cue.Context);
         foreach (var type in preparedEntityAssets)
         {
             // Declared future spawns have no instance in Entities yet. Fixed metadata/default
@@ -95,7 +110,8 @@ public abstract partial class BaseEngine
                 PrecacheNativeSoundContext(Enemy.GetDefaultSoundGame(type));
             string assembly = type.Assembly.GetName().Name;
             foreach (var game in Enum.GetValues<OriginalGame>())
-                if (assembly.EndsWith("." + game, StringComparison.Ordinal)) PrecacheNativeSoundContext(game);
+                if (assembly.EndsWith("." + game, StringComparison.Ordinal))
+                    PrecacheNativeSoundContext(game);
         }
         foreach (var game in Entities.OfType<Enemy>().Select(enemy => enemy.SoundGame).Distinct())
             PrecacheNativeSoundContext(game);

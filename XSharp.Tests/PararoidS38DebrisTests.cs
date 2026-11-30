@@ -1,10 +1,9 @@
 using XSharp.Enemies.X2;
-using XSharp.Math.Fixed;
-using XSharp.Math.Fixed.Geometry;
-using Xunit;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using Xunit;
 
 namespace XSharp.Tests;
 
@@ -25,14 +24,14 @@ public sealed class PararoidS38DebrisTests
             {
                 var motion = new X2DebrisMotion();
                 motion.InitializePararoid((FixedSingle.FromSubpixels(row[4]), FixedSingle.FromSubpixels(row[5])),
-                    (byte)((row[14] & 127) - 44), unchecked((short)row[6]), unchecked((short)row[7]));
+                    (byte) ((row[14] & 127) - 44), unchecked((short) row[6]), unchecked((short) row[7]));
                 fragments[slot] = motion;
                 initialized++;
             }
             else
             {
                 // Video samples can repeat while the original game misses a logic update.
-                int updates = unchecked((byte)(row[9] - fragments[slot].Counter));
+                int updates = unchecked((byte) (row[9] - fragments[slot].Counter));
                 Assert.InRange(updates, 0, 2);
                 for (int update = 0; update < updates; update++)
                     Assert.True(fragments[slot].Step(row[18], row[19], gravity: 64));
@@ -45,12 +44,15 @@ public sealed class PararoidS38DebrisTests
             Assert.True(expected.SequenceEqual(result),
                 $"Frame {row[0]}, slot {slot:X4}, expected [{string.Join(", ", expected)}], actual [{string.Join(", ", result)}]");
             if (row[9] != 0)
-                Assert.Equal((row[17] & 128) != 0, actual.RequestsDraw((ushort)slot, row[18], row[19]));
+                Assert.Equal((row[17] & 128) != 0, actual.RequestsDraw((ushort) slot, row[18], row[19]));
         }
         Assert.Equal(35, initialized);
     }
 
-    private static int Raw(FixedSingle value) => value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    private static int Raw(FixedSingle value)
+    {
+        return value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8);
+    }
 }
 
 public partial class CommonEnemyIntegrationTests
@@ -72,7 +74,8 @@ public partial class CommonEnemyIntegrationTests
         sheets.Add(sheet);
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
-        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(14000 + i, out _));
+        for (int i = 0; i < 40; i++)
+            Assert.True(pool.TryAllocate(14000 + i, out _));
         ushort seed = engine.RNG.Value;
         int entities = engine.Entities.Count;
         Assert.False(dispatcher.SpawnPararoidDebris((100, 100)));

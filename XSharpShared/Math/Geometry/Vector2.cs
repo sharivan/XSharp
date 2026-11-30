@@ -91,7 +91,10 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
     /// </summary>
     public bool IsNormalized
     {
-        get { return MathUtil.IsOne((X * X) + (Y * Y)); }
+        get
+        {
+            return MathUtil.IsOne((X * X) + (Y * Y));
+        }
     }
 
     /// <summary>
@@ -99,7 +102,10 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
     /// </summary>
     public bool IsZero
     {
-        get { return X == 0 && Y == 0; }
+        get
+        {
+            return X == 0 && Y == 0;
+        }
     }
 
     /// <summary>
@@ -122,9 +128,14 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
         {
             switch (index)
             {
-                case 0: X = value; break;
-                case 1: Y = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Vector2 run from 0 to 1, inclusive.");
+                case 0:
+                    X = value;
+                    break;
+                case 1:
+                    Y = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Vector2 run from 0 to 1, inclusive.");
             }
         }
     }

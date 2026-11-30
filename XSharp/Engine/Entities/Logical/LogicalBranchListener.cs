@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using XSharp.Engine.Entities.Enemies.Bosses.Vile;
-
-namespace XSharp.Engine.Entities.Logical;
+﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalBranchListenerEvent(LogicalBranchListener source);
 

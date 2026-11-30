@@ -6,23 +6,23 @@ namespace XSharp.Gameplay.X2;
 
 internal static class X2PlayerAnimationData
 {
-    private static readonly Dictionary<ushort,NativeAnimationScript> Scripts = new()
+    private static readonly Dictionary<ushort, NativeAnimationScript> Scripts = new()
     {
-        [0xA32C]=new(0xA32C,[
+        [0xA32C] = new(0xA32C, [
             new(5,0x00,29),
             new(5,0x80,29),
-        ],1),
-        [0xA334]=new(0xA334,[
+        ], 1),
+        [0xA334] = new(0xA334, [
             new(5,0x80,109),
-        ],0),
-        [0xA339]=new(0xA339,[
+        ], 0),
+        [0xA339] = new(0xA339, [
             new(5,0x80,110),
-        ],0),
-        [0xA33E]=new(0xA33E,[
+        ], 0),
+        [0xA33E] = new(0xA33E, [
             new(4,0x00,111),
             new(4,0x80,111),
-        ],1),
-        [0xA346]=new(0xA346,[
+        ], 1),
+        [0xA346] = new(0xA346, [
             new(7,0x00,104),
             new(8,0x00,107),
             new(9,0x00,108),
@@ -30,33 +30,33 @@ internal static class X2PlayerAnimationData
             new(8,0x40,107),
             new(9,0x40,104),
             new(9,0xC0,104),
-        ],6),
-        [0xA35D]=new(0xA35D,[
+        ], 6),
+        [0xA35D] = new(0xA35D, [
             new(8,0x00,104),
             new(8,0x00,106),
             new(8,0x80,105),
-        ],2),
-        [0xA360]=new(0xA360,[
+        ], 2),
+        [0xA360] = new(0xA360, [
             new(8,0x00,106),
             new(8,0x80,105),
-        ],1),
-        [0xA363]=new(0xA363,[
+        ], 1),
+        [0xA363] = new(0xA363, [
             new(8,0x80,105),
-        ],0),
-        [0xA368]=new(0xA368,[
+        ], 0),
+        [0xA368] = new(0xA368, [
             new(8,0x80,104),
-        ],0),
-        [0xA36D]=new(0xA36D,[
+        ], 0),
+        [0xA36D] = new(0xA36D, [
             new(8,0x00,105),
             new(8,0x00,106),
             new(8,0x80,104),
-        ],2),
-        [0xA378]=new(0xA378,[
+        ], 2),
+        [0xA378] = new(0xA378, [
             new(8,0x00,99),
             new(6,0x00,100),
             new(255,0x80,101),
-        ],2),
-        [0xA383]=new(0xA383,[
+        ], 2),
+        [0xA383] = new(0xA383, [
             new(1,0x00,102),
             new(3,0x00,103),
             new(1,0x00,102),
@@ -66,74 +66,74 @@ internal static class X2PlayerAnimationData
             new(1,0x00,102),
             new(3,0x00,103),
             new(255,0x80,102),
-        ],8),
-        [0xA3A0]=new(0xA3A0,[
+        ], 8),
+        [0xA3A0] = new(0xA3A0, [
             new(2,0x00,91),
             new(5,0x01,92),
             new(1,0x42,93),
             new(1,0x03,93),
             new(12,0x04,94),
             new(255,0x95,94),
-        ],5),
-        [0xA3A3]=new(0xA3A3,[
+        ], 5),
+        [0xA3A3] = new(0xA3A3, [
             new(5,0x01,92),
             new(1,0x42,93),
             new(1,0x03,93),
             new(12,0x04,94),
             new(255,0x95,94),
-        ],4),
-        [0xA3A6]=new(0xA3A6,[
+        ], 4),
+        [0xA3A6] = new(0xA3A6, [
             new(1,0x42,93),
             new(1,0x03,93),
             new(12,0x04,94),
             new(255,0x95,94),
-        ],3),
-        [0xA3A9]=new(0xA3A9,[
+        ], 3),
+        [0xA3A9] = new(0xA3A9, [
             new(1,0x03,93),
             new(12,0x04,94),
             new(255,0x95,94),
-        ],2),
-        [0xA3AC]=new(0xA3AC,[
+        ], 2),
+        [0xA3AC] = new(0xA3AC, [
             new(12,0x04,94),
             new(255,0x95,94),
-        ],1),
-        [0xA3AF]=new(0xA3AF,[
+        ], 1),
+        [0xA3AF] = new(0xA3AF, [
             new(255,0x95,94),
-        ],0),
-        [0xA3B4]=new(0xA3B4,[
+        ], 0),
+        [0xA3B4] = new(0xA3B4, [
             new(2,0x00,95),
             new(5,0x01,96),
             new(1,0x42,97),
             new(1,0x03,97),
             new(12,0x04,98),
             new(255,0x85,98),
-        ],5),
-        [0xA3B7]=new(0xA3B7,[
+        ], 5),
+        [0xA3B7] = new(0xA3B7, [
             new(5,0x01,96),
             new(1,0x42,97),
             new(1,0x03,97),
             new(12,0x04,98),
             new(255,0x85,98),
-        ],4),
-        [0xA3BA]=new(0xA3BA,[
+        ], 4),
+        [0xA3BA] = new(0xA3BA, [
             new(1,0x42,97),
             new(1,0x03,97),
             new(12,0x04,98),
             new(255,0x85,98),
-        ],3),
-        [0xA3BD]=new(0xA3BD,[
+        ], 3),
+        [0xA3BD] = new(0xA3BD, [
             new(1,0x03,97),
             new(12,0x04,98),
             new(255,0x85,98),
-        ],2),
-        [0xA3C0]=new(0xA3C0,[
+        ], 2),
+        [0xA3C0] = new(0xA3C0, [
             new(12,0x04,98),
             new(255,0x85,98),
-        ],1),
-        [0xA3C3]=new(0xA3C3,[
+        ], 1),
+        [0xA3C3] = new(0xA3C3, [
             new(255,0x85,98),
-        ],0),
-        [0xA3C8]=new(0xA3C8,[
+        ], 0),
+        [0xA3C8] = new(0xA3C8, [
             new(2,0x00,95),
             new(3,0x01,96),
             new(2,0x02,96),
@@ -141,107 +141,107 @@ internal static class X2PlayerAnimationData
             new(1,0x04,97),
             new(12,0x05,98),
             new(255,0x86,98),
-        ],6),
-        [0xA3CB]=new(0xA3CB,[
+        ], 6),
+        [0xA3CB] = new(0xA3CB, [
             new(3,0x01,96),
             new(2,0x02,96),
             new(1,0x43,97),
             new(1,0x04,97),
             new(12,0x05,98),
             new(255,0x86,98),
-        ],5),
-        [0xA3CE]=new(0xA3CE,[
+        ], 5),
+        [0xA3CE] = new(0xA3CE, [
             new(2,0x02,96),
             new(1,0x43,97),
             new(1,0x04,97),
             new(12,0x05,98),
             new(255,0x86,98),
-        ],4),
-        [0xA3D1]=new(0xA3D1,[
+        ], 4),
+        [0xA3D1] = new(0xA3D1, [
             new(1,0x43,97),
             new(1,0x04,97),
             new(12,0x05,98),
             new(255,0x86,98),
-        ],3),
-        [0xA3D4]=new(0xA3D4,[
+        ], 3),
+        [0xA3D4] = new(0xA3D4, [
             new(1,0x04,97),
             new(12,0x05,98),
             new(255,0x86,98),
-        ],2),
-        [0xA3D7]=new(0xA3D7,[
+        ], 2),
+        [0xA3D7] = new(0xA3D7, [
             new(12,0x05,98),
             new(255,0x86,98),
-        ],1),
-        [0xA3DA]=new(0xA3DA,[
+        ], 1),
+        [0xA3DA] = new(0xA3DA, [
             new(255,0x86,98),
-        ],0),
-        [0xA3DF]=new(0xA3DF,[
+        ], 0),
+        [0xA3DF] = new(0xA3DF, [
             new(2,0x00,87),
             new(5,0x01,88),
             new(1,0x42,89),
             new(1,0x03,89),
             new(16,0x04,90),
             new(255,0x85,90),
-        ],5),
-        [0xA3E2]=new(0xA3E2,[
+        ], 5),
+        [0xA3E2] = new(0xA3E2, [
             new(5,0x01,88),
             new(1,0x42,89),
             new(1,0x03,89),
             new(16,0x04,90),
             new(255,0x85,90),
-        ],4),
-        [0xA3E5]=new(0xA3E5,[
+        ], 4),
+        [0xA3E5] = new(0xA3E5, [
             new(1,0x42,89),
             new(1,0x03,89),
             new(16,0x04,90),
             new(255,0x85,90),
-        ],3),
-        [0xA3E8]=new(0xA3E8,[
+        ], 3),
+        [0xA3E8] = new(0xA3E8, [
             new(1,0x03,89),
             new(16,0x04,90),
             new(255,0x85,90),
-        ],2),
-        [0xA3EB]=new(0xA3EB,[
+        ], 2),
+        [0xA3EB] = new(0xA3EB, [
             new(16,0x04,90),
             new(255,0x85,90),
-        ],1),
-        [0xA3EE]=new(0xA3EE,[
+        ], 1),
+        [0xA3EE] = new(0xA3EE, [
             new(255,0x85,90),
-        ],0),
-        [0xA3F3]=new(0xA3F3,[
+        ], 0),
+        [0xA3F3] = new(0xA3F3, [
             new(2,0x00,82),
             new(5,0x01,83),
             new(1,0x42,84),
             new(1,0x03,84),
             new(7,0x04,85),
             new(7,0x95,85),
-        ],5),
-        [0xA3F6]=new(0xA3F6,[
+        ], 5),
+        [0xA3F6] = new(0xA3F6, [
             new(5,0x01,83),
             new(1,0x42,84),
             new(1,0x03,84),
             new(7,0x04,85),
             new(7,0x95,85),
-        ],4),
-        [0xA3F9]=new(0xA3F9,[
+        ], 4),
+        [0xA3F9] = new(0xA3F9, [
             new(1,0x42,84),
             new(1,0x03,84),
             new(7,0x04,85),
             new(7,0x95,85),
-        ],3),
-        [0xA3FC]=new(0xA3FC,[
+        ], 3),
+        [0xA3FC] = new(0xA3FC, [
             new(1,0x03,84),
             new(7,0x04,85),
             new(7,0x95,85),
-        ],2),
-        [0xA3FF]=new(0xA3FF,[
+        ], 2),
+        [0xA3FF] = new(0xA3FF, [
             new(7,0x04,85),
             new(7,0x95,85),
-        ],1),
-        [0xA402]=new(0xA402,[
+        ], 1),
+        [0xA402] = new(0xA402, [
             new(7,0x95,85),
-        ],0),
-        [0xA407]=new(0xA407,[
+        ], 0),
+        [0xA407] = new(0xA407, [
             new(2,0x00,86),
             new(2,0x01,87),
             new(5,0x02,88),
@@ -249,47 +249,47 @@ internal static class X2PlayerAnimationData
             new(1,0x04,89),
             new(16,0x05,90),
             new(255,0x86,90),
-        ],6),
-        [0xA40A]=new(0xA40A,[
+        ], 6),
+        [0xA40A] = new(0xA40A, [
             new(2,0x01,87),
             new(5,0x02,88),
             new(1,0x43,89),
             new(1,0x04,89),
             new(16,0x05,90),
             new(255,0x86,90),
-        ],5),
-        [0xA40D]=new(0xA40D,[
+        ], 5),
+        [0xA40D] = new(0xA40D, [
             new(5,0x02,88),
             new(1,0x43,89),
             new(1,0x04,89),
             new(16,0x05,90),
             new(255,0x86,90),
-        ],4),
-        [0xA410]=new(0xA410,[
+        ], 4),
+        [0xA410] = new(0xA410, [
             new(1,0x43,89),
             new(1,0x04,89),
             new(16,0x05,90),
             new(255,0x86,90),
-        ],3),
-        [0xA413]=new(0xA413,[
+        ], 3),
+        [0xA413] = new(0xA413, [
             new(1,0x04,89),
             new(16,0x05,90),
             new(255,0x86,90),
-        ],2),
-        [0xA416]=new(0xA416,[
+        ], 2),
+        [0xA416] = new(0xA416, [
             new(16,0x05,90),
             new(255,0x86,90),
-        ],1),
-        [0xA419]=new(0xA419,[
+        ], 1),
+        [0xA419] = new(0xA419, [
             new(255,0x86,90),
-        ],0),
-        [0xA41E]=new(0xA41E,[
+        ], 0),
+        [0xA41E] = new(0xA41E, [
             new(8,0x00,80),
             new(1,0x01,80),
             new(48,0x00,80),
             new(32,0x80,80),
-        ],0),
-        [0xA42C]=new(0xA42C,[
+        ], 0),
+        [0xA42C] = new(0xA42C, [
             new(4,0x00,77),
             new(1,0x01,78),
             new(1,0x00,78),
@@ -300,49 +300,49 @@ internal static class X2PlayerAnimationData
             new(2,0x40,79),
             new(4,0x00,78),
             new(4,0x80,77),
-        ],9),
-        [0xA44C]=new(0xA44C,[
+        ], 9),
+        [0xA44C] = new(0xA44C, [
             new(2,0x00,51),
             new(2,0x00,52),
             new(255,0x80,52),
-        ],2),
-        [0xA457]=new(0xA457,[
+        ], 2),
+        [0xA457] = new(0xA457, [
             new(255,0x80,75),
-        ],0),
-        [0xA45C]=new(0xA45C,[
+        ], 0),
+        [0xA45C] = new(0xA45C, [
             new(2,0x00,75),
             new(2,0x80,76),
-        ],0),
-        [0xA464]=new(0xA464,[
+        ], 0),
+        [0xA464] = new(0xA464, [
             new(6,0x00,67),
             new(255,0x80,67),
-        ],1),
-        [0xA46C]=new(0xA46C,[
+        ], 1),
+        [0xA46C] = new(0xA46C, [
             new(4,0x00,72),
             new(4,0x00,73),
             new(255,0x80,73),
-        ],2),
-        [0xA477]=new(0xA477,[
+        ], 2),
+        [0xA477] = new(0xA477, [
             new(4,0x00,73),
             new(4,0x00,72),
             new(255,0x80,72),
-        ],2),
-        [0xA482]=new(0xA482,[
+        ], 2),
+        [0xA482] = new(0xA482, [
             new(8,0x00,71),
             new(3,0x00,70),
             new(3,0x00,69),
             new(8,0x00,68),
             new(3,0x00,69),
             new(3,0x80,70),
-        ],0),
-        [0xA496]=new(0xA496,[
+        ], 0),
+        [0xA496] = new(0xA496, [
             new(8,0x00,74),
             new(255,0x80,74),
-        ],1),
-        [0xA49E]=new(0xA49E,[
+        ], 1),
+        [0xA49E] = new(0xA49E, [
             new(255,0x80,60),
-        ],0),
-        [0xA4A3]=new(0xA4A3,[
+        ], 0),
+        [0xA4A3] = new(0xA4A3, [
             new(2,0x00,61),
             new(1,0x00,66),
             new(1,0x00,65),
@@ -350,8 +350,8 @@ internal static class X2PlayerAnimationData
             new(1,0x00,63),
             new(1,0x00,62),
             new(255,0x80,62),
-        ],6),
-        [0xA4BA]=new(0xA4BA,[
+        ], 6),
+        [0xA4BA] = new(0xA4BA, [
             new(1,0x00,62),
             new(1,0x00,63),
             new(1,0x00,64),
@@ -359,8 +359,8 @@ internal static class X2PlayerAnimationData
             new(1,0x00,66),
             new(2,0x00,61),
             new(255,0x80,61),
-        ],6),
-        [0xA4D1]=new(0xA4D1,[
+        ], 6),
+        [0xA4D1] = new(0xA4D1, [
             new(80,0x00,0),
             new(4,0x00,1),
             new(8,0x00,2),
@@ -373,8 +373,8 @@ internal static class X2PlayerAnimationData
             new(4,0x00,1),
             new(4,0x00,2),
             new(4,0x80,1),
-        ],0),
-        [0xA4F7]=new(0xA4F7,[
+        ], 0),
+        [0xA4F7] = new(0xA4F7, [
             new(2,0x00,3),
             new(2,0x01,4),
             new(3,0x02,5),
@@ -385,49 +385,49 @@ internal static class X2PlayerAnimationData
             new(3,0x07,10),
             new(3,0x08,11),
             new(3,0x89,12),
-        ],0),
-        [0xA517]=new(0xA517,[
+        ], 0),
+        [0xA517] = new(0xA517, [
             new(4,0x00,23),
             new(4,0x01,24),
             new(4,0x82,25),
-        ],2),
-        [0xA51A]=new(0xA51A,[
+        ], 2),
+        [0xA51A] = new(0xA51A, [
             new(4,0x01,24),
             new(4,0x82,25),
-        ],1),
-        [0xA51D]=new(0xA51D,[
+        ], 1),
+        [0xA51D] = new(0xA51D, [
             new(4,0x82,25),
-        ],0),
-        [0xA522]=new(0xA522,[
+        ], 0),
+        [0xA522] = new(0xA522, [
             new(8,0x00,51),
             new(8,0x80,52),
-        ],1),
-        [0xA52A]=new(0xA52A,[
+        ], 1),
+        [0xA52A] = new(0xA52A, [
             new(4,0x00,25),
             new(4,0x01,26),
             new(4,0x82,27),
-        ],2),
-        [0xA52D]=new(0xA52D,[
+        ], 2),
+        [0xA52D] = new(0xA52D, [
             new(4,0x01,26),
             new(4,0x82,27),
-        ],1),
-        [0xA530]=new(0xA530,[
+        ], 1),
+        [0xA530] = new(0xA530, [
             new(4,0x82,27),
-        ],0),
-        [0xA535]=new(0xA535,[
+        ], 0),
+        [0xA535] = new(0xA535, [
             new(3,0x00,28),
             new(3,0x01,29),
             new(3,0x81,29),
-        ],2),
-        [0xA538]=new(0xA538,[
+        ], 2),
+        [0xA538] = new(0xA538, [
             new(3,0x01,29),
             new(3,0x81,29),
-        ],1),
-        [0xA540]=new(0xA540,[
+        ], 1),
+        [0xA540] = new(0xA540, [
             new(5,0x00,49),
             new(2,0x80,50),
-        ],1),
-        [0xA548]=new(0xA548,[
+        ], 1),
+        [0xA548] = new(0xA548, [
             new(1,0x40,30),
             new(9,0x00,30),
             new(10,0x00,0),
@@ -445,8 +445,8 @@ internal static class X2PlayerAnimationData
             new(2,0x00,1),
             new(6,0x00,2),
             new(2,0x80,1),
-        ],0),
-        [0xA57D]=new(0xA57D,[
+        ], 0),
+        [0xA57D] = new(0xA57D, [
             new(3,0x00,13),
             new(3,0x01,14),
             new(3,0x02,15),
@@ -457,17 +457,17 @@ internal static class X2PlayerAnimationData
             new(3,0x07,20),
             new(2,0x08,21),
             new(3,0x89,22),
-        ],0),
-        [0xA59D]=new(0xA59D,[
+        ], 0),
+        [0xA59D] = new(0xA59D, [
             new(3,0x00,37),
             new(3,0x01,38),
             new(3,0x81,38),
-        ],2),
-        [0xA5A0]=new(0xA5A0,[
+        ], 2),
+        [0xA5A0] = new(0xA5A0, [
             new(3,0x01,38),
             new(3,0x81,38),
-        ],1),
-        [0xA5A8]=new(0xA5A8,[
+        ], 1),
+        [0xA5A8] = new(0xA5A8, [
             new(4,0x00,51),
             new(1,0x01,52),
             new(1,0x00,52),
@@ -478,121 +478,121 @@ internal static class X2PlayerAnimationData
             new(2,0x40,53),
             new(13,0x00,52),
             new(4,0x80,51),
-        ],9),
-        [0xA5C8]=new(0xA5C8,[
+        ], 9),
+        [0xA5C8] = new(0xA5C8, [
             new(4,0x00,32),
             new(4,0x01,33),
             new(4,0x82,34),
-        ],2),
-        [0xA5CB]=new(0xA5CB,[
+        ], 2),
+        [0xA5CB] = new(0xA5CB, [
             new(4,0x01,33),
             new(4,0x82,34),
-        ],1),
-        [0xA5CE]=new(0xA5CE,[
+        ], 1),
+        [0xA5CE] = new(0xA5CE, [
             new(4,0x82,34),
-        ],0),
-        [0xA5D3]=new(0xA5D3,[
+        ], 0),
+        [0xA5D3] = new(0xA5D3, [
             new(4,0x00,34),
             new(4,0x01,35),
             new(4,0x82,36),
-        ],2),
-        [0xA5D6]=new(0xA5D6,[
+        ], 2),
+        [0xA5D6] = new(0xA5D6, [
             new(4,0x01,35),
             new(4,0x82,36),
-        ],1),
-        [0xA5D9]=new(0xA5D9,[
+        ], 1),
+        [0xA5D9] = new(0xA5D9, [
             new(4,0x82,36),
-        ],0),
-        [0xA5DE]=new(0xA5DE,[
+        ], 0),
+        [0xA5DE] = new(0xA5DE, [
             new(4,0x00,0),
             new(4,0x00,0),
             new(4,0x80,0),
-        ],0),
-        [0xA5E9]=new(0xA5E9,[
+        ], 0),
+        [0xA5E9] = new(0xA5E9, [
             new(8,0x80,81),
-        ],0),
-        [0xA5EE]=new(0xA5EE,[
+        ], 0),
+        [0xA5EE] = new(0xA5EE, [
             new(4,0x00,42),
             new(255,0x81,43),
-        ],1),
-        [0xA5F1]=new(0xA5F1,[
+        ], 1),
+        [0xA5F1] = new(0xA5F1, [
             new(255,0x81,43),
-        ],0),
-        [0xA5F6]=new(0xA5F6,[
+        ], 0),
+        [0xA5F6] = new(0xA5F6, [
             new(6,0x00,39),
             new(6,0x41,40),
             new(6,0xC2,41),
-        ],2),
-        [0xA5F9]=new(0xA5F9,[
+        ], 2),
+        [0xA5F9] = new(0xA5F9, [
             new(6,0x41,40),
             new(6,0xC2,41),
-        ],1),
-        [0xA5FC]=new(0xA5FC,[
+        ], 1),
+        [0xA5FC] = new(0xA5FC, [
             new(6,0xC2,41),
-        ],0),
-        [0xA601]=new(0xA601,[
+        ], 0),
+        [0xA601] = new(0xA601, [
             new(4,0x00,47),
             new(255,0x81,48),
-        ],1),
-        [0xA604]=new(0xA604,[
+        ], 1),
+        [0xA604] = new(0xA604, [
             new(255,0x81,48),
-        ],0),
-        [0xA609]=new(0xA609,[
+        ], 0),
+        [0xA609] = new(0xA609, [
             new(6,0x00,44),
             new(6,0x41,45),
             new(6,0xC2,46),
-        ],2),
-        [0xA60C]=new(0xA60C,[
+        ], 2),
+        [0xA60C] = new(0xA60C, [
             new(6,0x41,45),
             new(6,0xC2,46),
-        ],1),
-        [0xA60F]=new(0xA60F,[
+        ], 1),
+        [0xA60F] = new(0xA60F, [
             new(6,0xC2,46),
-        ],0),
-        [0xA614]=new(0xA614,[
+        ], 0),
+        [0xA614] = new(0xA614, [
             new(2,0x00,54),
             new(1,0x01,55),
             new(1,0x42,55),
             new(2,0x83,56),
-        ],3),
-        [0xA617]=new(0xA617,[
+        ], 3),
+        [0xA617] = new(0xA617, [
             new(1,0x01,55),
             new(1,0x42,55),
             new(2,0x83,56),
-        ],2),
-        [0xA61A]=new(0xA61A,[
+        ], 2),
+        [0xA61A] = new(0xA61A, [
             new(1,0x42,55),
             new(2,0x83,56),
-        ],1),
-        [0xA61D]=new(0xA61D,[
+        ], 1),
+        [0xA61D] = new(0xA61D, [
             new(2,0x83,56),
-        ],0),
-        [0xA622]=new(0xA622,[
+        ], 0),
+        [0xA622] = new(0xA622, [
             new(2,0x00,54),
             new(6,0x80,54),
-        ],0),
-        [0xA62A]=new(0xA62A,[
+        ], 0),
+        [0xA62A] = new(0xA62A, [
             new(2,0x00,57),
             new(1,0x01,58),
             new(1,0x42,58),
             new(2,0x83,59),
-        ],3),
-        [0xA62D]=new(0xA62D,[
+        ], 3),
+        [0xA62D] = new(0xA62D, [
             new(1,0x01,58),
             new(1,0x42,58),
             new(2,0x83,59),
-        ],2),
-        [0xA630]=new(0xA630,[
+        ], 2),
+        [0xA630] = new(0xA630, [
             new(1,0x42,58),
             new(2,0x83,59),
-        ],1),
-        [0xA633]=new(0xA633,[
+        ], 1),
+        [0xA633] = new(0xA633, [
             new(2,0x83,59),
-        ],0),
-        [0xA638]=new(0xA638,[
+        ], 0),
+        [0xA638] = new(0xA638, [
             new(2,0x00,57),
             new(6,0x80,57),
-        ],0),
+        ], 0),
     };
     private static readonly NativeAnimationScript[] Bindings =
     [
@@ -730,14 +730,20 @@ internal static class X2PlayerAnimationData
         Scripts[0xA339], // 83
         Scripts[0xA33E], // 84
     ];
-    internal static NativeAnimationScript Get(byte id) => id<Bindings.Length ? Bindings[id] :
+    internal static NativeAnimationScript Get(byte id)
+    {
+        return id < Bindings.Length ? Bindings[id] :
         throw new ArgumentOutOfRangeException(nameof(id));
+    }
+
     internal static byte Find(ushort address)
     {
-        for(int id=0;id<Bindings.Length;id++)
+        for (int id = 0; id < Bindings.Length; id++)
         {
-            var script=Bindings[id];int offset=address-script.Address;
-            if(offset>=0 && offset%3==0 && offset/3<script.Entries.Length) return (byte)id;
+            var script = Bindings[id];
+            int offset = address - script.Address;
+            if (offset >= 0 && offset % 3 == 0 && offset / 3 < script.Entries.Length)
+                return (byte) id;
         }
         throw new ArgumentOutOfRangeException(nameof(address));
     }

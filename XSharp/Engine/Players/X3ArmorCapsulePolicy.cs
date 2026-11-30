@@ -23,22 +23,31 @@ public static class X3ArmorCapsulePolicy
         equipment.Validate();
         var part = equipment.Get(slot); // Reject combined/unknown slots even for an empty loadout.
         bool matching = part?.Game == OriginalGame.X3;
-        if (matching && (!enhanced || part.Enhanced)) return ArmorCapsuleAdmission.AlreadyAcquired;
-        if (!enhanced) return ArmorCapsuleAdmission.Available;
-        if (!matching) return ArmorCapsuleAdmission.RequiresBasePart;
+        if (matching && (!enhanced || part.Enhanced))
+            return ArmorCapsuleAdmission.AlreadyAcquired;
+        if (!enhanced)
+            return ArmorCapsuleAdmission.Available;
+        if (!matching)
+            return ArmorCapsuleAdmission.RequiresBasePart;
         foreach (var candidate in new[] { equipment.Helmet, equipment.Arms, equipment.Body, equipment.Legs })
             if (candidate is { Game: OriginalGame.X3, Enhanced: true })
                 return ArmorCapsuleAdmission.AnotherChipInstalled;
         return ArmorCapsuleAdmission.Available;
     }
 
-    public static bool IsPresent(ArmorCapsuleAdmission admission) => admission != ArmorCapsuleAdmission.AlreadyAcquired;
-
-    public static byte NativeRefusalReason(ArmorCapsuleAdmission admission) => admission switch
+    public static bool IsPresent(ArmorCapsuleAdmission admission)
     {
-        ArmorCapsuleAdmission.RequiresBasePart => 1,
-        ArmorCapsuleAdmission.AnotherChipInstalled => 2,
-        ArmorCapsuleAdmission.Available or ArmorCapsuleAdmission.AlreadyAcquired => 0,
-        _ => throw new ArgumentOutOfRangeException(nameof(admission))
-    };
+        return admission != ArmorCapsuleAdmission.AlreadyAcquired;
+    }
+
+    public static byte NativeRefusalReason(ArmorCapsuleAdmission admission)
+    {
+        return admission switch
+        {
+            ArmorCapsuleAdmission.RequiresBasePart => 1,
+            ArmorCapsuleAdmission.AnotherChipInstalled => 2,
+            ArmorCapsuleAdmission.Available or ArmorCapsuleAdmission.AlreadyAcquired => 0,
+            _ => throw new ArgumentOutOfRangeException(nameof(admission))
+        };
+    }
 }

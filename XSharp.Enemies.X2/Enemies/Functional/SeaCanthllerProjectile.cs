@@ -12,8 +12,11 @@ namespace XSharp.Enemies.X2;
 internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
 {
     public OriginalGame ProjectileGame => OriginalGame.X2;
-    public byte NativeProjectileId => Volley ? (byte)0x13 : (byte)0x12;
-    private enum Phase { Flying, Burst, Expanded, Remove }
+    public byte NativeProjectileId => Volley ? (byte) 0x13 : (byte) 0x12;
+    private enum Phase
+    {
+        Flying, Burst, Expanded, Remove
+    }
     private readonly SeaCanthllerProjectileMotion motion = new();
     private SnesObjectSlot slot;
     private Phase phase;
@@ -21,10 +24,23 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
     private bool canHitDuringBurst;
 
     internal EntityReference<SeaCanthllerEncounter> Encounter { get; set; } = null!;
-    internal bool Volley { get; set; }
-    internal int Subtype { get; set; }
-    internal Vector LaunchVelocity { get; set; }
-    internal void AssignNativeSlot(SnesObjectSlot value) => slot = value;
+    internal bool Volley
+    {
+        get; set;
+    }
+    internal int Subtype
+    {
+        get; set;
+    }
+    internal Vector LaunchVelocity
+    {
+        get; set;
+    }
+    internal void AssignNativeSlot(SnesObjectSlot value)
+    {
+        slot = value;
+    }
+
     public override int ControllerPriority => slot.Address == 0 ? -100 : -100 + (slot.Address - 0x1318) / 64;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -63,8 +79,10 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
                 Explode();
                 return;
             case Phase.Expanded:
-                if (--burstTimer == 0) Kill();
-                else if (canHitDuringBurst) CheckPlayerContact();
+                if (--burstTimer == 0)
+                    Kill();
+                else if (canHitDuringBurst)
+                    CheckPlayerContact();
                 return;
         }
 
@@ -83,30 +101,38 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
 
         // Projectile 12 integrates before the terrain check. Projectile 13
         // checks its current tile and then advances along its Cx4 heading.
-        if (!Volley) motion.MoveBubble();
-        if ((byte)(Engine.World.ForegroundLayout.GetMapFrom(motion.Origin + Consts.WORLD_OFFSET)?.CollisionData ?? 0) >= 0x33)
+        if (!Volley)
+            motion.MoveBubble();
+        if ((byte) (Engine.World.ForegroundLayout.GetMapFrom(motion.Origin + Consts.WORLD_OFFSET)?.CollisionData ?? 0) >= 0x33)
         {
             Origin = motion.Origin;
-            if (Volley) Explode();
-            else phase = Phase.Burst;
+            if (Volley)
+                Explode();
+            else
+                phase = Phase.Burst;
             return;
         }
         bool wasVisible = Visible;
-        if (Volley) motion.MoveVolley(Engine.Player?.Origin ?? Origin);
-        else motion.AdvanceBubbleAnimation();
+        if (Volley)
+            motion.MoveVolley(Engine.Player?.Origin ?? Origin);
+        else
+            motion.AdvanceBubbleAnimation();
 
         Synchronize();
         if (wasVisible && CheckPlayerContact())
         {
-            if (Volley) Explode();
-            else phase = Phase.Burst;
+            if (Volley)
+                Explode();
+            else
+                phase = Phase.Burst;
         }
     }
 
     private bool CheckPlayerContact()
     {
         if (Engine.Player is not { Alive: true } player ||
-            !Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor())) return false;
+            !Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
+            return false;
         var health = player.Health;
         Hurt(player, ContactDamage);
         return player.Health < health;
@@ -143,8 +169,10 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
     {
         if (phase == Phase.Flying)
         {
-            if (Volley) Explode();
-            else phase = Phase.Burst;
+            if (Volley)
+                Explode();
+            else
+                phase = Phase.Burst;
         }
         return false;
     }
@@ -152,7 +180,8 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
     protected override void OnDeath()
     {
         X2EnemyFactories.EnsureDispatcher(Engine).ReleaseProjectileSlot(this);
-        if (Volley) Encounter.Target?.ReleaseVolley();
+        if (Volley)
+            Encounter.Target?.ReleaseVolley();
         base.OnDeath();
     }
 
@@ -162,6 +191,12 @@ internal sealed class SeaCanthllerProjectile : Enemy, INativeProjectileContact
         return ((0, 0), (-x, -y), (x, y));
     }
 
-    public override FixedSingle GetGravity() => 0;
-    protected override void DoPhysics() { }
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
 }

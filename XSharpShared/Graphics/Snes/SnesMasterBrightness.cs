@@ -7,11 +7,13 @@ public static class SnesMasterBrightness
 {
     public static void Apply(Span<uint> pixels, int brightness)
     {
-        if ((uint)brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
-        if (brightness == 15) return;
+        if ((uint) brightness > 15)
+            throw new ArgumentOutOfRangeException(nameof(brightness));
+        if (brightness == 15)
+            return;
         uint Channel(uint value)
         {
-            uint five = ((value >> 3 & 31) * (uint)brightness + 7) / 15;
+            uint five = ((value >> 3 & 31) * (uint) brightness + 7) / 15;
             return five << 3 | five >> 2;
         }
         for (int index = 0; index < pixels.Length; index++)

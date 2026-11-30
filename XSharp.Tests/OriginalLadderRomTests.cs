@@ -46,7 +46,8 @@ public sealed class OriginalLadderRomTests
     private static byte[] ReadRom(string variable, string expectedSha1)
     {
         byte[] bytes = File.ReadAllBytes(Environment.GetEnvironmentVariable(variable)!);
-        if (bytes.Length % 0x8000 == 512) bytes = bytes[512..];
+        if (bytes.Length % 0x8000 == 512)
+            bytes = bytes[512..];
         Assert.Equal(expectedSha1, Convert.ToHexString(SHA1.HashData(bytes)));
         return bytes;
     }

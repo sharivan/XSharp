@@ -7,7 +7,8 @@ public sealed class NativeControllerTranspilerTests
 {
     private static (RomImage Rom, NativeControllerRecipe Recipe) Fixture(byte[] code, int[]? calls = null)
     {
-        var bytes = new byte[0x8000]; code.CopyTo(bytes, 0);
+        var bytes = new byte[0x8000];
+        code.CopyTo(bytes, 0);
         var rom = new RomImage(bytes, RomImage.Profiles[0]);
         return (rom, new(rom.Sha1, "Tests.Generated", "Control", 0x86,
             [new("Step", 0x808000)], [new(0x808000, code.Length)], [], calls ?? []));

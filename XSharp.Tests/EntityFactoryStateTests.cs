@@ -1,10 +1,9 @@
-using System.Reflection;
 using Moq;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Util;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -13,7 +12,10 @@ public sealed class EntityFactoryStateTests : IDisposable
 {
     public sealed class Marker : Entity
     {
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
     }
 
     private readonly EntityFactory factory;
@@ -34,8 +36,10 @@ public sealed class EntityFactoryStateTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, null)] [InlineData(true, null)]
-    [InlineData(false, "group")] [InlineData(true, "group")]
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(false, "group")]
+    [InlineData(true, "group")]
     public void RestoreRebuildsOccupiedAndFreeSlotsAndTargetNameMembership(bool removeSavedEntity, string? target)
     {
         Marker first = Create("a", target);
@@ -50,7 +54,8 @@ public sealed class EntityFactoryStateTests : IDisposable
         Marker third = Create("c");
         Marker fourth = Create("d");
         int[] expected = { third.Index, fourth.Index };
-        if (removeSavedEntity) factory.Remove(first);
+        if (removeSavedEntity)
+            factory.Remove(first);
 
         // Repeat the rewind, so the regression also covers future allocation maps left by an earlier restore.
         for (int replay = 0; replay < 2; replay++)
@@ -59,8 +64,9 @@ public sealed class EntityFactoryStateTests : IDisposable
             using var reader = new EngineBinarySerializer(bytes);
             factory.Deserialize(reader);
             Assert.Equal(2, factory.Count);
-            if (target != null) Assert.Equal(2, factory.GetEntitiesByTargetName(target).Count());
-            Marker restoredFirst = (Marker)factory[0];
+            if (target != null)
+                Assert.Equal(2, factory.GetEntitiesByTargetName(target).Count());
+            Marker restoredFirst = (Marker) factory[0];
             Marker next = Create();
             Marker following = Create();
             Assert.Equal(expected, new[] { next.Index, following.Index });
@@ -70,9 +76,21 @@ public sealed class EntityFactoryStateTests : IDisposable
 
     private Marker Create(string? name = null, string? target = null)
     {
-        object init = name == null ? new { CheckTouchingEntities = false } : target == null
-            ? new { Name = name, CheckTouchingEntities = false }
-            : new { Name = name, TargetName = target, CheckTouchingEntities = false };
+        object init = name == null ? new
+        {
+            CheckTouchingEntities = false
+        } : target == null
+            ? new
+            {
+                Name = name,
+                CheckTouchingEntities = false
+            }
+            : new
+            {
+                Name = name,
+                TargetName = target,
+                CheckTouchingEntities = false
+            };
         return factory.Create<Marker>(init);
     }
 
@@ -96,12 +114,17 @@ public sealed class EntityFactoryStateTests : IDisposable
     [Fact]
     public void ClearingLevelMakesEveryPreviousSlotAvailableInOrder()
     {
-        Create("a", "group"); Create("b", "group"); Create("c");
+        Create("a", "group");
+        Create("b", "group");
+        Create("c");
         factory.Clear();
         Assert.Equal(0, factory.Count);
         Assert.Null(factory.GetEntitiesByTargetName("group"));
         Assert.Equal(new[] { 0, 1, 2, 3 }, Enumerable.Range(0, 4).Select(_ => Create().Index));
     }
 
-    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    public void Dispose()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
+    }
 }

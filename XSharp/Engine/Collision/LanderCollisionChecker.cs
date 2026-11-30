@@ -1,6 +1,6 @@
-﻿using XSharp.Math.Fixed;
+﻿using XSharp.Engine.Entities;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Engine.Entities;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Collision;

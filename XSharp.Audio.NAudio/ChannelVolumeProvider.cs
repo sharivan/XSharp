@@ -1,5 +1,5 @@
-using System.Buffers.Binary;
 using NAudio.Wave;
+using System.Buffers.Binary;
 
 namespace XSharp.Engine.Sound;
 
@@ -14,7 +14,8 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
         get => Volatile.Read(ref volume);
         set
         {
-            if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
+            if (!float.IsFinite(value) || value < 0 || value > 1)
+                throw new ArgumentOutOfRangeException(nameof(value));
             Volatile.Write(ref volume, value);
         }
     }
@@ -22,42 +23,58 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
     {
         int read = source.Read(buffer, offset, count);
         float gain = Volume;
-        if (gain == 1 || read == 0) return read;
+        if (gain == 1 || read == 0)
+            return read;
         var data = buffer.AsSpan(offset, read);
         int bits = WaveFormat.BitsPerSample;
         if (gain == 0)
         {
-            data.Fill(WaveFormat.Encoding == WaveFormatEncoding.Pcm && bits == 8 ? (byte)128 : (byte)0);
+            data.Fill(WaveFormat.Encoding == WaveFormatEncoding.Pcm && bits == 8 ? (byte) 128 : (byte) 0);
             return read;
         }
         int size = bits / 8;
-        if (size == 0 || read % size != 0) throw new InvalidDataException("Incomplete PCM sample.");
+        if (size == 0 || read % size != 0)
+            throw new InvalidDataException("Incomplete PCM sample.");
         for (int i = 0; i < read; i += size)
         {
             var sample = data[i..];
             if (WaveFormat.Encoding == WaveFormatEncoding.IeeeFloat)
             {
-                if (bits == 32) BinaryPrimitives.WriteSingleLittleEndian(sample, BinaryPrimitives.ReadSingleLittleEndian(sample) * gain);
-                else if (bits == 64) BinaryPrimitives.WriteDoubleLittleEndian(sample, BinaryPrimitives.ReadDoubleLittleEndian(sample) * gain);
-                else throw new NotSupportedException("Unsupported float PCM format.");
+                if (bits == 32)
+                    BinaryPrimitives.WriteSingleLittleEndian(sample, BinaryPrimitives.ReadSingleLittleEndian(sample) * gain);
+                else if (bits == 64)
+                    BinaryPrimitives.WriteDoubleLittleEndian(sample, BinaryPrimitives.ReadDoubleLittleEndian(sample) * gain);
+                else
+                    throw new NotSupportedException("Unsupported float PCM format.");
             }
             else if (WaveFormat.Encoding == WaveFormatEncoding.Pcm)
             {
                 switch (bits)
                 {
-                    case 8: sample[0] = (byte)(System.Math.Round((sample[0] - 128) * (double)gain) + 128); break;
-                    case 16: BinaryPrimitives.WriteInt16LittleEndian(sample, (short)System.Math.Round(BinaryPrimitives.ReadInt16LittleEndian(sample) * (double)gain)); break;
+                    case 8:
+                        sample[0] = (byte) (System.Math.Round((sample[0] - 128) * (double) gain) + 128);
+                        break;
+                    case 16:
+                        BinaryPrimitives.WriteInt16LittleEndian(sample, (short) System.Math.Round(BinaryPrimitives.ReadInt16LittleEndian(sample) * (double) gain));
+                        break;
                     case 24:
                         int value = sample[0] | sample[1] << 8 | sample[2] << 16;
-                        if ((value & 0x800000) != 0) value |= unchecked((int)0xFF000000);
-                        int scaled = (int)System.Math.Round(value * (double)gain);
-                        sample[0] = (byte)scaled; sample[1] = (byte)(scaled >> 8); sample[2] = (byte)(scaled >> 16);
+                        if ((value & 0x800000) != 0)
+                            value |= unchecked((int) 0xFF000000);
+                        int scaled = (int) System.Math.Round(value * (double) gain);
+                        sample[0] = (byte) scaled;
+                        sample[1] = (byte) (scaled >> 8);
+                        sample[2] = (byte) (scaled >> 16);
                         break;
-                    case 32: BinaryPrimitives.WriteInt32LittleEndian(sample, (int)System.Math.Round(BinaryPrimitives.ReadInt32LittleEndian(sample) * (double)gain)); break;
-                    default: throw new NotSupportedException("Unsupported integer PCM format.");
+                    case 32:
+                        BinaryPrimitives.WriteInt32LittleEndian(sample, (int) System.Math.Round(BinaryPrimitives.ReadInt32LittleEndian(sample) * (double) gain));
+                        break;
+                    default:
+                        throw new NotSupportedException("Unsupported integer PCM format.");
                 }
             }
-            else throw new NotSupportedException("Unsupported PCM encoding.");
+            else
+                throw new NotSupportedException("Unsupported PCM encoding.");
         }
         return read;
     }

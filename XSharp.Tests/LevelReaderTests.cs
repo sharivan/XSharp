@@ -1,7 +1,7 @@
-using System.Reflection;
-using System.Runtime.InteropServices;
 using Moq;
 using Moq.Protected;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -49,14 +49,18 @@ public class LevelReaderTests : IDisposable
         engine.Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns((int id) => new Mock<Scene>(id).Object);
     }
 
-    private void SetField(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine.Object, value);
+    private void SetField(string name, object value)
+    {
+        typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine.Object, value);
+    }
 
     [Fact]
     public void SourceMapLookupAccountsForReservedTransparentAtlasSlotAndChecksTheSourceExtent()
     {
         using var stream = LevelPackageTests.Archive(LevelPackageTests.Fixture());
         var package = LevelPackage.Read(stream);
-        var loader = new JsonLevelLoader(package); loader.Apply(engine.Object);
+        var loader = new JsonLevelLoader(package);
+        loader.Apply(engine.Object);
         SetField("customLevel", loader);
         string tilemap = package.Resources("tilemaps").First().GetProperty("name").GetString()!;
         var resolved = engine.Object.ResolveLevelMap(tilemap, 0);
@@ -76,13 +80,13 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(1, world.ForegroundLayout.SceneRowCount);
         var map = world.ForegroundLayout[0, 0][0, 0][0, 0];
         Assert.Equal(1, map.ID);
-        Assert.Equal(1, (int)map.CollisionData);
+        Assert.Equal(1, (int) map.CollisionData);
         Assert.True(map[0, 0].Flipped);
         Assert.True(map[0, 0].Mirrored);
         Assert.True(map[0, 0].UpLayer);
         Assert.Equal(32, engine.Object.ForegroundPalette.Count);
         Assert.Equal(Color.FromRgba(0xFF0000FF), engine.Object.ForegroundPalette.GetColor(0));
-        var atlas = (MemoryTexture)engine.Object.ForegroundTilemap;
+        var atlas = (MemoryTexture) engine.Object.ForegroundTilemap;
         Assert.Equal(16 + (7 + 7 * 2) % 16, atlas.Bytes[16]);
         Assert.Equal(16 + (6 + 7 * 2) % 16, atlas.Bytes[atlas.Pitch + 16]);
         Assert.Equal(0, atlas.Bytes[512]); // Row padding must remain untouched.
@@ -144,11 +148,26 @@ public class LevelReaderTests : IDisposable
     private sealed class MemoryTexture : ITexture
     {
         private GCHandle pin;
-        public int Width { get; }
-        public int Height { get; }
-        public Format Format { get; }
-        public int Pitch { get; }
-        public byte[] Bytes { get; }
+        public int Width
+        {
+            get;
+        }
+        public int Height
+        {
+            get;
+        }
+        public Format Format
+        {
+            get;
+        }
+        public int Pitch
+        {
+            get;
+        }
+        public byte[] Bytes
+        {
+            get;
+        }
         public IRenderTarget RenderTarget => throw new NotSupportedException();
 
         public MemoryTexture(int width, int height, Format format)
@@ -161,8 +180,14 @@ public class LevelReaderTests : IDisposable
             pin = GCHandle.Alloc(Bytes, GCHandleType.Pinned);
         }
 
-        public DataRectangle LockRectangle(bool discard = false) => new(pin.AddrOfPinnedObject(), Pitch);
-        public void UnlockRectangle() { }
+        public DataRectangle LockRectangle(bool discard = false)
+        {
+            return new(pin.AddrOfPinnedObject(), Pitch);
+        }
+
+        public void UnlockRectangle()
+        {
+        }
         public void Dispose()
         {
             if (pin.IsAllocated)
@@ -172,14 +197,25 @@ public class LevelReaderTests : IDisposable
 
     private sealed class MemoryPalette(ITexture texture, int index, string paletteName, int count) : Palette
     {
-        public override int LookupColor(Color color, int start, int count) => throw new NotSupportedException();
+        public override int LookupColor(Color color, int start, int count)
+        {
+            throw new NotSupportedException();
+        }
+
         public override Color GetColor(int index)
         {
             var data = texture.LockRectangle();
             return Color.FromBgra(Marshal.ReadInt32(data.DataPointer + index * 4));
         }
-        public override void SetColor(ITexture palette, int index, Color color) => throw new NotSupportedException();
-        protected override void SerializeContent(ISerializer serializer) => throw new NotSupportedException();
+        public override void SetColor(ITexture palette, int index, Color color)
+        {
+            throw new NotSupportedException();
+        }
+
+        protected override void SerializeContent(ISerializer serializer)
+        {
+            throw new NotSupportedException();
+        }
 
         public MemoryPalette Initialize()
         {

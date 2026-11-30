@@ -1,7 +1,7 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -30,7 +30,10 @@ internal sealed class SeaCanthllerPart : Enemy
 
     private readonly NativeSpriteAnimation animation = new();
     internal EntityReference<SeaCanthller> Body { get; set; } = null!;
-    internal int Part { get; set; }
+    internal int Part
+    {
+        get; set;
+    }
     private bool broken;
     private bool preparingBubble;
     [XSharp.Serialization.NotSerializable]
@@ -90,10 +93,12 @@ internal sealed class SeaCanthllerPart : Enemy
         }
         if (Part == 2 && encounter.Route.Attack == 2)
             encounter.LaunchVolley(Origin); // $03:9384
-        if (Part != 6) return;
+        if (Part != 6)
+            return;
         if (!preparingBubble)
         {
-            if (encounter.Route.Attack != 4) return;
+            if (encounter.Route.Attack != 4)
+                return;
             preparingBubble = true;
             SetAnimation(11); // $03:9413
             return;
@@ -111,13 +116,15 @@ internal sealed class SeaCanthllerPart : Enemy
 
     protected override bool OnBreak()
     {
-        if (broken) return false;
+        if (broken)
+            return false;
         broken = true;
         FindSearchlight()?.Stop();
         Body.Target?.LosePart();
         X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin + ExplosionOffsets[Part]);
         int selector = Pieces[Part].Broken;
-        if (selector < 0) Kill();
+        if (selector < 0)
+            Kill();
         else
         {
             HitResponse = HitResponse.IGNORE;
@@ -134,10 +141,13 @@ internal sealed class SeaCanthllerPart : Enemy
         base.OnDeath();
     }
 
-    private SeaCanthllerSearchlight? FindSearchlight() => Part == 1
+    private SeaCanthllerSearchlight? FindSearchlight()
+    {
+        return Part == 1
         ? searchlight ??= Engine.Entities.OfType<SeaCanthllerSearchlight>()
             .FirstOrDefault(light => light.Part.Target == this && !light.MarkedToRemove)
         : null;
+    }
 
     protected override Box GetHitbox()
     {
@@ -145,8 +155,14 @@ internal sealed class SeaCanthllerPart : Enemy
         return new(0, 0, piece.X - piece.HalfWidth, piece.Y - piece.HalfHeight, piece.HalfWidth * 2, piece.HalfHeight * 2);
     }
 
-    public override FixedSingle GetGravity() => 0;
-    protected override void DoPhysics() { }
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
 
     private void SetAnimation(int selector)
     {

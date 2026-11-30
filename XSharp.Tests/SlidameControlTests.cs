@@ -1,8 +1,9 @@
+using Moq;
+using Moq.Protected;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Moq;
-using Moq.Protected;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
@@ -11,7 +12,6 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Sound;
-using XSharp.Enemies.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -52,7 +52,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(4, 142, 212)]
     public void SlidameReachesItsSubtypeAnchorOnTheOriginalMovementUpdate(int subtype, int targetY, int updates)
     {
-        var body = SpawnSlidame((ushort)subtype);
+        var body = SpawnSlidame((ushort) subtype);
         var player = Target();
         player.Origin = body.Origin + (95, 63);
         var cues = new List<int>();
@@ -89,7 +89,8 @@ public partial class CommonEnemyIntegrationTests
     {
         Set("currentLevel", stage);
         Floor();
-        if (originalMaps) SetSlidameIntroPackage();
+        if (originalMaps)
+            SetSlidameIntroPackage();
         var body = SpawnSlidame(0, new Vector(256, 688));
         var player = Target();
         player.Origin = (183, 688);
@@ -100,13 +101,14 @@ public partial class CommonEnemyIntegrationTests
 
         for (int tick = 51; tick <= 365; tick++)
         {
-            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long) tick);
             AdvanceSlidameEncounter(body);
             // The reference encounter started at x=6528, this fixture at x=256.
             var devices = engine.Entities.OfType<Sprite>()
                 .Where(entity => entity.Alive && entity.GetType().Name == "SlidameSideDevice")
-                .OrderBy(entity => (double)entity.Origin.X).ToArray();
-            if (tick == 156) Assert.Equal(new Vector[] { (240, 415), (270, 415) }, devices.Select(d => d.Origin));
+                .OrderBy(entity => (double) entity.Origin.X).ToArray();
+            if (tick == 156)
+                Assert.Equal(new Vector[] { (240, 415), (270, 415) }, devices.Select(d => d.Origin));
             if (tick == 190 || tick == 230)
                 Assert.Equal(new Vector[] { (174, 415), (336, 415) }, devices.Select(d => d.Origin));
             if (tick == 364)
@@ -119,7 +121,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Enumerable.Range(0, 8).SelectMany(i => Enumerable.Repeat(240L + 16L * i, 2)),
             movement.Select(request => request.Frame));
         var closure = requests.Where(r => r.Command == 0x5D).ToArray();
-        Assert.Equal(Enumerable.Range(358, 8).Select(tick => (long)tick), closure.Select(request => request.Frame));
+        Assert.Equal(Enumerable.Range(358, 8).Select(tick => (long) tick), closure.Select(request => request.Frame));
         Assert.All(closure, request => Assert.Equal("Common", request.Context));
         Assert.Equal(new Vector(256, 410), body.Origin);
         Assert.Equal(Vector.NULL_VECTOR, body.RequestedPhysicsOrigin - body.Origin);
@@ -156,7 +158,7 @@ public partial class CommonEnemyIntegrationTests
         Vector before = player.Origin;
         AdvanceSlidameEncounter(body);
         Assert.Equal(before + (noClip ? 0 : 4, 0), player.Origin);
-        Assert.Equal(32, (int)player.Health);
+        Assert.Equal(32, (int) player.Health);
     }
 
     [Theory]
@@ -174,17 +176,17 @@ public partial class CommonEnemyIntegrationTests
         var right = middle.Single(field => field.StartOffset > 0);
         for (int i = 232; i <= 358 && right.PixelOrigin.X - left.PixelOrigin.X > 28; i++)
         {
-            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)i);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long) i);
             AdvanceSlidameEncounter(body);
         }
-        Assert.Equal(28, (int)(right.PixelOrigin.X - left.PixelOrigin.X));
+        Assert.Equal(28, (int) (right.PixelOrigin.X - left.PixelOrigin.X));
         player.MakeInvincible();
         player.Health = 60;
         player.Origin = (left.Origin.X.Floor() + 14, 551);
         Vector before = player.Origin;
         AdvanceSlidameEncounter(body);
         Assert.Equal(before + (-1, 0), player.Origin);
-        Assert.Equal(hp, (int)player.Health);
+        Assert.Equal(hp, (int) player.Health);
     }
 
     [Fact]
@@ -209,7 +211,7 @@ public partial class CommonEnemyIntegrationTests
         AdvanceSlidameEncounter(body);
         Assert.True(body.Alive && !body.Visible && !body.MarkedToRemove);
         Assert.Equal(FixedSingle.ZERO, body.Health);
-        Assert.Equal((byte)0x23, Assert.Single(requests).Command);
+        Assert.Equal((byte) 0x23, Assert.Single(requests).Command);
         Assert.Empty(engine.Entities.OfType<SlidameSideDevice>());
         AssertSlidameFragments(
             [6, 6, 6, 7, 7],
@@ -248,7 +250,8 @@ public partial class CommonEnemyIntegrationTests
             SetSlidameFrame(tick);
             // Pin the native seed at the side allocation to isolate the two
             // fragment draws from unrelated global RNG updates between batches.
-            if (tick == 279) engine.RNG.UpdateSeed(22685);
+            if (tick == 279)
+                engine.RNG.UpdateSeed(22685);
             AdvanceSlidameEncounter(body);
             AssertSlidameFieldX([175, 191.5, 191.5, 337, 320.5, 320.5]);
         }
@@ -258,11 +261,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.All(sides, side => Assert.True(side.Ruined && !side.Visible));
         Assert.Equal(67, requests.Count);
         Assert.Equal(new[] { 244L, 279L, 279L }, requests.Where(r => r.Action == "Enemy explosion").Select(r => r.Frame));
-        Assert.Equal(Enumerable.Range(247, 32).SelectMany(tick => new[] { (long)tick, tick }),
+        Assert.Equal(Enumerable.Range(247, 32).SelectMany(tick => new[] { (long) tick, tick }),
             requests.Where(r => r.Action == "Slidame trail destruction").Select(r => r.Frame));
         Assert.All(requests, request =>
         {
-            Assert.Equal((byte)0x23, request.Command);
+            Assert.Equal((byte) 0x23, request.Command);
             Assert.Equal("Common", request.Context);
         });
         AssertSlidameFragments([6, 6, 6, 7, 7],
@@ -310,13 +313,15 @@ public partial class CommonEnemyIntegrationTests
             SetSlidameFrame(349 + offset);
             AdvanceSlidameEncounter(body);
             AssertSlidameFieldX(fieldX[offset]);
-            if (offset == 8) CheckClosingColumn(264);
-            if (offset == 9) CheckClosingColumn(248);
+            if (offset == 8)
+                CheckClosingColumn(264);
+            if (offset == 9)
+                CheckClosingColumn(248);
         }
 
         Assert.Equal(new[] { 349L, 352L, 352L }, requests.Where(r => r.Action == "Enemy explosion").Select(r => r.Frame));
         Assert.Equal(new[] { 350L, 350L, 351L, 351L }, requests.Where(r => r.Action == "Slidame trail destruction").Select(r => r.Frame));
-        Assert.All(requests, request => Assert.Equal((byte)0x23, request.Command));
+        Assert.All(requests, request => Assert.Equal((byte) 0x23, request.Command));
         Assert.All(engine.Entities.OfType<SlidameSideDevice>(), side => Assert.True(side.Ruined && side.FieldStopped));
 
         void CheckClosingColumn(int x)
@@ -329,7 +334,9 @@ public partial class CommonEnemyIntegrationTests
     }
 
     private void AssertSlidameFieldX(double[] expected)
-        => Assert.Equal(expected, engine.Entities.OfType<SlidameField>().Select(field => (double)field.Origin.X));
+    {
+        Assert.Equal(expected, engine.Entities.OfType<SlidameField>().Select(field => (double) field.Origin.X));
+    }
 
     private void AssertSlidameFragments(byte[] subtypes, (int X, int Up)[] speed, Vector[] origins)
     {
@@ -353,7 +360,8 @@ public partial class CommonEnemyIntegrationTests
 
         var sheet = new MemorySheet();
         var animation = sheet.AddFrameSquence("Original");
-        for (int frame = 0; frame < 9; frame++) animation.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        for (int frame = 0; frame < 9; frame++)
+            animation.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["X2 Enemy Explosion"] = sheets.Count;
         sheets.Add(sheet);
@@ -370,7 +378,9 @@ public partial class CommonEnemyIntegrationTests
     }
 
     private void SetSlidameFrame(int tick)
-        => typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)tick);
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long) tick);
+    }
 
     private Slidame PrepareSlidameContactEncounter(out Player player)
     {
@@ -385,7 +395,7 @@ public partial class CommonEnemyIntegrationTests
 
         for (int i = 51; i <= 231; i++)
         {
-            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)i);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long) i);
             AdvanceSlidameEncounter(body);
             player.Origin = (0, 0);
         }
@@ -428,7 +438,8 @@ public partial class CommonEnemyIntegrationTests
         }
         foreach (var entity in engine.Entities.Where(entity => entity.Spawning).ToArray())
         {
-            if (entity is Sprite sprite) sprite.CreateResources();
+            if (entity is Sprite sprite)
+                sprite.CreateResources();
             entity.NotifySpawn();
             entity.PostSpawn();
         }
@@ -449,7 +460,8 @@ public partial class CommonEnemyIntegrationTests
         Prepare(typeof(Slidame));
         Slidame body = engine.Entities.Create<Slidame>(new
         {
-            Origin = origin ?? new Vector(100.5, 700.5), Subtype = subtype,
+            Origin = origin ?? new Vector(100.5, 700.5),
+            Subtype = subtype,
         });
         body.Spawn();
         body.CreateResources();

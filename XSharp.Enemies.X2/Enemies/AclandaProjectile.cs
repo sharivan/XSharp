@@ -1,6 +1,6 @@
-using XSharp.Engine.Parity;
-using XSharp.Engine.Content;
 using XSharp.Enemies.X2;
+using XSharp.Engine.Content;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -17,33 +17,62 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
     private AclandaProjectileControl control = new();
     private SnesObjectSlot nativeSlot;
     private EntityReference<Aclanda> owner;
-    public byte Subtype { get; set; }
-    public bool FacingRight { get; set; }
-    public Vector LaunchVelocity { get; set; }
-    public Aclanda Owner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
+    public byte Subtype
+    {
+        get; set;
+    }
+    public bool FacingRight
+    {
+        get; set;
+    }
+    public Vector LaunchVelocity
+    {
+        get; set;
+    }
+    public Aclanda Owner
+    {
+        get => owner; set => owner = Engine.Entities.GetReferenceTo(value);
+    }
     public ushort NativeSlotAddress => nativeSlot.Address;
     public override int ControllerPriority => nativeSlot.Address == 0 ? -100 : -100 + (nativeSlot.Address - 0x1318) / 64;
-    internal void AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
+    internal void AssignNativeSlot(SnesObjectSlot slot)
+    {
+        nativeSlot = slot;
+    }
+
     public AclandaProjectileOriginalState OriginalState => new(Subtype, control.Routine, control.Timer, control.FlashRemaining,
         control.Animation.Remaining, control.Animation.Flags, control.Animation.Frame, control.Animation.ScriptAddress);
 
     protected override void OnCreate()
     {
-        base.OnCreate(); SpawnFacedToPlayer = false;
-        SpriteSheetName = "Aclanda"; PaletteName = "aclandaPalette"; SetAnimationNames("Original");
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SpriteSheetName = "Aclanda";
+        PaletteName = "aclandaPalette";
+        SetAnimationNames("Original");
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        DefaultDirection = Direction.LEFT; Direction = FacingRight ? Direction.RIGHT : Direction.LEFT;
-        Health = Subtype == 4 ? 2 : 3; ContactDamage = Health; HitResponse = HitResponse.IGNORE;
-        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false; KillOnOffscreen = false;
+        DefaultDirection = Direction.LEFT;
+        Direction = FacingRight ? Direction.RIGHT : Direction.LEFT;
+        Health = Subtype == 4 ? 2 : 3;
+        ContactDamage = Health;
+        HitResponse = HitResponse.IGNORE;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         control.Initialize(Subtype, nativeSlot.ApplyFractions(Origin), FacingRight, LaunchVelocity);
         SyncMotion(true);
     }
 
-    protected override void OnPostSpawn() { base.OnPostSpawn(); SyncMotion(true); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        SyncMotion(true);
+    }
 
     protected override void OnThink()
     {
@@ -51,31 +80,40 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
         var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().Single();
         var action = control.Step(Owner != null && Owner.Alive && Owner.Health > 0,
             Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter);
-        if (action.SoundCommand is { } command) PlayNativeSound(command, "Aclanda body projectile release");
+        if (action.SoundCommand is { } command)
+            PlayNativeSound(command, "Aclanda body projectile release");
         SyncMotion(action.Visible);
         if (action.CheckPlayerContact && Engine.Player is { Alive: true } player &&
             Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
             Hurt(player, ContactDamage);
-        if (!action.Alive) Kill();
+        if (!action.Alive)
+            Kill();
     }
 
     private void SyncMotion(bool visible)
     {
         Origin = control.Origin;
         Velocity = new Vector(FixedSingle.FromSubpixels(control.VelocityX), FixedSingle.FromSubpixels(-control.VelocityY));
-        SetCurrentAnimationByName("Original", control.Animation.Frame); Animating = false; Visible = visible;
+        SetCurrentAnimationByName("Original", control.Animation.Frame);
+        Animating = false;
+        Visible = visible;
     }
 
-    protected override void DoPhysics() { }
+    protected override void DoPhysics()
+    {
+    }
     protected override void OnDeath()
     {
         Engine.Entities.OfType<X2ActorDispatcher>().Single().ReleaseProjectileSlot(this);
         base.OnDeath();
     }
-    protected override Box GetHitbox() => Subtype switch
+    protected override Box GetHitbox()
     {
-        0 => ((0, 0), (-3, -1), (3, 1)),
-        2 => ((0, 0), (-16, -16), (16, 16)),
-        _ => ((0, 0), (-1, -1), (1, 1))
-    };
+        return Subtype switch
+        {
+            0 => ((0, 0), (-3, -1), (3, 1)),
+            2 => ((0, 0), (-16, -16), (16, 16)),
+            _ => ((0, 0), (-1, -1), (1, 1))
+        };
+    }
 }

@@ -245,8 +245,10 @@ public abstract class Scene(int id) : IDisposable
     {
         Dispose();
         Tessellated = false;
-        if (source == null) Array.Clear(blocks);
-        else Array.Copy(source.blocks, blocks, blocks.Length);
+        if (source == null)
+            Array.Clear(blocks);
+        else
+            Array.Copy(source.blocks, blocks, blocks.Length);
     }
 
     internal void OnDisposeDevice()

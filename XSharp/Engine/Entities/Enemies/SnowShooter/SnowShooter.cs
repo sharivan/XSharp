@@ -173,7 +173,8 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
             Velocity = (vx, vy)
         });
 
-        if (!PlayNativeSound(0x34, "Snow Shooter projectile launch")) Engine.PlaySound(5, "Beam Pulse"); // $87899D.
+        if (!PlayNativeSound(0x34, "Snow Shooter projectile launch"))
+            Engine.PlaySound(5, "Beam Pulse"); // $87899D.
 
         shot.Spawn();
         return shot;

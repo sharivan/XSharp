@@ -1,5 +1,5 @@
-using XSharp.Engine.Entities;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -17,21 +17,32 @@ public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver, I
     public byte CachedFrame => control.CachedFrame;
     public bool TryGetPlayerPose(XSharp.Engine.Content.OriginalGame game, Player player, out byte pose)
     {
-        pose = (byte)(control.State.FrameFlags & 127);
+        pose = (byte) (control.State.FrameFlags & 127);
         return game == XSharp.Engine.Content.OriginalGame.X2;
     }
-    public X2PlayerAnimationInput LastInput { get; private set; }
+    public X2PlayerAnimationInput LastInput
+    {
+        get; private set;
+    }
     public byte[] LastShotPoses { get; private set; } = [];
     public IReadOnlyList<X2SpriteTileTransfer> LastTransfers => control.LastTransfers;
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
     protected override void OnSpawn()
     {
-        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
     }
     public void BeforePlayerUpdate(Player player)
     {
         LastShotPoses = [];
-        before = player.State; beforeOrigin = player.Origin; beforeVelocityY = player.Velocity.Y;
+        before = player.State;
+        beforeOrigin = player.Origin;
+        beforeVelocityY = player.Velocity.Y;
         previousFacingBlocked = player.Direction == Direction.LEFT ? player.BlockedLeft : player.BlockedRight;
     }
     public void AfterPlayerMotion(Player player)
@@ -43,7 +54,11 @@ public sealed class PlayerAnimationController : Entity, IPlayerUpdateObserver, I
     }
     internal void QueueShot(byte poseIndex)
     {
-        LastShotPoses = [.. LastShotPoses, poseIndex]; control.QueueShot(poseIndex);
+        LastShotPoses = [.. LastShotPoses, poseIndex];
+        control.QueueShot(poseIndex);
     }
-    public void ImportInitialState(ReadOnlySpan<byte> memory) => control.ImportInitialState(memory);
+    public void ImportInitialState(ReadOnlySpan<byte> memory)
+    {
+        control.ImportInitialState(memory);
+    }
 }

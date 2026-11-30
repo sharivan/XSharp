@@ -1,7 +1,7 @@
-using XSharp.Engine.Parity;
-﻿using XSharp.Engine.Collision;
-using XSharp.Engine.Graphics;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -119,29 +119,50 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     private bool checkingOriginalWeapons;
 
     public bool UseOriginalControl { get; set; } = true;
-    public byte Subtype { get; set; }
-    public ushort PlacementX { get; private set; }
-    public ushort PlacementY { get; private set; }
+    public byte Subtype
+    {
+        get; set;
+    }
+    public ushort PlacementX
+    {
+        get; private set;
+    }
+    public ushort PlacementY
+    {
+        get; private set;
+    }
     Sprite XSharp.Enemies.X2.IX2PlacedEnemy.Actor => this;
     bool XSharp.Enemies.X2.IX2PlacedEnemy.UsesNativeStreaming => UseOriginalControl;
-    public ushort NativeSlotAddress { get; private set; }
+    public ushort NativeSlotAddress
+    {
+        get; private set;
+    }
     public override int ControllerPriority => !UseOriginalControl || NativeSlotAddress == 0 ? 0 :
         (NativeSlotAddress - 0xD18) / 64;
-    void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot) => NativeSlotAddress = slot.Address;
-    public byte OriginalMode => (byte)control.Mode;
+    void XSharp.Enemies.X2.IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot)
+    {
+        NativeSlotAddress = slot.Address;
+    }
+
+    public byte OriginalMode => (byte) control.Mode;
     public byte OriginalSubstate => control.Substate;
-    public ScriverOriginalState OriginalState => new((byte)control.Mode, control.Substate, control.IdleTimer,
+    public ScriverOriginalState OriginalState => new((byte) control.Mode, control.Substate, control.IdleTimer,
         control.FacingClock, control.CanFace, control.FacingRight, control.DrillTipContact, control.CollisionDefinition,
         control.VelocityX, control.VelocityY, control.Animation.Remaining, control.Animation.Flags,
         control.Animation.Frame, control.Animation.ScriptAddress);
 
-    public override bool IsInSpawnArea(VectorKind kind) => !UseOriginalControl && base.IsInSpawnArea(kind);
+    public override bool IsInSpawnArea(VectorKind kind)
+    {
+        return !UseOriginalControl && base.IsInSpawnArea(kind);
+    }
 
     public override void Place(bool respawnable = true, Direction spawnOnlyOnDirection = Direction.BOTH)
     {
-        PlacementX = (ushort)Origin.X.Floor(); PlacementY = (ushort)Origin.Y.Floor();
+        PlacementX = (ushort) Origin.X.Floor();
+        PlacementY = (ushort) Origin.Y.Floor();
         base.Place(respawnable, spawnOnlyOnDirection);
-        if (UseOriginalControl) SpawnOnNear = false;
+        if (UseOriginalControl)
+            SpawnOnNear = false;
     }
 
     public ScriverState State
@@ -267,20 +288,22 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         {
             DefaultDirection = Direction.LEFT;
             Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
-            control.Reset((ushort)Origin.X.Floor(), Direction == Direction.RIGHT, Subtype);
+            control.Reset((ushort) Origin.X.Floor(), Direction == Direction.RIGHT, Subtype);
             nativeMotion = false;
             OriginalDropKind = 0;
             Animating = false;
             Velocity = Vector.NULL_VECTOR;
             SyncOriginalControl();
         }
-        else State = ScriverState.IDLE;
+        else
+            State = ScriverState.IDLE;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (!UseOriginalControl || FrameCounter == 0) return; // $9051 initializes without running $92F5.
+        if (!UseOriginalControl || FrameCounter == 0)
+            return; // $9051 initializes without running $92F5.
         var player = Engine.Player;
         bool checkCameraBounds = control.ChecksCameraBounds;
         int playerX = player?.Origin.X.Floor() ?? 0, playerY = (player?.Origin.Y.Floor() ?? -1) + 1;
@@ -315,9 +338,11 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
 
         bool TouchesPlayer(ushort definition)
         {
-            if (player == null) return false;
+            if (player == null)
+                return false;
             int cx = definition == 0xC14D ? -24 : -31;
-            if (control.FacingRight) cx = -cx;
+            if (control.FacingRight)
+                cx = -cx;
             int cy = definition == 0xC14D ? -6 : 0;
             int halfWidth = definition == 0xC14D ? 24 : 1, halfHeight = definition == 0xC14D ? 18 : 3;
             var box = player.Hitbox.RoundOriginToFloor();
@@ -328,23 +353,31 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (UseOriginalControl && attacker is Weapon && !checkingOriginalWeapons) return false;
+        if (UseOriginalControl && attacker is Weapon && !checkingOriginalWeapons)
+            return false;
         return base.OnTakeDamage(attacker, ref damage);
     }
 
     protected override void OnBroke()
     {
-        if (!UseOriginalControl) { base.OnBroke(); return; }
-        var dispatcher=Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single();
+        if (!UseOriginalControl)
+        {
+            base.OnBroke();
+            return;
+        }
+        var dispatcher = Engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().Single();
         dispatcher.SpawnExplosion(Origin);
         dispatcher.QueueScriverFragments(Origin, Direction);
         // Class 4 at $06:B0B6: subtractive 8-bit bins 128,88,40. The
         // selected item type is retained while its hosted pickup port is completed.
-        int roll = (byte)Engine.RNG.NextValue();
-        OriginalDropKind = (byte)(roll < 128 ? 0 : roll < 216 ? 1 : 2);
+        int roll = (byte) Engine.RNG.NextValue();
+        OriginalDropKind = (byte) (roll < 128 ? 0 : roll < 216 ? 1 : 2);
     }
 
-    public byte OriginalDropKind { get; private set; }
+    public byte OriginalDropKind
+    {
+        get; private set;
+    }
 
     protected override void OnDeath()
     {
@@ -357,17 +390,23 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     {
         Direction = control.FacingRight ? Direction.RIGHT : Direction.LEFT;
         Velocity = new Vector(FixedSingle.FromSubpixels(control.VelocityX), FixedSingle.FromSubpixels(-control.VelocityY));
-        SetCurrentAnimationByName("Original", control.Animation.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", control.Animation.Frame);
+        Animating = false;
     }
 
     protected override void DoPhysics()
     {
-        if (!UseOriginalControl) { base.DoPhysics(); return; }
-        if (!nativeMotion) return;
+        if (!UseOriginalControl)
+        {
+            base.DoPhysics();
+            return;
+        }
+        if (!nativeMotion)
+            return;
         nativeMotion = false;
         var motion = XSharp.Enemies.X2.X2ActorMotion.Step(Origin, control.VelocityX, control.VelocityY,
             control.FacingRight, control.FollowFloor, (x, y) =>
-                (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE));
+                (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE));
         Origin = motion.Origin;
         control.CompleteMotion(Origin.X.Floor(), Engine.Player?.Origin.X.Floor() ?? 0,
             motion.VelocityX, motion.VelocityY, motion.Contacts);

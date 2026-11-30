@@ -1,4 +1,3 @@
-using System;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -28,8 +27,14 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
         internal set => shooter = Engine.Entities.GetReferenceTo(value);
     }
 
-    public int Variant { get; internal set; }
-    public Vector InitialVelocity { get; internal set; }
+    public int Variant
+    {
+        get; internal set;
+    }
+    public Vector InitialVelocity
+    {
+        get; internal set;
+    }
 
     public PetitpiderState State
     {
@@ -38,26 +43,35 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
     }
 
     [Precache]
-    internal static void Precache() => Engine.CallPrecacheAction<Bosspider>();
+    internal static void Precache()
+    {
+        Engine.CallPrecacheAction<Bosspider>();
+    }
 
     // X1 USA $86:D664..D68B. Positive SNES vertical speed points upward.
-    public static Vector GetSpawnOffset(int index) => index switch
+    public static Vector GetSpawnOffset(int index)
     {
-        0 => (14, -13),
-        1 => (-14, -13),
-        2 => (14, -10),
-        3 => (-14, -10),
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
-    };
+        return index switch
+        {
+            0 => (14, -13),
+            1 => (-14, -13),
+            2 => (14, -10),
+            3 => (-14, -10),
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+    }
 
-    public static Vector GetSpawnVelocity(int index) => index switch
+    public static Vector GetSpawnVelocity(int index)
     {
-        0 => (3, -3),
-        1 => (-3, -3),
-        2 => (1, -2),
-        3 => (-1, -2),
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
-    };
+        return index switch
+        {
+            0 => (3, -3),
+            1 => (-3, -3),
+            2 => (1, -2),
+            3 => (-1, -2),
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+    }
 
     public static int GetSpawnVariant(int index)
     {
@@ -66,7 +80,10 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
         return index < 2 ? 1 : 0;
     }
 
-    public static FixedSingle GetWalkingSpeed(int variant) => variant == 0 ? 1 : 3;
+    public static FixedSingle GetWalkingSpeed(int variant)
+    {
+        return variant == 0 ? 1 : 3;
+    }
 
     protected override void OnCreate()
     {
@@ -83,9 +100,15 @@ public class Petitpider : Enemy, IFSMEntity<PetitpiderState>
         RegisterState(PetitpiderState.CLIMBING, "PetitpiderClimbing");
     }
 
-    protected override Box GetHitbox() => State == PetitpiderState.CLIMBING ? CLIMBING_HITBOX : HITBOX;
+    protected override Box GetHitbox()
+    {
+        return State == PetitpiderState.CLIMBING ? CLIMBING_HITBOX : HITBOX;
+    }
 
-    public override FixedSingle GetGravity() => State == PetitpiderState.FLYING ? FixedSingle.FromSubpixels(64) : 0;
+    public override FixedSingle GetGravity()
+    {
+        return State == PetitpiderState.FLYING ? FixedSingle.FromSubpixels(64) : 0;
+    }
 
     protected override void OnSpawn()
     {

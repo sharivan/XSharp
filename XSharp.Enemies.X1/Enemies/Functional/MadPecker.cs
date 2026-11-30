@@ -1,8 +1,7 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Math.Fixed;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -20,29 +19,38 @@ public sealed class MadPecker : ContentEnemy
     public override int ControllerAge => age;
     public MadPeckerNativeState NativeState => new(control.Mode, control.Substate, control.Timer,
         control.Animation.Remaining, control.Animation.Flags, control.Animation.Frame, heldChild?.Target is { HeldByParent: true });
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 
     protected override void OnCreate()
     {
-        base.OnCreate(); SetAnimationNames("Idle", "Move", "Attack", "Original");
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
     }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); age = 0; heldChild = null; control = new();
+        base.OnSpawn();
+        age = 0;
+        heldChild = null;
+        control = new();
         // Initialization faces the player and shifts 14 integer pixels away from that side.
-        bool right = (ushort)(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor()) >= (ushort)Origin.X.Floor();
+        bool right = (ushort) (Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor()) >= (ushort) Origin.X.Floor();
         Direction = right ? Direction.RIGHT : Direction.LEFT;
         Origin += new Vector(right ? -14 : 14, 0);
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        control.Reset(); SyncAnimation();
+        control.Reset();
+        SyncAnimation();
     }
     protected override void UpdateController()
     {
         age++;
-        ushort x = (ushort)Origin.X.Floor(), playerX = (ushort)(Engine.Player?.Origin.X.Floor() ?? x);
+        ushort x = (ushort) Origin.X.Floor(), playerX = (ushort) (Engine.Player?.Origin.X.Floor() ?? x);
         bool right = playerX >= x;
-        ushort distance = right ? (ushort)(playerX - x) : (ushort)(x - playerX);
+        ushort distance = right ? (ushort) (playerX - x) : (ushort) (x - playerX);
         bool near = right == (Direction == Direction.RIGHT) && distance < 64;
         int children = Engine.Entities.OfType<Creeper>().Count(child => (child.Alive || child.Spawning) && !child.MarkedToRemove);
         var step = control.Step(near, children, Engine.Entities.Count < Consts.MAX_ENTITIES - 8, Engine.RNG.NextValue);
@@ -51,19 +59,25 @@ public sealed class MadPecker : ContentEnemy
             // The native child initializes in state 2 and remains motionless until the animation's release flag.
             Creeper child = Engine.Entities.Create<Creeper>();
             // Mutable parent-owned state must not be reapplied by Entity.PostSpawn's init-parameter reset.
-            child.Origin = Origin + (0, -9); child.Subtype = step.Subtype;
-            child.HeldByParent = true; child.NativeSpawnFacingRight = Direction == Direction.RIGHT;
-            child.Spawn(); heldChild = Engine.Entities.GetReferenceTo(child);
+            child.Origin = Origin + (0, -9);
+            child.Subtype = step.Subtype;
+            child.HeldByParent = true;
+            child.NativeSpawnFacingRight = Direction == Direction.RIGHT;
+            child.Spawn();
+            heldChild = Engine.Entities.GetReferenceTo(child);
         }
-        if (step.ReleaseChild) ReleaseChild(true);
+        if (step.ReleaseChild)
+            ReleaseChild(true);
         SyncAnimation();
         if (step.CheckCamera && KillOnOffscreen &&
-            ((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 64) >= 384 ||
-             (ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64) >= 352)) Kill();
+            ((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 64) >= 384 ||
+             (ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64) >= 352))
+            Kill();
     }
     private void SyncAnimation()
     {
-        SetCurrentAnimationByName("Original", control.Animation.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", control.Animation.Frame);
+        Animating = false;
     }
     private void ReleaseChild(bool reposition)
     {
@@ -79,9 +93,12 @@ public sealed class MadPecker : ContentEnemy
     }
     protected override void OnDeath()
     {
-        ReleaseChild(false); base.OnDeath();
+        ReleaseChild(false);
+        base.OnDeath();
     }
-    protected override void DoPhysics() { }
+    protected override void DoPhysics()
+    {
+    }
     protected override void OnPostSpawn()
     {
         Vector initializedOrigin = Origin;

@@ -8,20 +8,30 @@ namespace XSharp.Engine.Players;
 public abstract class SnesBusterChargeControl
 {
     protected SnesBusterChargeControl(OriginalGame game) => Game = game;
-    public OriginalGame Game { get; }
+    public OriginalGame Game
+    {
+        get;
+    }
     public readonly record struct State(byte Counter, byte Phase, byte PaletteLevel, byte PaletteTimer, byte PaletteIndex,
         byte FirstStored = 0, byte SecondStored = 0);
     public readonly record struct Result(PlayerWeaponKind? Shot, bool StartSound, bool StopSound, byte ArmRequest = 0, bool StoredSound = false);
-    private State state;
-    public State Snapshot => state;
-    public bool Charging => state.Phase != 0;
-    public bool VisibleCharge => state.PaletteLevel != 0;
-    public int EffectLevel => state.Phase >= 6 || state.FirstStored != 0 || state.SecondStored != 0 ? 2 : 1;
+
+    public State Snapshot
+    {
+        get; private set;
+    }
+    public bool Charging => Snapshot.Phase != 0;
+    public bool VisibleCharge => Snapshot.PaletteLevel != 0;
+    public int EffectLevel => Snapshot.Phase >= 6 || Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 ? 2 : 1;
     // Source palette indices 0/4/12 select a charge program; 2/6/14 restore
     // normal colors. Testing only Index == 0 loses the stored-shot blink.
-    public bool HighlightPalette => state.PaletteLevel != 0 && (state.PaletteIndex & 2) == 0;
-    public int PlayerPaletteLevel => (state.PaletteIndex & ~2) switch
-    { 4 => Game == OriginalGame.X3 ? 4 : 2, 12 => 2, _ => 1 };
+    public bool HighlightPalette => Snapshot.PaletteLevel != 0 && (Snapshot.PaletteIndex & 2) == 0;
+    public int PlayerPaletteLevel => (Snapshot.PaletteIndex & ~2) switch
+    {
+        4 => Game == OriginalGame.X3 ? 4 : 2,
+        12 => 2,
+        _ => 1
+    };
 
     public void Restore(State value)
     {
@@ -31,15 +41,26 @@ public abstract class SnesBusterChargeControl
             value.Phase == 8 && value.Counter is < 140 or >= 200 || value.Phase == 10 && value.Counter < 200 ||
             value.Phase == 2 && value.Counter >= 20 || value.Phase == 4 && value.Counter is < 20 or >= 80)
             throw new ArgumentException("Invalid SNES charge state.", nameof(value));
-        state = value;
+        Snapshot = value;
     }
 
-    public void Cancel() => state = default;
+    public void Cancel()
+    {
+        Snapshot = default;
+    }
 
     public byte ConsumeStored(bool second)
     {
-        byte result = second ? state.SecondStored : state.FirstStored;
-        state = second ? state with { SecondStored = 0, PaletteLevel = 0, PaletteTimer = 0 } : state with { FirstStored = 0 };
+        byte result = second ? Snapshot.SecondStored : Snapshot.FirstStored;
+        Snapshot = second ? Snapshot with
+        {
+            SecondStored = 0,
+            PaletteLevel = 0,
+            PaletteTimer = 0
+        } : Snapshot with
+        {
+            FirstStored = 0
+        };
         return result;
     }
 
@@ -48,17 +69,23 @@ public abstract class SnesBusterChargeControl
     /// <param name="canFire">Host admission/capacity gate for the actual shot.</param>
     public Result Step(bool held, bool pressed, bool frozen, bool canFire, bool arms = false, bool firing = false, byte nativeCounter = 0)
     {
-        if (!arms && (state.FirstStored != 0 || state.SecondStored != 0 || state.Phase > 6)) state = default;
-        byte counter = state.Counter, phase = state.Phase, level = state.PaletteLevel,
-            timer = state.PaletteTimer, palette = state.PaletteIndex;
-        byte first = state.FirstStored, second = state.SecondStored, armRequest = 0;
+        if (!arms && (Snapshot.FirstStored != 0 || Snapshot.SecondStored != 0 || Snapshot.Phase > 6))
+            Snapshot = default;
+        byte counter = Snapshot.Counter, phase = Snapshot.Phase, level = Snapshot.PaletteLevel,
+            timer = Snapshot.PaletteTimer, palette = Snapshot.PaletteIndex;
+        byte first = Snapshot.FirstStored, second = Snapshot.SecondStored, armRequest = 0;
         if (level != 0)
         {
-            timer = unchecked((byte)(timer - 1));
-            if (timer == 0) { timer = 2; palette ^= 2; }
+            timer = unchecked((byte) (timer - 1));
+            if (timer == 0)
+            {
+                timer = 2;
+                palette ^= 2;
+            }
         }
         bool storedSound = level == 1 && first == 0 && second != 0 && (nativeCounter & 15) == 0;
-        if (arms && pressed && !firing && first == 0 && second != 0 && canFire) armRequest = 2;
+        if (arms && pressed && !firing && first == 0 && second != 0 && canFire)
+            armRequest = 2;
         PlayerWeaponKind? shot = pressed && canFire && !firing && armRequest == 0 ? PlayerWeaponKind.Lemon : null;
         bool startSound = false, stopSound = false;
         if (!frozen)
@@ -66,42 +93,73 @@ public abstract class SnesBusterChargeControl
             switch (phase)
             {
                 case 0:
-                    if (held && second == 0) phase = 2;
+                    if (held && second == 0)
+                        phase = 2;
                     counter = 0;
                     break;
                 case 2:
-                    if (!held) { phase = 0; break; }
-                    counter = unchecked((byte)(counter + 1));
-                    if (counter >= 20) { phase = 4; level = timer = 4; palette = 0; startSound = true; }
+                    if (!held)
+                    {
+                        phase = 0;
+                        break;
+                    }
+                    counter = unchecked((byte) (counter + 1));
+                    if (counter >= 20)
+                    {
+                        phase = 4;
+                        level = timer = 4;
+                        palette = 0;
+                        startSound = true;
+                    }
                     break;
                 case 4:
                 case 6:
                     if (!held)
                     {
-                        stopSound = true; level = timer = 0;
-                        if (canFire) shot = phase == 4 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
+                        stopSound = true;
+                        level = timer = 0;
+                        if (canFire)
+                            shot = phase == 4 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
                         phase = 0;
                         break;
                     }
-                    counter = unchecked((byte)(counter + 1));
-                    if (phase == 4 && counter >= 80) { phase = 6; level = timer = 2; }
+                    counter = unchecked((byte) (counter + 1));
+                    if (phase == 4 && counter >= 80)
+                    {
+                        phase = 6;
+                        level = timer = 2;
+                    }
                     else if (phase == 6 && arms && counter >= 140)
-                    { phase = 8; first = second = 1; level = timer = 1; palette = Game == OriginalGame.X2 ? (byte)4 : (byte)12; }
+                    {
+                        phase = 8;
+                        first = second = 1;
+                        level = timer = 1;
+                        palette = Game == OriginalGame.X2 ? (byte) 4 : (byte) 12;
+                    }
                     break;
                 case 8:
                 case 10:
-                    if (phase == 10 && Game == OriginalGame.X3) counter = 201;
+                    if (phase == 10 && Game == OriginalGame.X3)
+                        counter = 201;
                     if (!held)
                     {
-                        stopSound = true; phase = 0;
-                        if (canFire) armRequest = 1;
-                        shot = null; break;
+                        stopSound = true;
+                        phase = 0;
+                        if (canFire)
+                            armRequest = 1;
+                        shot = null;
+                        break;
                     }
-                    if (phase == 8 && ++counter >= 200) { phase = 10; first = second = 2; palette = 4; }
+                    if (phase == 8 && ++counter >= 200)
+                    {
+                        phase = 10;
+                        first = second = 2;
+                        palette = 4;
+                    }
                     break;
             }
         }
-        state = new(counter, phase, level, timer, palette, first, second);
+        Snapshot = new(counter, phase, level, timer, palette, first, second);
         return new(shot, startSound, stopSound, armRequest, storedSound);
     }
 }

@@ -7,9 +7,19 @@ using Keys = XSharp.Engine.Keys;
 
 public sealed class ScriptedPhysicsEngine : DX9Engine
 {
-    public Keys Input { get; set; }
-    protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
-    protected override void LoadInitialLevel() => LoadLevel(@"Assets\ROMs\ShittyDash.mmx", 8, 0);
+    public Keys Input
+    {
+        get; set;
+    }
+    protected override Keys ReadFrameInput(out bool nextFrame)
+    {
+        nextFrame = true;
+        return Input;
+    }
+    protected override void LoadInitialLevel()
+    {
+        LoadLevel(@"Assets\ROMs\ShittyDash.mmx", 8, 0);
+    }
 }
 
 internal static class Program
@@ -20,12 +30,14 @@ internal static class Program
         string? previousProfile = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
         Environment.SetEnvironmentVariable("XSHARP_PHYSICS", "x2");
         using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
-        dynamic initializers = new ExpandoObject(); initializers.control = form;
+        dynamic initializers = new ExpandoObject();
+        initializers.control = form;
         try
         {
             BaseEngine.Initialize<ScriptedPhysicsEngine>(initializers, new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule() });
-            var engine = (ScriptedPhysicsEngine)BaseEngine.Engine;
-            for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
+            var engine = (ScriptedPhysicsEngine) BaseEngine.Engine;
+            for (int frame = 0; frame < 420; frame++)
+                BaseEngine.RunSingleFrame();
             Require(engine.Player?.Alive == true && engine.Player.Landed, "Player did not reach its standing start.");
             Require(engine.Player.Physics.PrepareGroundJumpImpulse, "Player did not capture the X2 profile.");
             byte[] baseline = Snapshot(engine);
@@ -34,7 +46,8 @@ internal static class Program
             int compared = 0;
             foreach (int held in new[] { 1, 2, 3, 8, 22, 60 })
             {
-                Restore(engine, baseline); engine.Input = Keys.NONE;
+                Restore(engine, baseline);
+                engine.Input = Keys.NONE;
                 var origin = engine.Player.Origin;
                 string file = $"jump-{held:00}.csv";
                 var rows = File.ReadLines(Path.Combine(fixtures, file)).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
@@ -58,23 +71,28 @@ internal static class Program
                 }
             }
             // Preserve the pending impulse through a real full-engine snapshot between preparation and launch.
-            Restore(engine, baseline); engine.Input = Keys.JUMP; BaseEngine.RunSingleFrame();
+            Restore(engine, baseline);
+            engine.Input = Keys.JUMP;
+            BaseEngine.RunSingleFrame();
             byte[] prepared = Snapshot(engine);
             var expectedFrames = new List<(Vector Origin, Vector Velocity)>();
             for (int frame = 0; frame < 30; frame++)
             {
-                engine.Input = frame < 7 ? Keys.JUMP : Keys.NONE; BaseEngine.RunSingleFrame();
+                engine.Input = frame < 7 ? Keys.JUMP : Keys.NONE;
+                BaseEngine.RunSingleFrame();
                 expectedFrames.Add((engine.Player.Origin, engine.Player.Velocity));
             }
             Restore(engine, prepared);
             for (int frame = 0; frame < expectedFrames.Count; frame++)
             {
-                engine.Input = frame < 7 ? Keys.JUMP : Keys.NONE; BaseEngine.RunSingleFrame();
+                engine.Input = frame < 7 ? Keys.JUMP : Keys.NONE;
+                BaseEngine.RunSingleFrame();
                 Require(expectedFrames[frame] == (engine.Player.Origin, engine.Player.Velocity), $"Prepared-jump restore differs at frame {frame}.");
             }
 
             // The transition pauses displacement but retains slow-walk speed; its frame-local flag must be consumed.
-            Restore(engine, baseline); engine.Input = Keys.RIGHT;
+            Restore(engine, baseline);
+            engine.Input = Keys.RIGHT;
             bool reachedTransition = false;
             for (int frame = 0; frame < 12; frame++)
             {
@@ -91,7 +109,8 @@ internal static class Program
             for (int frame = 0; frame < 20; frame++)
             {
                 engine.Input = frame < 3 ? Keys.RIGHT : frame < 10 ? Keys.RIGHT | Keys.DASH | Keys.JUMP : Keys.RIGHT;
-                BaseEngine.RunSingleFrame(); expectedFrames.Add((engine.Player.Origin, engine.Player.Velocity));
+                BaseEngine.RunSingleFrame();
+                expectedFrames.Add((engine.Player.Origin, engine.Player.Velocity));
             }
             Restore(engine, walkingTransition);
             for (int frame = 0; frame < expectedFrames.Count; frame++)
@@ -104,9 +123,11 @@ internal static class Program
             Restore(engine, baseline);
             Require(engine.Player.Physics == PlayerPhysicsProfile.Legacy, "Restored player did not use the selected legacy configuration.");
             var legacyOrigin = engine.Player.Origin;
-            engine.Input = Keys.JUMP; BaseEngine.RunSingleFrame();
+            engine.Input = Keys.JUMP;
+            BaseEngine.RunSingleFrame();
             Require(engine.Player.Velocity.Y == 0, "Legacy preparation speed changed.");
-            engine.Input = Keys.NONE; BaseEngine.RunSingleFrame();
+            engine.Input = Keys.NONE;
+            BaseEngine.RunSingleFrame();
             Require(engine.Player.Origin.Y < legacyOrigin.Y && engine.Player.Velocity.Y < 0, "Legacy release-on-launch behavior changed.");
             Console.WriteLine($"PASS real player loop, {compared} original X2 jump observations, tap cancellation, legacy behavior, 30-frame prepared-state replay and 20-frame walking-transition replay.");
             return 0;
@@ -117,12 +138,19 @@ internal static class Program
 
     private static byte[] Snapshot(BaseEngine engine)
     {
-        using var memory = new MemoryStream(); engine.Serialize(new BinaryWriter(memory)); return memory.ToArray();
+        using var memory = new MemoryStream();
+        engine.Serialize(new BinaryWriter(memory));
+        return memory.ToArray();
     }
     private static void Restore(BaseEngine engine, byte[] state)
     {
-        using var memory = new MemoryStream(state); using var reader = new BinaryReader(memory);
+        using var memory = new MemoryStream(state);
+        using var reader = new BinaryReader(memory);
         engine.Deserialize(reader);
     }
-    private static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+    private static void Require(bool value, string message)
+    {
+        if (!value)
+            throw new InvalidOperationException(message);
+    }
 }

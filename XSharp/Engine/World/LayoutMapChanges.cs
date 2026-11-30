@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using XSharp.Graphics;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
@@ -17,9 +16,11 @@ public abstract partial class Layout
     /// scene/block templates, neighboring placements and asset caches stay intact.</summary>
     public bool TryBreakMap(Vector position)
     {
-        if (position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height) return false;
+        if (position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height)
+            return false;
         Map map = GetMapFrom(position);
-        if (map?.CollisionData != CollisionData.BREAKABLE) return false;
+        if (map?.CollisionData != CollisionData.BREAKABLE)
+            return false;
         SetMapLocal(position, map.BrokenReplacement);
         return true;
     }
@@ -63,35 +64,46 @@ public abstract partial class Layout
             Block source = scene.GetBlockFrom(inScene);
             block = usedPatchBlocks < patchBlockPool.Count ? patchBlockPool[usedPatchBlocks] : AddPatchBlock();
             usedPatchBlocks++;
-            if (source == null) Array.Clear(block.maps);
-            else Array.Copy(source.maps, block.maps, block.maps.Length);
+            if (source == null)
+                Array.Clear(block.maps);
+            else
+                Array.Copy(source.maps, block.maps, block.maps.Length);
             localPatchBlocks.Add(blockCell, block);
             Cell local = Scene.GetBlockCellFromPos(inScene);
             scene[local.Row, local.Col] = block;
         }
         scene.SetMap(inScene, map);
-        if (newScene && tessellate) scene.Tessellate();
+        if (newScene && tessellate)
+            scene.Tessellate();
         mapChanges[mapCell] = map?.ID ?? -1;
     }
 
     private Scene AddPatchScene()
     {
-        Scene scene = AddScene(); patchScenePool.Add(scene); return scene;
+        Scene scene = AddScene();
+        patchScenePool.Add(scene);
+        return scene;
     }
     private Block AddPatchBlock()
     {
-        Block block = AddBlock(); patchBlockPool.Add(block); return block;
+        Block block = AddBlock();
+        patchBlockPool.Add(block);
+        return block;
     }
 
     /// <summary>Small, deterministic state containing placed cells and existing map IDs, never graphics.</summary>
-    internal string CaptureMapChanges() => JsonSerializer.Serialize(mapChanges
+    internal string CaptureMapChanges()
+    {
+        return JsonSerializer.Serialize(mapChanges
         .OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Col)
         .Select(pair => new MapChange(pair.Key.Row, pair.Key.Col, pair.Value)).ToArray());
+    }
 
     internal void RestoreMapChanges(string state)
     {
         var changes = JsonSerializer.Deserialize<MapChange[]>(state) ?? throw new InvalidDataException("Missing placed-map state.");
-        if (changes.Length > checked(MapRowCount * MapColCount)) throw new InvalidDataException("Placed-map state exceeds the layout.");
+        if (changes.Length > checked(MapRowCount * MapColCount))
+            throw new InvalidDataException("Placed-map state exceeds the layout.");
         var cells = new HashSet<Cell>();
         foreach (var change in changes)
             if (change == null || change.Row < 0 || change.Col < 0 || change.Row >= MapRowCount || change.Col >= MapColCount ||
@@ -104,16 +116,24 @@ public abstract partial class Layout
 
     internal void ResetMapChanges()
     {
-        foreach (var (cell, original) in originalPatchScenes) scenes[cell.Row, cell.Col] = original;
+        foreach (var (cell, original) in originalPatchScenes)
+            scenes[cell.Row, cell.Col] = original;
         // Reuse derived nodes on subsequent restores, preserving registry IDs and bounding memory.
-        foreach (var scene in patchScenePool) scene.CopyBlocksForLocalPatch(null);
-        originalPatchScenes.Clear(); localPatchBlocks.Clear(); mapChanges.Clear();
+        foreach (var scene in patchScenePool)
+            scene.CopyBlocksForLocalPatch(null);
+        originalPatchScenes.Clear();
+        localPatchBlocks.Clear();
+        mapChanges.Clear();
         usedPatchScenes = usedPatchBlocks = 0;
     }
 
     private void ClearMapChangeTracking()
     {
-        originalPatchScenes.Clear(); localPatchBlocks.Clear(); mapChanges.Clear();
-        patchScenePool.Clear(); patchBlockPool.Clear(); usedPatchScenes = usedPatchBlocks = 0;
+        originalPatchScenes.Clear();
+        localPatchBlocks.Clear();
+        mapChanges.Clear();
+        patchScenePool.Clear();
+        patchBlockPool.Clear();
+        usedPatchScenes = usedPatchBlocks = 0;
     }
 }

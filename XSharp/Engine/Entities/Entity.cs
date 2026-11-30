@@ -247,18 +247,18 @@ public abstract class Entity : IIndexedNamedFactoryItem
         set;
     } = false;
 
-    private bool spawnOnCameraColumn;
     /// <summary>Scan newly entering SNES camera columns instead of camera touch events.</summary>
     public bool SpawnOnCameraColumn
     {
-        get => spawnOnCameraColumn;
+        get;
         set
         {
-            spawnOnCameraColumn = value;
-            if (value && SpawnOnNear && Engine?.Entities != null) CameraEventSpawner.Ensure(Engine);
+            field = value;
+            if (value && SpawnOnNear && Engine?.Entities != null)
+                CameraEventSpawner.Ensure(Engine);
         }
     }
-    internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector)value : Origin;
+    internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector) value : Origin;
     public virtual bool CanSpawnFromProximity()
     {
         var direction = Engine.Camera.GetDirection(this);
@@ -425,7 +425,11 @@ public abstract class Entity : IIndexedNamedFactoryItem
                 throw new ArgumentException($"Field or property '{attr}' can't be initialized by this way.");
 
             Type propertyType = property.PropertyType;
-            if (value == null) { this.initParams[property.Name] = null; continue; }
+            if (value == null)
+            {
+                this.initParams[property.Name] = null;
+                continue;
+            }
             Type valueType = value.GetType();
             if (valueType != propertyType && !propertyType.IsAssignableFrom(valueType))
             {
@@ -440,14 +444,17 @@ public abstract class Entity : IIndexedNamedFactoryItem
     internal void ApplyLevelProperties(IReadOnlyDictionary<string, object> properties)
     {
         foreach (var property in properties)
-            if (property.Value is XSharp.Engine.IO.EntityDataReference reference) Engine.EntityOutputs.LinkProperty(this, property.Key, reference.Target);
-            else initParams[property.Key] = property.Value;
+            if (property.Value is XSharp.Engine.IO.EntityDataReference reference)
+                Engine.EntityOutputs.LinkProperty(this, property.Key, reference.Target);
+            else
+                initParams[property.Key] = property.Value;
         ResetFromInitParams();
     }
     internal void ApplyLevelProperty(string name, object value)
     {
         var property = GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.Public);
-        property.SetValue(this, value); initParams[name] = value;
+        property.SetValue(this, value);
+        initParams[name] = value;
     }
 
     protected internal void ResetFromInitParams()
@@ -464,7 +471,11 @@ public abstract class Entity : IIndexedNamedFactoryItem
                 continue;
 
             var propertyType = property.PropertyType;
-            if (value == null) { property.SetValue(this, null); continue; }
+            if (value == null)
+            {
+                property.SetValue(this, null);
+                continue;
+            }
             var valueType = value.GetType();
             if (valueType != propertyType && !propertyType.IsAssignableFrom(valueType))
             {
@@ -845,7 +856,10 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void DoFrame()
     {
-        try { OnFrame(); }
+        try
+        {
+            OnFrame();
+        }
         catch (EntityCapacityException) { /* Allocation was logged; skip this callback, keep other actors updating. */ }
     }
 
@@ -957,7 +971,10 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PreThink()
     {
-        try { doThink = Alive && !MarkedToRemove && OnPreThink(); }
+        try
+        {
+            doThink = Alive && !MarkedToRemove && OnPreThink();
+        }
         catch (EntityCapacityException) { doThink = false; }
     }
 
@@ -974,7 +991,10 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PostThink()
     {
-        try { OnPostThink(); }
+        try
+        {
+            OnPostThink();
+        }
         catch (EntityCapacityException) { /* Optional spawn failed without stopping the simulation. */ }
     }
 
@@ -1057,7 +1077,8 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     internal void PostSpawn()
     {
-        if (!MarkedToRemove) OnPostSpawn();
+        if (!MarkedToRemove)
+            OnPostSpawn();
     }
 
     protected virtual void OnPostSpawn()
@@ -1159,7 +1180,8 @@ public abstract class Entity : IIndexedNamedFactoryItem
         initParams["Origin"] = Origin;
 
         UpdatePartition(true);
-        if (SpawnOnCameraColumn) CameraEventSpawner.Ensure(Engine);
+        if (SpawnOnCameraColumn)
+            CameraEventSpawner.Ensure(Engine);
     }
 
     public virtual void Unplace()

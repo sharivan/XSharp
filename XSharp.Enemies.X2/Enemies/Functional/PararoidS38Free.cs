@@ -32,11 +32,15 @@ internal sealed class PararoidS38Free : Entity
         KillOnOffscreen = false;
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     internal void Advance(PararoidS38 body)
     {
-        if (Engine.FrameCounter == restartedFrame) return;
+        if (Engine.FrameCounter == restartedFrame)
+            return;
         Motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor(),
             Engine.Camera.LeftTop, Engine.RNG.NextValue, point =>
                 Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE,
@@ -45,6 +49,7 @@ internal sealed class PararoidS38Free : Entity
         body.Velocity = Motion.Velocity;
         body.Direction = Motion.Facing;
         body.SetCurrentAnimationByName("Original", Motion.Animation.Frame);
-        if (Motion.Rebuild) body.RebuildArmor();
+        if (Motion.Rebuild)
+            body.RebuildArmor();
     }
 }

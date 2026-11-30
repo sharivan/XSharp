@@ -14,22 +14,28 @@ public sealed class ScriptSessionTests
             .Register("scene_columns", _ => ScriptValue.From(32));
         using var session = new ScriptSession(new LuaScriptLanguage(), api);
         session.Execute("function Paint() engine.set_foreground_map(16,32,7); return engine.SetForegroundMap(32,32,engine.scene_columns()) end");
-        Assert.Equal(32, session.Call("Paint").AsInt()); Assert.Equal(2, writes);
+        Assert.Equal(32, session.Call("Paint").AsInt());
+        Assert.Equal(2, writes);
         string state = session.CaptureSnapshot();
-        using var restored = ScriptSession.Restore(state, Languages(), api); Assert.Equal(2, writes);
-        Assert.Equal(32, restored.Call("Paint").AsInt()); Assert.Equal(4, writes);
+        using var restored = ScriptSession.Restore(state, Languages(), api);
+        Assert.Equal(2, writes);
+        Assert.Equal(32, restored.Call("Paint").AsInt());
+        Assert.Equal(4, writes);
     }
     [Fact]
     public void DirectMethodsExposeOnlyTheFrozenRegisteredApiAndRetainLegacyDispatcher()
     {
         var api = new ScriptApi().Register("allowed", a => ScriptValue.From(a[0].AsInt() + 1));
-        using var session = new ScriptSession(new LuaScriptLanguage(), api); api.Register("late", _ => ScriptValue.Nil);
+        using var session = new ScriptSession(new LuaScriptLanguage(), api);
+        api.Register("late", _ => ScriptValue.Nil);
         session.Execute("function Check() return engine.allowed(4) == engine.call('allowed',4) and engine.late == nil and engine.System == nil end");
         Assert.True(session.Call("Check").AsBoolean());
     }
     private static ScriptLanguages Languages()
     {
-        var languages = new ScriptLanguages(); languages.Register(new LuaScriptLanguage()); return languages;
+        var languages = new ScriptLanguages();
+        languages.Register(new LuaScriptLanguage());
+        return languages;
     }
 
     [Fact]
@@ -51,12 +57,17 @@ public sealed class ScriptSessionTests
             end
             function Identity() return shared == cycle and cycle.self == shared end
             """);
-        session.Call("Step"); frame++; session.Call("Step");
-        string state = session.CaptureSnapshot(); int savedSeed = seed, savedWrites = writes;
+        session.Call("Step");
+        frame++;
+        session.Call("Step");
+        string state = session.CaptureSnapshot();
+        int savedSeed = seed, savedWrites = writes;
         using var restored = ScriptSession.Restore(state, Languages(), api);
-        Assert.Equal(savedWrites, writes); Assert.Equal(savedSeed, seed);
+        Assert.Equal(savedWrites, writes);
+        Assert.Equal(savedSeed, seed);
         Assert.True(restored.Call("Identity").AsBoolean());
-        var expected = session.Call("Step"); seed = savedSeed;
+        var expected = session.Call("Step");
+        seed = savedSeed;
         Assert.Equal(expected, restored.Call("Step"));
     }
 
@@ -79,10 +90,21 @@ public sealed class ScriptSessionTests
     }
 
     [Theory]
-    [InlineData("io")][InlineData("os")][InlineData("debug")][InlineData("package")]
-    [InlineData("require")][InlineData("loadfile")][InlineData("dofile")][InlineData("load")]
-    [InlineData("luanet")][InlineData("clr")][InlineData("import")][InlineData("coroutine")]
-    [InlineData("math.random")][InlineData("math.randomseed")][InlineData("collectgarbage")]
+    [InlineData("io")]
+    [InlineData("os")]
+    [InlineData("debug")]
+    [InlineData("package")]
+    [InlineData("require")]
+    [InlineData("loadfile")]
+    [InlineData("dofile")]
+    [InlineData("load")]
+    [InlineData("luanet")]
+    [InlineData("clr")]
+    [InlineData("import")]
+    [InlineData("coroutine")]
+    [InlineData("math.random")]
+    [InlineData("math.randomseed")]
+    [InlineData("collectgarbage")]
     public void SandboxDoesNotExposeAmbientHostFacilities(string expression)
     {
         using var session = new ScriptSession(new LuaScriptLanguage(), new ScriptApi());
@@ -97,7 +119,8 @@ public sealed class ScriptSessionTests
     public void InstructionBudgetTerminatesRunawayBootstrapAndCallbacks(string source, bool callback)
     {
         using var session = new ScriptSession(new LuaScriptLanguage(), new ScriptApi(), new(InstructionsPerCall: 500));
-        if (callback) session.Execute(source);
+        if (callback)
+            session.Execute(source);
         Assert.Throws<ScriptException>(() => { if (callback) session.Call("Loop"); else session.Execute(source); });
         Assert.True(session.Faulted);
         using var restored = ScriptSession.Restore(session.CaptureSnapshot(), Languages(), new ScriptApi());
@@ -126,17 +149,21 @@ public sealed class ScriptSessionTests
         using var session = new ScriptSession(new LuaScriptLanguage(), api);
         Assert.Throws<ScriptException>(() => session.Execute("engine.call('fail')"));
         using var restored = ScriptSession.Restore(session.CaptureSnapshot(), Languages(), api);
-        Assert.Equal(1, effects); Assert.True(restored.Faulted);
+        Assert.Equal(1, effects);
+        Assert.True(restored.Faulted);
     }
 
     [Fact]
     public void TwoScopesAndTwoLanguagesCoexistWithoutSharingState()
     {
-        var languages = Languages(); languages.Register(new CounterLanguage());
+        var languages = Languages();
+        languages.Register(new CounterLanguage());
         using var lua = new ScriptSession(languages.Get("lua"), new ScriptApi());
         using var other = new ScriptSession(languages.Get("counter"), new ScriptApi());
         lua.Execute("local n=0; function Step() n=n+2; return n end");
-        other.Execute(""); lua.Call("Step"); other.Call("Step");
+        other.Execute("");
+        lua.Call("Step");
+        other.Call("Step");
         using var restored = ScriptSession.Restore(other.CaptureSnapshot(), languages, new ScriptApi());
         Assert.Equal(2, restored.Call("Step").AsNumber());
         Assert.Equal(4, lua.Call("Step").AsNumber());
@@ -175,15 +202,33 @@ public sealed class ScriptSessionTests
     {
         public string Id => "counter";
         public string CompatibilityId => "test-1";
-        public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> api, ScriptLimits limits) => new Counter();
+        public IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> api, ScriptLimits limits)
+        {
+            return new Counter();
+        }
+
         private sealed class Counter : IScriptRuntime
         {
             private int count;
-            public void ValidateSource(string source, string name) { }
-            public void Execute(string source, string name) { }
-            public bool HasFunction(string name) => name == "Step";
-            public ScriptValue Call(string name, IReadOnlyList<ScriptValue> arguments) => ScriptValue.From(++count);
-            public void Dispose() { }
+            public void ValidateSource(string source, string name)
+            {
+            }
+            public void Execute(string source, string name)
+            {
+            }
+            public bool HasFunction(string name)
+            {
+                return name == "Step";
+            }
+
+            public ScriptValue Call(string name, IReadOnlyList<ScriptValue> arguments)
+            {
+                return ScriptValue.From(++count);
+            }
+
+            public void Dispose()
+            {
+            }
         }
     }
 }

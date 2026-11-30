@@ -11,10 +11,9 @@ namespace XSharp.Enemies.X2;
 internal sealed class PararoidS38Debris : Sprite
 {
     private const string Sheet = "Pararoid S-38 Debris";
-    private readonly X2DebrisMotion motion = new();
     private SnesObjectSlot slot;
     internal ushort NativeSlotAddress => slot.Address;
-    internal X2DebrisMotion Motion => motion;
+    internal X2DebrisMotion Motion { get; } = new();
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
@@ -38,7 +37,7 @@ internal sealed class PararoidS38Debris : Sprite
     {
         slot = nativeSlot;
         Direction = facing;
-        motion.InitializePararoid(slot.ApplyFractions(origin), subtype, horizontal, upward);
+        Motion.InitializePararoid(slot.ApplyFractions(origin), subtype, horizontal, upward);
     }
 
     protected override void OnCreate()
@@ -68,25 +67,30 @@ internal sealed class PararoidS38Debris : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity: 64))
+        if (!Motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity: 64))
         {
             Kill();
             return;
         }
         Sync();
-        Visible = motion.RequestsDraw(slot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Visible = Motion.RequestsDraw(slot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
     }
 
     private void Sync()
     {
-        Origin = motion.Origin;
-        Velocity = (FixedSingle.FromSubpixels(motion.VelocityX), FixedSingle.FromSubpixels(-motion.VelocityY));
-        SetCurrentAnimationByName("Original", motion.Animation.Frame - 47);
+        Origin = Motion.Origin;
+        Velocity = (FixedSingle.FromSubpixels(Motion.VelocityX), FixedSingle.FromSubpixels(-Motion.VelocityY));
+        SetCurrentAnimationByName("Original", Motion.Animation.Frame - 47);
         Animating = false;
     }
 
-    protected override void DoPhysics() { }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics()
+    {
+    }
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     protected override void OnDeath()
     {

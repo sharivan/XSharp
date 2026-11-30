@@ -1,13 +1,16 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X3;
 
 /// <summary>Directional alarm sensor. The alarm's stage-wide effect is owned by stage logic.</summary>
 public sealed class Trapper : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Trapper),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(Trapper),
         new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Armored,
             Health: 5, Damage: 1, Speed: 0, Range: 128, Period: 128, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
@@ -15,7 +18,10 @@ public sealed class Trapper : ContentEnemy
     public override int ControllerAge => controllerAge;
 
     /// <summary>Latched for this activation after the sensor detects the player.</summary>
-    public bool AlarmTriggered { get; private set; }
+    public bool AlarmTriggered
+    {
+        get; private set;
+    }
     public int ScanAngle => Scan[scanPhase].Angle;
 
     // $05:BEA1..BF3A: center delay, then a sweep and return on each side.
@@ -36,7 +42,11 @@ public sealed class Trapper : ContentEnemy
     private int remaining;
     private bool closed;
 
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 
     protected override void OnSpawn()
     {
@@ -54,7 +64,8 @@ public sealed class Trapper : ContentEnemy
     protected override void UpdateController()
     {
         controllerAge++;
-        if (closed || AlarmTriggered) return;
+        if (closed || AlarmTriggered)
+            return;
         if (DetectPlayer())
         {
             // $05:BE74..BE83 sends the cue even when its stage effect allocation fails.
@@ -64,7 +75,8 @@ public sealed class Trapper : ContentEnemy
             return;
         }
 
-        if (--remaining != 0) return;
+        if (--remaining != 0)
+            return;
         if (scanPhase + 1 < Scan.Length)
         {
             scanPhase++;
@@ -79,10 +91,17 @@ public sealed class Trapper : ContentEnemy
 
     private bool DetectPlayer()
     {
-        if (Engine.Player is not { Alive: true, Dying: false } player) return false;
+        if (Engine.Player is not { Alive: true, Dying: false } player)
+            return false;
 
         // $06:C6A9 gives the three placement ranges. Bit 7 reverses the scan.
-        int range = (Subtype & 0x7F) switch { 0 => 128, 1 => 96, 2 => 64, _ => 0 };
+        int range = (Subtype & 0x7F) switch
+        {
+            0 => 128,
+            1 => 96,
+            2 => 64,
+            _ => 0
+        };
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         int playerX = player.Origin.X.Floor(), playerY = player.Origin.Y.Floor();
         int dx = playerX - x, dy = playerY - y;
@@ -90,8 +109,8 @@ public sealed class Trapper : ContentEnemy
         if (dx < -range || dx >= range || dy < -range || dy >= range || (reversed ? dy > 0 : dy <= 0))
             return false;
 
-        int angle = NativeAim32.Select(unchecked((ushort)x), unchecked((ushort)y),
-            unchecked((ushort)playerX), unchecked((ushort)playerY), static index => OctantCodes[index]);
+        int angle = NativeAim32.Select(unchecked((ushort) x), unchecked((ushort) y),
+            unchecked((ushort) playerX), unchecked((ushort) playerY), static index => OctantCodes[index]);
         int expected = reversed ? (16 - ScanAngle) & 31 : ScanAngle;
         return angle == expected;
     }

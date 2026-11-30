@@ -1,9 +1,8 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Math.Fixed;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -17,102 +16,154 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
     private byte mode, dodgeTimer, shotTimer;
     private bool dodging, playerBelow;
     private short velocityY;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
     protected override void InitializeOriginalControl()
     {
-        mode = 2; dodging = false; velocityY = 0x80;
+        mode = 2;
+        dodging = false;
+        velocityY = 0x80;
         Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
         SetOriginalAnimation(0);
-        short probe = Direction == Direction.RIGHT ? (short)-0x800 : (short)0x800;
+        short probe = Direction == Direction.RIGHT ? (short) -0x800 : (short) 0x800;
         for (int attempt = 0; attempt < 8; attempt++)
         {
             MoveOriginal(probe, 0);
-            if (BlockedLeft || BlockedRight) { Velocity = Vector.NULL_VECTOR; return; }
+            if (BlockedLeft || BlockedRight)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                return;
+            }
         }
         Kill(); // No attachment wall was found in the original eight 8-pixel probes.
     }
     protected override void ThinkOriginalControl()
     {
         var player = Engine.Player;
-        if (player is null) return;
+        if (player is null)
+            return;
         if (mode == 2)
         {
             // $9A37 intentionally compares the low byte and its signed CMP result.
             int px = player.Origin.X.Floor() & 255, x = Origin.X.Floor() & 255;
-            int delta = (byte)(px - x);
-            if (px < x || (sbyte)(delta - 128) < 0) mode = 4;
+            int delta = (byte) (px - x);
+            if (px < x || (sbyte) (delta - 128) < 0)
+                mode = 4;
             return;
         }
         if (mode == 6)
         {
-            Track(player.Origin.Y.Floor()); AdvanceOriginalAnimation();
-            if (--shotTimer != 0) return;
+            Track(player.Origin.Y.Floor());
+            AdvanceOriginalAnimation();
+            if (--shotTimer != 0)
+                return;
             if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
             {
                 DodgeBlasterShot shot = Engine.Entities.Create<DodgeBlasterShot>();
                 shot.Origin = Origin + (Direction.GetHorizontalSignal() * 12, 0);
-                shot.Facing = Direction; shot.Spawn();
+                shot.Facing = Direction;
+                shot.Spawn();
             }
-            mode = 4; SetOriginalAnimation(0); return;
+            mode = 4;
+            SetOriginalAnimation(0);
+            return;
         }
         if (dodging)
         {
             if (ProbeAhead() < 0x34)
             {
-                playerBelow = !playerBelow; velocityY = (short)-velocityY;
+                playerBelow = !playerBelow;
+                velocityY = (short) -velocityY;
             }
-            MoveOriginal(0, velocityY); AdvanceOriginalAnimation();
-            if (--dodgeTimer == 0) { dodging = false; SetOriginalAnimation(0); }
+            MoveOriginal(0, velocityY);
+            AdvanceOriginalAnimation();
+            if (--dodgeTimer == 0)
+            {
+                dodging = false;
+                SetOriginalAnimation(0);
+            }
             return;
         }
         if (player.Shooting && (player.Origin.Y - Origin.Y).Abs < 32)
         {
             playerBelow = Origin.Y < player.Origin.Y;
-            dodging = true; dodgeTimer = 16;
-            velocityY = playerBelow ? (short)0x200 : (short)-0x200;
-            SetOriginalAnimation(playerBelow ? 3 : 2); return;
+            dodging = true;
+            dodgeTimer = 16;
+            velocityY = playerBelow ? (short) 0x200 : (short) -0x200;
+            SetOriginalAnimation(playerBelow ? 3 : 2);
+            return;
         }
         Track(player.Origin.Y.Floor());
         if ((Origin.Y - player.Origin.Y).Abs < 4)
         {
-            mode = 6; shotTimer = 48; SetOriginalAnimation(1);
+            mode = 6;
+            shotTimer = 48;
+            SetOriginalAnimation(1);
         }
     }
-    private byte ProbeAhead() => CollisionAt(Origin +
+    private byte ProbeAhead()
+    {
+        return CollisionAt(Origin +
         (Direction == Direction.RIGHT ? -16 : 16, velocityY < 0 ? 16 : -16));
+    }
+
     private void Track(int playerY)
     {
-        velocityY = playerY >= Origin.Y.Floor() ? (short)-0x80 : (short)0x80;
-        if (ProbeAhead() >= 0x34) MoveOriginal(0, velocityY);
+        velocityY = playerY >= Origin.Y.Floor() ? (short) -0x80 : (short) 0x80;
+        if (ProbeAhead() >= 0x34)
+            MoveOriginal(0, velocityY);
     }
 }
 
 /// <summary>Original enemy-projectile 02, $82:9B7B: script 4, 2 pixels/tick, sixty-tick lifetime.</summary>
 internal sealed class DodgeBlasterShot : OriginalAnimatedEnemy
 {
-    public DodgeBlasterShot() { }
+    public DodgeBlasterShot()
+    {
+    }
     public override EnemyDefinition Definition => DodgeBlaster.Data;
-    public Direction Facing { get; set; }
+    public Direction Facing
+    {
+        get; set;
+    }
     private byte remaining;
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
     protected override void InitializeOriginalControl()
     {
-        Direction = Facing; remaining = 60; Health = 2; ContactDamage = 2; Invincible = true;
+        Direction = Facing;
+        remaining = 60;
+        Health = 2;
+        ContactDamage = 2;
+        Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(4);
     }
     protected override void ThinkOriginalControl()
     {
-        AdvanceOriginalAnimation(); MoveOriginal(Direction == Direction.RIGHT ? (short)0x200 : (short)-0x200, 0);
-        if (--remaining == 0) Kill();
+        AdvanceOriginalAnimation();
+        MoveOriginal(Direction == Direction.RIGHT ? (short) 0x200 : (short) -0x200, 0);
+        if (--remaining == 0)
+            Kill();
     }
     protected override Box GetHitbox()
     {
         var data = Definition.Art.OriginalAnimation;
-        int x = (sbyte)data.Read(0x86C937, true), y = (sbyte)data.Read(0x86C938, true);
+        int x = (sbyte) data.Read(0x86C937, true), y = (sbyte) data.Read(0x86C938, true);
         int width = data.Read(0x86C939, true), height = data.Read(0x86C93A, true);
-        if (Direction == Direction.RIGHT) x = -x;
+        if (Direction == Direction.RIGHT)
+            x = -x;
         return new Box(x - width, y - height, width * 2, height * 2);
     }
-    protected override void OnContactDamage(Player player) { base.OnContactDamage(player); Kill(); }
+    protected override void OnContactDamage(Player player)
+    {
+        base.OnContactDamage(player);
+        Kill();
+    }
 }

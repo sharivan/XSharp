@@ -1,10 +1,9 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
-using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -13,13 +12,20 @@ namespace XSharp.Enemies.X2;
 public sealed class PararoidS38 : ContentEnemy
 {
     internal const string SoundContext = "Song-12";
-    public static EnemyDefinition Data { get; } = new(typeof(PararoidS38),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(PararoidS38),
         new(EnemyMotion.Leech, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 1,
             Speed: 1.25, Range: 160, Period: 90, Active: 32, JumpSpeed: 4, ShotSpeed: 3, Grab: true),
         nativeAnimation: true);
     private static readonly EnemyProfile AssembledProfile = Data.Profile with
     {
-        Motion = EnemyMotion.Hop, Health = 36, Damage = 2, Gravity = 0.1875, Grab = false
+        Motion = EnemyMotion.Hop,
+        Health = 36,
+        Damage = 2,
+        Gravity = 0.1875,
+        Grab = false
     };
 
     public override EnemyDefinition Definition => Data;
@@ -45,7 +51,10 @@ public sealed class PararoidS38 : ContentEnemy
     internal PararoidS38Junk? Junk => junk ??= Engine.Entities.OfType<PararoidS38Junk>()
         .FirstOrDefault(candidate => candidate.Body.Target == this && !candidate.MarkedToRemove);
 
-    protected override EnemyProfile SelectProfile() => Assembly == null && Second == null && Armor == null ? Data.Profile : AssembledProfile;
+    protected override EnemyProfile SelectProfile()
+    {
+        return Assembly == null && Second == null && Armor == null ? Data.Profile : AssembledProfile;
+    }
 
     [Precache]
     internal static void Precache()
@@ -112,12 +121,14 @@ public sealed class PararoidS38 : ContentEnemy
             return;
         }
         // Saves from before the independent receiver already contain a fighting chassis.
-        if (Armor == null && Junk != null && Arena is { CombatReady: true }) EnableCombat();
+        if (Armor == null && Junk != null && Arena is { CombatReady: true })
+            EnableCombat();
         Armor?.Advance();
         if (Armor is { Detached: true })
         {
             // A pre-controller save can already contain a detached armor receiver.
-            if (Free == null) StartFreeController();
+            if (Free == null)
+                StartFreeController();
             Free!.Advance(this);
             return;
         }
@@ -127,9 +138,11 @@ public sealed class PararoidS38 : ContentEnemy
             {
                 attaching.AdvanceAttachment(this, Origin);
                 rebuilt.Advance(this, presentAssembledBody: false);
-                if (attaching.CombatReady) EnableCombat();
+                if (attaching.CombatReady)
+                    EnableCombat();
             }
-            else rebuilt.Advance(this, presentAssembledBody: true);
+            else
+                rebuilt.Advance(this, presentAssembledBody: true);
             return;
         }
         if (Second is { } secondEncounter)
@@ -156,7 +169,8 @@ public sealed class PararoidS38 : ContentEnemy
                     junk.Spawn();
                 }
                 Junk!.Advance(this, presentAssembledBody: false);
-                if (attaching.CombatReady) EnableCombat();
+                if (attaching.CombatReady)
+                    EnableCombat();
                 return;
             }
             if (Junk is { } activeJunk)
@@ -182,7 +196,8 @@ public sealed class PararoidS38 : ContentEnemy
             arena.RequestLock(entrant, opening.Placement);
         }
         byte cue = opening.Advance(entrant?.PixelOrigin.X, Engine.Camera.Left, CollisionAt);
-        if (opening.Phase == PararoidS38OpeningPhase.Waiting) return;
+        if (opening.Phase == PararoidS38OpeningPhase.Waiting)
+            return;
 
         Origin = opening.Origin;
         Velocity = opening.Velocity;
@@ -194,7 +209,8 @@ public sealed class PararoidS38 : ContentEnemy
             PlayNativeSound(cue, cue == 0x75 ? "Pararoid S-38 assembly pulse" : "Pararoid S-38 transformation burst",
                 SoundContext);
 
-        if (opening.Phase != PararoidS38OpeningPhase.Handoff) return;
+        if (opening.Phase != PararoidS38OpeningPhase.Handoff)
+            return;
         if (Arena is { } started)
         {
             started.ReleasePlayer();
@@ -240,7 +256,8 @@ public sealed class PararoidS38 : ContentEnemy
             free.Initialize(this);
             free.Spawn();
         }
-        else Free.Restart(this);
+        else
+            Free.Restart(this);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetCurrentAnimationByName("Original", Free!.Motion.Animation.Frame);
         Animating = false;
@@ -248,7 +265,8 @@ public sealed class PararoidS38 : ContentEnemy
 
     internal void RebuildArmor()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
         Armor?.Kill();
         armor = null;
         Invincible = true;
@@ -272,7 +290,8 @@ public sealed class PararoidS38 : ContentEnemy
                 arena.Spawn();
                 arena.RequestLock(player, placement);
             }
-            if (Engine.Camera.Left != placement.X - 160) return;
+            if (Engine.Camera.Left != placement.X - 160)
+                return;
             // $01:C440 releases X and creates type 14/02 in this update.
             Origin = placement + (32, 144);
             Velocity = Vector.NULL_VECTOR;
@@ -290,25 +309,32 @@ public sealed class PararoidS38 : ContentEnemy
         {
             attaching.AdvanceAttachment(this, placement);
             Junk!.Advance(this, presentAssembledBody: false);
-            if (attaching.CombatReady) EnableCombat();
+            if (attaching.CombatReady)
+                EnableCombat();
             return;
         }
         Junk!.Advance(this, presentAssembledBody: true);
     }
 
-    internal void PlayJunkCue(byte command) => PlayNativeSound(command, command switch
+    internal void PlayJunkCue(byte command)
     {
-        0x31 => "Old Robot takeoff",
-        0x32 => "Old Robot landing",
-        _ => "Enemy projectile launch"
-    }, SoundContext);
+        PlayNativeSound(command, command switch
+        {
+            0x31 => "Old Robot takeoff",
+            0x32 => "Old Robot landing",
+            _ => "Enemy projectile launch"
+        }, SoundContext);
+    }
 
-    private CollisionData CollisionAt(Vector point) =>
-        Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+    private CollisionData CollisionAt(Vector point)
+    {
+        return Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+    }
 
     protected override Box GetHitbox()
     {
-        if (Armor is not { Detached: true } || Free is not { } detached) return base.GetHitbox();
+        if (Armor is not { Detached: true } || Free is not { } detached)
+            return base.GetHitbox();
         var motion = detached.Motion;
         if (motion.Action == 8 || motion.Action == 6 && motion.Step == 4 && motion.Gate != 0)
             return new(-11, -13, 22, 26);
@@ -317,7 +343,8 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override void DoPhysics()
     {
-        if (Free != null || Junk != null || Second != null) return;
+        if (Free != null || Junk != null || Second != null)
+            return;
         if (Arena is { } activeArena &&
             (!activeArena.CombatReady || activeArena.Defeating || activeArena.CombatReadyFrame == Engine.FrameCounter))
             return;
@@ -327,14 +354,17 @@ public sealed class PararoidS38 : ContentEnemy
 
     protected override bool OnBreak()
     {
-        if (Arena is not { CombatReady: true } active) return base.OnBreak();
-        if (active.Defeating) return false;
+        if (Arena is not { CombatReady: true } active)
+            return base.OnBreak();
+        if (active.Defeating)
+            return false;
         active.BeginDefeat();
         Invincible = true;
         CheckTouchingEntities = false;
         Velocity = Vector.NULL_VECTOR;
         Visible = false;
-        if (Health != 0) Health = 0;
+        if (Health != 0)
+            Health = 0;
         return false;
     }
 
@@ -379,8 +409,15 @@ internal sealed class PararoidS38SecondEncounter : Entity
         KillOnOffscreen = false;
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
-    internal void Advance(PararoidS38 body) => body.AdvanceSecondEncounter(placement, ref started);
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
+    internal void Advance(PararoidS38 body)
+    {
+        body.AdvanceSecondEncounter(placement, ref started);
+    }
 }
 
 internal sealed class PararoidS38Assembly : Entity
@@ -401,5 +438,8 @@ internal sealed class PararoidS38Assembly : Entity
         KillOnOffscreen = false;
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

@@ -22,7 +22,8 @@ public sealed class X3ArmorCapsuleTests
     public static IEnumerable<object[]> Slots()
     {
         foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
-        foreach (var profile in new[] { "custom", "x1", "x2", "x3" }) yield return new object[] { slot, profile };
+            foreach (var profile in new[] { "custom", "x1", "x2", "x3" })
+                yield return new object[] { slot, profile };
     }
 
     [Theory]
@@ -42,7 +43,8 @@ public sealed class X3ArmorCapsuleTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
     public void AForeignPartDoesNotQualifyForItsX3ChipButCanBeReplacedByTheBlueReward(OriginalGame game)
     {
         var engine = Host();
@@ -76,7 +78,10 @@ public sealed class X3ArmorCapsuleTests
     public void NativeArmChipFillsItsAlreadyPrecachedResourceWithoutSelectingIt()
     {
         var engine = Host();
-        engine.RegisterSpecialWeapon(new(BaseEngine.HyperChargeWeaponId, "Hyper Charge", 0x1C00, 0x400) { InitialEnergy = 0 }, _ => false);
+        engine.RegisterSpecialWeapon(new(BaseEngine.HyperChargeWeaponId, "Hyper Charge", 0x1C00, 0x400)
+        {
+            InitialEnergy = 0
+        }, _ => false);
         engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
         Assert.True(engine.TryAcquireX3ArmorCapsule(ArmorParts.Arms, true));
         Assert.Equal(0x1C00, engine.GetWeaponEnergy(BaseEngine.HyperChargeWeaponId));

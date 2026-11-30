@@ -26,10 +26,13 @@ public static class SnesDmaTiming
             throw new ArgumentOutOfRangeException(nameof(masterClockPhase));
         if (haltedCpuCycleMasterClocks is not (6 or 8 or 12))
             throw new ArgumentOutOfRangeException(nameof(haltedCpuCycleMasterClocks));
-        if (channelByteCounts.Length > 8) throw new ArgumentOutOfRangeException(nameof(channelByteCounts));
-        if (channelByteCounts.IsEmpty) return new(0, 0, 0);
+        if (channelByteCounts.Length > 8)
+            throw new ArgumentOutOfRangeException(nameof(channelByteCounts));
+        if (channelByteCounts.IsEmpty)
+            return new(0, 0, 0);
         int transfer = 8 + channelByteCounts.Length * 8;
-        foreach (ushort bytes in channelByteCounts) transfer += (bytes == 0 ? 0x10000 : bytes) * 8;
+        foreach (ushort bytes in channelByteCounts)
+            transfer += (bytes == 0 ? 0x10000 : bytes) * 8;
         int synchronization = 8 - masterClockPhase;
         // The CPU resumes after a full aligned cycle even when the remainder is zero.
         int resume = haltedCpuCycleMasterClocks - (synchronization + transfer) % haltedCpuCycleMasterClocks;

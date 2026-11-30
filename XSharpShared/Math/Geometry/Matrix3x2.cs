@@ -70,9 +70,12 @@ public struct Matrix3x2
     /// <param name="M32">The value to assign at row 3 column 2 of the matrix.</param>
     public Matrix3x2(float M11, float M12, float M21, float M22, float M31, float M32)
     {
-        this.M11 = M11; this.M12 = M12;
-        this.M21 = M21; this.M22 = M22;
-        this.M31 = M31; this.M32 = M32;
+        this.M11 = M11;
+        this.M12 = M12;
+        this.M21 = M21;
+        this.M22 = M22;
+        this.M31 = M31;
+        this.M32 = M32;
     }
 
     /// <summary>
@@ -104,7 +107,11 @@ public struct Matrix3x2
     public Vector2 Row1
     {
         get => new(M11, M12);
-        set { M11 = value.X; M12 = value.Y; }
+        set
+        {
+            M11 = value.X;
+            M12 = value.Y;
+        }
     }
 
     /// <summary>
@@ -113,7 +120,11 @@ public struct Matrix3x2
     public Vector2 Row2
     {
         get => new(M21, M22);
-        set { M21 = value.X; M22 = value.Y; }
+        set
+        {
+            M21 = value.X;
+            M22 = value.Y;
+        }
     }
 
     /// <summary>
@@ -122,7 +133,11 @@ public struct Matrix3x2
     public Vector2 Row3
     {
         get => new(M31, M32);
-        set { M31 = value.X; M32 = value.Y; }
+        set
+        {
+            M31 = value.X;
+            M32 = value.Y;
+        }
     }
 
     /// <summary>
@@ -131,7 +146,12 @@ public struct Matrix3x2
     public Vector3 Column1
     {
         get => new(M11, M21, M31);
-        set { M11 = value.X; M21 = value.Y; M31 = value.Z; }
+        set
+        {
+            M11 = value.X;
+            M21 = value.Y;
+            M31 = value.Z;
+        }
     }
 
     /// <summary>
@@ -140,7 +160,12 @@ public struct Matrix3x2
     public Vector3 Column2
     {
         get => new(M12, M22, M32);
-        set { M12 = value.X; M22 = value.Y; M32 = value.Z; }
+        set
+        {
+            M12 = value.X;
+            M22 = value.Y;
+            M32 = value.Z;
+        }
     }
 
     /// <summary>
@@ -149,7 +174,11 @@ public struct Matrix3x2
     public Vector2 TranslationVector
     {
         get => new(M31, M32);
-        set { M31 = value.X; M32 = value.Y; }
+        set
+        {
+            M31 = value.X;
+            M32 = value.Y;
+        }
     }
 
     /// <summary>
@@ -158,7 +187,11 @@ public struct Matrix3x2
     public Vector2 ScaleVector
     {
         get => new(M11, M22);
-        set { M11 = value.X; M22 = value.Y; }
+        set
+        {
+            M11 = value.X;
+            M22 = value.Y;
+        }
     }
 
     /// <summary>
@@ -169,7 +202,10 @@ public struct Matrix3x2
     /// </value>
     public bool IsIdentity
     {
-        get { return this.Equals(Identity); }
+        get
+        {
+            return this.Equals(Identity);
+        }
     }
 
     /// <summary>
@@ -196,13 +232,26 @@ public struct Matrix3x2
         {
             switch (index)
             {
-                case 0: M11 = value; break;
-                case 1: M12 = value; break;
-                case 2: M21 = value; break;
-                case 3: M22 = value; break;
-                case 4: M31 = value; break;
-                case 5: M32 = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix3x2 run from 0 to 5, inclusive.");
+                case 0:
+                    M11 = value;
+                    break;
+                case 1:
+                    M12 = value;
+                    break;
+                case 2:
+                    M21 = value;
+                    break;
+                case 3:
+                    M22 = value;
+                    break;
+                case 4:
+                    M31 = value;
+                    break;
+                case 5:
+                    M32 = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix3x2 run from 0 to 5, inclusive.");
             }
         }
     }
@@ -572,8 +621,10 @@ public struct Matrix3x2
     {
         Matrix3x2 result;
 
-        result.M11 = x; result.M12 = 0.0f;
-        result.M21 = 0.0f; result.M22 = y;
+        result.M11 = x;
+        result.M12 = 0.0f;
+        result.M21 = 0.0f;
+        result.M22 = y;
 
         result.M31 = center.X - (x * center.X);
         result.M32 = center.Y - (y * center.Y);
@@ -592,8 +643,10 @@ public struct Matrix3x2
     {
         Matrix3x2 localResult;
 
-        localResult.M11 = x; localResult.M12 = 0.0f;
-        localResult.M21 = 0.0f; localResult.M22 = y;
+        localResult.M11 = x;
+        localResult.M12 = 0.0f;
+        localResult.M21 = 0.0f;
+        localResult.M22 = y;
 
         localResult.M31 = center.X - (x * center.X);
         localResult.M32 = center.Y - (y * center.Y);

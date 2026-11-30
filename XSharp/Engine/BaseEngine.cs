@@ -1,5 +1,4 @@
 using System;
-using XSharp.Engine.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -7,7 +6,6 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
-
 using XSharp.Engine.Collision;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
@@ -57,6 +55,7 @@ using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Input;
+using XSharp.Engine.IO;
 using XSharp.Engine.Sound;
 using XSharp.Engine.World;
 using XSharp.Graphics;
@@ -64,8 +63,6 @@ using XSharp.Interop;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Math.Geometry;
-
-
 using static XSharp.Engine.Consts;
 using static XSharp.Engine.Functions;
 using EventInfo = System.Reflection.EventInfo;
@@ -340,10 +337,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private EntitySet<Sprite> freezingSpriteExceptions;
     private List<Sprite>[] sprites;
     private List<HUD>[] huds;
-    private ushort currentLevel;
 
     /// <summary>The current level identifier, available to optional game-content factories.</summary>
-    public ushort CurrentLevel => currentLevel;
+    public ushort CurrentLevel => CurrentStage;
     private bool changeLevel;
     private ushort levelToChange;
     private bool gameOver;
@@ -385,9 +381,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private bool wasPressingToggleDrawSprites;
 
     private IRomLevelRuntime mmx;
-    public static Func<IRomLevelRuntime> RomRuntimeFactory { get; set; }
-    private static IRomLevelRuntime CreateRomRuntime() => RomRuntimeFactory?.Invoke()
+    public static Func<IRomLevelRuntime> RomRuntimeFactory
+    {
+        get; set;
+    }
+    private static IRomLevelRuntime CreateRomRuntime()
+    {
+        return RomRuntimeFactory?.Invoke()
         ?? throw new NotSupportedException("Direct ROM loading requires the optional XSharp.RomCompatibility research module. Import a level asset for normal gameplay.");
+    }
+
     private bool romLoaded;
 
     protected bool drawBackground = true;
@@ -457,7 +460,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         private set;
     }
 
-    public Box DrawBox { get; private set; }
+    public Box DrawBox
+    {
+        get; private set;
+    }
 
     public ITexture ForegroundTilemap
     {
@@ -584,11 +590,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public int ObjectTile
     {
-        get => mmx?.ObjLoad ?? resourceState.ObjectTile;
+        get => mmx?.ObjLoad ?? CurrentResourceState.ObjectTile;
 
         set
         {
-            if (customLevel != null) { SetPackageResources(resourceState with { ObjectTile = value }); return; }
+            if (customLevel != null)
+            {
+                SetPackageResources(CurrentResourceState with
+                {
+                    ObjectTile = value
+                });
+                return;
+            }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, value, mmx.TileLoad, mmx.PalLoad);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -600,11 +613,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public int BackgroundTile
     {
-        get => mmx?.TileLoad ?? resourceState.BackgroundTile;
+        get => mmx?.TileLoad ?? CurrentResourceState.BackgroundTile;
 
         set
         {
-            if (customLevel != null) { SetPackageResources(resourceState with { BackgroundTile = value }); return; }
+            if (customLevel != null)
+            {
+                SetPackageResources(CurrentResourceState with
+                {
+                    BackgroundTile = value
+                });
+                return;
+            }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, value, mmx.PalLoad);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -616,11 +636,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public int Palette
     {
-        get => mmx?.PalLoad ?? resourceState.Palette;
+        get => mmx?.PalLoad ?? CurrentResourceState.Palette;
 
         set
         {
-            if (customLevel != null) { SetPackageResources(resourceState with { Palette = value }); return; }
+            if (customLevel != null)
+            {
+                SetPackageResources(CurrentResourceState with
+                {
+                    Palette = value
+                });
+                return;
+            }
             mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, mmx.TileLoad, value);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
@@ -857,13 +884,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     /// Set before loading content; pools capture this policy when created.
     /// Independent of the selected X physics profile; disabled for ordinary engine use.
     /// </summary>
-    public bool UseOriginalObjectSlots { get; set; }
+    public bool UseOriginalObjectSlots
+    {
+        get; set;
+    }
 
     /// <summary>Runtime camera policy: allowed screen region for the followed entity; null retains legacy tracking.</summary>
-    public Box? CameraFocusScreenBounds { get; set; }
+    public Box? CameraFocusScreenBounds
+    {
+        get; set;
+    }
 
     /// <summary>Run player-owned shots, including newly created shots, after the player and before other controllers (X2).</summary>
-    public bool UpdatePlayerWeaponsAfterPlayer { get; set; }
+    public bool UpdatePlayerWeaponsAfterPlayer
+    {
+        get; set;
+    }
 
     /// <summary>Complete player and weapon motion before actor AI reads their positions.</summary>
     public bool UpdatePlayerPhysicsBeforeActors
@@ -888,7 +924,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             ArgumentNullException.ThrowIfNull(value);
             value.Validate();
-            playerPhysics = value; explicitPlayerPhysics = true;
+            playerPhysics = value;
+            explicitPlayerPhysics = true;
         }
     }
 
@@ -1054,7 +1091,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (precachedSoundsByName.TryGetValue(name, out int namedIndex) &&
             precachedSounds[namedIndex].RelativePath != relativePath)
         {
-            if (raiseExceptionIfNameExists) throw new DuplicatePrecachedSoundNameException(name);
+            if (raiseExceptionIfNameExists)
+                throw new DuplicatePrecachedSoundNameException(name);
             sound = precachedSounds[namedIndex];
             return false;
         }
@@ -1062,7 +1100,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             sound = precachedSounds[index];
             if (metadata != null && sound.Metadata != null &&
-                (sound.Metadata with { Id = metadata.Id }) != metadata)
+                (sound.Metadata with
+                {
+                    Id = metadata.Id
+                }) != metadata)
                 throw new InvalidDataException("Conflicting metadata for a cached sound.");
             if (metadata != null && sound.Metadata == null)
             {
@@ -1076,7 +1117,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         RequireAssetPrecache(relativePath);
         var stream = DecodeSoundAsset(relativePath);
-        try { metadata?.ValidateContent(stream, OpenSoundAssetFile); }
+        try
+        {
+            metadata?.ValidateContent(stream, OpenSoundAssetFile);
+        }
         catch { stream.Dispose(); throw; }
         sound = new PrecachedSound(name, relativePath, stream, metadata);
         index = precachedSounds.Count;
@@ -1221,13 +1265,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             World.Tessellate();
         }
 
-        if (customLevel != null) { customLevel.ApplyGraphics(this); World.Tessellate(); }
+        if (customLevel != null)
+        {
+            customLevel.ApplyGraphics(this);
+            World.Tessellate();
+        }
         foreach (var entity in Entities)
         {
             if (entity is Sprite sprite)
                 sprite.OnDeviceReset();
         }
-        if (nativePausePackage != null) PrecacheNativePauseMenu();
+        if (nativePausePackage != null)
+            PrecacheNativePauseMenu();
     }
 
     public void SetCheckpoint(Checkpoint value, int objectTile = -1, int backgroundTile = -1, int palette = -1)
@@ -1915,7 +1964,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void CompleteEntitySpawn(Entity added)
     {
         aliveEntities.Add(added);
-        if (!added.MarkedToRemove) added.NotifySpawn();
+        if (!added.MarkedToRemove)
+            added.NotifySpawn();
 
         if (added is Sprite sprite)
         {
@@ -1975,13 +2025,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // reuse an index still held by the pending-spawn enumerator. The
             // registered render entry remains hidden until that cleanup runs.
             aliveEntities.Remove(added);
-            if (added is Sprite cancelled) cancelled.Visible = false;
+            if (added is Sprite cancelled)
+                cancelled.Visible = false;
             return;
         }
         added.PostSpawn();
     }
 
-    private bool IsPlayerWeapon(Entity entity) => entity is Weapon weapon && weapon.Shooter == Player;
+    private bool IsPlayerWeapon(Entity entity)
+    {
+        return entity is Weapon weapon && weapon.Shooter == Player;
+    }
 
     internal void NotifyCameraUpdated()
     {
@@ -1994,10 +2048,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
         earlyPostThinkEntities.Clear();
-        bool initialFreeze=FreezingSprites;
+        bool initialFreeze = FreezingSprites;
         // A player-owned sequence may freeze or restore dispatchers during this
         // update. Apply that transition before later weapon/actor controllers.
-        bool CanUpdate(Entity entity) => !(FreezingSprites!=initialFreeze?FreezingSprites:spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
+        bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
@@ -2009,13 +2063,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
         var playerObservers = aliveEntities.OfType<IPlayerUpdateObserver>().ToArray();
-        foreach (var observer in playerObservers) observer.BeforePlayerUpdate(Player);
+        foreach (var observer in playerObservers)
+            observer.BeforePlayerUpdate(Player);
         Player.DoFrame();
         if (UpdatePlayerPhysicsBeforeActors)
         {
             Player.PostThink();
             earlyPostThinkEntities.Add(Player);
-            foreach (var observer in playerObservers) observer.AfterPlayerMotion(Player);
+            foreach (var observer in playerObservers)
+                observer.AfterPlayerMotion(Player);
         }
         foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity)).ToArray())
         {
@@ -2043,16 +2099,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void AdvanceAfterCameraControllers(bool spritesFrozen)
     {
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
-        foreach(var entity in aliveEntities.OrderBy(entity=>entity.ControllerPriority))
-            if(entity!=Player && entity!=Camera && entity.UpdateAfterCamera && CanUpdate(entity)) entity.DoFrame();
-        InitializeLateSpawns(CanUpdate,afterCamera:true);
+        foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
+            if (entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
+                entity.DoFrame();
+        InitializeLateSpawns(CanUpdate, afterCamera: true);
     }
 
-    private void InitializeLateSpawns(Func<Entity, bool> canUpdate,bool afterCamera=false)
+    private void InitializeLateSpawns(Func<Entity, bool> canUpdate, bool afterCamera = false)
     {
         // Snapshot first: an initializer may request another spawn, which must
         // wait for the next update rather than recursively extending this phase.
-        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera==afterCamera &&
+        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
             !entity.MarkedToRemove && canUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(entity);
@@ -2071,14 +2128,21 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool nextFrame = !frameAdvance;
         Keys keys = Console.CapturesInput ? Keys.NONE : ReadFrameInput(out nextFrame);
         bool consoleStepping = consoleStep;
-        if (consoleStep) { nextFrame = true; consoleStep = false; }
-        if (!consoleStepping && (consoleSkipSimulation || Console.Variables["host_timescale"].Float == 0 || Console.CapturesInput && Console.Variables["con_pause"].Bool)) return false;
+        if (consoleStep)
+        {
+            nextFrame = true;
+            consoleStep = false;
+        }
+        if (!consoleStepping && (consoleSkipSimulation || Console.Variables["host_timescale"].Float == 0 || Console.CapturesInput && Console.Variables["con_pause"].Bool))
+            return false;
 
         if (!nextFrame)
             return false;
 
-        if (Demo.Mode == DemoMode.Playback) ReplayConsoleCommands();
-        else if (!Console.CapturesInput) keys |= ConsoleButtonState;
+        if (Demo.Mode == DemoMode.Playback)
+            ReplayConsoleCommands();
+        else if (!Console.CapturesInput)
+            keys |= ConsoleButtonState;
 
         // Host frame-advance pauses consume no movie rows. EOF holds the simulation until explicitly stopped.
         if (!Demo.TryResolveInput(keys, out keys))
@@ -2094,7 +2158,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (PauseMenu?.SourceGame != null)
             {
-                if (AdvanceNativePauseInput(keys)) return false;
+                if (AdvanceNativePauseInput(keys))
+                    return false;
             }
             else
             {
@@ -2104,7 +2169,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        if (TryOpenNativePauseFromInput(keys)) return false;
+        if (TryOpenNativePauseFromInput(keys))
+            return false;
 
         RNG.NextValue();
 
@@ -2123,7 +2189,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         FrameCounter++;
 
-        if (!Editing) { levelOutputSystem?.Bind(); levelOutputSystem?.Drain(); }
+        if (!Editing)
+        {
+            levelOutputSystem?.Bind();
+            levelOutputSystem?.Drain();
+        }
 
         if (Editing)
         {
@@ -2166,7 +2236,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (Freezing)
                 return false;
 
-            if(!paused && (Player==null || !Player.Freezed))headImpactShake.Advance();
+            if (!paused && (Player == null || !Player.Freezed))
+                headImpactShake.Advance();
 
             if (paused || Player != null && Player.Freezed && (!FreezingSprites || freezingSpriteExceptions.Contains(Player)))
             {
@@ -2308,16 +2379,25 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void PauseGame()
     {
-        if (!paused) { showSubTanks = false; OpenNativePauseMenu(); }
+        if (!paused)
+        {
+            showSubTanks = false;
+            OpenNativePauseMenu();
+        }
         paused = true;
     }
 
     public void ContinueGame()
     {
-        if (SubTankTransferActive) return;
+        if (SubTankTransferActive)
+            return;
         if (paused && PauseMenu?.SourceGame != null && nativePauseClock != null)
         {
-            if (nativePauseClock.AcceptsMenuInput) { nativePauseClock.Close(); nativePauseMusic.Resume(); }
+            if (nativePauseClock.AcceptsMenuInput)
+            {
+                nativePauseClock.Close();
+                nativePauseMusic.Resume();
+            }
             return;
         }
         paused = false;
@@ -2326,7 +2406,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void NextLevel()
     {
         changeLevel = true;
-        levelToChange = (ushort) (currentLevel + 1);
+        levelToChange = (ushort) (CurrentStage + 1);
     }
 
     internal void OnGameOver()
@@ -2337,9 +2417,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     /// <summary>Lets an application select its starting ROM/stage before any simulation tick runs.</summary>
     protected virtual void LoadInitialLevel()
     {
-        if (GameManager != null) LoadLevel(GameManager.InitialLevel, GameManager.InitialCheckpoint);
-        else if (Environment.GetEnvironmentVariable("XSHARP_LEVEL_PACKAGE") is { Length: > 0 } package) LoadLevelPackage(package);
-        else throw new InvalidOperationException("Configure a game manager or XSHARP_LEVEL_PACKAGE with an imported level asset.");
+        if (GameManager != null)
+            LoadLevel(GameManager.InitialLevel, GameManager.InitialCheckpoint);
+        else if (Environment.GetEnvironmentVariable("XSHARP_LEVEL_PACKAGE") is { Length: > 0 } package)
+            LoadLevelPackage(package);
+        else
+            throw new InvalidOperationException("Configure a game manager or XSHARP_LEVEL_PACKAGE with an imported level asset.");
     }
 
     public void SpawnPlayer()
@@ -2363,7 +2446,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // X1 and X3 checkpoints deliberately descend through upper platforms.
         // X3 $04:9216/$04:B58A uses the same +64 countdown gate; X2 is unreviewed.
         SpawnX(spawnPos, romLoaded && CurrentGame is XSharp.Engine.Content.OriginalGame.X1 or XSharp.Engine.Content.OriginalGame.X3
-            ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte)0);
+            ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte) 0);
         GameManager?.OnPlayerSpawned(this);
         CurrentLevelDefinition?.OnPlayerSpawned(this);
         ApplyPlayerConsoleSettings();
@@ -2375,44 +2458,62 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             CurrentCheckpoint = checkpoints.Count > 0 ? checkpoints[mmx.Point] : null;
     }
 
-    public Games.GameManager GameManager { get; private set; }
-    public LevelPackage CurrentLevelPackage => customLevelPackage;
+    public Games.GameManager GameManager
+    {
+        get; private set;
+    }
+    public LevelPackage CurrentLevelPackage
+    {
+        get; private set;
+    }
 
     /// <summary>Resolves a source tilemap ID through the loaded atlas offset, including an
     /// optional reserved transparent map. This is a prepared-data lookup without asset IO.</summary>
     public Map ResolveLevelMap(string tilemap, int mapId, bool background = false)
     {
-        if (customLevel != null) return customLevel.ResolveMap(this, tilemap, mapId, background);
-        if (mapId < 0) throw new ArgumentOutOfRangeException(nameof(mapId));
-        return (background ? (Layout)World.BackgroundLayout : World.ForegroundLayout).GetMapByID(mapId)
+        if (customLevel != null)
+            return customLevel.ResolveMap(this, tilemap, mapId, background);
+        if (mapId < 0)
+            throw new ArgumentOutOfRangeException(nameof(mapId));
+        return (background ? (Layout) World.BackgroundLayout : World.ForegroundLayout).GetMapByID(mapId)
             ?? throw new ArgumentOutOfRangeException(nameof(mapId));
     }
-    public LevelResourceState CurrentResourceState => resourceState;
-    public ushort CurrentStage => currentLevel;
-    public Levels.LevelDefinition CurrentLevelDefinition { get; private set; }
+    public LevelResourceState CurrentResourceState { get; private set;
+    }
+    public ushort CurrentStage { get; private set;
+    }
+    public Levels.LevelDefinition CurrentLevelDefinition
+    {
+        get; private set;
+    }
     private bool levelLogicLoaded;
     private void UnloadLevelLogic()
     {
-        if (!levelLogicLoaded) return;
+        if (!levelLogicLoaded)
+            return;
         levelLogicLoaded = false;
         CurrentLevelDefinition?.OnUnloaded(this);
     }
-    public XSharp.Engine.Content.OriginalGame CurrentGame => customLevel?.Game ?? (XSharp.Engine.Content.OriginalGame)(mmx?.Type ?? 0);
-    private LevelPackage customLevelPackage;
-    private LevelResourceState resourceState;
+    public XSharp.Engine.Content.OriginalGame CurrentGame => customLevel?.Game ?? (XSharp.Engine.Content.OriginalGame) (mmx?.Type ?? 0);
+
     private JsonLevelLoader customLevel;
     private string customLevelPath;
     private ushort customCheckpoint;
 
     private void SetPackageResources(LevelResourceState state)
     {
-        if (state == resourceState) return;
-        var selected = new JsonLevelLoader(customLevelPackage.ForResources(state));
+        if (state == CurrentResourceState)
+            return;
+        var selected = new JsonLevelLoader(CurrentLevelPackage.ForResources(state));
         selected.ApplyGraphics(this);
-        resourceState = state; customLevel = selected;
+        CurrentResourceState = state;
+        customLevel = selected;
     }
 
-    public void LoadLevelPackage(string path, ushort checkpoint = 0) => LoadLevel(Levels.LevelDefinition.FromFile(path), checkpoint);
+    public void LoadLevelPackage(string path, ushort checkpoint = 0)
+    {
+        LoadLevel(Levels.LevelDefinition.FromFile(path), checkpoint);
+    }
 
     public void LoadLevel(Levels.LevelDefinition definition, ushort checkpoint = 0)
     {
@@ -2425,27 +2526,30 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         prepared = new JsonLevelLoader(package.ForResources(initialResources));
         UnloadLevelLogic();
         CurrentLevelDefinition = definition;
-        customLevelPackage = package;
-        resourceState = initialResources;
-        if (!explicitPlayerPhysics) playerPhysics = package.Game switch
-        {
-            XSharp.Engine.Content.OriginalGame.X2 => PlayerPhysicsProfile.MegaManX2,
-            XSharp.Engine.Content.OriginalGame.X3 => PlayerPhysicsProfile.MegaManX3,
-            _ => PlayerPhysicsProfile.MegaManX
-        };
+        CurrentLevelPackage = package;
+        CurrentResourceState = initialResources;
+        if (!explicitPlayerPhysics)
+            playerPhysics = package.Game switch
+            {
+                XSharp.Engine.Content.OriginalGame.X2 => PlayerPhysicsProfile.MegaManX2,
+                XSharp.Engine.Content.OriginalGame.X3 => PlayerPhysicsProfile.MegaManX3,
+                _ => PlayerPhysicsProfile.MegaManX
+            };
         customLevel = prepared;
         customLevelPath = definition.FilePath;
         romLoaded = false;
-        DisposeResource(mmx); mmx = null; ROMPath = null;
+        DisposeResource(mmx);
+        mmx = null;
+        ROMPath = null;
         LoadLevel(prepared.Stage, checkpoint);
     }
 
     public void ReloadLevel()
     {
         if (customLevel != null)
-            LoadLevel(currentLevel, CurrentCheckpoint?.Point ?? customCheckpoint);
+            LoadLevel(CurrentStage, CurrentCheckpoint?.Point ?? customCheckpoint);
         else
-            LoadLevel(ROMPath, currentLevel, INITIAL_CHECKPOINT);
+            LoadLevel(ROMPath, CurrentStage, INITIAL_CHECKPOINT);
     }
 
     public void ReloadLevel(ushort level, ushort point)
@@ -2460,7 +2564,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
 
         UnloadLevelLogic();
-        customLevel = null; customLevelPackage = null; CurrentLevelDefinition = null;
+        customLevel = null;
+        CurrentLevelPackage = null;
+        CurrentLevelDefinition = null;
         customLevelPath = null;
         ROMPath = romPath;
 
@@ -2486,19 +2592,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel()
     {
-        LoadLevel(currentLevel, (ushort) (CurrentCheckpoint != null ? CurrentCheckpoint.Point : 0));
+        LoadLevel(CurrentStage, (ushort) (CurrentCheckpoint != null ? CurrentCheckpoint.Point : 0));
     }
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
         customLevel?.ValidateCheckpoint(checkpoint);
-        if (customLevelPackage != null && customLevel != null)
+        if (CurrentLevelPackage != null && customLevel != null)
         {
-            resourceState = customLevel.ResourcesFor(checkpoint);
-            customLevel = new JsonLevelLoader(customLevelPackage.ForResources(resourceState));
+            CurrentResourceState = customLevel.ResourcesFor(checkpoint);
+            customLevel = new JsonLevelLoader(CurrentLevelPackage.ForResources(CurrentResourceState));
         }
         customCheckpoint = checkpoint;
-        if (PlayerInventory is { } inventory) inventory.ActiveSubTank = null;
+        if (PlayerInventory is { } inventory)
+            inventory.ActiveSubTank = null;
         showSubTanks = false;
         selectedSubTank = 0;
         paused = false;
@@ -2513,7 +2620,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 UnloadLevel();
 
-                currentLevel = level;
+                CurrentStage = level;
 
                 camera = Entities.Create<Camera>(new
                 {
@@ -2575,8 +2682,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     if (customLevel?.CheckpointCount > 0)
                         CurrentCheckpoint = checkpoints[checkpoint];
                     if (CurrentLevelPackage?.NativeControllersEnabled != false)
-                        foreach (var controller in Content.CreateLevelControllers(CurrentGame, currentLevel, this)) controller.Spawn();
-                    if (CurrentLevelDefinition != null) GameManager?.OnLevelLoaded(this, CurrentLevelDefinition);
+                        foreach (var controller in Content.CreateLevelControllers(CurrentGame, CurrentStage, this))
+                            controller.Spawn();
+                    if (CurrentLevelDefinition != null)
+                        GameManager?.OnLevelLoaded(this, CurrentLevelDefinition);
                     levelLogicLoaded = CurrentLevelDefinition != null;
                     CurrentLevelDefinition?.OnLoaded(this);
                 }
@@ -2893,7 +3002,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public abstract void DrawTexture(Box destBox, ITexture texture, Palette palette = null, bool linear = false);
     /// <summary>Optional renderer postprocess for five-bit SNES master brightness.
     /// Return false to retain the host's alpha fade. Used by native pause transitions and scene lighting.</summary>
-    protected virtual bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness) => false;
+    protected virtual bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness)
+    {
+        return false;
+    }
 
     private void RenderSingleFrame()
     {
@@ -2965,7 +3077,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SetRenderTarget(0, stageRenderTarget);
         Clear(Color.Transparent);
 
-        renderingShakenWorld=!Editing;
+        renderingShakenWorld = !Editing;
         try
         {
             if (!RenderGigaColorWorld())
@@ -3024,7 +3136,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             }
         }
-        finally { renderingShakenWorld=false; }
+        finally { renderingShakenWorld = false; }
 
         foreach (var layer in huds)
         {
@@ -3069,7 +3181,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
             else
             {
-                if (Player != null) CompleteEntityPostThink(Player);
+                if (Player != null)
+                    CompleteEntityPostThink(Player);
             }
 
             Camera?.PostThink();
@@ -3078,8 +3191,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
-                foreach(var entity in aliveEntities.Where(entity=>entity.UpdateAfterCamera && entity!=Camera && entity is not HUD).ToArray())
-                    if(!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
+                foreach (var entity in aliveEntities.Where(entity => entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
+                    if (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
                         CompleteEntityPostThink(entity);
             }
 
@@ -3090,7 +3203,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        if (nextFrame && !Editing) { levelOutputSystem?.Bind(); levelOutputSystem?.Drain(); }
+        if (nextFrame && !Editing)
+        {
+            levelOutputSystem?.Bind();
+            levelOutputSystem?.Drain();
+        }
         CompleteDemoFrame();
 
         if (!Editing && (respawning || SpawningBlackScreen))
@@ -3108,114 +3225,114 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 switch (entity)
                 {
                     case Sprite sprite when sprite is not HUD and not SpriteEffect:
+                    {
+                        if (drawHitbox)
                         {
-                            if (drawHitbox)
-                            {
-                                Box hitbox = sprite.Hitbox;
-                                var rect = WorldBoxToScreen(hitbox);
+                            Box hitbox = sprite.Hitbox;
+                            var rect = WorldBoxToScreen(hitbox);
 
-                                if (!entity.Alive)
-                                {
-                                    if (entity.Respawnable || entity.SpawnOnNear)
-                                        FillRectangle(rect, DEAD_RESPAWNABLE_HITBOX_COLOR);
-                                    else
-                                        FillRectangle(rect, DEAD_HITBOX_COLOR);
-                                }
+                            if (!entity.Alive)
+                            {
+                                if (entity.Respawnable || entity.SpawnOnNear)
+                                    FillRectangle(rect, DEAD_RESPAWNABLE_HITBOX_COLOR);
                                 else
-                                {
-                                    FillRectangle(rect, HITBOX_COLOR);
-                                }
-
-                                bool touchingNull = false;
-                                foreach (var touching in entity.TouchingEntities)
-                                {
-                                    if (touching == null)
-                                        touchingNull = true;
-                                    else if (touching is Sprite)
-                                        DrawLine(entity.Origin, touching.Origin, 2, HITBOX_BORDER_COLOR);
-                                }
-
-                                if (touchingNull)
-                                    DrawRectangle(rect, 2, HITBOX_BORDER_COLOR);
+                                    FillRectangle(rect, DEAD_HITBOX_COLOR);
                             }
-
-                            if (showDrawBox)
+                            else
                             {
-                                Box drawBox = sprite.DrawBox;
-                                var rect = WorldBoxToScreen(drawBox);
-                                FillRectangle(rect, BOUNDING_BOX_COLOR);
+                                FillRectangle(rect, HITBOX_COLOR);
                             }
 
-                            if (showColliders)
+                            bool touchingNull = false;
+                            foreach (var touching in entity.TouchingEntities)
                             {
-                                SpriteCollider collider = sprite.WorldCollider;
-                                if (collider != null)
-                                {
-                                    FillRectangle(WorldBoxToScreen(collider.DownCollider), DOWN_COLLIDER_COLOR);
-                                    FillRectangle(WorldBoxToScreen(collider.UpCollider), UP_COLLIDER_COLOR);
-                                    FillRectangle(WorldBoxToScreen(collider.LeftCollider), LEFT_COLLIDER_COLOR);
-                                    FillRectangle(WorldBoxToScreen(collider.RightCollider), RIGHT_COLLIDER_COLOR);
-                                }
+                                if (touching == null)
+                                    touchingNull = true;
+                                else if (touching is Sprite)
+                                    DrawLine(entity.Origin, touching.Origin, 2, HITBOX_BORDER_COLOR);
                             }
 
-                            break;
+                            if (touchingNull)
+                                DrawRectangle(rect, 2, HITBOX_BORDER_COLOR);
                         }
+
+                        if (showDrawBox)
+                        {
+                            Box drawBox = sprite.DrawBox;
+                            var rect = WorldBoxToScreen(drawBox);
+                            FillRectangle(rect, BOUNDING_BOX_COLOR);
+                        }
+
+                        if (showColliders)
+                        {
+                            SpriteCollider collider = sprite.WorldCollider;
+                            if (collider != null)
+                            {
+                                FillRectangle(WorldBoxToScreen(collider.DownCollider), DOWN_COLLIDER_COLOR);
+                                FillRectangle(WorldBoxToScreen(collider.UpCollider), UP_COLLIDER_COLOR);
+                                FillRectangle(WorldBoxToScreen(collider.LeftCollider), LEFT_COLLIDER_COLOR);
+                                FillRectangle(WorldBoxToScreen(collider.RightCollider), RIGHT_COLLIDER_COLOR);
+                            }
+                        }
+
+                        break;
+                    }
 
                     case BaseTrigger trigger when showTriggerBounds:
+                    {
+                        var rect = WorldBoxToScreen(trigger.Hitbox);
+
+                        if (trigger is not ChangeDynamicPropertyTrigger)
                         {
-                            var rect = WorldBoxToScreen(trigger.Hitbox);
-
-                            if (trigger is not ChangeDynamicPropertyTrigger)
-                            {
-                                if (Player != null && trigger.IsTouching(Player))
-                                    FillRectangle(rect, TRIGGER_BOX_COLOR);
-                            }
-
-                            switch (trigger)
-                            {
-                                case CheckpointTriggerOnce:
-                                    DrawRectangle(rect, 4, CHECKPOINT_TRIGGER_BORDER_BOX_COLOR);
-                                    break;
-
-                                case CameraLockTrigger cameraLockTrigger when showTriggerCameraLockDirection:
-                                    {
-                                        DrawRectangle(rect, 4, TRIGGER_BORDER_BOX_COLOR);
-
-                                        Vector constraintOrigin = cameraLockTrigger.ConstraintOrigin;
-                                        foreach (var constraint in cameraLockTrigger.Constraints)
-                                            DrawLine(WorldVectorToScreen(constraintOrigin), WorldVectorToScreen(constraintOrigin + constraint), 4, CAMERA_LOCK_COLOR);
-
-                                        break;
-                                    }
-
-                                case ChangeDynamicPropertyTrigger changeDynamicPropertyTrigger:
-                                    {
-                                        var box = changeDynamicPropertyTrigger.Hitbox;
-                                        var origin = box.Origin;
-                                        var mins = box.Mins;
-                                        var maxs = box.Maxs;
-                                        switch (changeDynamicPropertyTrigger.Orientation)
-                                        {
-                                            case SplitterTriggerOrientation.HORIZONTAL:
-                                                DrawLine(new Vector(origin.X + mins.X, origin.Y), new Vector(origin.X + maxs.X, origin.Y), 4, Color.Purple);
-                                                break;
-
-                                            case SplitterTriggerOrientation.VERTICAL:
-                                                DrawLine(new Vector(origin.X, origin.Y + mins.Y), new Vector(origin.X, origin.Y + maxs.Y), 4, Color.Purple);
-                                                break;
-
-                                        }
-
-                                        break;
-                                    }
-
-                                default:
-                                    DrawRectangle(rect, 4, TRIGGER_BORDER_BOX_COLOR);
-                                    break;
-                            }
-
-                            break;
+                            if (Player != null && trigger.IsTouching(Player))
+                                FillRectangle(rect, TRIGGER_BOX_COLOR);
                         }
+
+                        switch (trigger)
+                        {
+                            case CheckpointTriggerOnce:
+                                DrawRectangle(rect, 4, CHECKPOINT_TRIGGER_BORDER_BOX_COLOR);
+                                break;
+
+                            case CameraLockTrigger cameraLockTrigger when showTriggerCameraLockDirection:
+                            {
+                                DrawRectangle(rect, 4, TRIGGER_BORDER_BOX_COLOR);
+
+                                Vector constraintOrigin = cameraLockTrigger.ConstraintOrigin;
+                                foreach (var constraint in cameraLockTrigger.Constraints)
+                                    DrawLine(WorldVectorToScreen(constraintOrigin), WorldVectorToScreen(constraintOrigin + constraint), 4, CAMERA_LOCK_COLOR);
+
+                                break;
+                            }
+
+                            case ChangeDynamicPropertyTrigger changeDynamicPropertyTrigger:
+                            {
+                                var box = changeDynamicPropertyTrigger.Hitbox;
+                                var origin = box.Origin;
+                                var mins = box.Mins;
+                                var maxs = box.Maxs;
+                                switch (changeDynamicPropertyTrigger.Orientation)
+                                {
+                                    case SplitterTriggerOrientation.HORIZONTAL:
+                                        DrawLine(new Vector(origin.X + mins.X, origin.Y), new Vector(origin.X + maxs.X, origin.Y), 4, Color.Purple);
+                                        break;
+
+                                    case SplitterTriggerOrientation.VERTICAL:
+                                        DrawLine(new Vector(origin.X, origin.Y + mins.Y), new Vector(origin.X, origin.Y + maxs.Y), 4, Color.Purple);
+                                        break;
+
+                                }
+
+                                break;
+                            }
+
+                            default:
+                                DrawRectangle(rect, 4, TRIGGER_BORDER_BOX_COLOR);
+                                break;
+                        }
+
+                        break;
+                    }
                 }
             }
         }
@@ -3397,16 +3514,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             string romPath = serializer.ReadString(false);
             if (romPath == "xsharp-state:player-v6")
             {
-                ApplyPlayerProfile((XSharp.Engine.Players.PlayerProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile)), applyPauseMenu: false);
-                playerPhysics = (PlayerPhysicsProfile)serializer.ReadValue(typeof(PlayerPhysicsProfile));
+                ApplyPlayerProfile((XSharp.Engine.Players.PlayerProfile) serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile)), applyPauseMenu: false);
+                playerPhysics = (PlayerPhysicsProfile) serializer.ReadValue(typeof(PlayerPhysicsProfile));
                 playerPhysics.Validate();
                 explicitPlayerPhysics = serializer.ReadBool();
                 romPath = serializer.ReadString(false);
             }
             if (romPath == "xsharp-state:profiles-v5")
             {
-                PlayerBuster = (XSharp.Engine.Players.BusterProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.BusterProfile));
-                CommonAudio = (XSharp.Engine.Players.CommonAudioProfile)serializer.ReadValue(typeof(XSharp.Engine.Players.CommonAudioProfile));
+                PlayerBuster = (XSharp.Engine.Players.BusterProfile) serializer.ReadValue(typeof(XSharp.Engine.Players.BusterProfile));
+                CommonAudio = (XSharp.Engine.Players.CommonAudioProfile) serializer.ReadValue(typeof(XSharp.Engine.Players.CommonAudioProfile));
                 romPath = serializer.ReadString(false);
             }
             if (romPath == "xsharp-state:terrain-v4")
@@ -3448,7 +3565,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 customLevel = null;
                 customLevelPath = null;
                 ROMPath = romPath;
-                currentLevel = level;
+                CurrentStage = level;
 
                 if (LOAD_ROM)
                 {
@@ -3482,9 +3599,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                         mmx.UpdateVRAMCache();
                 }
             }
-            else if (level != currentLevel)
+            else if (level != CurrentStage)
             {
-                currentLevel = level;
+                CurrentStage = level;
 
                 World.Clear();
 
@@ -3513,9 +3630,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 mmx.RefreshMapCache(false);
                 mmx.RefreshMapCache(true);
             }
-            if (customLevel != null) SetPackageResources(new(objLoad, tileLoad, palLoad));
-            if (foregroundMapState != null) World.ForegroundLayout.RestoreMapChanges(foregroundMapState);
-            if (backgroundMapState != null) World.BackgroundLayout.RestoreMapChanges(backgroundMapState);
+            if (customLevel != null)
+                SetPackageResources(new(objLoad, tileLoad, palLoad));
+            if (foregroundMapState != null)
+                World.ForegroundLayout.RestoreMapChanges(foregroundMapState);
+            if (backgroundMapState != null)
+                World.BackgroundLayout.RestoreMapChanges(backgroundMapState);
         }
 
         if (managerState != null)
@@ -3786,15 +3906,23 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
-            if (extension == "xsharp-console:v1") consoleState = payload;
-            else if (extension == "xsharp-player-armor:v1") armorRuntimeState = payload;
-            else if (extension == "xsharp-player-buster:v1") busterRuntimeState = payload;
-            else if (extension == "xsharp-buster-trails:v1") busterTrailState = payload;
-            else if (extension == "xsharp-outputs:v1") outputState = payload;
-            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8") pauseMenuState = payload;
+            if (extension == "xsharp-console:v1")
+                consoleState = payload;
+            else if (extension == "xsharp-player-armor:v1")
+                armorRuntimeState = payload;
+            else if (extension == "xsharp-player-buster:v1")
+                busterRuntimeState = payload;
+            else if (extension == "xsharp-buster-trails:v1")
+                busterTrailState = payload;
+            else if (extension == "xsharp-outputs:v1")
+                outputState = payload;
+            else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8")
+                pauseMenuState = payload;
             else if (extension == "xsharp-scene-brightness:v1" && int.TryParse(payload, System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out var intensity) && intensity is >= 0 and <= 15) restoredSceneBrightness = intensity;
-            else throw new InvalidDataException("Unknown save-state extension.");
+                System.Globalization.CultureInfo.InvariantCulture, out var intensity) && intensity is >= 0 and <= 15)
+                restoredSceneBrightness = intensity;
+            else
+                throw new InvalidDataException("Unknown save-state extension.");
         }
 
         serializer.Resolve();
@@ -3802,16 +3930,26 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         RestorePlayerBusterRuntime(busterRuntimeState);
         RestoreNativeBusterTrails(busterTrailState);
         SceneBrightness = restoredSceneBrightness;
-        if (pauseMenuState != null) RestoreNativePauseMenuSnapshot(pauseMenuState);
-        else { nativePauseController.Open(0); nativePauseMusic.Reset(); ApplyNativePauseMusicGain(); }
-        if (consoleState != null) RestoreConsoleSnapshot(consoleState);
-        if (outputState != null) EntityOutputs.Restore(outputState);
-        else levelOutputSystem?.Bind();
+        if (pauseMenuState != null)
+            RestoreNativePauseMenuSnapshot(pauseMenuState);
+        else
+        {
+            nativePauseController.Open(0);
+            nativePauseMusic.Reset();
+            ApplyNativePauseMusicGain();
+        }
+        if (consoleState != null)
+            RestoreConsoleSnapshot(consoleState);
+        if (outputState != null)
+            EntityOutputs.Restore(outputState);
+        else
+            levelOutputSystem?.Bind();
         // A state may remove cached clips, so rebuild bank aliases before resuming playback.
         var nativeContexts = nativeSoundPlayback?.GetKnownContexts();
         nativeSoundPlayback = null;
         if (nativeContexts != null)
-            foreach (var (game, context) in nativeContexts) PrecacheNativeSoundContext(game, context);
+            foreach (var (game, context) in nativeContexts)
+                PrecacheNativeSoundContext(game, context);
         CompleteLevelPrecache();
     }
 
@@ -3838,13 +3976,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             serializer.WriteString(World.ForegroundLayout.CaptureMapChanges(), false);
             serializer.WriteString(World.BackgroundLayout.CaptureMapChanges(), false);
             serializer.WriteString(GameManager != null ? "xsharp-state:session-v3" : CombatStateHeader, false);
-            if (GameManager != null) serializer.WriteString(GameManager.CaptureState(), false);
+            if (GameManager != null)
+                serializer.WriteString(GameManager.CaptureState(), false);
             serializer.WriteString(customLevel != null ? customLevelPath != null ? "xsharp-level:" + customLevelPath : "xsharp-asset:" + CurrentLevelDefinition.Id : ROMPath, false);
-            serializer.WriteUShort(currentLevel);
+            serializer.WriteUShort(CurrentStage);
             serializer.WriteUShort(customLevel != null ? CurrentCheckpoint?.Point ?? customCheckpoint : mmx.Point);
-            serializer.WriteInt(customLevel != null ? resourceState.ObjectTile : mmx.ObjLoad);
-            serializer.WriteInt(customLevel != null ? resourceState.BackgroundTile : mmx.TileLoad);
-            serializer.WriteInt(customLevel != null ? resourceState.Palette : mmx.PalLoad);
+            serializer.WriteInt(customLevel != null ? CurrentResourceState.ObjectTile : mmx.ObjLoad);
+            serializer.WriteInt(customLevel != null ? CurrentResourceState.BackgroundTile : mmx.TileLoad);
+            serializer.WriteInt(customLevel != null ? CurrentResourceState.Palette : mmx.PalLoad);
         }
 
         Entities.Serialize(serializer);
@@ -3910,7 +4049,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             string className = kv.Key;
             var type = kv.Value;
-    
+
             serializer.WriteString(className);
             serializer.WriteType(type);
         }
@@ -4229,7 +4368,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void OnBossDefeated(Boss boss, Player killer)
     {
-        if (GameManager is {} manager) { manager.OnBossDefeated(this, killer); return; }
+        if (GameManager is { } manager)
+        {
+            manager.OnBossDefeated(this, killer);
+            return;
+        }
         killer.StopMoving();
         killer.Invincible = true;
         killer.InputLocked = true;
@@ -4339,11 +4482,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
     {
         if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
-            return ShootNativeX3Buster(shooter, origin, dashLemon ? (byte)6 : (byte)0);
+            return ShootNativeX3Buster(shooter, origin, dashLemon ? (byte) 6 : (byte) 0);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
-            if (custom != null) custom.Spawn();
-            else shooter.NotifyShotEnded(false);
+            if (custom != null)
+                custom.Spawn();
+            else
+                shooter.NotifyShotEnded(false);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
         BusterLemon lemon = Entities.Create<BusterLemon>(new
@@ -4363,8 +4508,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return ShootNativeX3Buster(shooter, origin, 1);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
         {
-            if (custom != null) custom.Spawn();
-            else shooter.NotifyShotEnded(true);
+            if (custom != null)
+                custom.Spawn();
+            else
+                shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
@@ -4383,8 +4530,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return ShootNativeX3Buster(shooter, origin, 3);
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
         {
-            if (custom != null) custom.Spawn();
-            else shooter.NotifyShotEnded(true);
+            if (custom != null)
+                custom.Spawn();
+            else
+                shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
         BusterCharged charged = Entities.Create<BusterCharged>(new
@@ -4399,7 +4548,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private EntityReference<Weapon> ShootNativeX3Buster(Player shooter, Vector origin, byte id)
     {
-        NativeX3Buster weapon = Entities.Create<NativeX3Buster>(new { PlayerOwner = shooter, Origin = origin, WeaponId = id });
+        NativeX3Buster weapon = Entities.Create<NativeX3Buster>(new
+        {
+            PlayerOwner = shooter,
+            Origin = origin,
+            WeaponId = id
+        });
         weapon.Spawn();
         return Entities.GetReferenceTo<Weapon>(weapon);
     }
@@ -5844,7 +5998,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // TODO : Implement the remaining
     }
 
-    private void PlayHealthRecoveryTick() => PlayCollectionSound(Players.CollectionAudioAction.HealthFill);
+    private void PlayHealthRecoveryTick()
+    {
+        PlayCollectionSound(Players.CollectionAudioAction.HealthFill);
+    }
 
     internal void StartSubTankAcquiring()
     {
@@ -6052,8 +6209,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void OnPlayerTeleportCompleted()
     {
-        if (GameManager is {} manager) manager.OnPlayerTeleportCompleted(this);
-        else ReloadLevel();
+        if (GameManager is { } manager)
+            manager.OnPlayerTeleportCompleted(this);
+        else
+            ReloadLevel();
     }
 
     internal void UpdateSpriteLayer(Sprite sprite, int newLayer)
@@ -6346,7 +6505,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     /// <summary>Loads selected modules before level initialization and original-object event dispatch.</summary>
     public static void Initialize<EngineType>(dynamic initializers, IEnumerable<Content.IGameContentModule> modules) where EngineType : BaseEngine
-        => Initialize(typeof(EngineType), initializers, modules);
+    {
+        Initialize(typeof(EngineType), initializers, modules);
+    }
 
     /// <summary>Selects a render host at runtime while preserving optional content registration.</summary>
     public static void Initialize(Type engineType, dynamic initializers, IEnumerable<Content.IGameContentModule> modules, Games.GameManager gameManager = null, Action<BaseEngine> configure = null)
@@ -6355,11 +6516,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         ArgumentNullException.ThrowIfNull(modules);
         if (!typeof(BaseEngine).IsAssignableFrom(engineType) || engineType.IsAbstract)
             throw new ArgumentException("Expected a concrete engine host type.", nameof(engineType));
-        if (Engine != null) throw new InvalidOperationException("The engine is already initialized.");
-        var instance = (BaseEngine)Activator.CreateInstance(engineType, true);
+        if (Engine != null)
+            throw new InvalidOperationException("The engine is already initialized.");
+        var instance = (BaseEngine) Activator.CreateInstance(engineType, true);
         instance.GameManager = gameManager;
         gameManager?.Context.Validate();
-        foreach (var module in modules) instance.Content.RegisterModule(module);
+        foreach (var module in modules)
+            instance.Content.RegisterModule(module);
         instance.ConfigurePlayerProfileEnvironment();
         configure?.Invoke(instance);
         // Convar environment bindings are startup state, not first-frame gameplay commands.
@@ -6370,16 +6533,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     /// <summary>Override to supply scripted inputs without a keyboard or joystick.</summary>
-    protected virtual Keys ReadFrameInput(out bool nextFrame) => HandleInput(out nextFrame);
+    protected virtual Keys ReadFrameInput(out bool nextFrame)
+    {
+        return HandleInput(out nextFrame);
+    }
 
     private const string CombatStateHeader = "xsharp-state:combat-v2";
 
     // Append demo members to preserve compiler-generated callback names embedded in legacy save states.
-    private DemoController demo;
     private bool demoFramePending;
     private Keys lastDemoInput;
 
-    public DemoController Demo => demo ??= new DemoController(this);
+    public DemoController Demo => field ??= new DemoController(this);
 
     /// <summary>Default F9/F10 movie path, resolved against the application's working directory.</summary>
     public string DemoPath { get; set; } = @"demos\latest.bk2";
@@ -6492,6 +6657,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     /// <summary>Spawns the shared explosion without exposing the internal effect implementation to optional content.</summary>
     public void SpawnExplosion(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
-        => CreateExplosionEffect(origin, effectSound);
-
+    {
+        CreateExplosionEffect(origin, effectSound);
+    }
 }

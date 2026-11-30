@@ -10,28 +10,57 @@ internal readonly record struct AclandaProjectileStep(bool Alive, bool CheckPlay
 [Serializable]
 internal sealed class AclandaProjectileControl
 {
-    internal byte Subtype { get; private set; }
-    internal byte Routine { get; private set; }
-    internal byte Timer { get; private set; }
-    internal byte FlashRemaining { get; private set; }
-    internal Vector Origin { get; private set; }
-    internal short VelocityX { get; private set; }
-    internal short VelocityY { get; private set; }
+    internal byte Subtype
+    {
+        get; private set;
+    }
+    internal byte Routine
+    {
+        get; private set;
+    }
+    internal byte Timer
+    {
+        get; private set;
+    }
+    internal byte FlashRemaining
+    {
+        get; private set;
+    }
+    internal Vector Origin
+    {
+        get; private set;
+    }
+    internal short VelocityX
+    {
+        get; private set;
+    }
+    internal short VelocityY
+    {
+        get; private set;
+    }
     internal AclandaAnimation Animation { get; private set; } = new();
 
     internal void Initialize(byte subtype, Vector origin, bool right, Vector launchVelocity)
     {
-        if (subtype is not (0 or 2 or 4)) throw new ArgumentOutOfRangeException(nameof(subtype));
-        Subtype = subtype; Origin = origin; Routine = 2; FlashRemaining = 0;
+        if (subtype is not (0 or 2 or 4))
+            throw new ArgumentOutOfRangeException(nameof(subtype));
+        Subtype = subtype;
+        Origin = origin;
+        Routine = 2;
+        FlashRemaining = 0;
         if (subtype == 4)
         {
-            VelocityX = (short)(launchVelocity.X.RawValue >> 8); VelocityY = (short)-(launchVelocity.Y.RawValue >> 8);
-            Timer = 0; Animation.Set(16);
+            VelocityX = (short) (launchVelocity.X.RawValue >> 8);
+            VelocityY = (short) -(launchVelocity.Y.RawValue >> 8);
+            Timer = 0;
+            Animation.Set(16);
         }
         else
         {
-            VelocityX = (short)(right ? 1152 : -1152); VelocityY = 0; Timer = 30;
-            Animation.Set(subtype == 0 ? (byte)2 : (byte)7);
+            VelocityX = (short) (right ? 1152 : -1152);
+            VelocityY = 0;
+            Timer = 30;
+            Animation.Set(subtype == 0 ? (byte) 2 : (byte) 7);
         }
     }
 
@@ -39,16 +68,21 @@ internal sealed class AclandaProjectileControl
     {
         if (Subtype == 4)
         {
-            VelocityY = unchecked((short)(VelocityY - 64)); Move(); Animation.Advance();
+            VelocityY = unchecked((short) (VelocityY - 64));
+            Move();
+            Animation.Advance();
             return new(InBounds(cameraX, cameraY), true, true);
         }
         if (Routine == 2)
         {
-            if (!parentAlive) return new(false, false, false);
-            Timer = unchecked((byte)(Timer - 1));
+            if (!parentAlive)
+                return new(false, false, false);
+            Timer = unchecked((byte) (Timer - 1));
             if (Timer == 0)
             {
-                Routine = 4; Animation.Set(Subtype == 0 ? (byte)3 : (byte)8); Move();
+                Routine = 4;
+                Animation.Set(Subtype == 0 ? (byte) 3 : (byte) 8);
+                Move();
             }
             Animation.Advance();
             return new(true, false, (Timer & 1) != 0);
@@ -59,37 +93,60 @@ internal sealed class AclandaProjectileControl
             if (Animation.EndMarker)
             {
                 sound = 0x2E; // $29CB0E / $29CBF7, only when expansion finishes.
-                Routine = 6; Animation.Set(Subtype == 0 ? (byte)4 : (byte)9);
-                Move(); Move();
-                if (Subtype == 2) Move();
-                else { Timer = 42; FlashRemaining = 16; }
+                Routine = 6;
+                Animation.Set(Subtype == 0 ? (byte) 4 : (byte) 9);
+                Move();
+                Move();
+                if (Subtype == 2)
+                    Move();
+                else
+                {
+                    Timer = 42;
+                    FlashRemaining = 16;
+                }
             }
-            Animation.Advance(); return new(true, false, true, sound);
+            Animation.Advance();
+            return new(true, false, true, sound);
         }
         if (Routine == 6 && Subtype == 2)
         {
             if (Animation.EndMarker)
             {
-                Routine = 8; Animation.Set(10); Timer = 42; FlashRemaining = 16;
+                Routine = 8;
+                Animation.Set(10);
+                Timer = 42;
+                FlashRemaining = 16;
             }
-            Move(); Animation.Advance(); return new(InBounds(cameraX, cameraY), true, true);
+            Move();
+            Animation.Advance();
+            return new(InBounds(cameraX, cameraY), true, true);
         }
-        Move(); Animation.Advance();
-        if (!InBounds(cameraX, cameraY)) return new(false, true, false);
+        Move();
+        Animation.Advance();
+        if (!InBounds(cameraX, cameraY))
+            return new(false, true, false);
         if ((Timer & 128) != 0)
         {
-            Timer = 0; FlashRemaining = unchecked((byte)(FlashRemaining - 1));
-            if (FlashRemaining == 0) return new(false, true, false);
+            Timer = 0;
+            FlashRemaining = unchecked((byte) (FlashRemaining - 1));
+            if (FlashRemaining == 0)
+                return new(false, true, false);
         }
         bool visible = Timer != 0 || (logicCounter & 1) != 0;
-        Timer = unchecked((byte)(Timer - 1));
+        Timer = unchecked((byte) (Timer - 1));
         return new(true, true, visible);
     }
 
-    private bool InBounds(int cameraX, int cameraY) =>
-        unchecked((ushort)(Origin.X.Floor() - cameraX + 64)) < 384 &&
-        unchecked((ushort)(Origin.Y.Floor() - cameraY + 64)) < 352;
-    private void Move() => Origin = new Vector(
-        FixedSingle.FromSubpixels(((Origin.X.RawValue >> 8) + VelocityX) << 8 >> 8),
-        FixedSingle.FromSubpixels(((Origin.Y.RawValue >> 8) - VelocityY) << 8 >> 8));
+    private bool InBounds(int cameraX, int cameraY)
+    {
+        return unchecked((ushort) (Origin.X.Floor() - cameraX + 64)) < 384 &&
+        unchecked((ushort) (Origin.Y.Floor() - cameraY + 64)) < 352;
+    }
+
+    private void Move()
+    {
+        Origin = new Vector(
+            FixedSingle.FromSubpixels(((Origin.X.RawValue >> 8) + VelocityX) << 8 >> 8),
+            FixedSingle.FromSubpixels(((Origin.Y.RawValue >> 8) - VelocityY) << 8 >> 8));
+    }
 }

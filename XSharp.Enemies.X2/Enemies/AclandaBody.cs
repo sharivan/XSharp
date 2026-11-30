@@ -27,10 +27,22 @@ internal sealed class AclandaBody
         2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6
     ];
 
-    internal AclandaAttack Attack { get; private set; }
-    internal byte Substate { get; private set; }
-    internal byte Timer { get; private set; }
-    internal bool HeadLost { get; private set; }
+    internal AclandaAttack Attack
+    {
+        get; private set;
+    }
+    internal byte Substate
+    {
+        get; private set;
+    }
+    internal byte Timer
+    {
+        get; private set;
+    }
+    internal bool HeadLost
+    {
+        get; private set;
+    }
     internal AclandaAnimation Animation { get; private set; } = new();
 
     internal void Reset()
@@ -42,10 +54,16 @@ internal sealed class AclandaBody
         Animation.Set(0);
     }
 
-    internal void LoseHead() => HeadLost = true;
+    internal void LoseHead()
+    {
+        HeadLost = true;
+    }
 
     // $29:B318..B32D is executed by the head after it fires.
-    internal void FinishHeadAttack() => Wait();
+    internal void FinishHeadAttack()
+    {
+        Wait();
+    }
 
     internal AclandaBodyShot? Step(int integerX, int playerIntegerX, bool facingRight, Func<ushort> drawRandom)
     {
@@ -56,7 +74,7 @@ internal sealed class AclandaBody
                     return null;
                 Timer = 30;
                 // $08:F625 uses the sign of the 16-bit subtraction; equality faces left.
-                short difference = unchecked((short)(integerX - playerIntegerX));
+                short difference = unchecked((short) (integerX - playerIntegerX));
                 if (facingRight ? difference >= 0 : difference < 0)
                     return null;
                 if (HeadLost)
@@ -65,7 +83,7 @@ internal sealed class AclandaBody
                 {
                     int distance = difference < 0 ? -difference : difference;
                     int index = (drawRandom() & 15) + (distance < 150 ? 16 : 0);
-                    Attack = (AclandaAttack)AttackChoices[index];
+                    Attack = (AclandaAttack) AttackChoices[index];
                 }
                 Substate = 0;
                 return null;
@@ -151,8 +169,10 @@ internal sealed class AclandaBody
         return shot;
     }
 
-    private static AclandaBodyShot Shot(byte subtype, int distance, bool facingRight) =>
-        new(subtype, facingRight ? distance : -distance, -12);
+    private static AclandaBodyShot Shot(byte subtype, int distance, bool facingRight)
+    {
+        return new(subtype, facingRight ? distance : -distance, -12);
+    }
 
     private void Wait()
     {
