@@ -133,7 +133,6 @@ public class LogicalBranchListener : LogicalEntity
         set;
     }
 
-    [Property]
     public LogicalBranchListener()
     {
     }
