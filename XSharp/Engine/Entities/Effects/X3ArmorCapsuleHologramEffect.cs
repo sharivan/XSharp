@@ -1,0 +1,119 @@
+using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Effects;
+
+/// <summary>Prepared presentation for native X3 actor5C. The enclosing capsule
+/// owns dialogue, action locks and camera bounds and handles NativeRequest.
+/// Creating this effect alone does not acquire armor or simulate a text window.</summary>
+[NativeSoundGame(OriginalGame.X3)]
+public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
+{
+    [Precache]
+    internal new static void Precache()
+    {
+        X3CapsulePresentation.PrecacheHologram(Engine);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+    }
+
+    private X3ArmorCapsuleHologramControl control;
+    private EntityReference<Player> owner;
+    private long initializedFrame;
+    private Direction presentationDirection;
+    private bool voicePlaying;
+    private const int VoiceChannel = 5;
+    public int Stage
+    {
+        get;
+        set
+        {
+            if (control != null && value != field) throw new InvalidOperationException("A live hologram cannot change its stage.");
+            field = value;
+        }
+    } = 1;
+    public ArmorCapsuleAdmission Admission
+    {
+        get;
+        set
+        {
+            if (control != null && value != field) throw new InvalidOperationException("A live hologram cannot change its admission.");
+            field = value;
+        }
+    } = ArmorCapsuleAdmission.Available;
+    public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
+    public X3ArmorCapsuleHologramControl.Dialogue DialogueState { get; set; }
+    public X3ArmorCapsuleHologramControl.State? ControlState => control?.Snapshot;
+    public override bool InitializeInCurrentUpdate => true;
+    public event Action<X3ArmorCapsuleHologramEffect, X3ArmorCapsuleHologramControl.Update> NativeRequest;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Original"); InitialAnimationName = "Original";
+        SpawnOnNear = Respawnable = KillOnOffscreen = false;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+    }
+    protected override void OnCreated()
+    {
+        base.OnCreated();
+        SpriteSheetName = PaletteName = X3CapsulePresentation.HologramKey;
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        control = new(Stage, Admission);
+        if (PlayerOwner == null) PlayerOwner = Engine.Player;
+        DefaultDirection = Direction.RIGHT;
+        if (control.MirrorSourceFacing) Direction = Direction.Oposite();
+        presentationDirection = Direction;
+        Visible = Animating = false; Invincible = true;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        initializedFrame = Engine.FrameCounter;
+        voicePlaying = false;
+        Advance();
+    }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Direction = presentationDirection; // Keep the native stage6 flip after authored spawn parameters are reapplied.
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Engine.Paused && Engine.FrameCounter != initializedFrame) Advance();
+    }
+    private void Advance()
+    {
+        var step = control.Advance(DialogueState);
+        Visible = step.Draw;
+        if (step.Draw) { SetCurrentAnimationByName("Original", step.Image); Animating = false; }
+        if (step.SoundCommand is { } sound)
+            voicePlaying = Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule hologram dialogue", GetType().FullName,
+                channelIndex: VoiceChannel);
+        if (step.AudioControlCommand == 0xF1) StopVoice();
+        if (step.PaletteResource == 0xA0) PlayerOwner?.RefreshEquipmentPalette();
+        // High queue commands are control messages, not effect samples. The
+        // enclosing adapter owns their remaining scene/audio side effects.
+        if (step.Initialize || step.DialogueMessage.HasValue || step.SetContinuation.HasValue ||
+            step.AudioControlCommand.HasValue || step.RestorePlayerAndCamera || step.ReleaseSceneLock)
+            NativeRequest?.Invoke(this, step);
+        if (step.Remove) Kill();
+    }
+    private void StopVoice()
+    {
+        if (voicePlaying) Engine.StopNativeSound(VoiceChannel, OriginalGame.X3, 0x5B);
+        voicePlaying = false;
+    }
+    protected override void OnDeath()
+    {
+        StopVoice();
+        base.OnDeath();
+    }
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetCollisionBox() => Box.EMPTY_BOX;
+}

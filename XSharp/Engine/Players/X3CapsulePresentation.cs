@@ -36,13 +36,21 @@ internal static class X3CapsulePresentation
         _ => throw new ArgumentOutOfRangeException(nameof(part), "Select a single capsule reward part.")
     };
     internal static string Key(ArmorParts part) => "X3/Capsule/" + OverlayName(part);
+    internal const string HologramName = "ArmorCapsuleHologramX3";
+    internal const string HologramKey = "X3/Capsule/" + HologramName;
 
     internal static void PrecacheOverlay(BaseEngine engine, ArmorParts part)
+        => Precache(engine, OverlayName(part), Key(part), new X3ArmorCapsuleOverlayControl(part).SpriteAssembly, 30);
+
+    internal static void PrecacheHologram(BaseEngine engine)
+        => Precache(engine, HologramName, HologramKey, 0x89, 11);
+
+    private static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount)
     {
-        string asset = "Capsules/X3/" + OverlayName(part), key = Key(part);
+        string asset = "Capsules/X3/" + name;
         using var source = engine.OpenAssetForPrecache(asset + ".json");
         var atlas = JsonSerializer.Deserialize<Atlas>(source) ?? throw new InvalidDataException("Missing X3 capsule atlas metadata.");
-        Validate(atlas, part);
+        Validate(atlas, assembly, frameCount);
         var colors = Array.ConvertAll(atlas.Palette, color => new Color(color[0], color[1], color[2], color[3]));
         colors[0] = Color.Transparent;
         var palette = engine.PrecachePalette(key, colors);
@@ -59,9 +67,13 @@ internal static class X3CapsulePresentation
     }
 
     internal static void Validate(Atlas atlas, ArmorParts part)
+        => Validate(atlas, new X3ArmorCapsuleOverlayControl(part).SpriteAssembly, 30);
+
+    internal static void ValidateHologram(Atlas atlas) => Validate(atlas, 0x89, 11);
+
+    private static void Validate(Atlas atlas, int assembly, int frameCount)
     {
-        int assembly = new X3ArmorCapsuleOverlayControl(part).SpriteAssembly;
-        if (atlas.Schema != 1 || atlas.Game != "X3" || atlas.SpriteAssembly != assembly || atlas.Palette?.Length != 16 || atlas.Frames?.Length != 30)
+        if (atlas.Schema != 1 || atlas.Game != "X3" || atlas.SpriteAssembly != assembly || atlas.Palette?.Length != 16 || atlas.Frames?.Length != frameCount)
             throw new InvalidDataException("Invalid X3 capsule atlas identity.");
         foreach (var color in atlas.Palette)
             if (color?.Length != 4 || Array.Exists(color, component => component is < 0 or > 255))

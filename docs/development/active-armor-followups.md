@@ -169,7 +169,8 @@ PNG SHA256=`D5C4D4AD9EFA265F5EC95094EF6A49632A0F5F768AE4D7F27B2FE7DED590F35A`.
 The packet's initial D4/unloaded-tile diagnostics are historical; the explicit
 recipe resolves selected geometry. Its neutral required animation lists and
 guessed hitbox are research export placeholders, not a native controller/hitbox
-reference. Keep this research private until the actual actor integration.
+reference. The source controller and prepared presentation are now integrated as
+described below; these early packet placeholders are not runtime behavior.
 The accepted X3 sequence and ordinary part/chip overlay now also have device-free
 ports (`X3ArmorCapsuleAcquisitionControl` / `X3ArmorCapsuleOverlayControl`). Their
 timelines and eight stage walkouts regenerate through
@@ -189,6 +190,16 @@ at precache, wire actor5C/dialogue, and apply the already ported sequence callba
 The combined arms/boots ladder-speed rule is now implemented for X2/X3:
 `08:B33B..B361` / `04:9F96..9FBA` select signed0178, test mask0A and double VY.
 Explicit mixed X2/X3 parts combine this capability; X1 parts do not provide it.
+
+Actor5C's source controller and hosted hologram effect now cover materialization,
+stage messages, speech/mouth clocks, chip refusals, blink and retirement. The
+muted D3D9 host passes16 accepted/refused cases, actual cue lifetime and full-state
+callback continuation without runtime ROM or late assets; the full unit suite
+passes5070 cases with34 existing skips. See `docs/parity/armor-capsules.md` and
+`tools/parity/extract_x3_capsule_hologram.py --check`. Dialogue status is supplied
+by the smoke, not by a port of02:FCC8. The world capsule still needs the native
+entry, actual text UI, player/camera locks and acquisition integration. This
+milestone does not close `AddCapsule` or the all-three-games capsule requirement.
 
 The special-pose native-layer override now replaces73 X2 and120 X3 authored
 layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.

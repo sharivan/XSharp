@@ -10,6 +10,18 @@ public sealed class X3CapsulePresentationTests
     private static X3CapsulePresentation.Atlas Read(ArmorParts part) => JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/Capsules", X3CapsulePresentation.OverlayName(part) + ".json")))!;
 
+    [Fact]
+    public void HologramUsesItsOwnElevenFramesAndCannotAcceptARewardOverlayAtlas()
+    {
+        var atlas = JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures/Capsules/ArmorCapsuleHologramX3.json")))!;
+        X3CapsulePresentation.ValidateHologram(atlas);
+        Assert.Equal(11, atlas.Frames.Length);
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.ValidateHologram(Read(ArmorParts.Helmet)));
+        atlas.Frames[0].MissingTiles = [1];
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.ValidateHologram(atlas));
+    }
+
     [Theory]
     [InlineData(ArmorParts.Helmet)] [InlineData(ArmorParts.Arms)] [InlineData(ArmorParts.Body)] [InlineData(ArmorParts.Legs)]
     public void ExtractedOverlaysPassRuntimeValidationAndHaveCompleteEffectFrames(ArmorParts part)
