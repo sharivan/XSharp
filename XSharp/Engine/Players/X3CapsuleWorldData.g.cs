@@ -5,6 +5,7 @@ namespace XSharp.Engine.Players;
 
 internal static class X3CapsuleWorldData
 {
+    internal const bool SuppressCrush = true; //13:C0BC: LDA80 / TSB2C.
     internal readonly record struct Entry(byte Duration, byte Flags, byte Image);
     internal readonly record struct Stage(ArmorParts Part, bool Enhanced, int X, int Y, int CameraX, int CameraY);
     internal static readonly Entry[][] Animations =

@@ -115,6 +115,7 @@ internal static class X3CapsuleWorldSmoke
                 playerX = (double)player.Origin.X, playerY = (double)player.Origin.Y,
                 playerVx = (double)player.Velocity.X, playerVy = (double)player.Velocity.Y,
                 player.State, player.Static, player.Landed, player.InputLocked,
+                capsuleContact = capsule.GetPlayerSolidContact(player),
                 holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 overlays = engine.Entities.OfType<X3ArmorCapsuleOverlayEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 particles = engine.Entities.OfType<X3ArmorCapsuleParticleEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
@@ -264,7 +265,8 @@ internal static class X3CapsuleWorldSmoke
             celebration = celebrated, mixedArmor = mixed, airborneEntry, settledDuringAcquisition, settlingContinuation = settlingSaved,
             crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
-            scope = "Functional placed capsule with bounded initial overlap, trilogy celebration layers, X3 crystal and looping theme; expanded side flags, native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
+            physicsProfile = player.Physics.Name,
+            scope = "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
         return 0;
     }
 }

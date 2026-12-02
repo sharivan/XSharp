@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "suppressesCrush": true,
   "animations": [
     {
       "selector": 0,
@@ -265,6 +266,31 @@
       "address": "3FCF2A",
       "bytes": "04821BFDFF",
       "sha256": "A04864BD27BB4B7CEBEA16F5F0B60852D83B72A007AC2E624482514D2C42E7CF"
+    },
+    {
+      "address": "048517",
+      "bytes": "A55E8904F0062067A74CB885A53B8980F04AA52C100A2940A86481E6814C7DA72288C904B036",
+      "sha256": "C129EC126BCBB2CDF90FA7358AF98C54C6E870266ACD02E53158F6D617809336"
+    },
+    {
+      "address": "0488D8",
+      "bytes": "A55E8908F0034C5BA7A53B8980F03BA52C100A2940A86481E6814C7DA72288C904B027",
+      "sha256": "941AA31AB140B72250D26B6E0C48C25D509A3B00BB923D1F4D23AA27C611EFA3"
+    },
+    {
+      "address": "04A77D",
+      "bytes": "E2306455646C984940854FA9104C00B9",
+      "sha256": "6B9AFB7FF1A75245BDEDB2CE94B37D371BBC0AA80DE5B59266736BD8091BF7D9"
+    },
+    {
+      "address": "04800E",
+      "bytes": "A52B052C855E",
+      "sha256": "486D920C43FA316DCD479B509A54CE2ADB1F6574CB2CFC49EC0DD49F0042B7EA"
+    },
+    {
+      "address": "04807A",
+      "bytes": "C220649C649EE220642CA565",
+      "sha256": "5D2823D2BD0E0A1C4DF50E41DCABCFEE60C11C55BA059AAB0536CEA9CDDB619A"
     }
   ],
   "scope": "Ordinary stages 1..8. Contact results, camera convergence and native dialogue are supplied by a world host. Hyper Chip and the rising presentation branch are not covered."

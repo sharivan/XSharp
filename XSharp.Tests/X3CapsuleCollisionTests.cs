@@ -1,4 +1,5 @@
 using System.Text.Json;
+using XSharp.Engine;
 using XSharp.Engine.Players;
 using Xunit;
 using Control = XSharp.Engine.Players.X3CapsuleCollisionControl;
@@ -73,6 +74,35 @@ public sealed class X3CapsuleCollisionTests
         Assert.Equal(onFloor && !suppressCrush, actual.CrushRequest);
     }
 
+    [Theory]
+    [InlineData(false, false, false)] [InlineData(false, false, true)]
+    [InlineData(false, true, false)] [InlineData(false, true, true)]
+    [InlineData(true, false, false)] [InlineData(true, false, true)]
+    [InlineData(true, true, false)] [InlineData(true, true, true)]
+    public void WholeBodyDispatchMatchesOriginalPushOrderSideFlagsAndCrushSuppression(bool open, bool waiting, bool onFloor)
+    {
+        var player = new Control.Rectangle(0, -1, 6, 14);
+        foreach (ushort origin in new ushort[] { 0, 1200, 65520 })
+        foreach (int dx in new[] { -40, -32, -26, -25, -24, -18, -8, 0, 8, 18, 24, 25, 26, 32, 40 })
+        foreach (int dy in new[] { -65, -46, -45, -44, -30, -18, -15, -8, 0, 8, 14, 20, 26, 27, 28, 37, 38, 47, 48, 49, 60, 61 })
+        {
+            ushort x = unchecked((ushort)(origin + dx)), y = unchecked((ushort)(origin + dy));
+            var native = new Machine(origin, origin, default, x, y, player, onFloor,
+                body: true, open: open, waiting: waiting);
+            native.Run();
+            var actual = Control.ResolveBody(origin, origin, x, y, player, open, waiting, onFloor);
+            Assert.Equal((native.Dx, native.Dy, native.Rider, native.Crush),
+                (actual.DeltaX, actual.DeltaY, actual.Rider, actual.CrushRequest));
+            Assert.Equal((native.Flags & 1) != 0, actual.Contact.BlockingSides.HasFlag(Direction.RIGHT));
+            Assert.Equal((native.Flags & 2) != 0, actual.Contact.BlockingSides.HasFlag(Direction.LEFT));
+            Assert.Equal((native.Flags & 4) != 0, actual.Contact.BlockingSides.HasFlag(Direction.DOWN));
+            Assert.Equal((native.Flags & 8) != 0, actual.Contact.BlockingSides.HasFlag(Direction.UP));
+            var wall = (native.Flags & 128) == 0 ? Direction.NONE : (native.Flags & 64) == 0 ? Direction.RIGHT : Direction.LEFT;
+            Assert.Equal(wall, actual.Contact.WallJumpSide);
+            Assert.False(actual.CrushRequest); //13:C0BC sets80 before any helper.
+        }
+    }
+
     // Execute the retained04:BFAE and04:CC5C bytes. Only the terminal damage
     // callback is intercepted. Unknown code/opcodes fail; this is not a PPU or
     // a world-collision/scheduler emulator.
@@ -82,6 +112,7 @@ public sealed class X3CapsuleCollisionTests
         private readonly byte[] ram = new byte[65536];
         private readonly Stack<int> stack = new(), returns = new();
         private readonly ushort initialX, initialY;
+        private readonly int stop;
         private int pc = 0x04BFAE, dp = Actor, a, x, y;
         private bool m8 = true, x8, c, n, z, v;
         private int Mask => m8 ? 255 : 65535;
@@ -94,7 +125,7 @@ public sealed class X3CapsuleCollisionTests
         public bool Rider => (ram[Actor + 0x2C] & 1) != 0;
         public bool Crush { get; private set; }
         public Machine(ushort sx, ushort sy, Control.Rectangle solid, ushort px, ushort py, Control.Rectangle player,
-            bool onFloor, bool suppressCrush = false)
+            bool onFloor, bool suppressCrush = false, bool body = false, bool open = false, bool waiting = false)
         {
             initialX = px; initialY = py;
             Write(Actor + 5, sx, 2); Write(Actor + 8, sy, 2); Write(Actor + 0x20, 0x1000, 2);
@@ -104,6 +135,13 @@ public sealed class X3CapsuleCollisionTests
             ram[Actor + 0x2C] = suppressCrush ? (byte)0x80 : (byte)0;
             void Box(int at, Control.Rectangle box) { ram[at] = (byte)box.X; ram[at + 1] = (byte)box.Y; ram[at + 2] = box.HalfWidth; ram[at + 3] = box.HalfHeight; }
             Box(0x1000, solid); Box(0x1010, player);
+            if (body)
+            {
+                pc = 0x13C0BC; stop = 0x13C0F9;
+                ram[Actor + 0x0F] = open ? (byte)8 : (byte)0;
+                Write(Player + 2, waiting ? 0x1E : 0, 2);
+                for (int i = 0; i < 40; i++) ram[0xCC96 + i] = Code[0x06CC96 + i];
+            }
         }
         private int Read(int at, int length) { int value = 0; for (int i = 0; i < length; i++) value |= ram[(at + i) & 65535] << (8 * i); return value; }
         private void Write(int at, int value, int length) { for (int i = 0; i < length; i++) ram[(at + i) & 65535] = (byte)(value >> (8 * i)); }
@@ -118,6 +156,7 @@ public sealed class X3CapsuleCollisionTests
         {
             for (int count = 0; count < 1000; count++)
             {
+                if (pc == stop) return;
                 switch (Fetch())
                 {
                     case 0x08: stack.Push(Status); break;
@@ -154,6 +193,7 @@ public sealed class X3CapsuleCollisionTests
                     case 0x09: a = Set(a | Fetch(Width)); break;
                     case 0x19: a = Set(a | Read(Fetch(2) + y, Width)); break;
                     case 0x65: Add(Read(dp + Fetch(), Width)); break;
+                    case 0x69: Add(Fetch(Width)); break;
                     case 0x79: Add(Read(Fetch(2) + y, Width)); break;
                     case 0xE5: Sub(Read(dp + Fetch(), Width)); break;
                     case 0xF9: Sub(Read(Fetch(2) + y, Width)); break;
@@ -165,6 +205,8 @@ public sealed class X3CapsuleCollisionTests
                     case 0x2C: Bit(Read(Fetch(2), Width)); break;
                     case 0x89: z = (a & Fetch(Width)) == 0; break;
                     case 0x04: { int at = dp + Fetch(), value = Read(at, Width); z = (a & value) == 0; Write(at, value | a, Width); break; }
+                    case 0x0C: { int at = Fetch(2), value = Read(at, Width); z = (a & value) == 0; Write(at, value | a, Width); break; }
+                    case 0x1C: { int at = Fetch(2), value = Read(at, Width); z = (a & value) == 0; Write(at, value & ~a, Width); break; }
                     case 0x18: c = false; break;
                     case 0x38: c = true; break;
                     case 0xF0: Branch(z); break;
@@ -177,6 +219,8 @@ public sealed class X3CapsuleCollisionTests
                     case 0xB0: Branch(c); break;
                     case 0x80: Branch(true); break;
                     case 0x22: { int target = Fetch(3); if (target == 0x04D06F) { Crush = true; break; } returns.Push(pc); pc = target; break; }
+                    case 0x20: { int target = Fetch(2); returns.Push(pc); pc = (pc & 0xFF0000) | target; break; }
+                    case 0x60:
                     case 0x6B: if (returns.Count == 0) return; pc = returns.Pop(); break;
                     default: throw new InvalidOperationException($"Unknown capsule collision opcode at {pc - 1:X6}");
                 }

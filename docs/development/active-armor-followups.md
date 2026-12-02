@@ -2,6 +2,23 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+The player now consumes semantic solid-controller contacts, introduced on
+`feature/physics` and merged locally at1143f3b9. Ordinary X3 capsules project the
+whole source-ordered collision pass, including expanded wall-jump sides and
+floor support.13:C0BC explicitly suppresses crushing; ordinary capsules must not
+gain a crushing attack.17 source tests cover the helpers and whole dispatch,
+including7,920 additional coordinate/phase cases. The full suite passes5439
+tests with34 skips. A muted real-capsule host passes left/right clear-space and
+roof cases, including full-state/contact/RNG continuation. Native wait timing,
+general sweeps/scheduling, auxiliary bank consumption, high audio controls and
+the unimplemented capsule programs remain open. See the latest section of
+`docs/parity/armor-capsules.md`; older milestone lists below are historical.
+All11 acquisition regression cases also pass with source contact-state restore
+checks. The15 hosted cases, exact fixture/profile, traces and normalized source
+hashes are archived in `docs/parity/x3-capsule-contact-host.json`. The Sandbox
+engine binary matches the tested one. No runtime ROM is used; acquisition cases
+also retain unchanged asset caches.
+
 The X3 exit bridge now presents the raw-ROM celebration pose, its forehead
 crystal effect and the source cue1D marker. The player's input lock starts at
 the outer contact, before camera/opening waits. The hologram's sustained5B cue

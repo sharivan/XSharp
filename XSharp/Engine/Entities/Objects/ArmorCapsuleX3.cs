@@ -20,10 +20,10 @@ public enum X3CapsuleSequence
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
-/// text, acquisition, exit celebration and child clocks. Native wait actions,
-/// expanded side-contact flags and audio queue controls remain parity work.</summary>
+/// text, acquisition, exit celebration and child clocks. Exact native wait-action
+/// timing and audio queue controls remain parity work.</summary>
 [Entity("func_capsule_x3")]
-public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect
+public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect, IPlayerSolidContactSource
 {
     [Precache]
     internal static void Precache()
@@ -54,6 +54,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     private Box savedCameraBounds;
     private bool cameraOwned, playerOwned, captured, continuation;
     private bool solidsOpen;
+    private Direction playerBlockingSides, playerWallJumpSide;
     private bool savedInputLocked, savedStatic, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     private long initializedFrame;
@@ -113,6 +114,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         paletteControl = new(); PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
         celebration = null;
         initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
+        playerBlockingSides = playerWallJumpSide = Direction.NONE;
         Advance();
     }
     protected override void OnThink()
@@ -128,6 +130,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (player == null) { owner = Engine.Entities.GetReferenceTo(Engine.Player); player = owner; }
         bool suppressed = player == null || !player.Alive || player.MarkedToRemove || player.Dying ||
             player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
+        playerBlockingSides = playerWallJumpSide = Direction.NONE;
         if (!suppressed && control.Snapshot.Phase != X3ArmorCapsuleWorldControl.Phase.Initialize) ResolvePlayerSolids(player);
         if (celebration != null && player != null) AdvanceCelebration(player);
         bool Contact(X3CapsuleCollisionControl.Rectangle rectangle)
@@ -263,6 +266,9 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public PlayerInputOverlay GetInputOverlay(Player player) => playerOwned && ReferenceEquals(player, owner?.Target)
         ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
 
+    public PlayerSolidContact GetPlayerSolidContact(Player player) => ReferenceEquals(player, owner?.Target)
+        ? new(playerBlockingSides, playerWallJumpSide) : default;
+
     public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
         paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;
 
@@ -331,16 +337,14 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     }
     private void ResolvePlayerSolids(Player player)
     {
-        //13:C0CD skips the upper04:BFAE pass in player action1E, but retains
-        //the lower pass. Integer displacement must not clear fractional bytes.
-        for (int index = IgnoreUpperSolidWhileWaiting ? 1 : 0; index < 2; index++)
-        {
-            var box = X3CapsuleWorldData.Colliders[(solidsOpen ? 2 : 0) + index];
-            var contact = X3CapsuleCollisionControl.Intersect(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()), box,
-                unchecked((ushort)player.Origin.X.Floor()), unchecked((ushort)player.Origin.Y.Floor()), PlayerContactBox(player));
-            var step = X3CapsuleCollisionControl.Resolve(contact);
-            player.Origin += new Vector(step.DeltaX, step.DeltaY);
-        }
+        var step = X3CapsuleCollisionControl.ResolveBody(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()),
+            unchecked((ushort)player.Origin.X.Floor()), unchecked((ushort)player.Origin.Y.Floor()), PlayerContactBox(player),
+            solidsOpen, IgnoreUpperSolidWhileWaiting, player.Landed);
+        player.Origin += new Vector(step.DeltaX, step.DeltaY);
+        playerBlockingSides = step.Contact.BlockingSides;
+        playerWallJumpSide = step.Contact.WallJumpSide;
+        //13:C0BC sets the body's crush-suppression bit before both passes.
+        //Ordinary capsules supply support/contact, never a crushing attack.
     }
     protected override void OnDeath()
     {
