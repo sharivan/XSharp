@@ -1,0 +1,111 @@
+{
+  "game": "x3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "command": 91,
+  "seconds": 18.137328339575532,
+  "sequence": {
+    "sequence": 91,
+    "silent": false,
+    "introTicks": 24,
+    "periodTicks": 1536,
+    "endTicks": 1560,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 1536,
+        "endTicks": 1536,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 352,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 24,
+        "periodTicks": 1536,
+        "endTicks": 1560,
+        "firstNoteTick": 24,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 352,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "voice": 2,
+        "introTicks": 0,
+        "periodTicks": 1536,
+        "endTicks": 1536,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 352,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "voice": 3,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 4,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 5,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 6,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 7,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 352,
+        "voice": 0
+      },
+      {
+        "tick": 1536,
+        "value": 352,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  }
+}

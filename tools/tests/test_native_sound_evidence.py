@@ -45,6 +45,11 @@ class SoundTableEvidenceTests(unittest.TestCase):
                 wave = next(row for row in mappings if row["game"] == "X1" and row["command"] == 5)
                 self.assertEqual("81A025", wave["calls"][0]["address"])
                 self.assertIn("request04", wave["evidenceNotes"])
+                dialogue = next(row for row in mappings if row["game"] == "X3" and row["command"] == 30)
+                self.assertEqual("00E714", dialogue["calls"][0]["address"])
+                self.assertEqual("008579", dialogue["calls"][0]["target"])
+                theme = next(row for row in mappings if row["game"] == "X3" and row["command"] == 91)
+                self.assertEqual("05C919", theme["calls"][0]["address"])
 
     def test_preserves_checked_dynamic_command_tables(self):
         self.check_catalog(None)

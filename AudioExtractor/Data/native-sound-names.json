@@ -962,7 +962,15 @@
     "Context": "Common",
     "Command": 30,
     "Name": "Dialogue Text",
-    "Evidence": "00E712;00E714",
+    "Evidence": "00E714",
     "EvidenceNotes": "00E6F4..00E724 queues1E through008579 when the non-shadow text task yields with character delay greater than1 and1FB3 does not suppress its sound. Capsule text initializes shadow mode to0 at00E984."
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 91,
+    "Name": "Dr Light Capsule Theme",
+    "Evidence": "05C919",
+    "EvidenceNotes": "Actor5C requests5B through01802B when dialogue becomes visible. Common SPC header3268 stores priority50 before the eight voice pointers; its intro24 and period1536 ticks require581120 PCM frames at32040 Hz, exceeding the old15-second SFX cap."
   }
 ]

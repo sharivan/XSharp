@@ -819,9 +819,10 @@ python tools/parity/extract_x3_capsule_player.py --rom XSharp/Assets/ROMs/ZeroIs
 The hologram's common5B cue now explicitly repeats on its dedicated channel5
 until its native F1 retirement request/removal stops that matching source.
 Native sound requests can opt into repetition: an authored manifest loop takes
-precedence, otherwise the prepared clip repeats from zero. Common5B's current
-capture has no loop metadata, so this restores sustained playback but does not
-claim an experimentally calibrated seamless musical period for that clip.
+precedence, otherwise the prepared clip repeats from zero. The subsequent5B
+extraction correction now supplies its complete native sequence and intro/loop
+metadata; it no longer repeats the truncated15-second preview. See
+`docs/native-audio-loops.md` for the source header and timing limits.
 No decoding or resource creation occurs on a repeat boundary.
 
 ## Mixed-family celebration layers (2026-12-02)

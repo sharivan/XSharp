@@ -8,7 +8,7 @@ REPO = Path(__file__).resolve().parents[1]
 PROFILES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", {0x8088A2, 0x8088CD}),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", {0x00851E, 0x008549}),
-    "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", {0x018000, 0x01802B}),
+    "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", {0x018000, 0x01802B, 0x008579}),
 }
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--rom-root", type=Path, default=REPO / "XSharp/Assets/ROMs")
@@ -33,8 +33,9 @@ for definition in json.loads(args.catalog.read_text(encoding="utf-8-sig")):
         if (address & 65535) < 32768:
             raise ValueError("Not a LoROM code address: " + text)
         offset = ((address >> 16) & 127) * 32768 + (address & 32767)
-        target = int.from_bytes(data[offset + 1:offset + 4], "little")
-        if data[offset] not in (0x22, 0x5C) or (target & 0x7FFFFF) not in {x & 0x7FFFFF for x in PROFILES[game][2]}:
+        opcode = data[offset]
+        target = ((address & 0xFF0000) | int.from_bytes(data[offset + 1:offset + 3], "little")) if opcode in (0x20, 0x4C) else int.from_bytes(data[offset + 1:offset + 4], "little")
+        if opcode not in (0x20, 0x4C, 0x22, 0x5C) or (target & 0x7FFFFF) not in {x & 0x7FFFFF for x in PROFILES[game][2]}:
             raise ValueError("Evidence is not a native queue call: " + game + " " + text)
         span = data[offset - 16:offset + 8]
         calls.append(dict(address=text, target=f"{target:06X}", spanStart=f"{address - 16:06X}",

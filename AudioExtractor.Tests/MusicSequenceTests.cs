@@ -6,6 +6,19 @@ namespace AudioExtractor.Tests;
 
 public class MusicSequenceTests
 {
+    [Fact]
+    public void EffectPriorityBytePrecedesTheEightVoicePointers()
+    {
+        var ram = new byte[65536];
+        ram[0x1000] = 0x50; // Priority, not part of the first voice pointer.
+        ram[0x1001] = 0x10; ram[0x1002] = 0x11;
+        new byte[] { 5, 2, 0, 0x21, 0x41, 0x16, 0x10, 0x15 }.CopyTo(ram, 0x1011);
+        var result = MusicSequence.ParseEffect(ram, 0x1000, 0x5B);
+        Assert.Equal(0x5B, result.Sequence);
+        Assert.Equal(3, result.IntroTicks); Assert.Equal(6, result.PeriodTicks);
+        Assert.Equal(9, result.EndTicks);
+        Assert.Throws<InvalidDataException>(() => MusicSequence.ParseEffect(ram, 65520));
+    }
     static byte[] Image(params byte[] stream)
     {
         var ram = new byte[65536];

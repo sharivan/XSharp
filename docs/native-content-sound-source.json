@@ -2554,6 +2554,40 @@
           "sha256": "19DF235335C7A59FB70753E9CA5E71F7B142C309A367EB98E2711FC4E4471090"
         }
       ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 30,
+      "name": "Dialogue Text",
+      "calls": [
+        {
+          "address": "00E714",
+          "target": "008579",
+          "spanStart": "00E704",
+          "bytes": "1FF00B2235BE0429031869018002A91E2079857AA66F2072",
+          "sha256": "C91EFE0C79DB93ABC3796DCD1CA19624510AAD5B4C969318DD7EF73E35455336"
+        }
+      ],
+      "evidenceNotes": "00E6F4..00E724 queues1E through008579 when the non-shadow text task yields with character delay greater than1 and1FB3 does not suppress its sound. Capsule text initializes shadow mode to0 at00E984."
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 91,
+      "name": "Dr Light Capsule Theme",
+      "calls": [
+        {
+          "address": "05C919",
+          "target": "01802B",
+          "spanStart": "05C909",
+          "bytes": "A5C9AD501FF01CADB21F8903D006A95B222B8001E603E603",
+          "sha256": "70AB543676B1D47F0CCBE67A1EB16A9EF2006DF806DC08F08FD4B40847C74C68"
+        }
+      ],
+      "evidenceNotes": "Actor5C requests5B through01802B when dialogue becomes visible. Common SPC header3268 stores priority50 before the eight voice pointers; its intro24 and period1536 ticks require581120 PCM frames at32040 Hz, exceeding the old15-second SFX cap."
     }
   ]
 }

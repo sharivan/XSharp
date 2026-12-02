@@ -16,6 +16,7 @@ try
     {
         Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nAudioExtractor --rom <ROM> --core <DLL> --probe-sfx <decimal ID> [--context Common|Song-15] [--repeat-every 8] [--repeat-count 8] [--probe-frames 180] [--report <JSON>]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]\nAudioExtractor --name-assets <root> [--name-map <JSON>] (rename identified SFX and update manifest/cache references)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-music [--report <JSON>] (static native voice/tempo/loop analysis; no core required)");
+        Console.WriteLine("AudioExtractor --rom <ROM> --analyze-effect <decimal ID> [--report <JSON>]\nReviewed X3 effect5B uses its native sequence loop and --effect-sequence-seconds cap (default1800), independently of the short --seconds effect cap.");
         return 0;
     }
     string? encoder = Option("--ffmpeg", Environment.GetEnvironmentVariable("XSHARP_FFMPEG") ?? "");
@@ -42,6 +43,17 @@ try
     if (args.Contains("--catalog"))
     {
         Console.WriteLine(JsonSerializer.Serialize(catalog, json));
+        return 0;
+    }
+    if (args.Contains("--analyze-effect"))
+    {
+        byte command = byte.Parse(Option("--analyze-effect"), CultureInfo.InvariantCulture);
+        var sequence = MusicSequence.ReadEffect(rom, command, []);
+        string report = JsonSerializer.Serialize(new { game = rom.Game, romSha1 = rom.Sha1, command,
+            seconds = sequence.FrameAt(sequence.EndTicks, 32040) / 32040.0, sequence }, json);
+        Console.WriteLine(report);
+        string path = Option("--report", "");
+        if (path.Length > 0) File.WriteAllText(path, report);
         return 0;
     }
     if (args.Contains("--analyze-music"))
@@ -71,9 +83,10 @@ try
     string corePath = Path.GetFullPath(Option("--core")), output = Path.GetFullPath(Option("--output"));
     bool music = args.Contains("--music"), trimLoop = !args.Contains("--no-loop-trim");
     int seconds = int.Parse(Option("--seconds", music ? "1800" : "10"), CultureInfo.InvariantCulture);
+    int effectSequenceSeconds = int.Parse(Option("--effect-sequence-seconds", "1800"), CultureInfo.InvariantCulture);
     int boot = int.Parse(Option("--boot-frames", "240")), quality = int.Parse(Option("--mp3-quality", "2"));
     string format = Option("--format", "wav").ToLowerInvariant();
-    if (seconds is < 1 or > 1800 || boot is < 60 or > 3600 || quality is < 0 or > 9 || format is not ("wav" or "flac" or "mp3"))
+    if (seconds is < 1 or > 1800 || effectSequenceSeconds is < 1 or > 1800 || boot is < 60 or > 3600 || quality is < 0 or > 9 || format is not ("wav" or "flac" or "mp3"))
         throw new ArgumentException("Invalid duration, initialization, quality or format.");
     if (format != "wav" && (encoder == null || !File.Exists(encoder)))
         throw new ArgumentException("Compressed output needs --ffmpeg.");
@@ -114,7 +127,8 @@ try
     var exportedMusic = new Dictionary<string, ExportedAudio>();
     foreach (byte id in ids)
     {
-        MusicSequence? sequence = music ? MusicSequence.Read(rom, id) : null;
+        MusicSequence? sequence = music ? MusicSequence.Read(rom, id) :
+            rom.Game == "x3" && id == 0x5B ? MusicSequence.ReadEffect(rom, id, banks) : null;
         var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte) b).Concat(banks).ToArray() : banks;
         var resources = selected.SelectMany(bank => rom.ReadBank(bank));
         if (music && !sequence!.Silent)
@@ -126,14 +140,15 @@ try
         bool heard = false;
         core.Audio = s => { audio.AddRange(s); for (int i = 0; i < s.Length; i += 2) { if (Math.Abs((int) s[i]) > 4 || Math.Abs((int) s[i + 1]) > 4) { heard = true; silent = 0; } else silent++; } };
         long plannedEnd = sequence == null || sequence.Silent ? 0 : sequence.FrameAt(sequence.EndTicks, core.SampleRate);
-        double budget = music && trimLoop ? sequence!.Silent ? 0 : Math.Min(seconds, plannedEnd / (double) core.SampleRate + (sequence.PeriodTicks > 0 ? 2 : 10)) : seconds;
+        double budget = sequence != null && trimLoop ? sequence.Silent ? 0 : Math.Min(music ? seconds : effectSequenceSeconds,
+            plannedEnd / (double) core.SampleRate + (sequence.PeriodTicks > 0 ? 2 : 10)) : seconds;
         if (!(music && sequence!.Silent))
             rom.Enqueue(core, music ? (byte) 0xFB : id);
         string end = "duration-limit";
         for (int updates = 0; updates < (int) Math.Ceiling(budget * core.Fps); updates++)
         {
             core.Run();
-            bool allowSilence = !music || sequence!.PeriodTicks == 0 && audio.Count / 2 > plannedEnd + core.SampleRate;
+            bool allowSilence = sequence == null || sequence.PeriodTicks == 0 && audio.Count / 2 > plannedEnd + core.SampleRate;
             if (allowSilence && heard && silent >= core.SampleRate)
             {
                 end = "silence";
@@ -149,7 +164,7 @@ try
         var range = WaveFile.AudibleRange(CollectionsMarshal.AsSpan(audio));
         int first = range.Start, length = range.Length;
         AudioLoop? loop = null;
-        if (music && range.Length > 0 && trimLoop)
+        if (sequence != null && range.Length > 0 && trimLoop)
         {
             int origin = (int) Math.Max(0, first - sequence!.FrameAt(sequence.FirstNoteTick, core.SampleRate));
             if (sequence.PeriodTicks > 0 && origin + plannedEnd <= audio.Count / 2)
@@ -211,6 +226,7 @@ try
         coreSampleRate = core.SampleRate,
         coreFps = core.Fps,
         seconds,
+        effectSequenceSeconds,
         bootFrames = boot,
         extraBanks = banks.Select(b => (int) b).ToArray(),
         baselinePeak = peak,
