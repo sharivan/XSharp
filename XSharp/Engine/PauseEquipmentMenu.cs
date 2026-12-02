@@ -78,11 +78,13 @@ public abstract partial class BaseEngine
     {
         if (!Paused || PauseMenu is not { } profile || Player == null)
             return;
-        if (RenderNativePauseMenu())
+        if (profile.SourceGame != null)
             return;
         if (highlightMapTextFont == null)
             return;
 
+        var layout = Stage.GetMenuLayout("pause.custom");
+        foreach (var element in layout.Elements) element.Visible = false;
         RectangleF viewport = RenderRectangle;
         float width = System.Math.Min(500, viewport.Width - 24);
         float height = System.Math.Min(350, viewport.Height - 24);
@@ -92,12 +94,12 @@ public abstract partial class BaseEngine
         float left = viewport.Left + (viewport.Width - width) / 2;
         float top = viewport.Top + (viewport.Height - height) / 2;
         var panel = new RectangleF(left, top, width, height);
-        FillRectangle(panel, profile.Panel);
+        SetEquipmentPanel("panel", panel, profile.Panel);
 
         const int rowHeight = 28;
-        void Text(string label, float y) => DrawText(label, highlightMapTextFont,
-            new RectangleF(left + 14, y, width - 28, rowHeight),
-            FontDrawFlags.Top | FontDrawFlags.Left, profile.Text);
+        int textIndex = 0;
+        void Text(string label, float y) => SetEquipmentText($"text_{textIndex++}", label,
+            new RectangleF(left + 14, y, width - 28, rowHeight), profile.Text);
 
         var campaign = PlayerInventory;
         bool hasTanks = campaign?.SubTanks.Count > 0;
@@ -134,7 +136,7 @@ public abstract partial class BaseEngine
         {
             float y = top + 104 + (i - firstRow) * rowHeight;
             if (i == selected)
-                FillRectangle(new RectangleF(left + 8, y, width - 16, rowHeight), profile.Selection);
+                SetEquipmentPanel("selection", new RectangleF(left + 8, y, width - 16, rowHeight), profile.Selection);
             Text(rows[i], y);
         }
         Text(footer, panel.Bottom - 32);

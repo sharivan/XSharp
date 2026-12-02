@@ -25,7 +25,7 @@ public sealed record X2PauseMenuView : NativePauseMenuView
 
 /// <summary>Original X2 tilemap updates adapted from $00:C838..CB04, DB=$06.
 /// Each instance owns scratch buffers; it performs no IO and requires no render/audio device.</summary>
-public sealed class X2PauseMenuRaster : INativePauseMenuRaster
+public sealed class X2PauseMenuRaster : INativePauseMenuComposition
 {
     void INativePauseMenuRaster.Render(Span<uint> pixels, NativePauseMenuView view)
     {
@@ -34,6 +34,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
     }
 
     private readonly SnesMenuPackage package;
+    private readonly NativeMenuTileOwnership ownership = new();
     private readonly byte[] vram = new byte[65536], mask = new byte[256 * 224];
     private readonly byte[][] objectProjections = new byte[16 * 8][];
 
@@ -68,6 +69,18 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
             }
         for (int weapon = 0; weapon <= 10; weapon++)
             _ = package.PreviewPalette(weapon);
+        var full = new X2PauseMenuView
+        {
+            Health = 32,
+            HealthCapacity = 32,
+            WeaponEnergy = System.Collections.Immutable.ImmutableArray.CreateRange(System.Linq.Enumerable.Repeat(28, 10)),
+            TankEnergy = [14, 14, 14, 14]
+        };
+        ownership.Prepare(Elements, element =>
+        {
+            Draw(element, full);
+            if (element.Part == NativeMenuPart.ReserveLabel) Draw(element, full with { Cursor = 11 });
+        });
     }
 
     private void Require(string name, int length)
@@ -103,6 +116,7 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
     }
     private void Put(int wordAddress, int value)
     {
+        ownership.Note(wordAddress);
         if ((uint) wordAddress > 32767)
             throw new ArgumentException("Menu tilemap address leaves VRAM.");
         vram[wordAddress * 2] = (byte) value;
@@ -125,26 +139,51 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
         Put(bar, attributes | 0x16);
     }
 
+    private bool drawAvatar;
+    private static readonly byte[] emptyObjects = MakeEmptyObjects();
+    private static byte[] MakeEmptyObjects()
+    {
+        var objects = new byte[544];
+        for (int i = 0; i < 128; i++) objects[i * 4 + 1] = 240;
+        return objects;
+    }
+    public System.Collections.Generic.IReadOnlyList<NativeMenuElement> Elements { get; } = NativeMenuElements.ForGame(10);
+
     public void Render(Span<uint> pixels, X2PauseMenuView view)
     {
+        Begin(view);
+        foreach (var element in Elements) Draw(element, view);
+        Complete(pixels, view);
+    }
+    public void Begin(NativePauseMenuView value)
+    {
+        var view = value as X2PauseMenuView ?? throw new ArgumentException("An X2 menu view is required.");
         if (view.HealthCapacity is < 16 or > 32 || view.HealthCapacity % 2 != 0 || view.Health < 0 || view.Health > view.HealthCapacity ||
             view.Lives is < 0 or > 9 || (uint) view.ArmorMask > 15 || (uint) view.ZeroPartsMask > 7 || (uint) view.Cursor > 15 || view.HdmaCursor is < -1 or > 15 || (uint) view.PreviewWeapon > 10 ||
             view.WeaponEnergy.IsDefault || view.WeaponEnergy.Length != 10 || view.TankEnergy.IsDefault || view.TankEnergy.Length != 4)
             throw new ArgumentException("Invalid native X2 menu display state.", nameof(view));
-        package.Vram.Span.CopyTo(vram);
-        Row(10, 28); // Native table index 10 is X.BUSTER; cursor index zero selects it.
-        for (int index = 0; index < 10; index++)
+        drawAvatar = false;
+        Array.Clear(vram);
+        Array.Clear(mask);
+    }
+    public void Draw(NativeMenuElement element, NativePauseMenuView value)
         {
-            int energy = view.WeaponEnergy[index];
-            if (energy is < -1 or > 28)
-                throw new ArgumentException("Invalid weapon energy.");
-            if (energy >= 0)
-                Row(index, energy);
-        }
-        // $00:C9C0: two stacked digit tiles, lives already clamped by the caller's native policy.
+        ownership.Restore(element, package.Vram.Span, vram);
+        var view = (X2PauseMenuView)value;
+        int index = element.Slot;
+        switch (element.Part)
+        {
+            case NativeMenuPart.Background: package.Vram.Span.CopyTo(vram); ownership.ClearBackground(vram); break;
+            case NativeMenuPart.Weapon:
+                int weaponEnergy = index == 10 ? 28 : view.WeaponEnergy[index];
+                if (weaponEnergy is < -1 or > 28) throw new ArgumentException("Invalid weapon energy.");
+                if (weaponEnergy >= 0) Row(index, weaponEnergy);
+                break;
+            case NativeMenuPart.Lives:
         Put(0x58B5, 0x2856 + view.Lives);
         Put(0x58D5, 0x2866 + view.Lives);
-        // $00:CA79: four HP per full bar tile, plus the optional two-HP end tile.
+                break;
+            case NativeMenuPart.Health:
         int at = 0x5912, remaining = view.Health;
         Put(at++, 0x2810);
         for (int part = 0; part < view.HealthCapacity / 4; part++)
@@ -153,21 +192,22 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
             remaining = System.Math.Max(0, remaining - 4);
         }
         Put(at, view.HealthCapacity % 4 == 0 ? 0x2816 : 0x2817 + remaining);
-        // $00:CA0E: mirrored halves of each reserve. The lower row holds the first six units.
-        for (int index = 0; index < 4; index++)
+                break;
+            case NativeMenuPart.SubTank:
         {
             int energy = view.TankEnergy[index];
             if (energy is < -1 or > 14)
                 throw new ArgumentException("Invalid reserve energy.");
             if (energy < 0)
-                continue;
+                        break;
             int tank = Word("tank-positions", index), lower = 0x20 + System.Math.Min(6, energy), upper = 0x27 + System.Math.Max(0, energy - 6);
             Put(tank, 0x2C00 | upper);
             Put(tank + 1, 0x6C00 | upper);
             Put(tank + 32, 0x2C00 | lower);
             Put(tank + 33, 0x6C00 | lower);
+                    break;
         }
-        // $00:C96C moves SUB.T between BG1 and BG2, so the selection window can dim the correct pane.
+            case NativeMenuPart.ReserveLabel:
         int labelMode = view.Cursor is >= 11 and <= 14 ? 1 : 0;
         int labelAt = Word("reserve-label-positions", labelMode), clearAt = Word("reserve-label-positions", labelMode + 1);
         foreach (byte tile in package.Manifest.Tables["reserve-label"])
@@ -175,14 +215,22 @@ public sealed class X2PauseMenuRaster : INativePauseMenuRaster
             Put(labelAt++, tile | 0x2800);
             Put(clearAt++, 0);
         }
-        byte[] bounds = SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{(view.HdmaCursor < 0 ? view.Cursor : view.HdmaCursor)}"], 2);
-        package.BuildColorMask(bounds, mask);
+                break;
+            case NativeMenuPart.Selection:
+                package.BuildColorMask(SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{(view.HdmaCursor < 0 ? view.Cursor : view.HdmaCursor)}"], 2), mask);
+                break;
+            case NativeMenuPart.Avatar: drawAvatar = true; break;
+        }
+    }
+    public void Complete(Span<uint> pixels, NativePauseMenuView value)
+    {
+        var view = (X2PauseMenuView)value;
         // $00:C534..C57A hides incomplete parts after all eight Maverick weapons;
         // the complete set remains visible. This is story inventory, not character selection.
         bool allWeapons = true;
         for (int index = 0; index < 8; index++)
             allWeapons &= view.WeaponEnergy[index] >= 0;
         int visibleParts = allWeapons && view.ZeroPartsMask != 7 ? 0 : view.ZeroPartsMask;
-        package.Render(pixels, vram, objectProjections[view.ArmorMask * 8 + visibleParts], mask, package.PreviewPalette(view.PreviewWeapon).Span);
+        package.Render(pixels, vram, drawAvatar ? objectProjections[view.ArmorMask * 8 + visibleParts] : emptyObjects, mask, package.PreviewPalette(view.PreviewWeapon).Span);
     }
 }

@@ -11,45 +11,42 @@ custom equipment menu remains available.
 
 ## Architecture and update ownership
 
-The current pause-menu elements are not `Entity` instances in the gameplay
-entity list. Menu fidelity is implemented by source-specific controllers,
-presentation data and an engine integration path:
+Menus belong to the live `Stage` as named `MenuLayout` instances. Gameplay is
+exposed as a `GameLayout` with background, foreground, actor and HUD layers. Menu
+tile grids use the same scene/block/map/tile hierarchy. See
+[Stages, layouts and interface entities](stage-layouts.md) for ownership,
+authoring, lifecycle and compatibility boundaries.
+
+Native pause menu components are `NativeMenuPartHUD` entities in the ordinary
+entity factory. Weapon rows, HP, lives, sub-tanks, avatar and game-specific parts
+submit their original tilemap/OAM operations into a shared native batch. The
+portable raster entry point remains available for testing and offline use.
+The custom equipment menu uses `MenuPanelHUD` and `MenuTextHUD` entities.
 
 | Component | Current responsibility |
 | --- | --- |
+| `Stage` / `GameLayout` / `MenuLayout` | Live content ownership, named layers, activity, visibility and input/update policy. |
+| `MenuHUD : HUD` | Interface entity lifecycle and animation clock during gameplay pause. |
 | `PauseMenuProfile` | Select native/custom presentation and layout policy. |
 | `INativePauseMenuController` | Cursor navigation and menu actions for X1/X2/X3. |
 | `NativePauseMenuClock` / `NativePauseMenuVideo` | Transition/input-sampling timing and queued visual presentation. |
-| `INativePauseMenuRaster` / `NativePauseMenuLayout` | Compose extracted tilemaps, palettes and OAM projections; adapt the composition to the viewport. |
-| `BaseEngine.NativePauseMenu` | Precache, input routing, inventory actions, texture upload/rendering and explicit snapshot integration. |
+| `INativePauseMenuComposition` / `NativePauseMenuLayout` | Batch individual HUD tile/OAM operations and adapt the composition to the viewport. |
+| `BaseEngine.NativePauseMenu` | Precache, native input routing, inventory actions and prepared texture upload. |
 
-`BaseEngine.OnFrame` advances the audio envelope and the paused-menu path
-before the world frame counter, RNG and entity controllers. An active native
-menu consumes that host update while gameplay remains frozen. The menu can
-sample mapped input during source-defined transition intervals; returning to
-gameplay resumes the ordinary preparation path exactly once. The custom
-equipment menu likewise has a separate input/drawing path. Neither path creates
-one gameplay entity per label, cursor, icon or reserve bar, and menu elements
-have no gameplay collision/proximity/respawn behavior.
+`BaseEngine.OnFrame` advances the audio envelope and paused-menu input path before
+the world frame counter and RNG. Menu HUD entities receive their own PreThink,
+Think and PostThink callbacks once per accepted interface update, including during
+pause. They are excluded from the gameplay controller/render passes. Existing
+HUDs such as `PlayerHealthHUD` retain their gameplay ownership. Native mapped-input
+sampling and resume buffering continue to be owned by the original-game clocks.
 
-Their state is saved explicitly with the engine's native-menu snapshot, rather
-than through the entity factory for each visual item. This differs from existing
-entity-based HUDs such as `X3CapsuleDialogueHUD`. Reconstructing original OAM
-objects in a raster buffer does not instantiate corresponding runtime entities.
-
-The retained original pause source also combines mechanisms: for example, X3
-`00:C6D6..C995` controls equipment navigation and `00:D113..D5B8` writes its
-presentation using DB06 tables. Text/icons/bars include background tilemap
-writes, while the X/armor presentation uses sprite/OAM data. Shared original
-sprite/task infrastructure should not be interpreted as every menu element
-being an independent gameplay actor. Title/stage-select behavior needs its own
-source audit; pause-menu evidence does not prove a universal menu architecture.
-
-A future entity-composed interface would need an explicit UI scene/update
-domain that keeps advancing during gameplay pause. Creation, animation, events
-and serialization could share engine infrastructure, with physics/collision/
-proximity optional. That unification is not implemented by the current native
-menu controller/raster architecture.
+Entity state is saved by the existing serializer. The appended stage-layout
+snapshot retains local clocks, input edges, delayed Source I/O and layout policy;
+the native-menu snapshot still retains source controller/video/transition state.
+Existing `IPauseMenuExtension` CPU raster implementations remain a compatibility
+API, rather than becoming entity-composed internally through an opaque wrapper.
+New authored interfaces can use `hud_panel`, `hud_image`, `hud_text`, `hud_button`
+and `hud_sprite` directly.
 
 ## Profile and extension policy
 

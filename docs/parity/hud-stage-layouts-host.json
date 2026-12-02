@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "recordedUtc": "2026-12-02T23:29:31.218339+00:00",
+  "scope": "Stage/menu entity lifecycle and DX9 rendering regressions; no new live-original ROM comparison.",
+  "parentCommit": "c52884fd90afd4248cf820164d6e92d22e6b7ad4",
+  "sourceHashPolicy": "UTF-8 text without BOM with universal LF newlines; binary screenshots use exact bytes.",
+  "sourceSha256": {
+    "XSharp/Engine/BaseEngine.cs": "DE8296E10C9EA7E23DAB7913665942A2B0924061485450E52A261B3A94D29F2D",
+    "XSharp/Engine/HUDLayouts.cs": "2327F7FF1B5A130A6714AD10F1AF8282078DA342E5EC61FB3042FB492CD1A1AC",
+    "XSharp/Engine/Stages/Stage.cs": "704B5F62A70D4C78F87110BAE7053271D1B7BC434360194C24BAEE1717F1EC02",
+    "XSharp/Engine/Stages/MenuLayout.cs": "BAD5D3322DFF69E2A76FD3D94E7966B58710DFA5659885959BF48E44A0229B6D",
+    "XSharp/Engine/Stages/InterfaceTileLayout.cs": "C6A5307B12C48DB05BB8EDCEEDF81C16B2F8F4E32E4B23B97EAB9645C1FB9EB3",
+    "XSharp/Engine/Entities/HUD/MenuHUD.cs": "BC99B2F52D2BE86459FB3A9C856CE3FBEC4975DBE1D0E1BD74D99259E919ED3E",
+    "XSharp/Engine/IO/EntityOutputSystem.cs": "EB39926174756A64A9B7446B2C8129AD0657E8CB4ACB9E9F0028134A4381F7F0",
+    "XSharpShared/Engine/Menus/NativePauseMenuComposition.cs": "81EE91448829187598263A253F274418C71C40E3F9AB7CE7772949D69A77BDEC",
+    "XSharpDX9/Engine/DX9Engine.cs": "52C00DD37644A0CE085EF09E6F3DE14182A7D1732D24EC5E380B1406A9472227",
+    "tests/XSharp.LevelSmoke/HUDLayoutSmoke.cs": "085F91022060396B9269EE26AF4DC44338E498DB5DABB9E980D2B3D1C80BE485",
+    "tests/XSharp.LevelSmoke/NativePauseMenuSmoke.cs": "BCFC217AEAE98B2A9EDB9FA0F58C274E061975E9F864A2E1B9D3369E59C126F4"
+  },
+  "engineTests": {
+    "passed": 5520,
+    "skippedExisting": 34,
+    "failed": 0,
+    "trx": "XSharp.Tests/TestResults/hud-stage-layouts-full.trx"
+  },
+  "focusedMenuTests": {
+    "passed": 1328,
+    "failed": 0
+  },
+  "hosts": [
+    {
+      "name": "authored",
+      "result": {
+        "hudLayout": true,
+        "entityCount": 5,
+        "typedDefinition": true,
+        "backgroundImagePrecached": true,
+        "animatedSprite": true,
+        "sharedTileHierarchy": true,
+        "localOutputs": true,
+        "independentClock": true,
+        "frozenGameplayRng": true,
+        "saveLoad": true,
+        "deviceReset": true,
+        "backgroundPixelChecked": true,
+        "imageBoundsChecked": true,
+        "muted": true
+      },
+      "screenshotSha256": "C60620A25D840F9B92933F8689BFF237B8763DDA52B091513894207F35D1F425"
+    },
+    {
+      "name": "custom",
+      "result": {
+        "pauseEquipment": true,
+        "packaged": false,
+        "simulationFrozen": true,
+        "pressedEdgeOnly": true,
+        "weapon": "spark",
+        "ammo": 5,
+        "refillStateRoundTrip": true
+      },
+      "screenshotSha256": "45DC71FBF33F4ED83633134341EEE945C5DD41C726C6E5CC5E08A738CF31A99C"
+    },
+    {
+      "name": "X1",
+      "result": {
+        "nativePause": "X1",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "BFB5EEC8752F7E0460C83AE4048BCC0982415A1E45D2B4DF3A8F9BE0C9009967"
+    },
+    {
+      "name": "X2",
+      "result": {
+        "nativePause": "X2",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "6C82B122EE3004E1006B2575E172ED98CAC7AB50EA8EC48273795150C452DE2A"
+    },
+    {
+      "name": "X3",
+      "result": {
+        "nativePause": "X3",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": true,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "A294F81C2E461C9E0C152B7E886940CB5291086375231DE5D09FFFAAF8A8E9D1"
+    }
+  ],
+  "reproduction": {
+    "project": "tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj",
+    "level": "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "checkpoint": 0,
+    "flags": [
+      "--hud-layout",
+      "--pause-equipment",
+      "--native-pause-x1",
+      "--native-pause-x2",
+      "--native-pause-x3"
+    ],
+    "notes": "Run flags individually; mount X1/X2/X3 asset packages, use a prepared content root, and pass --capture for GPU pixel checks. The host mutes NAudio outputs."
+  },
+  "limits": [
+    "Legacy IPauseMenuExtension CPU-raster providers remain a compatibility API.",
+    "Title/stage-select game flows and multiple simultaneous gameplay physics worlds are not implemented by this milestone.",
+    "Custom tile resource owners must rebuild their resources after device recreation."
+  ]
+}

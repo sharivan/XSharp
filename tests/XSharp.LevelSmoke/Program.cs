@@ -37,6 +37,7 @@ internal static class Program
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
                 PrepareFlamer = args.Contains("--flamer"),
                 PrepareScripts = args.Contains("--scripting"),
+                PrepareMenuLayout = args.Contains("--hud-layout"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
                 PrepareCapsuleOverlay = args.Contains("--capsule-overlay"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
@@ -190,6 +191,8 @@ internal static class Program
                 return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath, nativeMenuGame);
             if (args.Contains("--console") || args.Contains("--console-interactive"))
                 return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
+            if (args.Contains("--hud-layout"))
+                return HUDLayoutSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath);
             if (args.Contains("--scripting"))
                 return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--player-capture"))
@@ -1415,6 +1418,7 @@ internal static class Program
         public bool PrepareCapsuleParticle { get; init; }
         public bool PrepareCapsuleWorld { get; init; }
         public bool PrepareCapsuleAudio { get; init; }
+        public bool PrepareMenuLayout { get; init; }
         public bool PrepareScripts
         {
             get; init;
@@ -1431,6 +1435,7 @@ internal static class Program
         {
             Loaded++;
             inner.OnLoaded(engine);
+            if (PrepareMenuLayout) HUDLayoutSmoke.Prepare(engine);
             if (PrepareCapsuleOverlay)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleOverlayEffect>();
             if (PrepareCapsuleHologram)

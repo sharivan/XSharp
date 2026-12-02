@@ -22,9 +22,10 @@ public sealed record X1PauseMenuView : NativePauseMenuView
 
 /// <summary>USA X1 $80:CA96..CDB6 tilemap operations, with original DB=$86 data.
 /// This compositor requires no ROM, audio backend, engine or device.</summary>
-public sealed class X1PauseMenuRaster : INativePauseMenuRaster
+public sealed class X1PauseMenuRaster : INativePauseMenuComposition
 {
     private readonly SnesMenuPackage package;
+    private readonly NativeMenuTileOwnership ownership = new();
     private readonly byte[] vram = new byte[65536], mask = new byte[256 * 224];
     public X1PauseMenuRaster(SnesMenuPackage package)
     {
@@ -45,6 +46,17 @@ public sealed class X1PauseMenuRaster : INativePauseMenuRaster
             Require($"window-{cursor}", 32);
         for (int armor = 0; armor < 16; armor++)
             _ = package.ArmorObjects(armor);
+        var full = new X1PauseMenuView
+        {
+            Health = 32,
+            HealthCapacity = 32,
+            WeaponEnergy = System.Collections.Immutable.ImmutableArray.CreateRange(System.Linq.Enumerable.Repeat(28, 8)),
+            TankEnergy = [14, 14, 14, 14]
+        };
+        ownership.Prepare(Elements, element =>
+        {
+            Draw(element, full);
+        });
     }
     private void Require(string name, int length)
     {
@@ -58,6 +70,7 @@ public sealed class X1PauseMenuRaster : INativePauseMenuRaster
     }
     private void Put(int word, int value)
     {
+        ownership.Note(word);
         if ((uint) word > 32767)
             throw new ArgumentException("X1 menu word leaves VRAM.");
         vram[word * 2] = (byte) value;
@@ -85,24 +98,51 @@ public sealed class X1PauseMenuRaster : INativePauseMenuRaster
         view as X1PauseMenuView ?? throw new ArgumentException("An X1 menu view is required."));
     }
 
+    private bool drawAvatar;
+    private static readonly byte[] emptyObjects = MakeEmptyObjects();
+    private static byte[] MakeEmptyObjects()
+    {
+        var objects = new byte[544];
+        for (int i = 0; i < 128; i++) objects[i * 4 + 1] = 240;
+        return objects;
+    }
+    public System.Collections.Generic.IReadOnlyList<NativeMenuElement> Elements { get; } = NativeMenuElements.ForGame(8);
+
     public void Render(Span<uint> pixels, X1PauseMenuView view)
     {
+        Begin(view);
+        foreach (var element in Elements) Draw(element, view);
+        Complete(pixels, view);
+    }
+    public void Begin(NativePauseMenuView value)
+    {
+        var view = value as X1PauseMenuView ?? throw new ArgumentException("An X1 menu view is required.");
         if (view.HealthCapacity is < 16 or > 32 || view.HealthCapacity % 2 != 0 || view.Health < 0 || view.Health > view.HealthCapacity ||
             view.Lives is < 0 or > 9 || (uint) view.ArmorMask > 15 || (uint) view.Cursor > 13 || (uint) view.PreviewWeapon > 8 ||
             view.WeaponEnergy.IsDefault || view.WeaponEnergy.Length != 8 || view.TankEnergy.IsDefault || view.TankEnergy.Length != 4)
             throw new ArgumentException("Invalid native X1 menu display state.");
-        package.Vram.Span.CopyTo(vram);
-        Row(8, 28);
-        for (int index = 0; index < 8; index++)
+        drawAvatar = false;
+        Array.Clear(vram);
+        Array.Clear(mask);
+    }
+    public void Draw(NativeMenuElement element, NativePauseMenuView value)
         {
-            int energy = view.WeaponEnergy[index];
-            if (energy is < -1 or > 28)
-                throw new ArgumentException("Invalid native weapon energy.");
-            if (energy >= 0)
-                Row(index, energy);
-        }
+        ownership.Restore(element, package.Vram.Span, vram);
+        var view = (X1PauseMenuView)value;
+        int index = element.Slot;
+        switch (element.Part)
+        {
+            case NativeMenuPart.Background: package.Vram.Span.CopyTo(vram); ownership.ClearBackground(vram); break;
+            case NativeMenuPart.Weapon:
+                int weaponEnergy = index == 8 ? 28 : view.WeaponEnergy[index];
+                if (weaponEnergy is < -1 or > 28) throw new ArgumentException("Invalid native weapon energy.");
+                if (weaponEnergy >= 0) Row(index, weaponEnergy);
+                break;
+            case NativeMenuPart.Lives:
         Put(0x5AD9, 0x08E0 + view.Lives);
         Put(0x5AF9, 0x08F0 + view.Lives);
+                break;
+            case NativeMenuPart.Health:
         int healthAt = 0x5B0B, health = view.Health;
         Put(healthAt++, 0x0882);
         for (int part = 0; part < view.HealthCapacity / 4; part++)
@@ -111,22 +151,32 @@ public sealed class X1PauseMenuRaster : INativePauseMenuRaster
             health = System.Math.Max(0, health - 4);
         }
         Put(healthAt, view.HealthCapacity % 4 == 0 ? 0x4882 : 0x0899 + health);
+                break;
+            case NativeMenuPart.SubTank:
+                {
         if (!view.DisplayedTankEnergy.IsDefaultOrEmpty && view.DisplayedTankEnergy.Length != 4)
             throw new ArgumentException("Invalid X1 displayed reserve slots.");
-        for (int index = 0; index < 4; index++)
-        {
             int energy = view.DisplayedTankEnergy.IsDefaultOrEmpty ? view.TankEnergy[index] : view.DisplayedTankEnergy[index];
             if (energy is < -1 or > 14)
                 throw new ArgumentException("Invalid native reserve energy.");
             if (energy < 0)
-                continue;
+                        break;
             int tank = Word("tank-positions", index), upper = 0x1889 + System.Math.Max(0, energy - 6), lower = 0x1892 + System.Math.Min(6, energy);
             Put(tank, upper);
             Put(tank + 1, upper | 0x4000);
             Put(tank + 32, lower);
             Put(tank + 33, lower | 0x4000);
+                    break;
         }
+            case NativeMenuPart.Selection:
         package.BuildColorMask(SnesHdmaTable.Decode(package.Manifest.Tables[$"window-{view.Cursor}"], 2), mask);
-        package.Render(pixels, vram, package.ArmorObjects(view.ArmorMask).Span, mask, package.PreviewPalette(view.PreviewWeapon).Span);
+                break;
+            case NativeMenuPart.Avatar: drawAvatar = true; break;
+    }
+}
+    public void Complete(Span<uint> pixels, NativePauseMenuView value)
+    {
+        var view = (X1PauseMenuView)value;
+        package.Render(pixels, vram, drawAvatar ? package.ArmorObjects(view.ArmorMask).Span : emptyObjects, mask, package.PreviewPalette(view.PreviewWeapon).Span);
     }
 }

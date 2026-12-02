@@ -40,7 +40,7 @@ public abstract partial class Layout(int sceneRowCount, int sceneColCount) : IRe
                 row = 0;
                 col = 0;
             }
-            else if (col == layout.SceneColCount)
+            else if (col + 1 == layout.SceneColCount)
             {
                 row++;
                 col = 0;

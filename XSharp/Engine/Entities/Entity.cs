@@ -27,6 +27,9 @@ public abstract class Entity : IIndexedNamedFactoryItem
 {
     public static BaseEngine Engine => BaseEngine.Engine;
 
+    protected virtual long LifecycleFrame => Engine.FrameCounter;
+    internal long LifecycleFrameNumber => LifecycleFrame;
+
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>
     public virtual int ControllerPriority => 0;
 
@@ -868,7 +871,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         if (!Alive || MarkedToRemove)
             return;
 
-        if (frameToKill > 0 && Engine.FrameCounter >= frameToKill)
+        if (frameToKill > 0 && LifecycleFrame >= frameToKill)
         {
             frameToKill = -1;
             Kill();
@@ -1039,7 +1042,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     public void KillOnNextFrame()
     {
-        KillOnFrame(Engine.FrameCounter + 1);
+        KillOnFrame(LifecycleFrame + 1);
     }
 
     public void KillOnFrame(long frameNumber)
@@ -1052,7 +1055,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         Direction = DefaultDirection;
         FrameCounter = 0;
         KilledOnOffscreen = false;
-        SpawnFrame = Engine.FrameCounter;
+        SpawnFrame = LifecycleFrame;
         Spawning = true;
         CheckTouchingEntities = true;
         frameToKill = -1;

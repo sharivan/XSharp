@@ -1274,6 +1274,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (nativePausePackage != null)
             PrecacheNativePauseMenu();
+        PrecacheHUDLayoutImages();
     }
 
     public void SetCheckpoint(Checkpoint value, int objectTile = -1, int backgroundTile = -1, int palette = -1)
@@ -1456,6 +1457,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void ClearEntities()
     {
+        liveStage?.Clear();
         Entities.Clear();
         aliveEntities.Clear();
 
@@ -2052,7 +2054,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-                if (entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
+                if (entity is not MenuHUD && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();
             InitializeLateSpawns(CanUpdate);
             return;
@@ -2087,7 +2089,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            if (entity is not MenuHUD && entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         InitializeLateSpawns(CanUpdate);
     }
@@ -2097,7 +2099,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
+            if (entity is not MenuHUD && entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         InitializeLateSpawns(CanUpdate, afterCamera: true);
     }
@@ -2156,19 +2158,29 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (PauseMenu?.SourceGame != null)
             {
                 if (AdvanceNativePauseInput(keys))
+                {
+                    AdvanceHUDLayouts(keys);
                     return false;
+                }
             }
             else
             {
                 menuPlayer.PushKeys(keys);
                 UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
+                AdvanceHUDLayouts(keys);
                 return false;
             }
         }
 
         if (TryOpenNativePauseFromInput(keys))
+        {
+            AdvanceHUDLayouts(keys);
             return false;
+        }
 
+        AdvanceHUDLayouts(keys);
+        if (Stage.Gameplay is { Active: false } or { UpdatesEnabled: false }) return false;
+        if (Stage.Gameplay is { ReceivesInput: false }) keys = Keys.NONE;
         RNG.NextValue();
 
         if (Player != null)
@@ -2225,8 +2237,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!loadingLevel)
         {
             foreach (var added in spawnedEntities)
-                CompleteEntitySpawn(added);
+                if (added is not MenuHUD) CompleteEntitySpawn(added);
+            var pendingMenus = spawnedEntities.OfType<MenuHUD>().ToArray();
             spawnedEntities.Clear();
+            foreach (var pendingMenu in pendingMenus) spawnedEntities.Add(pendingMenu);
 
             Player?.PushKeys(keys);
 
@@ -2251,7 +2265,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     {
                         if (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
                         {
-                            if (entity != Camera)
+                            if (entity is not MenuHUD && entity != Camera)
                                 entity.PreThink();
                         }
                     }
@@ -2265,7 +2279,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera)
+                        if (entity is not MenuHUD && entity != Camera)
                             entity.PreThink();
                     }
 
@@ -2307,6 +2321,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Vector GetDrawScale()
     {
+        if (renderingMenuLayout != null)
+        {
+            var canvas = renderingMenuLayout.Canvas;
+            return ((float)StageSize.X / canvas.Width, (float)StageSize.Y / canvas.Height);
+        }
         var scaleX = StageSize.X / Camera.Width;
         var scaleY = StageSize.Y / Camera.Height;
         return (scaleX, scaleY);
@@ -2321,6 +2340,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Vector2 WorldVectorToScreen(Vector v, bool transform = true)
     {
+        if (renderingMenuLayout != null)
+        {
+            if (!transform) return v.ToVector2();
+            var point = renderingMenuLayout.ToScreen((float)v.X, (float)v.Y, 0, 0);
+            return new(point.Left, point.Top);
+        }
         var drawScale = transform ? GetDrawScale() : (1, 1);
         return ((v.RoundToFloor() - RenderCameraLeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToVector2();
     }
@@ -2349,6 +2374,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public RectangleF WorldBoxToScreen(Box box, bool transform = true)
     {
+        if (renderingMenuLayout != null && !transform) return box.ToRectangleF();
+        if (renderingMenuLayout != null)
+            return renderingMenuLayout.ToScreen((float)box.LeftTop.X, (float)box.LeftTop.Y, (float)box.Width, (float)box.Height);
         var drawScale = transform ? GetDrawScale() : (1, 1);
         return ((box.LeftTopOrigin().RoundOriginToFloor() - RenderCameraLeftTop.RoundToFloor()) * drawScale + (transform ? DrawBox.LeftTop : (0, 0))).ToRectangleF();
     }
@@ -2478,9 +2506,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return (background ? (Layout) World.BackgroundLayout : World.ForegroundLayout).GetMapByID(mapId)
             ?? throw new ArgumentOutOfRangeException(nameof(mapId));
     }
-    public LevelResourceState CurrentResourceState { get; private set;
+    public LevelResourceState CurrentResourceState
+    {
+        get; private set;
     }
-    public ushort CurrentStage { get; private set;
+    public ushort CurrentStage
+    {
+        get; private set;
     }
     public Levels.LevelDefinition CurrentLevelDefinition
     {
@@ -2950,6 +2982,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void DisposeDevice()
     {
         DisposeNativePauseMenuTexture();
+        DisposeHUDLayoutImages();
         foreach (var spriteSheet in spriteSheets)
             DisposeResource(spriteSheet);
 
@@ -2966,6 +2999,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         precachedPalettes.Clear();
         precachedPalettesByName.Clear();
 
+        liveStage?.OnDisposeDevice();
         World?.OnDisposeDevice();
 
         DisposeResource(whitePixelTexture);
@@ -3082,16 +3116,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (!RenderGigaColorWorld())
             {
-                if (!Editing && drawBackground)
+                if (!Editing && drawBackground && GameplayLayerVisible("background"))
                 {
                     World.RenderBackground(0);
                     World.RenderBackground(1);
                 }
 
-                if (drawDownLayer)
+                if (drawDownLayer && GameplayLayerVisible("foreground"))
                     World.RenderForeground(0);
 
-                if (drawSprites)
+                if (drawSprites && GameplayLayerVisible("actors"))
                 {
                     // Render down layer sprites
                     foreach (var sprite in sprites[0])
@@ -3111,10 +3145,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     }
                 }
 
-                if (drawUpLayer)
+                if (drawUpLayer && GameplayLayerVisible("foreground"))
                     World.RenderForeground(1);
 
-                if (drawSprites)
+                if (drawSprites && GameplayLayerVisible("actors"))
                 {
                     // Render up layer sprites
                     foreach (var sprite in sprites[1])
@@ -3143,7 +3177,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             for (int i = layer.Count - 1; i >= 0; i--)
             {
                 var hud = layer[i];
-                hud.Render(this);
+                if (hud is not MenuHUD && GameplayLayerVisible("hud")) hud.Render(this);
             }
         }
 
@@ -3166,7 +3200,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
+                        if (entity is not MenuHUD && entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
                             CompleteEntityPostThink(entity);
                     }
                 }
@@ -3191,7 +3225,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
-                foreach (var entity in aliveEntities.Where(entity => entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
+                foreach (var entity in aliveEntities.Where(entity => entity is not MenuHUD && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
                     if (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
                         CompleteEntityPostThink(entity);
             }
@@ -3199,7 +3233,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             foreach (var layer in huds)
             {
                 foreach (var hud in layer)
-                    hud.PostThink();
+                    if (hud is not MenuHUD) hud.PostThink();
             }
         }
 
@@ -3461,6 +3495,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         RenderPauseEquipmentMenu();
+        liveStage?.RenderInterfaces(this);
 
         // Host notifications remain visible over full-screen native pause menus.
         if (infoMessage != null)
@@ -3901,12 +3936,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossBattle = serializer.ReadBool();
         BossIntroducing = serializer.ReadBool();
 
+        string stageLayoutsState = null;
         string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
-            if (extension == "xsharp-console:v1")
+            if (extension == "xsharp-stage-layouts:v1")
+                stageLayoutsState = payload;
+            else if (extension == "xsharp-console:v1")
                 consoleState = payload;
             else if (extension == "xsharp-player-armor:v1")
                 armorRuntimeState = payload;
@@ -3938,6 +3976,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             nativePauseMusic.Reset();
             ApplyNativePauseMusicGain();
         }
+        if (stageLayoutsState != null)
+            RestoreStageLayouts(stageLayoutsState);
         if (consoleState != null)
             RestoreConsoleSnapshot(consoleState);
         if (outputState != null)
@@ -4163,6 +4203,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-outputs:v1", false);
             serializer.WriteString(levelOutputSystem.Capture(), false);
+        }
+        if (CaptureStageLayouts() is { } stageLayouts)
+        {
+            serializer.WriteString("xsharp-stage-layouts:v1", false);
+            serializer.WriteString(stageLayouts, false);
         }
         if (CaptureNativePauseMenuSnapshot() is { } nativeMenuState)
         {
@@ -5468,7 +5513,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         entity.Cleanup();
         entity.Alive = false;
         entity.Dead = true;
-        entity.DeathFrame = FrameCounter;
+        entity.DeathFrame = entity.LifecycleFrameNumber;
 
         aliveEntities.Remove(entity);
 

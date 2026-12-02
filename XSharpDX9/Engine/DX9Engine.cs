@@ -709,7 +709,7 @@ public class DX9Engine : BaseEngine
         float y = rect.Top;
 
         var matScaling = DX9Matrix.Scaling(rect.Width, rect.Height, 1);
-        var matTranslation = DX9Matrix.Translation(x, y + 1, 0);
+        var matTranslation = DX9Matrix.Translation(x, y, 0);
         DX9Matrix matTransform = matScaling * matTranslation;
 
         sprite.Begin(SpriteFlags.AlphaBlend);
@@ -799,8 +799,11 @@ public class DX9Engine : BaseEngine
             PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, FadingControl.FadingColor.ToVector4());
         }
 
-        var matScaling = DX9Matrix.Scaling(1, 1, 1);
-        var matTranslation = DX9Matrix.Translation(-1 * (float) destBox.Width * 0.5F, +1 * (float) destBox.Height * 0.5F, 1);
+        // The prepared quad covers StageSize. Scale it to the requested rectangle
+        // and anchor it in the stage viewport; smaller HUD images must not draw a
+        // full-screen quad or ignore their destination origin.
+        var matScaling = DX9Matrix.Scaling((float) (destBox.Width / StageSize.X), (float) (destBox.Height / StageSize.Y), 1);
+        var matTranslation = DX9Matrix.Translation((float) (destBox.Left - StageSize.X / 2), (float) (StageSize.Y / 2 - destBox.Top), 1);
         DX9Matrix matTransform = matScaling * matTranslation;
 
         Device.SetTransform(TransformState.World, matTransform);

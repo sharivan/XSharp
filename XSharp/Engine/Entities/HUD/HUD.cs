@@ -10,6 +10,8 @@ public abstract class HUD : Sprite
         set;
     }
 
+    protected virtual Vector ScreenOrigin => Engine.Camera?.LeftTop ?? Vector.NULL_VECTOR;
+
     protected HUD()
     {
     }
@@ -27,6 +29,6 @@ public abstract class HUD : Sprite
     {
         base.OnPostThink();
 
-        Origin = Engine.Camera.LeftTop + Offset;
+        Origin = ScreenOrigin + Offset;
     }
 }

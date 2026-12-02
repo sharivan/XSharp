@@ -46,6 +46,8 @@ public sealed class EntityOutputSystem
     }
 
     private readonly BaseEngine engine;
+    private readonly Func<long> frameClock;
+    private long CurrentFrame => frameClock?.Invoke() ?? engine.FrameCounter;
     private readonly List<LevelOutputConnection> connections = [];
     private readonly List<Pending> pending = [];
     private readonly HashSet<Guid> legacyConsumed = [];
@@ -73,10 +75,13 @@ public sealed class EntityOutputSystem
     public int IsolatedCount => isolated.Count + manualFaults.Count;
     public bool HasState => connections.Count != 0 || pending.Count != 0 || propertyLinks.Count != 0 || authored.Count != 0 || manualFaults.Count != 0 || warnings.Count != 0 || identities.Count != 0;
 
-    public EntityOutputSystem(BaseEngine engine)
+    public EntityOutputSystem(BaseEngine engine) : this(engine, null, null) { }
+
+    public EntityOutputSystem(BaseEngine engine, Func<long> frameClock, Func<Entity, bool> scope = null)
     {
         this.engine = engine;
-        Selector = new(engine, id => authored.TryGetValue(id, out var entity) ? entity : null);
+        this.frameClock = frameClock;
+        Selector = new(engine, id => authored.TryGetValue(id, out var entity) ? entity : null, scope);
     }
 
     public void Configure(IEnumerable<LevelOutputConnection> definitions)
@@ -289,7 +294,7 @@ public sealed class EntityOutputSystem
         // relay rearming adds0.001s beyond its longest output, even at that cap.
         if (!double.IsFinite(delay) || delay < 0 || delay > 86400 + 1.0 / Consts.TICKRATE)
             throw new InvalidDataException("Invalid entity I/O delay.");
-        return checked(engine.FrameCounter + (long) System.Math.Ceiling(delay * Consts.TICKRATE));
+        return checked(CurrentFrame + (long)System.Math.Ceiling(delay * Consts.TICKRATE));
     }
 
     /// <summary>Source CEventQueue::CancelEvents: cancel queued events emitted
@@ -387,14 +392,14 @@ public sealed class EntityOutputSystem
 
     public void Drain()
     {
-        if (budgetFrame != engine.FrameCounter)
+        if (budgetFrame != CurrentFrame)
         {
-            budgetFrame = engine.FrameCounter;
+            budgetFrame = CurrentFrame;
             budget = 256;
         }
         while (budget > 0)
         {
-            var call = pending.Where(p => p.Frame <= engine.FrameCounter).OrderBy(p => p.Frame).ThenBy(p => p.Order).FirstOrDefault();
+            var call = pending.Where(p => p.Frame <= CurrentFrame).OrderBy(p => p.Frame).ThenBy(p => p.Order).FirstOrDefault();
             if (call == null)
                 return;
             pending.Remove(call);
@@ -457,14 +462,14 @@ public sealed class EntityOutputSystem
             if (generation != currentGeneration)
                 return;
         }
-        if (pending.Any(p => p.Frame <= engine.FrameCounter) && warnedFrame != engine.FrameCounter)
+        if (pending.Any(p => p.Frame <= CurrentFrame) && warnedFrame != CurrentFrame)
         {
-            warnedFrame = engine.FrameCounter;
-            foreach (var id in pending.Where(p => p.Frame <= engine.FrameCounter).Select(p => p.Connection).Distinct().ToArray())
+            warnedFrame = CurrentFrame;
+            foreach (var id in pending.Where(p => p.Frame <= CurrentFrame).Select(p => p.Connection).Distinct().ToArray())
             {
                 if (id == Guid.Empty)
                 {
-                    pending.RemoveAll(p => p.Connection == Guid.Empty && p.Frame <= engine.FrameCounter);
+                    pending.RemoveAll(p => p.Connection == Guid.Empty && p.Frame <= CurrentFrame);
                     WarnOnce("direct-budget", "Direct entity input execution budget reached; possible output cycle.");
                 }
                 else
@@ -482,7 +487,7 @@ public sealed class EntityOutputSystem
         CurrentContext = context;
         try
         {
-            action();
+            engine.WithEntityOutputs(this, action);
         }
         finally { if (generation == before) CurrentContext = previous; }
     }

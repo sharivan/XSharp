@@ -5,6 +5,7 @@ using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -73,10 +74,22 @@ internal static class NativePauseMenuSmoke
         }
         Require(music.Playing && music.Volume == 0.73f && music.TransitionGain == 1, "Music did not restore the configured volume.");
         Require(music is NAudioSoundChannel { Muted: true, OutputVolume: 0 }, "The music test became audible.");
-        Console.WriteLine(JsonSerializer.Serialize(new { nativePauseMusic = true, game = engine.PauseMenu.SourceGame.ToString(),
-            closingUpdates, gainAtVisualReturn, heldGain = 102 / 254f, finalGain = music.TransitionGain,
-            progressiveAttenuation = true, independentAudioClock = true, musicOnlyMixing = true, pausedSaveLoad = true,
-            frozenSimulation = true, preservedUserVolume = true, muted = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            nativePauseMusic = true,
+            game = engine.PauseMenu.SourceGame.ToString(),
+            closingUpdates,
+            gainAtVisualReturn,
+            heldGain = 102 / 254f,
+            finalGain = music.TransitionGain,
+            progressiveAttenuation = true,
+            independentAudioClock = true,
+            musicOnlyMixing = true,
+            pausedSaveLoad = true,
+            frozenSimulation = true,
+            preservedUserVolume = true,
+            muted = true
+        }));
         return 0;
     }
     public static int RunDemoDefault(BaseEngine engine, Action<XSharp.Engine.Keys> input, Action<Action?> beforePresent)
@@ -768,6 +781,24 @@ internal static class NativePauseMenuSmoke
         Require(engine.NativePausePhase == NativePauseMenuPhase.Active, "Native opening clock did not finish.");
         Require(engine.FrameCounter == beforePauseFrame && engine.RNG.Value == beforePauseRng && player.Origin == beforePausePosition,
             "Native pause entry advanced the stage simulation.");
+        var menuLayout = engine.Stage.GetMenuLayout("pause.native");
+        var menuEntities = menuLayout.Elements.OfType<NativeMenuPartHUD>().ToArray();
+        Require(menuEntities.Length >= 19 && menuEntities.All(entity => entity.Alive && entity.FrameCounter == menuLayout.Frame),
+            "Native menu components did not use the interface entity lifecycle.");
+        long interfaceFrame = menuLayout.Frame;
+        Tick(XSharp.Engine.Keys.NONE);
+        Require(menuLayout.Frame == interfaceFrame + 1 && menuEntities.All(entity => entity.FrameCounter == menuLayout.Frame),
+            "Menu entities did not advance exactly once during gameplay pause.");
+        var pixelsField = typeof(BaseEngine).GetField("nativePausePixels", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var completePixels = ((uint[])pixelsField.GetValue(engine)!).ToArray();
+        var lives = menuEntities.Single(entity => entity.Part == NativeMenuPart.Lives);
+        lives.Visible = false;
+        Tick(XSharp.Engine.Keys.NONE);
+        Require(!completePixels.SequenceEqual((uint[])pixelsField.GetValue(engine)!), "Hiding the lives entity did not change the composed menu.");
+        lives.Visible = true;
+        Tick(XSharp.Engine.Keys.NONE);
+        Require(completePixels.SequenceEqual((uint[])pixelsField.GetValue(engine)!), "Showing the lives entity did not restore native menu pixels.");
+
         long frame = engine.FrameCounter;
         var rng = engine.RNG.Value;
         var position = engine.Player.Origin;

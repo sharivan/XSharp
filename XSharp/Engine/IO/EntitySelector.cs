@@ -20,10 +20,12 @@ public sealed class EntitySelector
 
     private readonly BaseEngine engine;
     private readonly Func<Guid, Entity> resolveAuthored;
-    internal EntitySelector(BaseEngine engine, Func<Guid, Entity> resolveAuthored)
+    private readonly Func<Entity, bool> scope;
+    internal EntitySelector(BaseEngine engine, Func<Guid, Entity> resolveAuthored, Func<Entity, bool> scope = null)
     {
         this.engine = engine;
         this.resolveAuthored = resolveAuthored;
+        this.scope = scope;
     }
 
     public static bool IsProcedural(string name)
@@ -53,7 +55,7 @@ public sealed class EntitySelector
 
     internal bool CanTarget(Entity entity)
     {
-        return Exists(entity) && !entity.MarkedToRemove;
+        return Exists(entity) && !entity.MarkedToRemove && (scope == null || scope(entity));
     }
 
     public Entity FindFirst(string selector, EntityIOContext context = default, bool classFallback = false)

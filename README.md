@@ -4,6 +4,8 @@
 
 This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
+The [stage/layout architecture](docs/stage-layouts.md) groups gameplay and entity-composed menus in one live stage. Menu layouts reuse scene/block/map/tile grids and update HUD entities on their own clock during gameplay pause. An [authored menu example](Examples/MenuLayouts/README.md) uses typed HUD classnames and local Source-style outputs.
+
 Since November 2026, this project has utilized GPT/Codex to accelerate its development, a resource that proved indispensable, particularly in analyzing the original games, such as by accurately replicating the behavior of enemies and bosses, as well as reproducing various nuances of the games' physics.
 
 Current production entry points load **imported level assets without a ROM**.

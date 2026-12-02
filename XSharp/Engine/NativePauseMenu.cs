@@ -182,6 +182,9 @@ public abstract partial class BaseEngine
     {
         if (PauseMenu?.SourceGame is not { } source || !paused || Player == null)
             return false;
+        var menuLayout = Stage.GetMenuLayout("pause.native");
+        if (!menuLayout.UpdatesEnabled) return true;
+        if (!menuLayout.ReceivesInput) keys = Keys.NONE;
         EnsureNativePauseClock(source);
         nativePauseVideo ??= new(new(GetNativePauseView(), nativePauseClock.ShowsEquipment, nativePauseClock.Brightness),
             new(GetNativePauseView(), nativePauseClock.ShowsEquipment, nativePauseClock.Brightness));
@@ -243,6 +246,7 @@ public abstract partial class BaseEngine
         PrepareNativePauseViewport();
         nativePauseRaster.Render(nativePausePixels, NewNativePauseView(source));
         UploadNativePausePixels();
+        EnsureNativeMenuLayout();
         PrecacheNativeSoundContext(source);
         lastNativePauseView = null;
     }
@@ -415,12 +419,14 @@ public abstract partial class BaseEngine
         var view = nativePauseVideo?.Front.View ?? GetNativePauseView();
         bool changed = pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment") ||
             brightness != lastNativePauseBrightness || lastNativePauseLayout != PauseMenu.NativeLayout || !view.VisuallyEquals(lastNativePauseView);
-        if (changed)
+        int entityRevision = NativeMenuEntityRevision();
+        if (changed || entityRevision != lastNativeMenuEntityRevision)
         {
-            nativePauseRaster.Render(nativePausePixels, view);
+            ComposeNativeMenuEntities(view);
             RenderPauseMenuExtensions();
             SnesMasterBrightness.Apply(nativePausePixels, brightness);
             UploadNativePausePixels();
+            lastNativeMenuEntityRevision = entityRevision;
             lastNativePauseBrightness = brightness;
             lastNativePauseView = view;
             lastNativePauseLayout = PauseMenu.NativeLayout;
