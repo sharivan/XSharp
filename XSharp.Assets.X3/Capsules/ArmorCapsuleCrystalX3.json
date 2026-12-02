@@ -1,0 +1,174 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SpriteAssembly": 163,
+  "Palette": [
+    [
+      107,
+      132,
+      148,
+      0
+    ],
+    [
+      132,
+      239,
+      231,
+      255
+    ],
+    [
+      41,
+      181,
+      140,
+      255
+    ],
+    [
+      214,
+      198,
+      99,
+      255
+    ],
+    [
+      189,
+      148,
+      82,
+      255
+    ],
+    [
+      148,
+      82,
+      49,
+      255
+    ],
+    [
+      247,
+      33,
+      8,
+      255
+    ],
+    [
+      247,
+      132,
+      239,
+      255
+    ],
+    [
+      66,
+      214,
+      165,
+      255
+    ],
+    [
+      0,
+      231,
+      255,
+      255
+    ],
+    [
+      0,
+      140,
+      255,
+      255
+    ],
+    [
+      33,
+      66,
+      214,
+      255
+    ],
+    [
+      247,
+      247,
+      247,
+      255
+    ],
+    [
+      165,
+      165,
+      165,
+      255
+    ],
+    [
+      107,
+      107,
+      107,
+      255
+    ],
+    [
+      41,
+      41,
+      41,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 21,
+      "Height": 21,
+      "Origin": [
+        4,
+        27
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 33,
+      "Top": 0,
+      "Width": 31,
+      "Height": 31,
+      "Origin": [
+        9,
+        32
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 66,
+      "Top": 0,
+      "Width": 33,
+      "Height": 27,
+      "Origin": [
+        10,
+        30
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 99,
+      "Top": 0,
+      "Width": 31,
+      "Height": 31,
+      "Origin": [
+        9,
+        32
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Definition": 8837478,
+    "GraphicsRequest": 22,
+    "TileOffset": 16,
+    "Uploads": [
+      {
+        "Address": 432289,
+        "Source": 3079712,
+        "ByteCount": 256,
+        "DestinationWord": 25344
+      },
+      {
+        "Address": 432296,
+        "Source": 3079968,
+        "ByteCount": 64,
+        "DestinationWord": 25600
+      }
+    ]
+  },
+  "Facing": "Right-facing native attributes40 projected into the engine\u0027s right-facing atlas convention."
+}

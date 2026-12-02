@@ -284,8 +284,9 @@ X3 ordinary armor capsules have a standalone art extraction mode:
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --x3-capsule-art --output XSharp.Assets.X3/Capsules
 ```
 
-It exports seven PNG/JSON pairs: blue/pink capsule bodies, the hologram, and
-all four30-image part overlays. The renderer selects assembly directories8D..90
+It exports nine PNG/JSON pairs: blue/pink capsule bodies, the hologram,
+all four30-image part overlays, the five-layer celebration pose, and the
+four-frame crystal glint. The renderer selects assembly directories8D..90
 through actor16; the98 stored in actor10 is not a two-image assembly override.
 Each overlay combines its dynamic part upload (graphics94..97) with shared
 graphics98. `X3StageSpriteUploads` reads the source scatter layout at08:D7C9:
@@ -305,3 +306,11 @@ destination offset used by the acquisition's40 program. It is embedded in the
 data-only X3 assembly with the art. Rebuild the Sandbox after regeneration so its
 copied `XSharp.Assets.X3.dll` includes the new manifest; generating source files
 alone cannot change an assembly already loaded by a running application.
+
+`X3CapsulePlayerArtExporter` reads the raw player pose80 DMA list through
+06:B268 and uses the normal/helmet/arm/body/boot assemblies00/18/5D/5E/5F.
+The crystal's scene32 actor10/subtype22 uses spriteA3. Its temporary sprite
+mapping9B does not mean compressed graphics ID9B:04:B127 requests transfer16
+through06:97AD. The exporter reads that seven-byte transfer list and normalizes
+its destinations by the source's tile offset10. No retained PPU snapshot is
+needed to regenerate these two atlases.

@@ -647,8 +647,8 @@ The overlay's native reward marker commits equipment/inventory, not proximity
 or an arbitrary delay. Collected capsules remove themselves on subsequent spawn.
 Camera focus/bounds and the prior player input/static/invincible flags are retained
 and restored. Killing the owning capsule also releases its scene and children.
-The acquisition currently uses a static player adapter; the original special
-player action/pose controller has not been ported into that adapter yet.
+Acquisition waiting currently uses a static player adapter. The source-derived
+exit celebration is now projected separately; see the player-action section below.
 
 The two collision components use86:CC96/CC9A for closed geometry and CC9E/CCA2
 for open geometry: the upper region is50x30 at offset(-25,-45), and the lower
@@ -775,3 +775,51 @@ approach passes for all eight stages without explicitly spawning the capsule.
 The Sandbox builds with zero warnings/errors; its copied engine DLL hash matches
 the rebuilt engine, and its X3 asset assembly contains the13-program manifest.
 These checks do not prove native player poses or original rendered-scene parity.
+
+## X3 player celebration, outer lock and dialogue theme (2026-12-02)
+
+13:C145 invokes04:D1CA on the outer contact before waiting for the camera and
+opening animation. The host now acquires the player's input/velocity lock at
+that request instead of waiting until the hologram is created. This prevents
+the player walking farther into the capsule while it opens. It does not yet
+port every ground/air branch of native wait action1E or its exact actor-order
+handoff; those remain physics parity work.
+
+13:C3CA requests04:D217 after the outgoing-overlay delay. That writes action38;
+04:A106 selects animation84 and tests its old animation flags before advancing.
+The extracted3F:CE0A script holds image50hex through durations8,1,48,32 with
+flags00,01,00,80. The flag01 update plays common cue1D and invokes04:B127;
+flag80 returns to the ordinary player action on the following update. Counting
+initialization, the cue occurs on player update10 and completion on update59,
+before the body's60-update release delay begins the walkout.
+
+The player pose is composed from the original raw DMA descriptors and independent
+armor geometry, not adjacent authored-atlas crops. `IPlayerPoseEffect` provides
+a prepared presentation override without advancing simulation from a draw call
+or altering the physics hitbox. X3/no-armor and X3 part combinations have native
+layers. Foreign X1/X2 parts in this X3 scene retain the existing presentation
+until their corresponding celebration-layer bindings are reviewed; this does
+not close the full mixed-armor pose audit.
+
+04:B127 requests graphics transfer16, then allocates scene32 actor10/subtype22.
+Its definition at06:D966 selects spriteA3/animation0. Source transfer06:98A1
+uploads256 bytes from2E:FE20 to VRAM word6300 and64 from2E:FF20 to6400.
+04:B14D supplies tile offset10; the extractor removes the same16-tile offset
+when composing the four glint frames. Runtime mapping9B is not graphics ID9B.
+Generic handler02:F263 initializes without drawing;02:F2CE tests terminal
+flags before advancing/drawing. The effect stays at the sampled player origin.
+
+Regenerate the controller receipt and data separately from the art:
+
+```powershell
+python tools/parity/extract_x3_capsule_player.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_player.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+The hologram's common5B cue now explicitly repeats on its dedicated channel5
+until its native F1 retirement request/removal stops that matching source.
+Native sound requests can opt into repetition: an authored manifest loop takes
+precedence, otherwise the prepared clip repeats from zero. Common5B's current
+capture has no loop metadata, so this restores sustained playback but does not
+claim an experimentally calibrated seamless musical period for that clip.
+No decoding or resource creation occurs on a repeat boundary.

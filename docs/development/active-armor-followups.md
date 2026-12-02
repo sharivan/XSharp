@@ -1,5 +1,34 @@
 # Active armor investigation and requested follow-ups
 
+## Latest validated capsule and console follow-ups (2026-12-02)
+
+The X3 exit bridge now presents the raw-ROM celebration pose, its forehead
+crystal effect and the source cue1D marker. The player's input lock starts at
+the outer contact, before camera/opening waits. The hologram's sustained5B cue
+explicitly repeats on its owned channel until F1/removal stops that source.
+An existing manifest loop takes precedence; the current5B capture has none,
+so whole-clip repetition is functional playback, not a certified seamless native
+period. See `docs/parity/armor-capsules.md` for source addresses and limitations.
+
+All8 accepted X3 capsule sequences and the missing-part chip refusal pass the
+muted D3D9 world host. The checks include prepared celebration layers, visible
+crystal, early input lock, looping theme, binary continuation across the sparkle
+marker and unchanged cache counts. The full engine suite passes5394 tests with
+34 existing skips; the audio suite passes104 with7 skips. These are hosted and
+unit validations, not full original-room rendered-frame comparisons. Native wait
+actions, mixed-family celebration poses, exact solid-helper displacement and
+remaining high audio-queue controls remain open.
+
+The preceding console milestone is merged at `fddb88dc`: command recall persists
+locally by default (`con_history_persist 1`, `con_history_size 100`), and the
+archived `con_docked` preference is saved when changed. Explicit armor removal
+through the console clears the matching collected-capsule ownership, allowing
+that capsule to return on level/checkpoint reload. Ordinary equipment changes
+and state restoration continue to preserve acquired ownership.
+
+The sections below retain the history of earlier milestones; their open lists
+must be read together with this newer entry.
+
 The full armor goal was resumed by the user on2026-12-02. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
