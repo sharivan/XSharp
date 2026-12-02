@@ -38,6 +38,10 @@ internal static class X3CapsulePresentation
     internal static string Key(ArmorParts part) => "X3/Capsule/" + OverlayName(part);
     internal const string HologramName = "ArmorCapsuleHologramX3";
     internal const string HologramKey = "X3/Capsule/" + HologramName;
+    internal static string BodyName(bool enhanced) => enhanced ? "ArmorCapsulePinkX3" : "ArmorCapsuleBlueX3";
+    internal static string BodyKey(bool enhanced) => "X3/Capsule/" + BodyName(enhanced);
+    internal static void PrecacheBody(BaseEngine engine, bool enhanced)
+        => Precache(engine, BodyName(enhanced), BodyKey(enhanced), 0x88, 14);
 
     internal static void PrecacheOverlay(BaseEngine engine, ArmorParts part)
         => Precache(engine, OverlayName(part), Key(part), new X3ArmorCapsuleOverlayControl(part).SpriteAssembly, 30);
@@ -70,6 +74,7 @@ internal static class X3CapsulePresentation
         => Validate(atlas, new X3ArmorCapsuleOverlayControl(part).SpriteAssembly, 30);
 
     internal static void ValidateHologram(Atlas atlas) => Validate(atlas, 0x89, 11);
+    internal static void ValidateBody(Atlas atlas) => Validate(atlas, 0x88, 14);
 
     private static void Validate(Atlas atlas, int assembly, int frameCount)
     {

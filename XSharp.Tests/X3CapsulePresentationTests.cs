@@ -7,6 +7,18 @@ namespace XSharp.Tests;
 
 public sealed class X3CapsulePresentationTests
 {
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void BodyAndParticleShareTheCompleteFourteenFrameNativeAssembly(bool enhanced)
+    {
+        var atlas = JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures/Capsules", X3CapsulePresentation.BodyName(enhanced) + ".json")))!;
+        X3CapsulePresentation.ValidateBody(atlas);
+        Assert.Equal(14, atlas.Frames.Length);
+        Assert.InRange(atlas.Frames[12].Width, 1, 16);
+        Assert.InRange(atlas.Frames[12].Height, 1, 16);
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.ValidateBody(Read(ArmorParts.Legs)));
+    }
     private static X3CapsulePresentation.Atlas Read(ArmorParts part) => JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/Capsules", X3CapsulePresentation.OverlayName(part) + ".json")))!;
 

@@ -7,6 +7,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/parity/x3-capsule-particle-source.json" Link="Fixtures/Armor/x3-capsule-particle-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x3-capsule-overlay-source.json" Link="Fixtures/Armor/x3-capsule-overlay-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x3-capsule-hologram-source.json" Link="Fixtures/Armor/x3-capsule-hologram-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x3-capsule-world-source.json" Link="Fixtures/Armor/x3-capsule-world-source.json" CopyToOutputDirectory="PreserveNewest" />

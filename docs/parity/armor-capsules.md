@@ -141,8 +141,10 @@ The source receipt also retains `$13:C145..C260` and `$13:C591..C5BC`:
 The particle/palette helpers of state08 now have a device-free C# port,
 `X3ArmorCapsulePulseControl`, for13:C46F..C587. It preserves old-period reload
 ordering, the eight initial particle bursts, subsequent three-burst growth,
-one-burst recession, four allocation attempts and RNG only on successful
-allocation. Native palette-resource IDs are emitted rather than guessed RGB tints.
+one-burst recession, four allocation attempts and emitter RNG only on successful
+allocation. Each allocated scene39 child makes a separate velocity RNG call when
+it is first updated; see the scene39 section below. Native palette-resource IDs
+are emitted rather than guessed RGB tints.
 Snapshot restoration preserves both partially elapsed clocks and rejects invalid
 counters before replacing state. These helpers are not yet wired to a world
 capsule; they neither admit a player nor award equipment by themselves.
@@ -559,3 +561,61 @@ asset package and hosted dialogue pass again with the renamed clip. The full
 `XSharp.Tests` suite passes5288 cases with34 existing skips; all8 focused sound
 naming cases pass. World capsule placement/admission, camera/player ownership,
 beam/overlay scheduling and original-game scene comparison remain unfinished.
+
+## X3 scene39 beam particles and scene input (2026-12-02)
+
+`X3ArmorCapsuleParticleControl` ports scene-pool actor39 at39:B64C..B6C3,
+including the actual02:D6F8/02:D78F Q8 motion helpers. The dispatcher is
+00:F527 slot39, through00:F6BD; it is independent of enemy/projectile slot39.
+The emitter allocates from the32-byte scene pool using02:D859. Successful
+emission consumes one RNG word for X at13:C4BA; the child's initialization
+consumes another at39:B67E for velocity. These are separate scheduled calls.
+Failed allocation consumes neither child's RNG call nor its motion update.
+
+The velocity table86:DF21 supplies eight signed Q8 values. The child subtracts
+`random & 0x7FF`, sets acceleration0040, and falls through into movement on the
+initialization update. Subsequent updates test the old integer Y against the
+saved `(initialY + 40) & 0xFFFF`, then accelerate and move. The threshold update
+still moves/draws; state04 removes the child on the next update. There is no
+generic lifetime, gravity clamp, terrain collision or animation advance.
+Animation3 of assembly88 selects image12 throughout the particle's life.
+
+`X3ArmorCapsuleParticleEffect` presents that controller using the prepared
+fourteen-frame capsule assembly, retaining sampled integer X, source-facing
+direction and Q8 Y. Both base capsule palettes are precached. The world host
+still owns the palette pulse, allocation limits and scene-pool scheduling.
+Runtime simulation neither opens a ROM nor loads a new image after precache.
+
+Regenerate and verify the source table/receipt with:
+
+```powershell
+python tools/parity/extract_x3_capsule_particle.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_particle.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+The receipt is [x3-capsule-particle-source.json](x3-capsule-particle-source.json).
+Sixty-four cases execute the original actor/motion opcodes independently of the
+port, covering all eight growth values, RNG mask boundaries and16-bit Y wrapping.
+Every exercised update has binary and JSON continuation. Entity tests cover
+spawn-update deduplication, native image selection, direction, RNG count and
+retirement. The opcode executor uses actual direct page1818, separate from
+absolute scratch0000; merging those spaces would corrupt the actor state.
+Drawing/animation-service boundaries are intercepted, so these tests do not
+prove PPU output or whole-game scheduling parity.
+
+Scripted scenes can now request `PlayerInputOverlay.ReplaceInput`, replacing
+held buttons and forced presses rather than OR-ing them with live controls.
+`Player.PhysicalKeys` retains physical/demo commands; the native dialogue HUD
+reads it so Start/action advance remains available during an input replacement.
+Existing additive parasite controllers retain their behavior. Priority/removal
+tests cover both provider orders and intentional zero-input replacement. These
+contracts do not themselves acquire a player/camera lock or finish `AddCapsule`.
+
+Validation for this milestone:79 focused cases pass; the full `XSharp.Tests`
+suite passes5360 with34 existing skips. The muted D3D9 `--capsule-particle` host
+passes14 cases with full-engine binary restoration of positions, controllers
+and RNG continuation, no runtime ROM and no late assets. Its capture was
+visually inspected. The existing two-case `--capsule-dialogue` host also passes
+after the raw-input change. These remain component hosts: placement/admission,
+solid capsule contacts, player/camera ownership, native player poses, palette
+pulsing and complete original rendered-scene equivalence are unfinished.
