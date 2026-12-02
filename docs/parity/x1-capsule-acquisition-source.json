@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "stages": [
+    {
+      "stage": 2,
+      "part": "Body",
+      "entries": []
+    },
+    {
+      "stage": 4,
+      "part": "Arms",
+      "entries": [
+        {
+          "address": "86D37B",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D37D",
+          "duration": 40,
+          "nativeHeld": 1,
+          "keys": [
+            "RIGHT"
+          ]
+        },
+        {
+          "address": "86D37F",
+          "duration": 208,
+          "nativeHeld": 64,
+          "keys": [
+            "SHOT"
+          ]
+        },
+        {
+          "address": "86D381",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "part": "Helmet",
+      "entries": [
+        {
+          "address": "86D374",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D376",
+          "duration": 40,
+          "nativeHeld": 2,
+          "keys": [
+            "LEFT"
+          ]
+        },
+        {
+          "address": "86D378",
+          "duration": 64,
+          "nativeHeld": 128,
+          "keys": [
+            "JUMP"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "part": "Legs",
+      "entries": [
+        {
+          "address": "86D384",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D386",
+          "duration": 40,
+          "nativeHeld": 1,
+          "keys": [
+            "RIGHT"
+          ]
+        },
+        {
+          "address": "86D388",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D38A",
+          "duration": 1,
+          "nativeHeld": 1,
+          "keys": [
+            "RIGHT"
+          ]
+        },
+        {
+          "address": "86D38C",
+          "duration": 1,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D38E",
+          "duration": 32,
+          "nativeHeld": 1,
+          "keys": [
+            "RIGHT"
+          ]
+        },
+        {
+          "address": "86D390",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        }
+      ]
+    }
+  ],
+  "source": [
+    {
+      "address": "87CCC9",
+      "bytes": "A90285039C491FC220A5058DAD0B9CA7009CA9009CAB009CDE0B9CE00BE220A91485338D481F8D311F9CDB0BA9048D121FA9038D0F0CA230A04022008082C210A0000122118082E21022A7A284A94B22A2888022E69F849C160C60C633D020A9048503A9FF8533A90885388537A903853A6439A9088536A9088535A901853460A9002053CEC633D009A9068503A980853360A533C914D005A90020CDCEA2004CF3CEA9012053CEC633D022A9088503A91E8533C230A0600122118082ADDB0B29FF00690001A822118082E23060A2014CF3CEC633D00DA90A8503A91E8533A90120CDCE60C633D00CA90C8503A93C8533221DA08460C633D02A9CD80B9C3B1FA90E8503643BA901853CA205BFC0FF7E9F08F07FCA10F5A205BF20EE869FC0FF7ECA10F560C63CD03AAE7A1FBD6BD318653BAABD6BD3C9FFD01EA91085039C481F9C311F9CD80B9C3B1FA205BF08F07F9FC0FF7ECA10F560853CBD6CD3853DE63BE63BADA8008DAA00A53D8DA8004DAA002DA8008DAC0060",
+      "sha256": "279DB2C540E86931AC72C9E824ED6A96AC9CAF06DC5EB924E08735CBC4DFF9FA"
+    },
+    {
+      "address": "87CE53",
+      "bytes": "8D0000C635D058A90938E5348535C636D00DAD0000D00520B3CE800320C0CEC210A0030022D38282D033FE0000A9379D0A00A5349D0B00C221A50869E8FF9D080022869084291F008D0000A5051869F0FF186D00009D0500E2208810C7E21060A534C907F002E634A903853660A534C901F002C634A901853660",
+      "sha256": "040175000390CDE1D05B84024F2C29F9B48FA7049582532869B3CD64571FDBA7"
+    },
+    {
+      "address": "87CEF3",
+      "bytes": "C637D02EA5388537C63AD00FA903853A8AF005202FCF80032026CFA5391A29038539C23129FF000A696001A822118082E23060A538C901F002C63860A538C908F002E63860",
+      "sha256": "18AE0CFB1847CA4E27ADBA6CBF05FD2DE3EDB1C62ADFDE21B7B8692263BC08C9"
+    },
+    {
+      "address": "86D33E",
+      "bytes": "0000000000000000D806F001EC1243093B099302C80FD1020000000000000000E0097002FFFF02010100FFFF03353535281009353519100028024080FF10002801D0402000FF1000280110000101010020012000FF020002040206020201402000FFFF0000000000000000000000000000000000090002000FF0010000000000000000B00900029CB1EDB13EB28FB21E1C827B3D7A353C01020408",
+      "sha256": "6A71677678BCBA91CB09E3351CAF121F13E10CFE82777E2F4FE0933A62CC4EAB"
+    },
+    {
+      "address": "849086",
+      "bytes": "08C220ADA60B0A186DA60BEBE2208DA70B186DA60B8DA60B286B",
+      "sha256": "B002B6A934AC62A1AA74860CFFFC267D750316FF7FAF75E23EA42976E691AF39"
+    }
+  ],
+  "scope": "Ordinary X1 part acquisition, particle/palette clocks and byte-input walkouts. Outer contact, rising body, hologram, graphics and original task scheduling remain separate. Hadouken is not an ordinary part capsule."
+}

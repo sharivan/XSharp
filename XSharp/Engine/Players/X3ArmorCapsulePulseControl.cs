@@ -36,25 +36,8 @@ public sealed class X3ArmorCapsulePulseControl
     {
         ArgumentNullException.ThrowIfNull(tryAllocate);
         ArgumentNullException.ThrowIfNull(randomWord);
-        if (--particleRemaining != 0)
+        if (!ArmorCapsulePulseClock.Particles(ref growthStage, ref particleRemaining, ref growthRemaining, receding))
             return Array.Empty<Particle>();
-        // Reload from the previous growth stage BEFORE changing it.
-        particleRemaining = (byte) (9 - growthStage);
-        if (--growthRemaining == 0)
-        {
-            if (receding)
-            {
-                if (growthStage != 1)
-                    growthStage--;
-                growthRemaining = 1;
-            }
-            else
-            {
-                if (growthStage != 7)
-                    growthStage++;
-                growthRemaining = 3;
-            }
-        }
         var result = new List<Particle>(4);
         // LDY #3 followed by DEY/BPL emits up to FOUR particles.
         for (int index = 0; index < 4; index++)
@@ -68,26 +51,9 @@ public sealed class X3ArmorCapsulePulseControl
 
     /// <summary>Advance13:C520 once. The result selects a native palette resource,
     /// not an RGB tint; its source colors must be extracted by the asset pipeline.</summary>
-    public ushort? AdvancePalette(bool receding, bool enhanced)
-    {
-        if (--paletteRemaining != 0)
-            return null;
-        // The next interval uses the old period even when this step changes it.
-        paletteRemaining = palettePeriod;
-        if (--paletteCycleRemaining == 0)
-        {
-            paletteCycleRemaining = 3;
-            if (receding)
-            {
-                if (palettePeriod != 8)
-                    palettePeriod++;
-            }
-            else if (palettePeriod != 1)
-                palettePeriod--;
-        }
-        paletteFrame = (byte) ((paletteFrame + 1) & 3);
-        return (ushort) ((enhanced ? 0xD6 : 0x162) + paletteFrame * 2);
-    }
+    public ushort? AdvancePalette(bool receding, bool enhanced) => ArmorCapsulePulseClock.Palette(
+        ref palettePeriod, ref paletteRemaining, ref paletteCycleRemaining, ref paletteFrame,
+        receding, enhanced ? (ushort)0xD6 : (ushort)0x162);
 
     public void Restore(State state)
     {
