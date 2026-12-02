@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using XSharp.Engine.Games;
+using XSharp.Engine.Content;
 using XSharp.Graphics;
 
 namespace XSharp.Engine.Players;
@@ -40,7 +41,27 @@ internal static class X3CapsulePresentation
     internal const string HologramKey = "X3/Capsule/" + HologramName;
     internal const string PlayerKey = "X3/Capsule/ArmorCapsulePlayerX3";
     internal const string CrystalKey = "X3/Capsule/ArmorCapsuleCrystalX3";
-    internal static void PrecachePlayer(BaseEngine engine) => Precache(engine, "ArmorCapsulePlayerX3", PlayerKey, 0, 5, true);
+    internal static string PlayerKeyFor(OriginalGame game) => game == OriginalGame.X3 ? PlayerKey : $"{game}/Capsule/CapsuleCelebration{game}";
+    internal static Entities.PlayerPoseOverlay? SelectPlayerPose(ArmorLoadout equipment, Func<string, bool> prepared)
+    {
+        foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            if (equipment.Get(slot) is { } part && !prepared(PlayerKeyFor(part.Game)))
+                return null;
+        return new Entities.PlayerPoseOverlay(PlayerKeyFor(equipment.Helmet?.Game ?? OriginalGame.X3), equipment.Helmet != null ? 1 : 0,
+            equipment.Arms != null ? 2 : null, equipment.Legs != null ? 4 : null, equipment.Body != null ? 3 : null)
+        {
+            ArmsSheet = equipment.Arms is { } arms ? PlayerKeyFor(arms.Game) : null,
+            LegsSheet = equipment.Legs is { } legs ? PlayerKeyFor(legs.Game) : null,
+            BodySheet = equipment.Body is { } body ? PlayerKeyFor(body.Game) : null
+        };
+    }
+    internal static void PrecachePlayer(BaseEngine engine)
+    {
+        Precache(engine, "ArmorCapsulePlayerX3", PlayerKey, 0, 5, true);
+        foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2 })
+            if (engine.AssetExistsForPrecache($"Capsules/{game}/CapsuleCelebration{game}.json"))
+                Precache(engine, "CapsuleCelebration" + game, PlayerKeyFor(game), 0, 5, true, game.ToString());
+    }
     internal static void PrecacheCrystal(BaseEngine engine) => Precache(engine, "ArmorCapsuleCrystalX3", CrystalKey, 0xA3, 4);
     internal static string BodyName(bool enhanced) => enhanced ? "ArmorCapsulePinkX3" : "ArmorCapsuleBlueX3";
     internal static string BodyKey(bool enhanced) => "X3/Capsule/" + BodyName(enhanced);
@@ -57,12 +78,12 @@ internal static class X3CapsulePresentation
     internal static void PrecacheHologram(BaseEngine engine)
         => Precache(engine, HologramName, HologramKey, 0x89, 11);
 
-    private static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false)
+    private static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false, string game = "X3")
     {
-        string asset = "Capsules/X3/" + name;
+        string asset = "Capsules/" + game + "/" + name;
         using var source = engine.OpenAssetForPrecache(asset + ".json");
         var atlas = JsonSerializer.Deserialize<Atlas>(source) ?? throw new InvalidDataException("Missing X3 capsule atlas metadata.");
-        Validate(atlas, assembly, frameCount);
+        Validate(atlas, assembly, frameCount, game);
         var colors = player ? (Color[])Entities.Player.PALETTE.Clone() :
             Array.ConvertAll(atlas.Palette, color => new Color(color[0], color[1], color[2], color[3]));
         colors[0] = Color.Transparent;
@@ -84,12 +105,12 @@ internal static class X3CapsulePresentation
 
     internal static void ValidateHologram(Atlas atlas) => Validate(atlas, 0x89, 11);
     internal static void ValidateBody(Atlas atlas) => Validate(atlas, 0x88, 14);
-    internal static void ValidatePlayer(Atlas atlas) => Validate(atlas, 0, 5);
+    internal static void ValidatePlayer(Atlas atlas, string game = "X3") => Validate(atlas, 0, 5, game);
     internal static void ValidateCrystal(Atlas atlas) => Validate(atlas, 0xA3, 4);
 
-    private static void Validate(Atlas atlas, int assembly, int frameCount)
+    private static void Validate(Atlas atlas, int assembly, int frameCount, string game = "X3")
     {
-        if (atlas.Schema != 1 || atlas.Game != "X3" || atlas.SpriteAssembly != assembly || atlas.Palette?.Length != 16 || atlas.Frames?.Length != frameCount)
+        if (atlas.Schema != 1 || atlas.Game != game || atlas.SpriteAssembly != assembly || atlas.Palette?.Length != 16 || atlas.Frames?.Length != frameCount)
             throw new InvalidDataException("Invalid X3 capsule atlas identity.");
         foreach (var color in atlas.Palette)
             if (color?.Length != 4 || Array.Exists(color, component => component is < 0 or > 255))

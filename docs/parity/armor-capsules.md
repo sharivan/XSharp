@@ -797,9 +797,9 @@ The player pose is composed from the original raw DMA descriptors and independen
 armor geometry, not adjacent authored-atlas crops. `IPlayerPoseEffect` provides
 a prepared presentation override without advancing simulation from a draw call
 or altering the physics hitbox. X3/no-armor and X3 part combinations have native
-layers. Foreign X1/X2 parts in this X3 scene retain the existing presentation
-until their corresponding celebration-layer bindings are reviewed; this does
-not close the full mixed-armor pose audit.
+layers. The subsequent trilogy celebration extraction below also supplies X1/X2
+layers in this X3 scene. This closes the mixed celebration binding gap, while
+other mixed-armor poses remain part of the broader pose audit.
 
 04:B127 requests graphics transfer16, then allocates scene32 actor10/subtype22.
 Its definition at06:D966 selects spriteA3/animation0. Source transfer06:98A1
@@ -823,3 +823,43 @@ precedence, otherwise the prepared clip repeats from zero. Common5B's current
 capture has no loop metadata, so this restores sustained playback but does not
 claim an experimentally calibrated seamless musical period for that clip.
 No decoding or resource creation occurs on a repeat boundary.
+
+## Mixed-family celebration layers (2026-12-02)
+
+The three source scripts share the raised-arm image50hex and durations8/1/48/32:
+X1 AF:A2C5, X2 2F:A41E and X3 3F:CE0A. X1's normal player upload table is
+85:A597; X2's is05:9609. X1 records have five bytes with the destination high
+byte last; X2 uses six-byte raw-ROM source records and a16-bit destination.
+Both frame80 lists are complete: no previous gameplay/PPU upload is needed.
+Each family's own00/18/5D/5E/5F assemblies provide base/helmet/arms/body/legs.
+All part palette bits1..3 are zero in these reviewed layers.
+
+The reusable EnemyExtractor mode emits two small PNG/JSON assets per family:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --capsule-celebration-art --output XSharp.Assets.X1/Capsules
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --capsule-celebration-art --output XSharp.Assets.X2/Capsules
+```
+
+The JSON retains the exact ROM hash, script bytes, source frame addresses, DMA
+rows and native palette colors. PNG colors instead encode Player.PALETTE index
+identity: native programs can duplicate colors (including X1 whites) or replace
+them temporarily. Baking those colors would collapse distinct indices or lose
+pixels in the renderer's color-to-index conversion. The scene's prepared player
+palette supplies displayed colors; X3's existing white-index conversion remains
+specific to its own native layers.
+
+X1/X2 data-only assemblies embed their own assets. During capsule precache,
+registered optional packages supply the foreign layers; an X3-only host still
+loads without those packages. PlayerPoseOverlay permits independent source sheets
+for arm, leg and body layers while retaining its original constructor. Selection
+uses only prepared sheet names, in base/arms/legs/body order; chips share their
+family's geometry. Mount optional content before capsule precache, as with other
+level dependencies.
+
+Validation covers625 loadouts (none, each family and X3 enhanced per slot), missing
+optional packages and real D3D9 indexed-pixel/origin checks for all ten new layers.
+The muted world host passes a mixed X1 helmet/body, X2 arms and X3 boots sequence,
+including visible crystal, binary/RNG continuation and unchanged asset caches.
+The full engine suite passes5406 cases with34 existing skips. These checks do
+not establish native X1/X2 capsule scene behavior or every original palette clock.

@@ -2,7 +2,14 @@ namespace XSharp.Engine.Entities;
 
 /// <summary>Prepared scene pose, selected without advancing simulation. Frame
 /// IDs refer to a precached sheet; the last live provider wins.</summary>
-public readonly record struct PlayerPoseOverlay(string Sheet, int Base, int? Arms = null, int? Legs = null, int? Body = null);
+public readonly record struct PlayerPoseOverlay(string Sheet, int Base, int? Arms = null, int? Legs = null, int? Body = null)
+{
+    /// <summary>Optional independent source sheets for mixed-family equipment.
+    /// A null override uses the base sheet, preserving the original contract.</summary>
+    public string ArmsSheet { get; init; }
+    public string LegsSheet { get; init; }
+    public string BodySheet { get; init; }
+}
 public interface IPlayerPoseEffect
 {
     PlayerPoseOverlay? GetPlayerPose(Player player);

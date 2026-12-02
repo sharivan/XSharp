@@ -19,6 +19,49 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Theory]
+    [InlineData("X1")]
+    [InlineData("X2")]
+    public void NativeCapsuleCelebrationLayersPreserveAllPixelsAndOrigins(string game)
+    {
+        WithDevice((engine, device) =>
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Fixtures/Capsules/CapsuleCelebration" + game);
+            var atlas = System.Text.Json.JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(File.ReadAllText(path + ".json"))!;
+            X3CapsulePresentation.ValidatePlayer(atlas, game);
+            using var bitmap = new System.Drawing.Bitmap(path + ".png");
+            var colors = XSharp.Engine.Entities.Player.PALETTE;
+            using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+            using var palette = engine.NewPalette(paletteTexture, colors.Length);
+            for (int i = 0; i < colors.Length; i++) palette.SetColor(paletteTexture, i, colors[i]);
+            using var sheet = engine.NewSheet(); sheet.CurrentPalette = palette;
+            using var input = File.OpenRead(path + ".png");
+            sheet.CurrentTexture = engine.CreateImageTextureFromStream(input);
+            foreach (var source in atlas.Frames)
+            {
+                var sequence = sheet.GetFrameSequence("Original") ?? sheet.AddFrameSquence("Original");
+                var frame = sequence.AddFrame(source.Origin[0], source.Origin[1], source.Left, source.Top, source.Width, source.Height, 1);
+                Assert.Equal(-source.Origin[0], frame.BoundingBox.Left.Floor());
+                Assert.Equal(-source.Origin[1], frame.BoundingBox.Top.Floor());
+                var data = frame.Texture.LockRectangle();
+                try
+                {
+                    int opaque = 0;
+                    for (int y = 0; y < source.Height; y++) for (int x = 0; x < source.Width; x++)
+                    {
+                        var pixel = bitmap.GetPixel(source.Left + x, source.Top + y);
+                        int index = pixel.A == 0 ? 0 : Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                        Assert.True(index >= 0, $"Unmapped {game} native palette pixel at {source.Index}/{x}/{y}");
+                        Assert.Equal((byte)index, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                        if (index != 0) opaque++;
+                    }
+                    Assert.True(opaque > 0);
+                }
+                finally { frame.Texture.UnlockRectangle(); }
+            }
+            sheet.ReleaseCurrentTexture();
+        });
+    }
     [Fact]
     public void AllCommonArmorCropsPreserveOwnedPixelsThroughTheGpu()
     {

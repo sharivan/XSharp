@@ -43,7 +43,7 @@ internal static class X3CapsuleWorldSmoke
             scope = "Production package startup, named placement and natural camera-triggered spawn; this does not play through the original capsule room." }));
         return 0;
     }
-    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse)
+    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse, bool mixed = false)
     {
         void Mute() { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
         int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name,
@@ -52,6 +52,13 @@ internal static class X3CapsuleWorldSmoke
         var binding = new X3ArmorCapsuleWorldControl((int)sequence);
         Require(!refuse || binding.Enhanced, "Only chip capsules have a missing-part refusal.");
         engine.EquipArmor(binding.Part, binding.Enhanced && !refuse ? new(OriginalGame.X3) : null);
+        if (mixed)
+        {
+            Require(sequence == X3CapsuleSequence.Legs && !refuse, "Mixed presentation probe uses the blue Legs capsule.");
+            engine.EquipArmor(ArmorParts.Helmet, new(OriginalGame.X1));
+            engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
+            engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X1));
+        }
         int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds"), palettes = Cached("precachedPalettes");
         using var paletteStream = Assembly.Load("XSharp.Assets.X3").GetManifestResourceStream("Capsules/X3/ArmorCapsulePalettesX3.json")
             ?? throw new InvalidOperationException("The host's actual X3 asset assembly is missing capsule palettes.");
@@ -127,6 +134,13 @@ internal static class X3CapsuleWorldSmoke
             if (capsule.CelebrationState is { Entry: >= 0, Finished: false })
             {
                 celebrated = true; Require(capsule.GetPlayerPose(player) != null, "Native celebration has no prepared player layers.");
+                if (mixed)
+                {
+                    var pose = capsule.GetPlayerPose(player)!.Value;
+                    Require(pose.Sheet == "X1/Capsule/CapsuleCelebrationX1" && pose.ArmsSheet == "X2/Capsule/CapsuleCelebrationX2" &&
+                        pose.BodySheet == "X1/Capsule/CapsuleCelebrationX1" && pose.LegsSheet == "X3/Capsule/ArmorCapsulePlayerX3",
+                        "Mixed equipment was replaced by a single source family's celebration.");
+                }
                 if (!celebrationSaved && capsule.CelebrationState is { Entry: 0, Remaining: 1 })
                 { RoundTrip(11); celebrationSaved = true; }
             }
@@ -204,9 +218,9 @@ internal static class X3CapsuleWorldSmoke
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
             collectedCapsuleHidden = !refuse,
             pulseSelectors = pulseResources.Count, preparedPaletteColors = true, sceneBankIsolation = true,
-            celebration = celebrated, crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
+            celebration = celebrated, mixedArmor = mixed, crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
-            scope = "Functional placed capsule with native X3 celebration/crystal and looping theme; native solid-helper displacement, wait/foreign poses, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
+            scope = "Functional placed capsule with trilogy celebration layers, X3 crystal and looping theme; native solid-helper displacement, wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
         return 0;
     }
 }
