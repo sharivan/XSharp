@@ -250,6 +250,10 @@ entry05:C837 uses sprite89, separately from capsule88/reward4E. The earlier note
 calling018000 a dialogue service was incorrect: that entry is the native audio
 queue. No original-frame or hosted cutscene claim follows from these static leads.
 
+Actor5C now has a source-derived controller and a hosted presentation component;
+see the hologram validation below. The enclosing world capsule and the native
+text-window service remain separate unfinished integration work.
+
 ## Validation
 
 The focused equipment/acquisition run passed99 tests; the broader armor/buster/
@@ -293,3 +297,41 @@ engine save during a visible effect restores its pose/clock and produces the
 same next nine updates. Sprite-sheet and sound-buffer counts remain stable and
 no ROM is opened at runtime. This validates the child effect's host integration;
 the parent world sequence and original rendered-cutscene comparison remain open.
+
+## Hosted X3 hologram validation (2026-12-02)
+
+`X3ArmorCapsuleHologramControl` ports actor5C at05:C837..CA26, including the six
+animation scripts, old-phase blink selection, stage6 facing, eight ordinary-stage
+message pairs and both chip-refusal branches. Mouth transitions retain the source
+ordering: a held speech update still samples the mouth, and a changed mouth on an
+advancing update selects and then advances its animation. All state is independent
+of graphics, audio devices and ROM access and supports validated binary snapshots.
+
+`X3ArmorCapsuleHologramEffect` consumes the prepared11-frame assembly89 atlas.
+It initializes once in its creation update, retains its stage-specific facing
+after spawn parameters are reapplied and exposes scene requests to its parent.
+The effect itself never grants armor. Command5B plays in an owned sound channel;
+F1 and entity removal stop only that matching sound, avoiding the long exported
+capture continuing after retirement. F1/F5/F6 remain audio-queue control requests,
+not sample IDs. Both00856D and01802B enqueue through09A2..09D3; routing all high
+commands as music or interpreting their complete driver side effects is unproven.
+
+Regenerate the scripts, message tables and hashed source receipt with:
+
+```powershell
+python tools/parity/extract_x3_capsule_hologram.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_hologram.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+The receipt is [x3-capsule-hologram-source.json](x3-capsule-hologram-source.json).
+The added53 cases cover controller timing, every-update JSON/binary continuation,
+stage/admission validation, hosted entity behavior and atlas identity. The full
+`XSharp.Tests` run passes5070 cases, with zero failures and34 existing skips.
+
+The muted D3D9 `--capsule-hologram` smoke exercises16 accepted/refused lifetimes,
+visible frames, stage facing, actual voice-channel playback and retirement, and
+no rewards or late sprite/audio loads. A full engine save during stage6 speech
+restores state, pose and callback requests across the next nine updates. It uses
+no runtime ROM. Dialogue-status signals are deliberately supplied by the test:
+the native text service02:FCC8, its UI, parent capsule entry/action inhibition,
+camera restoration and the full original cutscene are not exercised or complete.
