@@ -124,7 +124,7 @@ public partial class CommonEnemyIntegrationTests
         sheets.Add(sheet);
         var controller = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40);
         var pool = new XSharp.Engine.Parity.ContentObjectSlotPool(0x1818, 32, 40, true);
-        typeof(SnesObjectPoolController).GetField("pool", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(controller, pool);
+        typeof(SnesObjectPoolController).GetProperty(nameof(SnesObjectPoolController.Pool))!.SetValue(controller, pool);
         if (full)
             for (int i = 0; i < 40; i++)
                 Assert.True(pool.TryAllocate(10000 + i, out _));

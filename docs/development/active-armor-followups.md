@@ -30,9 +30,11 @@ not a comparison of the entire cutscene with original gameplay.
 The enclosing world capsule, entry gates, hologram/dialogue, beam and exit bridge
 remain open; `BaseEngine.AddCapsule` is still unimplemented. Do not describe the
 overlay alone as a working imported capsule. All four overlay atlases must be
-declared during precache. The full suite also exposed additional stale fixtures
-and actor-contract failures outside the earlier focused groups; these are being
-investigated before the armor branch is integrated into master.
+declared during precache. The full suite exposed stale fixtures and actor-contract assumptions outside the
+earlier focused groups. Those failures are now repaired: 5,017 cases pass, zero
+fail and 34 existing cases are skipped. See `runtime-fixture-contracts.md`.
+The D3D9 smoke and complete suite establish a consistent integration milestone;
+they do not close the parent world-capsule or original-game parity work.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform

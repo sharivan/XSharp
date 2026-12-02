@@ -294,7 +294,8 @@ public class PlayerPhysicsTests
     [Fact]
     public void RuntimeProfileDoesNotChangeLegacyPositionalSaveStateFields()
     {
-        var field = typeof(Player).GetField("physics", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var field = typeof(Player).GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+            .Single(field => field.FieldType == typeof(PlayerPhysicsProfile));
         Assert.NotNull(field.GetCustomAttribute<XSharp.Serialization.NotSerializableAttribute>());
         var restored = (Player) System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Player));
         Assert.Same(PlayerPhysicsProfile.Legacy, restored.Physics);

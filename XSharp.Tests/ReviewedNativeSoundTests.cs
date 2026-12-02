@@ -289,6 +289,26 @@ public partial class CommonEnemyIntegrationTests
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
         Assert.False(actor.Landed);
+        if (actor is XSharp.Enemies.X1.Compressor compressor)
+        {
+            // Native terrain resolution owns the plate contact and leaves the
+            // engine's generic Landed flag disabled. X must be below the plate.
+            engine.Player.Origin = (100, 300);
+            for (int tick = 0; tick < 100 && requests.Count == 0; tick++)
+            {
+                actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            }
+            Assert.Equal(8, compressor.Motion.Mode);
+            Assert.Single(requests, request => request.Command == command);
+            var impact = actor.Origin;
+            for (int tick = 0; tick < 5; tick++)
+            {
+                actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            }
+            Assert.Equal(impact, actor.Origin);
+            Assert.Single(requests, request => request.Command == command);
+            return;
+        }
         if (actor is XSharp.Enemies.X2.DiskBoy08)
         {
             engine.RNG.UpdateSeed(RNG.INITIAL_SEED);

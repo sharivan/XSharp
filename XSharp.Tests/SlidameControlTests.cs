@@ -87,7 +87,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(9, 0x72, "Song-29", false)]
     public void SlidameSidesFollowTerrainAndQueueTheFieldCues(ushort stage, byte command, string context, bool originalMaps)
     {
-        Set("currentLevel", stage);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, stage);
         Floor();
         if (originalMaps)
             SetSlidameIntroPackage();
@@ -291,7 +291,7 @@ public partial class CommonEnemyIntegrationTests
         player.Hurt(body, 1);
         AdvanceSlidameEncounter(body);
 
-        // Original Intro F2180–F2190, in low-WRAM slot order, translated to the
+        // Original Intro F2180â€“F2190, in low-WRAM slot order, translated to the
         // fixture's anchor. The field persists after the side burst at F2183.
         double[][] fieldX =
         [
@@ -422,7 +422,7 @@ public partial class CommonEnemyIntegrationTests
             maps.Add(copy);
         }
         using var input = LevelPackageTests.Archive(package);
-        Set("customLevelPackage", LevelPackage.Read(input));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, LevelPackage.Read(input));
     }
 
     private void AdvanceSlidameEncounter(Slidame body)
