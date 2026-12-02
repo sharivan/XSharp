@@ -105,8 +105,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
         internal int WalkingResumeUpdates
         {
-            get => (int) typeof(Player).GetField("walkingResumeFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(this)!;
-            set => typeof(Player).GetField("walkingResumeFrames", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(this, value);
+            get => WalkingResumeUpdatesRemaining;
+            set => typeof(Player).GetProperty(nameof(WalkingResumeUpdatesRemaining))!.SetValue(this, value);
         }
         internal void AscendingJump(int age)
         {
