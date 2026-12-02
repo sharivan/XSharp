@@ -158,6 +158,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.InitializeBody)) CreateSolids();
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.EnterScene))
         {
+            if (step.AudioControlCommand == 0xF1) Engine.StopNativeEffectVoices();
             EnterCamera(); LockPlayer(player); //13:C145 requests04:D1CA before opening the body.
         }
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CreateHologram)) CreateHologram(player);

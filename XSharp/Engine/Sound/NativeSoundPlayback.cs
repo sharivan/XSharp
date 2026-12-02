@@ -134,6 +134,11 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         return result;
     }
 
+    internal void ResetEffectPlaybackHistory()
+    {
+        lastCommands.Clear(); channelAges.Clear(); age = 0;
+    }
+
     internal bool Play(NativeSoundRequest request)
     {
         if (!contexts.TryGetValue($"{request.Game}/{request.Context}", out var commands))

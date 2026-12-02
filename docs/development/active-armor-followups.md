@@ -2,6 +2,14 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+Latest audio milestone: the ordinary X3 scene consumes its F1/F5/F6 controls,
+and the trilogy pause envelope uses the source driver's nonlinear amplitude
+curve. See `docs/parity/x3-capsule-audio.md` and its host receipt for validation
+and scope; older mentions of these three pending commands below are historical.
+Validation:5,483 engine tests and105 audio tests pass (34/7 existing skips),
+both static regenerators check cleanly, and all8 muted capsule/pause hosts pass.
+The Sandbox and host engine/shared binaries match; no audio assets changed.
+
 Native wait artwork now follows the simulation image instead of the ordinary
 standing/falling animation. The portable extractor regenerates4 poses x5 layers
 for each trilogy game, retaining raw upload hashes and blink tile residency.
@@ -427,3 +435,14 @@ failure before the fix; actual camera approach in all8 native X3 packages passes
 after it. All9 world admission/sequence cases and5383 unit tests pass (34 skips).
 The world host includes palette values/bank isolation and full binary/RNG
 continuation; this is still not a complete original-game rendered-scene comparison.
+
+The ordinary X3 capsule now applies F1 effect-stop, F6 music fade-out and F5
+fade-in, including accumulator/reversal semantics and all-voice theme masking.
+The continuing stage stream retains its source, loop and user volume; scene
+cleanup restores its gain. The shared pause envelope now uses the native
+nonlinear amplitude curve, independently verified in all three SPC drivers.
+See `docs/parity/x3-capsule-audio.md` for regenerable raw-code evidence,
+bounded instruction execution, muted runtime results and timing/mixing limits.
+This closes the scene's three high controls at decoded-audio integration scope;
+instruction-scheduled CPU/APU phase, partial voice arbitration, original rendered
+room/scheduling equivalence, X1/X2 capsule programs and X3 Hyper Chip remain open.

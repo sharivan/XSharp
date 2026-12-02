@@ -32,12 +32,13 @@ public abstract partial class BaseEngine
     private void AdvanceNativePauseMusic()
     {
         nativePauseMusic.Advance();
+        AdvanceStageMusicEffects();
         ApplyNativePauseMusicGain();
     }
     private void ApplyNativePauseMusicGain()
     {
         if (soundChannels != null && soundChannels.Count > 3)
-            soundChannels[3].TransitionGain = nativePauseMusic.Gain;
+            soundChannels[3].TransitionGain = nativePauseMusic.Gain * StageMusicEffectsGain;
     }
     private NativePauseMenuVideo nativePauseVideo;
     private bool nativeX1ReserveCompletedThisFrame;
