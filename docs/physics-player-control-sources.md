@@ -35,3 +35,9 @@ continuation. The protocol does not require a renderer, sound output or ROM.
 Headless production-player checks cover all four physics profiles, independent
 speed/motion, retained previous speed, ordinary map collision, owner ordering and
 removal, NoClip's normal turn behavior and paused-controller clocks.
+
+`ArmorCapsuleX3` now uses this protocol for native player wait action1E. It
+requests entry in the actor pass, advances wait motion in the player pass and
+retains the action00 neutral update on release. See
+[the source investigation](parity/x3-player-wait.md) for retained instructions,
+speed/motion distinctions and the remaining original-game parity boundaries.

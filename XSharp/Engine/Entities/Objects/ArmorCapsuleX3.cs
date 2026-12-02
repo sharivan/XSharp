@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Objects;
@@ -20,10 +21,10 @@ public enum X3CapsuleSequence
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
-/// text, acquisition, exit celebration and child clocks. Exact native wait-action
-/// timing and audio queue controls remain parity work.</summary>
+/// text, acquisition, exit celebration and child clocks. The player's native
+/// wait action advances in the player pass, separately from this actor.</summary>
 [Entity("func_capsule_x3")]
-public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect, IPlayerSolidContactSource
+public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect, IPlayerSolidContactSource, IPlayerControlSource
 {
     [Precache]
     internal static void Precache()
@@ -44,6 +45,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     private X3ArmorCapsuleWorldControl control;
     private X3CapsulePaletteControl paletteControl;
     private X3CapsulePlayerAnimation celebration;
+    private X3PlayerWaitControl wait;
     private EntityReference<X3CapsuleCrystalEffect> crystal;
     private EntityReference<Player> owner;
     private EntityReference<X3ArmorCapsuleHologramEffect> hologram;
@@ -83,6 +85,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public X3CapsuleDialogueHUD Dialogue => dialogue;
     public X3CapsulePaletteControl.State? PaletteControl => paletteControl?.Snapshot;
     public X3CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
+    public X3PlayerWaitControl.State? WaitState => wait?.Snapshot;
     internal string ScenePaletteName => X3CapsulePalettes.Key(0x80, paletteControl?.SceneResource ?? 0xE4);
     internal string BeamPaletteName => paletteControl?.BeamResource is { } resource
         ? X3CapsulePalettes.Key(0xF0, resource) : X3CapsulePresentation.BodyKey(Enhanced);
@@ -112,7 +115,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         owner = Engine.Entities.GetReferenceTo(Engine.Player);
         control = new((int)Sequence, Engine.InspectX3ArmorCapsule(Part, Enhanced));
         paletteControl = new(); PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
-        celebration = null;
+        celebration = null; wait = null;
         initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
         playerBlockingSides = playerWallJumpSide = Direction.NONE;
         Advance();
@@ -163,7 +166,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
             //Keep vertical collision active so an airborne entrant settles on the
             //base. Static stopped that contact while player AI selected a fall pose.
             var verticalSpeed = player.Velocity.Y;
-            LockPlayer(player); captured = true;
+            LockPlayer(player, waitForDialogue: false); wait?.Cancel(); captured = true;
             player.StopMoving();
             //STA09DD replaces the integer word; the player's subpixel byte stays.
             var centeredX = Origin.X.Floor() + player.Origin.X - player.Origin.X.Floor();
@@ -217,13 +220,16 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
             Engine.Camera.MoveToLeftTop(target);
         }
     }
-    private void LockPlayer(Player player)
+    private void LockPlayer(Player player, bool waitForDialogue = true)
     {
         if (playerOwned) return;
         owner = Engine.Entities.GetReferenceTo(player);
         savedInputLocked = player.InputLocked; savedStatic = player.Static; savedInvincible = player.Invincible;
         playerOwned = true; player.InputLocked = true; player.Invincible = true;
-        player.CancelBusterCharge(); player.StopMoving();
+        player.CancelBusterCharge();
+        //04:D1CA requests action1E;04:8213 consumes it on the next player
+        //update. The actor itself neither moves X nor clears his velocity.
+        if (waitForDialogue) wait = new();
     }
     private void CreateHologram(Player player)
     {
@@ -254,6 +260,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     }
     private void ReleaseScene()
     {
+        wait?.RequestRelease();
         Player player = owner;
         if (playerOwned && player != null)
         { player.InputLocked = savedInputLocked; player.Static = savedStatic; player.Invincible = savedInvincible; }
@@ -268,6 +275,18 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) => ReferenceEquals(player, owner?.Target)
         ? new(playerBlockingSides, playerWallJumpSide) : default;
+
+    public bool ControlsPlayer(Player player) => !captured && wait?.Active == true && ReferenceEquals(player, owner?.Target);
+    public PlayerControlFrame AdvancePlayerControl(Player player)
+    {
+        static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
+        static Vector VectorQ8(short x, short y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+        var physics = player.Physics;
+        var terminal = player.Underwater ? physics.WaterMaximumFallSpeed : physics.MaximumFallSpeed;
+        var step = wait.Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
+        return new(VectorQ8(step.VelocityX, step.VelocityY), VectorQ8(step.MotionX, step.MotionY),
+            step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
+    }
 
     public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
         paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;
@@ -328,7 +347,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         }
         if (floor?.Target is { } lower) lower.Bounds = Bounds(X3CapsuleWorldData.Colliders[open ? 3 : 1]);
     }
-    private bool IgnoreUpperSolidWhileWaiting => playerOwned && !captured && celebration == null;
+    private bool IgnoreUpperSolidWhileWaiting => !captured && wait?.Waiting == true;
     private static X3CapsuleCollisionControl.Rectangle PlayerContactBox(Player player)
     {
         var box = player.Hitbox;
@@ -348,7 +367,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     }
     protected override void OnDeath()
     {
-        ReleaseScene(); hologram?.Target?.Kill(); dialogue?.Target?.Kill();
+        ReleaseScene(); wait?.Cancel(); hologram?.Target?.Kill(); dialogue?.Target?.Kill();
         overlay?.Target?.Kill(); crystal?.Target?.Kill(); ceiling?.Target?.Kill(); floor?.Target?.Kill(); base.OnDeath();
     }
     protected override void DoPhysics() { }

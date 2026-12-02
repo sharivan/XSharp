@@ -2,6 +2,22 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+The ordinary X3 capsule now requests a serializable player wait controller instead
+of clearing motion immediately in the actor pass. Native air/floor initialization,
+retained grounded speed with zero displacement, gravity/move-before-terminal-clamp,
+support-loss reinitialization and the neutral release update are ported. A retained
+opcode harness covers2,100 combinations;15 focused tests also cover animation
+clocks, snapshots and device-free player/capsule ownership. The muted world host
+observes deferred entry, stationary waiting, release and binary/RNG continuation.
+See `docs/parity/x3-player-wait.md`. All11 ordinary message programs stay below
+the visibility counter required for player-speaking idle87; that branch is
+retained for other dialogue types. Exact wait-image presentation,
+general sweeps/actor scheduling and the other parity items below
+remain open; the older milestone test counts are historical.
+The final suite passes5,466 tests with34 skips; all12 muted capsule-host cases
+pass, including an explicit X3 physics run. The Sandbox builds cleanly and uses
+the tested engine binary. Results and hashes: `docs/parity/x3-player-wait-host.json`.
+
 The player now consumes semantic solid-controller contacts, introduced on
 `feature/physics` and merged locally at1143f3b9. Ordinary X3 capsules project the
 whole source-ordered collision pass, including expanded wall-jump sides and
