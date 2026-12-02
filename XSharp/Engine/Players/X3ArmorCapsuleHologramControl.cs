@@ -159,7 +159,9 @@ public sealed class X3ArmorCapsuleHologramControl
         if (dialogue.AdvanceSpeech)
         {
             if (dialogue.Mouth != Snapshot.PreviousMouth)
-                SetAnimation(dialogue.Mouth == 0 ? 1 : 2);
+                // C943 loads the OLD37 after comparing the new1F51. Zero to
+                // nonzero pauses the mouth; nonzero to zero resumes speaking.
+                SetAnimation(Snapshot.PreviousMouth == 0 ? 1 : 2);
             // The native routine advances even when it just changed animation.
             AdvanceAnimation();
         }

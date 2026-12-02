@@ -211,6 +211,17 @@ a world host implementing the native contact/culling, text UI, camera/player
 requests, child allocation and post-acquisition stage hooks. Do not enable an
 approximate trigger-only reward or claim `AddCapsule` complete from model tests.
 
+Actor2A's shared text-window lifetime now has a port as
+`X3CapsuleDialogueWindowControl`, including resource waits,89-update opening,
+continuation reuse and the49-update ordinary closing condition. Eleven original
+text bytecode programs are extracted into the optional data-only X3 package;
+`tools/parity/extract_x3_capsule_dialogue.py --check` reproduces them and their
+source receipt. Ten focused window/asset cases pass. Reinspection of the text
+task also exposed and fixed the hologram's old-mouth/new-mouth selection error;
+64 bounded source-byte execution cases cover it. The full suite passes5203 with
+34 existing skips. The text-task interpreter and native font/background/mask
+renderer are still needed before the service can drive a world capsule.
+
 The special-pose native-layer override now replaces73 X2 and120 X3 authored
 layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.
 X2 helmet/body/boots images95..98 still need validated references. This does not

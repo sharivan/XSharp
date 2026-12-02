@@ -56,19 +56,81 @@ public sealed class X3CapsuleHologramTests
         Assert.Equal(2, control.Snapshot.Animation); Assert.Equal(8, control.Snapshot.AnimationRemaining);
         var speaking = control.Advance(new(Printing: true, Mouth: 1, AdvanceSpeech: true));
         Assert.Null(speaking.SoundCommand);
-        Assert.Equal(7, control.Snapshot.AnimationRemaining); // Set2 AND advance in the same update.
+        Assert.Equal(1, control.Snapshot.Animation);
+        Assert.Equal(7, control.Snapshot.AnimationRemaining); // Old37=0 selects1 AND advances in this update.
         control.Advance(new(Printing: true, Mouth: 2));
         Assert.Equal(7, control.Snapshot.AnimationRemaining);
         Assert.Equal(2, control.Snapshot.PreviousMouth); // Held updates still sample1F51.
         control.Advance(new(Printing: true, Mouth: 2, AdvanceSpeech: true));
         Assert.Equal(6, control.Snapshot.AnimationRemaining);
         control.Advance(new(Printing: true, Mouth: 0, AdvanceSpeech: true));
-        Assert.Equal(1, control.Snapshot.Animation); Assert.Equal(7, control.Snapshot.AnimationRemaining);
+        Assert.Equal(2, control.Snapshot.Animation); Assert.Equal(7, control.Snapshot.AnimationRemaining);
     }
 
     public static IEnumerable<object[]> Cases => Enumerable.Range(1, 8).Select(stage => new object[] { stage, ArmorCapsuleAdmission.Available })
         .Concat(new[] { 1, 3, 4, 6 }.SelectMany(stage => new[] { ArmorCapsuleAdmission.RequiresBasePart, ArmorCapsuleAdmission.AnotherChipInstalled }
             .Select(admission => new object[] { stage, admission })));
+
+    public static IEnumerable<object[]> NativeMouthCases =>
+        from previous in new byte[] { 0, 1, 2, 255 }
+        from current in new byte[] { 0, 1, 2, 255 }
+        from printing in new[] { false, true }
+        from advance in new[] { false, true }
+        select new object[] { previous, current, printing, advance };
+
+    [Theory, MemberData(nameof(NativeMouthCases))]
+    public void MouthSelectionMatchesExecutionOfOriginalInstructionBytes(byte previous, byte current, bool printing, bool advance)
+    {
+        using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/Armor/x3-capsule-hologram-source.json")));
+        var span = receipt.RootElement.GetProperty("source").EnumerateArray().Single(s => s.GetProperty("address").GetString() == "05C837");
+        byte[] bytes = Convert.FromHexString(span.GetProperty("bytes").GetString()!);
+        // Independent bounded execution of05:C92D..C95E. Calls are observed at
+        // the animation API boundary; the port's state machine is not reused.
+        var memory = new Dictionary<int, byte> { [0x1F3F] = printing ? (byte)128 : (byte)0,
+            [0x0060] = advance ? (byte)1 : (byte)0, [0x1F51] = current, [0x37] = previous, [3] = 2 };
+        int pc = 0x05C92D - 0x05C837, accumulator = 0, calls = 0;
+        bool zero = false, negative = false; byte? selection = null;
+        byte Fetch() => bytes[pc++];
+        void Flags(int value) { zero = (value & 255) == 0; negative = (value & 128) != 0; }
+        for (int budget = 0; ; budget++)
+        {
+            Assert.True(budget < 64, "Native speech routine did not return.");
+            byte opcode = Fetch();
+            if (opcode == 0x60) break;
+            switch (opcode)
+            {
+                case 0xAD:
+                    accumulator = memory[Fetch() | Fetch() << 8]; Flags(accumulator); break;
+                case 0xA5:
+                    accumulator = memory[Fetch()]; Flags(accumulator); break;
+                case 0xA9:
+                    accumulator = Fetch(); Flags(accumulator); break;
+                case 0xC5:
+                    Flags(accumulator - memory[Fetch()]); break;
+                case 0x85:
+                    memory[Fetch()] = (byte)accumulator; break;
+                case 0xE6:
+                    byte offset = Fetch(); memory[offset]++; Flags(memory[offset]); break;
+                case 0x30: case 0xF0: case 0xD0: case 0x80:
+                    sbyte delta = (sbyte)Fetch();
+                    if (opcode == 0x80 || opcode == 0x30 && negative || opcode == 0xF0 && zero || opcode == 0xD0 && !zero) pc += delta;
+                    break;
+                case 0x22:
+                    int address = Fetch() | Fetch() << 8 | Fetch() << 16;
+                    if (address == 0x04B967) selection = (byte)accumulator;
+                    else { Assert.Equal(0x04B94A, address); calls++; }
+                    break;
+                default: throw new InvalidDataException($"Unreviewed source opcode {opcode:X2}.");
+            }
+        }
+        var control = Ready();
+        control.Advance(new(Visible: true, Printing: true, Mouth: previous));
+        control.Advance(new(Printing: printing, Mouth: current, AdvanceSpeech: advance));
+        Assert.Equal(selection ?? 2, control.Snapshot.Animation);
+        Assert.Equal(8 - calls, control.Snapshot.AnimationRemaining);
+        Assert.Equal(memory[0x37], control.Snapshot.PreviousMouth);
+        Assert.Equal(memory[3] == 4 ? Control.Phase.ExtensionDecision : Control.Phase.SpeakingFirst, control.Snapshot.Phase);
+    }
 
     [Theory, MemberData(nameof(Cases))]
     public void DialoguesFinishBeforeNativeDisappearanceRestorationAndDeferredRetirement(int stage, ArmorCapsuleAdmission admission)
