@@ -1,0 +1,80 @@
+# X3 capsule player wait action
+
+`X3PlayerWaitControl` ports ordinary player action1E from the USA X3 revision
+SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. The capsule requests it; the
+player advances it through `IPlayerControlSource` on its next controller pass.
+No ROM is read by the running engine. Regenerate the code/data receipt with:
+
+```powershell
+python tools/parity/extract_x3_player_wait.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_player_wait.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+## Reviewed source behavior
+
+- 04:D1CA requests pending action9E;04:8213 consumes that request in the player
+  pass. Requesting the action does not clear velocity or move the player.
+- 04:9379 initializes the wait. Floor contact selects idle50 and retains speed,
+  with no motion. Without floor contact it selects air57 and04:AF67 loads zero
+  horizontal/vertical speed and gravity40hex from06:B2CC, also without motion.
+- 04:93A4 advances air animation, then either changes to grounded idle without
+  movement or calls04:B86C /02:D6F8. The mover subtracts unsigned byte1F from
+  horizontal speed and unsigned gravity1E from positive-up native vertical
+  speed.02:D78F integrates 24-bit Q8 positions; engine vertical speed is
+  positive-down, so its gravity is positive.
+- 04:93BD clamps stored vertical speed **after** movement, using the sign of a
+  wrapped16-bit comparison. The requested displacement can exceed the retained
+  terminal speed on that update.
+- 04:93C8 retains grounded speed and does not call the mover. Losing the floor
+  resets the action substate but still advances idle on that update. The next
+  update initializes air with no motion; falling starts on the following one.
+- 04:D1EF requests action00 when releasing an active wait. Its initialization
+  at04:82D0 /06:B272 supplies one neutral zero-speed/no-motion player update.
+- 04:B90F chooses idle87 if global0060 is nonzero,1F51 is zero and1F50 is two;
+  otherwise it uses50.0060 is the active text-task header;1F51 is its mouth
+  state and1F50 its visibility notification counter. The pure controller accepts
+  this signal explicitly. All11 ordinary capsule message programs reset the
+  counter to zero and issue only one visibility notification, so they never
+  request selector87. A text-controller regression runs all11 programs through
+  completion and verifies this predicate, rather than assuming every dialogue
+  should animate the player's mouth.
+
+The capsule owns the serializable wait state during dialogue. Capture cancels
+that wait and retains the separate acquisition behavior, including integer-X
+centering, preserved fractional X and vertical collision settling. Retirement
+cancels ownership; ordinary dialogue release retains its deferred neutral
+update. Upper capsule collision is skipped for an active wait, rather than for
+the broader input-lock flag. Pausing does not advance the wait controller.
+
+## Evidence and boundaries
+
+`X3PlayerWaitNativeTests` executes the retained initialization, air, ground,
+release, motion-initialization and24-bit-mover instructions for2,100 phase,
+contact, alternate-idle, velocity and unsigned-deceleration combinations,
+including16-bit wrap boundaries. It compares resulting speed, displacement,
+substate and selector. Graphics/collider preparation and animation services are
+explicit hooks; the test is not a full CPU/PPU emulator or a game replay.
+Separate tests exercise the extracted animation durations and700-update JSON
+and binary continuations. Headless player/capsule integration tests cover
+deferred entry, retained grounded speed, air initialization, pause and release.
+
+The pure animation clock retains source selectors50/57/87 and images, but the
+current engine bridge projects standing/falling poses using the selected player
+profile. Exact source-image wait rendering remains open. The ordinary capsule
+bridge leaves alternate idle false, as established by its source text programs;
+other dialogue types are outside this adapter's scope. It supplies zero horizontal
+deceleration; arbitrary native1F values are covered in the pure/source tests,
+not inferred from unrelated engine friction. General map sweeps, collision
+response and actor scheduling are still engine services. Consequently these
+tests do not prove original-room frame/PPU parity.
+
+The final full engine suite passes5,466 tests with34 existing skips. Twelve
+muted world-host runs pass: all8 ordinary sequences, chip refusal, rising and
+falling entry on the imported Sponge/X2 fixture, plus a Legs acquisition with
+the X3 physics profile selected explicitly. They observe pending, air, grounded,
+release and done phases; all retain wait-state continuation, the native theme
+loop, prepared asset caches and no runtime ROM dependency. The Sandbox builds
+without warnings/errors and its engine binary matches the tested host engine.
+[The host receipt](x3-player-wait-host.json) retains case results, actual profiles,
+source/binary hashes and the test-count/scope record. This supersedes earlier
+capsule receipts only for this wait-controller milestone.

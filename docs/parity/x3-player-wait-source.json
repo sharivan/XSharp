@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "nativeVerticalPositiveUp": true,
+  "gravity": 64,
+  "animations": [
+    {
+      "selector": 80,
+      "entries": [
+        {
+          "address": "3FCEBD",
+          "duration": 80,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FCEC0",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FCEC3",
+          "duration": 8,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "3FCEC6",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FCEC9",
+          "duration": 48,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FCECC",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FCECF",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "3FCED2",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FCED5",
+          "duration": 4,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FCED8",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FCEDB",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "3FCEDE",
+          "duration": 4,
+          "flags": 128,
+          "image": 1
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 87,
+      "entries": [
+        {
+          "address": "3FCF2A",
+          "duration": 4,
+          "flags": 130,
+          "image": 27
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 135,
+      "entries": [
+        {
+          "address": "3FCD84",
+          "duration": 8,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FCD87",
+          "duration": 8,
+          "flags": 128,
+          "image": 99
+        }
+      ],
+      "loop": 0
+    }
+  ],
+  "source": [
+    {
+      "address": "04936E",
+      "bytes": "A6037C73937993A493C893A950856F6464203CA62045B6A55E8904D00CA9028503A95720F4B84C67AFA9048503642F6455A9504CF4B820FBB8A55E8904F00BA9048503642FA9504CF4B8206CB8C220A55FC51C3002851CE22060A502C946F008A55E8904D00264034C0FB9",
+      "sha256": "C14C983AD8C0759D4086EF84C87C18EE0674F2C2C3444C8EF7B206560CE4A666"
+    },
+    {
+      "address": "04D1CA",
+      "bytes": "ADFF09297FF01DAD7D0A8910D011A99E8D7B0AA9801C7D0A8D460A9C080A6BA9200C7D0A6BADDA09C91EF0016BAD7D0A8910D013A9808D7B0AA9801C7D0A9C460AA9201C7D0A6BA9400C840A6B",
+      "sha256": "F3446A8F5987B4810BAA09CD2A509FF5A363C1B9865F5D074A5A4970C87EDD6F"
+    },
+    {
+      "address": "048213",
+      "bytes": "A5A3102520D4A6F020A5A3C9ECD00520D0A78013A5A3297F2000B9A5A51008A98014A5A5A6850364A320E0A9A602FC4B82",
+      "sha256": "20BC13D2598BB2AC2CA79F7D6AFB9F2C3716E28490FB2665F9D4CCE48EF364C0"
+    },
+    {
+      "address": "0482D0",
+      "bytes": "A9028503A901147E04C2A91014A52045B62067AFE2202005B9203CA6A90018656F18657320F4B860",
+      "sha256": "35BCD577065904A96A3F8EE39259DB98330FC2CDD46091D7D28F274D97E2DE23"
+    },
+    {
+      "address": "04AF67",
+      "bytes": "A5028D00000A186D0000AAC220BD72B22468700449FFFF1A851ABD74B2851CE220BD76B2851E60",
+      "sha256": "AB3422883CDC26A2385EA183F48F469025A6FD4450F2555FBE8A885A487A8D44"
+    },
+    {
+      "address": "04B86C",
+      "bytes": "22F8D60260",
+      "sha256": "63C7F95ABF3AAEF2F03C04AD812A88F999A556F66AA21A15A5A20E1509DFBCA1"
+    },
+    {
+      "address": "02D6F8",
+      "bytes": "08C22038A51E29FF00E51C49FFFF1A851C38A51F29FF00E51A49FFFF1A851A8076",
+      "sha256": "E90E347483CDAF043EFE3159F3B3C73D540D8477E1F60166E4A59180BE1CA4D6"
+    },
+    {
+      "address": "02D78F",
+      "bytes": "C221A504651A8504E220A900241B10013A65068506C22038A507E51C8507E2209C0000241D1003CE0000A509ED00008509286B",
+      "sha256": "F287DDD92D0553E2B7A3065131909FB6D3ECA986EE1351AE0B078AA07A975005"
+    },
+    {
+      "address": "04B90F",
+      "bytes": "AD6000F00CAD511FD007AD501FC902F014A5B3C945F003203CA6A950C5ADF01720F4B88012A5B3C945F003203CA6A987C5ADF00320F4B820FBB860",
+      "sha256": "07F1B64BA5EB803A4845093AC611A526849430C08250E69178722462A12168F0"
+    },
+    {
+      "address": "06B272",
+      "bytes": "0000000000",
+      "sha256": "8855508AADE16EC573D21E6A485DFD0A7624085C1A14B5ECDD6485DE0C6839A4"
+    },
+    {
+      "address": "06B2CC",
+      "bytes": "0000000040",
+      "sha256": "4F569E9202B8BA50048040B41248EC98D642101E9ADB13F316177DC873D3B3A0"
+    },
+    {
+      "address": "3FCEBD",
+      "bytes": "500000040001080002040001300000040001040002040001040000040001040002048001DCFF",
+      "sha256": "B758D1901F24C3E3626C489AA9139722DDD10619A882C066E8EDD6F451F409DD"
+    },
+    {
+      "address": "3FCF2A",
+      "bytes": "04821BFDFF",
+      "sha256": "A04864BD27BB4B7CEBEA16F5F0B60852D83B72A007AC2E624482514D2C42E7CF"
+    },
+    {
+      "address": "3FCD84",
+      "bytes": "080000088063FAFF",
+      "sha256": "6201F0DADA25D82131A0D917DB4B3FCC93ED19A68F80CCF4A6EE55AC920818AE"
+    }
+  ],
+  "scope": "Ordinary X player action1E. The host supplies floor contact, velocity, terminal speed, unsigned horizontal deceleration and alternate idle signal. Rendering, world collision and task dispatch are separate."
+}

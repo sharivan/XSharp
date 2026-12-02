@@ -1020,3 +1020,24 @@ results, fixture/profile and tested source/binary hashes are archived in
 [the contact host receipt](x3-capsule-contact-host.json). The Sandbox engine
 binary matches the tested host engine. Earlier grounded-host receipts/captures
 remain historical evidence for the preceding milestone.
+
+## Player-owned wait action integration (2026-12-02)
+
+The capsule now requests `X3PlayerWaitControl` through the generic
+`IPlayerControlSource` protocol. It no longer calls `StopMoving` in the dialogue
+requesting actor update. The next player pass consumes the request, retaining
+grounded speed without displacement or initializing airborne speed/gravity with
+one stationary update. Native floor transitions, delayed support loss, movement
+before terminal clamping and the deferred action00 release are separate branches.
+Acquisition still cancels that wait and retains its own centering/settling path.
+Upper-body collision now uses the actual wait phase, rather than the broad
+scene-ownership flag. The wait state participates in full engine snapshots.
+
+The source receipt, regenerating command, instruction comparison and known
+boundaries are documented in [the player wait investigation](x3-player-wait.md).
+The instruction harness covers2,100 combinations, and15 focused tests include
+JSON/binary continuation and actual headless player control. The muted world host
+also observes the actual pending/air/ground/release sequence and round-trips its
+state alongside scene contacts, hologram, text, particles and RNG. Rendering the
+exact wait images, supporting other dialogue types, replacing general sweeps and
+establishing original rendered-room/scheduler equivalence remain separate work.
