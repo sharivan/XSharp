@@ -67,12 +67,18 @@ spans = [(0x80DA97, 26, "40-entry stage-effect pool, 32 bytes per entry"),
          (0x06E88B, 12, "Subtypes27/28/29: graphics9D, sheet7E, selectors0/3/4, attribute02"),
          (0x03EB98, 27, "State0C consumes pending selector, otherwise advances animation; byte03 gates draw"),
          (0x29B824, 90, "All-or-nothing helper allocation; third helper sets mirror40"),
+         (0x29B8AA, 65, "Pre-movement00:D813 retirement check selects cleanup state04 on carry"),
+         (0x00D813, 33, "Unsigned camera-relative origin bounds: add64, compare X384 and Y352"),
+         (0x00DB4B, 28, "Retirement clears event occupancy and actor slots, permitting placement re-entry"),
          (0x29B9BA, 47, "Parent removal clears helper entries; position synchronization copies integer X/Y"),
          (0x29BA18, 44, "Three selector/visibility requests from06:DBCD"),
          (0x06DBCD, 32, "Up/right/down/left helper selector and visibility pairs")]
 receipt = dict(schema=1, game="X2", romSha1=sha,
     regenerate="python tools/parity/extract_lift_platform_source.py",
     animationTable=f"{table:06X}",
+    retirement=dict(check="00D813", dispatch="29B8AA", cleanup="29B9BA",
+                    phase="before movement", left=-64, rightExclusive=320,
+                    top=-64, bottomExclusive=288, rearmEvent=True),
     scope="Source-backed presentation and route requests; not certification of original pool pressure or whole-scene scheduler parity.",
     spans=[dict(address=f"{a:06X}", length=n, sha256=hashlib.sha256(read(a, n)).hexdigest().upper(), purpose=p) for a, n, p in spans])
 (ROOT / "docs/objects/x2-lift-platform-source.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

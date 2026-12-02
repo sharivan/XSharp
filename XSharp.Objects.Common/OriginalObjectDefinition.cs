@@ -84,6 +84,7 @@ public abstract class OriginalObjectSprite : Sprite
     protected override void OnCreate()
     {
         base.OnCreate();
+        KillOnOffscreen = true;
         SpriteSheetName = PaletteName = Definition.Key;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
