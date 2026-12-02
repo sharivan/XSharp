@@ -136,7 +136,8 @@ internal static class Program
                         : XSharp.Engine.Entities.Objects.X3CapsuleSequence.Legs,
                     args.Contains("--capsule-world-refuse"), args.Contains("--capsule-mixed-armor"),
                     args.FirstOrDefault(a => a.StartsWith("--capsule-entry-vy=")) is { } entryVelocity
-                        ? double.Parse(entryVelocity.Split('=', 2)[1], System.Globalization.CultureInfo.InvariantCulture) : null);
+                        ? double.Parse(entryVelocity.Split('=', 2)[1], System.Globalization.CultureInfo.InvariantCulture) : null,
+                    args.Contains("--capsule-capture-entry"));
             if (args.Contains("--capsule-native-placement"))
                 return X3CapsuleWorldSmoke.ValidateNativePlacement(engine);
             if (args.Contains("--lift-thrusters"))

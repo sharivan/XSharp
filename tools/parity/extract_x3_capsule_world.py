@@ -60,7 +60,10 @@ def extract(path):
                        (0x049379, 0x0493D9), (0x13C45C, 0x13C46F),
                        (0x13C588, 0x13C5FD), (0x86CC96, 0x86CE1F),
                        (0x06BBFD, 0x06BC06), (0x3FDC30, 0x3FDC6D),
-                       (0x04CB31, 0x04CB74)):
+                       (0x04CB31, 0x04CB74), (0x04BFAE, 0x04C07F),
+                       (0x04CA30, 0x04CA52), (0x04CC5C, 0x04CD65),
+                       (0x06B404, 0x06B418), (0x06B2CC, 0x06B2D1),
+                       (0x3FCEBD, 0x3FCEE3), (0x3FCF2A, 0x3FCF2F)):
         data = read(start, end - start)
         spans.append(dict(address=f"{start:06X}", bytes=data.hex().upper(),
                           sha256=hashlib.sha256(data).hexdigest().upper()))
@@ -81,6 +84,13 @@ def extract(path):
     for stage in stages:
         lines.append(f'        new(ArmorParts.{stage["part"]}, {str(stage["enhanced"]).lower()}, '
                      f'{stage["x"]}, {stage["y"]}, {stage["cameraX"]}, {stage["cameraY"]}),')
+    lines += ["    ];", "    // Closed/open solids, expanded side probes, outer/inner scene contacts.",
+              "    internal static readonly X3CapsuleCollisionControl.Rectangle[] Colliders =", "    ["]
+    for index in range(10):
+        x, y, width, height = read(0x86CC96 + index * 4, 4)
+        x = x - 256 if x >= 128 else x
+        y = y - 256 if y >= 128 else y
+        lines.append(f"        new({x}, {y}, {width}, {height}),")
     lines += ["    ];", "}", ""]
     return receipt, "\n".join(lines)
 

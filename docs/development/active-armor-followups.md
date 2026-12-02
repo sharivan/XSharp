@@ -30,6 +30,18 @@ chip-part refusal still pass; the full engine suite passes5406 cases with34 skip
 See the entry section in `docs/parity/armor-capsules.md` for the source bytes and
 the distinction from exact original wait-action/solid-helper scheduling.
 
+The initial solid overlap now uses source-derived bounded displacement and
+generated closed/open/contact rectangles. Nine tests independently execute the
+retained native overlap/resolution code, covering3,960 coordinate cases plus
+floor/crush-suppression combinations. The full engine suite passes5415 tests
+with34 skips. Expanded side flags, rider/crush projection and exact player
+contact scheduling remain open; compound engine solids still supply swept
+collision queries. This is a component milestone, not complete capsule parity.
+All eight accepted sequences, chip refusal and falling/rising entries also pass
+the elevated-base host fixture (11 cases), which requires sprite-floor support.
+A rendered beam capture and source/binary hashes are archived in
+`docs/parity/x3-capsule-grounded-host.json`.
+
 Mixed celebration layers are now source-extracted for X1/X2 and embedded in their
 optional asset assemblies. The X3 capsule composes every equipped family, with
 625 loadouts covered and all ten new indexed layers checked through D3D9. The
