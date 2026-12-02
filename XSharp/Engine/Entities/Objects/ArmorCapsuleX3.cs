@@ -20,8 +20,8 @@ public enum X3CapsuleSequence
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
-/// text, acquisition, exit celebration and child clocks. Native wait actions, audio queue
-/// controls and exact solid-helper dispatch remain separate presentation/parity work.</summary>
+/// text, acquisition, exit celebration and child clocks. Native wait actions,
+/// expanded side-contact flags and audio queue controls remain parity work.</summary>
 [Entity("func_capsule_x3")]
 public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect
 {
@@ -53,6 +53,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     private EntityReference savedCameraFocus;
     private Box savedCameraBounds;
     private bool cameraOwned, playerOwned, captured, continuation;
+    private bool solidsOpen;
     private bool savedInputLocked, savedStatic, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     private long initializedFrame;
@@ -125,16 +126,15 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (playerOwned && (player == null || !player.Alive || player.MarkedToRemove || player.Dying))
         { Kill(); return; }
         if (player == null) { owner = Engine.Entities.GetReferenceTo(Engine.Player); player = owner; }
-        if (celebration != null && player != null) AdvanceCelebration(player);
         bool suppressed = player == null || !player.Alive || player.MarkedToRemove || player.Dying ||
             player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
-        bool Contact(int y, int halfWidth, int halfHeight)
+        if (!suppressed && control.Snapshot.Phase != X3ArmorCapsuleWorldControl.Phase.Initialize) ResolvePlayerSolids(player);
+        if (celebration != null && player != null) AdvanceCelebration(player);
+        bool Contact(X3CapsuleCollisionControl.Rectangle rectangle)
         {
             if (suppressed) return false;
-            //04:CC5C accepts touching edges, using integer actor/hurtbox centers.
-            var hitbox = player.Hitbox;
-            return System.Math.Abs((double)(Origin.X.Floor() - hitbox.Center.X.Floor())) <= halfWidth + (double)hitbox.Width / 2 &&
-                System.Math.Abs((double)(Origin.Y.Floor() + y - hitbox.Center.Y.Floor())) <= halfHeight + (double)hitbox.Height / 2;
+            return X3CapsuleCollisionControl.Intersect(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()), rectangle,
+                unchecked((ushort)player.Origin.X.Floor()), unchecked((ushort)player.Origin.Y.Floor()), PlayerContactBox(player)).Touching;
         }
         var reserved = new List<X3ArmorCapsuleParticleEffect>(4);
         bool AllocateParticle()
@@ -142,8 +142,8 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
             if (!Engine.Entities.TryCreate<X3ArmorCapsuleParticleEffect>(out var result, new { Enhanced, CapsuleOwner = this })) return false;
             reserved.Add(result.Target); return true;
         }
-        var step = control.Advance(new(InteractionSuppressed: suppressed, OuterContact: Contact(8, 34, 27),
-            InnerContact: Contact(10, 2, 20), CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+        var step = control.Advance(new(InteractionSuppressed: suppressed, OuterContact: Contact(X3CapsuleWorldData.Colliders[8]),
+            InnerContact: Contact(X3CapsuleWorldData.Colliders[9]), CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
             OverlayInAcquisition: overlay?.Target?.AcquisitionAnimationActive == true), AllocateParticle, Engine.RNG.NextValue);
         if (step.Remove) { Kill(); return; }
         Visible = step.Draw;
@@ -304,9 +304,8 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
 
     private void CreateSolids()
     {
-        //86:CC96/CC9A and CC9E/CCA2. Engine compound solids provide functional
-        //ground/ceiling contact; the original helper's bounded displacement and
-        //expanded04:CA30 side flags still need their native physics adapter.
+        // Prepared compound solids provide ordinary sweeps/floor queries. The
+        // actor pass separately handles native bounded initial overlap below.
         foreach (bool upper in new[] { true, false })
             if (Engine.Entities.TryCreate<X3CapsuleSolid>(out var result, new { Origin, Parent = this }))
             { if (upper) ceiling = result; else floor = result; result.Target.Spawn(); }
@@ -314,8 +313,34 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     }
     private void SyncSolids(bool open)
     {
-        if (ceiling?.Target is { } upper) upper.Bounds = new Box(-25, -45, 50, 30);
-        if (floor?.Target is { } lower) lower.Bounds = open ? new Box(-18, 28, 36, 20) : new Box(-18, -18, 36, 64);
+        solidsOpen = open;
+        Box Bounds(X3CapsuleCollisionControl.Rectangle r) => new(r.X - r.HalfWidth, r.Y - r.HalfHeight, r.HalfWidth * 2, r.HalfHeight * 2);
+        if (ceiling?.Target is { } upper)
+        {
+            upper.Bounds = Bounds(X3CapsuleWorldData.Colliders[open ? 2 : 0]);
+            upper.CollisionData = IgnoreUpperSolidWhileWaiting ? CollisionData.NONE : CollisionData.SOLID;
+        }
+        if (floor?.Target is { } lower) lower.Bounds = Bounds(X3CapsuleWorldData.Colliders[open ? 3 : 1]);
+    }
+    private bool IgnoreUpperSolidWhileWaiting => playerOwned && !captured && celebration == null;
+    private static X3CapsuleCollisionControl.Rectangle PlayerContactBox(Player player)
+    {
+        var box = player.Hitbox;
+        return new((short)(box.Center.X.Floor() - player.Origin.X.Floor()), (short)(box.Center.Y.Floor() - player.Origin.Y.Floor()),
+            (byte)(box.Width.Floor() / 2), (byte)(box.Height.Floor() / 2));
+    }
+    private void ResolvePlayerSolids(Player player)
+    {
+        //13:C0CD skips the upper04:BFAE pass in player action1E, but retains
+        //the lower pass. Integer displacement must not clear fractional bytes.
+        for (int index = IgnoreUpperSolidWhileWaiting ? 1 : 0; index < 2; index++)
+        {
+            var box = X3CapsuleWorldData.Colliders[(solidsOpen ? 2 : 0) + index];
+            var contact = X3CapsuleCollisionControl.Intersect(unchecked((ushort)Origin.X.Floor()), unchecked((ushort)Origin.Y.Floor()), box,
+                unchecked((ushort)player.Origin.X.Floor()), unchecked((ushort)player.Origin.Y.Floor()), PlayerContactBox(player));
+            var step = X3CapsuleCollisionControl.Resolve(contact);
+            player.Origin += new Vector(step.DeltaX, step.DeltaY);
+        }
     }
     protected override void OnDeath()
     {

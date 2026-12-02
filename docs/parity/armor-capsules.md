@@ -883,6 +883,14 @@ Those byte ranges and hashes are retained by the regenerable
 centering, but does not support an unconditional Y teleport or fabricated
 ground contact on admission.
 
+The same receipt retains wait motion06:B2CC (`00 00 00 00 40`):04:AF67
+loads zero horizontal/vertical speed and gravity40hex when the airborne wait is
+initialized. Selector50 resolves through directory3F:CB64 to3F:CEBD, an idle
+blink loop using images0/1/2. Selector57 resolves to3F:CF2A (`04 82 1B FD FF`),
+holding image1B in a four-update self-loop. Thus the original wait action itself
+continues vertical motion until its floor bit becomes available; it does not
+freeze whatever running/jumping image happened to precede the interaction.
+
 The former adapter set `Static=true` and selected a standing state once. Player
 AI could subsequently select FALL, while disabled vertical physics prevented
 landing on the prepared capsule floor. Capture now clears movement commands,
@@ -904,3 +912,58 @@ Before the repair the falling-entry host fails at the explicit frozen-physics
 assertion. After it, rising/falling entries with fractional coordinates, ordinary
 grounded entry and missing-part refusal pass. The full engine suite passes5406
 tests with34 existing skips. Source extraction also passes its `--check` mode.
+
+## Native capsule overlap displacement (2026-12-02)
+
+The world extractor now retains04:BFAE..C07E,04:CA30..CA51,
+04:CC5C..CD64 and the native standing collider06:B404. It generates ten
+semantic rectangles: closed/open upper/lower solids, their expanded side probes,
+and the outer/inner admission regions. These are prepared data; runtime still
+requires no ROM, native event subtype or extraction dependency.
+
+`X3CapsuleCollisionControl` translates inclusive integer overlap and the bounded
+displacement portion of04:BFAE. The actor/player position words wrap at16 bits;
+summed half-extents use bytes. The returned depth includes the touching edge.
+The bounds are deliberately asymmetric:
+
+| Native overlap | Position correction | Native contact result |
+| --- | --- | --- |
+| Vertical depth at least8 | Horizontal, `min(depthX,7)-1` (maximum6) | Left/right side bit |
+| Vertical depth below8, player above | Upward, `min(depthY,3)-1` (maximum2) | Floor bit and actor rider flag |
+| Vertical depth below8, player below | Downward, `min(depthY,3)` (maximum3) | Ceiling bit and conditional crush request |
+
+The crush request requires the player's previous floor bit and a clear actor
+suppression bit80. The pure controller returns that request without invoking a
+renderer, audio backend or game damage policy. The production capsule uses the
+bounded position correction before its body update and retains fractional
+position bytes. Its compound solids continue supplying engine sweep/floor
+queries. Upper collision is skipped while the dialogue owns the waiting player,
+matching13:C0C2..C0CB's action1E branch; it resumes for acquisition/celebration.
+This adds bounded initial overlap correction and replaces hardcoded rectangles.
+
+Nine focused tests independently execute the retained original overlap and
+resolution opcodes. They compare3,960 coordinate cases across all four source
+solids, including16-bit wrap, edge contacts and push limits; four additional
+cases cover the previous-floor/crush-suppression combinations. The terminal
+damage callback is intercepted, not emulated. This evidence proves those helper
+results, not a full CPU/PPU emulator or frame-identical actor scheduling.
+
+Remaining integration work includes projecting04:CA30's expanded side flags,
+native rider/crush policy into player action timing, and replacing the general
+engine sweep queries where exact native contact timing requires it. Keep these
+limits distinct from the source-verified bounded overlap correction.
+
+The world smoke fixture raises the capsule above the map floor and explicitly
+requires sprite-floor contact during acquisition. This prevents the map itself
+from hiding a missing capsule base. With `--capture=<absolute PNG path>` and
+`--capsule-capture-entry`, the host captures the grounded beam phase instead of
+the default celebration frame. Keep `--capsule-entry-vy=-2`/`2` to exercise
+airborne admission; these options do not bypass production entity controllers.
+
+The isolated-base host passes all eight accepted sequences, chip refusal and
+falling/rising entries (11 cases). The results, tested-source/binary hashes and
+capture provenance are retained in [the host receipt](x3-capsule-grounded-host.json).
+The rendered beam frame below shows sprite-base support after rising admission;
+the original Buffalo room is not the fixture shown here.
+
+![Grounded X during capsule acquisition in the isolated Sponge fixture](../development/images/x3-capsule-grounded-beam.png)

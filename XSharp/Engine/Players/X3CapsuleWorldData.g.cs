@@ -26,4 +26,18 @@ internal static class X3CapsuleWorldData
         new(ArmorParts.Helmet, false, 3560, 642, 3328, 512),
         new(ArmorParts.Arms, false, 3016, 386, 2816, 256),
     ];
+    // Closed/open solids, expanded side probes, outer/inner scene contacts.
+    internal static readonly X3CapsuleCollisionControl.Rectangle[] Colliders =
+    [
+        new(0, -30, 25, 15),
+        new(0, 14, 18, 32),
+        new(0, -30, 25, 15),
+        new(0, 38, 18, 10),
+        new(0, -30, 33, 15),
+        new(0, 14, 26, 32),
+        new(0, -30, 33, 15),
+        new(0, 38, 26, 10),
+        new(0, 8, 34, 27),
+        new(0, 10, 2, 20),
+    ];
 }

@@ -44,7 +44,8 @@ internal static class X3CapsuleWorldSmoke
             scope = "Production package startup, named placement and natural camera-triggered spawn; this does not play through the original capsule room." }));
         return 0;
     }
-    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse, bool mixed = false, double? entryVelocity = null)
+    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse,
+        bool mixed = false, double? entryVelocity = null, bool captureEntry = false)
     {
         void Mute() { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
         int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name,
@@ -81,7 +82,9 @@ internal static class X3CapsuleWorldSmoke
             }
         }
         var oldBounds = engine.CameraConstraintsBox;
-        var origin = player.Origin.RoundToFloor() + new Vector(48, -14);
+        // Keep the base above the map floor so world support cannot hide a
+        // missing capsule solid or accidentally satisfy the grounding check.
+        var origin = player.Origin.RoundToFloor() + new Vector(48, -46);
         var capsule = engine.Entities.Create<ArmorCapsuleX3>(new
         { Origin = origin, Sequence = sequence, KillOnOffscreen = false,
             CameraTarget = binding.ChangesCameraBounds ? (Vector?)(engine.Camera.LeftTop + new Vector(16, 0)) : null }).Target;
@@ -89,16 +92,19 @@ internal static class X3CapsuleWorldSmoke
         bool entered = false, particle = false, saved = false, hologramSaved = false;
         bool celebrated = false, crystalVisible = false, celebrationSaved = false, themeLooping = false;
         bool airborneEntry = false, settledDuringAcquisition = false, settlingSaved = false;
-        bool capturedCelebration = false;
+        bool capturedPose = false;
         void Step()
         {
             BaseEngine.RunSingleFrame();
             crystalVisible |= engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove);
-            if (capture != null && !capturedCelebration && engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove))
+            bool poseReady = captureEntry
+                ? capsule.ControlState?.Acquisition is { Phase: X3ArmorCapsuleAcquisitionControl.Phase.Charge, Remaining: 220 }
+                : engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove);
+            if (capture != null && !capturedPose && poseReady)
             {
                 using var target = ((DX9Engine)engine).Device.GetRenderTarget(0);
                 SharpDX.Direct3D9.Surface.ToFile(target, capture, SharpDX.Direct3D9.ImageFileFormat.Png);
-                capturedCelebration = true;
+                capturedPose = true;
             }
         }
         void RoundTrip(int frames)
@@ -136,6 +142,7 @@ internal static class X3CapsuleWorldSmoke
             if (capsule.ControlState?.Acquisition is { Phase: X3ArmorCapsuleAcquisitionControl.Phase.Charge, Remaining: <= 220 })
             {
                 Require(player.Landed && player.Standing, "Player did not settle into the grounded idle pose during acquisition.");
+                Require(player.SpriteCollider.Landed, "The map floor masked missing capsule-base support.");
                 Require((double)player.Origin.X == origin.X.Floor() + (entryVelocity.HasValue ? 0.375 : 0),
                     "Capsule did not center the integer X while retaining the player's subpixel.");
                 settledDuringAcquisition = true;
@@ -239,7 +246,8 @@ internal static class X3CapsuleWorldSmoke
         Require(!capsule.PlayerControlled && player.InputLocked, "World capsule did not restore the original player input lock.");
         Require(engine.CameraConstraintsBox == oldBounds, "World capsule changed stage camera bounds.");
         Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "World capsule loaded late assets.");
-        if (capture != null && !capturedCelebration)
+        Require(!captureEntry || capture == null || capturedPose, "The beam entry pose was not captured.");
+        if (capture != null && !capturedPose)
         {
             using var target = ((DX9Engine)engine).Device.GetRenderTarget(0);
             SharpDX.Direct3D9.Surface.ToFile(target, capture, SharpDX.Direct3D9.ImageFileFormat.Png);
@@ -256,7 +264,7 @@ internal static class X3CapsuleWorldSmoke
             celebration = celebrated, mixedArmor = mixed, airborneEntry, settledDuringAcquisition, settlingContinuation = settlingSaved,
             crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
-            scope = "Functional placed capsule with trilogy celebration layers, X3 crystal and looping theme; native solid-helper displacement, wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
+            scope = "Functional placed capsule with bounded initial overlap, trilogy celebration layers, X3 crystal and looping theme; expanded side flags, native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
         return 0;
     }
 }
