@@ -17,6 +17,12 @@ public sealed class EntityFactoryStateTests : IDisposable
             return Box.EMPTY_BOX;
         }
     }
+    public sealed class ReferenceHolder : Entity
+    {
+        public EntityReference<Marker>? First;
+        public EntityReference<Marker>? Second;
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
 
     private readonly EntityFactory factory;
 
@@ -121,6 +127,39 @@ public sealed class EntityFactoryStateTests : IDisposable
         Assert.Equal(0, factory.Count);
         Assert.Null(factory.GetEntitiesByTargetName("group"));
         Assert.Equal(new[] { 0, 1, 2, 3 }, Enumerable.Range(0, 4).Select(_ => Create().Index));
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void RestoredForwardReferencesShareTheFactoryHandleAndCannotRebindToAReusedSlot(bool sameType)
+    {
+        var engine = BaseEngine.Engine;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",
+            BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(ReferenceHolder).AssemblyQualifiedName!] = new(typeof(ReferenceHolder)) { Called = true };
+        var holder = factory.Create<ReferenceHolder>(new { CheckTouchingEntities = false }).Target;
+        var child = Create();
+        holder.First = holder.Second = factory.GetReferenceTo(child);
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        factory.Serialize(serializer); bytes.Position = 0; factory.Deserialize(serializer); serializer.Resolve();
+        var restored = Assert.IsType<ReferenceHolder>(factory[holder.Index]);
+        var restoredChild = Assert.IsType<Marker>(factory[child.Index]);
+        Assert.Same(factory.GetReferenceTo(restoredChild), restored.First);
+        Assert.Same(restored.First, restored.Second);
+        factory.Remove(restoredChild);
+        Entity replacement = sameType ? Create() : factory.Create<ReferenceHolder>(new { CheckTouchingEntities = false }).Target;
+        Assert.Equal(child.Index, replacement.Index);
+        Assert.Null(restored.First!.Target); Assert.Null(restored.Second!.Target);
+    }
+
+    [Fact]
+    public void OrdinaryCreationKeepsTheActualReferenceTypeAfterAnEmptySlotPlaceholder()
+    {
+        factory.GetOrCreateReferenceTo(0, typeof(Entity));
+        var marker = Create();
+        Assert.IsType<EntityReference<Marker>>(factory.GetReferenceTo(marker));
+        Assert.Same(marker, factory.GetReferenceTo(marker).Target);
     }
 
     public void Dispose()
