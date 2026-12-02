@@ -285,10 +285,42 @@ public sealed class EntityOutputSystem
 
     private long DueFrame(double delay)
     {
-        if (!double.IsFinite(delay) || delay is < 0 or > 86400)
+        // Authored connection delays remain capped at one day. Internal Source
+        // relay rearming adds0.001s beyond its longest output, even at that cap.
+        if (!double.IsFinite(delay) || delay < 0 || delay > 86400 + 1.0 / Consts.TICKRATE)
             throw new InvalidDataException("Invalid entity I/O delay.");
         return checked(engine.FrameCounter + (long) System.Math.Ceiling(delay * Consts.TICKRATE));
     }
+
+    /// <summary>Source CEventQueue::CancelEvents: cancel queued events emitted
+    /// by this exact caller lifetime, including direct inputs. Consumed output
+    /// fire counts are retained; cancellation does not replenish a once output.</summary>
+    public int CancelEvents(Entity caller)
+    {
+        if (!Exists(caller) || !identities.TryGetValue(caller, out string token))
+            return 0;
+        return pending.RemoveAll(call => call.Caller == token);
+    }
+
+    private IEnumerable<LevelOutputConnection> AvailableOutputConnections(Entity source, string output)
+    {
+        Output(source, output);
+        if (!Exists(source))
+            return [];
+        string token = Token(source);
+        return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
+            !isolated.Contains(connection.Id) && !legacyConsumed.Contains(connection.Id) &&
+            (connection.FireLimit < 0 || fireCounts.GetValueOrDefault((connection.Id, token)) < connection.FireLimit) &&
+            Sources(connection.Source).Any(entity => ReferenceEquals(entity, source)));
+    }
+
+    public bool HasOutputConnections(Entity source, string output) => AvailableOutputConnections(source, output).Any();
+
+    /// <summary>Source CBaseEntityOutput::GetMaxDelay, after exhausted actions
+    /// have been removed. A finite action consumed by FireOutput no longer
+    /// contributes to a relay's subsequent rearm delay.</summary>
+    public double GetMaxOutputDelay(Entity source, string output) =>
+        AvailableOutputConnections(source, output).Select(connection => connection.Delay).DefaultIfEmpty(0).Max();
 
     private void Queue(Guid id, Entity source, Entity activator, object value, bool hasValue)
     {

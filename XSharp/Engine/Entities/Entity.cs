@@ -1072,6 +1072,13 @@ public abstract class Entity : IIndexedNamedFactoryItem
     {
         LastOrigin = Origin;
 
+        FireSpawnOutput();
+    }
+
+    /// <summary>Ordinary entities emit synchronously. Controllers such as the
+    /// Source relay can defer the same output without bypassing CLR listeners.</summary>
+    protected virtual void FireSpawnOutput()
+    {
         SpawnEvent?.Invoke(this);
     }
 
