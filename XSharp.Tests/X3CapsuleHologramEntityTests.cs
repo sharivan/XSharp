@@ -49,7 +49,8 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(new Vector(70, 80), effect.Origin);
         }
         Assert.True(effect.MarkedToRemove);
-        Assert.Single(sounds, request => request.Command == 0x5B && request.Game == OriginalGame.X3);
+        var theme = Assert.Single(sounds, request => request.Command == 0x5B && request.Game == OriginalGame.X3);
+        Assert.True(theme.Loop); Assert.Equal(5, theme.ChannelIndex);
         Assert.DoesNotContain(sounds, request => request.Command is 0xF1 or 0xF5 or 0xF6);
         Assert.Single(requests, request => request.Initialize);
         Assert.Single(requests, request => request.RestorePlayerAndCamera);

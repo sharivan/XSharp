@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "animations": [
+    {
+      "name": "Celebration",
+      "spriteAssembly": 0,
+      "selector": 132,
+      "address": "3FCE0A",
+      "entries": [
+        {
+          "address": "3FCE0A",
+          "duration": 8,
+          "flags": 0,
+          "image": 80
+        },
+        {
+          "address": "3FCE0D",
+          "duration": 1,
+          "flags": 1,
+          "image": 80
+        },
+        {
+          "address": "3FCE10",
+          "duration": 48,
+          "flags": 0,
+          "image": 80
+        },
+        {
+          "address": "3FCE13",
+          "duration": 32,
+          "flags": 128,
+          "image": 80
+        }
+      ]
+    },
+    {
+      "name": "Crystal",
+      "spriteAssembly": 163,
+      "selector": 0,
+      "address": "3FD7A4",
+      "entries": [
+        {
+          "address": "3FD7A4",
+          "duration": 2,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FD7A7",
+          "duration": 2,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FD7AA",
+          "duration": 2,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "3FD7AD",
+          "duration": 2,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "3FD7B0",
+          "duration": 2,
+          "flags": 128,
+          "image": 3
+        }
+      ]
+    }
+  ],
+  "source": [
+    {
+      "address": "04A106",
+      "bytes": "A603D007E603A9844CF4B8A50F10034CEAA64A9009A91D222B80012027B14CFBB8",
+      "sha256": "C1D90DBECF6F0CD8AD0C66BD06ED7331DCD09AA571545D74EE0BA0B62A8C1980"
+    },
+    {
+      "address": "04B127",
+      "bytes": "A016222F87002259D802D02CFE0000A9109D0A00A9229D0B00A51129709D1100A9308F9B837FA9108F9B827FC221A5059D0500A5089D0800E23060",
+      "sha256": "9F015D8D21619F1C800D96489E3145504FDE9D193C6C6E7B7C661E0464F25866"
+    },
+    {
+      "address": "04D1CA",
+      "bytes": "ADFF09297FF01DAD7D0A8910D011A99E8D7B0AA9801C7D0A8D460A9C080A6BA9200C7D0A6BADDA09C91EF0016BAD7D0A8910D013A9808D7B0AA9801C7D0A9C460AA9201C7D0A6BA9400C840A6BA9B88D7B0AA9801C7D0A6B",
+      "sha256": "B4F456BA91A862D617B612294E4438E7F9A894DB013E7DE23E84670AA10190DD"
+    },
+    {
+      "address": "048213",
+      "bytes": "A5A3102520D4A6F020A5A3C9ECD00520D0A78013A5A3297F2000B9A5A51008A98014A5A5A6850364A320E0A9A602FC4B82",
+      "sha256": "20BC13D2598BB2AC2CA79F7D6AFB9F2C3716E28490FB2665F9D4CCE48EF364C0"
+    },
+    {
+      "address": "04B8F4",
+      "bytes": "85AD2267B90460224AB904608502640360",
+      "sha256": "28131E986DF3174D0809E18E10E16409AA31D87F187AA20CFAB1E49AD2B8A7F0"
+    },
+    {
+      "address": "04B94A",
+      "bytes": "088BE230C613D05DA93F48ABC221A514690300A40F1037851472148031088BC2308D0E00A51629FF008D0C000A186D0C00AABF00803F8514E220BF02803F48ABC220AD0E0029FF000AA8B11465148514E230B2148513A001B114850FC8B1148517A9800417AB286B",
+      "sha256": "F10A2376F909E8E45D9EBD90A994330E1DE7F437A0AB8C77BB662EFE48F60A84"
+    },
+    {
+      "address": "02F263",
+      "bytes": "A501D040E601A50B640B0A0AA8B9DED8C9FFF01FAAA9028FFE827FBF00827F8518A511890ED00C29708511BF00837F290F0411B9E1D88512B9DFD88516B9E0D85C67B904A6027CACF2CEF2DEF2EAF2F2F2FEF21AF330F34BF35BF36FF38FF3BDF3DDF3F6F314F42AF456F4A50F10045C28D902224AB9045C",
+      "sha256": "624C6633C776A003EC2BA4CB3B06B99A669FEF4753F127E1BF83DDA1B523CE34"
+    },
+    {
+      "address": "06D966",
+      "bytes": "9BA30000",
+      "sha256": "8BF1E93983D3800D5C645830D4DCE37A1E2B56EBDC611455C450A144471716A8"
+    },
+    {
+      "address": "0697C3",
+      "bytes": "A198",
+      "sha256": "6A6AFE979250A1645721001B460E8F5B1486DEA13327BE3C9987A32C15877718"
+    },
+    {
+      "address": "0698A1",
+      "bytes": "0001006320FE2E4000006420FF2EFF00",
+      "sha256": "142364F0ED61C50C2E0988D71B6A21900139BEF468D65AD2F5F1D98A8F66B87D"
+    },
+    {
+      "address": "3FCE0A",
+      "bytes": "080050010150300050208050F4FF",
+      "sha256": "32E72472530865B262BF237B1017EC7F8094A8105AE61471110917CEB614E823"
+    },
+    {
+      "address": "3FD7A4",
+      "bytes": "020000020001020002020003028003FDFF",
+      "sha256": "8D28C4BB4776888BEE58F3FA3C5FB0C87AF8AE4D5D33632983D5156E8E4C12DC"
+    },
+    {
+      "address": "13C3BE",
+      "bytes": "C634D00CA90C8503A93C85342217D20460C634D0279C080AA90E8503643CA901853DA205BFC0FF7E9F08F07FCA10F5A205BFE3E0069FC0FF7ECA10F560",
+      "sha256": "C8062DBFFF6DD22D4DCF621266F4BB2BE370130EAC06601E62C708E210504A09"
+    }
+  ],
+  "scope": "Action38, selector84 and scene32 actor10/subtype22. Native task ordering and mixed-game player graphics remain separate audits."
+}

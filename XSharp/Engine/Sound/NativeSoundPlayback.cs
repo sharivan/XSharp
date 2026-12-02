@@ -16,6 +16,9 @@ public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string 
     {
         get; init;
     }
+    /// <summary>Repeat a sustained cue until its owner stops it. Native manifest
+    /// loop points take precedence; otherwise repeat the prepared clip.</summary>
+    public bool Loop { get; init; }
 }
 
 /// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>
@@ -140,7 +143,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         if (commands == null || !commands.TryGetValue(request.Command, out string name))
             return false;
-        string key = $"{request.Game}:{request.Context}:{request.Command}:{request.ChannelIndex?.ToString() ?? "shared"}";
+        string key = $"{request.Game}:{request.Context}:{request.Command}:{request.ChannelIndex?.ToString() ?? "shared"}:{request.Loop}";
         if (request.Deduplicate && lastCommands.TryGetValue(key, out long frame) && frame == request.Frame)
             return true;
         // Existing enemy/spare channels preserve the save-state channel count.
@@ -164,7 +167,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null)
             return false;
-        engine.PlaySound(chosen, name);
+        engine.PlayNativePreparedSound(chosen, name, request.Loop);
         channelAges[chosen] = ++age;
         lastCommands[key] = request.Frame;
         return true;

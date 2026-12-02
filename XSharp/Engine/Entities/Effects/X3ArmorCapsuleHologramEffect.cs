@@ -109,7 +109,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
         if (step.Draw) { SetCurrentAnimationByName("Original", step.Image); Animating = false; }
         if (step.SoundCommand is { } sound)
             voicePlaying = Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule hologram dialogue", GetType().FullName,
-                channelIndex: VoiceChannel);
+                channelIndex: VoiceChannel, loop: true);
         if (step.AudioControlCommand == 0xF1) StopVoice();
         if (step.PaletteResource is { } resource)
         {

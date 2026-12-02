@@ -20,15 +20,17 @@ public enum X3CapsuleSequence
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
-/// text, acquisition and child clocks. Native player poses, audio queue
+/// text, acquisition, exit celebration and child clocks. Native wait actions, audio queue
 /// controls and exact solid-helper dispatch remain separate presentation/parity work.</summary>
 [Entity("func_capsule_x3")]
-public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect
+public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect, IPlayerPoseEffect
 {
     [Precache]
     internal static void Precache()
     {
         X3CapsulePalettes.Precache(Engine);
+        X3CapsulePresentation.PrecachePlayer(Engine);
+        Engine.PrecacheEntityAssets<X3CapsuleCrystalEffect>();
         X3CapsulePresentation.PrecacheBody(Engine, false);
         X3CapsulePresentation.PrecacheBody(Engine, true);
         Engine.PrecacheEntityAssets<X3ArmorCapsuleHologramEffect>();
@@ -41,6 +43,8 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
 
     private X3ArmorCapsuleWorldControl control;
     private X3CapsulePaletteControl paletteControl;
+    private X3CapsulePlayerAnimation celebration;
+    private EntityReference<X3CapsuleCrystalEffect> crystal;
     private EntityReference<Player> owner;
     private EntityReference<X3ArmorCapsuleHologramEffect> hologram;
     private EntityReference<X3ArmorCapsuleOverlayEffect> overlay;
@@ -76,6 +80,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public bool Acquiring => captured;
     public X3CapsuleDialogueHUD Dialogue => dialogue;
     public X3CapsulePaletteControl.State? PaletteControl => paletteControl?.Snapshot;
+    public X3CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     internal string ScenePaletteName => X3CapsulePalettes.Key(0x80, paletteControl?.SceneResource ?? 0xE4);
     internal string BeamPaletteName => paletteControl?.BeamResource is { } resource
         ? X3CapsulePalettes.Key(0xF0, resource) : X3CapsulePresentation.BodyKey(Enhanced);
@@ -105,6 +110,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         owner = Engine.Entities.GetReferenceTo(Engine.Player);
         control = new((int)Sequence, Engine.InspectX3ArmorCapsule(Part, Enhanced));
         paletteControl = new(); PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
+        celebration = null;
         initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
         Advance();
     }
@@ -119,6 +125,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (playerOwned && (player == null || !player.Alive || player.MarkedToRemove || player.Dying))
         { Kill(); return; }
         if (player == null) { owner = Engine.Entities.GetReferenceTo(Engine.Player); player = owner; }
+        if (celebration != null && player != null) AdvanceCelebration(player);
         bool suppressed = player == null || !player.Alive || player.MarkedToRemove || player.Dying ||
             player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
         bool Contact(int y, int halfWidth, int halfHeight)
@@ -142,7 +149,10 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         Visible = step.Draw;
         if (step.Draw) { SetCurrentAnimationByName("Original", step.Image); Animating = false; }
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.InitializeBody)) CreateSolids();
-        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.EnterScene)) EnterCamera();
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.EnterScene))
+        {
+            EnterCamera(); LockPlayer(player); //13:C145 requests04:D1CA before opening the body.
+        }
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CreateHologram)) CreateHologram(player);
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CapturePlayer))
         {
@@ -174,6 +184,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         {
             case X3ArmorCapsuleAcquisitionControl.Boundary.CreateIncomingOverlay: CreateOverlay(player, false); break;
             case X3ArmorCapsuleAcquisitionControl.Boundary.CreateOutgoingOverlay: CreateOverlay(player, true); break;
+            case X3ArmorCapsuleAcquisitionControl.Boundary.RequestExitPose: celebration = new(); break;
             case X3ArmorCapsuleAcquisitionControl.Boundary.BeginWalkout:
                 player.Static = savedStatic; player.InputLocked = false; captured = false; player.SetStandState(); break;
         }
@@ -246,6 +257,28 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
         paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;
 
+    public PlayerPoseOverlay? GetPlayerPose(Player player)
+    {
+        if (!playerOwned || !ReferenceEquals(player, owner?.Target) || celebration?.Presenting != true) return null;
+        var equipment = Engine.PlayerArmorEquipment;
+        // Native X3 layers are exact for X3 parts. Foreign-family capsule poses
+        // still need their own reviewed source bindings; do not recolor them as X3.
+        foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            if (equipment.Get(slot) is { Game: not OriginalGame.X3 }) return null;
+        return new PlayerPoseOverlay(X3CapsulePresentation.PlayerKey, equipment.Helmet != null ? 1 : 0,
+            equipment.Arms != null ? 2 : null, equipment.Legs != null ? 4 : null, equipment.Body != null ? 3 : null);
+    }
+
+    private void AdvanceCelebration(Player player)
+    {
+        var step = celebration.Advance();
+        if (!step.CrystalAndSound) return;
+        Engine.PlayNativeSound(OriginalGame.X3, 0x1D, "Armor capsule celebration", GetType().FullName);
+        if (Engine.Entities.TryCreate<X3CapsuleCrystalEffect>(out var result,
+            new { CapsuleOwner = this, Origin = player.Origin.RoundToFloor(), Direction = player.Direction, Layer = player.Layer }))
+        { crystal = result; result.Target.Spawn(); }
+    }
+
     internal void ApplyPaletteResource(ushort resource)
     {
         paletteControl.Apply(resource);
@@ -260,6 +293,8 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
                 case X3ArmorCapsuleHologramEffect child when ReferenceEquals(child.CapsuleOwner, this):
                     child.PaletteName = ScenePaletteName; break;
                 case X3ArmorCapsuleOverlayEffect child when ReferenceEquals(child.CapsuleOwner, this):
+                    child.PaletteName = ScenePaletteName; break;
+                case X3CapsuleCrystalEffect child when ReferenceEquals(child.CapsuleOwner, this):
                     child.PaletteName = ScenePaletteName; break;
             }
     }
@@ -282,7 +317,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     protected override void OnDeath()
     {
         ReleaseScene(); hologram?.Target?.Kill(); dialogue?.Target?.Kill();
-        overlay?.Target?.Kill(); ceiling?.Target?.Kill(); floor?.Target?.Kill(); base.OnDeath();
+        overlay?.Target?.Kill(); crystal?.Target?.Kill(); ceiling?.Target?.Kill(); floor?.Target?.Kill(); base.OnDeath();
     }
     protected override void DoPhysics() { }
     protected override Box GetHitbox() => new(-33, -45, 66, 93);

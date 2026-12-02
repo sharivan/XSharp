@@ -70,7 +70,8 @@ public static class X3CapsuleArtExporter
                 new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
         X3CapsulePaletteExporter.Export(rom, output);
-        return prepared.Count;
+        X3CapsulePlayerArtExporter.Export(rom, output);
+        return prepared.Count + 2;
 
         void Prepare(string name, int sheet, int graphics, int palette, byte[][] tiles, bool[] available, object uploads)
         {
@@ -111,14 +112,14 @@ public static class X3CapsuleArtExporter
         }
     }
 
-    private static byte[] Decode(RomImage rom, int graphics)
+    internal static byte[] Decode(RomImage rom, int graphics)
     {
         int descriptor = rom.Profile.Graphics + graphics * 5;
         return GraphicsDecoder.Decompress(rom.Data.ToArray(), rom.Offset(rom.Number(descriptor + 2, 3)),
             rom.Number(descriptor + 5, 2), "x3").Bytes;
     }
 
-    private static void Upload(byte[][] tiles, bool[] available, byte[] decoded, IReadOnlyList<X3StageSpriteUpload> uploads)
+    internal static void Upload(byte[][] tiles, bool[] available, byte[] decoded, IReadOnlyList<X3StageSpriteUpload> uploads)
     {
         foreach (var row in uploads)
         {
@@ -126,7 +127,7 @@ public static class X3CapsuleArtExporter
             if (row.SourceOffset < 0 || row.ByteCount <= 0 || row.SourceOffset % 32 != 0 || row.ByteCount % 32 != 0 ||
                 row.SourceOffset + row.ByteCount > decoded.Length || row.DestinationWord < 0x6000 ||
                 row.DestinationWord % 16 != 0 || tile + row.ByteCount / 32 > tiles.Length)
-                throw new InvalidDataException("Unreviewed X3 capsule tile upload.");
+                throw new InvalidDataException($"Unreviewed X3 capsule tile upload: source{row.SourceOffset:X}+{row.ByteCount:X}/{decoded.Length:X}, destination{row.DestinationWord:X}.");
             var source = GraphicsDecoder.Tiles4Bpp(decoded.AsSpan(row.SourceOffset, row.ByteCount).ToArray());
             for (int index = 0; index < source.Length; index++)
             {

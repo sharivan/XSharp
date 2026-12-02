@@ -50,14 +50,29 @@ public abstract partial class BaseEngine
     /// a host-owned channel can keep a sustained effect separate and address it by its stable cache alias.</summary>
     public bool PlayNativeSound(OriginalGame game, byte command, string action, string source,
         string context = "Common", bool deduplicate = false, int? channelIndex = null)
+        => PlayNativeSound(game, command, action, source, loop: false, context: context,
+            deduplicate: deduplicate, channelIndex: channelIndex);
+
+    /// <summary>Explicit repetition overload. Retains the original public method
+    /// signature so existing content assemblies can still request finite cues.</summary>
+    public bool PlayNativeSound(OriginalGame game, byte command, string action, string source, bool loop,
+        string context = "Common", bool deduplicate = false, int? channelIndex = null)
     {
         if (channelIndex < 0 || (channelIndex.HasValue && soundChannels != null && channelIndex >= soundChannels.Count))
             throw new ArgumentOutOfRangeException(nameof(channelIndex));
-        var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate) { ChannelIndex = channelIndex };
+        var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate)
+            { ChannelIndex = channelIndex, Loop = loop };
         NativeSoundRequested?.Invoke(request);
         if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count < 8)
             return false;
         return nativeSoundPlayback?.Play(request) == true;
+    }
+
+    internal void PlayNativePreparedSound(int channel, string name, bool repeat)
+    {
+        var sound = precachedSounds[precachedSoundsByName[name]];
+        if (repeat && sound.Metadata?.Loop == null) PlaySound(channel, name, loopTime: 0);
+        else PlaySound(channel, name); // Preserve precise native manifest coordinates.
     }
 
     /// <summary>Interrupts the matching native source and its queued device tail on a host-owned

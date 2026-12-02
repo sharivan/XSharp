@@ -38,6 +38,10 @@ internal static class X3CapsulePresentation
     internal static string Key(ArmorParts part) => "X3/Capsule/" + OverlayName(part);
     internal const string HologramName = "ArmorCapsuleHologramX3";
     internal const string HologramKey = "X3/Capsule/" + HologramName;
+    internal const string PlayerKey = "X3/Capsule/ArmorCapsulePlayerX3";
+    internal const string CrystalKey = "X3/Capsule/ArmorCapsuleCrystalX3";
+    internal static void PrecachePlayer(BaseEngine engine) => Precache(engine, "ArmorCapsulePlayerX3", PlayerKey, 0, 5, true);
+    internal static void PrecacheCrystal(BaseEngine engine) => Precache(engine, "ArmorCapsuleCrystalX3", CrystalKey, 0xA3, 4);
     internal static string BodyName(bool enhanced) => enhanced ? "ArmorCapsulePinkX3" : "ArmorCapsuleBlueX3";
     internal static string BodyKey(bool enhanced) => "X3/Capsule/" + BodyName(enhanced);
     internal static void PrecacheBody(BaseEngine engine, bool enhanced)
@@ -53,13 +57,14 @@ internal static class X3CapsulePresentation
     internal static void PrecacheHologram(BaseEngine engine)
         => Precache(engine, HologramName, HologramKey, 0x89, 11);
 
-    private static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount)
+    private static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false)
     {
         string asset = "Capsules/X3/" + name;
         using var source = engine.OpenAssetForPrecache(asset + ".json");
         var atlas = JsonSerializer.Deserialize<Atlas>(source) ?? throw new InvalidDataException("Missing X3 capsule atlas metadata.");
         Validate(atlas, assembly, frameCount);
-        var colors = Array.ConvertAll(atlas.Palette, color => new Color(color[0], color[1], color[2], color[3]));
+        var colors = player ? (Color[])Entities.Player.PALETTE.Clone() :
+            Array.ConvertAll(atlas.Palette, color => new Color(color[0], color[1], color[2], color[3]));
         colors[0] = Color.Transparent;
         var palette = engine.PrecachePalette(key, colors);
         var sheet = engine.CreateSpriteSheet(key, true, true);
@@ -79,6 +84,8 @@ internal static class X3CapsulePresentation
 
     internal static void ValidateHologram(Atlas atlas) => Validate(atlas, 0x89, 11);
     internal static void ValidateBody(Atlas atlas) => Validate(atlas, 0x88, 14);
+    internal static void ValidatePlayer(Atlas atlas) => Validate(atlas, 0, 5);
+    internal static void ValidateCrystal(Atlas atlas) => Validate(atlas, 0xA3, 4);
 
     private static void Validate(Atlas atlas, int assembly, int frameCount)
     {
