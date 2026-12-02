@@ -33,6 +33,7 @@ public partial class DeveloperConsoleForm : Form
         console = service;
         console.Printed += ConsolePrinted;
         console.Cleared += ConsoleCleared;
+        console.HistoryChanged += ConsoleHistoryChanged;
         console.VisibilityChanged += ConsoleVisibility;
         console.Variables["con_docked"].Changed += DockPreferenceChanged;
         foreach (var line in console.Lines)
@@ -96,6 +97,13 @@ public partial class DeveloperConsoleForm : Form
         command.SelectionStart = command.TextLength;
         historyIndex = console.History.Count;
         CaptureInput();
+    }
+    private void ConsoleHistoryChanged()
+    {
+        if (IsDisposed) return;
+        if (InvokeRequired) { BeginInvoke(ConsoleHistoryChanged); return; }
+        historyIndex = console.History.Count;
+        historyDraft = command.Text;
     }
     private void ConsoleVisibility(bool visible)
     {
@@ -315,6 +323,7 @@ public partial class DeveloperConsoleForm : Form
         console.Cleared -= ConsoleCleared;
         console.VisibilityChanged -= ConsoleVisibility;
         console.Variables["con_docked"].Changed -= DockPreferenceChanged;
+        console.HistoryChanged -= ConsoleHistoryChanged;
         console.CapturesInput = false;
         console = null;
     }

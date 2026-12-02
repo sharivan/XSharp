@@ -27,6 +27,7 @@ public abstract partial class BaseEngine
     public string ConsoleConfigDirectory { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XSharp", "cfg");
     public bool ConsoleAutoConfig { get; set; } = true;
     private bool consoleInitialized;
+    private bool consoleHistoryInitialized, consoleHistoryWarning, restoringConsolePreferences;
 
     private DeveloperConsole CreateDeveloperConsole()
     {
@@ -200,11 +201,19 @@ public abstract partial class BaseEngine
             ? "Stop demo playback before changing the simulation." : null;
         c.CommandExecuted += (command, mutation) =>
         {
+            if (mutation) ApplyConsoleArmorRemoval(command);
             if (mutation && Demo.Mode == Demos.DemoMode.Recording)
                 Demo.RecordConsoleCommand(command);
             if (c.Variables["developer"].Int >= 2)
                 c.Print("Executed: " + command);
         };
+        c.HistoryChanged += SaveConsoleHistory;
+        foreach (string preference in new[] { "con_docked", "con_history_persist", "con_history_size" })
+            c.Variables[preference].Changed += (_, _) =>
+            {
+                if (!consoleHistoryInitialized || restoringConsolePreferences) return;
+                SaveConsolePreferences(); SaveConsoleHistory();
+            };
         c.Print("XSharp developer console. Type help <name>, find <text>, or cmdlist.");
         return c;
 
@@ -242,12 +251,76 @@ public abstract partial class BaseEngine
     private void ShutdownDeveloperConsole()
     {
         DrainEngineLogs();
+        SaveConsoleHistory();
+        SaveConsolePreferences();
+    }
+    private void SaveConsolePreferences()
+    {
+        // Failed initialization must not overwrite preferences before they were
+        // read. Save-state playback also must not archive historical UI values.
+        if (!consoleInitialized || !consoleHistoryInitialized || restoringConsolePreferences) return;
         if (developerConsole != null && ConsoleAutoConfig)
             try
             {
                 Console.WriteConfig("config.cfg", Console.ExportConfig());
             }
             catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
+    }
+    private void InitializeConsoleHistory()
+    {
+        // Respect archived/autoexec preferences, including a startup wait.
+        if (consoleHistoryInitialized || Console.HasPendingCommands) return;
+        try
+        {
+            string path = Path.Combine(ConsoleConfigDirectory, "history.json");
+            if (ConsoleAutoConfig && Console.Variables["con_history_persist"].Bool && File.Exists(path))
+            {
+                if (new FileInfo(path).Length > 2 * 1024 * 1024) throw new InvalidDataException("Console history is too large.");
+                Console.RestoreHistory(File.ReadAllText(path));
+            }
+        }
+        catch (Exception e) { Console.Print("Console history: " + e.Message, ConsoleLineKind.Warning); }
+        finally { consoleHistoryInitialized = true; }
+    }
+    private void SaveConsoleHistory()
+    {
+        if (!ConsoleAutoConfig || !consoleHistoryInitialized || developerConsole == null || restoringConsolePreferences ||
+            !Console.Variables["con_history_persist"].Bool) return;
+        string temporary = null;
+        try
+        {
+            string path = Path.Combine(ConsoleConfigDirectory, "history.json");
+            temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            Directory.CreateDirectory(ConsoleConfigDirectory);
+            File.WriteAllText(temporary, Console.ExportHistory());
+            File.Move(temporary, path, overwrite: true);
+        }
+        catch (Exception e)
+        {
+            if (!consoleHistoryWarning) Console.Print("Cannot save console history: " + e.Message, ConsoleLineKind.Warning);
+            consoleHistoryWarning = true;
+        }
+        finally
+        {
+            try { if (File.Exists(temporary)) File.Delete(temporary); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private void ApplyConsoleArmorRemoval(string command)
+    {
+        var args = CommandParser.Parse(command).Single();
+        string name = args[0].Equals("set", StringComparison.OrdinalIgnoreCase) && args.Count >= 3 ||
+            args[0].Equals("cvar_reset", StringComparison.OrdinalIgnoreCase) && args.Count == 2 ? args[1] :
+            args.Count >= 2 ? args[0] : "";
+        const string prefix = "player_armor_";
+        if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+            !Enum.TryParse<ArmorParts>(name[prefix.Length..], true, out var slot) ||
+            slot is not (ArmorParts.Helmet or ArmorParts.Arms or ArmorParts.Body or ArmorParts.Legs) ||
+            PlayerArmorEquipment.Get(slot) != null) return;
+        // Explicit console removal is a test/progression edit. Ordinary C#
+        // equipment changes and snapshot restoration keep acquired ownership.
+        foreach (var game in Enum.GetValues<Content.OriginalGame>()) GameManager?.ForgetArmorUpgrade(game, slot);
     }
     private Player RequirePlayer()
     {
@@ -289,6 +362,7 @@ public abstract partial class BaseEngine
     {
         InitializeDeveloperConsole();
         Console.AdvanceFrame();
+        InitializeConsoleHistory();
         DrainEngineLogs();
         if (soundChannels != null)
             foreach (var channel in soundChannels)
@@ -333,7 +407,9 @@ public abstract partial class BaseEngine
     private void RestoreConsoleSnapshot(string json)
     {
         var state = System.Text.Json.JsonSerializer.Deserialize<ConsoleSnapshot>(json) ?? throw new InvalidDataException("Invalid console snapshot.");
-        Console.RestoreState(state.Registry);
+        restoringConsolePreferences = true;
+        try { Console.RestoreState(state.Registry); }
+        finally { restoringConsolePreferences = false; }
         delayedConsoleInputs.Clear();
         delayedConsoleInputs.AddRange(state.DelayedInputs ?? []);
         if (Demo.RestoringState)

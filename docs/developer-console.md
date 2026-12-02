@@ -163,7 +163,7 @@ These calls accept messages before the console exists and from background jobs.
 A bounded queue delivers them on the engine thread, with distinct information,
 warning and error colors; the console need not be open. `engine.Logged` exposes
 each delivered `EngineLogEntry` (frame, severity, text, source) to other host sinks.
-The queue and visible history each retain at most 4096 entries/lines; overflow
+The queue and visible log each retain at most 4096 entries/lines; overflow
 produces a warning rather than unbounded allocation or blocking simulation.
 
 Lua uses the same sink:
@@ -202,6 +202,30 @@ without stopping other actors. Callers outside those boundaries should use
 errors retain their normal exception behavior.
 
 ## Saves, demos and tests
+
+Submitted command recall persists in `%LOCALAPPDATA%/XSharp/cfg/history.json`.
+`con_history_persist 1` enables persistence (default); `0` retains only the
+current session's recall and leaves the saved file untouched. `con_history_size`
+sets the number of commands retained (default100, maximum10000); `0` disables
+recall. Lowering the limit immediately keeps the newest entries. Consecutive
+duplicates are omitted and total history text is bounded to256Ki characters.
+Only explicit submissions enter history; configs, binds and script-generated
+commands do not. Loading saved history never queues or executes its contents.
+
+Both history settings and `con_docked` are archived preferences. They are saved
+when changed, so an interrupted debugger run need not reach normal shutdown.
+New submissions are saved immediately through an atomic temporary-file replace.
+Startup reads archived settings/autoexec before deciding whether to restore
+history. A failed engine initialization cannot overwrite unread preferences.
+I/O failures are nonfatal; history-save warnings are suppressed after the first
+failure. Hosts with `ConsoleAutoConfig=false` perform no automatic disk I/O.
+
+History and its limits are UI state, independent of save-state/movie rewinding.
+For developer capsule tests, an explicit `player_armor_<slot> none` (including
+`set player_armor_legs none`) also forgets that slot's acquired parts/chips in
+the GameManager. Reload/respawn then admits its capsules again. This deliberate
+console reset differs from ordinary `EquipArmor` calls, which preserve acquired
+ownership, and from snapshot restoration, which must not erase progress.
 
 An optional `xsharp-console:v1` save footer contains writable globals/definitions,
 aliases, bindings, pending commands, waits and delayed inputs. Earlier states
