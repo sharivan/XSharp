@@ -329,5 +329,6 @@
       }
     }
   ],
-  "scope": "Native raw-DMA/OAM art extraction, prepared D3D9 crop/index/pivot/padding conversion and functional ordinary-capsule presentation with mixed armor, mirrored facing and binary/RNG continuation. Captures are from XSharp on the Sponge fixture; they are not original-room PPU comparisons. General sweeps/scheduling, auxiliary palettes, high audio controls and other capsule programs remain separate."
+  "scope": "Native raw-DMA/OAM art extraction, prepared D3D9 crop/index/pivot/padding conversion and functional ordinary-capsule presentation with mixed armor, mirrored facing and binary/RNG continuation. Captures are from XSharp on the Sponge fixture; they are not original-room PPU comparisons. General sweeps/scheduling, auxiliary palettes, high audio controls and other capsule programs remain separate.",
+  "fileHashPolicy": "JSON manifests normalized to LF UTF-8 before SHA256; PNG and compiled binaries hashed as stored. This preserves verification across Git autocrlf checkouts."
 }

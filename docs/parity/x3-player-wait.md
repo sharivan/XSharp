@@ -124,3 +124,6 @@ blink pose on the imported Sponge fixture, rather than an original X3 room:
 The Sandbox builds without warnings/errors and uses the tested engine binary.
 The preceding motion-host receipt remains historical evidence for its earlier
 source/binary state; the presentation receipt records the current milestone.
+Its JSON artifact hashes use canonical LF/UTF-8 text; PNG and binary hashes use
+stored bytes. Git may check out JSON with CRLF on Windows, without changing
+either the extracted data or the canonical evidence hash.
