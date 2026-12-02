@@ -335,3 +335,53 @@ restores state, pose and callback requests across the next nine updates. It uses
 no runtime ROM. Dialogue-status signals are deliberately supplied by the test:
 the native text service02:FCC8, its UI, parent capsule entry/action inhibition,
 camera restoration and the full original cutscene are not exercised or complete.
+
+## Source-derived X3 world sequence (2026-12-02)
+
+`X3ArmorCapsuleWorldControl` now ports the ordinary actor4D body dispatch at
+13:C000..C277 and composes the accepted acquisition controller. It initializes
+from semantic stage/reward data, removes collected rewards before presentation,
+uses distinct outer and inner contact inputs and gates both on source0A8E.
+Its broader meaning remains unconfirmed; the public input is an interaction
+suppression flag rather than a guessed character identity or a native subid.
+
+The outer contact requests F1, a scene lock and saving the four camera bounds.
+Seven stages install an extracted camera target and wait for convergence; stage2
+has a zero override and bypasses that wait. The waiting dispatch freezes the body
+animation. Opening selects animation1, queues5C and advances its one-update frame
+in that same update. The terminal80 marker is tested before animation advance:
+hologram allocation is requested on the following update, once, not retried on
+every open-body update. The child uses the parent's integer position with Y+10.
+
+An accepted capsule waits for a separate inner contact before capturing X and
+starting acquisition on the next update. A refused chip instead enters an open
+wait without capturing X or awarding anything. The body animation is held through
+acquisition and resumes afterward. Despawn input represents the native general
+culling helper, not simple viewport invisibility. The host remains responsible
+for that helper, the contacts, scene effects, camera convergence, allocating the
+hologram/overlays/beam, executing forced input and the stage-specific exit hooks.
+The model does not grant armor directly; the child reward markers retain ownership.
+
+The three body scripts, eight reward/position/camera associations and hashed code
+spans regenerate without an emulator:
+
+```powershell
+python tools/parity/extract_x3_capsule_world.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_world.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+See [x3-capsule-world-source.json](x3-capsule-world-source.json). World, acquisition
+and pulse state now support the engine's binary serialization. Walkout tables
+are static source data, selected by stage after restoration, rather than an
+instance-owned generated script array in each save.
+
+The added59 world cases cover all eight accepted stages and both refusal reasons
+on all four chip stages, the camera/animation gates, held body pose, invalid-state
+rejection and every-update binary/JSON continuation through completion. Explicit
+parent-before-child scheduling tests compose the hologram and reward controls and
+balance the two separate scene locks. This is a model contract, not evidence of
+original object-slot scheduling. The full suite passes5129 tests with34 existing
+skips and zero failures. All source extractors remain reproducible with `--check`.
+No hosted world capsule, real dialogue service, native contact/culling parity,
+rising presentation branch or Hyper Chip sequence is claimed by this milestone;
+`AddCapsule` and the corresponding level-export integration remain unfinished.

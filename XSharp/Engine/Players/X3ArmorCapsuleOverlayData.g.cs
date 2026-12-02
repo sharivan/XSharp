@@ -79,16 +79,24 @@ internal static class X3ArmorCapsuleOverlayData
 internal static class X3ArmorCapsuleWalkoutData
 {
     internal readonly record struct Entry(byte Duration, Keys Held);
+    private static readonly Entry[] Stage1 = [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE)];
+    private static readonly Entry[] Stage2 = [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE), new(16, Keys.JUMP), new(16, Keys.DASH), new(48, Keys.NONE), new(16, Keys.JUMP), new(32, Keys.UP | Keys.DASH), new(56, Keys.NONE)];
+    private static readonly Entry[] Stage3 = [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE), new(16, Keys.LWS), new(128, Keys.NONE)];
+    private static readonly Entry[] Stage4 = [new(16, Keys.NONE), new(64, Keys.LEFT), new(16, Keys.JUMP), new(32, Keys.UP | Keys.DASH), new(16, Keys.NONE), new(32, Keys.DASH), new(96, Keys.NONE)];
+    private static readonly Entry[] Stage5 = [new(16, Keys.NONE), new(48, Keys.LEFT), new(16, Keys.NONE)];
+    private static readonly Entry[] Stage6 = [new(16, Keys.NONE), new(32, Keys.RIGHT), new(16, Keys.NONE)];
+    private static readonly Entry[] Stage7 = [new(16, Keys.NONE), new(64, Keys.LEFT), new(16, Keys.NONE)];
+    private static readonly Entry[] Stage8 = [new(16, Keys.NONE), new(32, Keys.LEFT), new(32, Keys.NONE), new(208, Keys.SHOT), new(1, Keys.NONE), new(1, Keys.SHOT), new(120, Keys.NONE)];
     internal static Entry[] Get(int stage) => stage switch
     {
-        1 => [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE)],
-        2 => [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE), new(16, Keys.JUMP), new(16, Keys.DASH), new(48, Keys.NONE), new(16, Keys.JUMP), new(32, Keys.UP | Keys.DASH), new(56, Keys.NONE)],
-        3 => [new(16, Keys.NONE), new(32, Keys.LEFT), new(16, Keys.NONE), new(16, Keys.LWS), new(128, Keys.NONE)],
-        4 => [new(16, Keys.NONE), new(64, Keys.LEFT), new(16, Keys.JUMP), new(32, Keys.UP | Keys.DASH), new(16, Keys.NONE), new(32, Keys.DASH), new(96, Keys.NONE)],
-        5 => [new(16, Keys.NONE), new(48, Keys.LEFT), new(16, Keys.NONE)],
-        6 => [new(16, Keys.NONE), new(32, Keys.RIGHT), new(16, Keys.NONE)],
-        7 => [new(16, Keys.NONE), new(64, Keys.LEFT), new(16, Keys.NONE)],
-        8 => [new(16, Keys.NONE), new(32, Keys.LEFT), new(32, Keys.NONE), new(208, Keys.SHOT), new(1, Keys.NONE), new(1, Keys.SHOT), new(120, Keys.NONE)],
+        1 => Stage1,
+        2 => Stage2,
+        3 => Stage3,
+        4 => Stage4,
+        5 => Stage5,
+        6 => Stage6,
+        7 => Stage7,
+        8 => Stage8,
         _ => throw new System.ArgumentOutOfRangeException(nameof(stage))
     };
 }

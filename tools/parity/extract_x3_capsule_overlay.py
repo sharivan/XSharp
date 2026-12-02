@@ -115,14 +115,16 @@ def extract(path):
         lines.extend(["    ];", f'    internal const int Loop{selector} = {animation["loop"]};'])
     lines.append("}")
     lines.extend(["", "internal static class X3ArmorCapsuleWalkoutData", "{",
-        "    internal readonly record struct Entry(byte Duration, Keys Held);",
-        "    internal static Entry[] Get(int stage) => stage switch", "    {"])
+        "    internal readonly record struct Entry(byte Duration, Keys Held);"])
     for walkout in walkouts:
         entries = []
         for entry in walkout["entries"]:
             keys = " | ".join("Keys." + name for name in entry["keys"]) or "Keys.NONE"
             entries.append(f'new({entry["duration"]}, {keys})')
-        lines.append(f'        {walkout["stage"]} => [{", ".join(entries)}],')
+        lines.append(f'    private static readonly Entry[] Stage{walkout["stage"]} = [{", ".join(entries)}];')
+    lines.extend(["    internal static Entry[] Get(int stage) => stage switch", "    {"])
+    for walkout in walkouts:
+        lines.append(f'        {walkout["stage"]} => Stage{walkout["stage"]},')
     lines.extend(["        _ => throw new System.ArgumentOutOfRangeException(nameof(stage))", "    };", "}"])
     return receipt, "\n".join(lines) + "\n"
 
