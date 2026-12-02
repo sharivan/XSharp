@@ -4,37 +4,35 @@ The full armor goal was resumed by the user on2026-12-02. This is an ordering/ev
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
 
-## Capsule overlay integration: pause checkpoint and resumption
+## Capsule overlay integration: resumed and validated
 
-The last validated master milestone is `c74d5cb2` (complete native X3 capsule
-presentation assets, extractor and source-table correction). Pending integration
-is preserved as a WIP commit on `feature/player-armors`; do not merge that WIP
-until the host state-restoration failure below is fixed and revalidated.
+The previous capsule presentation milestone was `c74d5cb2`, now `539cf061`
+after the user's history rewrite. Master was merged into `feature/player-armors`
+on 2026-12-02, preserving the refactored smoke host and its capsule hooks.
+The walking-resume probe was repaired and the Source relay milestone integrated.
 
-The WIP adds `X3ArmorCapsuleOverlayEffect`, optional-package atlas precache,
-semantic part selection, marker-driven acquisition/audio, fixed sampled player
-position/facing, unit fixtures and a muted DX9 `--capsule-overlay` smoke. The22
-focused tests passed before the final pre-spawn part-setter adjustment and its
-additional regression case; rerun that group on resumption.
+`X3ArmorCapsuleOverlayEffect` now uses optional-package atlases, semantic part
+selection, native reward/audio markers and a fixed sample of player position,
+facing and layer. The engine's binary serializer now explicitly supports the
+control and its nested state. The former nonserializable-control host failure
+has been reproduced and repaired. Eighty focused cases pass, including binary
+snapshots at every update for all four parts, normal/chip and incoming/outgoing.
+The source checks confirm all four overlay sheets and 16 trilogy stage bindings.
 
-The host smoke reaches its full-engine save test, then fails with:
-`Type 'XSharp.Engine.Players.X3ArmorCapsuleOverlayControl' is not serializable.`
-JSON controller snapshots do not prove compatibility with the engine's binary
-serializer. Review the control and nested state serialization contract, then
-rerun the muted host save/restore/continuation test. No successful host snapshot,
-rendered-scene comparison or complete world capsule is claimed by this WIP.
-The smoke uses `--asset-package=<XSharp.Assets.X3.dll>` with a packaged level;
-all four overlays must be declared during the level's precache callback.
+The muted D3D9 `--capsule-overlay` smoke passed with an imported Sponge level
+and the X3 asset assembly: four normal parts, arm chip, outgoing effect, one-time
+reward/resource fill and a full-engine snapshot during the visible animation.
+Restored pose/clock and nine subsequent updates match uninterrupted execution.
+It observes 344 visible updates across the cases; sprite and sound cache counts
+do not change and the runtime uses no ROM. This is a hosted effect validation,
+not a comparison of the entire cutscene with original gameplay.
 
-On2026-12-02 the user explicitly resumed implementation and requested integration
-with the newer master. The walking-resume test probe now uses the public
-`WalkingResumeUpdatesRemaining` property; all eight previously broken cases pass.
-Master was merged into the armor branch, preserving the refactored smoke host
-and reapplying its capsule precache/dispatch hooks. The combined physics, I/O,
-equipment, profiles and capsule group passes785 cases. The known host binary
-serialization failure remains the next capsule repair; passing these focused
-tests does not certify that host round trip. Sandbox launch settings are now
-committed on master and must continue to be preserved.
+The enclosing world capsule, entry gates, hologram/dialogue, beam and exit bridge
+remain open; `BaseEngine.AddCapsule` is still unimplemented. Do not describe the
+overlay alone as a working imported capsule. All four overlay atlases must be
+declared during precache. The full suite also exposed additional stale fixtures
+and actor-contract failures outside the earlier focused groups; these are being
+investigated before the armor branch is integrated into master.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform

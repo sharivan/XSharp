@@ -102,6 +102,24 @@ public sealed class X3ArmorCapsuleOverlayTests
         }
     }
 
+    [Theory, MemberData(nameof(Cases))]
+    public void EngineBinarySnapshotsPreserveEveryLoadingRewardAndRemovalBoundary(ArmorParts part, bool enhanced, bool outbound)
+    {
+        var control = new X3ArmorCapsuleOverlayControl(part, enhanced, outbound);
+        for (int tick = 0; tick < 80; tick++)
+        {
+            using var bytes = new MemoryStream();
+            using var serializer = new XSharp.Serialization.BinarySerializer(bytes);
+            serializer.WriteObject(control);
+            bytes.Position = 0;
+            var restored = Assert.IsType<X3ArmorCapsuleOverlayControl>(serializer.ReadObject());
+            serializer.Resolve();
+            Assert.Equal(control.Snapshot, restored.Snapshot);
+            Assert.Equal(control.Advance(), restored.Advance());
+            Assert.Equal(control.Snapshot, restored.Snapshot);
+        }
+    }
+
     [Theory]
     [InlineData(ArmorParts.Helmet, false)]
     [InlineData(ArmorParts.Arms, false)]

@@ -1,17 +1,20 @@
 using System;
 using XSharp.Engine.Games;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Players;
 
 /// <summary>Device-free X3 USA actor4E,05:C6C7..C836, for an ordinary part or
 /// enhancement chip. The host owns graphics allocation, positioning and reward
 /// application. Hyper Chip's four-part cycle is a separate, unsupported reward.</summary>
+[Serializable]
 public sealed class X3ArmorCapsuleOverlayControl
 {
     public enum Phase
     {
         RequestGraphics, WaitForGraphics, InitializePresentation, StartAnimation, Animate, Finish, Removed
     }
+    [Serializable]
     public readonly record struct State(ArmorParts Part, bool Enhanced, bool Outbound,
         Phase Phase, byte WaitRemaining, int Entry, byte AnimationRemaining);
     public readonly record struct Update(bool RequestGraphics = false, bool InitializePresentation = false,
