@@ -53,6 +53,27 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         return Parse(ram, header, song.Sequence);
     }
 
+    /// <summary>Reviewed Capcom effect header: one priority byte followed by
+    /// eight big-endian sequence pointers. X3 command5B is a complete looping
+    /// musical sequence despite being addressed through the effect directory.</summary>
+    public static MusicSequence ReadEffect(AudioRom rom, byte command, IEnumerable<byte> overlays)
+    {
+        byte[] ram = new byte[65536];
+        foreach (byte bank in new byte[] { 0, 1, 2 }.Concat(overlays))
+            foreach (var block in rom.ReadBank(bank)) block.Data.CopyTo(ram, block.Target);
+        int directory = rom.ReadBank(1)[0].Target;
+        if (command == 0 || command >= ram[directory]) throw new ArgumentOutOfRangeException(nameof(command));
+        int pointer = BinaryPrimitives.ReadUInt16BigEndian(ram.AsSpan(directory + 2 + command * 2, 2));
+        if (pointer == 0 || pointer + 17 > ram.Length) throw new InvalidDataException("Invalid effect sequence header.");
+        return ParseEffect(ram, pointer, command);
+    }
+    public static MusicSequence ParseEffect(byte[] ram, int pointer, int command = 0)
+    {
+        if (ram.Length != 65536 || pointer < 1 || pointer + 17 > ram.Length)
+            throw new InvalidDataException("Invalid effect sequence header.");
+        return Parse(ram, pointer + 1, command);
+    }
+
     public static MusicSequence Parse(byte[] ram, int header, int sequence = 0)
     {
         if (ram.Length != 65536 || header < 0 || header + 16 > ram.Length)

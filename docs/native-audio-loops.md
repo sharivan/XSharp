@@ -1,5 +1,42 @@
 # Single-cycle music and compact local assets
 
+## X3 capsule theme in the effect directory (2026-12-02)
+
+Hologram actor5C queues5B at05:C919 through01802B (05:C917 is the preceding
+LDA immediate, not the call). This cue is a musical sequence in the common
+effect directory, not preset1B from the music bank directory. SPC header3268
+starts with priority50, followed by eight big-endian voice pointers at3269.
+The regular music parser can analyze those voices after skipping that byte.
+
+The source sequence has intro24 and period1536 ticks, ending at1560. At the
+canonical32040 Hz capture, the full asset contains581120 PCM frames (18.1373s),
+and repeats from frame9216 (0.2876s). The old15-second duration capture contained
+480275 audible frames and omitted roughly3.15 seconds before the proper endpoint.
+The first480275 frames of the corrected PCM have the exact old SHA256
+9DB411F5CEC55463714A0B31DE803A7963232620DEE88988EC10A84CACD0D254.
+
+AudioExtractor automatically analyzes this reviewed X3 effect. Its capture uses
+`--effect-sequence-seconds` (default1800) as a separate safety cap, so a short
+generic `--seconds 15` cannot cut the musical cycle again. Other unreviewed
+effects retain their existing finite capture policy. `--no-loop-trim` explicitly
+opts back into duration capture. Static analysis is regenerable without a core:
+
+```powershell
+dotnet run --project AudioExtractor -- --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --analyze-effect 91 --report docs/parity/x3-capsule-theme-source.json
+```
+
+For an existing native asset collection, `tools/Repair-X3CapsuleTheme.ps1`
+recaptures only5B and updates every context sharing its verified old waveform.
+It preserves ROM/core provenance, verifies file hashes, publishes Common last,
+removes only the unreferenced old clip/cache record and applies semantic naming.
+The repair is idempotent; fresh normal imports already use the corrected exporter.
+All32 existing contexts now share `x3-5B-dr-light-capsule-theme.flac` and its
+matching `.clip.json` manifest. The rename map records the regenerable hash name.
+Generated audio remains ignored by Git.
+
+These are sequence-derived musical boundaries on the512-sample driver grid,
+not an assertion that DSP/echo state repeats sample-for-sample at the boundary.
+
 Music formerly ran for a fixed 180-second window, so short looping songs were
 stored repeatedly. Music bank upload timing also obscured aliases. Schema 3
 uses the ROM's Capcom SNES sequence control flow, including finite repeats,

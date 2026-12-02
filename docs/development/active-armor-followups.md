@@ -6,9 +6,11 @@ The X3 exit bridge now presents the raw-ROM celebration pose, its forehead
 crystal effect and the source cue1D marker. The player's input lock starts at
 the outer contact, before camera/opening waits. The hologram's sustained5B cue
 explicitly repeats on its owned channel until F1/removal stops that source.
-An existing manifest loop takes precedence; the current5B capture has none,
-so whole-clip repetition is functional playback, not a certified seamless native
-period. See `docs/parity/armor-capsules.md` for source addresses and limitations.
+The corrected5B capture now contains its full18.1373-second native sequence,
+with an intro ending at frame9216 and an exclusive loop endpoint581120.
+The previous15-second preview cut roughly3.15 seconds from the phrase. All32
+aliased contexts were regenerated and semantically named; source-derived timing
+still has the documented512-sample grid precision. See `docs/native-audio-loops.md`.
 
 All8 accepted X3 capsule sequences and the missing-part chip refusal pass the
 muted D3D9 world host. The checks include prepared celebration layers, visible

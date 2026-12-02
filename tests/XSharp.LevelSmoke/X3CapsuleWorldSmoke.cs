@@ -129,7 +129,16 @@ internal static class X3CapsuleWorldSmoke
                 Require(capsule.PlayerControlled && player.InputLocked, "Outer contact failed to lock the player before hologram creation.");
             var theme = engine.GetSoundChannelByIndex(5).Stream;
             if (theme.Playing && theme.Source?.Names.Contains("Native/X3/Common/5B") == true)
-            { Require(theme.Looping, "Capsule dialogue theme is finite."); themeLooping = true; }
+            {
+                Require(theme.Looping, "Capsule dialogue theme is finite.");
+                var metadata = theme.Source.Metadata;
+                Require(metadata?.Loop != null && metadata.AudioFrames / (double)metadata.SampleRate > 18,
+                    "Capsule theme still uses the truncated15-second capture.");
+                Require(theme.LoopPoint == metadata!.Loop.StartFrame * theme.Source.Stream.BlockAlign &&
+                    theme.StopPoint == metadata.Loop.EndFrameExclusive * theme.Source.Stream.BlockAlign,
+                    "Capsule theme did not apply its native intro/end points.");
+                themeLooping = true;
+            }
             crystalVisible |= engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove);
             if (capsule.CelebrationState is { Entry: >= 0, Finished: false })
             {

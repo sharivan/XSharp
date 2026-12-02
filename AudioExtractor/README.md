@@ -1,5 +1,13 @@
 # Original SNES audio extraction
 
+X3's Dr Light capsule theme is command5B in the common effect directory. It now
+uses the native sequence analyzer and exports the complete18.14-second cycle
+with an intro/loop manifest, rather than the generic15-second effect preview.
+`--effect-sequence-seconds` controls its safety cap separately (default1800).
+Use `--analyze-effect 91 --report <JSON>` for static analysis. Existing collections
+can be upgraded with `tools/Repair-X3CapsuleTheme.ps1`; new imports are corrected
+automatically. See `docs/native-audio-loops.md` for source/timing evidence.
+
 `AudioExtractor` / `XSharp.Tools.Audio` is an independent .NET 9 console/API.
 It renders the original X1/X2/X3 SPC700/DSP driver with an external Snes9x
 libretro core. It needs no XSharp engine, window, GPU or playback device.

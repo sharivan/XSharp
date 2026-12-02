@@ -1283,6 +1283,16 @@
       "sha256": "EBFF573519AFF87707E82F346E0354D95EB48AC341DAAA4A8E423E5423CDDB41",
       "pcmSha256": "BAB81739D3E0F7F6A394C520BD85A3784B83BA86D0F00283F6A8F0A8397B581B",
       "deduplicationKey": "f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00"
+    },
+    {
+      "game": "X3",
+      "originalFile": "X3/Sfx/Clips/38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-5B-dr-light-capsule-theme.flac",
+      "originalManifest": "X3/Sfx/Clips/38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-5B-dr-light-capsule-theme.flac.clip.json",
+      "sha256": "B970E6BDDA485162E2EF0B0B30FFB3A3CB3B758187D1C2BCFBD2E2DE733CD4D1",
+      "pcmSha256": "BE409148CB9C4A8F58F890189BB001F80BA4AC12BC7ECFFF13283D78039AB9D6",
+      "deduplicationKey": "38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6"
     }
   ]
 }
