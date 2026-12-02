@@ -222,6 +222,19 @@ task also exposed and fixed the hologram's old-mouth/new-mouth selection error;
 34 existing skips. The text-task interpreter and native font/background/mask
 renderer are still needed before the service can drive a world capsule.
 
+The capsule text interpreter and native glyph canvas are now implemented:
+`X3CapsuleDialogueTextControl` / `X3CapsuleDialogueCanvas`. Eleven source programs
+match an independent execution of the original text-task bytes at every exercised
+yield.32 composition cases drive window/hologram signals under both host orders;
+all programs have every-update JSON/binary continuation. Font request0E is a raw
+144-tile BG3 2bpp transfer from3E:8000, and palette11C loads0C:A6A0. The dialogue
+extractor now regenerates both binary assets in the optional X3 package. Pixel
+tests cover all144 tiles/flips, scroll, row clearing and binary canvas state; the
+first page was visually inspected. The full suite passes5279 with34 existing
+skips. Next integration must apply the prepared canvas in the real window mask,
+connect world contacts/camera/player actions and audit native task/actor scheduling;
+`AddCapsule` remains unfinished. Keep that distinction from model/glyph rendering.
+
 The special-pose native-layer override now replaces73 X2 and120 X3 authored
 layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.
 X2 helmet/body/boots images95..98 still need validated references. This does not

@@ -440,3 +440,63 @@ program JSON. The muted D3D9 hologram smoke passes its16 cases again after the
 speech fix, including save/callback continuation and no late assets or runtime
 ROM. Its dialogue inputs remain simulated; it does not exercise the new window
 control or supply the still-missing text interpreter/renderer.
+
+## X3 text interpreter and native glyph canvas (2026-12-02)
+
+`X3CapsuleDialogueTextControl` now executes every command used by the11 ordinary
+capsule messages. It emits ordered native BG3 word-addressed tile writes, row
+clears and scroll updates, together with the original text sound1E. It has no
+renderer, audio backend, implicit input polling or ROM dependency. Unsupported
+commands, truncated programs and snapshots for another program fail explicitly.
+
+The task startup, visibility notification, per-character/batch waits, page waits,
+arrow blink, input-skippable delays, cursor/palette changes and scrolling preserve
+their separate native yields.87 always yields once before sampling input; a zero
+argument then wraps the scheduler countdown to256. Character delay0 instead
+bypasses its yield. Start also satisfies E972's advance-input predicate and sets
+the next post-character batch to8. Scrolling advances2 pixels per eligible update,
+clears a row when the8-pixel boundary changes and preserves the final extra yield
+unless1FB3 suppresses it. The new source receipt includes the scheduler/start
+helpers used to establish these contracts. Text task X30's header is0060; do not
+mistake scheduler task X60 (which also hosts graphics decoding) for the game task.
+
+An independent test-only65C816 executor now runs the receipt's actual00:E624 task
+bytes against every extracted message. Font, sound and cooperative yield services
+are explicit boundary substitutions, and the original task's queued DMA packets
+are decoded from RAM. Every yielded tile/scroll/sound command and mouth/visibility
+signal matches the C# control for the exercised changing input contexts. This is
+not a SNES device/scheduler emulator or a full-game frame-parity claim.
+
+The interpreter has every-update binary/JSON continuation tests across all11
+programs.32 additional cases connect it to the window and hologram, exercising
+all accepted/refused dialogues under both explicit host scheduling orders. They
+derive dialogue completion from the real text/window controls instead of an
+invented status timeline and check message reuse, scene locks and retirement.
+Original game-task/actor-pool ordering still belongs to the world adapter audit.
+
+Font request0E resolves through86:97BB to86:9881: a raw0900-byte transfer from
+3E:8000 to VRAM word0000. In mode1 this is the BG3 2bpp text layer,144 tiles.
+Palette request11C resolves through86:829C to86:85F0 and loads16 colors from
+0C:A6A0 at CGRAM0. Both transfers are checked against their source descriptors
+before extraction. The optional X3 assembly now also carries
+`ArmorCapsuleFontX3.bin` and `ArmorCapsuleTextPaletteX3.bin`; the same extraction
+command above regenerates/checks them and records their hashes in the message
+asset and source receipt.
+
+`X3CapsuleDialogueCanvas` applies the ordered commands to its prepared native
+tilemap and renders a transparent256x224 glyph layer through the shared
+`SnesTileRenderer`. It uses the extracted font and palette, not a system font.
+Rendering accepts a reusable pixel buffer; drawing performs no asset access.
+Malformed batches are rejected before any canvas mutation. Its VRAM/palette and
+scroll survive engine binary serialization. Tests independently decode all144
+tiles and their flipped pixels, check scroll/row-clear word addressing and saved
+canvas continuation, and verify both asset hashes. The first message page was
+visually inspected from the interpreter/canvas output. To export that diagnostic
+page during its test, set `XSHARP_CAPSULE_TEXT_PREVIEW` to a PNG output filename.
+
+The full suite passes5279 tests with34 existing skips and zero failures. This
+closes the device-free text-task and glyph-layer implementation for the capsule
+subset. It does not connect `AddCapsule`: world contact/culling, camera/player
+requests, scene child scheduling, mask/scene composition and native audio-control
+side effects still need host integration. No live BizHawk investigation was
+needed for this milestone; original rendered-cutscene parity remains unproven.

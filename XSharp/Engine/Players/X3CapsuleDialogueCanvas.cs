@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Graphics.Snes;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>Prepared native BG3 glyph layer for the ordinary X3 capsule text.
+/// Loading/validation belongs to level precache. The host applies the separate
+/// window mask and scene composition; no replacement system font is used.</summary>
+[Serializable]
+public sealed class X3CapsuleDialogueCanvas
+{
+    public const int Width = 256, Height = 224, TileCount = 144;
+    private readonly byte[] vram = new byte[65536];
+    private readonly uint[] palette;
+    public ushort ScrollOffset { get; private set; }
+
+    public X3CapsuleDialogueCanvas(ReadOnlySpan<byte> font, ReadOnlySpan<byte> textPalette)
+    {
+        if (font.Length != TileCount * 16 || textPalette.Length != 32)
+            throw new ArgumentException("Expected the native144-tile 2bpp font and16-color text palette.");
+        font.CopyTo(vram);
+        byte[] cgram = new byte[512]; textPalette.CopyTo(cgram);
+        palette = SnesTileRenderer.Palette(cgram);
+    }
+
+    public void Apply(IReadOnlyList<X3CapsuleDialogueTextControl.Command> commands)
+    {
+        ArgumentNullException.ThrowIfNull(commands);
+        // Reject a malformed command batch before modifying any saved surface state.
+        foreach (var command in commands)
+        {
+            bool valid = command.Kind switch
+            {
+                X3CapsuleDialogueTextControl.CommandKind.Scroll => command.Address == 0,
+                X3CapsuleDialogueTextControl.CommandKind.WriteTile => command.Address is >= 0x800 and < 0x1000 && (command.Value & 1023) < TileCount,
+                X3CapsuleDialogueTextControl.CommandKind.ClearRow => command.Address is >= 0x800 and <= 0xFE0 && (command.Address & 31) == 0,
+                _ => false
+            };
+            if (!valid) throw new ArgumentException("Invalid native capsule text drawing command.", nameof(commands));
+        }
+        foreach (var command in commands)
+            switch (command.Kind)
+            {
+                case X3CapsuleDialogueTextControl.CommandKind.Scroll:
+                    ScrollOffset = command.Value; break;
+                case X3CapsuleDialogueTextControl.CommandKind.ClearRow:
+                    Array.Clear(vram, command.Address * 2, 64); break;
+                case X3CapsuleDialogueTextControl.CommandKind.WriteTile:
+                    vram[command.Address * 2] = (byte)command.Value;
+                    vram[command.Address * 2 + 1] = (byte)(command.Value >> 8); break;
+            }
+    }
+
+    /// <summary>Render a transparent native-sized glyph layer. A reusable caller
+    /// buffer avoids allocating a new image on each simulation/render update.</summary>
+    public void Render(Span<uint> pixels)
+    {
+        if (pixels.Length != Width * Height) throw new ArgumentException("Expected a256x224 glyph buffer.", nameof(pixels));
+        pixels.Clear();
+        SnesTileRenderer.Background(pixels, Width, Height, vram, palette,
+            new SnesTileLayer(0x1000, 0, 2, ScrollY: ScrollOffset, Tall: true));
+    }
+}
