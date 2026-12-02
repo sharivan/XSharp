@@ -6,6 +6,17 @@ validated milestones separately and merge locally without pushing.
 
 ## X2 Lift Platform arrow and helpers
 
+- Follow-up2026-12-02: the common imported-object base now enables the existing
+  `KillOnOffscreen` property, retaining explicit persistent-controller opt-outs.
+  LiftPlatform ports29:B8AA's pre-movement00:D813 bounds and uses the existing
+  proximity-retirement lifecycle. Entering camera columns reactivate its original
+  placement with a reset route and three new thrusters.19 focused cases and the
+  full5404-case engine suite pass (34 existing skips). Source/cleanup receipts
+  regenerate with `tools/parity/extract_lift_platform_source.py`. See
+  `docs/objects/x2-lift-platform.md`; whole-scene SNES scheduling is a separate audit.
+  The updated muted D3D9 Gator host also passes real distance retirement,
+  column re-entry, fresh helpers, save/restore and unchanged asset-cache counts.
+
 - Arrow inversion fixed on `fix/platform-arrow-facing`: native flag0 selects
   unmirrored Right,40 mirrors Left. Five production-actor cases cover all native
   initial route variants; all failed before and pass after the change.

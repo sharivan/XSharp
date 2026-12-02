@@ -59,8 +59,37 @@ internal static class LiftPlatformThrusterSmoke
                 Frames(1);
                 Require(expected[tick] == State(helpers), "Restored thruster clock or parent link diverged.");
             }
-            body.Kill();
-            Frames(2);
+            if (route == 1)
+            {
+                var cameraOrigin = engine.Camera.Origin;
+                var cameraFocus = engine.Camera.FocusOn;
+                var placement = body.Origin;
+                body.Place();
+                engine.Camera.FocusOn = null!;
+                Frames(2);
+                // A normal imported level creates/initializes its column scanner
+                // before a moving actor can retire. Match that ordering here.
+                foreach (var scanner in engine.Entities.OfType<CameraEventSpawner>()) scanner.OnCameraUpdated();
+                body.Origin = engine.Camera.LeftTop + (1024, 0);
+                Frames(2);
+                Require(!body.Alive && body.KilledOnOffscreen && body.Origin == placement,
+                    $"A distant platform did not retire and restore its placement: alive={body.Alive}, spawning={body.Spawning}, killed={body.KilledOnOffscreen}, position={body.Origin}, placement={placement}, camera={engine.Camera.LeftTop}.");
+                Require(helpers.All(s => !s.Alive), "Distance retirement left orphan thrusters.");
+                int column = placement.X.Floor() & ~31;
+                engine.Camera.SetOrigin(column + 192, placement.Y, false);
+                foreach (var scanner in engine.Entities.OfType<CameraEventSpawner>()) scanner.OnCameraUpdated();
+                engine.Camera.SetOrigin(column + 128, placement.Y, false);
+                foreach (var scanner in engine.Entities.OfType<CameraEventSpawner>()) scanner.OnCameraUpdated();
+                Require(body.Spawning, "Returning camera column did not reactivate the platform.");
+                Frames(2);
+                helpers = Helpers(body);
+                Require(body.Alive && helpers.Length == 3 && helpers.All(s => s.Alive),
+                    "A reactivated platform did not create its three thrusters.");
+                body.Unplace();
+                engine.Camera.FocusOn = cameraFocus;
+                engine.Camera.SetOrigin(cameraOrigin, false);
+            }
+            body.Kill(); Frames(2);
             Require(helpers.All(s => !s.Alive), "A removed platform left orphan thrusters.");
         }
         Require(Cached("spriteSheets") == sheets && Cached("precachedSounds") == sounds, "Thrusters loaded assets during play.");
@@ -73,6 +102,7 @@ internal static class LiftPlatformThrusterSmoke
             oppositeSide = true,
             saveRestore = true,
             parentCleanup = true,
+            proximityRespawn = true,
             noLateAssets = true,
             noRom = true,
             muted = true

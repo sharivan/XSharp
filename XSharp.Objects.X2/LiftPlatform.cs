@@ -21,6 +21,12 @@ public sealed class LiftPlatform : OriginalObjectSprite
     private short vx, vy;
     private EntityReference<LiftPlatformThruster>[] thrusters = new EntityReference<LiftPlatformThruster>[3];
     private bool helperCapacityWarning;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override void Place(bool respawnable = true, Direction spawnOnlyOnDirection = Direction.BOTH)
+    {
+        SpawnOnCameraColumn = true;
+        base.Place(respawnable, spawnOnlyOnDirection);
+    }
     [Precache]
     internal static void Precache()
     {
@@ -64,6 +70,15 @@ public sealed class LiftPlatform : OriginalObjectSprite
     protected override void OnThink()
     {
         base.OnThink();
+        //29:B8AA calls00:D813 before movement. Unsigned word comparisons
+        // admit [-64,320) x [-64,288) relative to the native camera corner.
+        if (KillOnOffscreen &&
+            (unchecked((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
+             unchecked((ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352))
+        {
+            RetireForProximity();
+            return;
+        }
         bool rider = HasRider();
         switch (mode)
         {

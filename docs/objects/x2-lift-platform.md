@@ -1,5 +1,35 @@
 # X2 Lift Platform presentation
 
+## Distance retirement and placement re-entry (2026-12-02)
+
+The runtime previously left moving platforms alive indefinitely: their neutral
+object base did not enable distance retirement. They could travel away from
+their authored position and consequently never become eligible to spawn again.
+
+The X2 routine29:B8AA calls00:D813 before movement. It admits integer actor
+origins in the half-open camera-relative rectangle X[-64,320), Y[-64,288),
+using unsigned16-bit subtraction/addition. Outside that rectangle, the native
+actor selects cleanup state04.29:B9BA clears all three thrusters and00:DB4B
+clears the event occupancy and actor, allowing the placement to re-enter later.
+This is an extended live region, so leaving the visible viewport alone does
+not immediately remove the platform.
+
+The imported-object base now enables the existing KillOnOffscreen property by
+default, matching the enemy default. Explicit persistent controllers (including
+the Kuwanger elevator and the Ride Armor) retain their own opt-outs.
+LiftPlatform performs its source check before the movement controller,
+using the existing KillOnOffscreen policy and RetireForProximity lifecycle.
+Placed platforms use entering camera columns, and engine cleanup resets the
+placement origin. Spawn initialization resets the route and creates three fresh
+thrusters. Custom placements can still disable KillOnOffscreen explicitly.
+No new persistence field or level re-export is required for this controller fix.
+The source receipt/regeneration script includes the bounds and cleanup evidence.
+
+Validation:19 focused platform cases and5404 engine tests pass (34 existing
+skips). The muted D3D9 host on packaged X2/01 passes distance retirement,
+original-placement column re-entry, fresh helpers, snapshot continuation and
+unchanged asset-cache counts. The Sandbox rebuild completes without warnings.
+
 The Gator platform has a body and three independent native stage effects. Body
 arrow mirroring is separate from flame mirroring: flag40 mirrors the body's
 horizontal arrow, while only the right-side flame is mirrored. Copying the body

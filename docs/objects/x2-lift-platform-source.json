@@ -4,6 +4,17 @@
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
   "regenerate": "python tools/parity/extract_lift_platform_source.py",
   "animationTable": "2FCFD4",
+  "retirement": {
+    "check": "00D813",
+    "dispatch": "29B8AA",
+    "cleanup": "29B9BA",
+    "phase": "before movement",
+    "left": -64,
+    "rightExclusive": 320,
+    "top": -64,
+    "bottomExclusive": 288,
+    "rearmEvent": true
+  },
   "scope": "Source-backed presentation and route requests; not certification of original pool pressure or whole-scene scheduler parity.",
   "spans": [
     {
@@ -53,6 +64,24 @@
       "length": 90,
       "sha256": "DC68036C80B7817560D80662FAF6617484E58B6A4059F6FA05A431A86F027DFE",
       "purpose": "All-or-nothing helper allocation; third helper sets mirror40"
+    },
+    {
+      "address": "29B8AA",
+      "length": 65,
+      "sha256": "74F62806242B3EC39E87C0DEFD86AEBE74ABEDCF7A1A48207B7930F1FFDB7E50",
+      "purpose": "Pre-movement00:D813 retirement check selects cleanup state04 on carry"
+    },
+    {
+      "address": "00D813",
+      "length": 33,
+      "sha256": "533E6EBBA9B11D474FBCAAD2BCAF3EBDB1DB43E02E05182E078A82FB18AD2412",
+      "purpose": "Unsigned camera-relative origin bounds: add64, compare X384 and Y352"
+    },
+    {
+      "address": "00DB4B",
+      "length": 28,
+      "sha256": "5C5A5E1CEC2B9D59B842E3FC95D6B37F7EA80EABA0AB5018494929C67D089750",
+      "purpose": "Retirement clears event occupancy and actor slots, permitting placement re-entry"
     },
     {
       "address": "29B9BA",
