@@ -864,3 +864,43 @@ The muted world host passes a mixed X1 helmet/body, X2 arms and X3 boots sequenc
 including visible crystal, binary/RNG continuation and unchanged asset caches.
 The full engine suite passes5406 cases with34 existing skips. These checks do
 not establish native X1/X2 capsule scene behavior or every original palette clock.
+
+## Entry centering and grounded pose (2026-12-02)
+
+The ordinary open capsule's13:C242..C259 tests collider06:CCBA through04:CB31.
+The collider bytes are `00 0A 02 14`: center offset(0,10), half-width2,
+half-height20. This is an inclusive overlap with the player's hurtbox, rather
+than a two-pixel point-distance test. Interaction suppression at0A8E is checked
+before admission. There is no additional grounded requirement in that branch.
+
+Acquisition initialization13:C27E..C291 copies the capsule's integer X to09DD
+and clears input/command fields. It does not write player Y, its X subpixel at
+09DC, its vertical speed at09F4, or the ground-contact bit. The player wait
+routine04:9379..93D8 separately distinguishes air and floor contact: an airborne
+wait uses selector57 and gravity until contact; a grounded wait uses selector50.
+Those byte ranges and hashes are retained by the regenerable
+`x3-capsule-world-source.json` receipt. The examined code supports horizontal
+centering, but does not support an unconditional Y teleport or fabricated
+ground contact on admission.
+
+The former adapter set `Static=true` and selected a standing state once. Player
+AI could subsequently select FALL, while disabled vertical physics prevented
+landing on the prepared capsule floor. Capture now clears movement commands,
+centers the integer X while retaining the player's subpixel, and keeps vertical
+collision/gravity active. The resulting floor contact supplies the grounded pose.
+The input lock, invincibility, palette pulses and celebration remain independently
+owned and are restored when the scene releases the player.
+
+The muted world host's `--capsule-entry-vy=2` and `--capsule-entry-vy=-2` probes
+exercise falling and rising entrants. They require active physics, centered X,
+retained subpixels, settled ground contact during the beam, and binary/RNG
+continuation while settling as well as during charge and celebration. The host
+uses a prepared capsule near the Sponge startup fixture, not a recording of the
+original Buffalo room. Exact bounded native solid-helper displacement, the
+player wait-action scheduler and original rendered-scene parity remain separate
+work; these functional checks do not establish complete capsule frame parity.
+
+Before the repair the falling-entry host fails at the explicit frozen-physics
+assertion. After it, rising/falling entries with fractional coordinates, ordinary
+grounded entry and missing-part refusal pass. The full engine suite passes5406
+tests with34 existing skips. Source extraction also passes its `--check` mode.
