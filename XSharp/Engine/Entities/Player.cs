@@ -799,17 +799,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool UsesDeferredWorldFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld && !OnLadder &&
         (Physics.DeferFlatFloorContact && WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
             Physics.DeferTopLadderContact && WorldCollider.LandedOnTopLadder) &&
-        !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
+        !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
 
-    public override bool Landed => base.Landed && (!UsesDeferredWorldFloorContact || WasLanded);
+    public override bool Landed => HasSolidContact(Direction.DOWN) && Velocity.Y >= 0 ||
+        base.Landed && (!UsesDeferredWorldFloorContact || WasLanded);
 
     protected internal override bool UseInclusiveWorldFloorProbes => Physics.UseInclusiveWorldFloorProbes;
 
     private bool UsesDeferredWorldCeilingContact => Physics.DeferWorldCeilingContact && !spawning && !teleporting &&
         !CrossingBossDoor && !TakingDamage && !Dying && !OnLadder && CheckCollisionWithWorld &&
-        !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
+        !HasSolidContact(Direction.UP) && !(CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp);
 
-    public override bool BlockedUp => base.BlockedUp && (!UsesDeferredWorldCeilingContact || WasBlockedUp);
+    public override bool BlockedUp => HasSolidContact(Direction.UP) ||
+        base.BlockedUp && (!UsesDeferredWorldCeilingContact || WasBlockedUp);
 
     protected override void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
     {
@@ -1254,6 +1256,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         idleWallTurnPending = false;
         immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
+        solidContactSides = solidWallJumpSide = Direction.NONE;
         resolvedWallContact = Direction.NONE;
         initializeFallAfterTransition = false;
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
@@ -1327,7 +1330,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
         bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
             (Walking || Physics.UseOriginalLandingTiming && Landing);
-        bool blocked = originalWalkingContact ? (originalWallContact & Direction.LEFT) != 0 : BlockedLeft;
+        bool blocked = originalWalkingContact ? (PreviousHorizontalContact & Direction.LEFT) != 0 : BlockedLeft;
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
@@ -1403,7 +1406,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
         bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
             (Walking || Physics.UseOriginalLandingTiming && Landing);
-        bool blocked = originalWalkingContact ? (originalWallContact & Direction.RIGHT) != 0 : BlockedRight;
+        bool blocked = originalWalkingContact ? (PreviousHorizontalContact & Direction.RIGHT) != 0 : BlockedRight;
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
@@ -1503,6 +1506,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        RefreshSolidContacts();
         armorHeadMotionStopped = false;
         gigaMotionPrepared = false;
         AdvanceHelmetRecovery();
@@ -2709,6 +2713,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool HasWallJumpHeadroom()
     {
+        // An object controller supplies its reviewed clearance policy. X3's
+        // $04:8529..8534 accepts this contact before probing the map ceiling.
+        if (SolidWallJumpSide != Direction.NONE) return true;
         if (CheckCollisionWithSolidSprites && SpriteCollider.BlockedUp)
             return false;
         if (!CheckCollisionWithWorld)
@@ -2773,6 +2780,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public Direction GetWallJumpDir()
     {
+        if (SolidWallJumpSide != Direction.NONE) return SolidWallJumpSide;
         bool cwjl = CanWallJumpLeft();
         bool cwjr = CanWallJumpRight();
 
@@ -3230,7 +3238,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             skipIdleTransitionMotion = true;
             return;
         }
-        bool touching = (originalWallContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
+        bool touching = (PreviousHorizontalContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
             // X2 changes to falling and returns; air control resumes on the following update.
@@ -3291,8 +3299,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
-            ? PressingLeft && (originalWallContact & Direction.LEFT) != 0 ? Direction.LEFT :
-                PressingRight && (originalWallContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
+            ? PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ? Direction.LEFT :
+                PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0 ? Direction.RIGHT : Direction.NONE
             : Direction.NONE;
         if (wall != Direction.NONE && GetWallJumpDir() != wall)
             wall = Direction.NONE;

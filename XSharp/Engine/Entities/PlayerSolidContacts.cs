@@ -1,0 +1,27 @@
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    // Sample once before player AI. Actors update later, so changing contacts
+    // cannot leak into this update's physics in the legacy dispatcher order.
+    // Enum fields participate in the ordinary player save-state serialization.
+    private Direction solidContactSides, solidWallJumpSide;
+
+    private bool CanUseSolidContacts => CheckCollisionWithSolidSprites && !NoClip &&
+        !PlayerSpawning && !Dying && !IsCaptured && MountedVehicle == null;
+    private bool HasSolidContact(Direction side) => CanUseSolidContacts && (solidContactSides & side) != 0;
+    private Direction SolidWallJumpSide => CanUseSolidContacts ? solidWallJumpSide : Direction.NONE;
+    private Direction PreviousHorizontalContact => originalWallContact |
+        (CanUseSolidContacts ? solidContactSides & Direction.BOTH_HORIZONTAL : Direction.NONE);
+
+    private void RefreshSolidContacts()
+    {
+        if (Engine.Paused) return;
+        var contacts = CanUseSolidContacts ? Engine.GetPlayerSolidContact(this) : default;
+        solidContactSides = contacts.BlockingSides;
+        solidWallJumpSide = contacts.WallJumpSide;
+    }
+
+    public override bool BlockedLeft => HasSolidContact(Direction.LEFT) || base.BlockedLeft;
+    public override bool BlockedRight => HasSolidContact(Direction.RIGHT) || base.BlockedRight;
+}
