@@ -66,3 +66,20 @@ and publish, retaining native SFX for configurable profiles and the OST track
 declared in its embedded level. LevelSandbox retains the full collection. See
 the host selection option in [AudioExtractor's README](../AudioExtractor/README.md).
 Only generated host outputs are pruned; regeneration source assets are preserved.
+
+`AudioExtractor --rom <ROM> --analyze-music --report <JSON>` now regenerates
+the per-voice/tempo analysis without an emulator. Reports were checked for all
+33 X1, 34 X2 and 34 X3 presets, including stdout/report equality, at most eight
+voices and intro+period endpoint consistency. Estimated sequence time is kept
+separate from the decoded asset's trimmed/tail duration.
+
+A candidate exact-symbolic-phrase reduction was investigated and discarded.
+It shortened a few individual unrolled voice phrases, but not the compound
+periods responsible for these large files. Including every parameter in the
+recurrence identity additionally moved many loop starts later and increased
+estimated duration. Neither candidate was applied to the generator, capture
+profile, manifests or audio. The remaining work is to inspect the discrepant
+voice streams and their audible state in the original driver; a shorter bound
+must preserve the meaningful musical changes rather than arbitrarily cutting
+at one melody's period. The core-free reports are retained as the reproducible
+starting point for that investigation.

@@ -120,6 +120,20 @@ loop bounds, duplicate and orphan file. MP3 is checked as lossy decoded PCM.
 
 ## Research and tests
 
+Static music reports are available without starting an emulator, loading an
+audio core or encoding files:
+
+```powershell
+dotnet run --project AudioExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --analyze-music --report music-analysis.json
+```
+
+The report includes the pinned ROM hash, preset IDs, per-voice intro/period/end
+ticks and tempo changes. `estimatedSequenceSeconds` maps those ticks to the
+32040-Hz sequencer grid; it is not a measured decoded-file duration or a DSP
+recurrence claim. It can expose which voice makes a joint cycle unusually long
+before spending time on another capture. The command was checked against all
+101 presets across the three supported games; the 36 extractor tests pass.
+
 The original recompile-host and canonical-state investigations are recorded in
 `docs/native-audio-deduplication.md`. Format/control-flow research was checked
 against original ROM driver code and VGMTrans CapcomSnes at revision
