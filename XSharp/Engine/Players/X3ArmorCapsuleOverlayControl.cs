@@ -6,7 +6,7 @@ namespace XSharp.Engine.Players;
 
 /// <summary>Device-free X3 USA actor4E,05:C6C7..C836, for an ordinary part or
 /// enhancement chip. The host owns graphics allocation, positioning and reward
-/// application. Hyper Chip's four-part cycle is a separate, unsupported reward.</summary>
+/// application. Hyper Chip cycles through all four prepared parts at05:C76E.</summary>
 [Serializable]
 public sealed class X3ArmorCapsuleOverlayControl
 {
@@ -16,7 +16,7 @@ public sealed class X3ArmorCapsuleOverlayControl
     }
     [Serializable]
     public readonly record struct State(ArmorParts Part, bool Enhanced, bool Outbound,
-        Phase Phase, byte WaitRemaining, int Entry, byte AnimationRemaining);
+        Phase Phase, byte WaitRemaining, int Entry, byte AnimationRemaining, bool HyperChip = false, byte Cycle = 0);
     public readonly record struct Update(bool RequestGraphics = false, bool InitializePresentation = false,
         bool Draw = false, byte Image = 0, byte AnimationFlags = 0, byte? SoundCommand = null,
         ushort? PaletteResource = null, bool RequestReward = false, bool Remove = false);
@@ -25,7 +25,11 @@ public sealed class X3ArmorCapsuleOverlayControl
     {
         get; private set;
     }
-    public ArmorParts Part => Snapshot.Part;
+    public ArmorParts Part => Snapshot.HyperChip ? System.Math.Min(Snapshot.Cycle, (byte)3) switch
+    {
+        0 => ArmorParts.Helmet, 1 => ArmorParts.Arms, 2 => ArmorParts.Body, _ => ArmorParts.Legs
+    } : Snapshot.Part;
+    public bool HyperChip => Snapshot.HyperChip;
     public bool Enhanced => Snapshot.Enhanced;
     public bool Outbound => Snapshot.Outbound;
     public bool Active => Snapshot.Phase != Phase.Removed;
@@ -33,18 +37,21 @@ public sealed class X3ArmorCapsuleOverlayControl
     /// including its animation-start update. It stops waiting on the terminal
     /// marker, before the child actually removes itself on its following update.</summary>
     public bool IsAcquisitionAnimation => Snapshot.Phase is Phase.StartAnimation or Phase.Animate;
-    public byte AnimationSheet => (byte) (0x8D + PartIndex(Snapshot.Part));
+    public byte AnimationSheet => (byte) (0x8D + PartIndex(Part));
     // $03:8FA5..8FCB selects BOTH frame table and image from16/17. The98
     // written to actor+10 at05:C713 is not a frame-table directory index.
     public byte SpriteAssembly => AnimationSheet;
-    public ushort GraphicsRequest => (ushort) ((0x60 + PartIndex(Snapshot.Part)) * 2);
-    private X3ArmorCapsuleOverlayData.Entry[] Entries => Snapshot.Outbound
+    public ushort GraphicsRequest => (ushort) ((0x60 + PartIndex(Part)) * 2);
+    private X3ArmorCapsuleOverlayData.Entry[] Entries => Snapshot.HyperChip && Snapshot.Cycle != 0
+        ? X3ArmorCapsuleOverlayData.Animation2 : Snapshot.Outbound
         ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
 
-    public X3ArmorCapsuleOverlayControl(ArmorParts part, bool enhanced = false, bool outbound = false)
+    public X3ArmorCapsuleOverlayControl(ArmorParts part, bool enhanced = false, bool outbound = false, bool hyperChip = false)
     {
         PartIndex(part);
-        Snapshot = new(part, enhanced, outbound, outbound ? Phase.InitializePresentation : Phase.RequestGraphics, 0, -1, 0);
+        if (hyperChip && part != ArmorParts.Helmet)
+            throw new ArgumentException("Hyper Chip starts with the helmet overlay.", nameof(part));
+        Snapshot = new(part, enhanced || hyperChip, outbound, outbound ? Phase.InitializePresentation : Phase.RequestGraphics, 0, -1, 0, hyperChip);
     }
 
     public Update Advance()
@@ -95,6 +102,20 @@ public sealed class X3ArmorCapsuleOverlayControl
                     remaining = Entries[entry].Duration;
                 }
                 var frame = Entries[entry];
+                if (Snapshot.HyperChip && (frame.Flags & 0x80) != 0)
+                {
+                    byte cycle = (byte)(Snapshot.Cycle + 1);
+                    Snapshot = Snapshot with { Cycle = cycle };
+                    if (cycle < 4)
+                    {
+                        //05:C77C selects the next part, queues its graphics and
+                        //sets selector02 immediately. No second load wait, sound,
+                        //position sample or reward-flag test on this update.
+                        frame = X3ArmorCapsuleOverlayData.Animation2[0];
+                        Snapshot = Snapshot with { Entry = 0, AnimationRemaining = frame.Duration };
+                        return new(RequestGraphics: true, Draw: true, Image: frame.Image, AnimationFlags: frame.Flags);
+                    }
+                }
                 Snapshot = Snapshot with
                 {
                     Entry = entry,
@@ -125,7 +146,13 @@ public sealed class X3ArmorCapsuleOverlayControl
         PartIndex(value.Part);
         if (!Enum.IsDefined(value.Phase) || value.Outbound && value.Phase is Phase.RequestGraphics or Phase.WaitForGraphics)
             throw new ArgumentException("Invalid X3 capsule overlay phase.", nameof(value));
-        var entries = value.Outbound ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
+        if (!value.HyperChip && value.Cycle != 0 || value.HyperChip &&
+            (value.Part != ArmorParts.Helmet || !value.Enhanced || value.Cycle > 4 ||
+             value.Cycle > 0 && value.Phase is not (Phase.Animate or Phase.Finish or Phase.Removed) ||
+             (value.Cycle == 4) != (value.Phase is Phase.Finish or Phase.Removed)))
+            throw new ArgumentException("Invalid Hyper Chip overlay cycle.", nameof(value));
+        var entries = value.HyperChip && value.Cycle != 0 ? X3ArmorCapsuleOverlayData.Animation2 :
+            value.Outbound ? X3ArmorCapsuleOverlayData.Animation1 : X3ArmorCapsuleOverlayData.Animation0;
         bool hasAnimation = value.Phase is Phase.Animate or Phase.Finish or Phase.Removed;
         bool validAnimation = hasAnimation
             ? value.Entry >= 0 && value.Entry < entries.Length && value.AnimationRemaining >= 1 &&

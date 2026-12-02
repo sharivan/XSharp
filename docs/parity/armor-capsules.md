@@ -1067,3 +1067,16 @@ instruction comparisons and explicit CPU/APU timing/mixing limits are retained
 in [the audio investigation](x3-capsule-audio.md). Earlier references to pending
 high audio controls describe the previous milestones; full APU scheduling and
 per-voice DSP arbitration remain outside this decoded-audio implementation.
+
+## Hyper Chip overlay and batch reward (2026-12-02)
+
+The previously deferred four-part actor4E cycle is now implemented, with native
+selector02 restarts, graphic-request boundaries, one sampled position/facing,
+per-update reward markers and serialized cycle state. The effect switches among
+all four prepared atlases; the engine grants the four chips together and retains
+their existing GameManager ownership keys. The special hidden world capsule,
+its full visibility gate, outer program and golden player palette remain open.
+See [the Hyper Chip investigation](x3-hyper-chip.md) for source addresses,
+24 instruction-routing comparisons, image/snapshot tests and the muted hosted
+checks. This supersedes older statements that the overlay cycle itself is
+deferred, without claiming complete Hyper Chip world integration.

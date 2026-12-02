@@ -2,6 +2,17 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+Hyper Chip's actor4E overlay now cycles through helmet/arms/body/legs with the
+native selector02 restart, no repeated loading wait or player-position sample,
+and a one-time four-chip reward/resource fill. The semantic effect switches only
+among prepared atlases and refreshes its cached animation sequence. Source
+routing is checked by24 bounded instruction cases, both full image timelines
+and per-update snapshots. All5,492 engine tests and105 audio tests pass (34/7
+existing skips); the muted host passes6 ordinary+2 Hyper Chip cases with8 full
+engine snapshot continuations. See `docs/parity/x3-hyper-chip.md` and its receipt.
+The special hidden capsule's admission/outer scene, stage0A placement and golden
+player palette are still pending; do not classify it as an ordinary pink capsule.
+
 Latest audio milestone: the ordinary X3 scene consumes its F1/F5/F6 controls,
 and the trilogy pause envelope uses the source driver's nonlinear amplitude
 curve. See `docs/parity/x3-capsule-audio.md` and its host receipt for validation
