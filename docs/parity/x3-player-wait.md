@@ -58,9 +58,13 @@ Separate tests exercise the extracted animation durations and700-update JSON
 and binary continuations. Headless player/capsule integration tests cover
 deferred entry, retained grounded speed, air initialization, pause and release.
 
-The pure animation clock retains source selectors50/57/87 and images, but the
-current engine bridge projects standing/falling poses using the selected player
-profile. Exact source-image wait rendering remains open. The ordinary capsule
+The pure animation clock retains source selectors50/57/87 and images. The engine
+now selects prepared native images0/1/2/27 directly from that simulation clock,
+with independent base/helmet/arms/body/legs cells. Each equipped part retains its
+own X1/X2/X3 source; unarmored base graphics follow the player profile, falling
+back to X3 for the built-in custom projection. Custom sprite sheets retain their
+own presentation. GetPlayerPose never advances the wait clock, including when
+rendering is repeated or omitted. The ordinary capsule
 bridge leaves alternate idle false, as established by its source text programs;
 other dialogue types are outside this adapter's scope. It supplies zero horizontal
 deceleration; arbitrary native1F values are covered in the pure/source tests,
@@ -78,3 +82,48 @@ without warnings/errors and its engine binary matches the tested host engine.
 [The host receipt](x3-player-wait-host.json) retains case results, actual profiles,
 source/binary hashes and the test-count/scope record. This supersedes earlier
 capsule receipts only for this wait-controller milestone.
+
+## Native wait artwork and profile composition
+
+`EnemyExtractor --capsule-wait-art` exports20 cells per game from raw DMA
+descriptors and original OAM assembly geometry. The X1 table is85:A597 with
+five-byte records; X2 uses05:9609 with six-byte records; X3 uses the bank05 table
+selected by06:B268. Every referenced tile must be resident. Image2's zero
+descriptor retains standing image0's uploads; its manifest explicitly records
+that dependency rather than interpreting the following bytes as another list.
+The other reviewed images have complete upload lists. Each upload retains its
+source/destination, byte count and SHA256; each cell retains its original image,
+layer and assembly address. Repeated extraction produces identical PNG/JSON.
+
+The three optional data-only packages contain `CapsuleWaitXn.png/json`.
+`X3CapsulePresentation.PrecachePlayer` prepares these resources at level loading;
+presentation only selects existing sheet/frame IDs. Distinct carrier colors
+preserve palette indices, including duplicated native whites. X3 native indices
+1/13 map to the engine's13/1, consistently with the other native armor layers.
+Chips use their source family's geometry. Unknown images or missing optional
+family sheets retain the player's normal presentation without loading assets
+during play. Source image99 belongs to a different dialogue predicate and is not
+used by these eleven ordinary capsule message programs.
+
+All625 equipment combinations are checked for each of the four images. Actual
+D3D9 precache checks compare all60 indexed cells and103,424 texture pixel
+positions against the packaged PNG/metadata, including pivot, crop, color index
+and power-of-two transparent padding. These checks establish conversion/cropping
+within XSharp; they do not substitute for original-game PPU frame comparison.
+See [the presentation host receipt](capsule-wait-art-host.json) for the latest
+validation, source/binary hashes and retained captures.
+
+The presentation milestone passes5,476 engine tests (34 existing skips) and79
+extractor tests. Four muted world-host cases pass with the X3 physics profile:
+mixed armor facing right/left, an accepted pink chip and a missing-part refusal.
+All observe images27/0/1/2, wait/release/state continuation, the looping theme
+and unchanged prepared caches. The two retained mixed-armor captures show the
+blink pose on the imported Sponge fixture, rather than an original X3 room:
+[right-facing](../development/images/x3-capsule-wait-mixed-right.png),
+[left-facing](../development/images/x3-capsule-wait-mixed-left.png).
+The Sandbox builds without warnings/errors and uses the tested engine binary.
+The preceding motion-host receipt remains historical evidence for its earlier
+source/binary state; the presentation receipt records the current milestone.
+Its JSON artifact hashes use canonical LF/UTF-8 text; PNG and binary hashes use
+stored bytes. Git may check out JSON with CRLF on Windows, without changing
+either the extracted data or the canonical evidence hash.

@@ -86,6 +86,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public X3CapsulePaletteControl.State? PaletteControl => paletteControl?.Snapshot;
     public X3CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     public X3PlayerWaitControl.State? WaitState => wait?.Snapshot;
+    public byte? WaitImage => wait?.Waiting == true ? wait.Image : null;
     internal string ScenePaletteName => X3CapsulePalettes.Key(0x80, paletteControl?.SceneResource ?? 0xE4);
     internal string BeamPaletteName => paletteControl?.BeamResource is { } resource
         ? X3CapsulePalettes.Key(0xF0, resource) : X3CapsulePresentation.BodyKey(Enhanced);
@@ -293,8 +294,14 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
 
     public PlayerPoseOverlay? GetPlayerPose(Player player)
     {
-        if (!playerOwned || !ReferenceEquals(player, owner?.Target) || celebration?.Presenting != true) return null;
-        return X3CapsulePresentation.SelectPlayerPose(Engine.PlayerArmorEquipment, key => Engine.GetSpriteSheetByName(key) != null);
+        if (!ReferenceEquals(player, owner?.Target)) return null;
+        bool Prepared(string key) => Engine.GetSpriteSheetByName(key) != null;
+        if (playerOwned && celebration?.Presenting == true)
+            return X3CapsulePresentation.SelectPlayerPose(Engine.PlayerArmorEquipment, Prepared);
+        if (!captured && wait?.Waiting == true && !player.NoClip && Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return X3CapsulePresentation.SelectWaitPose(Engine.PlayerArmorEquipment, wait.Image,
+                Engine.PlayerProfile.SourceGame ?? OriginalGame.X3, Prepared);
+        return null;
     }
 
     private void AdvanceCelebration(Player player)

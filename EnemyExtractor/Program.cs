@@ -12,6 +12,7 @@ bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x3CapsuleArt = false;
 bool capsuleCelebrationArt = false;
+bool capsuleWaitArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -33,6 +34,9 @@ try
                 break;
             case "--capsule-celebration-art":
                 capsuleCelebrationArt = true;
+                break;
+            case "--capsule-wait-art":
+                capsuleWaitArt = true;
                 break;
             case "--sound-pool":
                 soundPool = Next();
@@ -79,6 +83,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (capsuleWaitArt)
+    {
+        if (roms.Count != 1 || output == null || capsuleCelebrationArt || x3CapsuleArt || x1TerrainArt || soundCalls ||
+            animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("Wait art requires one X1/X2/X3 --rom and --output directory.");
+        CapsuleWaitArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native capsule wait layers.");
+        return 0;
     }
     if (capsuleCelebrationArt)
     {
@@ -202,5 +215,7 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
       Extracts the five native player celebration layers for mixed armor presentation.
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
+    EnemyExtractor --rom <X1-or-X2-or-X3-USA.sfc> --capsule-wait-art --output <directory>
+      Extracts idle/blink/air wait images and independent armor layers from raw player DMA/OAM.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

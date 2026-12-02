@@ -2,6 +2,20 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+Native wait artwork now follows the simulation image instead of the ordinary
+standing/falling animation. The portable extractor regenerates4 poses x5 layers
+for each trilogy game, retaining raw upload hashes and blink tile residency.
+The renderer selects each equipped part's family, preserves custom sprite sheets
+and never advances the controller clock. All625 loadouts x4 images pass selection
+checks;60 actual D3D9 indexed crops match their packaged art, pivots and padding.
+See `docs/parity/x3-player-wait.md` and `docs/parity/capsule-wait-art-host.json`.
+Original-room PPU/scheduler equivalence remains a separate investigation.
+Validation:5,476 engine cases (34 skips),79 extractor cases, byte-identical
+regeneration of all6 artifacts and4 muted world cases using X3 physics. Mixed
+right/left, accepted pink chip and missing-part refusal retain all4 wait images,
+binary/RNG continuation, looping music and unchanged caches. The Sandbox builds
+cleanly with the same engine binary; the receipt retains both mixed captures.
+
 The ordinary X3 capsule now requests a serializable player wait controller instead
 of clearing motion immediately in the actor pass. Native air/floor initialization,
 retained grounded speed with zero displacement, gravity/move-before-terminal-clamp,

@@ -71,6 +71,7 @@ public static class X3CapsuleArtExporter
         }
         X3CapsulePaletteExporter.Export(rom, output);
         X3CapsulePlayerArtExporter.Export(rom, output);
+        CapsuleWaitArtExporter.Export(rom, output);
         return prepared.Count + 2;
 
         void Prepare(string name, int sheet, int graphics, int palette, byte[][] tiles, bool[] available, object uploads)

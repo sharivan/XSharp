@@ -81,6 +81,23 @@ var result = new EnemyExtractorService().Extract(
 
 ## Future HunterBaseStudio reuse
 
+Ordinary capsule wait graphics can be regenerated without an emulator:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom '<X1, X2 or X3 USA ROM>' `
+    --capsule-wait-art --output '<corresponding XSharp.Assets.Xn/Capsules>'
+```
+
+This exports `CapsuleWaitXn.png` and its source manifest. The20 cells contain
+images0/1/2/27 with independent base, helmet, arms, body and legs geometry.
+The blink's zero descriptor explicitly inherits image0 uploads; every referenced
+tile must be resident. Raw DMA rows retain their addresses, source hashes and
+destination words. Distinct palette carrier colors preserve index identity,
+including X3's native white1/13 conversion. Existing `--x3-capsule-art` and
+`--capsule-celebration-art` modes also regenerate their game's wait atlas.
+The portable API is `CapsuleWaitArtExporter.Export`; it has no engine, graphics
+device, audio backend or runtime-ROM dependency in the exported assets.
+
 Native audio-call research can run without extracting any graphics:
 
 ```powershell

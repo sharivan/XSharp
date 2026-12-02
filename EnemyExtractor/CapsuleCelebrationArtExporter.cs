@@ -68,5 +68,6 @@ public static class CapsuleCelebrationArtExporter
                 Uploads = uploads, Layers = layers.Select((layer, i) => new { Name = layer.Item1, SpriteAssembly = layer.Item2, Frame = i,
                     AssemblyAddress = frames[i].Address }) }
         }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        CapsuleWaitArtExporter.Export(rom, output);
     }
 }

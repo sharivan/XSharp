@@ -1041,3 +1041,14 @@ also observes the actual pending/air/ground/release sequence and round-trips its
 state alongside scene contacts, hologram, text, particles and RNG. Rendering the
 exact wait images, supporting other dialogue types, replacing general sweeps and
 establishing original rendered-room/scheduler equivalence remain separate work.
+
+The follow-up presentation bridge now consumes wait images0/1/2/27 directly
+from that controller. `CapsuleWaitArtExporter` regenerates independent native
+base/helmet/arms/body/legs cells for X1/X2/X3 from raw DMA/OAM, with explicit
+standing-tile residency for the blink's zero descriptor. All625 loadouts x4
+images preserve source-family selection, and60 D3D9 crops preserve source
+indices, pivots and transparent padding. This replaces the standing/falling
+fallback for the built-in projection; custom player sheets keep their own art.
+The source investigation and latest receipt are linked from
+`docs/parity/x3-player-wait.md`. Original-game rendered-room equivalence,
+general sweeps/scheduling and the remaining capsule programs stay open.
