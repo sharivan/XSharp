@@ -85,7 +85,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     }
     private void Advance()
     {
-        Keys keys = InputOverride ?? Engine.Player?.Keys ?? Keys.NONE;
+        Keys keys = InputOverride ?? Engine.Player?.PhysicalKeys ?? Keys.NONE;
         var input = new X3CapsuleDialogueTextControl.Input(
             AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.START | Keys.SELECT)) != 0,
             StartHeld: keys.HasFlag(Keys.START), Frame: unchecked((byte)Engine.FrameCounter));

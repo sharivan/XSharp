@@ -7,6 +7,7 @@ public abstract partial class BaseEngine
     internal Keys ApplyPlayerInputEffects(Player player, Keys physical)
     {
         Keys held = physical;
+        PlayerInputOverlay? replacement = null;
         if (Entities == null)
             return held;
         foreach (var entity in Entities)
@@ -14,19 +15,26 @@ public abstract partial class BaseEngine
             if (!entity.Alive || entity.MarkedToRemove || entity is not IPlayerInputEffect effect)
                 continue;
             effect.ReadPhysicalInput(player, physical);
-            held |= effect.GetInputOverlay(player).Held;
+            var overlay = effect.GetInputOverlay(player);
+            if (overlay.ReplaceInput) replacement = overlay;
+            else held |= overlay.Held;
         }
-        return held;
+        return replacement?.Held ?? held;
     }
 
     internal Keys GetForcedPlayerPresses(Player player)
     {
         Keys pressed = Keys.NONE;
+        PlayerInputOverlay? replacement = null;
         if (Entities == null)
             return pressed;
         foreach (var entity in Entities)
             if (entity.Alive && !entity.MarkedToRemove && entity is IPlayerInputEffect effect)
-                pressed |= effect.GetInputOverlay(player).Pressed;
-        return pressed;
+            {
+                var overlay = effect.GetInputOverlay(player);
+                if (overlay.ReplaceInput) replacement = overlay;
+                else pressed |= overlay.Pressed;
+            }
+        return replacement?.Pressed ?? pressed;
     }
 }

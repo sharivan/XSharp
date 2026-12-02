@@ -626,6 +626,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public Keys Keys => GetKeys(0);
 
+    /// <summary>Physical or replay commands before entity-owned input effects.
+    /// Dialogue can consume these while a scene replaces gameplay commands.</summary>
+    public Keys PhysicalKeys { get; private set; }
+
     public Keys LastKeys => GetLastKeys(0);
 
     public Keys LastKeysWithoutLatency => GetLastKeys(0);
@@ -2822,6 +2826,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
 
         Array.Copy(keyBuffer, 0, keyBuffer, 1, keyBuffer.Length - 1);
+        PhysicalKeys = value;
         keyBuffer[0] = Engine?.ApplyPlayerInputEffects(this, value) ?? value;
     }
 

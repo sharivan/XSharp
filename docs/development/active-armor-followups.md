@@ -270,3 +270,18 @@ through age5 and preserves re-kicks after impulse preparation at age6. This is
 implemented on `feature/physics`, with497 focused motion/collision tests and
 strict recorded-build / explicitly imported corrected-build replay evidence.
 See `docs/physics-wall-jump-preparation.md`; no live BizHawk session was needed.
+
+Scene-pool actor39's capsule beam particles now have a source-derived controller,
+prepared effect and regenerable raw-code/velocity receipt. The child consumes
+velocity RNG on its first update, separately from the emitter's X-offset RNG;
+initialization also moves, and the last threshold update draws before next-update
+removal.64 cases match independent execution of its original actor/motion bytes,
+including Q8/16-bit wrapping and per-update JSON/binary continuation. The muted
+D3D9 `--capsule-particle` host passes14 cases and full-engine state/RNG restore
+without runtime ROM or late assets; the two dialogue host cases still pass.
+Scripted input can now replace held/pressed commands, while PhysicalKeys remains
+available to native dialogue.79 focused cases and the full5360-case suite pass
+(34 existing skips). See the scene39 section in `docs/parity/armor-capsules.md`.
+This is still component integration, not a placed/acquirable world capsule:
+native solid contacts, player/camera ownership, player poses, scene-pool occupancy,
+palette pulses and actor/task ordering remain to be connected and verified.

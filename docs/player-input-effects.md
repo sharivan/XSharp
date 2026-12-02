@@ -5,8 +5,18 @@ Pararoid R-5. Content can supply held buttons and fresh presses independently;
 it does not need to acquire the player's global `InputLocked` flag.
 
 On each `Player.PushKeys`, the engine reports the original physical input to
-live providers, then ORs their held overlays into the input consumed by the
-player. The demo input is resolved and recorded earlier in `BaseEngine.OnFrame`,
+live providers, then ORs their ordinary held overlays into the input consumed by
+the player. `PlayerInputOverlay.ReplaceInput` allows a scripted scene to replace
+both held commands and forced presses. The last live replacement provider in
+entity update order wins; additive providers cannot leak commands into that
+scene, even when registered later. An empty replacement intentionally holds no
+buttons. Removing the owner immediately restores the remaining input providers.
+Every provider still receives the original input through `ReadPhysicalInput`.
+
+`Player.PhysicalKeys` preserves the physical/demo commands before these effects.
+The native X3 dialogue HUD uses this value, so dialogue can be advanced while the
+scene replaces movement commands. `Keys` remains the resulting gameplay input.
+The demo input is resolved and recorded earlier in `BaseEngine.OnFrame`,
 so enemy-generated input does not replace the user's recorded input. Providers
 can use their own serialized physical-input history to distinguish action edges
 from held buttons. Dead and removed providers contribute no overlay.
